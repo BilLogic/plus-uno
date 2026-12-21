@@ -16943,6 +16943,7 @@
         "SideAtEnd",
         "FilterSideAtStart",
         "ResponsiveWidth",
+        "WithTable",
         "EmptyInTable",
         "AnatomyQueue"
       ],

@@ -1136,6 +1136,18 @@ export const ResponsiveWidth = {
 
 /* ---- key states */
 
+/** A Section with a table: the header owns the title row, Search, the filters and the count, and the table spans the body under it. */
+export const WithTable = {
+    name: 'With a table',
+    render: () => <Example.WithTable />,
+    parameters: codeOf('WithTable'),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByRole('table', { name: 'Students' })).toBeInTheDocument();
+        await expect(canvas.getByText('2 students')).toBeInTheDocument();
+    },
+};
+
 /** Empty, in a table: the empty state replaces the whole table, headers and footer too. */
 export const EmptyInTable = {
     name: 'Empty, in a table',

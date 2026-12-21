@@ -4,7 +4,7 @@
 
 CountTag: a number on its own, as a near-square countTag.
 
-Also asked as: counter, unread count, numeric badge.
+Also asked as: counter, unread count, numeric badge, count.
 
 **Import:** `import { CountTag } from '@/components';`
 

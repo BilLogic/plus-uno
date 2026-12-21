@@ -1,4 +1,5 @@
 import React from 'react';
+import { FigureScreen } from '@/storybook-docs/ds-docs-layout.jsx';
 import { openModals } from '@/storybook-docs/lib/inline-modals.jsx';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { SCREEN } from './modalDemo.jsx';
@@ -22,6 +23,14 @@ export const CODE = showCode(examplesSource, [
     'ButtonInBody',
     'StepsWithBackAndNext',
     'NumberedTabsAsSteps',
+    'DialogWidthMatchesContent',
+    'DialogWidthTooWide',
+    'DialogWithCloseButton',
+    'DialogWithoutCloseButton',
+    'DialogDividersScrolling',
+    'DialogDividersShortBody',
+    'DialogWithFooterAction',
+    'DialogWithoutFooterAction',
 ]);
 
 /** The stand-in screen the Blanket is drawn on, scaled to the example's card so the Modal's width step reads against it. */
@@ -56,3 +65,27 @@ export const StepsFooterModal = () => <OnScreen>{openModals(Example.StepsWithBac
 
 /** Numbered tabs used as steps with one Save button and no Back. */
 export const TabsForStepsModal = () => <OnScreen>{openModals(Example.NumberedTabsAsSteps())}</OnScreen>;
+
+/** The narrowest step for a short question. */
+export const DialogWidthMatchesContent = () => <FigureScreen><Example.DialogWidthMatchesContent /></FigureScreen>;
+
+/** The widest step around one sentence. */
+export const DialogWidthTooWide = () => <FigureScreen><Example.DialogWidthTooWide /></FigureScreen>;
+
+/** Close stays on an informational dialog. */
+export const DialogWithCloseButton = () => <FigureScreen><Example.DialogWithCloseButton /></FigureScreen>;
+
+/** No way out of an informational dialog. */
+export const DialogWithoutCloseButton = () => <FigureScreen><Example.DialogWithoutCloseButton /></FigureScreen>;
+
+/** Dividers around a scrolling body. */
+export const DialogDividersScrolling = () => <FigureScreen short><Example.DialogDividersScrolling /></FigureScreen>;
+
+/** Dividers around a short body. */
+export const DialogDividersShortBody = () => <FigureScreen short><Example.DialogDividersShortBody /></FigureScreen>;
+
+/** A confirm dialog passes primaryButton for its decision. */
+export const DialogWithFooterAction = () => <FigureScreen><Example.DialogWithFooterAction /></FigureScreen>;
+
+/** A confirm dialog with no footer action. */
+export const DialogWithoutFooterAction = () => <FigureScreen><Example.DialogWithoutFooterAction /></FigureScreen>;

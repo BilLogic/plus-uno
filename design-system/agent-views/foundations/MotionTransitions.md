@@ -205,7 +205,7 @@ A menu is opened dozens of times a day, so it changes opacity and nothing else: 
 
 A Modal opens only from user action, moves focus to its first input as the motion starts, and never stacks a second Modal (a confirm swaps content in place). Scale is for floating layers only.
 
-Product examples for Popup opening and Flag queue stacking live on [Popup](?path=/docs/components-overlays-and-layering-popup--docs) and [Flag](?path=/docs/components-messaging-flag--docs).
+Product examples for Popup opening and Flag queue stacking live on [Popup](?path=/docs/components-containers-popup--docs) and [Flag](?path=/docs/components-messaging-flag--docs).
 
 Cancel plays the entrance backward, one speed faster, and nothing else changes. Confirm fades the Modal, recolors the row's status and brings a Flag in.
 

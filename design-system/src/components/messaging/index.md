@@ -4,6 +4,8 @@
 
 Main job: a part here exists to tells a person something: an update, a warning, or a hint.
 
+For an AI suggestion the person accepts or dismisses, see Suggestion under AI UI.
+
 9 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
@@ -14,11 +16,6 @@ authored half, counted rather than assumed.
   - For a timed confirmation that something already happened, use `Flag`.
   - For a short note tied to one control or field, use `Popup` or `Tooltip`.
 - **[Dialog](Dialog/index.md)** — Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
-  - For a blocking overlay over the page, use `Modal` (`@/templates`), which adds the Blanket, focus trap, Escape and scroll lock.
-  - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
-  - For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
-  - For a small aside anchored to a control, use `Popup`.
-  - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
 - **[EmptyState](EmptyState/index.md)** — Use `EmptyState` when a view, panel, card or table has no content yet, in place of a blank area or a bare "No results". It carries a picture, a header, one line and one primary action.
   - For a rejected form submit at the top of a form, use `SectionMessage`.
   - For a background failure such as a sync or autosave that failed out of sight, use `Flag`.

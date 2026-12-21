@@ -52,8 +52,8 @@ function walkMdxFiles(dir) {
         .map((rel) => path.join(dir, rel));
 }
 
-function extractFigmaMeta(content) {
-    const m = content.search(/export\s+const\s+figmaMeta\s*=/);
+function extractFigmaMeta(content, name = 'figmaMeta') {
+    const m = content.search(new RegExp(`export\\s+const\\s+${name}\\s*=`));
     if (m === -1) return null;
     const braceStart = content.indexOf('{', m);
     if (braceStart === -1) return null;
@@ -115,18 +115,28 @@ function buildRowSetsFromMdx(dsRoot) {
     const mdxFiles = walkMdxFiles(dsRoot)
         .map((mdxPath) => {
             const content = fs.readFileSync(mdxPath, 'utf8');
-            const figmaMeta = extractFigmaMeta(content);
-            if (!figmaMeta) return null;
             const figmaLinkMatch = content.match(FIGMA_LINK_RE);
-            return {
+            const figmaMeta = extractFigmaMeta(content);
+            const own = figmaMeta
+                ? [{
+                    mdxPath,
+                    name: componentNameFromMdx(dsRoot, mdxPath),
+                    group: groupFromMdxPath(dsRoot, mdxPath),
+                    figmaMeta,
+                    docsPageUrl: figmaLinkMatch ? figmaLinkMatch[1] : null,
+                }]
+                : [];
+            // Components whose docs page folded into this one: their record sits on this page.
+            const folded = Object.entries(extractFigmaMeta(content, 'foldedFigmaMeta') ?? {}).map(([name, meta]) => ({
                 mdxPath,
-                name: componentNameFromMdx(dsRoot, mdxPath),
-                group: groupFromMdxPath(dsRoot, mdxPath),
-                figmaMeta,
-                docsPageUrl: figmaLinkMatch ? figmaLinkMatch[1] : null,
-            };
+                name,
+                group: 'Components',
+                figmaMeta: meta.figma,
+                docsPageUrl: meta.figma.docsPageUrl ?? null,
+            }));
+            return [...own, ...folded];
         })
-        .filter(Boolean)
+        .flat()
         .sort((a, b) => a.name.localeCompare(b.name));
 
     for (const { name, group, figmaMeta, docsPageUrl } of mdxFiles) {

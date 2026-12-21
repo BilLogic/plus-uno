@@ -4,6 +4,8 @@
 
 Waterfall: shows the steps of one run as bars on a shared time axis. Steps can nest into groups, run at the same time, and mark running or failed states with one roving keyboard Tab stop.
 
+Also asked as: run steps, trace, step timing.
+
 **Import:** `import { Waterfall } from '@/components';`
 
 **Source:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.jsx`
@@ -44,6 +46,7 @@ Waterfall reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
+- Looking for a chart of numbers over time? See [Waterfall chart](?path=/docs/data-visualizations-temporal-waterfall-chart--docs).
 - To compare totals, such as minutes per student, use a bar chart instead.
 - To show a value over days or weeks, use a line chart.
 - `Timeline`: use for dated events in chronological order.

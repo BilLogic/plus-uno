@@ -315,7 +315,7 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/layout-and-structure/PageHeader/",
     "PageHeader",
-    "components-layout-and-structure-page-header--docs"
+    "components-containers-page--docs"
   ],
   [
     "design-system/src/components/messaging/Banner/",
@@ -325,7 +325,7 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/messaging/Dialog/",
     "Dialog",
-    "components-messaging-dialog--docs"
+    "components-containers-modal--docs"
   ],
   [
     "design-system/src/components/messaging/EmptyState/",
@@ -395,7 +395,7 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/overlays-and-layering/Popup/",
     "Popup",
-    "components-overlays-and-layering-popup--docs"
+    "components-containers-popup--docs"
   ],
   [
     "design-system/src/components/progress-and-loading/ProgressBar/",
@@ -485,7 +485,7 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/text-and-data-display/DynamicTable/",
     "DynamicTable",
-    "components-text-and-data-display-dynamic-table--docs"
+    "components-text-and-data-display-table--docs"
   ],
   [
     "design-system/src/components/text-and-data-display/Facts/",
@@ -500,12 +500,12 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/text-and-data-display/StaticTable/",
     "StaticTable",
-    "components-text-and-data-display-static-table--docs"
+    "components-text-and-data-display-table--docs"
   ],
   [
     "design-system/src/components/text-and-data-display/TreeTable/",
     "TreeTable",
-    "components-text-and-data-display-tree-table--docs"
+    "components-text-and-data-display-table--docs"
   ],
   [
     "design-system/src/components/utilities/ScrollBar/",

@@ -8,11 +8,11 @@ Also asked as: table tree, nested table.
 
 **Import:** `import { TreeTable } from '@/components';`
 
+**Used in:** Section (`ds guide section`)
+
 **Source:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx`
 
 **Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced
-
-**Storybook page:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.mdx`
 
 **Motion:** expand `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -49,10 +49,6 @@ TreeTable reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | Tree rows reveal from their parent by spring height; collapse completes before removal. Reduced motion holds the final size and fades. |
 
-## Alternatives
-
-- For a flat grid people read or sort or page, use `Table`.
-
 ## Best practices
 
 ### Keep every column at every level. {#keep-every-column-at-every-level}
@@ -82,9 +78,6 @@ Don't: A link in the row, where a press means two things.
 
 ## Related
 
-- `DynamicTable`: use when sorting, selecting or paging flat rows on the same table shell.
-- Table: use when choosing between Static, Dynamic and Tree tables.
-
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `Waterfall`
 
 ## Parts
@@ -95,7 +88,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 4. **Count.** An optional count beside a parent's name.
 5. **Message row.** Under an open parent that is loading or has nothing in it.
 
-### States
+#### States
 
 | State | What changes |
 | --- | --- |
@@ -105,7 +98,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | Expanded, collapsed, loading | The chevron points down or right, or turns into a spinner. |
 | Disabled | Not applicable. |
 
-### Tokens
+#### Tokens
 
 | Part | Token |
 | --- | --- |
@@ -114,14 +107,6 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
 | Row height | `--row-height-md` |
 | Hairlines | `--ds-border` |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Name each node for what it contains: "Linear equations". | Repeat the parent's name in every child. |
-| Keep nesting to three levels. | Nest deeper than three levels. |
-| Put a total in its own column; use `count` for how many children a row holds. | Put counts in the node name. |
 
 ## Props
 

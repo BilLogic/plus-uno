@@ -28,7 +28,7 @@ async function expectPopupGone(canvasElement, text) {
 }
 
 export default {
-    title: 'Components/Overlays and layering/Popup dismissal',
+    title: 'Components/Containers/Popup/Dismissal',
     tags: ['!dev', '!autodocs'],
     parameters: {
         docs: {

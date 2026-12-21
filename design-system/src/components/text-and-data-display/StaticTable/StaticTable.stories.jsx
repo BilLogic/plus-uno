@@ -8,7 +8,7 @@ import { iconClass } from '../../../lib/icon';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable, focusByKeyboard } from '../../_internal/overflowPlays';
 
 export default {
-    title: 'Components/Text and data display/Static table',
+    title: 'Components/Text and data display/Table/Static table',
     component: StaticTable,
     tags: ['!dev', '!autodocs'],
     parameters: {

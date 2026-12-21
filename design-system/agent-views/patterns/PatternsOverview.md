@@ -28,7 +28,7 @@ Seven patterns and six States pages cover situations, examples on containers and
 
 ## AI interaction patterns
 
-The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: AI asks a question, AI suggests, you decide, AI and people write together, and You ask the AI. Start at About AI UI.
+The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: AI asks a question, AI suggests, you decide, AI and people write together and You ask the AI.
 
 ## Which pattern for which situation
 

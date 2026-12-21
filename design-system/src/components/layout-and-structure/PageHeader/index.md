@@ -16,11 +16,11 @@ Also asked as: heading with buttons, header actions, page heading.
 
 **Stories:** `design-system/src/components/layout-and-structure/PageHeader/PageHeader.stories.jsx` — Basic, SecondaryLevel, WithBreadcrumbsActionsAndBottomBar, DisableTitleStyles, Interactive, Rest, Hovered, Pressed, Focused
 
-**Storybook page:** `design-system/src/components/layout-and-structure/PageHeader/PageHeader.mdx`
-
 **Motion:** change `linear`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
 ## Usage
+
+A Page header names the page and carries the page's own actions and tabs; a Section header names one Section and carries that Section's views, search and filters.
 
 Use `PageHeader` once per page layout, at the top of the Page container's body,
 to carry the page's title and primary action or page-level actions. A page
@@ -38,10 +38,6 @@ PageHeader reads these motion tokens and no literal duration or curve.
 | Event | Transition | Tokens | What it does |
 | --- | --- | --- | --- |
 | change | Scroll to a spot on the page | `--ds-motion-linear` | The small title fades over 24 px of scroll; actions and tabs travel up and pin. It follows the scroll one to one. |
-
-## Alternatives
-
-- For a heading inside a region of the page rather than the page itself, use `Heading`.
 
 ## Best practices
 
@@ -100,11 +96,6 @@ title is a custom element already carrying its own heading semantics.
   `breadcrumbs` in extra markup — pass a `Breadcrumb` component, which
   carries its own navigation landmark.
 
-## Related
-
-- [Section](?path=/docs/components-containers-section--docs): use when heading a section inside a page.
-- `Breadcrumb`: use when rendering the hierarchy trail above the page title.
-
 ## Parts
 
 1. **Breadcrumbs.** Optional, above the title.
@@ -112,7 +103,7 @@ title is a custom element already carrying its own heading semantics.
 3. **Actions.** Optional, at the end of the title row.
 4. **Bottom bar.** Optional, under the row: tabs, a filter bar or a status line.
 
-### States
+#### States
 
 | State | What changes |
 | --- | --- |
@@ -122,7 +113,7 @@ title is a custom element already carrying its own heading semantics.
 | Focused | Not focusable. Focus goes to the controls in the slots. |
 | Disabled | A header has no disabled state. Disable the controls in it. |
 
-### Tokens
+#### Tokens
 
 | Part | Token |
 | --- | --- |
@@ -130,14 +121,6 @@ title is a custom element already carrying its own heading semantics.
 | Rows | `--page-header-stack` between breadcrumbs, title row and bottom bar. |
 | Title row | `--page-header-gap` between the title and its actions; `--inline-lg` between actions. |
 | Breadcrumbs | `--body-sm`. |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Name the page for what a person does or sees: "Session plans". | Use the product name or "Page" as the title. |
-| Keep the title to a few words. | Write a sentence with a verb and a full stop. |
-| Put the one main action first in the actions. | Fill the actions with every command the page has. |
 
 ## Props
 

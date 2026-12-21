@@ -762,6 +762,19 @@ export const ReflectionsAnatomy = () => (
     </Section>
 );
 
+/** A table in a Section: the header carries the title, the action, Search, the filters and the count; the table spans the body. */
+export const WithTable = () => (
+    <Section
+        title="Students"
+        actions={<Button text="Add student" iconBefore="user-plus" appearance="primary" onClick={() => {}} />}
+        search={<SearchField mode="active" spacing="compact" placeholder="Search students" />}
+        filters={[{ key: 'grade', label: 'Grade', text: 'All', onClick: () => {} }]}
+        count="2 students"
+    >
+        {studentTable}
+    </Section>
+);
+
 export const EmptyInTable = () => (
     <Section title="Students" description="Lincoln Middle · 24 students" views={studentViews}>
         <EmptyState

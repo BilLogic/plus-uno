@@ -8,15 +8,13 @@ Also asked as: dialog panel, dialog layout.
 
 **Import:** `import { Dialog } from '@/components';`
 
-**Used in:** Modal (`ds guide modal`)
+**Used in:** Modal (`ds guide modal`); Page (`ds guide page`)
 
 **Governed by:** Errors (`ds guide errors`); Forms (`ds guide forms`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/messaging/Dialog/Dialog.jsx`
 
 **Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar
-
-**Storybook page:** `design-system/src/components/messaging/Dialog/Dialog.mdx`
 
 ## Usage
 
@@ -27,7 +25,7 @@ as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
 pass `footer` with `<FooterActions>` for three actions or a leading action
 (a `danger` side action or a link).
 
-### Width guidance
+#### Width guidance
 
 `width` takes a step of `DIALOG_WIDTHS` (4-col · 6-col · 8-col · 10-col): that
 many columns of the screen grid plus the dialog pad.
@@ -44,14 +42,6 @@ many columns of the screen grid plus the dialog pad.
 The width grows with the screen, never shrinks, and ignores the Sidebar. The
 height hugs its content up to the screen's height;
 `height="fill"` sits at that height.
-
-## Alternatives
-
-- For a blocking overlay over the page, use `Modal` (`@/templates`), which adds the Blanket, focus trap, Escape and scroll lock.
-- For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
-- For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
-- For a small aside anchored to a control, use `Popup`.
-- For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
 
 ## Best practices
 
@@ -120,9 +110,6 @@ Don't: Render a bare `Dialog` over page content on your own.
 
 ## Related
 
-- `Modal` container: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
-- `FooterActions`: use when placing three actions or a leading action across the Dialog's four-track footer slot.
-
 Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight` · `Tooltip`
 
 ## Parts
@@ -135,7 +122,7 @@ Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 The tokens each part draws are read from `Dialog.scss` and listed under Tokens
 touched in the Harness tab.
 
-### States
+#### States
 
 | State | What changes |
 | --- | --- |
@@ -145,14 +132,6 @@ touched in the Harness tab.
 | Focused | The close button shows the focus ring. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
 | Loading | The body shows a skeleton and sets `aria-busy`. |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Title the Dialog with the action or decision: "Delete account?". | Use a vague title such as "Warning". |
-| Say what happens and whether it can be undone. | Hide the consequence in the body. |
-| Label buttons with verbs that match the title: "Delete recording", "Archive instead". | Use "Cancel", "Yes" or "No" in a Dialog footer. |
 
 ## Props
 

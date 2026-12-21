@@ -53,7 +53,7 @@ import { componentContext, contextLines, contextList, guideSlug } from './compon
 
 import { contextOf, escapes, expandPaths } from '../check-ds-usage.mjs';
 import { BARRELS, loadFacts } from './ds-facts.mjs';
-import { createPageFinder, pageText, readDocsPage, sectionText } from './docs-page.mjs';
+import { createPageFinder, foldedViewOf, pageText, readDocsPage, sectionText, withoutFolded } from './docs-page.mjs';
 import { FIND_TUNING, STOPWORDS, createRanker, rootOf, tokenize } from './ds-rank.mjs';
 import { INSTALL_FOLDER } from './ds-add.mjs';
 import { readIconLists } from './icon-lists.mjs';
@@ -450,7 +450,10 @@ export function buildDsIndex(root) {
   const pageOf = (name, source) => {
     if (!pages.has(name)) {
       const rel = findPage({ name, source });
-      pages.set(name, rel ? { path: rel, page: readDocsPage(fs.readFileSync(path.join(root, rel), 'utf8'), { root, file: rel }) } : null);
+      if (rel) {
+        const page = foldedViewOf(readDocsPage(fs.readFileSync(path.join(root, rel), 'utf8'), { root, file: rel }), name);
+        pages.set(name, { path: page.foldedView ? null : rel, page });
+      } else pages.set(name, null);
     }
     return pages.get(name);
   };
@@ -498,7 +501,7 @@ export function buildDsIndex(root) {
     const srcFile = home.source ?? a.source;
     const src = srcFile ? readIf(path.join(root, srcFile)) : null;
     const liveSummary = src && a.kind !== 'template' ? (jsdocFor(src, implSymbol(src, homeName)) || null) : a.summary;
-    const rankPage = pageOf(r.name, a.source)?.page;
+    const rankPage = withoutFolded(pageOf(r.name, a.source)?.page ?? null);
     const docs = pageOf(homeName, srcFile);
     const edges = context.edges[homeName];
     const manifestForRender =

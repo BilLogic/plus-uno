@@ -80,9 +80,6 @@
       "Object",
       "Tile"
     ],
-    "Layout and structure": [
-      "Page header"
-    ],
     "Progress and loading": [
       "Progress bar",
       "Progress ring",
@@ -112,9 +109,6 @@
       "Pagination",
       "Tabs"
     ],
-    "Overlays and layering": [
-      "Popup"
-    ],
     "Tags": [
       "Change tag",
       "Count tag",
@@ -135,8 +129,8 @@
       "Table",
       "Static table",
       "Dynamic table",
-      "Tree",
       "Tree table",
+      "Tree",
       "Timeline",
       "Waterfall"
     ],
@@ -159,6 +153,11 @@
     "Text and data display": "present text, records or data for reading",
     "Utilities": "help other parts look or read right, with no content job of their own"
   },
+  "$categorySeeAlsoComment": "A pointer from a category to a part that lives elsewhere. Rendered as a See also line in each generated category index.",
+  "categorySeeAlso": {
+    "Messaging": "For an AI suggestion the person accepts or dismisses, see Suggestion under AI UI.",
+    "Text and data display": "For an assistant's reply with its sources, see AI message under AI UI."
+  },
   "$aiComponentsComment": "AI components: titled AI UI/Components/<name>, folder lives under components/ai/ (check:storybook-categories).",
   "$rootSourcesComment": "Source folders (or file prefixes) of each shared root. A page titled under one of these roots sits in one of its sources, and a page in a source is titled under that root (check:storybook-categories).",
   "rootSources": {
@@ -170,6 +169,9 @@
       "design-system/src/templates/Modal/",
       "design-system/src/templates/Panel/",
       "design-system/src/templates/Popup/",
+      "design-system/src/components/layout-and-structure/PageHeader/",
+      "design-system/src/components/messaging/Dialog/",
+      "design-system/src/components/overlays-and-layering/",
       "design-system/src/templates/HeadingOutline",
       "design-system/src/storybook-docs/templates/"
     ],
@@ -298,6 +300,10 @@
         "Overview",
         "Frame",
         "Page",
+        [
+          "Page",
+          "Page header"
+        ],
         "Section",
         [
           "Section"
@@ -305,7 +311,8 @@
         "Card",
         "Modal",
         [
-          "Modal"
+          "Modal",
+          "Dialog"
         ],
         "Panel",
         [
@@ -313,7 +320,10 @@
         ],
         "Popup",
         [
-          "Popup"
+          "Popup",
+          "Popup component",
+          "Dismissal",
+          "Behavior"
         ]
       ],
       "Buttons",
@@ -391,10 +401,6 @@
         "Object",
         "Tile"
       ],
-      "Layout and structure",
-      [
-        "Page header"
-      ],
       "Progress and loading",
       [
         "Progress bar",
@@ -407,7 +413,6 @@
       "Messaging",
       [
         "Banner",
-        "Dialog",
         "Empty state",
         "Flag",
         "Inline message",
@@ -429,10 +434,6 @@
         ],
         "Pagination",
         "Tabs"
-      ],
-      "Overlays and layering",
-      [
-        "Popup"
       ],
       "Tags",
       [
@@ -460,10 +461,14 @@
         "Heading",
         "Sortable list",
         "Table",
-        "Static table",
-        "Dynamic table",
+        [
+          "Table",
+          "Static table",
+          "Dynamic table",
+          "Tree table",
+          "Table shell"
+        ],
         "Tree",
-        "Tree table",
         "Timeline",
         "Waterfall"
       ],

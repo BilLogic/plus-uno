@@ -10,7 +10,7 @@ import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.
 import { DemoLabel } from '@/storybook-docs/lib/template-demo';
 
 export default {
-    title: 'Components/Overlays and layering/Popup',
+    title: 'Components/Containers/Popup/Popup component',
     component: Popup,
     tags: ['!dev', '!autodocs'],
     parameters: {

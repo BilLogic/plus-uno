@@ -1,5 +1,5 @@
 import React from 'react';
-import { FilterButton, Icon, SearchField, StaticTable } from '@/components';
+import { DynamicTable, FilterButton, Icon, SearchField, StaticTable, TreeTable } from '@/components';
 import { Card, Section, Table } from '@/templates';
 
 /**
@@ -244,5 +244,171 @@ export const TreeAsExpandable = () => (
                 { content: 31, align: 'number' },
             ],
         ]}
+    />
+);
+
+/* ----------------------------------------------------- component practices */
+
+const chargeHeaders = [
+    { text: 'Session date' },
+    { text: 'Student' },
+    { text: 'Amount', align: 'number' },
+];
+
+const chargeRows = [
+    ['Jul 3', 'Priya Nair', { content: '$32.00', align: 'number' }],
+    ['Jul 9', 'Marcus Lee', { content: '$6.50', align: 'number' }],
+];
+
+export const RightAlignedNumbers = () => (
+    <StaticTable headers={chargeHeaders} rows={chargeRows} />
+);
+
+export const LeftAlignedNumbers = () => (
+    <StaticTable
+        headers={[
+            { text: 'Session date' },
+            { text: 'Student' },
+            { text: 'Amount' },
+        ]}
+        rows={[
+            ['Jul 3', 'Priya Nair', '$32.00'],
+            ['Jul 9', 'Marcus Lee', '$6.50'],
+        ]}
+    />
+);
+
+export const SingleTitleColumn = () => (
+    <StaticTable headers={chargeHeaders} titleColumn={1} rows={chargeRows} />
+);
+
+export const EveryCellEmphasized = () => (
+    <StaticTable
+        headers={chargeHeaders}
+        rows={[
+            [
+                { content: 'Jul 3', emphasis: 'title' },
+                { content: 'Priya Nair', emphasis: 'title' },
+                { content: '$32.00', align: 'number', emphasis: 'title' },
+            ],
+        ]}
+    />
+);
+
+const noteHeaders = [{ text: 'Student' }, { text: 'Note' }];
+const longNote = 'Needs a longer session on fractions and ratios this week';
+
+export const SingleLineTruncatedCell = () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', inlineSize: 'var(--popup-max-width)', maxInlineSize: '100%' }}>
+        <StaticTable headers={noteHeaders} rows={[['Priya Nair', longNote]]} />
+    </div>
+);
+
+export const WrappedTableCell = () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', inlineSize: 'var(--popup-max-width)', maxInlineSize: '100%' }}>
+        <StaticTable headers={noteHeaders} rows={[['Priya Nair', { content: longNote, overflow: 'wrap' }]]} />
+    </div>
+);
+
+const sortHead = {
+    cells: [
+        { key: 'student', content: 'Student', isSortable: true },
+        { key: 'date', content: 'Date', isSortable: true },
+    ],
+};
+
+const keyedRows = [
+    ['Ava Thompson', 'Nov 2', 20261102],
+    ['Marcus Lee', 'Oct 24', 20261024],
+    ['Sofia Ramirez', 'Oct 9', 20261009],
+].map(([s, d, k]) => ({ key: s, cells: [{ key: s, content: s }, { key: k, content: d }] }));
+
+const plainRows = [
+    ['Ava Thompson', 'Nov 2'],
+    ['Marcus Lee', 'Oct 24'],
+    ['Sofia Ramirez', 'Oct 9'],
+].map(([s, d]) => ({ key: s, cells: [{ content: s }, { content: d }] }));
+
+export const SortableKeyColumn = () => (
+    <DynamicTable head={sortHead} rows={keyedRows} label="Sessions" defaultSortKey="date" defaultSortOrder="ascending" />
+);
+
+export const MissingSortKeyColumn = () => (
+    <DynamicTable head={sortHead} rows={plainRows} label="Sessions" defaultSortKey="date" defaultSortOrder="ascending" />
+);
+
+export const HelpfulEmptyTable = () => (
+    <DynamicTable head={sortHead} rows={[]} label="Sessions" emptyView="No sessions yet. They appear here once one is booked." />
+);
+
+export const VagueEmptyTable = () => (
+    <DynamicTable head={sortHead} rows={[]} label="Sessions" emptyView="No data" />
+);
+
+export const ServerPagedTable = () => (
+    <DynamicTable head={sortHead} rows={keyedRows} label="Sessions" rowsPerPage={3} totalRows={8500} />
+);
+
+export const ClientPagedLongList = () => (
+    <DynamicTable head={sortHead} rows={keyedRows} label="Sessions" rowsPerPage={3} />
+);
+
+const treeHead = { cells: [{ key: 'name', content: 'Name' }, { key: 'type', content: 'Type' }] };
+
+const treeItems = [
+    {
+        id: 'a',
+        cells: [{ content: 'Lincoln Middle' }, { content: 'School' }],
+        children: [
+            { id: 'a1', cells: [{ content: 'Grade 7 · Math' }, { content: 'Class' }] },
+            { id: 'a2', cells: [{ content: 'Grade 8 · Math' }, { content: 'Class' }] },
+        ],
+    },
+];
+
+const lazyItems = [{ id: 'b', cells: [{ content: 'Roosevelt K-8' }, { content: 'School' }], hasChildren: true }];
+
+export const ConsistentTreeColumns = () => (
+    <TreeTable head={treeHead} items={treeItems} label="Schools" defaultExpandedIds={['a']} />
+);
+
+export const DroppedTreeColumns = () => (
+    <TreeTable
+        head={treeHead}
+        items={[{ id: 'a', cells: [{ content: 'Lincoln Middle' }], children: [{ id: 'a1', cells: [{ content: 'Grade 7 · Math' }] }] }]}
+        label="Schools"
+        defaultExpandedIds={['a']}
+    />
+);
+
+export const LazyLoadedTree = () => (
+    <TreeTable
+        head={treeHead}
+        items={lazyItems}
+        label="Schools"
+        loadChildren={() => [{ id: 'b1', cells: [{ content: 'Kindergarten · Reading' }, { content: 'Class' }] }]}
+    />
+);
+
+export const MissingLoadChildren = () => (
+    <TreeTable head={treeHead} items={lazyItems} label="Schools" />
+);
+
+export const ExpandOnPlainRowPress = () => (
+    <TreeTable head={treeHead} items={treeItems} label="Schools" shouldExpandOnClick />
+);
+
+export const ExpandOnRowWithLink = () => (
+    <TreeTable
+        head={treeHead}
+        items={[
+            {
+                id: 'a',
+                cells: [{ content: <a key="l" href="#schools">Lincoln Middle</a> }, { content: 'School' }],
+                children: [{ id: 'a1', cells: [{ content: 'Grade 7 · Math' }, { content: 'Class' }] }],
+            },
+        ]}
+        label="Schools"
+        shouldExpandOnClick
     />
 );

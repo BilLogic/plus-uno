@@ -1129,10 +1129,9 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/messaging/Dialog/Dialog.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/Dialog",
         "source": "design-system/src/components/messaging/Dialog/Dialog.jsx",
-        "storybookId": "components-messaging-dialog--docs"
+        "storybookId": "components-containers-modal--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -1191,10 +1190,9 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/DynamicTable",
         "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
-        "storybookId": "components-text-and-data-display-dynamic-table--docs"
+        "storybookId": "components-text-and-data-display-table--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2130,10 +2128,9 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/PageHeader",
         "source": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx",
-        "storybookId": "components-layout-and-structure-page-header--docs"
+        "storybookId": "components-containers-page--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2183,10 +2180,9 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/overlays-and-layering/Popup/Popup.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/overlays-and-layering/Popup",
         "source": "design-system/src/components/overlays-and-layering/Popup/Popup.jsx",
-        "storybookId": "components-overlays-and-layering-popup--docs"
+        "storybookId": "components-containers-popup--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -3024,10 +3020,9 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/text-and-data-display/StaticTable/StaticTable.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/StaticTable",
         "source": "design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx",
-        "storybookId": "components-text-and-data-display-static-table--docs",
+        "storybookId": "components-text-and-data-display-table--docs",
         "props": {
           "size": {
             "type": "enum",
@@ -3617,10 +3612,9 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/TreeTable",
         "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
-        "storybookId": "components-text-and-data-display-tree-table--docs"
+        "storybookId": "components-text-and-data-display-table--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",

@@ -37,7 +37,7 @@ test('a category folder is its name in kebab case', () => {
 });
 
 /** A throwaway repo with the given files, tracked, so `git ls-files` sees them. */
-function fixture(files) {
+function fixture(files, extraSources = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-categories-'));
   const taxonomy = {
     componentGroups: { 'Forms and inputs': [], Tags: [] },
@@ -46,6 +46,7 @@ function fixture(files) {
       'Components/Containers': ['design-system/src/templates/Frame', 'design-system/src/storybook-docs/templates/'],
       Patterns: ['design-system/src/storybook-docs/patterns/'],
       Flows: ['design-system/src/flows/'],
+      ...extraSources,
     },
     storySortOrder: [
       'Get started',
@@ -85,6 +86,21 @@ const messages = (root) => run({ repoRoot: root }).map((f) => f.message);
 
 test('a fixture with only good titles is green', () => {
   assert.deepEqual(messages(fixture({})), []);
+});
+
+test('a story in another category\'s folder is green only when its folder is a listed source of its own category', () => {
+  const files = { 'design-system/src/components/forms-and-inputs/Chip.stories.jsx': story('Components/Tags/Chip') };
+  const unlisted = messages(fixture(files));
+  assert.ok(unlisted.some((m) => m.includes('Chip.stories.jsx') && m.includes('lives in forms-and-inputs/')), unlisted.join('\n'));
+  const listed = messages(fixture(files, { 'Components/Tags': ['design-system/src/components/forms-and-inputs/Chip.'] }));
+  assert.deepEqual(listed, []);
+});
+
+test('a folder that is no category stays only while a rootSources entry lists it', () => {
+  const files = { 'design-system/src/components/old-home/Part/Part.jsx': '' };
+  const unlisted = messages(fixture(files));
+  assert.ok(unlisted.some((m) => m.includes('old-home/') && m.includes('is not a category folder')), unlisted.join('\n'));
+  assert.deepEqual(messages(fixture(files, { 'Components/Tags': ['design-system/src/components/old-home/Part/'] })), []);
 });
 
 test('a retired group, a wrong folder, Title Case and a retired path each go red', () => {

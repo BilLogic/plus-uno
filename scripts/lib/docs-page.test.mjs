@@ -589,3 +589,57 @@ The ring sits outside the field.
   assert.match(focus, /^Don't: A filled field reads as selected\.$/m);
   assert.doesNotMatch(focus, /BorderStories|DoDontStory/);
 });
+
+// A component whose docs page folded into another page reads only its own sections of it.
+import { foldedViewOf } from './docs-page.mjs';
+
+const FOLDED_PAGE_SOURCE = `export const foldedFigmaMeta = {"Dialog": {"view": {"prefix": "Dialog", "rules": ["Keep Close on a Dialog."]}}};
+
+## Usage
+
+The page's own usage.
+
+### Dialog usage
+
+The dialog's usage.
+
+## Best practices
+
+### Open a Modal only from a person's action.
+
+The page's rule.
+
+### Keep Close on a Dialog.
+
+The dialog's rule.
+
+## Accessibility
+
+### Dialog accessibility
+
+The dialog's focus.
+`;
+
+test('a folded component reads its own usage, rules and accessibility, and a component with no view reads the page', () => {
+  const page = readDocsPage(FOLDED_PAGE_SOURCE);
+  const view = foldedViewOf(page, 'Dialog');
+  assert.equal(sectionText(view, 'Usage').trim(), "The dialog's usage.");
+  assert.deepEqual(view.rules.map((r) => r.sentence), ['Keep Close on a Dialog.']);
+  assert.match(sectionText(view, 'Best practices'), /The dialog's rule\./);
+  assert.doesNotMatch(sectionText(view, 'Best practices'), /The page's rule\./);
+  assert.equal(sectionText(view, 'Accessibility').trim(), "The dialog's focus.");
+  assert.equal(foldedViewOf(page, 'Modal'), page);
+});
+
+import { withoutFolded } from './docs-page.mjs';
+
+test('the page without its folded sections ranks its own subject, and a folded component\'s view is left whole', () => {
+  const page = readDocsPage(FOLDED_PAGE_SOURCE);
+  const own = withoutFolded(page);
+  assert.doesNotMatch(sectionText(own, 'Usage'), /The dialog's usage\./);
+  assert.match(sectionText(own, 'Usage'), /The page's own usage\./);
+  assert.deepEqual(own.rules.map((r) => r.sentence), ["Open a Modal only from a person's action."]);
+  assert.equal(sectionText(own, 'Accessibility').trim(), '');
+  assert.equal(withoutFolded(foldedViewOf(page, 'Dialog')).rules.length, 1);
+  assert.equal(withoutFolded(null), null);
+});

@@ -14,16 +14,10 @@ Also asked as: basic table.
 
 **Stories:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.stories.jsx` — Overview, Striped, Bordered, Sizes, FramedAndLines, Cells, RowStates, Summary, Static, HeadCells, Rest, Hovered, Pressed, Focused, Disabled, Invalid, Interactive, Overflow, OverflowWrappedHeader
 
-**Storybook page:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.mdx`
-
 ## Usage
 
 Use `StaticTable` for a grid people only read: a record, a summary, a rate
 card.
-
-## Alternatives
-
-- For a table people sort or filter or page, use `Table`.
 
 ## Best practices
 
@@ -55,10 +49,6 @@ Don't: Every cell wrapped, so rows grow uneven.
 
 ## Related
 
-- `StatusTag`: use when showing a record's condition inside a cell.
-- `CountTag`: use when showing a numeric count inside a cell.
-- Table: use when choosing between Static, Dynamic and Tree tables.
-
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
@@ -68,7 +58,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 3. **Cell.** Text, a number, an icon or any node, with optional secondary text and an `elemBefore` slot.
 4. **Summary row.** One calculation per column, muted, with no rule under it.
 
-### States
+#### States
 
 | State | What changes |
 | --- | --- |
@@ -79,7 +69,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | Disabled | Disabled ink, no pointer events, `aria-disabled`. |
 | Invalid | A cell with `state: 'error'` takes the danger ink. |
 
-### Tokens
+#### Tokens
 
 | Part | Token |
 | --- | --- |
@@ -90,15 +80,6 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | Hairlines | `--ds-border` |
 | Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
 | Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Title the one column that names the record. | Bold several columns. |
-| Right-align numbers and keep units in the header. | Left-align numbers or repeat units in every cell. |
-| Keep a cell to one line; let long text truncate with its tooltip. | Wrap every cell. |
-| Use a dash for an empty cell. | Leave a cell blank or write "N/A". |
 
 ## Props
 

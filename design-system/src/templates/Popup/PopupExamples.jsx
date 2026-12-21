@@ -92,3 +92,31 @@ export const FormInPopup = () => (
         </div>
     </Popup>
 );
+
+export const StringTriggerPopup = () => (
+    <Popup trigger="What is this?">A short definition.</Popup>
+);
+
+export const DivTriggerPopup = () => (
+    <Popup trigger={<div>What is this?</div>}>A short definition.</Popup>
+);
+
+export const ShortPopupBody = () => (
+    <Popup title="Session 12" trigger="Session details" placement="bottom">
+        Ran 45 minutes over.
+    </Popup>
+);
+
+export const LongPopupBody = () => (
+    <Popup title="Do you want to change the session length?" trigger="Session details" placement="bottom">
+        Pick a new length for this session and for every session after it, then add a note for the tutor explaining why the change was made.
+    </Popup>
+);
+
+export const DescriptivePopupTrigger = () => (
+    <Popup trigger="What is this?">A short definition.</Popup>
+);
+
+export const VaguePopupTrigger = () => (
+    <Popup trigger="Click here">A short definition.</Popup>
+);
