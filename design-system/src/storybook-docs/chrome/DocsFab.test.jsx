@@ -76,7 +76,7 @@ describe('DocsFab', () => {
     it('activates a link with Space and closes the menu', async () => {
         const { user } = await openFab();
         const [marketplace] = await screen.findAllByRole('menuitem');
-        const click = vi.fn((e) => e.preventDefault());
+        const click = vi.fn();
         marketplace.addEventListener('click', click);
         await user.keyboard('{ArrowDown}');
         await waitFor(() => expect(marketplace).toHaveFocus());
