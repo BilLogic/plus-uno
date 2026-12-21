@@ -257,7 +257,7 @@ export default function AddTutorsModal({
                         label="First name"
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
-                        isInvalid={isFirstNameEmpty}
+                        invalid={isFirstNameEmpty}
                         errorMessage={isFirstNameEmpty ? 'Enter a first name' : undefined}
                     />
 
@@ -266,7 +266,7 @@ export default function AddTutorsModal({
                         label="Last name"
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
-                        isInvalid={isLastNameEmpty}
+                        invalid={isLastNameEmpty}
                         errorMessage={isLastNameEmpty ? 'Enter a last name' : undefined}
                     />
 
@@ -288,20 +288,20 @@ export default function AddTutorsModal({
                             placeholder="name@example.edu"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            isInvalid={isEmailEmpty || isDuplicateEmail}
+                            invalid={isEmailEmpty || isDuplicateEmail}
                             errorMessage={
                                 isDuplicateEmail ? (
                                     <span>
                                         Use a different email, or{' '}
-                                        {/* The span takes the link's click, by mouse or Enter: Link declares no onClick. */}
-                                        <span
+                                        <Link
+                                            href="#tutor-marcus-chen"
                                             onClick={(event) => {
                                                 event.preventDefault();
                                                 onOpenTutor?.(SAMPLE_DUPLICATE_TUTOR);
                                             }}
                                         >
-                                            <Link href="#tutor-marcus-chen">open Marcus Chen’s profile</Link>
-                                        </span>
+                                            open Marcus Chen’s profile
+                                        </Link>
                                         .
                                     </span>
                                 ) : isEmailEmpty ? (
@@ -320,7 +320,7 @@ export default function AddTutorsModal({
                         id={`${id}-supervisor`}
                         label="Assigned supervisor"
                         value={supervisor}
-                        isReadOnly
+                        readOnly
                         placeholder="—"
                         caption="Set by the supervisor rule for the tutor’s university and last name."
                     />
@@ -502,7 +502,7 @@ export default function AddTutorsModal({
                                         fixControl = (
                                             <TextField
                                                 spacing="compact"
-                                                isInvalid={Boolean(currentVal && !isEmailValid)}
+                                                invalid={Boolean(currentVal && !isEmailValid)}
                                                 value={currentVal}
                                                 onChange={(e) => handleEmailFixChange(row.id, e.target.value)}
                                                 onKeyDown={(e) => {

@@ -23,6 +23,10 @@ eyes, key caps and line ends keep their shape; specks under TURD pixels are
 dropped; each color becomes one potrace layer, stacked light to dark with no
 seams.
 
+FRINGE (off by default) clears a thin pink line left outside the outline by
+the source drawing. All scenes but all-caught-up, couldnt-load-object and
+generating-trust, which have no such line, are traced with FRINGE=16.
+
 On white-paper scenes the paper outside the drawing (flood-filled from the
 corners named in SEEDS) is left transparent, and the soft blob behind the
 drawing takes --ds-surface-sunken, so a scene sits on any surface and follows
@@ -77,6 +81,56 @@ if FINE:
     idx=[(f if f in dark else o) if o in dark else (f if f not in dark else o) for o,f in zip(fine,pim.get_flattened_data())]
 else:
     idx=[o if o in ink else f for o,f in zip(idx,pim.get_flattened_data())]
+# Some source drawings carry a thin pink line outside the outline, left over
+# from generation. FRINGE=n gives every pink patch at most n pixels deep back
+# to the light color it borders, so the outline meets the background with no
+# gap. Pink that belongs in the drawing (a plug, a cable) is deeper and stays.
+FRINGE=int(os.environ.get('FRINGE','0'))
+if FRINGE:
+    from collections import deque
+    around=lambda p: [q for q in ((p-1) if p%W else -1,(p+1) if p%W<W-1 else -1,p-W,p+W) if 0<=q<W*H]
+    pink=set(k for k in range(K) if cols[k][0]-cols[k][1]>60 and cols[k][2]-cols[k][1]>=15)
+    light=set(k for k in range(K) if k not in pink and 0.2126*cols[k][0]+0.7152*cols[k][1]+0.0722*cols[k][2]>=130)
+    # solid: light pixels in a flat area, not in a sliver of blended edge color
+    solid=bytearray(W*H)
+    for k in light:
+        m=Image.new('L',(W,H)); m.putdata([255 if v==k else 0 for v in idx])
+        m=m.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))
+        for p,v in enumerate(m.get_flattened_data()):
+            if v: solid[p]=1
+    seen=bytearray(W*H)
+    for s0 in range(W*H):
+        if seen[s0] or idx[s0] not in pink: continue
+        comp=[s0]; seen[s0]=1
+        for p in comp:
+            for q in around(p):
+                if not seen[q] and idx[q] in pink: seen[q]=1; comp.append(q)
+        left=set(comp); ring=[p for p in comp if any(q not in left for q in around(p))]; depth=0
+        while ring:
+            depth+=1; left.difference_update(ring)
+            ring=list(set(q for p in ring for q in around(p) if q in left))
+        if depth>FRINGE: continue
+        # take in the blended slivers within a few pixels of the patch, then
+        # grow the bordering flat colors inward until it is filled
+        left=set(comp); ring=comp
+        for _ in range(6):
+            ring=list(set(q for p in ring for q in around(p) if q not in left and idx[q] in light and not solid[q]))
+            left.update(ring)
+        dq=deque(q for p in left for q in around(p) if q not in left and solid[q])
+        while dq:
+            p=dq.popleft()
+            for q in around(p):
+                if q in left: left.discard(q); idx[q]=idx[p]; dq.append(q)
+        # where that leaves two different fills touching across a break in the
+        # outline, draw the outline's own color along the line where they meet
+        fill=lambda p: 'paper' if min(cols[idx[p]])>226 else idx[p]
+        patch=set(comp)
+        edge=[idx[q] for p in comp for q in around(p) if idx[q] not in pink and idx[q] not in light]
+        seam=set(p for p in comp if any(idx[q] in light and fill(q)!=fill(p) for q in around(p)))
+        for _ in range(5): seam|=set(q for p in seam for q in around(p) if q in patch)
+        if edge:
+            ink_c=max(set(edge),key=edge.count)
+            for p in seam: idx[p]=ink_c
 B=6
 paper=li if cols[li]==(255,255,255) else None
 BLOB=int(os.environ.get('BLOB','226'))  # lightest channel above this: a paper tint, not a drawn color

@@ -55,8 +55,8 @@ const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) =>
                 title={recording.tutor}
                 actions={(
                     <>
-                        <PanelUpAction ref={previousRef} onClick={step('previous', onPrevious)} isDisabled={!onPrevious} />
-                        <PanelDownAction ref={nextRef} onClick={step('next', onNext)} isDisabled={!onNext} />
+                        <PanelUpAction ref={previousRef} onClick={step('previous', onPrevious)} disabled={!onPrevious} />
+                        <PanelDownAction ref={nextRef} onClick={step('next', onNext)} disabled={!onNext} />
                         <PanelCloseAction onClick={onClose} />
                     </>
                 )}
@@ -242,7 +242,7 @@ export const CoachingPageBody = ({
             </Page>
             {host && (
                 <PanelOverlay
-                    isOpen={Boolean(open)}
+                    open={Boolean(open)}
                     onOpenChange={(next) => { if (!next) close(); }}
                     placement="end"
                     label={open?.tutor ?? 'Recording'}

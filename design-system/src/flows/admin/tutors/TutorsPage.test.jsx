@@ -496,7 +496,7 @@ describe('Flows › Admin › Tutors', () => {
                 <TutorsPage
                     tutors={MY_TUTORS}
                     defaultFilters={{ missing: 'Any' }}
-                    defaultExportModal={{ isOpen: true, mode: 'list' }}
+                    defaultExportModal={{ open: true, mode: 'list' }}
                 />
             );
 
@@ -587,7 +587,7 @@ describe('Flows › Admin › Tutors', () => {
         });
 
         it('renders in-place overlay making content behind inert', async () => {
-            render(<TutorsPage tutors={MY_TUTORS} defaultExportModal={{ isOpen: true, mode: 'list' }} />);
+            render(<TutorsPage tutors={MY_TUTORS} defaultExportModal={{ open: true, mode: 'list' }} />);
 
             const dialog = await screen.findByRole('dialog', { name: 'Export tutors' });
             expect(dialog).toBeInTheDocument();

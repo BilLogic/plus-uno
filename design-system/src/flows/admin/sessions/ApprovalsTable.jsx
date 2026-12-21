@@ -209,8 +209,8 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                     title={d.title}
                     actions={(
                         <>
-                            <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} isDisabled={!onPrevious} />
-                            <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} isDisabled={!onNext} />
+                            <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
+                            <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
                             <PanelCloseAction onClick={onClose} />
                         </>
                     )}
@@ -1098,7 +1098,7 @@ const ApprovalsTable = ({
             {overlayHost && modal && createPortal(modal, overlayHost)}
             {layer && (
                 <PanelOverlay
-                    isOpen={Boolean(selected)}
+                    open={Boolean(selected)}
                     // Under the Modal nothing closes the Panel: a press or an Escape there is the Modal's.
                     onOpenChange={(isOpen) => { if (!isOpen && !coveredRef.current) setSelectedId(null); }}
                     placement="end"

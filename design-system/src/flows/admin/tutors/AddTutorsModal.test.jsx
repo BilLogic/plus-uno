@@ -136,6 +136,28 @@ describe('AddTutorsModal', () => {
             expect(onOpenTutor).toHaveBeenCalledWith(SAMPLE_DUPLICATE_TUTOR);
         });
 
+        it('takes the profile link’s click on the Link itself: it opens the tutor and stays on the page', () => {
+            const onOpenTutor = vi.fn();
+            render(
+                <AddTutorsModal
+                    show
+                    onClose={vi.fn()}
+                    initialValues={SAMPLE_DUPLICATE_TUTOR}
+                    onOpenTutor={onOpenTutor}
+                />
+            );
+
+            const sentence = screen.getByText(/Use a different email, or/);
+            const profileLink = screen.getByRole('link', { name: 'open Marcus Chen’s profile' });
+            // No wrapper catches the click: the Link sits straight in the sentence.
+            expect(profileLink.parentElement).toBe(sentence);
+
+            // fireEvent returns false when the handler called preventDefault: the hash link does not navigate.
+            expect(fireEvent.click(profileLink)).toBe(false);
+            expect(onOpenTutor).toHaveBeenCalledTimes(1);
+            expect(onOpenTutor).toHaveBeenCalledWith(SAMPLE_DUPLICATE_TUTOR);
+        });
+
         it('renders failed add state with danger SectionMessage, kept entries, and "Try again" button', () => {
             render(
                 <AddTutorsModal
