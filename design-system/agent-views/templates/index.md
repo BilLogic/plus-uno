@@ -2,7 +2,7 @@
 
 # Containers
 
-- [Overview](../undefined/TemplatesOverview.md)
+- [Overview](TemplatesOverview.md)
 - [Card](../../src/templates/Card/index.md)
 - [Frame](../../src/templates/Frame/index.md)
 - [Modal](../../src/templates/Modal/index.md)
