@@ -722,6 +722,8 @@ export const DS_FACTS: BakedDsFacts = {
 ["--popup-width-sm","--popup-width-3-col"],
 ["--popup-width-md","--popup-width-4-col"],
 ["--popup-width-lg","--popup-width-4-col"],
+["--dialog-body-ring-room","--modal-body-ring-room"],
+["--dialog-max-height","--modal-max-height"],
 ["--element-pad-x-xs","--pad-x-xs"],
 ["--element-pad-x-sm","--pad-x-sm"],
 ["--element-pad-x-md","--pad-x-md"],

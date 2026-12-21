@@ -176,7 +176,7 @@ Events: `onTabChange`, `onClose`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dialog-body-min-height` · `--dialog-body-ring-room` · `--dialog-inline-sm` · `--dialog-max-height` · `--dialog-pad` · `--dialog-radius` · `--dialog-shadow` · `--dialog-stack-md` · `--dialog-stack-sm` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--plus-overlay-max-height`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dialog-body-min-height` · `--dialog-inline-sm` · `--dialog-pad` · `--dialog-radius` · `--dialog-shadow` · `--dialog-stack-md` · `--dialog-stack-sm` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--modal-body-ring-room` · `--modal-max-height` · `--plus-overlay-max-height`
 
 From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these through the token layer, never with a literal.
 

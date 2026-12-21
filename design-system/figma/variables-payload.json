@@ -9,6 +9,16 @@
       "from": "opacity",
       "to": "color / opacity",
       "note": "the disabled-opacity variable moves here; code's --ds-opacity-disabled is unaffected"
+    },
+    {
+      "from": "spacing / templates",
+      "to": "spacing / components",
+      "note": "templates tier merged into components (containers live inside Components)"
+    },
+    {
+      "from": "color / templates",
+      "to": "color / semantics",
+      "note": "templates tier merged into components; component colors live in color / semantics"
     }
   ],
   "collections": [
@@ -361,7 +371,7 @@
       ]
     },
     {
-      "name": "spacing / templates",
+      "name": "spacing / components",
       "variables": [
         {
           "name": "Frame/head-band",
@@ -431,6 +441,34 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--page-pad-y-default)"
+          }
+        },
+        {
+          "name": "Page/border-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--page-border-width)"
+          }
+        },
+        {
+          "name": "Page/text-line",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--page-text-line)"
+          }
+        },
+        {
+          "name": "Page/header-stack",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--page-header-stack)"
+          }
+        },
+        {
+          "name": "Page/header-gap",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--page-header-gap)"
           }
         },
         {
@@ -553,6 +591,41 @@
           }
         },
         {
+          "name": "Table/overflow-reach",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-overflow-reach)"
+          }
+        },
+        {
+          "name": "Table/cell-max-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-cell-max-width)"
+          }
+        },
+        {
+          "name": "Table/fit-cell-max-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-fit-cell-max-width)"
+          }
+        },
+        {
+          "name": "Table/fill-cell-min-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-fill-cell-min-width)"
+          }
+        },
+        {
+          "name": "Table/message-gap",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-message-gap)"
+          }
+        },
+        {
           "name": "Blanket/pad-x",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -616,71 +689,10 @@
           }
         },
         {
-          "name": "Page/border-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--page-border-width)"
-          }
-        },
-        {
-          "name": "Table/overflow-reach",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-overflow-reach)"
-          }
-        },
-        {
           "name": "Modal/body-min-height",
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--modal-body-min-height)"
-          }
-        },
-        {
-          "name": "Popup/radius",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--popup-radius)"
-          }
-        },
-        {
-          "name": "Popup/width-3-col",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--popup-width-3-col)"
-          }
-        },
-        {
-          "name": "Popup/width-4-col",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--popup-width-4-col)"
-          }
-        }
-      ]
-    },
-    {
-      "name": "spacing / components",
-      "variables": [
-        {
-          "name": "Button/radius-default",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--button-radius-default)"
-          }
-        },
-        {
-          "name": "Button/radius-compact",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--button-radius-compact)"
-          }
-        },
-        {
-          "name": "Button/radius-spacious",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--button-radius-spacious)"
           }
         },
         {
@@ -751,6 +763,69 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--dialog-shadow)"
+          }
+        },
+        {
+          "name": "Popup/radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--popup-radius)"
+          }
+        },
+        {
+          "name": "Popup/width-3-col",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--popup-width-3-col)"
+          }
+        },
+        {
+          "name": "Popup/width-4-col",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--popup-width-4-col)"
+          }
+        },
+        {
+          "name": "Popup/min-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--popup-min-width)"
+          }
+        },
+        {
+          "name": "Popup/max-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--popup-max-width)"
+          }
+        },
+        {
+          "name": "Popup/clip-reach",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--popup-clip-reach)"
+          }
+        },
+        {
+          "name": "Button/radius-default",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--button-radius-default)"
+          }
+        },
+        {
+          "name": "Button/radius-compact",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--button-radius-compact)"
+          }
+        },
+        {
+          "name": "Button/radius-spacious",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--button-radius-spacious)"
           }
         },
         {
@@ -1405,27 +1480,6 @@
           }
         },
         {
-          "name": "Popup/min-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--popup-min-width)"
-          }
-        },
-        {
-          "name": "Popup/max-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--popup-max-width)"
-          }
-        },
-        {
-          "name": "Popup/clip-reach",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--popup-clip-reach)"
-          }
-        },
-        {
           "name": "Ai/chat-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -1461,59 +1515,10 @@
           }
         },
         {
-          "name": "Page/text-line",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--page-text-line)"
-          }
-        },
-        {
           "name": "Inbox/width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--inbox-width)"
-          }
-        },
-        {
-          "name": "Table/cell-max-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-cell-max-width)"
-          }
-        },
-        {
-          "name": "Table/fit-cell-max-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-fit-cell-max-width)"
-          }
-        },
-        {
-          "name": "Table/fill-cell-min-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-fill-cell-min-width)"
-          }
-        },
-        {
-          "name": "Table/message-gap",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-message-gap)"
-          }
-        },
-        {
-          "name": "Page/header-stack",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--page-header-stack)"
-          }
-        },
-        {
-          "name": "Page/header-gap",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--page-header-gap)"
           }
         },
         {

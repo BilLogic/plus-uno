@@ -1,5 +1,5 @@
 ---
-summary: Token ladder (ADR-038) — every token across all four tiers, by group
+summary: Token ladder (ADR-038) — every token across all three tiers, by group
 ---
 
 <!-- Tier: 2 -->
@@ -7,9 +7,9 @@ summary: Token ladder (ADR-038) — every token across all four tiers, by group
 
 Generated from `scripts/lib/tokens/plan.mjs`'s `TOKEN_LADDER` by `npm run generate:design-tokens` — never hand-edit.
 
-One plan, four tiers, most general to most specific: **primitives** (`--space-*` / `--radius-*` / `--stroke-*` / `--size-*`, Figma-sourced, `generate-all-tokens.js`) -> **semantics** -> **templates** -> **components**, plus **layers** as its own z-index family. Figma collection names: `spacing / primitives`, `spacing / semantics`, `spacing / templates`, `spacing / components`, `layers`.
+One plan, three tiers, most general to most specific: **primitives** (`--space-*` / `--radius-*` / `--stroke-*` / `--size-*`, Figma-sourced, `generate-all-tokens.js`) -> **semantics** -> **components**, plus **layers** as its own z-index family. Figma collection names: `spacing / primitives`, `spacing / semantics`, `spacing / components`, `layers`.
 
-Every token below is declared by the generator in `design-system/src/tokens/ladder/_semantics.scss`, `_templates.scss`, `_components.scss` or `_layers.scss`, with its own value, except a row marked *declared elsewhere*, whose name its own source file already declares.
+Every token below is declared by the generator in `design-system/src/tokens/ladder/_semantics.scss`, `_components.scss` or `_layers.scss`, with its own value, except a row marked *declared elsewhere*, whose name its own source file already declares.
 
 ## Semantics
 
@@ -90,266 +90,261 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Size | `--control-xl` |  |
 | Size | `--footer-height` |  |
 
-## Templates
-
-| Group | Token | Note |
-|---|---|---|
-| Frame | `--frame-head-band` | 36: the top band the Sidebar logo row and the page's first line share |
-| Frame | `--frame-sidebar-width` |  |
-| Frame | `--frame-sidebar-pad` | the Sidebar pads 12 on every side |
-| Frame | `--frame-sidebar-row-gap` | two Sidebar rows sit 2 apart |
-| Frame | `--frame-sidebar-title-gap` | a section title sits on its list like a row, 2 above it |
-| Frame | `--frame-sidebar-group-gap` | two Sidebar groups sit 20 apart |
-| Frame | `--frame-sidebar-row-radius` | the rounding of a Sidebar row (8) |
-| Frame | `--frame-footer-height` | 52: the multi-step footer under its hairline |
-| Page | `--page-pad` (declared elsewhere) |  |
-| Page | `--page-pad-x-compact` |  |
-| Page | `--page-pad-y-default` |  |
-| Page | `--page-stack-sm` (declared elsewhere) |  |
-| Page | `--page-stack-md` (declared elsewhere) |  |
-| Page | `--page-stack-lg` (declared elsewhere) |  |
-| Panel | `--panel-min-width` | the narrowest the splitter allows (320) |
-| Panel | `--panel-width-default` | the width a Panel opens at (400) |
-| Panel | `--panel-max-width` | the widest the splitter allows (640) |
-| Panel | `--panel-pad` |  |
-| Panel | `--panel-pad-y` |  |
-| Panel | `--panel-subheader-pad-y` |  |
-| Panel | `--panel-inline-sm` |  |
-| Panel | `--panel-inline-md` |  |
-| Panel | `--panel-inline-lg` |  |
-| Section | `--section-stack-sm` (declared elsewhere) |  |
-| Section | `--section-stack-md` (declared elsewhere) |  |
-| Section | `--section-stack-lg` (declared elsewhere) |  |
-| Section | `--section-min-width-main` (declared elsewhere) |  |
-| Section | `--section-min-width-side` (declared elsewhere) |  |
-| Card | `--card-pad` |  |
-| Card | `--card-stack-sm` (declared elsewhere) |  |
-| Card | `--card-stack-md` (declared elsewhere) |  |
-| Card | `--card-stack-lg` (declared elsewhere) |  |
-| Card | `--card-inline-sm` (declared elsewhere) |  |
-| Card | `--card-inline-md` (declared elsewhere) |  |
-| Card | `--card-inline-lg` (declared elsewhere) |  |
-| Card | `--card-min-width-sm` (declared elsewhere) |  |
-| Card | `--card-min-width-md` (declared elsewhere) |  |
-| Card | `--card-min-width-lg` (declared elsewhere) |  |
-| Card | `--card-radius` |  |
-| Card | `--card-surface-sunken` |  |
-| Card | `--card-surface-default` |  |
-| Card | `--card-surface-raised` |  |
-| Card | `--card-surface-raised-hovered` |  |
-| Card | `--card-surface-raised-pressed` |  |
-| Card | `--card-surface-overlay` |  |
-| Card | `--card-border-default` |  |
-| Card | `--card-border-width` |  |
-| Card | `--card-shadow-raised` |  |
-| Card | `--card-shadow-overlay` |  |
-| Card | `--card-text` |  |
-| Card | `--card-text-subtle` |  |
-| Card | `--card-title-font-lg` |  |
-| Card | `--card-description-font` |  |
-| Table | `--table-pad-x-cell` (declared elsewhere) |  |
-| Table | `--table-pad-y-cell` (declared elsewhere) |  |
-| Table | `--table-indent` (declared elsewhere) |  |
-| Table | `--table-radius` |  |
-| Table | `--table-pad-x-footer` (declared elsewhere) |  |
-| Table | `--table-inline` |  |
-| Table | `--table-stack` |  |
-| Table | `--table-footer-height` |  |
-| Table | `--table-min-width-title` (declared elsewhere) |  |
-| Table | `--table-empty-surface` |  |
-| Table | `--table-empty-radius` |  |
-| Blanket | `--blanket-pad-x` |  |
-| Blanket | `--blanket-pad-y` |  |
-| Blanket | `--blanket-fill` |  |
-| Blanket | `--blanket-max-height-modal` | a calc() of the pad above: code only, no Figma variable |
-| Modal | `--modal-pad` |  |
-| Modal | `--modal-stack-sm` (declared elsewhere) |  |
-| Modal | `--modal-stack-md` (declared elsewhere) |  |
-| Modal | `--modal-stack-lg` (declared elsewhere) |  |
-| Modal | `--modal-inline-sm` (declared elsewhere) |  |
-| Modal | `--modal-inline-md` (declared elsewhere) |  |
-| Modal | `--modal-inline-lg` (declared elsewhere) |  |
-| Modal | `--modal-radius` |  |
-| Modal | `--modal-width-4-col` | 4 screen-grid columns plus 2 × 20 modal pad at 768 · 1024 · 1440 |
-| Modal | `--modal-width-6-col` | lifted out of spacing / layout, beside the template’s pad/stack tokens |
-| Modal | `--modal-width-8-col` |  |
-| Modal | `--modal-width-10-col` |  |
-| Page | `--page-border-width` |  |
-| Table | `--table-overflow-reach` |  |
-| Modal | `--modal-body-min-height` |  |
-| Modal | `--modal-shadow` |  |
-| Popup | `--popup-pad` (declared elsewhere) |  |
-| Popup | `--flag-width` (declared elsewhere) |  |
-| Popup | `--flag-stack` (declared elsewhere) |  |
-| Popup | `--popup-radius` |  |
-| Popup | `--popup-width-3-col` | 3 · 4 screen-grid columns plus 2 × 16 popup pad at 768 · 1024 · 1440 |
-| Popup | `--popup-width-4-col` |  |
-| Popup | `--dropdown-menu-pad` (declared elsewhere) |  |
-| Popup | `--dropdown-menu-min-width` (declared elsewhere) |  |
-| Popup | `--dropdown-menu-max-width` (declared elsewhere) |  |
-| Popup | `--dropdown-menu-max-height` (declared elsewhere) |  |
-| Popup | `--tooltip-pad-y` (declared elsewhere) |  |
-| Popup | `--tooltip-max-width` (declared elsewhere) |  |
-| Popup | `--popup-gap-screen` (declared elsewhere) |  |
-| Popup | `--popup-offset` (declared elsewhere) |  |
-
 ## Components
 
-| Group | Token | Note |
-|---|---|---|
-| Button | `--button-radius-default` | nests in a 40-high field: its radius 10 minus the 4 slot inset = 6 |
-| Button | `--button-radius-compact` | nests in a 32-high field: its radius 8 minus the 4 slot inset = 4 |
-| Button | `--button-radius-spacious` | 48-high footer button; pairs with --control-xl |
-| Dialog | `--dialog-pad` |  |
-| Dialog | `--dialog-stack-sm` |  |
-| Dialog | `--dialog-stack-md` |  |
-| Dialog | `--dialog-stack-lg` |  |
-| Dialog | `--dialog-inline-sm` |  |
-| Dialog | `--dialog-inline-md` |  |
-| Dialog | `--dialog-inline-lg` |  |
-| Dialog | `--dialog-radius` |  |
-| Dialog | `--dialog-body-min-height` |  |
-| Dialog | `--dialog-shadow` |  |
-| Calendar | `--calendar-day-sm` |  |
-| Calendar | `--calendar-day-md` |  |
-| Calendar | `--calendar-day-lg` |  |
-| Calendar | `--calendar-cell-sm` |  |
-| Progress indicator | `--progress-indicator-dot-size-8` | ProgressIndicator size 8 |
-| Progress indicator | `--progress-indicator-dot-size-12` | ProgressIndicator size 12 |
-| Checkbox | `--choice-control-size` |  |
-| Checkbox | `--checkbox-control-size` |  |
-| Choice tile | `--choice-tile-width` |  |
-| File item | `--file-item-height` |  |
-| Radio | `--radio-control-size` |  |
-| Radio | `--radio-control-size-10` | RadioGroup size 10 |
-| Radio | `--radio-control-size-14` | RadioGroup size 14 |
-| Choice grid | `--choice-grid-control-size-10` | ChoiceGrid size 12 |
-| Choice grid | `--choice-grid-control-size-12` | ChoiceGrid size 14 and 16 |
-| Range | `--range-dot-size-8` | Range size 8 |
-| Range | `--range-dot-size-12` | Range size 12 |
-| Range | `--range-dot-size-16` | Range size 16 |
-| Range | `--range-dot-size-default` | Range with no size |
-| Range | `--range-track-height-4` | Range size 8, and the default |
-| Range | `--range-track-height-6` | Range size 12 |
-| Range | `--range-track-height-8` | Range size 16 |
-| Toggle | `--toggle-track-height-16` | Toggle size 16 |
-| Toggle | `--toggle-track-height-20` | Toggle size 20 |
-| Toggle | `--toggle-track-width-16` | Toggle size 16 |
-| Toggle | `--toggle-track-width-20` | Toggle size 20 |
-| Toggle | `--toggle-pad` | both sizes |
-| Setting row | `--setting-row-pad-y` |  |
-| Setting row | `--setting-row-end-min-height` |  |
-| Setting row | `--setting-row-select-min-width` |  |
-| Listbox | `--listbox-max-width` |  |
-| Listbox | `--listbox-min-height` |  |
-| Listbox | `--listbox-max-height` |  |
-| Join row | `--join-row-width` |  |
-| Option menu | `--option-menu-width` |  |
-| Checklist | `--checklist-action-width` | 128px; 96px remains for the ProgressBar when a 32px dismiss IconButton takes the end |
-| Checklist | `--checklist-action-min-width` | 120px floor |
-| Option row | `--option-row-indent-step` |  |
-| Option row | `--option-row-control-gap` |  |
-| Option row | `--option-row-dot-size` |  |
-| Count tag | `--count-tag-dot-size` |  |
-| Count tag | `--count-tag-ring-width` |  |
-| Field | `--field-gap` |  |
-| Radio group | `--radio-group-inline-gap` |  |
-| Rating | `--rating-gap` |  |
-| Rich text editor | `--rich-text-editor-max-width` |  |
-| AI message | `--ai-message-caret-width` |  |
-| AI source trail | `--ai-source-trail-column-width` |  |
-| AI source trail | `--ai-source-trail-node-size` |  |
-| AI source trail | `--ai-source-trail-line-height` |  |
-| AI source trail | `--ai-source-trail-time-width` |  |
-| AI source trail | `--ai-source-trail-wave-height` |  |
-| AI note cleanup | `--ai-note-cleanup-dot-size` |  |
-| Tag | `--tag-dot-size` |  |
-| Tag | `--tag-pad-x-end-compact` |  |
-| Tag | `--tag-gap-compact` |  |
-| Tag | `--tag-pad-x-end` |  |
-| Tag | `--tag-gap` |  |
-| Carousel | `--carousel-control-offset` |  |
-| Carousel | `--carousel-control-pad` |  |
-| Carousel | `--carousel-control-size` |  |
-| Carousel | `--carousel-slide-min-height-compact` |  |
-| Carousel | `--carousel-slide-min-height` |  |
-| Carousel | `--carousel-slide-min-height-spacious` |  |
-| Carousel | `--carousel-indicator-width-compact` |  |
-| Carousel | `--carousel-indicator-width` |  |
-| Carousel | `--carousel-indicator-height-compact` |  |
-| Carousel | `--carousel-indicator-height` |  |
-| Carousel | `--carousel-indicator-height-spacious` |  |
-| Carousel | `--carousel-slide-max-width` |  |
-| Scroll bar | `--scroll-bar-size` |  |
-| Scroll bar | `--scroll-bar-max-height` |  |
-| Skeleton | `--skeleton-height` |  |
-| Skeleton | `--skeleton-circle-size` |  |
-| Skeleton | `--skeleton-text-height` |  |
-| Skeleton | `--skeleton-status-width` |  |
-| Skeleton | `--skeleton-status-width-spacious` |  |
-| Skeleton | `--skeleton-tag-width` |  |
-| Skeleton | `--skeleton-tag-width-person` |  |
-| Skeleton | `--skeleton-tag-width-narrow` |  |
-| Skeleton | `--skeleton-tag-width-widest` |  |
-| Flag | `--flag-min-height` |  |
-| Flag | `--flag-pad` |  |
-| Flag | `--flag-offset` |  |
-| Flag | `--flag-radius-timer` |  |
-| Flag | `--flag-timer-height` |  |
-| Spotlight | `--spotlight-width` |  |
-| Spotlight | `--spotlight-media-height` |  |
-| Spotlight | `--spotlight-screen-pad` |  |
-| Spotlight | `--spotlight-pad` |  |
-| Spotlight | `--spotlight-gap` |  |
-| Spotlight | `--spotlight-footer-stack` |  |
-| Menu group | `--menu-group-min-width` |  |
-| Popup | `--popup-min-width` |  |
-| Popup | `--popup-max-width` |  |
-| Popup | `--popup-clip-reach` |  |
-| AI chat | `--ai-chat-width` |  |
-| AI chat | `--ai-chat-height` | 640px |
-| AI chat | `--ai-chat-fab-size` |  |
-| Prompt input | `--prompt-input-min-height` |  |
-| Prompt input | `--prompt-input-line` |  |
-| Page text | `--page-text-line` |  |
-| Inbox | `--inbox-width` | 360px |
-| Table | `--table-cell-max-width` |  |
-| Table | `--table-fit-cell-max-width` |  |
-| Table | `--table-fill-cell-min-width` |  |
-| Table | `--table-message-gap` |  |
-| Page header | `--page-header-stack` |  |
-| Page header | `--page-header-gap` |  |
-| Comment | `--comment-pad` |  |
-| Comment | `--comment-gap` |  |
-| Comment | `--comment-replies-stack` |  |
-| Comment | `--comment-replies-indent` |  |
-| Progress tracker | `--progress-tracker-connector-width` |  |
-| Progress tracker | `--progress-tracker-dot-size` |  |
-| Timeline | `--timeline-dot-size` |  |
-| Timeline | `--timeline-event-radius` |  |
-| Timeline | `--timeline-gap` |  |
-| Color picker | `--picker-area-height` |  |
-| Color picker | `--picker-track-height` |  |
-| Color picker | `--picker-chip-radius` |  |
-| Color picker | `--picker-thumb-size` |  |
-| Waterfall | `--waterfall-bar-height` |  |
-| Waterfall | `--waterfall-bar-label-width` |  |
-| Waterfall | `--waterfall-bar-min-width` |  |
-| Waterfall | `--waterfall-bar-radius` |  |
-| Image cropper | `--cropper-edge` |  |
-| Image cropper | `--cropper-frame-pad` |  |
-| Image cropper | `--cropper-handle-radius` |  |
-| Image cropper | `--cropper-handle-size` |  |
-| Image cropper | `--cropper-max-height` |  |
-| Image cropper | `--cropper-radius` |  |
-| Avatar | `--avatar-size-96` |  |
-| Avatar | `--avatar-size-128` |  |
-| Spinner | `--spinner-size-sm` |  |
-| Spinner | `--spinner-size-md` |  |
-| Spinner | `--spinner-size-lg` |  |
-| Progress bar | `--progress-bar-height` |  |
-| Progress ring | `--progress-ring-stroke` |  |
-| Select | `--select-check-size` | the OptionRow check mark (14), as Radio keeps its own 14 |
+| Group | Component | Token | Note |
+|---|---|---|---|
+| Containers | Frame | `--frame-head-band` | 36: the top band the Sidebar logo row and the page's first line share |
+| Containers | Frame | `--frame-sidebar-width` |  |
+| Containers | Frame | `--frame-sidebar-pad` | the Sidebar pads 12 on every side |
+| Containers | Frame | `--frame-sidebar-row-gap` | two Sidebar rows sit 2 apart |
+| Containers | Frame | `--frame-sidebar-title-gap` | a section title sits on its list like a row, 2 above it |
+| Containers | Frame | `--frame-sidebar-group-gap` | two Sidebar groups sit 20 apart |
+| Containers | Frame | `--frame-sidebar-row-radius` | the rounding of a Sidebar row (8) |
+| Containers | Frame | `--frame-footer-height` | 52: the multi-step footer under its hairline |
+| Containers | Page | `--page-pad` (declared elsewhere) |  |
+| Containers | Page | `--page-pad-x-compact` |  |
+| Containers | Page | `--page-pad-y-default` |  |
+| Containers | Page | `--page-stack-sm` (declared elsewhere) |  |
+| Containers | Page | `--page-stack-md` (declared elsewhere) |  |
+| Containers | Page | `--page-stack-lg` (declared elsewhere) |  |
+| Containers | Page | `--page-border-width` |  |
+| Containers | Page | `--page-text-line` |  |
+| Containers | Page | `--page-header-stack` |  |
+| Containers | Page | `--page-header-gap` |  |
+| Containers | Panel | `--panel-min-width` | the narrowest the splitter allows (320) |
+| Containers | Panel | `--panel-width-default` | the width a Panel opens at (400) |
+| Containers | Panel | `--panel-max-width` | the widest the splitter allows (640) |
+| Containers | Panel | `--panel-pad` |  |
+| Containers | Panel | `--panel-pad-y` |  |
+| Containers | Panel | `--panel-subheader-pad-y` |  |
+| Containers | Panel | `--panel-inline-sm` |  |
+| Containers | Panel | `--panel-inline-md` |  |
+| Containers | Panel | `--panel-inline-lg` |  |
+| Containers | Section | `--section-stack-sm` (declared elsewhere) |  |
+| Containers | Section | `--section-stack-md` (declared elsewhere) |  |
+| Containers | Section | `--section-stack-lg` (declared elsewhere) |  |
+| Containers | Section | `--section-min-width-main` (declared elsewhere) |  |
+| Containers | Section | `--section-min-width-side` (declared elsewhere) |  |
+| Containers | Card | `--card-pad` |  |
+| Containers | Card | `--card-stack-sm` (declared elsewhere) |  |
+| Containers | Card | `--card-stack-md` (declared elsewhere) |  |
+| Containers | Card | `--card-stack-lg` (declared elsewhere) |  |
+| Containers | Card | `--card-inline-sm` (declared elsewhere) |  |
+| Containers | Card | `--card-inline-md` (declared elsewhere) |  |
+| Containers | Card | `--card-inline-lg` (declared elsewhere) |  |
+| Containers | Card | `--card-min-width-sm` (declared elsewhere) |  |
+| Containers | Card | `--card-min-width-md` (declared elsewhere) |  |
+| Containers | Card | `--card-min-width-lg` (declared elsewhere) |  |
+| Containers | Card | `--card-radius` |  |
+| Containers | Card | `--card-surface-sunken` |  |
+| Containers | Card | `--card-surface-default` |  |
+| Containers | Card | `--card-surface-raised` |  |
+| Containers | Card | `--card-surface-raised-hovered` |  |
+| Containers | Card | `--card-surface-raised-pressed` |  |
+| Containers | Card | `--card-surface-overlay` |  |
+| Containers | Card | `--card-border-default` |  |
+| Containers | Card | `--card-border-width` |  |
+| Containers | Card | `--card-shadow-raised` |  |
+| Containers | Card | `--card-shadow-overlay` |  |
+| Containers | Card | `--card-text` |  |
+| Containers | Card | `--card-text-subtle` |  |
+| Containers | Card | `--card-title-font-lg` |  |
+| Containers | Card | `--card-description-font` |  |
+| Text and data display | Table | `--table-pad-x-cell` (declared elsewhere) |  |
+| Text and data display | Table | `--table-pad-y-cell` (declared elsewhere) |  |
+| Text and data display | Table | `--table-indent` (declared elsewhere) |  |
+| Text and data display | Table | `--table-radius` |  |
+| Text and data display | Table | `--table-pad-x-footer` (declared elsewhere) |  |
+| Text and data display | Table | `--table-inline` |  |
+| Text and data display | Table | `--table-stack` |  |
+| Text and data display | Table | `--table-footer-height` |  |
+| Text and data display | Table | `--table-min-width-title` (declared elsewhere) |  |
+| Text and data display | Table | `--table-empty-surface` |  |
+| Text and data display | Table | `--table-empty-radius` |  |
+| Text and data display | Table | `--table-overflow-reach` |  |
+| Text and data display | Table | `--table-cell-max-width` |  |
+| Text and data display | Table | `--table-fit-cell-max-width` |  |
+| Text and data display | Table | `--table-fill-cell-min-width` |  |
+| Text and data display | Table | `--table-message-gap` |  |
+| Containers | Blanket | `--blanket-pad-x` |  |
+| Containers | Blanket | `--blanket-pad-y` |  |
+| Containers | Blanket | `--blanket-fill` |  |
+| Containers | Blanket | `--blanket-max-height-modal` | a calc() of the pad above: code only, no Figma variable |
+| Containers | Modal | `--modal-pad` |  |
+| Containers | Modal | `--modal-stack-sm` (declared elsewhere) |  |
+| Containers | Modal | `--modal-stack-md` (declared elsewhere) |  |
+| Containers | Modal | `--modal-stack-lg` (declared elsewhere) |  |
+| Containers | Modal | `--modal-inline-sm` (declared elsewhere) |  |
+| Containers | Modal | `--modal-inline-md` (declared elsewhere) |  |
+| Containers | Modal | `--modal-inline-lg` (declared elsewhere) |  |
+| Containers | Modal | `--modal-radius` |  |
+| Containers | Modal | `--modal-width-4-col` | 4 screen-grid columns plus 2 × 20 modal pad at 768 · 1024 · 1440 |
+| Containers | Modal | `--modal-width-6-col` | lifted out of spacing / layout, beside the template’s pad/stack tokens |
+| Containers | Modal | `--modal-width-8-col` |  |
+| Containers | Modal | `--modal-width-10-col` |  |
+| Containers | Modal | `--modal-body-min-height` |  |
+| Containers | Modal | `--modal-shadow` |  |
+| Containers | Modal | `--dialog-pad` |  |
+| Containers | Modal | `--dialog-stack-sm` |  |
+| Containers | Modal | `--dialog-stack-md` |  |
+| Containers | Modal | `--dialog-stack-lg` |  |
+| Containers | Modal | `--dialog-inline-sm` |  |
+| Containers | Modal | `--dialog-inline-md` |  |
+| Containers | Modal | `--dialog-inline-lg` |  |
+| Containers | Modal | `--dialog-radius` |  |
+| Containers | Modal | `--dialog-body-min-height` |  |
+| Containers | Modal | `--dialog-shadow` |  |
+| Containers | Popup | `--popup-pad` (declared elsewhere) |  |
+| Containers | Popup | `--flag-width` (declared elsewhere) |  |
+| Containers | Popup | `--flag-stack` (declared elsewhere) |  |
+| Containers | Popup | `--popup-radius` |  |
+| Containers | Popup | `--popup-width-3-col` | 3 · 4 screen-grid columns plus 2 × 16 popup pad at 768 · 1024 · 1440 |
+| Containers | Popup | `--popup-width-4-col` |  |
+| Containers | Popup | `--popup-min-width` |  |
+| Containers | Popup | `--popup-max-width` |  |
+| Containers | Popup | `--popup-clip-reach` |  |
+| Containers | Popup | `--dropdown-menu-pad` (declared elsewhere) |  |
+| Containers | Popup | `--dropdown-menu-min-width` (declared elsewhere) |  |
+| Containers | Popup | `--dropdown-menu-max-width` (declared elsewhere) |  |
+| Containers | Popup | `--dropdown-menu-max-height` (declared elsewhere) |  |
+| Containers | Popup | `--tooltip-pad-y` (declared elsewhere) |  |
+| Containers | Popup | `--tooltip-max-width` (declared elsewhere) |  |
+| Containers | Popup | `--popup-gap-screen` (declared elsewhere) |  |
+| Containers | Popup | `--popup-offset` (declared elsewhere) |  |
+| Buttons | Button | `--button-radius-default` | nests in a 40-high field: its radius 10 minus the 4 slot inset = 6 |
+| Buttons | Button | `--button-radius-compact` | nests in a 32-high field: its radius 8 minus the 4 slot inset = 4 |
+| Buttons | Button | `--button-radius-spacious` | 48-high footer button; pairs with --control-xl |
+| Forms and inputs | Calendar | `--calendar-day-sm` |  |
+| Forms and inputs | Calendar | `--calendar-day-md` |  |
+| Forms and inputs | Calendar | `--calendar-day-lg` |  |
+| Forms and inputs | Calendar | `--calendar-cell-sm` |  |
+| Progress and loading | Progress indicator | `--progress-indicator-dot-size-8` | ProgressIndicator size 8 |
+| Progress and loading | Progress indicator | `--progress-indicator-dot-size-12` | ProgressIndicator size 12 |
+| Forms and inputs | Checkbox | `--choice-control-size` |  |
+| Forms and inputs | Checkbox | `--checkbox-control-size` |  |
+| Forms and inputs | Choice tile | `--choice-tile-width` |  |
+| Forms and inputs | File item | `--file-item-height` |  |
+| Forms and inputs | Radio | `--radio-control-size` |  |
+| Forms and inputs | Radio | `--radio-control-size-10` | RadioGroup size 10 |
+| Forms and inputs | Radio | `--radio-control-size-14` | RadioGroup size 14 |
+| Forms and inputs | Choice grid | `--choice-grid-control-size-10` | ChoiceGrid size 12 |
+| Forms and inputs | Choice grid | `--choice-grid-control-size-12` | ChoiceGrid size 14 and 16 |
+| Forms and inputs | Range | `--range-dot-size-8` | Range size 8 |
+| Forms and inputs | Range | `--range-dot-size-12` | Range size 12 |
+| Forms and inputs | Range | `--range-dot-size-16` | Range size 16 |
+| Forms and inputs | Range | `--range-dot-size-default` | Range with no size |
+| Forms and inputs | Range | `--range-track-height-4` | Range size 8, and the default |
+| Forms and inputs | Range | `--range-track-height-6` | Range size 12 |
+| Forms and inputs | Range | `--range-track-height-8` | Range size 16 |
+| Forms and inputs | Toggle | `--toggle-track-height-16` | Toggle size 16 |
+| Forms and inputs | Toggle | `--toggle-track-height-20` | Toggle size 20 |
+| Forms and inputs | Toggle | `--toggle-track-width-16` | Toggle size 16 |
+| Forms and inputs | Toggle | `--toggle-track-width-20` | Toggle size 20 |
+| Forms and inputs | Toggle | `--toggle-pad` | both sizes |
+| Forms and inputs | Setting row | `--setting-row-pad-y` |  |
+| Forms and inputs | Setting row | `--setting-row-end-min-height` |  |
+| Forms and inputs | Setting row | `--setting-row-select-min-width` |  |
+| Forms and inputs | Listbox | `--listbox-max-width` |  |
+| Forms and inputs | Listbox | `--listbox-min-height` |  |
+| Forms and inputs | Listbox | `--listbox-max-height` |  |
+| Screens | Join row | `--join-row-width` |  |
+| Forms and inputs | Option menu | `--option-menu-width` |  |
+| Containers | Checklist | `--checklist-action-width` | 128px; 96px remains for the ProgressBar when a 32px dismiss IconButton takes the end |
+| Containers | Checklist | `--checklist-action-min-width` | 120px floor |
+| Forms and inputs | Option row | `--option-row-indent-step` |  |
+| Forms and inputs | Option row | `--option-row-control-gap` |  |
+| Forms and inputs | Option row | `--option-row-dot-size` |  |
+| Tags | Count tag | `--count-tag-dot-size` |  |
+| Tags | Count tag | `--count-tag-ring-width` |  |
+| Forms and inputs | Field | `--field-gap` |  |
+| Forms and inputs | Radio group | `--radio-group-inline-gap` |  |
+| Forms and inputs | Rating | `--rating-gap` |  |
+| Forms and inputs | Rich text editor | `--rich-text-editor-max-width` |  |
+| AI UI | AI message | `--ai-message-caret-width` |  |
+| AI UI | AI source trail | `--ai-source-trail-column-width` |  |
+| AI UI | AI source trail | `--ai-source-trail-node-size` |  |
+| AI UI | AI source trail | `--ai-source-trail-line-height` |  |
+| AI UI | AI source trail | `--ai-source-trail-time-width` |  |
+| AI UI | AI source trail | `--ai-source-trail-wave-height` |  |
+| AI UI | AI note cleanup | `--ai-note-cleanup-dot-size` |  |
+| Tags | Tag | `--tag-dot-size` |  |
+| Tags | Tag | `--tag-pad-x-end-compact` |  |
+| Tags | Tag | `--tag-gap-compact` |  |
+| Tags | Tag | `--tag-pad-x-end` |  |
+| Tags | Tag | `--tag-gap` |  |
+| Text and data display | Carousel | `--carousel-control-offset` |  |
+| Text and data display | Carousel | `--carousel-control-pad` |  |
+| Text and data display | Carousel | `--carousel-control-size` |  |
+| Text and data display | Carousel | `--carousel-slide-min-height-compact` |  |
+| Text and data display | Carousel | `--carousel-slide-min-height` |  |
+| Text and data display | Carousel | `--carousel-slide-min-height-spacious` |  |
+| Text and data display | Carousel | `--carousel-indicator-width-compact` |  |
+| Text and data display | Carousel | `--carousel-indicator-width` |  |
+| Text and data display | Carousel | `--carousel-indicator-height-compact` |  |
+| Text and data display | Carousel | `--carousel-indicator-height` |  |
+| Text and data display | Carousel | `--carousel-indicator-height-spacious` |  |
+| Text and data display | Carousel | `--carousel-slide-max-width` |  |
+| Utilities | Scroll bar | `--scroll-bar-size` |  |
+| Utilities | Scroll bar | `--scroll-bar-max-height` |  |
+| Progress and loading | Skeleton | `--skeleton-height` |  |
+| Progress and loading | Skeleton | `--skeleton-circle-size` |  |
+| Progress and loading | Skeleton | `--skeleton-text-height` |  |
+| Progress and loading | Skeleton | `--skeleton-status-width` |  |
+| Progress and loading | Skeleton | `--skeleton-status-width-spacious` |  |
+| Progress and loading | Skeleton | `--skeleton-tag-width` |  |
+| Progress and loading | Skeleton | `--skeleton-tag-width-person` |  |
+| Progress and loading | Skeleton | `--skeleton-tag-width-narrow` |  |
+| Progress and loading | Skeleton | `--skeleton-tag-width-widest` |  |
+| Messaging | Flag | `--flag-min-height` |  |
+| Messaging | Flag | `--flag-pad` |  |
+| Messaging | Flag | `--flag-offset` |  |
+| Messaging | Flag | `--flag-radius-timer` |  |
+| Messaging | Flag | `--flag-timer-height` |  |
+| Messaging | Spotlight | `--spotlight-width` |  |
+| Messaging | Spotlight | `--spotlight-media-height` |  |
+| Messaging | Spotlight | `--spotlight-screen-pad` |  |
+| Messaging | Spotlight | `--spotlight-pad` |  |
+| Messaging | Spotlight | `--spotlight-gap` |  |
+| Messaging | Spotlight | `--spotlight-footer-stack` |  |
+| Buttons | Menu group | `--menu-group-min-width` |  |
+| AI UI | AI chat | `--ai-chat-width` |  |
+| AI UI | AI chat | `--ai-chat-height` | 640px |
+| AI UI | AI chat | `--ai-chat-fab-size` |  |
+| AI UI | Prompt input | `--prompt-input-min-height` |  |
+| AI UI | Prompt input | `--prompt-input-line` |  |
+| Containers | Panel | `--inbox-width` | 360px |
+| Forms and inputs | Comment | `--comment-pad` |  |
+| Forms and inputs | Comment | `--comment-gap` |  |
+| Forms and inputs | Comment | `--comment-replies-stack` |  |
+| Forms and inputs | Comment | `--comment-replies-indent` |  |
+| Progress and loading | Progress tracker | `--progress-tracker-connector-width` |  |
+| Progress and loading | Progress tracker | `--progress-tracker-dot-size` |  |
+| Text and data display | Timeline | `--timeline-dot-size` |  |
+| Text and data display | Timeline | `--timeline-event-radius` |  |
+| Text and data display | Timeline | `--timeline-gap` |  |
+| Forms and inputs | Color picker | `--picker-area-height` |  |
+| Forms and inputs | Color picker | `--picker-track-height` |  |
+| Forms and inputs | Color picker | `--picker-chip-radius` |  |
+| Forms and inputs | Color picker | `--picker-thumb-size` |  |
+| Text and data display | Waterfall | `--waterfall-bar-height` |  |
+| Text and data display | Waterfall | `--waterfall-bar-label-width` |  |
+| Text and data display | Waterfall | `--waterfall-bar-min-width` |  |
+| Text and data display | Waterfall | `--waterfall-bar-radius` |  |
+| Images and icons | Image cropper | `--cropper-edge` |  |
+| Images and icons | Image cropper | `--cropper-frame-pad` |  |
+| Images and icons | Image cropper | `--cropper-handle-radius` |  |
+| Images and icons | Image cropper | `--cropper-handle-size` |  |
+| Images and icons | Image cropper | `--cropper-max-height` |  |
+| Images and icons | Image cropper | `--cropper-radius` |  |
+| Images and icons | Avatar | `--avatar-size-96` |  |
+| Images and icons | Avatar | `--avatar-size-128` |  |
+| Progress and loading | Spinner | `--spinner-size-sm` |  |
+| Progress and loading | Spinner | `--spinner-size-md` |  |
+| Progress and loading | Spinner | `--spinner-size-lg` |  |
+| Progress and loading | Progress bar | `--progress-bar-height` |  |
+| Progress and loading | Progress ring | `--progress-ring-stroke` |  |
+| Forms and inputs | Select | `--select-check-size` | the OptionRow check mark (14), as Radio keeps its own 14 |
 
 ## Layers
 

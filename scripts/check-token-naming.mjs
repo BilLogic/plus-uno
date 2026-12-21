@@ -16,10 +16,11 @@
 
 import { FRAME_LAYER_COLLECTIONS } from './lib/frame-layer-collections.mjs';
 import { RETIRED_TOKENS, TOKEN_LADDER } from './lib/tokens/plan.mjs';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
+import { trackedFiles } from './lib/tracked-sources.mjs';
 import { loadExceptions } from './lib/exceptions.mjs';
 import { main } from './lib/findings.mjs';
 import {
@@ -265,17 +266,15 @@ export function findTemplatesTierTokens({
     }
   }
   if (repoRoot) {
-    const sourceDir = join(repoRoot, 'design-system/src/tokens/source');
-    if (existsSync(sourceDir)) {
-      for (const file of readdirSync(sourceDir).sort()) {
-        if (/templates/i.test(file)) {
-          findings.push({
-            kind: 'templates-tier',
-            severity: 'error',
-            file: `design-system/src/tokens/source/${file}`,
-            message: `${file} names the retired templates tier`,
-          });
-        }
+    for (const rel of trackedFiles(repoRoot, ['design-system/src/tokens/source'])) {
+      const file = rel.split('/').pop();
+      if (/templates/i.test(file)) {
+        findings.push({
+          kind: 'templates-tier',
+          severity: 'error',
+          file: rel,
+          message: `${file} names the retired templates tier`,
+        });
       }
     }
   }

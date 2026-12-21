@@ -6373,9 +6373,7 @@
         "--body-default-tracking",
         "--border-width-default",
         "--dialog-body-min-height",
-        "--dialog-body-ring-room",
         "--dialog-inline-sm",
-        "--dialog-max-height",
         "--dialog-pad",
         "--dialog-radius",
         "--dialog-shadow",
@@ -6390,6 +6388,8 @@
         "--focus-ring-width",
         "--heading-md",
         "--heading-md-tracking",
+        "--modal-body-ring-room",
+        "--modal-max-height",
         "--plus-overlay-max-height"
       ],
       "behavior": {

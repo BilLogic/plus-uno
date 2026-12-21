@@ -9,7 +9,7 @@ Mirrors `design-system/src/tokens/`.
 A token a plan defines carries its intent as a comment: the place or situation it is for. Pick the token whose intent names your case. A hovered or pressed color variant follows its base. A bare token has no plan yet.
 
 ## Ladder Semantics
-Start here for space, size and radius (ADR-038). A component reads its component token, else a template token, else one of these steps: `--pad-x-*` and `--pad-y-*` inside a control, `--stack-*` between stacked items, `--inline-*` between items in a row, `--radius-*` for corners. The primitives at the end of this file are what these resolve to.
+Start here for space, size and radius (ADR-038). A component reads its component token, else one of these steps: `--pad-x-*` and `--pad-y-*` inside a control, `--stack-*` between stacked items, `--inline-*` between items in a row, `--radius-*` for corners. The primitives at the end of this file are what these resolve to.
 
 ```css
 --content-list-indent  /* Left padding on ordered and unordered lists. */
@@ -62,14 +62,33 @@ Start here for space, size and radius (ADR-038). A component reads its component
 --stack-xl  /* Vertical gap between related groups or blocks inside one container. */
 ```
 
-## Ladder Templates
-Space owned by a template: page, section, card, table, modal, popup. Inside a template, read its token before a semantics step.
+## Ladder Components
+Tokens one component (including containers) owns, named for it.
 
 ```css
+--ai-chat-fab-size  /* Width and height of the floating button that opens the AI chat. */
+--ai-chat-height  /* Height of the AI chat popup, before the window caps it. */
+--ai-chat-width  /* Width of the AI chat when it opens as a popup or floats beside the page. */
+--ai-message-caret-width  /* Width and leading gap of the streaming caret in an AiMessage. */
+--ai-note-cleanup-dot-size  /* Diameter of a waiting step's dot in an AiNoteCleanup. */
+--ai-source-trail-column-width  /* Width of the list of sources in an AiSourceTrail. */
+--ai-source-trail-line-height  /* Height of one line in an AiSourceTrail preview. */
+--ai-source-trail-node-size  /* Diameter of a source's mark in an AiSourceTrail. */
+--ai-source-trail-time-width  /* Width of the date or time column in an AiSourceTrail preview. */
+--ai-source-trail-wave-height  /* Height of the recording's waveform in an AiSourceTrail. */
+--avatar-size-128  /* Size of the largest UserAvatar, such as on a profile page. */
+--avatar-size-96  /* Size of an extra-large UserAvatar, such as in a profile header. */
 --blanket-fill  /* Fill of the Blanket behind a Modal; follows the blanket color in light and dark. */
 --blanket-max-height-modal  /* Tallest a Modal may grow inside its Blanket. */
 --blanket-pad-x  /* Horizontal space between the screen edge and a Modal on its Blanket. */
 --blanket-pad-y  /* Vertical space between the screen edge and a Modal on its Blanket; shrinks on short screens. */
+--button-radius-compact  /* Corner rounding of a Button with compact spacing. */
+--button-radius-default  /* Corner rounding of a Button with default spacing. */
+--button-radius-spacious  /* Corner rounding of a Button with spacious spacing. */
+--calendar-cell-sm  /* Width of a day cell in a compact Calendar: the day marker with 2 padding each side, so a range fill joins across columns. */
+--calendar-day-lg  /* Size of a day cell in a large Calendar. */
+--calendar-day-md  /* Size of a day cell in a default Calendar. */
+--calendar-day-sm  /* Size of a day cell in a compact Calendar. */
 --card-border-default  /* Border color of a default Card. */
 --card-border-width  /* Border width on every Card (transparent on sunken and raised so forced colors draw an edge). */
 --card-description-font  /* Description font of a Card. */
@@ -86,69 +105,6 @@ Space owned by a template: page, section, card, table, modal, popup. Inside a te
 --card-text  /* Primary text color inside a Card. */
 --card-text-subtle  /* Secondary description text color inside a Card. */
 --card-title-font-lg  /* Title font of a Card with a half-width side image. */
---frame-footer-height  /* Height of the Frame footer under its hairline: one 32-high button. */
---frame-head-band  /* Height of the top band: the Sidebar logo row and the page header's first line fill it, starting at the page pad. */
---frame-sidebar-group-gap  /* Vertical gap between two groups of rows in the Sidebar. */
---frame-sidebar-pad  /* Padding on every side inside the Sidebar. */
---frame-sidebar-row-gap  /* Vertical gap between two rows in the Sidebar. */
---frame-sidebar-row-radius  /* Corner rounding of a Sidebar row. */
---frame-sidebar-title-gap  /* Gap under a Sidebar section title: the row gap, since the title is a full row of its list; the group gap above it does the separating. */
---frame-sidebar-width  /* Width of the Frame's Sidebar at the current breakpoint. */
---modal-body-min-height  /* Minimum height of a Modal's body, so a short body does not collapse the dialog. */
---modal-pad  /* Padding on every side of a Modal. */
---modal-radius  /* Corner rounding of a Modal. */
---modal-shadow  /* Shadow of a Modal on its Blanket. */
---modal-width-10-col  /* Width of a large Modal, such as a table or a long form. */
---modal-width-4-col  /* Width of a compact Modal, such as a confirmation. */
---modal-width-6-col  /* Width of a small Modal, such as a single question or a one-field form. */
---modal-width-8-col  /* Width of a default Modal, such as a short form. */
---page-border-width  /* Width of the edge drawn around a Page frame. */
---page-pad-x-compact  /* Horizontal padding around a compact Page's content. */
---page-pad-y-default  /* Vertical padding around a default Page's content. */
---panel-inline-lg  /* Horizontal gap between a Panel footer disclaimer and its actions. */
---panel-inline-md  /* Horizontal gap between parts of a Panel header. */
---panel-inline-sm  /* Horizontal gap between actions in a Panel header action group. */
---panel-max-width  /* Widest the Panel may be dragged. */
---panel-min-width  /* Narrowest the Panel may be dragged. */
---panel-pad  /* Padding inside a Panel body and horizontal padding of its header, subheader and footer. */
---panel-pad-y  /* Vertical padding of a Panel header and footer. */
---panel-subheader-pad-y  /* Vertical padding of a Panel subheader. */
---panel-width-default  /* Width the Panel opens at. */
---popup-radius  /* Corner rounding of a Popup. */
---popup-width-3-col  /* Width of a 3-column Popup: a filter menu or the profile menu. */
---popup-width-4-col  /* Width of a 4-column Popup: content, or a stacked filter menu. The widest a Popup goes. */
---table-empty-radius  /* Corner rounding of the empty state box that replaces an empty table. */
---table-empty-surface  /* Surface of the empty state box that replaces an empty table. */
---table-footer-height  /* Height of a table footer row: the range, the page-size Select and Pagination on one line. */
---table-inline  /* Horizontal gap between controls in a table footer. */
---table-overflow-reach  /* How far a table lets a row's overflow, such as a focus ring, reach past its clip. */
---table-radius  /* Corner rounding of a table. */
---table-stack  /* Vertical gap between the stacked parts of a table. */
-```
-
-## Ladder Components
-Tokens one component owns, named for it.
-
-```css
---ai-chat-fab-size  /* Width and height of the floating button that opens the AI chat. */
---ai-chat-height  /* Height of the AI chat popup, before the window caps it. */
---ai-chat-width  /* Width of the AI chat when it opens as a popup or floats beside the page. */
---ai-message-caret-width  /* Width and leading gap of the streaming caret in an AiMessage. */
---ai-note-cleanup-dot-size  /* Diameter of a waiting step's dot in an AiNoteCleanup. */
---ai-source-trail-column-width  /* Width of the list of sources in an AiSourceTrail. */
---ai-source-trail-line-height  /* Height of one line in an AiSourceTrail preview. */
---ai-source-trail-node-size  /* Diameter of a source's mark in an AiSourceTrail. */
---ai-source-trail-time-width  /* Width of the date or time column in an AiSourceTrail preview. */
---ai-source-trail-wave-height  /* Height of the recording's waveform in an AiSourceTrail. */
---avatar-size-128  /* Size of the largest UserAvatar, such as on a profile page. */
---avatar-size-96  /* Size of an extra-large UserAvatar, such as in a profile header. */
---button-radius-compact  /* Corner rounding of a Button with compact spacing. */
---button-radius-default  /* Corner rounding of a Button with default spacing. */
---button-radius-spacious  /* Corner rounding of a Button with spacious spacing. */
---calendar-cell-sm  /* Width of a day cell in a compact Calendar: the day marker with 2 padding each side, so a range fill joins across columns. */
---calendar-day-lg  /* Size of a day cell in a large Calendar. */
---calendar-day-md  /* Size of a day cell in a default Calendar. */
---calendar-day-sm  /* Size of a day cell in a compact Calendar. */
 --carousel-control-offset  /* Distance between a Carousel's previous and next controls and its edge. */
 --carousel-control-pad  /* Padding inside a Carousel's previous and next controls. */
 --carousel-control-size  /* Size of a Carousel's previous and next controls. */
@@ -197,19 +153,47 @@ Tokens one component owns, named for it.
 --flag-pad  /* Padding inside a Flag. */
 --flag-radius-timer  /* Corner radius of a Flag with a countdown bar: stepped down from the popup radius to match the bar height. */
 --flag-timer-height  /* Height of the countdown bar on a Flag. */
+--frame-footer-height  /* Height of the Frame footer under its hairline: one 32-high button. */
+--frame-head-band  /* Height of the top band: the Sidebar logo row and the page header's first line fill it, starting at the page pad. */
+--frame-sidebar-group-gap  /* Vertical gap between two groups of rows in the Sidebar. */
+--frame-sidebar-pad  /* Padding on every side inside the Sidebar. */
+--frame-sidebar-row-gap  /* Vertical gap between two rows in the Sidebar. */
+--frame-sidebar-row-radius  /* Corner rounding of a Sidebar row. */
+--frame-sidebar-title-gap  /* Gap under a Sidebar section title: the row gap, since the title is a full row of its list; the group gap above it does the separating. */
+--frame-sidebar-width  /* Width of the Frame's Sidebar at the current breakpoint. */
 --inbox-width  /* Width of the Inbox Panel when it opens beside the Sidebar. */
 --join-row-width  /* Width of the Home page join row: the Join button with its session Select beside it. */
 --listbox-max-height  /* Tallest a Select or Cascader listbox may grow before it scrolls. */
 --listbox-max-width  /* Widest a Select or Cascader listbox may grow. */
 --listbox-min-height  /* Shortest a Select or Cascader listbox may be. */
 --menu-group-min-width  /* Minimum width of a menu group. */
+--modal-body-min-height  /* Minimum height of a Modal's body, so a short body does not collapse the dialog. */
+--modal-pad  /* Padding on every side of a Modal. */
+--modal-radius  /* Corner rounding of a Modal. */
+--modal-shadow  /* Shadow of a Modal on its Blanket. */
+--modal-width-10-col  /* Width of a large Modal, such as a table or a long form. */
+--modal-width-4-col  /* Width of a compact Modal, such as a confirmation. */
+--modal-width-6-col  /* Width of a small Modal, such as a single question or a one-field form. */
+--modal-width-8-col  /* Width of a default Modal, such as a short form. */
 --option-menu-width  /* Width of a fixed-width option menu. */
 --option-row-control-gap  /* Horizontal gap between an option row's control and its label. */
 --option-row-dot-size  /* Size of the dot in an option row, such as a radio's selected mark. */
 --option-row-indent-step  /* Indent added for each level of a nested option row. */
+--page-border-width  /* Width of the edge drawn around a Page frame. */
 --page-header-gap  /* Horizontal gap between a PageHeader title and its actions. */
 --page-header-stack  /* Vertical gap between a PageHeader breadcrumbs row, title row and bottom bar. */
+--page-pad-x-compact  /* Horizontal padding around a compact Page's content. */
+--page-pad-y-default  /* Vertical padding around a default Page's content. */
 --page-text-line  /* Line height the page body gives text that sets no text style of its own. */
+--panel-inline-lg  /* Horizontal gap between a Panel footer disclaimer and its actions. */
+--panel-inline-md  /* Horizontal gap between parts of a Panel header. */
+--panel-inline-sm  /* Horizontal gap between actions in a Panel header action group. */
+--panel-max-width  /* Widest the Panel may be dragged. */
+--panel-min-width  /* Narrowest the Panel may be dragged. */
+--panel-pad  /* Padding inside a Panel body and horizontal padding of its header, subheader and footer. */
+--panel-pad-y  /* Vertical padding of a Panel header and footer. */
+--panel-subheader-pad-y  /* Vertical padding of a Panel subheader. */
+--panel-width-default  /* Width the Panel opens at. */
 --picker-area-height  /* Height of the area people drag in to choose a color in a Color picker. */
 --picker-chip-radius  /* Corner rounding of the small square that shows the chosen color in a Color picker. */
 --picker-thumb-size  /* Diameter of the dot that marks the color in a Color picker's area and hue slider. */
@@ -217,6 +201,9 @@ Tokens one component owns, named for it.
 --popup-clip-reach  /* Gutter around a Popup or menu in a story stage, so its shadow and the menu are never cut. */
 --popup-max-width  /* Widest an auto-width Popup grows to fit its content, unless its trigger is wider. */
 --popup-min-width  /* Narrowest an auto-width Popup gets, unless its trigger is wider. */
+--popup-radius  /* Corner rounding of a Popup. */
+--popup-width-3-col  /* Width of a 3-column Popup: a filter menu or the profile menu. */
+--popup-width-4-col  /* Width of a 4-column Popup: content, or a stacked filter menu. The widest a Popup goes. */
 --progress-bar-height  /* Height of a ProgressBar track. */
 --progress-indicator-dot-size-12  /* Dot size of a ProgressIndicator with size 12. */
 --progress-indicator-dot-size-8  /* Dot size of a ProgressIndicator with size 8. */
@@ -263,9 +250,16 @@ Tokens one component owns, named for it.
 --spotlight-screen-pad  /* Minimum clearance between a Spotlight and the viewport edges. */
 --spotlight-width  /* Width of a Spotlight. */
 --table-cell-max-width  /* Maximum width of a table cell before its text truncates. */
+--table-empty-radius  /* Corner rounding of the empty state box that replaces an empty table. */
+--table-empty-surface  /* Surface of the empty state box that replaces an empty table. */
 --table-fill-cell-min-width  /* Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content. */
 --table-fit-cell-max-width  /* Maximum width of a Dynamic or Tree table cell in a column sized to its content before its text truncates. */
+--table-footer-height  /* Height of a table footer row: the range, the page-size Select and Pagination on one line. */
+--table-inline  /* Horizontal gap between controls in a table footer. */
 --table-message-gap  /* Vertical gap between parts of a Table empty or error message row. */
+--table-overflow-reach  /* How far a table lets a row's overflow, such as a focus ring, reach past its clip. */
+--table-radius  /* Corner rounding of a table. */
+--table-stack  /* Vertical gap between the stacked parts of a table. */
 --tag-dot-size  /* Size of the dot in a Tag. */
 --tag-gap  /* Horizontal gap between a Tag's parts with default spacing. */
 --tag-gap-compact  /* Horizontal gap between a Tag's parts with compact spacing. */
