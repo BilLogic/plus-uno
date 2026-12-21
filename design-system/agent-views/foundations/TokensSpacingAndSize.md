@@ -10,6 +10,6 @@ Space, radius, stroke and size steps, from the raw scale to what a page, a card 
 
 ## Overview
 
-Every gap, pad, radius and size is a step on one scale. Global tokens are shared steps; Components holds what a card, modal, Popup, table or single component needs; Templates holds the Page, Section and Frame, which size a whole screen.
+Every gap, pad, radius and size is a step on one scale. Global tokens are shared steps; Components holds what a container (Frame, Page, Section, Card, Table, Blanket, Modal, Popup) or single component needs.
 
 ## Related

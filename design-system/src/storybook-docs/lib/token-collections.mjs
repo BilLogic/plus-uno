@@ -6,15 +6,15 @@
  * where the dark mode changes it) through `tokenCollections`, which returns
  * ordered collections. A token's collection (Color, Typography, Spacing and
  * size, Elevation and layers, Motion), tier (primitive or semantic) and scope
- * (global, components or templates) are derived here from its name and its
+ * (global or components) are derived here from its name and its
  * record, and nowhere else: the collection pages, the Library page, the color
  * and type blocks and the naming audit all read it. A token added to the source
  * shows on its page once the table is regenerated, with no edit to a page.
  *
- * Templates are page-level tokens (page, section, frame and
- * frame layers); Components are card, modal, popup, table and every
- * per-component token; Global is everything shared. Frame tokens live on
- * Spacing and size, layer tokens on Elevation and layers.
+ * Components covers container/frame tokens (frame, page, section, card,
+ * modal, popup, table, blanket, panel) and per-component tokens; Global is
+ * everything shared. Frame tokens live on Spacing and size, layer tokens on
+ * Elevation and layers.
  *
  * Plain ESM with no Node-only import, so Vite bundles it for the pages and
  * `node --test` loads the same file.
@@ -23,7 +23,7 @@ import { resolveToken, tokenNamePattern } from '../../lib/tokens.mjs';
 
 export const COLLECTIONS = ['color', 'typography', 'spacing', 'elevation', 'motion'];
 export const TIERS = ['primitive', 'semantic'];
-export const SCOPES = ['global', 'components', 'templates'];
+export const SCOPES = ['global', 'components'];
 
 export const COLLECTION_TITLES = {
   color: 'Color',
@@ -33,9 +33,9 @@ export const COLLECTION_TITLES = {
   motion: 'Motion',
 };
 
-export const SCOPE_TITLES = { global: 'Global', components: 'Components', templates: 'Templates' };
+export const SCOPE_TITLES = { global: 'Global', components: 'Components' };
 
-const TEMPLATE_PREFIXES = ['page', 'section', 'frame'];
+const COMPONENT_CONTAINER_PREFIXES = ['page', 'section', 'frame'];
 
 const place = (collection, tier, scope = null) => ({ collection, tier, scope: tier === 'primitive' ? null : scope });
 
@@ -59,21 +59,20 @@ export function placeToken(name, record = {}) {
 
   if (/^--motion-spring-/.test(name)) return place('motion', 'primitive');
 
-  if (/^--layer-frame-/.test(name)) return place('elevation', 'semantic', 'templates');
+  if (/^--layer-frame-/.test(name)) return place('elevation', 'semantic', 'components');
   if (/^--layer-/.test(name)) return place('elevation', 'semantic', 'global');
 
   if (/^--(space|size|width|height|stroke)-\d/.test(name) || name === '--space-0' || /^--radius-(\d|full$)/.test(name)) {
     return place('spacing', 'primitive');
   }
-  if (TEMPLATE_PREFIXES.some((p) => name.startsWith(`--${p}-`))) return place('spacing', 'semantic', 'templates');
+  if (COMPONENT_CONTAINER_PREFIXES.some((p) => name.startsWith(`--${p}-`))) return place('spacing', 'semantic', 'components');
   if (/^--(pad|stack|inline|radius|control|footer|focus-ring|grid|screen|content|border|breakpoint|col)-/.test(name)) {
     return place('spacing', 'semantic', 'global');
   }
-  // Card, modal, popup, table, blanket, panel and every per-component size
-  // (field, row, label, icon, image, button, tag ...) are Components: a token
-  // the ladder files own (a component or template token, a frame or layer
-  // token) or one of the scales.
-  if (tokenNamePattern().test(name) && (record.tier === 'component' || record.tier === 'template' || /^Scale /.test(record.group ?? ''))) {
+  // Frame, page, section, card, modal, popup, table, blanket, panel and every
+  // per-component size (field, row, label, icon, image, button, tag ...) are
+  // Components: a token the ladder files own or one of the scales.
+  if (tokenNamePattern().test(name) && (record.tier === 'component' || /^Scale /.test(record.group ?? ''))) {
     return place('spacing', 'semantic', 'components');
   }
   return null;
@@ -82,7 +81,7 @@ export function placeToken(name, record = {}) {
 /**
  * The docs token collections, in page order: Color, Typography, Spacing and
  * size, Elevation and layers, Motion. Each is ordered sections: Primitives, then
- * Semantics split into Global, Components and Templates, with the tokens of a
+ * Semantics split into Global and Components, with the tokens of a
  * section in the table's order, which is the stylesheet's: a z-index or size
  * ladder reads small to large. A section with no tokens and a collection with
  * no section are left out.

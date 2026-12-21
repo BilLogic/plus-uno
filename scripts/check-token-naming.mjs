@@ -14,11 +14,13 @@
  *      that single constant to `true` once the warning list reaches zero.
  */
 
-import { RETIRED_TOKENS } from './lib/tokens/plan.mjs';
+import { FRAME_LAYER_COLLECTIONS } from './lib/frame-layer-collections.mjs';
+import { RETIRED_TOKENS, TOKEN_LADDER } from './lib/tokens/plan.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
+import { trackedFiles } from './lib/tracked-sources.mjs';
 import { loadExceptions } from './lib/exceptions.mjs';
 import { main } from './lib/findings.mjs';
 import {
@@ -39,8 +41,8 @@ export const BLOCK_ON_NAMING_MISMATCH = true;
 const DEPRECATED_ROW = /^Deprecated\//;
 const ELEVATION_SHADOW_PART = /^elevation\/shadow\/([^/]+)\/layer-\d+(?:\/(?:offsetX|offsetY|radius|spread))?$/;
 const MOTION_SPRING_ROW = /^(.+)\/(?:damping|mass|stiffness)$/;
-/** A template-owned color in `color / semantics`: the `Card/` and `Table/` folders, and only those. */
-const TEMPLATE_COLOR = /^(?:Card|Table)\//;
+/** A component-owned color in `color / semantics`: the `Card/` and `Table/` folders, and only those. */
+const COMPONENT_COLOR = /^(?:Card|Table)\//;
 const CODE_DEFAULT_COLOR = /^color\/(?:background|text)\/code\/default$/;
 
 /**
@@ -111,8 +113,8 @@ export function expectedToken(collection, variable) {
   }
 
   if (collection === 'color / semantics' || collection === 'color / opacity') {
-    // A template's own color (`Card/surface-sunken`) is named like its spacing siblings.
-    if (TEMPLATE_COLOR.test(variable)) {
+    // A component-owned color (`Card/surface-sunken`) is named like its spacing siblings.
+    if (COMPONENT_COLOR.test(variable)) {
       return `--${slugifyPath(variable)}`;
     }
     const shadowMatch = ELEVATION_SHADOW_PART.exec(variable);
@@ -236,9 +238,52 @@ export function checkTokenNaming(
   return findings;
 }
 
-/** Counts per finding kind (`unknown-token`, `missing-syntax`, `naming-mismatch`). */
+/** Reject any code-side token row, frame-layer collection, or token source file still on the retired templates tier. */
+export function findTemplatesTierTokens({
+  ladder = TOKEN_LADDER,
+  collections = FRAME_LAYER_COLLECTIONS,
+  repoRoot,
+} = {}) {
+  const findings = [];
+  for (const row of ladder) {
+    if (row?.tier === 'templates' || row?.tier === 'template') {
+      findings.push({
+        kind: 'templates-tier',
+        severity: 'error',
+        file: 'scripts/lib/tokens/plan.mjs',
+        message: `${row.new ?? row.name ?? '(unknown)'} is on the retired templates tier; move it to components`,
+      });
+    }
+  }
+  for (const col of collections) {
+    if (/\btemplates\b/i.test(col?.name ?? '')) {
+      findings.push({
+        kind: 'templates-tier',
+        severity: 'error',
+        file: 'scripts/lib/frame-layer-collections.mjs',
+        message: `${col.name} names the retired templates tier`,
+      });
+    }
+  }
+  if (repoRoot) {
+    for (const rel of trackedFiles(repoRoot, ['design-system/src/tokens/source'])) {
+      const file = rel.split('/').pop();
+      if (/templates/i.test(file)) {
+        findings.push({
+          kind: 'templates-tier',
+          severity: 'error',
+          file: rel,
+          message: `${file} names the retired templates tier`,
+        });
+      }
+    }
+  }
+  return findings;
+}
+
+/** Counts per finding kind (`unknown-token`, `missing-syntax`, `naming-mismatch`, `templates-tier`). */
 export function countByKind(findings) {
-  const counts = { 'unknown-token': 0, 'missing-syntax': 0, 'naming-mismatch': 0 };
+  const counts = { 'unknown-token': 0, 'missing-syntax': 0, 'naming-mismatch': 0, 'templates-tier': 0 };
   for (const finding of findings) {
     if (finding.kind && Object.hasOwn(counts, finding.kind)) {
       counts[finding.kind] += 1;
@@ -257,18 +302,27 @@ function readSnapshot(repoRoot = REPO_ROOT) {
   }
 }
 
-/** @param {{repoRoot?: string, blockOnNamingMismatch?: boolean}} [ctx] */
-export function run({ repoRoot = REPO_ROOT, blockOnNamingMismatch = BLOCK_ON_NAMING_MISMATCH } = {}) {
+/** @param {{repoRoot?: string, blockOnNamingMismatch?: boolean, ladder?: Array, collections?: Array}} [ctx] */
+export function run({
+  repoRoot = REPO_ROOT,
+  blockOnNamingMismatch = BLOCK_ON_NAMING_MISMATCH,
+  ladder = TOKEN_LADDER,
+  collections = FRAME_LAYER_COLLECTIONS,
+} = {}) {
+  const tierFindings = findTemplatesTierTokens({ ladder, collections, repoRoot });
   const snapshot = readSnapshot(repoRoot);
   if (!snapshot || typeof snapshot !== 'object') {
-    return [{ file: SNAPSHOT_PATH, message: `${SNAPSHOT_PATH} is missing or unreadable` }];
+    return [...tierFindings, { file: SNAPSHOT_PATH, message: `${SNAPSHOT_PATH} is missing or unreadable` }];
   }
   const scssTokens = collectScssTokens({ root: repoRoot });
-  return checkTokenNaming(snapshot, scssTokens, {
-    blockOnNamingMismatch,
-    file: SNAPSHOT_PATH,
-    exceptions: missingSyntaxExceptions(),
-  });
+  return [
+    ...tierFindings,
+    ...checkTokenNaming(snapshot, scssTokens, {
+      blockOnNamingMismatch,
+      file: SNAPSHOT_PATH,
+      exceptions: missingSyntaxExceptions(),
+    }),
+  ];
 }
 
 function summary({ repoRoot = REPO_ROOT } = {}) {

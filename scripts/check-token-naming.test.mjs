@@ -114,7 +114,7 @@ test('kind 2: fails when a live variable has no WEB code syntax and is not on th
   const scss = new Set();
   const findings = checkTokenNaming(
     makeSnapshot({
-      'spacing / templates': {
+      'spacing / components': {
         variables: ['Card/pad'],
         codeSyntax: {},
       },
@@ -124,7 +124,7 @@ test('kind 2: fails when a live variable has no WEB code syntax and is not on th
   assert.equal(findings.length, 1);
   assert.equal(findings[0].kind, 'missing-syntax');
   assert.equal(findings[0].severity ?? 'error', 'error');
-  assert.match(findings[0].message, /spacing \/ templates/);
+  assert.match(findings[0].message, /spacing \/ components/);
   assert.match(findings[0].message, /Card\/pad/);
   assert.match(findings[0].message, /--card-pad/);
   assert.equal(exitCodeFor(findings), 1);
@@ -163,7 +163,7 @@ test('naming rule: collection prefixes, no doubled prefixes, camelCase kebab-cas
   assert.equal(expectedToken('color / primitives', 'blue/100'), '--palette-blue-100');
   assert.equal(expectedToken('color / semantics', 'color/text/brand'), '--ds-text-brand');
   assert.equal(expectedToken('color / opacity', 'opacity/disabled'), '--ds-opacity-disabled');
-  // A template's own color in color / semantics takes the template's name, no --ds-
+  // A component-owned color in color / semantics takes the component's name, no --ds-
   assert.equal(expectedToken('color / semantics', 'Card/surface-sunken'), '--card-surface-sunken');
   assert.equal(expectedToken('color / semantics', 'Table/empty-surface'), '--table-empty-surface');
   // Only Card/ and Table/: another capitalized folder keeps the collection prefix.
@@ -340,7 +340,7 @@ test('run(ctx) reads SCSS tokens and snapshot from repoRoot and fails if snapsho
 
   const okRoot = fixtureTree(
     {
-      'spacing / templates': {
+      'spacing / components': {
         variables: ['Card/pad'],
         codeSyntax: { 'Card/pad': 'var(--card-pad)' },
       },
@@ -348,6 +348,54 @@ test('run(ctx) reads SCSS tokens and snapshot from repoRoot and fails if snapsho
     ['--card-pad: 16px;'],
   );
   assert.deepEqual(run({ repoRoot: okRoot }), []);
+});
+
+test('fails on a planted templates-tier token in ladder data or source files without editing real files', () => {
+  const okRoot = fixtureTree(
+    {
+      'spacing / components': {
+        variables: ['Card/pad'],
+        codeSyntax: { 'Card/pad': 'var(--card-pad)' },
+      },
+    },
+    ['--card-pad: 16px;'],
+  );
+
+  const plantedLadder = run({
+    repoRoot: okRoot,
+    ladder: [{ tier: 'templates', group: 'Containers', new: '--card-planted' }],
+  });
+  assert.equal(plantedLadder.length, 1);
+  assert.equal(plantedLadder[0].kind, 'templates-tier');
+  assert.match(plantedLadder[0].message, /--card-planted/);
+  assert.equal(exitCodeFor(plantedLadder), 1);
+
+  const plantedCollection = run({
+    repoRoot: okRoot,
+    collections: [{ name: 'spacing / templates' }],
+  });
+  assert.equal(plantedCollection.length, 1);
+  assert.equal(plantedCollection[0].kind, 'templates-tier');
+  assert.match(plantedCollection[0].message, /spacing \/ templates/);
+  assert.equal(exitCodeFor(plantedCollection), 1);
+
+  const plantedSourceRoot = fixtureTree(
+    {
+      'spacing / components': {
+        variables: ['Card/pad'],
+        codeSyntax: { 'Card/pad': 'var(--card-pad)' },
+      },
+    },
+    ['--card-pad: 16px;'],
+  );
+  const sourceFile = join(plantedSourceRoot, 'design-system/src/tokens/source/spacing _ templates.json');
+  mkdirSync(dirname(sourceFile), { recursive: true });
+  writeFileSync(sourceFile, '{}');
+  const plantedSource = run({ repoRoot: plantedSourceRoot });
+  assert.equal(plantedSource.length, 1);
+  assert.equal(plantedSource[0].kind, 'templates-tier');
+  assert.match(plantedSource[0].message, /spacing _ templates\.json/);
+  assert.equal(exitCodeFor(plantedSource), 1);
 });
 
 test('live repository snapshot has zero unknown-token or un-allowlisted missing-syntax errors', () => {

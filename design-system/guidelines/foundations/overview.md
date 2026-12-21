@@ -49,7 +49,7 @@ Storybook and Figma list the foundations in the same order: Overview, Tokens, Ac
 
 Start at the Tokens pages. Every other foundation names tokens, and each token sits on one
 collection page (Color, Typography, Spacing and size, Elevation and layers, Motion) in one tier
-(primitive or semantic) and, for a semantic, one scope (global, components or templates). Token
+(primitive or semantic) and, for a semantic, one scope (global or components). Token
 *names* are generated into `design-system/agent-views/tokens/tokens.md`; the
 foundations say which to reach for and why.
 
@@ -57,9 +57,9 @@ foundations say which to reach for and why.
 
 - Color, spacing, typography, radius and elevation come from compile-ready tokens, such as `var(--ds-text)`: never raw values, and never Figma literal names.
 - Never hardcode a color, spacing, typography, radius or elevation value when a token exists.
-- Choose the tier first (component, then template, then semantics, then primitives), then pick the token.
+- Choose the tier first (component, then semantics, then primitives), then pick the token.
 - Use primitives only for token-definition work, never in feature implementation.
-- Fallback rule: reach for a component token first; if none fits, the template token; failing that, the semantic step. A template token is one whose value would change if the template changed.
+- Fallback rule: reach for a component token first (including container tokens for Page, Section, Card, Modal, Panel, Popup); failing that, the semantic step.
 - Section and Page tokens are never used as general gaps.
 - Demo-only container sizes in stories (example frames such as 296, 420, 800) may stay literals with a `/* demo frame */` note.
 

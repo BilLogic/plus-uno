@@ -27,8 +27,7 @@
  */
 export const FRAME_LAYER_COLLECTIONS = [
   { name: 'spacing / layout', layout: true, heading: 'spacing / layout: the frame and the surface, per breakpoint' },
-  { name: 'spacing / templates', heading: 'spacing / templates' },
-  { name: 'color / templates', heading: 'color / templates' },
+  { name: 'spacing / components', heading: 'spacing / components' },
 ];
 
 const BY_NAME = new Map(FRAME_LAYER_COLLECTIONS.map((c) => [c.name, c]));

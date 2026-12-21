@@ -265,7 +265,7 @@ One home per fact: the owning page states it, and every other page links to it. 
 
 | Fact | Owner | Others |
 |---|---|---|
-| The four token tiers, their Figma collections and modes, the fallback rule | Tokens | Spacing, Grid, Color link to Tokens |
+| The three token tiers, their Figma collections and modes, the fallback rule | Tokens | Spacing, Grid, Color link to Tokens |
 | The dimension ladder, its names, heights snapping to 4, core sizes and every size role | Dimensions | Everything else links |
 | Pad, stack, inline and the per-container spacing tables | Spacing | Grid links for container sizes |
 | Breakpoints, "desktop only from 768", gutter 16, page pad 24, content caps, the two grids | Grid | Everything else links |

@@ -8,7 +8,7 @@ import { typeStyle } from './lib/type-style.js';
 
 /**
  * The token sections of one Foundations ▸ Tokens collection page: Primitives,
- * then Semantics split into Global, Components and Templates. Rows come from the
+ * then Semantics split into Global and Components. Rows come from the
  * generated token table through `docs-tokens.js`, so a token added to the
  * source shows on its page with no edit here, and values are read as the page
  * resolves them, so they follow the Color mode.

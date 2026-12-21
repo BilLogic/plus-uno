@@ -19,7 +19,7 @@ Dimension is the ruler. Spacing, sizing, radius and stroke are what you measure 
 | Layout | Where boxes go: columns, breakpoints, content widths | Grid |
 | Radius · Stroke | Corners and lines | Radius · Border |
 
-In Figma the ladder is the hidden `spacing / primitives` collection; nothing binds a primitive directly. Bind the semantic, template or component token that names the job.
+In Figma the ladder is the hidden `spacing / primitives` collection; nothing binds a primitive directly. Bind the semantic or component token that names the job.
 
 ## Primitives
 
@@ -27,7 +27,7 @@ Primitives are named in basis points of a rem: `100` is 1 rem, 16 px at the defa
 
 ### Fine primitives
 
-Below `100`, four values are not a multiple of 4 px (`025`): 1, 2, 6 and 10. They live inside components only: a stroke, a radius, a focus offset, an icon gap, or the pad-y that lands a control’s height on the grid. Templates read quarter primitives only.
+Below `100`, four values are not a multiple of 4 px (`025`): 1, 2, 6 and 10. They live inside components only: a stroke, a radius, a focus offset, an icon gap, or the pad-y that lands a control’s height on the grid. Containers read quarter primitives only.
 
 | Primitive | px | Used for |
 | --- | --- | --- |

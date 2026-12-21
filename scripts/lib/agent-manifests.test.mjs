@@ -110,7 +110,7 @@ test('tokens: one record per name, in source order, tier and group from the sect
   const m = buildTokensManifest([
     { group: 'Color Tokens', tier: 'semantic', tokens: [{ name: '--ds-text', value: 'var(--palette-neutral-1000)' }] },
     { group: 'Color Primitives', tier: 'primitive', tokens: [{ name: '--palette-neutral-1000', value: '#172b4d' }] },
-    { group: 'Frame and Layer Tokens', tier: 'template', tokens: [{ name: '--card-pad', value: 'var(--space-100)' }] },
+    { group: 'Frame and Layer Tokens', tier: 'component', tokens: [{ name: '--card-pad', value: 'var(--space-100)' }] },
   ]);
   assert.deepEqual(m.tokens.map((t) => t.name), ['--ds-text', '--palette-neutral-1000', '--card-pad']);
   const text = m.tokens.find((t) => t.name === '--ds-text');
@@ -163,8 +163,9 @@ test('tokens: the component tier is accepted for when component tokens join the 
   assert.equal(m.tokens[0].tier, 'component');
 });
 
-test('tokens: an unknown tier is refused', () => {
+test('tokens: an unknown or retired tier is refused', () => {
   assert.throws(() => buildTokensManifest([{ group: 'A', tier: 'base', tokens: [] }]), /tier/);
+  assert.throws(() => buildTokensManifest([{ group: 'A', tier: 'template', tokens: [] }]), /tier/);
 });
 
 test('serialized manifests carry the generated header and end in a newline', () => {

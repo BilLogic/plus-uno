@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * The Foundations pages name Figma collections and variable groups the way the
- * four-tier plan does. A retired name in doc text is a stale claim.
+ * three-tier plan does. A retired name in doc text is a stale claim.
  */
 const STYLES = join(__dirname, '..', 'styles');
 const PAGES = ['Accessibility', 'Border', 'Colors', 'ElevationOverview', 'ElevationLayerSystem', 'ElevationShadowRamp', 'ElevationUsage', 'ElevationColor', 'ElevationAccessibility', 'Dimensions', 'Grid', 'Icons', 'Illustrations', 'Logos', 'Radius', 'Spacing', 'TokensColor', 'TokensTypography', 'TokensSpacingAndSize', 'TokensElevationAndLayers', 'TokensMotion', 'Typography', 'FoundationsOverview'];

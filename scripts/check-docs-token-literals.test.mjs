@@ -47,7 +47,7 @@ const defs = new Map([
   ['--size-breakpoint-ish', { value: '768px', file: '_layout-ish.scss' }],
   ['--type-size-100', { value: '1rem', file: '_type.scss' }],
   // A family this check does not offer, holding a value the docs might use.
-  ['--frame-sidebar-width', { value: '240px', file: 'ladder/_templates.scss' }],
+  ['--frame-sidebar-width', { value: '240px', file: 'ladder/_components.scss' }],
 ]);
 const index = buildTokenIndex(defs);
 

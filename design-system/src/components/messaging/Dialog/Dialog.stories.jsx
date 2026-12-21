@@ -271,7 +271,7 @@ Width10Col.storyName = 'Width 10-col';
 
 const heightStory = (height, title, body) => ({
     render: () => (
-        <div style={{ '--plus-overlay-screen': '1024px' /* token gap: 1024px */, '--dialog-max-height': '320px' /* demo frame */, width: '100%' }}>
+        <div style={{ '--plus-overlay-screen': '1024px' /* token gap: 1024px */, '--modal-max-height': '320px' /* demo frame */, width: '100%' }}>
             <Dialog height={height} title={title} body={body} primaryButton={{ text: 'Done' }} onClose={() => {}} />
         </div>
     ),
@@ -639,7 +639,7 @@ export const TestBodyFieldFocusRing = {
 export const TestBodyScrollbar = {
     name: 'Test: a long body scrolls on the thin scrollbar',
     render: () => (
-        <div style={{ '--dialog-max-height': '320px' /* demo frame */ }}>
+        <div style={{ '--modal-max-height': '320px' /* demo frame */ }}>
             <Dialog width="6-col" title="Session notes" onClose={() => {}}>
                 {Array.from({ length: 24 }, (_, i) => (
                     <p key={i} className="body-default">Practice set {i + 1}: fractions on a number line.</p>
