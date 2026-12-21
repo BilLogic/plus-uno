@@ -47,7 +47,7 @@ const BARREL_SPEC = '@/components';
 const RETIRED_SPEC = `@/${'templates'}`;
 const RETIRED_DIR = `src/${'templates'}`;
 const TEMPLATES_REF = new RegExp(
-  `(?<![\w/.-])${RETIRED_SPEC}(?![\w-])|(?<![\w-])${RETIRED_DIR}(?![\w-])`,
+  String.raw`(?<![\w/.-])${RETIRED_SPEC}(?![\w-])|(?<![\w-])${RETIRED_DIR}(?![\w-])`,
   'g',
 );
 const NL = String.fromCharCode(10);
