@@ -117,7 +117,7 @@ export const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, sho
                             rows={1}
                             value={answer?.other ?? ''}
                             onChange={(event) => onOther?.(event.target.value)}
-                            isInvalid={otherMissing}
+                            invalid={otherMissing}
                             errorMessage={otherMissing ? 'Add a short note' : undefined}
                         />
                     ) : undefined,
@@ -171,7 +171,7 @@ export const ConcernQuestion = ({ student, concern = { choices: [] }, supervisor
                     value={concern.description ?? ''}
                     onChange={(event) => onDescribe?.(event.target.value)}
                     caption={`Goes to ${supervisor} when you submit.`}
-                    isInvalid={descriptionMissing}
+                    invalid={descriptionMissing}
                     errorMessage={descriptionMissing ? `Say what happened so ${supervisor} can follow up.` : undefined}
                 />
             ) : null}
@@ -247,7 +247,7 @@ export const questionsLeft = (answers, studentId) => {
 const StudentQuestionsSection = ({
     student,
     index = 0,
-    isOpen = true,
+    open = true,
     isComplete = false,
     recorded = { attendance: 'Present', engagement: 'Partially engaged' },
     note = '',
@@ -288,7 +288,7 @@ const StudentQuestionsSection = ({
     if (summary === undefined) {
         if (readOnly) {
             summary = undefined;
-        } else if (isOpen && goals) {
+        } else if (open && goals) {
             summary = goalsSummary(goals);
         } else if (isComplete) {
             summary = [progress?.choice, effort?.choice, recorded?.engagement].filter(Boolean).join(' · ');
@@ -405,7 +405,7 @@ const StudentQuestionsSection = ({
     if (inAccordion) return item;
 
     return (
-        <Accordion activeKey={isOpen ? [id] : []} onSelect={onToggle}>
+        <Accordion activeKey={open ? [id] : []} onSelect={onToggle}>
             {item}
         </Accordion>
     );
@@ -422,7 +422,7 @@ StudentQuestionsSection.propTypes = {
         note: PropTypes.shape({ text: PropTypes.string, time: PropTypes.string }),
     }).isRequired,
     index: PropTypes.number,
-    isOpen: PropTypes.bool,
+    open: PropTypes.bool,
     isComplete: PropTypes.bool,
     recorded: PropTypes.shape({ attendance: PropTypes.string, engagement: PropTypes.string }),
     note: PropTypes.string,

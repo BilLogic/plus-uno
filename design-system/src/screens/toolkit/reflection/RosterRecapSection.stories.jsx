@@ -22,7 +22,7 @@ export const RULES = [];
 const defaultProps = {
     rosterChanges: ROSTER_CHANGES,
     supervisor: 'Sam R.',
-    isOpen: true,
+    open: true,
     inAccordion: false,
 };
 
@@ -77,7 +77,7 @@ export const OpenPendingAndSaved = {
     args: {
         rosterChanges: ROSTER_CHANGES,
         supervisor: 'Sam R.',
-        isOpen: true,
+        open: true,
         inAccordion: false,
     },
     render: (args) => <RosterRecapSection {...args} />,
@@ -89,7 +89,7 @@ export const Collapsed = {
     args: {
         rosterChanges: ROSTER_CHANGES,
         supervisor: 'Sam R.',
-        isOpen: false,
+        open: false,
         inAccordion: false,
     },
     render: (args) => <RosterRecapSection {...args} />,
