@@ -27,7 +27,7 @@ const ROLE_IN_FULL = { Tutor: 'Tutor', Lead: 'Lead tutor', Admin: 'Supervisor' }
  *   subtle text in sentence case, then Profile, Help Center (a new tab) and
  *   Log out. States: rest, hover, focus, and menu open (the selected fill).
  * - The bell opens the Inbox beside the Sidebar. Its unread count rides its
- *   top right, beside the bell glyph and clear of it, on a solid ground. The
+ *   top right, beside the bell glyph and clear of it, in bold info. The
  *   bell takes the selected fill while the Inbox is open (`inboxOpen`).
  */
 const SidebarAccount = ({
@@ -71,7 +71,9 @@ const SidebarAccount = ({
     const bell = (
         <span className="plus-sidebar-account__bell-glyphs" aria-hidden="true">
             <Icon name="bell" />
-            {inboxCount > 0 ? <CountTag value={inboxCount} className="plus-sidebar-account__bell-count" /> : null}
+            {inboxCount > 0 ? (
+                <CountTag value={inboxCount} appearance="info" isBold className="plus-sidebar-account__bell-count" />
+            ) : null}
         </span>
     );
 
