@@ -155,6 +155,12 @@ The popup surface is Popup's; see `Popup`.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Icon`, `IconButton`, `Popup`.
+States: `defaultOpen`, `open`.
+Events: `onOpenChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--ds-text-subtle` · `--heading-sm` · `--heading-sm-tracking` · `--stack-sm`

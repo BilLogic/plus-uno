@@ -202,6 +202,11 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/tooltip`.
+States: `open`, `show`.
+
 ## Tokens touched
 
 `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-neutral-bold` · `--ds-text-inverse` · `--layer-tooltip` · `--pad-x-sm` · `--plus-overlay-origin` · `--radius-control-sm` · `--tooltip-max-width` · `--tooltip-pad-y` · `--transform-origin`

@@ -174,6 +174,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/radio`. Composes: `Checkbox`, `Radio`.
+States: `disabled`, `readOnly`.
+Events: `onValueChange`, `onChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--checkbox-control-size` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--table-radius`

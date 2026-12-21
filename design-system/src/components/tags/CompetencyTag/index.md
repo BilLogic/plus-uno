@@ -135,6 +135,10 @@ Same group: `ChangeTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` · `T
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Icon`, `Tag`.
+
 ## Tokens touched
 
 `--body-default` · `--icon-md` · `--icon-sm` · `--pad-x-md` · `--radius-control-md` · `--tag-gap`

@@ -170,6 +170,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/field`, `react/otp-input`. Composes: `Spinner`.
+Agent layer `one-time-code`: state `field`, `length`, `entered`, `required`, `invalid`, `isLoading`.
+States: `required`, `disabled`, `invalid`, `isLoading`.
+Events: `onValueChange`, `onValueCommit`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-lg` · `--ds-background-disabled` · `--ds-background-input` · `--ds-background-neutral` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-focused` · `--ds-border-input` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--inline-md` · `--inline-xl` · `--radius-control-lg` · `--stack-md`

@@ -226,6 +226,12 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/dialog`. Composes: `Breadcrumb`, `IconButton`.
+Agent layer `frame`: state `sidebar`, `panel`, `panelWidth`; actions `setSidebarOpen`, `setPanelOpen`.
+Events: `onPanelOpenChange`.
+
 ## Tokens touched
 
 `--border-width-default` · `--content-max-width` · `--content-max-width-reading` · `--content-min-width` · `--ds-border` · `--ds-border-material` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-default` · `--ds-motion-spatial-default-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-motion-spatial-slow` · `--ds-motion-spatial-slow-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-material-overlay` · `--ds-surface-sunken` · `--ds-text` · `--focus-ring-width` · `--frame-head-band` · `--frame-panel-width` · `--frame-sidebar-pad` · `--frame-sidebar-width` · `--grid-columns` · `--grid-gutter` · `--inline-md` · `--layer-frame-docked-edge` · `--layer-frame-edge` · `--layer-frame-panel-peek` · `--layer-frame-sidebar` · `--layer-frame-splitter` · `--pad-x-sm` · `--pad-x-xs` · `--page-pad` · `--page-stack-md` · `--page-stack-sm` · `--panel-width-default`

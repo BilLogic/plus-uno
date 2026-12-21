@@ -158,6 +158,11 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/collapsible`. Composes: `AiIcon`.
+Events: `onFeedback`.
+
 ## Tokens touched
 
 `--ai-message-caret-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--code-default` · `--ds-background-neutral` · `--ds-icon` · `--ds-icon-discovery` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-md` · `--inline-sm` · `--pad-x-lg` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-ai-message-caret` · `--radius-md` · `--radius-sm` · `--stack-md` · `--stack-sm`

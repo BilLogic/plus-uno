@@ -194,6 +194,12 @@ An agent can read the menu's name and whether it is open, open it, and read whic
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/menu`. Composes: `Button`, `Icon`, `Spinner`.
+States: `open`, `defaultOpen`, `isLoading`.
+Events: `onOpenChange`, `onRetry`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--layer-popup` · `--pad-x-md` · `--pad-y-md` · `--popup-radius` · `--stack-md`

@@ -306,6 +306,10 @@ Details resizes from 320 to 640 by drag or keys at 1024 and above, is capped at 
 | `className` | string | — | — |
 | `children` | node | — | — |
 
+## Behavior
+
+ui-sdk: `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
+
 ## Tokens touched
 
 `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-text-subtle` · `--frame-sidebar-width` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`

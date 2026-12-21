@@ -143,6 +143,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/segmented-control`. Composes: `Icon`, `Tooltip`.
+States: `disabled`.
+Events: `onValueChange`, `onChange`.
+
 ## Tokens touched
 
 `--body-default` · `--border-width-default` · `--control-md` · `--control-sm` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-border` · `--ds-border-bold` · `--ds-icon` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-shadow-raised` · `--ds-surface-raised` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-md` · `--inline-sm` · `--pad-x-md` · `--pad-x-sm` · `--pad-y-sm` · `--radius-control-md` · `--radius-control-sm` · `--segmented-control-indicator-height` · `--segmented-control-indicator-left` · `--segmented-control-indicator-top` · `--segmented-control-indicator-width` · `--type-weight-medium`

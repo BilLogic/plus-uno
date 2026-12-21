@@ -280,6 +280,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `core/text-match`, `react/combobox`, `react/field`, `react/listbox`, `react/select`. Composes: `Button`, `Icon`, `IconButton`.
+States: `open`, `defaultOpen`, `disabled`, `readOnly`, `required`, `invalid`, `isValid`, `isLoading`.
+Events: `onCreate`, `onOpenChange`, `onValueChange`, `onChange`, `onFocus`, `onBlur`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-background-neutral-subtle-hovered` · `--ds-background-selected-bold` · `--ds-border` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--radius-md` · `--select-check-size` · `--stack-md` · `--stack-sm`

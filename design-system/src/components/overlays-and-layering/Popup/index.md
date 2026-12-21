@@ -179,6 +179,12 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/hover-card`, `react/popover`.
+States: `defaultOpen`, `defaultShow`, `open`, `show`.
+Events: `onOpenChange`, `onToggle`.
+
 ## Tokens touched
 
 `--anchor-width` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--heading-xs` · `--heading-xs-tracking` · `--layer-popup` · `--popup-max-width` · `--popup-min-width` · `--popup-offset` · `--popup-pad` · `--popup-radius` · `--stack-md`

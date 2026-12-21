@@ -221,6 +221,12 @@ Implemented as `PaginationNavigator`.
 | `disabled` | bool | — | Keeps the control in the tab order with `aria-disabled`, and pressing it does nothing. |
 | `onSelect` | func | — | Called with no arguments when the control is pressed and not disabled. |
 
+## Behavior
+
+No ui-sdk part of its own, agent layer only. Composes: `Icon`.
+Agent layer `pagination`: state `page`, `pageCount`; actions `setPage`, `next`, `previous`.
+Events: `onPageChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-border` · `--ds-border-focused` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--pad-x-md` · `--pad-x-sm` · `--radius-full` · `--type-weight-medium`

@@ -43,10 +43,11 @@ export default {
               "usage",
               "practices",
               "a11y",
+              "behavior",
               "figma",
               "examples"
             ],
-            "description": "One part only; leave out for all. practices is Best practices; examples is its old name."
+            "description": "One part only; leave out for all. practices is Best practices; behavior is the ui-sdk parts, agent layer, states and events; examples is its old name."
           }
         },
         "required": [

@@ -185,6 +185,12 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/button`, `react/toggle`. Composes: `AiIcon`, `Icon`, `Spinner`.
+States: `disabled`, `isSelected`, `isLoading`.
+Events: `onClick`.
+
 ## Tokens touched
 
 `--body-default` · `--border-width-default` · `--button-radius-compact` · `--button-radius-default` · `--button-radius-spacious` · `--control-md` · `--control-sm` · `--control-xl` · `--ds-background-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text-disabled` · `--icon-md` · `--icon-sm` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--radius-full` · `--type-weight-medium`

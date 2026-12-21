@@ -272,6 +272,13 @@ The tags take Tag's own tokens.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `core`, `react/combobox`, `react/field`, `react/listbox`, `react/popover`, `react/primitive`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
+Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `deleteOption`, `changeOptionColor`, `moveOption`.
+States: `required`, `disabled`, `readOnly`, `invalid`.
+Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onChange`, `onRename`, `onDelete`, `onColorChange`, `onReorder`.
+
 ## Tokens touched
 
 `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--stack-md`

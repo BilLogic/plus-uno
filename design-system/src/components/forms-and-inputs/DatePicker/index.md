@@ -192,6 +192,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/calendar`, `react/field`, `react/popover`, `react/radio`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
+States: `disabled`, `readOnly`, `invalid`, `isValid`.
+Events: `onValueChange`, `onChange`, `onFocus`, `onBlur`.
+
 ## Tokens touched
 
 `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--field-width-sm` · `--inline-md` · `--pad-x-sm`

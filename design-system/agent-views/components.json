@@ -242,7 +242,21 @@
             }
           ]
         }
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/accordion"
+        ],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onValueChange",
+          "onSelect"
+        ]
+      }
     },
     {
       "name": "AiChat",
@@ -458,7 +472,46 @@
         "--stack-lg",
         "--stack-md",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/dialog",
+          "react/scroll-area"
+        ],
+        "uses": [
+          "AiIcon",
+          "AiMessage",
+          "DropdownMenu",
+          "Frame",
+          "IconButton",
+          "Popup",
+          "PromptInput",
+          "PromptStarters",
+          "Tag",
+          "VisuallyHidden"
+        ],
+        "agent": [
+          {
+            "name": "ai-chat",
+            "state": [
+              "label",
+              "mode",
+              "loading",
+              "messages"
+            ],
+            "actions": [
+              "setMode"
+            ]
+          }
+        ],
+        "states": [
+          "defaultOpen"
+        ],
+        "events": [
+          "onModeChange",
+          "onFeedback"
+        ]
+      }
     },
     {
       "name": "AiIcon",
@@ -536,7 +589,14 @@
       "tokens": [
         "--icon-md",
         "--icon-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "AiMessage",
@@ -693,7 +753,20 @@
         "--radius-sm",
         "--stack-md",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/collapsible"
+        ],
+        "uses": [
+          "AiIcon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onFeedback"
+        ]
+      }
     },
     {
       "name": "AiNoteCleanup",
@@ -867,7 +940,36 @@
         "--radius-control-sm",
         "--radius-full",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "AiIcon",
+          "Button",
+          "GenerativeBorder",
+          "Icon",
+          "Popup",
+          "TextArea"
+        ],
+        "agent": [
+          {
+            "name": "ai-note-cleanup",
+            "state": [
+              "label",
+              "status",
+              "value",
+              "left",
+              "changes"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onChange",
+          "onTidy",
+          "onResolve"
+        ]
+      }
     },
     {
       "name": "AiQuestionBlock",
@@ -1039,7 +1141,27 @@
         "--pad-x-sm",
         "--stack-md",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/collapsible"
+        ],
+        "uses": [
+          "AiIcon",
+          "AiSourceTrail",
+          "Button",
+          "Card",
+          "EmptyState",
+          "Tag",
+          "TextArea"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onAnswerChange",
+          "onTimeout"
+        ]
+      }
     },
     {
       "name": "AiSourceTrail",
@@ -1128,7 +1250,16 @@
         "--radius-control-sm",
         "--radius-full",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Avatar",
@@ -1310,7 +1441,16 @@
         "--image-xxs",
         "--radius-full",
         "--radius-xxl"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "AvatarGroup",
@@ -1406,7 +1546,18 @@
         "Focused",
         "Disabled",
         "Overflow"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/menu"
+        ],
+        "uses": [
+          "DropdownMenu"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Banner",
@@ -1495,7 +1646,16 @@
         "--pad-x-md",
         "--pad-y-md",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Breadcrumb",
@@ -1582,7 +1742,28 @@
         "--ds-text-subtlest",
         "--plus-breadcrumb-divider",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "DropdownMenu",
+          "IconButton"
+        ],
+        "agent": [
+          {
+            "name": "breadcrumb",
+            "state": [
+              "levels",
+              "current"
+            ],
+            "actions": [
+              "open"
+            ]
+          }
+        ],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Button",
@@ -1852,7 +2033,27 @@
         "--pad-x-sm",
         "--radius-full",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/button",
+          "react/toggle"
+        ],
+        "uses": [
+          "AiIcon",
+          "Icon",
+          "Spinner"
+        ],
+        "agent": [],
+        "states": [
+          "disabled",
+          "isSelected",
+          "isLoading"
+        ],
+        "events": [
+          "onClick"
+        ]
+      }
     },
     {
       "name": "ButtonGroup",
@@ -1922,7 +2123,14 @@
       ],
       "tokens": [
         "--inline-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Calendar",
@@ -2166,7 +2374,24 @@
         "Interactive",
         "Multiple",
         "RangeMode"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/calendar"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled",
+          "readOnly"
+        ],
+        "events": [
+          "onValueChange",
+          "onMonthChange",
+          "onViewDateChange",
+          "onPick"
+        ]
+      }
     },
     {
       "name": "Card",
@@ -2440,7 +2665,23 @@
         "--ds-utility-elevation-surface-current",
         "--focus-ring-width",
         "--heading-md-tracking"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [
+          {
+            "name": "card"
+          }
+        ],
+        "states": [
+          "dragging"
+        ],
+        "events": [
+          "onClick",
+          "onKeyDown"
+        ]
+      }
     },
     {
       "name": "Carousel",
@@ -2654,7 +2895,24 @@
         "--stack-2xl",
         "--stack-sm",
         "--stack-xl"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/carousel"
+        ],
+        "uses": [
+          "Heading",
+          "Icon",
+          "IconButton",
+          "ProgressIndicator"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onPageChange",
+          "onSlideChange"
+        ]
+      }
     },
     {
       "name": "Cascader",
@@ -2853,7 +3111,31 @@
         "--ds-motion-spatial-fast",
         "--ds-motion-spatial-fast-duration",
         "--plus-listbox-viewport-width"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/listbox",
+          "react/popover"
+        ],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [
+          {
+            "name": "cascader"
+          }
+        ],
+        "states": [
+          "disabled",
+          "required",
+          "invalid"
+        ],
+        "events": [
+          "onChange",
+          "onValueChange"
+        ]
+      }
     },
     {
       "name": "ChangeTag",
@@ -2974,7 +3256,17 @@
         "--plus-change-tag-ink",
         "--radius-md",
         "--tag-gap-compact"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Checkbox",
@@ -3278,7 +3570,31 @@
         "--stack-lg",
         "--stack-sm",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/checkbox",
+          "react/field"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "checked",
+          "defaultChecked",
+          "isIndeterminate",
+          "invalid",
+          "disabled",
+          "readOnly",
+          "required"
+        ],
+        "events": [
+          "onCheckedChange",
+          "onChange",
+          "onFocus",
+          "onBlur",
+          "onClick"
+        ]
+      }
     },
     {
       "name": "CheckboxGroup",
@@ -3499,7 +3815,27 @@
         "--checkbox-control-size",
         "--inline-lg",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/checkbox"
+        ],
+        "uses": [
+          "Checkbox",
+          "Fieldset"
+        ],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange"
+        ]
+      }
     },
     {
       "name": "ChoiceGrid",
@@ -3667,7 +4003,25 @@
         "--pad-x-md",
         "--pad-y-md",
         "--table-radius"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/radio"
+        ],
+        "uses": [
+          "Checkbox",
+          "Radio"
+        ],
+        "agent": [],
+        "states": [
+          "disabled",
+          "readOnly"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange"
+        ]
+      }
     },
     {
       "name": "CloseButton",
@@ -3743,7 +4097,18 @@
         "--ds-interaction-inverse-hovered",
         "--ds-interaction-inverse-pressed",
         "--ds-text-inverse"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "IconButton"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onClick"
+        ]
+      }
     },
     {
       "name": "Code",
@@ -3788,7 +4153,14 @@
         "--ds-text-code-default",
         "--pad-x-xs",
         "--radius-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "CodeBlock",
@@ -3895,7 +4267,16 @@
         "--plus-code-block-digits",
         "--plus-code-block-gutter",
         "--type-family-code"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "ColorPicker",
@@ -4159,7 +4540,45 @@
         "--radius-full",
         "--stack-lg",
         "--thumb-edge"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/color",
+          "react/color-picker",
+          "react/field"
+        ],
+        "uses": [
+          "Button",
+          "Icon",
+          "Popup",
+          "Separator"
+        ],
+        "agent": [
+          {
+            "name": "color-field",
+            "state": [
+              "field",
+              "value",
+              "color",
+              "presets",
+              "open",
+              "disabled",
+              "invalid"
+            ]
+          }
+        ],
+        "states": [
+          "invalid",
+          "disabled",
+          "open",
+          "defaultOpen"
+        ],
+        "events": [
+          "onValueChange",
+          "onValueCommit",
+          "onOpenChange"
+        ]
+      }
     },
     {
       "name": "CommandMenu",
@@ -4314,7 +4733,33 @@
         "--pad-x-sm",
         "--pad-y-lg",
         "--type-weight-semibold"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/command",
+          "react/field",
+          "react/shortcuts"
+        ],
+        "uses": [
+          "Icon",
+          "Modal",
+          "Spinner"
+        ],
+        "agent": [
+          {
+            "name": "command-menu"
+          }
+        ],
+        "states": [
+          "open",
+          "loading"
+        ],
+        "events": [
+          "onOpenChange",
+          "onAction",
+          "onQueryChange"
+        ]
+      }
     },
     {
       "name": "Comment",
@@ -4486,7 +4931,17 @@
         "--stack-md",
         "--stack-sm",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "isSaving",
+          "isHighlighted"
+        ],
+        "events": []
+      }
     },
     {
       "name": "CompetencyTag",
@@ -4573,7 +5028,17 @@
         "--pad-x-md",
         "--radius-control-md",
         "--tag-gap"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon",
+          "Tag"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "CountTag",
@@ -4744,7 +5209,14 @@
         "--plus-count-size",
         "--radius-full",
         "--radius-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "DatePicker",
@@ -5051,7 +5523,36 @@
         "--field-width-sm",
         "--inline-md",
         "--pad-x-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/calendar",
+          "react/field",
+          "react/popover",
+          "react/radio"
+        ],
+        "uses": [
+          "Button",
+          "Calendar",
+          "FilterButton",
+          "Icon",
+          "IconButton",
+          "Popup"
+        ],
+        "agent": [],
+        "states": [
+          "disabled",
+          "readOnly",
+          "invalid",
+          "isValid"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange",
+          "onFocus",
+          "onBlur"
+        ]
+      }
     },
     {
       "name": "DateTag",
@@ -5230,7 +5731,26 @@
         "--tag-gap-compact",
         "--tag-pad-x-end",
         "--tag-pad-x-end-compact"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon",
+          "Popup",
+          "Spinner",
+          "Tooltip"
+        ],
+        "agent": [],
+        "states": [
+          "open",
+          "defaultOpen",
+          "isLoading",
+          "disabled"
+        ],
+        "events": [
+          "onOpenChange"
+        ]
+      }
     },
     {
       "name": "DateTimePicker",
@@ -5570,7 +6090,30 @@
         "--stack-sm",
         "--stack-xl",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field"
+        ],
+        "uses": [
+          "DatePicker",
+          "TimePicker"
+        ],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid",
+          "isValid"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange",
+          "onFocus",
+          "onBlur"
+        ]
+      }
     },
     {
       "name": "Dialog",
@@ -5848,7 +6391,25 @@
         "--heading-md",
         "--heading-md-tracking",
         "--plus-overlay-max-height"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Button",
+          "CloseButton",
+          "FooterActions",
+          "Skeleton",
+          "Tabs"
+        ],
+        "agent": [],
+        "states": [
+          "loading"
+        ],
+        "events": [
+          "onTabChange",
+          "onClose"
+        ]
+      }
     },
     {
       "name": "DropdownMenu",
@@ -6067,7 +6628,27 @@
         "--pad-y-md",
         "--popup-radius",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/menu"
+        ],
+        "uses": [
+          "Button",
+          "Icon",
+          "Spinner"
+        ],
+        "agent": [],
+        "states": [
+          "open",
+          "defaultOpen",
+          "isLoading"
+        ],
+        "events": [
+          "onOpenChange",
+          "onRetry"
+        ]
+      }
     },
     {
       "name": "DynamicTable",
@@ -6489,7 +7070,33 @@
         "WrappedHeadRow",
         "FocusRingInCells",
         "ErrorView"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/menu",
+          "react/primitive"
+        ],
+        "uses": [
+          "Checkbox",
+          "EmptyState",
+          "Pagination",
+          "Select",
+          "Spinner",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [
+          "isLoading"
+        ],
+        "events": [
+          "onRowsPerPageChange",
+          "onSetPage",
+          "onSort",
+          "onSelectionChange",
+          "onColumnWidthsChange"
+        ]
+      }
     },
     {
       "name": "EmptyState",
@@ -6608,7 +7215,16 @@
         "--stack-md",
         "--stack-sm",
         "--stack-xl"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Tile"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "EvidenceBlock",
@@ -6774,7 +7390,28 @@
         "--inline-md",
         "--stack-md",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/collapsible"
+        ],
+        "uses": [
+          "Button",
+          "LinkButton",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [
+          "open",
+          "isExpanded",
+          "defaultOpen",
+          "defaultExpanded"
+        ],
+        "events": [
+          "onOpenChange",
+          "onToggle"
+        ]
+      }
     },
     {
       "name": "Facts",
@@ -6817,7 +7454,14 @@
         "--ds-text-subtle",
         "--inline-lg",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "FeedbackRating",
@@ -6893,7 +7537,33 @@
       "tokens": [
         "--inline-sm",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Button",
+          "TextArea",
+          "VisuallyHidden"
+        ],
+        "agent": [
+          {
+            "name": "feedback-rating",
+            "state": [
+              "label",
+              "rating",
+              "comment",
+              "asking"
+            ],
+            "actions": [
+              "setRating"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onFeedback"
+        ]
+      }
     },
     {
       "name": "Fieldset",
@@ -7005,7 +7675,19 @@
         "--ds-text",
         "--ds-text-danger",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled",
+          "required"
+        ],
+        "events": []
+      }
     },
     {
       "name": "FileItem",
@@ -7204,7 +7886,47 @@
         "--radius-control-lg",
         "--radius-control-md",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Button",
+          "Icon",
+          "IconButton",
+          "Link",
+          "Popup",
+          "ProgressRing",
+          "Tile",
+          "VisuallyHidden"
+        ],
+        "agent": [
+          {
+            "name": "file-item",
+            "state": [
+              "label",
+              "status",
+              "progress",
+              "error",
+              "href",
+              "confirming",
+              "disabled",
+              "readOnly"
+            ],
+            "actions": [
+              "remove",
+              "retry"
+            ]
+          }
+        ],
+        "states": [
+          "readOnly",
+          "disabled"
+        ],
+        "events": [
+          "onRemove",
+          "onRetry"
+        ]
+      }
     },
     {
       "name": "FileUpload",
@@ -7458,7 +8180,46 @@
         "--stack-md",
         "--stack-sm",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field"
+        ],
+        "uses": [
+          "Button",
+          "Icon"
+        ],
+        "agent": [
+          {
+            "name": "file-upload",
+            "state": [
+              "files",
+              "accept",
+              "multiple",
+              "required",
+              "invalid",
+              "message",
+              "disabled",
+              "readOnly"
+            ],
+            "actions": [
+              "open",
+              "addFiles"
+            ]
+          }
+        ],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly"
+        ],
+        "events": [
+          "onChange",
+          "onDrop",
+          "onFocus",
+          "onBlur"
+        ]
+      }
     },
     {
       "name": "FilterButton",
@@ -7605,7 +8366,23 @@
         "--ds-text-subtlest",
         "--inline-md",
         "--inline-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Button",
+          "Icon"
+        ],
+        "agent": [],
+        "states": [
+          "isSelected",
+          "disabled",
+          "isLoading"
+        ],
+        "events": [
+          "onClick"
+        ]
+      }
     },
     {
       "name": "FilterMenu",
@@ -7793,7 +8570,26 @@
         "--plus-overlay-span",
         "--popup-pad",
         "--stack-lg"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Button",
+          "Checkbox",
+          "Fieldset",
+          "IconButton",
+          "Popup"
+        ],
+        "agent": [],
+        "states": [
+          "open",
+          "defaultOpen"
+        ],
+        "events": [
+          "onApply",
+          "onOpenChange"
+        ]
+      }
     },
     {
       "name": "Flag",
@@ -8094,7 +8890,34 @@
         "--toast-swipe-x",
         "--toast-swipe-y",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core/toast",
+          "react/primitive"
+        ],
+        "uses": [
+          "Button",
+          "CloseButton",
+          "Icon",
+          "IconButton",
+          "ProgressBar"
+        ],
+        "agent": [
+          {
+            "name": null
+          }
+        ],
+        "states": [
+          "defaultExpanded",
+          "open",
+          "show"
+        ],
+        "events": [
+          "onDismiss",
+          "onExited"
+        ]
+      }
     },
     {
       "name": "FooterActions",
@@ -8159,7 +8982,14 @@
       "tokens": [
         "--footer-height",
         "--inline-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Frame",
@@ -8534,7 +9364,34 @@
         "--page-stack-md",
         "--page-stack-sm",
         "--panel-width-default"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/dialog"
+        ],
+        "uses": [
+          "Breadcrumb",
+          "IconButton"
+        ],
+        "agent": [
+          {
+            "name": "frame",
+            "state": [
+              "sidebar",
+              "panel",
+              "panelWidth"
+            ],
+            "actions": [
+              "setSidebarOpen",
+              "setPanelOpen"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onPanelOpenChange"
+        ]
+      }
     },
     {
       "name": "GenerativeBorder",
@@ -8620,7 +9477,16 @@
         "--generative-border-radius",
         "--generative-border-rest",
         "--generative-border-width"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "isActive"
+        ],
+        "events": []
+      }
     },
     {
       "name": "Heading",
@@ -8736,7 +9602,14 @@
         "--heading-xxl-tracking",
         "--heading-xxs",
         "--heading-xxs-tracking"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Icon",
@@ -8857,7 +9730,14 @@
         "--ds-icon-warning-inverse",
         "--icon-md",
         "--icon-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "IconButton",
@@ -9038,7 +9918,23 @@
         "--ds-text-subtlest",
         "--icon-md",
         "--inline-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Button",
+          "Tooltip"
+        ],
+        "agent": [],
+        "states": [
+          "isSelected",
+          "disabled",
+          "isLoading"
+        ],
+        "events": [
+          "onClick"
+        ]
+      }
     },
     {
       "name": "Illustration",
@@ -9125,7 +10021,14 @@
         "Decorative",
         "Titled",
         "Interactive"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Image",
@@ -9218,7 +10121,14 @@
         "DarkVariant",
         "Interactive",
         "Rest"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "ImageCropper",
@@ -9462,7 +10372,27 @@
         "--radius-full",
         "--stack-md",
         "--stack-xl"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/image-cropper"
+        ],
+        "uses": [
+          "Button",
+          "Icon",
+          "IconButton",
+          "Range",
+          "Spinner"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onCropChange",
+          "onCropCommit"
+        ]
+      }
     },
     {
       "name": "InlineEdit",
@@ -9673,7 +10603,40 @@
         "--radius-control-lg",
         "--radius-md",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field"
+        ],
+        "uses": [
+          "IconButton"
+        ],
+        "agent": [
+          {
+            "name": "inline-edit",
+            "state": [
+              "label",
+              "value",
+              "draft",
+              "editing",
+              "saving",
+              "error"
+            ],
+            "actions": [
+              "edit",
+              "change",
+              "confirm",
+              "cancel"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onConfirm",
+          "onCancel",
+          "onEdit"
+        ]
+      }
     },
     {
       "name": "InlineEditableTextfield",
@@ -9875,7 +10838,23 @@
           "description": null,
           "deprecated": null
         }
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "InlineEdit",
+          "TextField"
+        ],
+        "agent": [],
+        "states": [
+          "required"
+        ],
+        "events": [
+          "onConfirm",
+          "onCancel",
+          "onEdit"
+        ]
+      }
     },
     {
       "name": "InlineMessage",
@@ -10027,7 +11006,23 @@
         "--heading-sm",
         "--heading-sm-tracking",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon",
+          "IconButton",
+          "Popup"
+        ],
+        "agent": [],
+        "states": [
+          "defaultOpen",
+          "open"
+        ],
+        "events": [
+          "onOpenChange"
+        ]
+      }
     },
     {
       "name": "Link",
@@ -10133,7 +11128,27 @@
         "--icon-sm",
         "--inline-md",
         "--radius-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon",
+          "VisuallyHidden"
+        ],
+        "agent": [
+          {
+            "name": "link",
+            "state": [
+              "href",
+              "opensInNewTab"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onClick"
+        ]
+      }
     },
     {
       "name": "LinkButton",
@@ -10285,7 +11300,20 @@
         "KeyboardFocus",
         "Interactive",
         "Overflow"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Button"
+        ],
+        "agent": [],
+        "states": [
+          "isSelected"
+        ],
+        "events": [
+          "onClick"
+        ]
+      }
     },
     {
       "name": "LinkIconButton",
@@ -10415,7 +11443,20 @@
         "PressedState",
         "KeyboardFocus",
         "Interactive"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "IconButton"
+        ],
+        "agent": [],
+        "states": [
+          "isSelected"
+        ],
+        "events": [
+          "onClick"
+        ]
+      }
     },
     {
       "name": "Logo",
@@ -10510,7 +11551,14 @@
         "--ds-logo-wordmark-reversed",
         "--ds-logo-wordmark-stroke",
         "--ds-text"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Modal",
@@ -10899,7 +11947,26 @@
         "--plus-overlay-screen",
         "--plus-overlay-screen-height",
         "--transform-origin"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/dialog"
+        ],
+        "uses": [
+          "Dialog"
+        ],
+        "agent": [],
+        "states": [
+          "loading",
+          "open",
+          "show"
+        ],
+        "events": [
+          "onTabChange",
+          "onClose",
+          "onOpenChange"
+        ]
+      }
     },
     {
       "name": "NavigationMenu",
@@ -11065,7 +12132,32 @@
         "--type-weight-medium",
         "--viewport-height",
         "--viewport-width"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/collapsible",
+          "react/navigation-menu"
+        ],
+        "uses": [
+          "Button",
+          "Icon",
+          "IconButton",
+          "LinkButton"
+        ],
+        "agent": [
+          {
+            "name": "link",
+            "state": [
+              "href",
+              "current"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onValueChange"
+        ]
+      }
     },
     {
       "name": "NotificationItem",
@@ -11225,7 +12317,34 @@
         "--radius-full",
         "--stack-sm",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "IconButton",
+          "VisuallyHidden"
+        ],
+        "agent": [
+          {
+            "name": "notification-item",
+            "state": [
+              "unread",
+              "href"
+            ],
+            "actions": [
+              "open",
+              "markRead"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onMarkRead",
+          "onClick",
+          "onPointerEnter",
+          "onPointerLeave"
+        ]
+      }
     },
     {
       "name": "Object",
@@ -11288,7 +12407,16 @@
         "--ds-icon-subtle",
         "--icon-md",
         "--icon-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "OneTimeCode",
@@ -11554,7 +12682,39 @@
         "--inline-xl",
         "--radius-control-lg",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/otp-input"
+        ],
+        "uses": [
+          "Spinner"
+        ],
+        "agent": [
+          {
+            "name": "one-time-code",
+            "state": [
+              "field",
+              "length",
+              "entered",
+              "required",
+              "invalid",
+              "isLoading"
+            ]
+          }
+        ],
+        "states": [
+          "required",
+          "disabled",
+          "invalid",
+          "isLoading"
+        ],
+        "events": [
+          "onValueChange",
+          "onValueCommit"
+        ]
+      }
     },
     {
       "name": "Page",
@@ -11668,7 +12828,14 @@
         "--heading-xxl-tracking",
         "--page-pad",
         "--page-stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "PageHeader",
@@ -11779,7 +12946,16 @@
         "--page-header-gap",
         "--page-header-stack",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Heading"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Pagination",
@@ -12015,7 +13191,31 @@
             }
           ]
         }
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [
+          {
+            "name": "pagination",
+            "state": [
+              "page",
+              "pageCount"
+            ],
+            "actions": [
+              "setPage",
+              "next",
+              "previous"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onPageChange"
+        ]
+      }
     },
     {
       "name": "Panel",
@@ -12102,7 +13302,20 @@
         "--panel-pad-y",
         "--panel-subheader-pad-y",
         "--panel-width-default"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/dialog"
+        ],
+        "uses": [
+          "Heading",
+          "Icon",
+          "IconButton"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Popup",
@@ -12356,7 +13569,25 @@
         "--popup-pad",
         "--popup-radius",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/hover-card",
+          "react/popover"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "defaultOpen",
+          "defaultShow",
+          "open",
+          "show"
+        ],
+        "events": [
+          "onOpenChange",
+          "onToggle"
+        ]
+      }
     },
     {
       "name": "PopupSelect",
@@ -12562,7 +13793,31 @@
       "tokens": [
         "--dropdown-menu-max-height",
         "--dropdown-menu-pad"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core/text-match",
+          "react/combobox",
+          "react/field",
+          "react/listbox",
+          "react/select"
+        ],
+        "uses": [
+          "FilterButton",
+          "Icon",
+          "Popup"
+        ],
+        "agent": [],
+        "states": [
+          "open",
+          "defaultOpen"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange",
+          "onOpenChange"
+        ]
+      }
     },
     {
       "name": "ProgressBar",
@@ -12698,7 +13953,19 @@
         "--plus-progressbar-fill-color",
         "--progress-bar-height",
         "--radius-full"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/meter",
+          "react/progress"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "isIndeterminate"
+        ],
+        "events": []
+      }
     },
     {
       "name": "ProgressIndicator",
@@ -12847,7 +14114,20 @@
         "--progress-indicator-progress",
         "--progress-indicator-spacing",
         "--radius-full"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [
+          {
+            "name": "progress-indicator"
+          }
+        ],
+        "states": [],
+        "events": [
+          "onSelect"
+        ]
+      }
     },
     {
       "name": "ProgressRing",
@@ -12948,7 +14228,14 @@
         "--icon-lg",
         "--icon-md",
         "--progress-ring-stroke"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "ProgressTracker",
@@ -13059,7 +14346,20 @@
         "--stack-md",
         "--stack-sm",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/stepper"
+        ],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onValueChange"
+        ]
+      }
     },
     {
       "name": "PromptInput",
@@ -13332,7 +14632,51 @@
         "--prompt-input-min-height",
         "--radius-control-lg",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/trigger-menu"
+        ],
+        "uses": [
+          "FileItem",
+          "GenerativeBorder",
+          "IconButton",
+          "Tag",
+          "VisuallyHidden"
+        ],
+        "agent": [
+          {
+            "name": "prompt-input",
+            "state": [
+              "label",
+              "value",
+              "skill",
+              "skills",
+              "attachments",
+              "loading",
+              "canSend",
+              "disabled"
+            ],
+            "actions": [
+              "setValue",
+              "setSkill"
+            ]
+          }
+        ],
+        "states": [
+          "isLoading",
+          "disabled"
+        ],
+        "events": [
+          "onChange",
+          "onSubmit",
+          "onStop",
+          "onAddFiles",
+          "onSkillChange",
+          "onKeyDown"
+        ]
+      }
     },
     {
       "name": "PromptStarters",
@@ -13388,7 +14732,18 @@
       ],
       "tokens": [
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Suggestion"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onSelect"
+        ]
+      }
     },
     {
       "name": "ProvenanceIndicator",
@@ -13453,7 +14808,19 @@
       ],
       "tokens": [
         "--inline-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "AiIcon",
+          "StatusTag",
+          "Tag",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Radio",
@@ -13743,7 +15110,30 @@
         "--radius-full",
         "--stack-sm",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/radio"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "checked",
+          "defaultChecked",
+          "invalid",
+          "disabled",
+          "readOnly",
+          "required"
+        ],
+        "events": [
+          "onCheckedChange",
+          "onChange",
+          "onFocus",
+          "onBlur",
+          "onClick"
+        ]
+      }
     },
     {
       "name": "RadioGroup",
@@ -14004,7 +15394,27 @@
         "--radio-control-size",
         "--radio-group-inline-gap",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/radio"
+        ],
+        "uses": [
+          "Fieldset",
+          "Radio"
+        ],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange"
+        ]
+      }
     },
     {
       "name": "Range",
@@ -14172,7 +15582,22 @@
         "--range-dot-size-default",
         "--range-track-height-4",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/slider"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange"
+        ]
+      }
     },
     {
       "name": "Rating",
@@ -14378,7 +15803,25 @@
         "--stack-md",
         "--stack-sm",
         "--type-weight-regular"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/rating"
+        ],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange"
+        ]
+      }
     },
     {
       "name": "RichTextEditor",
@@ -14590,7 +16033,44 @@
         "--rte-content-pad-y",
         "--stack-lg",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/menu",
+          "react/toolbar"
+        ],
+        "uses": [
+          "Button",
+          "DropdownMenu",
+          "Icon",
+          "IconButton"
+        ],
+        "agent": [
+          {
+            "name": "rich-text-editor",
+            "state": [
+              "value",
+              "block",
+              "formats",
+              "disabled",
+              "readOnly"
+            ],
+            "actions": [
+              "setText",
+              "format"
+            ]
+          }
+        ],
+        "states": [
+          "readOnly",
+          "disabled"
+        ],
+        "events": [
+          "onChange",
+          "onFocus",
+          "onBlur"
+        ]
+      }
     },
     {
       "name": "ScrollBar",
@@ -14679,7 +16159,14 @@
         "--ds-border-bold",
         "--radius-md",
         "--scroll-bar-size"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "SearchField",
@@ -15051,7 +16538,44 @@
         "--pad-x-md",
         "--pad-y-md",
         "--radius-control-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core/text-match",
+          "react/autocomplete",
+          "react/field",
+          "react/input"
+        ],
+        "uses": [
+          "Icon",
+          "IconButton",
+          "Select"
+        ],
+        "agent": [
+          {
+            "name": "search-panel",
+            "state": [
+              "open",
+              "rows"
+            ],
+            "actions": [
+              "choose"
+            ]
+          }
+        ],
+        "states": [
+          "isLoading",
+          "defaultOpen",
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onResults",
+          "onSearch",
+          "onSelect",
+          "onScopeChange"
+        ]
+      }
     },
     {
       "name": "Section",
@@ -15455,7 +16979,29 @@
         "--section-stack-md",
         "--section-stack-sm",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/collapsible"
+        ],
+        "uses": [
+          "Button",
+          "Card",
+          "FilterButton",
+          "Icon",
+          "IconButton",
+          "Skeleton"
+        ],
+        "agent": [],
+        "states": [
+          "isLoading"
+        ],
+        "events": [
+          "onClearAll",
+          "onOpenFilters",
+          "onDetailOpenChange"
+        ]
+      }
     },
     {
       "name": "SectionMessage",
@@ -15607,7 +17153,33 @@
         "--icon-md",
         "--stack-md",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "CloseButton",
+          "Icon"
+        ],
+        "agent": [
+          {
+            "name": "section-message",
+            "state": [
+              "label",
+              "appearance",
+              "choices",
+              "dismissible"
+            ],
+            "actions": [
+              "choose",
+              "dismiss"
+            ]
+          }
+        ],
+        "states": [],
+        "events": [
+          "onDismiss"
+        ]
+      }
     },
     {
       "name": "SegmentedControl",
@@ -15772,7 +17344,24 @@
         "--segmented-control-indicator-top",
         "--segmented-control-indicator-width",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/segmented-control"
+        ],
+        "uses": [
+          "Icon",
+          "Tooltip"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange"
+        ]
+      }
     },
     {
       "name": "Select",
@@ -16279,7 +17868,40 @@
         "--select-check-size",
         "--stack-md",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core/text-match",
+          "react/combobox",
+          "react/field",
+          "react/listbox",
+          "react/select"
+        ],
+        "uses": [
+          "Button",
+          "Icon",
+          "IconButton"
+        ],
+        "agent": [],
+        "states": [
+          "open",
+          "defaultOpen",
+          "disabled",
+          "readOnly",
+          "required",
+          "invalid",
+          "isValid",
+          "isLoading"
+        ],
+        "events": [
+          "onCreate",
+          "onOpenChange",
+          "onValueChange",
+          "onChange",
+          "onFocus",
+          "onBlur"
+        ]
+      }
     },
     {
       "name": "Separator",
@@ -16343,7 +17965,16 @@
         "--ds-border",
         "--ds-text-subtle",
         "--inline-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/separator"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "SettingRow",
@@ -16487,7 +18118,19 @@
         "--setting-row-select-min-width",
         "--stack-sm",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [
+          "disabled",
+          "readOnly"
+        ],
+        "events": []
+      }
     },
     {
       "name": "Sidebar",
@@ -16895,7 +18538,40 @@
         "--radius-sm",
         "--stack-md",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/collapsible"
+        ],
+        "uses": [
+          "Button",
+          "CountTag",
+          "DropdownMenu",
+          "Icon",
+          "IconButton",
+          "Logo",
+          "Tooltip"
+        ],
+        "agent": [],
+        "states": [
+          "visible"
+        ],
+        "events": [
+          "onSelect",
+          "onHomeClick",
+          "onTabClick",
+          "onOpenTabSelect",
+          "onSelectTab",
+          "onCloseTab",
+          "onCloseAllTabs",
+          "onProfile",
+          "onSignOut",
+          "onInbox",
+          "onHome",
+          "onToggle",
+          "onBack"
+        ]
+      }
     },
     {
       "name": "Skeleton",
@@ -17055,7 +18731,14 @@
         "--skeleton-tag-width-widest",
         "--skeleton-text-height",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "SortableList",
@@ -17187,7 +18870,26 @@
         "--pad-x-xs",
         "--radius-control-md",
         "--radius-control-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "Icon",
+          "IconButton",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onRemove"
+        ]
+      }
     },
     {
       "name": "Spinner",
@@ -17267,7 +18969,14 @@
         "--spinner-size-lg",
         "--spinner-size-md",
         "--spinner-size-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "SplitButton",
@@ -17321,7 +19030,14 @@
         "--border-width-default",
         "--ds-border",
         "--ds-border-inverse"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Spotlight",
@@ -17491,7 +19207,23 @@
         "--spotlight-screen-pad",
         "--spotlight-width",
         "--transform-origin"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/popover"
+        ],
+        "uses": [
+          "Button",
+          "CloseButton"
+        ],
+        "agent": [],
+        "states": [
+          "open"
+        ],
+        "events": [
+          "onDismiss"
+        ]
+      }
     },
     {
       "name": "StaticTable",
@@ -17664,7 +19396,14 @@
         "Interactive",
         "Overflow",
         "OverflowWrappedHeader"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "StatusTag",
@@ -17922,7 +19661,26 @@
         "--tag-gap-compact",
         "--tag-pad-x-end",
         "--tag-pad-x-end-compact"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "CountTag",
+          "DropdownMenu",
+          "Icon",
+          "Spinner"
+        ],
+        "agent": [],
+        "states": [
+          "open",
+          "defaultOpen",
+          "isLoading",
+          "disabled"
+        ],
+        "events": [
+          "onOpenChange"
+        ]
+      }
     },
     {
       "name": "Suggestion",
@@ -18051,7 +19809,33 @@
         "--plus-suggestion-height",
         "--radius-md",
         "--stack-sm"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [
+          {
+            "name": "suggestion",
+            "state": [
+              "type",
+              "text",
+              "disabled"
+            ],
+            "actions": [
+              "accept"
+            ]
+          }
+        ],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onAccept",
+          "onClick"
+        ]
+      }
     },
     {
       "name": "Table",
@@ -18269,7 +20053,21 @@
       ],
       "tokens": [
         "--table-inline"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "DynamicTable",
+          "Section",
+          "StaticTable",
+          "TreeTable"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onClearAll"
+        ]
+      }
     },
     {
       "name": "Tabs",
@@ -18537,7 +20335,24 @@
             }
           ]
         }
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/menu",
+          "react/tabs"
+        ],
+        "uses": [
+          "CountTag",
+          "DropdownMenu",
+          "Icon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onValueChange",
+          "onSelect"
+        ]
+      }
     },
     {
       "name": "Tag",
@@ -18940,7 +20755,29 @@
         "--tag-dot-size",
         "--type-family-heading",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "CountTag",
+          "Icon",
+          "Tooltip"
+        ],
+        "agent": [
+          {
+            "name": "tag"
+          }
+        ],
+        "states": [
+          "isSelected",
+          "disabled",
+          "isLoading"
+        ],
+        "events": [
+          "onClick",
+          "onAfterRemoveAction"
+        ]
+      }
     },
     {
       "name": "TagGroup",
@@ -19076,7 +20913,24 @@
       ],
       "tokens": [
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/menu"
+        ],
+        "uses": [
+          "DropdownMenu",
+          "Icon",
+          "Tag"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onOverflowClick"
+        ]
+      }
     },
     {
       "name": "TagInput",
@@ -19408,7 +21262,65 @@
         "--pad-x-xs",
         "--plus-tag-input-max-height",
         "--stack-md"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/combobox",
+          "react/field",
+          "react/listbox",
+          "react/popover",
+          "react/primitive",
+          "react/select"
+        ],
+        "uses": [
+          "Icon",
+          "IconButton",
+          "Tag",
+          "TagGroup",
+          "TextField"
+        ],
+        "agent": [
+          {
+            "name": "tag-input",
+            "state": [
+              "value",
+              "options",
+              "open",
+              "disabled",
+              "readOnly",
+              "invalid",
+              "required",
+              "maxTags"
+            ],
+            "actions": [
+              "addTag",
+              "removeTag",
+              "renameOption",
+              "deleteOption",
+              "changeOptionColor",
+              "moveOption"
+            ]
+          }
+        ],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onAdd",
+          "onCreate",
+          "onRemove",
+          "onValueChange",
+          "onChange",
+          "onRename",
+          "onDelete",
+          "onColorChange",
+          "onReorder"
+        ]
+      }
     },
     {
       "name": "TextArea",
@@ -19712,7 +21624,31 @@
         "FieldInvalid",
         "FieldReadOnly",
         "Overflow"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/textarea"
+        ],
+        "uses": [
+          "Button"
+        ],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onSave",
+          "onValueChange",
+          "onChange",
+          "onFocus",
+          "onBlur",
+          "onKeyDown"
+        ]
+      }
     },
     {
       "name": "TextField",
@@ -20098,7 +22034,34 @@
         "FieldInvalid",
         "FieldReadOnly",
         "Overflow"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/input",
+          "react/number-input",
+          "react/password-input"
+        ],
+        "uses": [
+          "Button",
+          "IconButton"
+        ],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onSave",
+          "onValueChange",
+          "onChange",
+          "onFocus",
+          "onBlur",
+          "onKeyDown"
+        ]
+      }
     },
     {
       "name": "Tile",
@@ -20276,7 +22239,16 @@
         "--tile-inner",
         "--tile-radius",
         "--tile-size"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "TimePicker",
@@ -20461,7 +22433,26 @@
         "KeyboardFocus",
         "Interactive",
         "Overflow"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [
+          "Select"
+        ],
+        "agent": [],
+        "states": [
+          "disabled",
+          "readOnly",
+          "invalid",
+          "isValid"
+        ],
+        "events": [
+          "onValueChange",
+          "onChange",
+          "onFocus",
+          "onBlur"
+        ]
+      }
     },
     {
       "name": "Timeline",
@@ -20558,7 +22549,28 @@
         "--timeline-event-radius",
         "--timeline-gap",
         "--type-weight-medium"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/timeline"
+        ],
+        "uses": [
+          "Spinner"
+        ],
+        "agent": [
+          {
+            "name": "timeline-events",
+            "state": [
+              "events",
+              "isLoading"
+            ]
+          }
+        ],
+        "states": [
+          "isLoading"
+        ],
+        "events": []
+      }
     },
     {
       "name": "Toggle",
@@ -20797,7 +22809,31 @@
         "--toggle-track-height-20",
         "--toggle-track-width-16",
         "--toggle-track-width-20"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/switch"
+        ],
+        "uses": [
+          "Spinner"
+        ],
+        "agent": [],
+        "states": [
+          "checked",
+          "defaultChecked",
+          "disabled",
+          "isLoading",
+          "readOnly"
+        ],
+        "events": [
+          "onCheckedChange",
+          "onChange",
+          "onFocus",
+          "onBlur",
+          "onClick",
+          "onKeyDown"
+        ]
+      }
     },
     {
       "name": "Tooltip",
@@ -20937,7 +22973,19 @@
         "--tooltip-max-width",
         "--tooltip-pad-y",
         "--transform-origin"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/tooltip"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "open",
+          "show"
+        ],
+        "events": []
+      }
     },
     {
       "name": "Tree",
@@ -21113,7 +23161,34 @@
         "Nested",
         "LongText",
         "Interactive"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core/tree",
+          "react/tree"
+        ],
+        "uses": [],
+        "agent": [
+          {
+            "name": "tree-items",
+            "state": [
+              "items",
+              "checkable",
+              "disabled",
+              "loading",
+              "failed"
+            ]
+          }
+        ],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onExpandedChange",
+          "onCheckedChange"
+        ]
+      }
     },
     {
       "name": "TreeSelect",
@@ -21322,7 +23397,32 @@
       "tokens": [
         "--ds-motion-spatial-fast",
         "--ds-motion-spatial-fast-duration"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core/tree",
+          "react/field",
+          "react/popover",
+          "react/tree"
+        ],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [
+          {
+            "name": "tree-select"
+          }
+        ],
+        "states": [
+          "disabled",
+          "required",
+          "invalid"
+        ],
+        "events": [
+          "onChange",
+          "onValueChange"
+        ]
+      }
     },
     {
       "name": "TreeTable",
@@ -21466,7 +23566,22 @@
         "--plus-tree-table-level",
         "--table-indent",
         "--type-weight-regular"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "Icon",
+          "Spinner"
+        ],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onExpandedChange"
+        ]
+      }
     },
     {
       "name": "VisuallyHidden",
@@ -21510,7 +23625,14 @@
         "HiddenColumnHeaders",
         "RoleAndId",
         "Interactive"
-      ]
+      ],
+      "behavior": {
+        "parts": [],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
     },
     {
       "name": "Waterfall",
@@ -21707,7 +23829,35 @@
         "--waterfall-size",
         "--waterfall-start",
         "--waterfall-tick"
-      ]
+      ],
+      "behavior": {
+        "parts": [
+          "react/waterfall"
+        ],
+        "uses": [
+          "EmptyState",
+          "Icon",
+          "Spinner",
+          "VisuallyHidden"
+        ],
+        "agent": [
+          {
+            "name": "waterfall-steps",
+            "state": [
+              "trace",
+              "steps",
+              "isLoading"
+            ]
+          }
+        ],
+        "states": [
+          "isLoading"
+        ],
+        "events": [
+          "onValueChange",
+          "onExpandedChange"
+        ]
+      }
     }
   ]
 }

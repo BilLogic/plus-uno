@@ -50,7 +50,7 @@ export function deprecationOf(description) {
  * @typedef {{name: string, group: string, source: string, summary?: string,
  *   props: {name: string, type: string, description: string, enumValues: string[]|null}[],
  *   defaults?: Record<string,string>, descriptions?: Record<string,string>,
- *   doc?: {implementedAs?: string, stories?: string[], tokens?: string[], subComponents?: object[]}}} ParsedComponent
+ *   doc?: {implementedAs?: string, stories?: string[], tokens?: string[], subComponents?: object[], behavior?: object}}} ParsedComponent
  */
 export function buildComponentsManifest({ exports, components, templates = [], parsedTemplates = [], version }) {
   const componentNames = new Set(exports);
@@ -63,6 +63,9 @@ export function buildComponentsManifest({ exports, components, templates = [], p
     ...[...componentNames].map((name) => recordOf(name, parsedComponents.get(name), 'component', '@/components')),
     ...templates.map(({ name, from }) => recordOf(name, parsedTemplate.get(name), 'template', from)),
   ];
+  // `behavior.uses` holds what the file imported from PLUS paths; only a component or template is a use, and never itself.
+  const known = new Set(records.map((r) => r.name));
+  for (const r of records) if (r.behavior) r.behavior = { ...r.behavior, uses: r.behavior.uses.filter((n) => known.has(n) && n !== r.name) };
   return { version, components: records.sort(byName) };
 }
 

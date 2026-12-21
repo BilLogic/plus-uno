@@ -189,6 +189,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/field`, `react/textarea`. Composes: `Button`.
+States: `required`, `disabled`, `readOnly`, `invalid`.
+Events: `onSave`, `onValueChange`, `onChange`, `onFocus`, `onBlur`, `onKeyDown`.
+
 ## Figma
 
 - "Text area" node 20324:924 in file PHmUnivNcuL93FFbW41iQO

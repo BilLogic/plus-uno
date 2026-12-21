@@ -165,6 +165,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/switch`. Composes: `Spinner`.
+States: `checked`, `defaultChecked`, `disabled`, `isLoading`, `readOnly`.
+Events: `onCheckedChange`, `onChange`, `onFocus`, `onBlur`, `onClick`, `onKeyDown`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral-bold` · `--ds-background-neutral-bold-hovered` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-icon-disabled` · `--ds-icon-inverse` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--radius-full` · `--stack-md` · `--toggle-pad` · `--toggle-track-height-16` · `--toggle-track-height-20` · `--toggle-track-width-16` · `--toggle-track-width-20`

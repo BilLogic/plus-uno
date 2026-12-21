@@ -134,6 +134,11 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/field`.
+States: `disabled`, `required`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-text` · `--ds-text-danger` · `--stack-md`

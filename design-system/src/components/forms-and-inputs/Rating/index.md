@@ -169,6 +169,12 @@ The selected fill is the bold brand step because an item is a small filled contr
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/field`, `react/rating`. Composes: `Icon`.
+States: `required`, `disabled`.
+Events: `onValueChange`, `onChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-background-selected-bold-pressed` · `--ds-icon-disabled` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--icon-lg` · `--icon-md` · `--plus-rating-stagger` · `--radius-full` · `--rating-gap` · `--stack-md` · `--stack-sm` · `--type-weight-regular`
