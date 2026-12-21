@@ -14902,1540 +14902,6 @@
     border-radius: inherit;
     pointer-events: none;
   }
-  /*
-   * Label heights — written down once, for the labels and their skeletons.
-   *
-   * Status, Tag, CompetencyTag, and Suggestion read the label height role
-   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
-   * read the item height (32, --control-md). Count and Change are always 16
-   * (--label-height-sm). Each label sets its own height custom property from
-   * these, and Skeleton's presets read the same values, so a label and its
-   * placeholder cannot drift apart.
-   */
-  /*
-   * Change tag — change over time: a filled tag (arrow + signed value) and an
-   * optional comparison in subtle text after it.
-   *
-   * THE BOX. 16 tall from `_label-heights.scss`. The value is body.small 12/16
-   * and the arrow 12.
-   *
-   * THE CHIP IS FILLED, LIKE A STATUS TAG. The tone (neutral, success, danger)
-   * is a meaning, so it takes Status tag's fill, text and 1px inside border (an
-   * inset shadow, so the height stays exact). The comparison sits outside the
-   * fill, on the page's own ground, so subtle text keeps its contrast.
-   *
-   * MOTION. A new value fades in on the entrance easing while the tag's colors
-   * move on the standard one. Both read the motion duration tokens, which drop
-   * to 0ms under reduced motion.
-   */
-  .plus-change-tag {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    gap: var(--inline-sm);
-    margin: 0;
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-  .plus-change-tag__tag {
-    --plus-change-tag-height: var(--label-height-sm);
-    display: inline-flex;
-    align-items: center;
-    box-sizing: border-box;
-    height: var(--plus-change-tag-height);
-    padding: 0 var(--pad-x-xs);
-    gap: var(--tag-gap-compact);
-    border-radius: var(--radius-md);
-    background-color: var(--plus-change-tag-fill);
-    color: var(--plus-change-tag-ink);
-    box-shadow: inset 0 0 0 var(--border-width-default) var(--plus-change-tag-edge);
-    transition-property: background-color, color, box-shadow;
-    transition-duration: var(--ds-motion-appearance-default-duration);
-    transition-timing-function: var(--ds-motion-appearance-default);
-  }
-  .plus-change-tag__visual {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-  }
-  .plus-change-tag__visual > i {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
-  .plus-change-tag__value {
-    font-variant-numeric: tabular-nums;
-  }
-  .plus-change-tag__value--entering {
-    animation: plus-change-tag-value-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
-  }
-  @keyframes plus-change-tag-value-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  .plus-change-tag__comparison {
-    color: var(--ds-text-subtle);
-  }
-  /*
-   * The color map: [fill, text, inside border] per tone, the same mapping
-   * Status tag uses for neutral, success and danger.
-   */
-  .plus-change-tag--neutral {
-    --plus-change-tag-fill: var(--ds-background-neutral);
-    --plus-change-tag-ink: var(--ds-text);
-    --plus-change-tag-edge: var(--ds-background-neutral-pressed);
-  }
-  .plus-change-tag--success {
-    --plus-change-tag-fill: var(--ds-background-success);
-    --plus-change-tag-ink: var(--ds-text-success);
-    --plus-change-tag-edge: var(--ds-background-success-pressed);
-  }
-  .plus-change-tag--danger {
-    --plus-change-tag-fill: var(--ds-background-danger);
-    --plus-change-tag-ink: var(--ds-text-danger);
-    --plus-change-tag-edge: var(--ds-background-danger-pressed);
-  }
-  /* Forced colors drop box-shadows; a real border keeps the edge. */
-  @media (forced-colors: active) {
-    .plus-change-tag__tag {
-      border: var(--border-width-default) solid CanvasText;
-    }
-  }
-  /*
-   * Label heights — written down once, for the labels and their skeletons.
-   *
-   * Status, Tag, CompetencyTag, and Suggestion read the label height role
-   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
-   * read the item height (32, --control-md). Count and Change are always 16
-   * (--label-height-sm). Each label sets its own height custom property from
-   * these, and Skeleton's presets read the same values, so a label and its
-   * placeholder cannot drift apart.
-   */
-  /*
-   * Competency tag — a thin wrapper on Tag: 20 tall by default, and 32 when
-   * `spacing="spacious"`, matching StatusTag and DateTag (`_label-heights.scss`).
-   * `elemBefore` carries no size of its own (Tag leaves that to the caller), and
-   * a competency area's icon reads at the same size as the label it sits beside:
-   * `--icon-sm` (12) at default, `--icon-md` (16) when spacious.
-   */
-  .plus-competency-tag__icon {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
-  .plus-tag.plus-competency-tag--spacious {
-    --plus-tag-height: var(--control-md);
-    padding: 0 var(--pad-x-md);
-    gap: var(--tag-gap);
-    border-radius: var(--radius-control-md);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-  }
-  .plus-tag.plus-competency-tag--spacious .plus-competency-tag__icon {
-    font-size: var(--icon-md);
-  }
-  .plus-tag.plus-competency-tag--spacious .plus-tag__link {
-    gap: var(--tag-gap);
-  }
-  /*
-   * Label heights — written down once, for the labels and their skeletons.
-   *
-   * Status, Tag, CompetencyTag, and Suggestion read the label height role
-   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
-   * read the item height (32, --control-md). Count and Change are always 16
-   * (--label-height-sm). Each label sets its own height custom property from
-   * these, and Skeleton's presets read the same values, so a label and its
-   * placeholder cannot drift apart.
-   */
-  /*
-   * Count tag — a number on its own, as a near-square countTag.
-   *
-   * EVERY NUMBER IS THE SAME COUNT TAG: 16 high everywhere, a 4 corner and a
-   * minimum width of 24, so one digit is a small rectangle and two or three
-   * digits grow it from the trailing edge. Only the dot is round.
-   *
-   * The height is a local custom property set from `_label-heights.scss`, which
-   * Skeleton reads too. The minimum width and the dot take the spacing
-   * primitives Figma binds them to. Padding is the Element token, which is 4.
-   */
-  .plus-count {
-    --plus-count-size: var(--label-height-sm);
-    --plus-count-min: var(--control-sm);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    box-sizing: border-box;
-    height: var(--plus-count-size);
-    min-width: var(--plus-count-min);
-    margin: 0;
-    padding: 0 var(--pad-x-xs);
-    vertical-align: 0.125em;
-    border-radius: var(--radius-md);
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  /*
-   * The color map: [ground, ink] per style and appearance.
-   *
-   * subtle   the style's tinted background token, so a count inside a tinted
-   *          label reads as a shade of it; ink is the style's (Text).
-   * bold     the style's bold background token with inverse text. Warning is the
-   *          exception: its bold ground is light, so it takes the warning inverse text.
-   * dot      the style's icon role token, which is the whole mark.
-   * Info is Tertiary and discovery is the curriculum palette's purple, the same
-   * mapping Status tag and Tag use.
-   */
-  .plus-count--subtle.plus-count--neutral {
-    background-color: var(--ds-background-neutral);
-    color: var(--ds-text);
-  }
-  .plus-count--subtle.plus-count--success {
-    background-color: var(--ds-background-success);
-    color: var(--ds-text-success);
-  }
-  .plus-count--subtle.plus-count--warning {
-    background-color: var(--ds-background-warning);
-    color: var(--ds-text-warning);
-  }
-  .plus-count--subtle.plus-count--danger {
-    background-color: var(--ds-background-danger);
-    color: var(--ds-text-danger);
-  }
-  .plus-count--subtle.plus-count--info {
-    background-color: var(--ds-background-information);
-    color: var(--ds-text-information);
-  }
-  .plus-count--subtle.plus-count--discovery {
-    background-color: var(--ds-background-discovery);
-    color: var(--ds-text-discovery);
-  }
-  .plus-count--bold.plus-count--neutral {
-    background-color: var(--ds-background-neutral-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-count--bold.plus-count--success {
-    background-color: var(--ds-background-success-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-count--bold.plus-count--warning {
-    background-color: var(--ds-background-warning-bold);
-    color: var(--ds-text-warning-inverse);
-  }
-  .plus-count--bold.plus-count--danger {
-    background-color: var(--ds-background-danger-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-count--bold.plus-count--info {
-    background-color: var(--ds-background-information-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-count--bold.plus-count--discovery {
-    background-color: var(--ds-background-discovery-bold);
-    color: var(--ds-text-inverse);
-  }
-  /*
-   * Inverse is for counts on filled buttons and bold or brand fills. It is the
-   * page surface with subtle text, so it reads as a countTag cut out of the fill in
-   * light and in dark, rather than depending on the ground beneath it. It is
-   * neutral whatever `style` says.
-   */
-  .plus-count--inverse {
-    background-color: var(--ds-surface);
-    color: var(--ds-text-subtle);
-  }
-  /* The dot: 8, solid, no number. Its name comes from `label`. */
-  .plus-count--dot {
-    --plus-count-size: var(--count-tag-dot-size);
-    width: var(--plus-count-size);
-    min-width: 0;
-    padding: 0;
-    border-radius: var(--radius-full);
-  }
-  .plus-count--dot.plus-count--neutral {
-    background-color: var(--ds-icon-subtle);
-  }
-  .plus-count--dot.plus-count--success {
-    background-color: var(--ds-icon-success);
-  }
-  .plus-count--dot.plus-count--warning {
-    background-color: var(--ds-icon-warning);
-  }
-  .plus-count--dot.plus-count--danger {
-    background-color: var(--ds-icon-danger);
-  }
-  .plus-count--dot.plus-count--info {
-    background-color: var(--ds-icon-information);
-  }
-  .plus-count--dot.plus-count--discovery {
-    background-color: var(--ds-icon-discovery);
-  }
-  /*
-   * The ring, for a count pinned to the top right of an icon or avatar. It is a
-   * box-shadow outside the box, as in Figma, so the countTag keeps its exact height.
-   */
-  .plus-count--ring {
-    box-shadow: 0 0 0 var(--count-tag-ring-width) var(--ds-surface);
-  }
-  /*
-   * The countTag is 16 tall and the B3 line is 20; the flex box centers the
-   * line, and a line height of the countTag keeps the digits from being clipped.
-   */
-  .plus-count .plus-count__value {
-    line-height: var(--plus-count-size);
-  }
-  /* The accessible name for a numeric count: read, not seen. */
-  .plus-count__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  /*
-   * Label heights — written down once, for the labels and their skeletons.
-   *
-   * Status, Tag, CompetencyTag, and Suggestion read the label height role
-   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
-   * read the item height (32, --control-md). Count and Change are always 16
-   * (--label-height-sm). Each label sets its own height custom property from
-   * these, and Skeleton's presets read the same values, so a label and its
-   * placeholder cannot drift apart.
-   */
-  /*
-   * Date tag — a due or event date, outlined with a fixed icon.
-   *
-   * THE BOX. Shares Status tag's heights: default 20 tall (B3 12, icon 12,
-   * radius 4), spacious 32 (B2 14, icon 16, radius 8), from
-   * `_label-heights.scss`.
-   *
-   * THE PADDING, AS FIGMA BUILDS IT. The label and icon sit in an inner wrapper
-   * (`__content`) whose right padding, added to the outer right padding, makes
-   * the label's right inset equal its left one: 4 in default, 12 in spacious.
-   *
-   * NO FILL. The border is the only ground: a 1px inside border (an inset
-   * shadow, so it takes no layout), neutral for a date that is not close and
-   * the appearance's subtle border for warning and danger.
-   */
-  .plus-date-tag {
-    --plus-date-tag-height: var(--label-height-md);
-    --plus-date-tag-icon-box: var(--image-xs);
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    box-sizing: border-box;
-    height: var(--plus-date-tag-height);
-    min-width: 0;
-    /* The cap from `maxWidth` (200 by default), never wider than the container. */
-    max-width: min(var(--plus-date-tag-max), 100%);
-    margin: 0;
-    padding: 0 var(--tag-pad-x-end-compact) 0 var(--pad-x-xs);
-    gap: var(--tag-gap-compact);
-    border-radius: var(--radius-md);
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    vertical-align: middle;
-    white-space: nowrap;
-    background-color: transparent;
-    box-shadow: inset 0 0 0 var(--border-width-default) var(--plus-date-tag-edge);
-  }
-  .plus-date-tag__content {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    padding-right: var(--tag-pad-x-end-compact);
-    gap: var(--stack-sm);
-  }
-  .plus-date-tag--spacious {
-    --plus-date-tag-height: var(--control-md);
-    --plus-date-tag-icon-box: calc(var(--image-xs) + var(--tag-gap-compact));
-    padding: 0 var(--tag-pad-x-end) 0 var(--pad-x-md);
-    gap: 0;
-    border-radius: var(--radius-control-md);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-  }
-  .plus-date-tag--spacious .plus-date-tag__content {
-    padding-right: var(--tag-pad-x-end);
-    gap: var(--tag-gap);
-  }
-  .plus-date-tag__visual {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    height: var(--plus-date-tag-icon-box);
-  }
-  .plus-date-tag__visual > i {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
-  .plus-date-tag--spacious .plus-date-tag__visual > i {
-    font-size: var(--icon-md);
-  }
-  /*
-   * Past `maxWidth` the label ends in an ellipsis; the full text is a tooltip.
-   * The label is body.small 12/16, and body.default 14/20 on a spacious one.
-   */
-  .plus-date-tag__label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /*
-   * The color map: [text, inside border] per appearance. The border is the
-   * neutral border for neutral and the appearance's subtle border for warning
-   * and danger, the border every outlined label uses.
-   */
-  .plus-date-tag--neutral {
-    --plus-date-tag-edge: var(--ds-border);
-    color: var(--ds-text-subtle);
-  }
-  .plus-date-tag--warning {
-    --plus-date-tag-edge: var(--ds-border-warning-subtle);
-    color: var(--ds-text-warning);
-  }
-  .plus-date-tag--danger {
-    --plus-date-tag-edge: var(--ds-border-danger-subtle);
-    color: var(--ds-text-danger);
-  }
-  /*
-   * A TAG WITH A MENU is a button that opens a Popup, normally with a Calendar.
-   *
-   * The same box and outline as the label, plus a chevron: `angle-down`, and
-   * `angle-up` while open, in a 12 box on default and a 16 box on spacious. The
-   * padding is equal on both sides (`--pad-x-xs` / `--pad-x-md`) and the gap is
-   * `--stack-sm` / `--tag-gap`.
-   *
-   * STATES. There is no fill at rest. Hovered takes the neutral subtle hovered
-   * background, pressed and open (the tag is selected while its popup shows) the
-   * subtle pressed background. Disabled uses the disabled tokens with no
-   * opacity. Loading hides the content at `opacity: 0`, keeping its width, and
-   * centers one Spinner over the tag.
-   */
-  .plus-date-tag--menu {
-    position: relative;
-    padding: 0 var(--pad-x-xs);
-    gap: var(--stack-sm);
-    border: 0;
-    cursor: pointer;
-    text-align: start;
-    appearance: none;
-  }
-  .plus-date-tag--menu .plus-date-tag__content {
-    padding-right: 0;
-  }
-  .plus-date-tag--menu.plus-date-tag--spacious {
-    padding: 0 var(--pad-x-md);
-    gap: var(--tag-gap);
-  }
-  .plus-date-tag--menu.plus-date-tag--spacious .plus-date-tag__content {
-    padding-right: 0;
-  }
-  .plus-date-tag__chevron {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    height: var(--plus-date-tag-icon-box);
-  }
-  .plus-date-tag__chevron > i {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
-  .plus-date-tag--spacious .plus-date-tag__chevron > i {
-    font-size: var(--icon-md);
-  }
-  .plus-date-tag__spinner {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: inherit;
-  }
-  .plus-date-tag--loading {
-    pointer-events: none;
-  }
-  .plus-date-tag--loading .plus-date-tag__content,
-  .plus-date-tag--loading .plus-date-tag__chevron {
-    opacity: 0;
-  }
-  .plus-date-tag--menu:hover, .plus-date-tag--menu[data-hovered] {
-    background-color: var(--ds-background-neutral-subtle-hovered);
-  }
-  .plus-date-tag--menu:active, .plus-date-tag--menu[data-pressed]:where(:not([aria-pressed])) {
-    background-color: var(--ds-background-neutral-subtle-pressed);
-  }
-  .plus-date-tag--menu[aria-expanded=true] {
-    background-color: var(--ds-background-neutral-subtle-pressed);
-  }
-  .plus-date-tag--menu:disabled:not(.plus-date-tag--loading), .plus-date-tag--menu[aria-disabled=true] {
-    color: var(--ds-text-disabled);
-    --plus-date-tag-edge: var(--ds-border-disabled);
-    pointer-events: none;
-    cursor: not-allowed;
-  }
-  .plus-date-tag--menu:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-date-tag--menu:focus-visible, .plus-date-tag--menu[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  /* Focusable only while truncated, as the tooltip's trigger. */
-  .plus-date-tag:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-date-tag:focus-visible, .plus-date-tag[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  /* Forced colors drop box-shadows; a real border keeps the edge. */
-  @media (forced-colors: active) {
-    .plus-date-tag {
-      border: var(--border-width-default) solid CanvasText;
-    }
-  }
-  /*
-   * Label heights — written down once, for the labels and their skeletons.
-   *
-   * Status, Tag, CompetencyTag, and Suggestion read the label height role
-   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
-   * read the item height (32, --control-md). Count and Change are always 16
-   * (--label-height-sm). Each label sets its own height custom property from
-   * these, and Skeleton's presets read the same values, so a label and its
-   * placeholder cannot drift apart.
-   */
-  /*
-   * Status tag — the condition something is in.
-   *
-   * THE BOX. Default is 20 tall (B3 12, icon 12, radius 4, `--label-height-md`);
-   * spacious is 32 (B2 14, icon 16, radius 8, `--control-md`). Both are local
-   * custom properties set from `_label-heights.scss`, which Skeleton reads too.
-   *
-   * THE PADDING, AS FIGMA BUILDS IT. The label and icon sit in an inner wrapper
-   * (`__content`) whose right padding, added to the outer right padding, makes
-   * the label's right inset equal its left one: 4 in default, 12 in spacious. A
-   * nested count is the outer box's last child, so it sits at the outer right
-   * padding — 2 in default, 6 in spacious — and the 16 count centers vertically
-   * in both. The 2 and 6 have no Element token, so they take the spacing
-   * primitives Figma binds.
-   *
-   * THE BORDER IS AN INSET SHADOW. A 1px inside border that takes no layout, as
-   * a Figma inside stroke does, so the height and the padding stay exact.
-   */
-  /*
-   * Colored material, for a small accent over media or a material surface.
-   *
-   * Bold fills with `--ds-background-{color}-material-bold` and takes the on-bold
-   * text (`--ds-text-warning-inverse` on warning, `--ds-text-inverse` elsewhere).
-   * Subtle sits on `--ds-surface-material-overlay` with `--ds-text-{color}`. Both
-   * carry the `--ds-border-material` edge. Transparency only: no blur, no
-   * gradient. The tokens switch to their solid fallbacks under reduced
-   * transparency and increased contrast, so nothing here restates them.
-   *
-   * `$block` is the component's class, `$edge` the property that draws its edge.
-   */
-  .plus-status {
-    --plus-status-height: var(--label-height-md);
-    --plus-status-icon-box: var(--image-xs);
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    box-sizing: border-box;
-    height: var(--plus-status-height);
-    min-width: 0;
-    /* The cap from `maxWidth` (200 by default), never wider than the container. */
-    max-width: min(var(--plus-status-max), 100%);
-    margin: 0;
-    padding: 0 var(--tag-pad-x-end-compact) 0 var(--pad-x-xs);
-    gap: var(--tag-gap-compact);
-    border-radius: var(--radius-md);
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    vertical-align: middle;
-    white-space: nowrap;
-    box-shadow: inset 0 0 0 var(--border-width-default) var(--plus-status-edge);
-  }
-  .plus-status__content {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    padding-right: var(--tag-pad-x-end-compact);
-    gap: var(--stack-sm);
-  }
-  .plus-status--spacious {
-    --plus-status-height: var(--control-md);
-    --plus-status-icon-box: calc(var(--image-xs) + var(--tag-gap-compact));
-    padding: 0 var(--tag-pad-x-end) 0 var(--pad-x-md);
-    gap: 0;
-    border-radius: var(--radius-control-md);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-  }
-  .plus-status--spacious .plus-status__content {
-    padding-right: var(--tag-pad-x-end);
-    gap: var(--tag-gap);
-  }
-  .plus-status__visual {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    height: var(--plus-status-icon-box);
-  }
-  .plus-status__visual > i {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
-  .plus-status--spacious .plus-status__visual > i {
-    font-size: var(--icon-md);
-  }
-  /*
-   * Past `maxWidth` the label ends in an ellipsis; the full text is a tooltip.
-   * The label is body.small 12/16, and body.default 14/20 on a spacious one. The
-   * style sets the weight too, so a Status inside a `th` or a heading does not
-   * inherit bold.
-   */
-  .plus-status__label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /*
-   * The color map: [fill, text, inside border] per appearance.
-   *
-   * fill    the appearance's tinted background token.
-   * text    the appearance's (Text) color.
-   * border  the appearance's pressed background token.
-   * pressed the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
-   * hovered the appearance's hovered background token, for a tag with a `menu`.
-   * Info is Tertiary and discovery is the curriculum palette's purple, the same
-   * mapping Count tag and Tag use.
-   */
-  .plus-status--neutral {
-    --plus-status-edge: var(--ds-background-neutral-pressed);
-    --plus-status-hovered: var(--ds-background-neutral-hovered);
-    --plus-status-pressed-text: var(--ds-text);
-    background-color: var(--ds-background-neutral);
-    color: var(--ds-text);
-  }
-  .plus-status--success {
-    --plus-status-edge: var(--ds-background-success-pressed);
-    --plus-status-hovered: var(--ds-background-success-hovered);
-    --plus-status-pressed-text: var(--ds-text-success-bolder);
-    background-color: var(--ds-background-success);
-    color: var(--ds-text-success);
-  }
-  .plus-status--warning {
-    --plus-status-edge: var(--ds-background-warning-pressed);
-    --plus-status-hovered: var(--ds-background-warning-hovered);
-    --plus-status-pressed-text: var(--ds-text-warning-bolder);
-    background-color: var(--ds-background-warning);
-    color: var(--ds-text-warning);
-  }
-  .plus-status--danger {
-    --plus-status-edge: var(--ds-background-danger-pressed);
-    --plus-status-hovered: var(--ds-background-danger-hovered);
-    --plus-status-pressed-text: var(--ds-text-danger-bolder);
-    background-color: var(--ds-background-danger);
-    color: var(--ds-text-danger);
-  }
-  .plus-status--info {
-    --plus-status-edge: var(--ds-background-information-pressed);
-    --plus-status-hovered: var(--ds-background-information-hovered);
-    --plus-status-pressed-text: var(--ds-text-information-bolder);
-    background-color: var(--ds-background-information);
-    color: var(--ds-text-information);
-  }
-  .plus-status--discovery {
-    --plus-status-edge: var(--ds-background-discovery-pressed);
-    --plus-status-hovered: var(--ds-background-discovery-hovered);
-    --plus-status-pressed-text: var(--ds-text-discovery-bolder);
-    background-color: var(--ds-background-discovery);
-    color: var(--ds-text-discovery);
-  }
-  /*
-   * A TAG WITH A MENU is a button that opens a DropdownMenu.
-   *
-   * The same box and tone as the label, plus a chevron: `angle-down`, and
-   * `angle-up` while open, in a 12 box on default and a 16 box on spacious. The
-   * padding is equal on both sides (`--pad-x-xs` / `--pad-x-md`) and the gap is
-   * `--stack-sm` / `--tag-gap`, so the content's own end padding is dropped.
-   *
-   * STATES. Hovered takes the tone's hovered background, pressed and open (the
-   * tag is selected while its menu shows) the tone's pressed background and its label the bolder text token; the
-   * edge stays the pressed background throughout. Disabled uses the disabled
-   * tokens with no opacity. Loading hides the content at `opacity: 0`, keeping
-   * its width, and centers one Spinner over the tag.
-   */
-  .plus-status--menu {
-    position: relative;
-    padding: 0 var(--pad-x-xs);
-    gap: var(--stack-sm);
-    border: 0;
-    cursor: pointer;
-    text-align: start;
-    appearance: none;
-  }
-  .plus-status--menu .plus-status__content {
-    padding-right: 0;
-  }
-  .plus-status--menu.plus-status--spacious {
-    padding: 0 var(--pad-x-md);
-    gap: var(--tag-gap);
-  }
-  .plus-status--menu.plus-status--spacious .plus-status__content {
-    padding-right: 0;
-  }
-  .plus-status__chevron {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    height: var(--plus-status-icon-box);
-  }
-  .plus-status__chevron > i {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
-  .plus-status--spacious .plus-status__chevron > i {
-    font-size: var(--icon-md);
-  }
-  .plus-status__spinner {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: inherit;
-  }
-  .plus-status--loading {
-    pointer-events: none;
-  }
-  .plus-status--loading .plus-status__content,
-  .plus-status--loading .plus-status__chevron,
-  .plus-status--loading .plus-count {
-    opacity: 0;
-  }
-  .plus-status--menu:hover, .plus-status--menu[data-hovered] {
-    background-color: var(--plus-status-hovered);
-  }
-  .plus-status--menu:active, .plus-status--menu[data-pressed]:where(:not([aria-pressed])) {
-    background-color: var(--plus-status-edge);
-    color: var(--plus-status-pressed-text);
-  }
-  .plus-status--menu[aria-expanded=true] {
-    background-color: var(--plus-status-edge);
-    color: var(--plus-status-pressed-text);
-  }
-  .plus-status--menu:disabled:not(.plus-status--loading), .plus-status--menu[aria-disabled=true] {
-    background-color: var(--ds-background-disabled);
-    color: var(--ds-text-disabled);
-    pointer-events: none;
-    cursor: not-allowed;
-  }
-  .plus-status--menu:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-status--menu:focus-visible, .plus-status--menu[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  /* Focusable only while truncated, as the tooltip's trigger. */
-  .plus-status:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-status:focus-visible, .plus-status[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  /* Forced colors drop box-shadows; a real border keeps the edge. */
-  @media (forced-colors: active) {
-    .plus-status {
-      border: var(--border-width-default) solid CanvasText;
-    }
-  }
-  /*
-   * Colored material, for a status over media or a material surface. Bold or
-   * subtle, in the status color; the edge is the material border.
-   */
-  .plus-status--material-bold.plus-status--material-brand {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-background-brand-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-status--material-subtle.plus-status--material-brand {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-brand);
-  }
-  .plus-status--material-bold.plus-status--material-success {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-background-success-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-status--material-subtle.plus-status--material-success {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-success);
-  }
-  .plus-status--material-bold.plus-status--material-warning {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-background-warning-material-bold);
-    color: var(--ds-text-warning-inverse);
-  }
-  .plus-status--material-subtle.plus-status--material-warning {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-warning);
-  }
-  .plus-status--material-bold.plus-status--material-danger {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-background-danger-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-status--material-subtle.plus-status--material-danger {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-danger);
-  }
-  .plus-status--material-bold.plus-status--material-information {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-background-information-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-status--material-subtle.plus-status--material-information {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-information);
-  }
-  .plus-status--material-bold.plus-status--material-discovery {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-background-discovery-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-status--material-subtle.plus-status--material-discovery {
-    --plus-status-edge: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-discovery);
-  }
-  /*
-   * Label heights — written down once, for the labels and their skeletons.
-   *
-   * Status, Tag, CompetencyTag, and Suggestion read the label height role
-   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
-   * read the item height (32, --control-md). Count and Change are always 16
-   * (--label-height-sm). Each label sets its own height custom property from
-   * these, and Skeleton's presets read the same values, so a label and its
-   * placeholder cannot drift apart.
-   */
-  /*
-   * Colored material, for a small accent over media or a material surface.
-   *
-   * Bold fills with `--ds-background-{color}-material-bold` and takes the on-bold
-   * text (`--ds-text-warning-inverse` on warning, `--ds-text-inverse` elsewhere).
-   * Subtle sits on `--ds-surface-material-overlay` with `--ds-text-{color}`. Both
-   * carry the `--ds-border-material` edge. Transparency only: no blur, no
-   * gradient. The tokens switch to their solid fallbacks under reduced
-   * transparency and increased contrast, so nothing here restates them.
-   *
-   * `$block` is the component's class, `$edge` the property that draws its edge.
-   */
-  /*
-   * Tag — a category, outlined.
-   *
-   * ONE SIZE: 20 tall including a 1px border, B3 12 text, padding 4, gap 4,
-   * radius 4. Height is a local custom property set from `_label-heights.scss`
-   * (`--label-height-md`), as Status and Count do.
-   * The swatch 10, radius 2, × 16, the 16 avatar box (space-300) and the 12
-   * spinner inside it (space-200) are Figma-bound spacing and radius
-   * primitives, because no Element token names them.
-   *
-   * THE COLOR MAP. Each name is an accent family, a color with no meaning tied to
-   * it, so a tag never reads as a status. Per name, in order:
-   *
-   *   1 the border at rest        border.accent.{hue}.subtle (decorative)
-   *   2 the mark                  icon.accent.{hue}: the swatch and the spinner
-   *   3 the selected border       border.accent.{hue}
-   *   4 hovered                   background.accent.{hue}.subtlest
-   *   5 pressed                   background.accent.{hue}.subtlest.pressed
-   *   6 selected                  background.accent.{hue}.subtler, held under
-   *                               hover and press
-   *   7 the avatar fill           background.accent.{hue}.subtler
-   *   8 the avatar's initials     text.accent.{hue}, the ink made for that fill
-   *
-   * The text stays neutral (`color.text`) on every name: the steps it sits on
-   * are the accent's lightest, made for neutral text. Gray is the accent gray,
-   * which is the neutral ramp. A competency area is not a hue: it reads the competency
-   * layer through `CompetencyTag`, so the subject-to-hue pairing lives in the
-   * tokens alone. The map holds whole `var()` references so the generated docs
-   * list them.
-   */
-  .plus-tag {
-    --plus-tag-height: var(--label-height-md);
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--stack-sm);
-    box-sizing: border-box;
-    height: var(--plus-tag-height);
-    /* The cap from `maxWidth`, still clamped by a container narrower than it. */
-    max-width: min(var(--plus-tag-max), 100%);
-    min-width: 0;
-    vertical-align: middle;
-    /*
-     * No margin: TagGroup owns the gaps between tags, so there is nothing to
-     * switch off when a parent sets `gap`.
-     */
-    margin: 0;
-    padding: 0 var(--pad-x-xs);
-    border: var(--border-width-default) solid var(--plus-tag-border-rest);
-    border-radius: var(--radius-md);
-    background-color: transparent;
-    appearance: none;
-    /* Neutral text on every color: the hue is on the border and swatch. */
-    color: var(--ds-text);
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    text-align: left;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  /*
-   * One entry of the map as the tag's custom properties. `$with-avatar: false`
-   * leaves the avatar fill alone, for the avatar types' neutral border below.
-   */
-  .plus-tag--gray {
-    --plus-tag-border-rest: var(--ds-border-accent-gray-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-gray);
-    --plus-tag-border-selected: var(--ds-border-accent-gray);
-    --plus-tag-hovered: var(--ds-background-accent-gray-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-gray-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-gray-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-gray-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-gray);
-  }
-  .plus-tag--blue {
-    --plus-tag-border-rest: var(--ds-border-accent-blue-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-blue);
-    --plus-tag-border-selected: var(--ds-border-accent-blue);
-    --plus-tag-hovered: var(--ds-background-accent-blue-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-blue-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-blue-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-blue-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-blue);
-  }
-  .plus-tag--green {
-    --plus-tag-border-rest: var(--ds-border-accent-green-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-green);
-    --plus-tag-border-selected: var(--ds-border-accent-green);
-    --plus-tag-hovered: var(--ds-background-accent-green-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-green-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-green-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-green-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-green);
-  }
-  .plus-tag--purple {
-    --plus-tag-border-rest: var(--ds-border-accent-purple-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-purple);
-    --plus-tag-border-selected: var(--ds-border-accent-purple);
-    --plus-tag-hovered: var(--ds-background-accent-purple-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-purple-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-purple-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-purple-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-purple);
-  }
-  .plus-tag--magenta {
-    --plus-tag-border-rest: var(--ds-border-accent-magenta-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-magenta);
-    --plus-tag-border-selected: var(--ds-border-accent-magenta);
-    --plus-tag-hovered: var(--ds-background-accent-magenta-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-magenta-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-magenta-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-magenta-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-magenta);
-  }
-  .plus-tag--yellow {
-    --plus-tag-border-rest: var(--ds-border-accent-yellow-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-yellow);
-    --plus-tag-border-selected: var(--ds-border-accent-yellow);
-    --plus-tag-hovered: var(--ds-background-accent-yellow-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-yellow-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-yellow-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-yellow-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-yellow);
-  }
-  .plus-tag--teal {
-    --plus-tag-border-rest: var(--ds-border-accent-teal-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-teal);
-    --plus-tag-border-selected: var(--ds-border-accent-teal);
-    --plus-tag-hovered: var(--ds-background-accent-teal-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-teal-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-teal-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-teal-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-teal);
-  }
-  .plus-tag--orange {
-    --plus-tag-border-rest: var(--ds-border-accent-orange-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-orange);
-    --plus-tag-border-selected: var(--ds-border-accent-orange);
-    --plus-tag-hovered: var(--ds-background-accent-orange-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-orange-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-orange-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-orange-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-orange);
-  }
-  .plus-tag--lime {
-    --plus-tag-border-rest: var(--ds-border-accent-lime-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-lime);
-    --plus-tag-border-selected: var(--ds-border-accent-lime);
-    --plus-tag-hovered: var(--ds-background-accent-lime-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-lime-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-lime-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-lime-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-lime);
-  }
-  .plus-tag--brown {
-    --plus-tag-border-rest: var(--ds-border-accent-brown-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-brown);
-    --plus-tag-border-selected: var(--ds-border-accent-brown);
-    --plus-tag-hovered: var(--ds-background-accent-brown-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-brown-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-brown-subtler);
-    --plus-tag-avatar: var(--ds-background-accent-brown-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-accent-brown);
-  }
-  /* ------------------------------------------------------------ avatar types */
-  /*
-   * A person, an agent or a team: the border and state layers are neutral on
-   * every color, because the avatar already says who it is and a hued border
-   * would claim a category as well. The color moves into the avatar's fill.
-   */
-  .plus-tag--person,
-  .plus-tag--agent,
-  .plus-tag--team {
-    --plus-tag-border-rest: var(--ds-border-accent-gray-subtle);
-    --plus-tag-hue: var(--ds-icon-accent-gray);
-    --plus-tag-border-selected: var(--ds-border-accent-gray);
-    --plus-tag-hovered: var(--ds-background-accent-gray-subtlest);
-    --plus-tag-pressed: var(--ds-background-accent-gray-subtlest-pressed);
-    --plus-tag-selected: var(--ds-background-accent-gray-subtler);
-  }
-  /*
-   * Gray avatars, as the Figma set draws them: a gray agent sits on discovery
-   * (the AI purple, which no longer borrows a SMART subject) and a gray team on
-   * the lightest blue, so neither reads as a person's neutral disc. Each takes
-   * the ink made for its fill.
-   */
-  .plus-tag--gray.plus-tag--agent {
-    --plus-tag-avatar: var(--ds-background-discovery-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-discovery);
-  }
-  .plus-tag--gray.plus-tag--team {
-    --plus-tag-avatar: var(--ds-background-accent-blue-subtlest);
-    --plus-tag-avatar-ink: var(--ds-text-accent-blue);
-  }
-  /* A person is round: the tag, the avatar and the ×. */
-  .plus-tag--person {
-    border-radius: var(--radius-full);
-  }
-  /* The 16 avatar in the swatch's place. */
-  .plus-tag__avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    box-sizing: border-box;
-    width: var(--image-xxs);
-    height: var(--image-xxs);
-    overflow: hidden;
-    background-color: var(--plus-tag-avatar);
-  }
-  .plus-tag__avatar--person {
-    border-radius: var(--radius-full);
-  }
-  /* Radius 2: the small radius role. */
-  .plus-tag__avatar--team {
-    border-radius: var(--radius-sm);
-  }
-  /* A hexagon 13.86 wide in the 16 box, pointed top and bottom, as in Figma. */
-  .plus-tag__avatar--agent {
-    clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
-  }
-  /* While saving, the box stays and holds the spinner, with no fill. */
-  .plus-tag__avatar--saving {
-    background-color: transparent;
-  }
-  .plus-tag__avatar-img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /*
-   * Initials: Google Sans Flex Medium 7. No text style is that small; 7 is
-   * the one size that fits two letters in the 16 disc, so it is the disc's size
-   * scaled, not a number of its own. The ink is the one made for the disc's fill.
-   */
-  .plus-tag__initials {
-    color: var(--plus-tag-avatar-ink);
-    font-family: var(--type-family-heading);
-    font-size: calc(var(--icon-md) * 7 / 16);
-    font-weight: var(--type-weight-medium);
-    line-height: 1;
-    letter-spacing: 0;
-  }
-  .plus-tag__label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: inherit;
-  }
-  /*
-   * The swatch, opt-in through `swatchBefore`: 10 square, radius 2, in the hue
-   * unless a color token is set on it.
-   */
-  .plus-tag__swatch {
-    flex: none;
-    width: var(--tag-dot-size);
-    height: var(--tag-dot-size);
-    border-radius: var(--radius-sm);
-    background-color: var(--plus-tag-swatch, var(--plus-tag-hue));
-  }
-  /* A token swatch can carry any series color, which may sit near the ground. */
-  .plus-tag__swatch--custom {
-    box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border);
-  }
-  .plus-tag__elem-before {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-  }
-  /* ------------------------------------------------------------ interactive */
-  /* Selectable tag: the tag is the button. */
-  .plus-tag--selectable {
-    appearance: none;
-    cursor: pointer;
-  }
-  /*
-   * Selected is a full-color border as well as the subtler fill, so the choice is
-   * not carried by a change of lightness alone. It holds the fill under hover
-   * and press: the hovered/pressed states below would otherwise change it.
-   */
-  .plus-tag--selectable:hover, .plus-tag--link:not(.plus-tag--split):hover, .plus-tag--split:has(> .plus-tag__link:hover) {
-    background-color: var(--plus-tag-hovered);
-  }
-  .plus-tag--selectable:active, .plus-tag--link:not(.plus-tag--split):active, .plus-tag--split:has(> .plus-tag__link:active) {
-    background-color: var(--plus-tag-pressed);
-  }
-  .plus-tag--selected, .plus-tag--selected:hover, .plus-tag--selected:active {
-    border-color: var(--plus-tag-border-selected);
-    background-color: var(--plus-tag-selected);
-  }
-  /* A link underlines on hover and press only, never at rest. */
-  .plus-tag--link {
-    cursor: pointer;
-  }
-  .plus-tag--link:not(.plus-tag--split):hover .plus-tag__label, .plus-tag__link:hover .plus-tag__label {
-    text-decoration: underline;
-  }
-  .plus-tag--link:not(.plus-tag--split):active .plus-tag__label, .plus-tag__link:active .plus-tag__label {
-    text-decoration: underline;
-  }
-  /* The link half of a link with a separate ×. The outer tag draws the box. */
-  .plus-tag__link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--stack-sm);
-    min-width: 0;
-    color: inherit;
-    text-decoration: none;
-  }
-  .plus-tag__link:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  /* Focus: the state mixin's 2px ring, 2px outside the tag. */
-  .plus-tag:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-tag:focus-visible, .plus-tag[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  .plus-tag--split:has(> .plus-tag__link:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  /* --------------------------------------------------------------- remove × */
-  /*
-   * The Remove button, small: 16 square, 12px ×, radius 2. Only the × reacts on
-   * a removable tag. It is neutral on every color, since the hue belongs to the
-   * border and the swatch.
-   */
-  .plus-tag__remove {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    box-sizing: border-box;
-    width: var(--image-xxs);
-    height: var(--image-xxs);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    appearance: none;
-    background: transparent;
-    color: var(--ds-icon-subtle);
-    font-size: var(--icon-sm);
-    line-height: 1;
-    cursor: pointer;
-  }
-  .plus-tag__remove > i {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
-  .plus-tag__remove:hover, .plus-tag__remove[data-hovered] {
-    background-color: var(--ds-background-neutral-subtle-hovered);
-  }
-  .plus-tag__remove:active, .plus-tag__remove[data-pressed]:where(:not([aria-pressed])) {
-    background-color: var(--ds-background-neutral-subtle-pressed);
-  }
-  /* Round on a person tag, as its host is. */
-  .plus-tag--person .plus-tag__remove {
-    border-radius: var(--radius-full);
-  }
-  /* Focus: a 2px Focus Ring 2px outside the ×, and no fill. */
-  .plus-tag__remove:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  /* ---------------------------------------------------------------- saving */
-  .plus-tag--loading,
-  .plus-tag--loading .plus-tag__remove {
-    cursor: progress;
-  }
-  /*
-   * The spinner takes the swatch's box exactly, so saving keeps the width. In an
-   * avatar's box it is 12, inset 2, as Figma draws it.
-   */
-  .plus-tag__spinner {
-    flex: none;
-    box-sizing: border-box;
-    width: var(--tag-dot-size);
-    height: var(--tag-dot-size);
-    border: var(--border-width-default) solid transparent;
-    /* Three quarters of the ring: a 270° arc. */
-    border-top-color: var(--plus-tag-hue);
-    border-right-color: var(--plus-tag-hue);
-    border-bottom-color: var(--plus-tag-hue);
-    border-radius: var(--radius-full);
-    animation: plus-tag-spin var(--ds-motion-loop-duration) var(--ds-motion-loop) infinite;
-  }
-  /*
-   * In an avatar's box the spinner is Figma's: 12 across, in the subtle icon color
-   * on every color, a 3/4 arc with a 1.8 ring. The 1.8 lives in the SVG's
-   * stroke-width, a literal because no stroke token is 1.8.
-   */
-  .plus-tag__avatar-spinner {
-    display: block;
-    width: var(--icon-sm);
-    height: var(--icon-sm);
-    color: var(--ds-icon-subtle);
-    stroke: currentColor;
-    animation: plus-tag-spin var(--ds-motion-loop-duration) var(--ds-motion-loop) infinite;
-  }
-  @keyframes plus-tag-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .plus-tag__spinner,
-    .plus-tag__avatar-spinner {
-      animation: none;
-    }
-  }
-  /* Heard once, never seen: the spinner is the visible half. */
-  .plus-tag__status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  /* -------------------------------------------------------------- disabled */
-  /*
-   * Disabled comes from the field: the one disabled recipe, background.disabled
-   * with text.disabled words, icon.disabled on the swatch, no border unless
-   * selected, no ×, and no focus. The tag is a disabled button, or a span that
-   * Tag marks `aria-disabled`, so it reads as an inactive component, which
-   * WCAG exempts from text contrast. opacity.disabled is for images only, so a
-   * photo avatar stays whole. A selected tag keeps a border.bold edge, so the
-   * choice still shows.
-   *
-   * The same declarations repeat under hover and press because the hovered and
-   * pressed rules above outrank a bare `.plus-tag--disabled`. The mixin's own
-   * `disabled` state is not used: it would turn pointer events off and the
-   * cursor to not-allowed.
-   */
-  .plus-tag--disabled {
-    border-color: transparent;
-    background-color: var(--ds-background-disabled);
-    color: var(--ds-text-disabled);
-    cursor: default;
-  }
-  .plus-tag--disabled:hover {
-    border-color: transparent;
-    background-color: var(--ds-background-disabled);
-    color: var(--ds-text-disabled);
-    cursor: default;
-  }
-  .plus-tag--disabled:active {
-    border-color: transparent;
-    background-color: var(--ds-background-disabled);
-    color: var(--ds-text-disabled);
-    cursor: default;
-  }
-  .plus-tag--disabled .plus-tag__swatch {
-    background-color: var(--ds-icon-disabled);
-  }
-  .plus-tag--disabled.plus-tag--selected {
-    border-color: var(--ds-border-bold);
-  }
-  .plus-tag--disabled .plus-tag__label {
-    text-decoration: none;
-  }
-  /*
-   * A disabled avatar's fill and initials follow the tag's own. Saving keeps its
-   * clear ground, so the spinner never sits on a gray disc.
-   */
-  .plus-tag--disabled .plus-tag__avatar:not(.plus-tag__avatar--saving) {
-    background-color: var(--ds-background-disabled);
-  }
-  .plus-tag--disabled .plus-tag__initials {
-    color: var(--ds-text-disabled);
-  }
-  /* -------------------------------------------------------------- on images */
-  /*
-   * Elevated, for a tag on a photo or a video: the overlay pair (the solid
-   * overlay surface and its shadow, the level for anything floating over
-   * content), no border and neutral text, with the hue kept on the swatch.
-   * Read-only and link only; the component never sets the class on anything
-   * else. The border turns clear rather than going away, so the tag stays 20
-   * tall.
-   *
-   * It sits after disabled on purpose: a disabled tag on a picture keeps its
-   * solid ground, since the translucent disabled fill would sink into the image,
-   * and takes only the disabled text and swatch.
-   */
-  .plus-tag--elevated {
-    border-color: transparent;
-    background-color: var(--ds-surface-overlay);
-    box-shadow: var(--ds-shadow-overlay);
-  }
-  .plus-tag--elevated.plus-tag--disabled:hover {
-    border-color: transparent;
-    background-color: var(--ds-surface-overlay);
-    box-shadow: var(--ds-shadow-overlay);
-  }
-  .plus-tag--elevated.plus-tag--disabled:active {
-    border-color: transparent;
-    background-color: var(--ds-surface-overlay);
-    box-shadow: var(--ds-shadow-overlay);
-  }
-  /*
-   * A link's hover and press lay the neutral subtle hovered and pressed steps
-   * (translucent ink) over the solid fill, as Figma stacks them, rather than
-   * swapping the fill for the hue's tint. A one-color gradient is how CSS stacks
-   * a second fill.
-   */
-  .plus-tag--elevated.plus-tag--link:not(.plus-tag--split):hover, .plus-tag--elevated.plus-tag--split:has(> .plus-tag__link:hover) {
-    background-color: var(--ds-surface-overlay);
-    background-image: linear-gradient(var(--ds-background-neutral-subtle-hovered), var(--ds-background-neutral-subtle-hovered));
-  }
-  .plus-tag--elevated.plus-tag--link:not(.plus-tag--split):active, .plus-tag--elevated.plus-tag--split:has(> .plus-tag__link:active) {
-    background-color: var(--ds-surface-overlay);
-    background-image: linear-gradient(var(--ds-background-neutral-subtle-pressed), var(--ds-background-neutral-subtle-pressed));
-  }
-  /*
-   * Focus: the standard ring 2px outside the tag, with the 2px between them
-   * filled in the surface color, so the ring reads on a dark picture. The gap is
-   * a spread shadow under the outline, so it follows the tag's corners.
-   *
-   * The ring is restated literally rather than through `plus-ring`:
-   * check:focus-ring scores each rule on its own strongest indicator by reading
-   * the stylesheet's text, so an `@include` it cannot expand would leave only
-   * the white gap's box-shadow in this block, which alone fails it.
-   */
-  .plus-tag--elevated:focus-visible,
-  .plus-tag--elevated.plus-tag--split:has(> .plus-tag__link:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay), var(--ds-shadow-overlay);
-  }
-  /*
-   * The × of an elevated link takes the same gap on focus: 2px of the surface
-   * color between the × and its ring, so the ring reads on a dark picture. The
-   * ring is restated for check:focus-ring, as above.
-   */
-  .plus-tag--elevated .plus-tag__remove:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay);
-  }
-  /* -------------------------------------------------------- colored material */
-  /*
-   * Colored material, for a tag over media or a material surface. Read-only only,
-   * like elevated. Bold or subtle, in a status or brand color; the edge is the
-   * material border, and the text and ground come from the mixin.
-   */
-  .plus-tag--material-bold.plus-tag--material-brand {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-background-brand-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-tag--material-subtle.plus-tag--material-brand {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-brand);
-  }
-  .plus-tag--material-bold.plus-tag--material-success {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-background-success-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-tag--material-subtle.plus-tag--material-success {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-success);
-  }
-  .plus-tag--material-bold.plus-tag--material-warning {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-background-warning-material-bold);
-    color: var(--ds-text-warning-inverse);
-  }
-  .plus-tag--material-subtle.plus-tag--material-warning {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-warning);
-  }
-  .plus-tag--material-bold.plus-tag--material-danger {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-background-danger-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-tag--material-subtle.plus-tag--material-danger {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-danger);
-  }
-  .plus-tag--material-bold.plus-tag--material-information {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-background-information-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-tag--material-subtle.plus-tag--material-information {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-information);
-  }
-  .plus-tag--material-bold.plus-tag--material-discovery {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-background-discovery-material-bold);
-    color: var(--ds-text-inverse);
-  }
-  .plus-tag--material-subtle.plus-tag--material-discovery {
-    border-color: var(--ds-border-material);
-    background-color: var(--ds-surface-material-overlay);
-    color: var(--ds-text-discovery);
-  }
-  /*
-   * TagGroup — the gaps, the wrapping and the alignment.
-   *
-   * There is deliberately very little here. Everything about how a tag LOOKS is
-   * `Tag.scss`'s; everything about how a SET of them is arranged is this file's,
-   * and the split is what keeps a tag from carrying margin it would then need an
-   * escape hatch to remove.
-   */
-  .plus-tag-group {
-    /* The containing block for tags hidden past the edge of a collapsed row. */
-    position: relative;
-    display: flex;
-    align-items: center;
-    /* 8 across and 8 down, as the Figma set binds both. */
-    gap: var(--stack-md);
-    /* The list markers a `role="list"` container would otherwise inherit from a
-       `ul` reset are not wanted; this is a div, so only the box matters. */
-    padding: 0;
-    margin: 0;
-    min-width: 0;
-  }
-  .plus-tag-group--wrap {
-    flex-wrap: wrap;
-  }
-  .plus-tag-group--end {
-    justify-content: flex-end;
-  }
-  /*
-   * `collapse` keeps one line. It does NOT scroll: a row that scrolls sideways
-   * hides its tail behind a gesture, which is the failure the `+n` tag exists to
-   * avoid. The component counts what fits, so tags keep their width. Only the
-   * first shrinks and truncates, and only when even it and `+n` do not fit.
-   */
-  .plus-tag-group--collapse {
-    flex-wrap: nowrap;
-  }
-  .plus-tag-group__item {
-    display: inline-flex;
-    min-width: 0;
-  }
-  .plus-tag-group--collapse > .plus-tag-group__item {
-    flex-shrink: 0;
-  }
-  .plus-tag-group--collapse > .plus-tag-group__item--squeezed {
-    flex-shrink: 1;
-  }
-  /*
-   * A tag past the edge stays mounted so it can be measured, but out of the row,
-   * out of sight, and so out of the tab order and the accessibility tree. It is
-   * pinned to the row's start and capped at the row's width, so it never pushes
-   * the page wider.
-   */
-  .plus-tag-group__item--hidden {
-    position: absolute;
-    top: 0;
-    left: 0;
-    max-width: 100%;
-    visibility: hidden;
-    pointer-events: none;
-  }
   .plus-page-header {
     display: flex;
     flex-direction: column;
@@ -18528,6 +16994,1540 @@
       outline: var(--border-width-default) solid GrayText;
       outline-offset: calc(-1 * var(--border-width-default));
     }
+  }
+  /*
+   * Label heights — written down once, for the labels and their skeletons.
+   *
+   * Status, Tag, CompetencyTag, and Suggestion read the label height role
+   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
+   * read the item height (32, --control-md). Count and Change are always 16
+   * (--label-height-sm). Each label sets its own height custom property from
+   * these, and Skeleton's presets read the same values, so a label and its
+   * placeholder cannot drift apart.
+   */
+  /*
+   * Change tag — change over time: a filled tag (arrow + signed value) and an
+   * optional comparison in subtle text after it.
+   *
+   * THE BOX. 16 tall from `_label-heights.scss`. The value is body.small 12/16
+   * and the arrow 12.
+   *
+   * THE CHIP IS FILLED, LIKE A STATUS TAG. The tone (neutral, success, danger)
+   * is a meaning, so it takes Status tag's fill, text and 1px inside border (an
+   * inset shadow, so the height stays exact). The comparison sits outside the
+   * fill, on the page's own ground, so subtle text keeps its contrast.
+   *
+   * MOTION. A new value fades in on the entrance easing while the tag's colors
+   * move on the standard one. Both read the motion duration tokens, which drop
+   * to 0ms under reduced motion.
+   */
+  .plus-change-tag {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--inline-sm);
+    margin: 0;
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .plus-change-tag__tag {
+    --plus-change-tag-height: var(--label-height-sm);
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--plus-change-tag-height);
+    padding: 0 var(--pad-x-xs);
+    gap: var(--tag-gap-compact);
+    border-radius: var(--radius-md);
+    background-color: var(--plus-change-tag-fill);
+    color: var(--plus-change-tag-ink);
+    box-shadow: inset 0 0 0 var(--border-width-default) var(--plus-change-tag-edge);
+    transition-property: background-color, color, box-shadow;
+    transition-duration: var(--ds-motion-appearance-default-duration);
+    transition-timing-function: var(--ds-motion-appearance-default);
+  }
+  .plus-change-tag__visual {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .plus-change-tag__visual > i {
+    font-size: var(--icon-sm);
+    line-height: 1;
+  }
+  .plus-change-tag__value {
+    font-variant-numeric: tabular-nums;
+  }
+  .plus-change-tag__value--entering {
+    animation: plus-change-tag-value-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+  }
+  @keyframes plus-change-tag-value-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .plus-change-tag__comparison {
+    color: var(--ds-text-subtle);
+  }
+  /*
+   * The color map: [fill, text, inside border] per tone, the same mapping
+   * Status tag uses for neutral, success and danger.
+   */
+  .plus-change-tag--neutral {
+    --plus-change-tag-fill: var(--ds-background-neutral);
+    --plus-change-tag-ink: var(--ds-text);
+    --plus-change-tag-edge: var(--ds-background-neutral-pressed);
+  }
+  .plus-change-tag--success {
+    --plus-change-tag-fill: var(--ds-background-success);
+    --plus-change-tag-ink: var(--ds-text-success);
+    --plus-change-tag-edge: var(--ds-background-success-pressed);
+  }
+  .plus-change-tag--danger {
+    --plus-change-tag-fill: var(--ds-background-danger);
+    --plus-change-tag-ink: var(--ds-text-danger);
+    --plus-change-tag-edge: var(--ds-background-danger-pressed);
+  }
+  /* Forced colors drop box-shadows; a real border keeps the edge. */
+  @media (forced-colors: active) {
+    .plus-change-tag__tag {
+      border: var(--border-width-default) solid CanvasText;
+    }
+  }
+  /*
+   * Label heights — written down once, for the labels and their skeletons.
+   *
+   * Status, Tag, CompetencyTag, and Suggestion read the label height role
+   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
+   * read the item height (32, --control-md). Count and Change are always 16
+   * (--label-height-sm). Each label sets its own height custom property from
+   * these, and Skeleton's presets read the same values, so a label and its
+   * placeholder cannot drift apart.
+   */
+  /*
+   * Competency tag — a thin wrapper on Tag: 20 tall by default, and 32 when
+   * `spacing="spacious"`, matching StatusTag and DateTag (`_label-heights.scss`).
+   * `elemBefore` carries no size of its own (Tag leaves that to the caller), and
+   * a competency area's icon reads at the same size as the label it sits beside:
+   * `--icon-sm` (12) at default, `--icon-md` (16) when spacious.
+   */
+  .plus-competency-tag__icon {
+    font-size: var(--icon-sm);
+    line-height: 1;
+  }
+  .plus-tag.plus-competency-tag--spacious {
+    --plus-tag-height: var(--control-md);
+    padding: 0 var(--pad-x-md);
+    gap: var(--tag-gap);
+    border-radius: var(--radius-control-md);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
+  .plus-tag.plus-competency-tag--spacious .plus-competency-tag__icon {
+    font-size: var(--icon-md);
+  }
+  .plus-tag.plus-competency-tag--spacious .plus-tag__link {
+    gap: var(--tag-gap);
+  }
+  /*
+   * Label heights — written down once, for the labels and their skeletons.
+   *
+   * Status, Tag, CompetencyTag, and Suggestion read the label height role
+   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
+   * read the item height (32, --control-md). Count and Change are always 16
+   * (--label-height-sm). Each label sets its own height custom property from
+   * these, and Skeleton's presets read the same values, so a label and its
+   * placeholder cannot drift apart.
+   */
+  /*
+   * Count tag — a number on its own, as a near-square countTag.
+   *
+   * EVERY NUMBER IS THE SAME COUNT TAG: 16 high everywhere, a 4 corner and a
+   * minimum width of 24, so one digit is a small rectangle and two or three
+   * digits grow it from the trailing edge. Only the dot is round.
+   *
+   * The height is a local custom property set from `_label-heights.scss`, which
+   * Skeleton reads too. The minimum width and the dot take the spacing
+   * primitives Figma binds them to. Padding is the Element token, which is 4.
+   */
+  .plus-count {
+    --plus-count-size: var(--label-height-sm);
+    --plus-count-min: var(--control-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    height: var(--plus-count-size);
+    min-width: var(--plus-count-min);
+    margin: 0;
+    padding: 0 var(--pad-x-xs);
+    vertical-align: 0.125em;
+    border-radius: var(--radius-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /*
+   * The color map: [ground, ink] per style and appearance.
+   *
+   * subtle   the style's tinted background token, so a count inside a tinted
+   *          label reads as a shade of it; ink is the style's (Text).
+   * bold     the style's bold background token with inverse text. Warning is the
+   *          exception: its bold ground is light, so it takes the warning inverse text.
+   * dot      the style's icon role token, which is the whole mark.
+   * Info is Tertiary and discovery is the curriculum palette's purple, the same
+   * mapping Status tag and Tag use.
+   */
+  .plus-count--subtle.plus-count--neutral {
+    background-color: var(--ds-background-neutral);
+    color: var(--ds-text);
+  }
+  .plus-count--subtle.plus-count--success {
+    background-color: var(--ds-background-success);
+    color: var(--ds-text-success);
+  }
+  .plus-count--subtle.plus-count--warning {
+    background-color: var(--ds-background-warning);
+    color: var(--ds-text-warning);
+  }
+  .plus-count--subtle.plus-count--danger {
+    background-color: var(--ds-background-danger);
+    color: var(--ds-text-danger);
+  }
+  .plus-count--subtle.plus-count--info {
+    background-color: var(--ds-background-information);
+    color: var(--ds-text-information);
+  }
+  .plus-count--subtle.plus-count--discovery {
+    background-color: var(--ds-background-discovery);
+    color: var(--ds-text-discovery);
+  }
+  .plus-count--bold.plus-count--neutral {
+    background-color: var(--ds-background-neutral-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-count--bold.plus-count--success {
+    background-color: var(--ds-background-success-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-count--bold.plus-count--warning {
+    background-color: var(--ds-background-warning-bold);
+    color: var(--ds-text-warning-inverse);
+  }
+  .plus-count--bold.plus-count--danger {
+    background-color: var(--ds-background-danger-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-count--bold.plus-count--info {
+    background-color: var(--ds-background-information-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-count--bold.plus-count--discovery {
+    background-color: var(--ds-background-discovery-bold);
+    color: var(--ds-text-inverse);
+  }
+  /*
+   * Inverse is for counts on filled buttons and bold or brand fills. It is the
+   * page surface with subtle text, so it reads as a countTag cut out of the fill in
+   * light and in dark, rather than depending on the ground beneath it. It is
+   * neutral whatever `style` says.
+   */
+  .plus-count--inverse {
+    background-color: var(--ds-surface);
+    color: var(--ds-text-subtle);
+  }
+  /* The dot: 8, solid, no number. Its name comes from `label`. */
+  .plus-count--dot {
+    --plus-count-size: var(--count-tag-dot-size);
+    width: var(--plus-count-size);
+    min-width: 0;
+    padding: 0;
+    border-radius: var(--radius-full);
+  }
+  .plus-count--dot.plus-count--neutral {
+    background-color: var(--ds-icon-subtle);
+  }
+  .plus-count--dot.plus-count--success {
+    background-color: var(--ds-icon-success);
+  }
+  .plus-count--dot.plus-count--warning {
+    background-color: var(--ds-icon-warning);
+  }
+  .plus-count--dot.plus-count--danger {
+    background-color: var(--ds-icon-danger);
+  }
+  .plus-count--dot.plus-count--info {
+    background-color: var(--ds-icon-information);
+  }
+  .plus-count--dot.plus-count--discovery {
+    background-color: var(--ds-icon-discovery);
+  }
+  /*
+   * The ring, for a count pinned to the top right of an icon or avatar. It is a
+   * box-shadow outside the box, as in Figma, so the countTag keeps its exact height.
+   */
+  .plus-count--ring {
+    box-shadow: 0 0 0 var(--count-tag-ring-width) var(--ds-surface);
+  }
+  /*
+   * The countTag is 16 tall and the B3 line is 20; the flex box centers the
+   * line, and a line height of the countTag keeps the digits from being clipped.
+   */
+  .plus-count .plus-count__value {
+    line-height: var(--plus-count-size);
+  }
+  /* The accessible name for a numeric count: read, not seen. */
+  .plus-count__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  /*
+   * Label heights — written down once, for the labels and their skeletons.
+   *
+   * Status, Tag, CompetencyTag, and Suggestion read the label height role
+   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
+   * read the item height (32, --control-md). Count and Change are always 16
+   * (--label-height-sm). Each label sets its own height custom property from
+   * these, and Skeleton's presets read the same values, so a label and its
+   * placeholder cannot drift apart.
+   */
+  /*
+   * Date tag — a due or event date, outlined with a fixed icon.
+   *
+   * THE BOX. Shares Status tag's heights: default 20 tall (B3 12, icon 12,
+   * radius 4), spacious 32 (B2 14, icon 16, radius 8), from
+   * `_label-heights.scss`.
+   *
+   * THE PADDING, AS FIGMA BUILDS IT. The label and icon sit in an inner wrapper
+   * (`__content`) whose right padding, added to the outer right padding, makes
+   * the label's right inset equal its left one: 4 in default, 12 in spacious.
+   *
+   * NO FILL. The border is the only ground: a 1px inside border (an inset
+   * shadow, so it takes no layout), neutral for a date that is not close and
+   * the appearance's subtle border for warning and danger.
+   */
+  .plus-date-tag {
+    --plus-date-tag-height: var(--label-height-md);
+    --plus-date-tag-icon-box: var(--image-xs);
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    box-sizing: border-box;
+    height: var(--plus-date-tag-height);
+    min-width: 0;
+    /* The cap from `maxWidth` (200 by default), never wider than the container. */
+    max-width: min(var(--plus-date-tag-max), 100%);
+    margin: 0;
+    padding: 0 var(--tag-pad-x-end-compact) 0 var(--pad-x-xs);
+    gap: var(--tag-gap-compact);
+    border-radius: var(--radius-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    vertical-align: middle;
+    white-space: nowrap;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 var(--border-width-default) var(--plus-date-tag-edge);
+  }
+  .plus-date-tag__content {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    padding-right: var(--tag-pad-x-end-compact);
+    gap: var(--stack-sm);
+  }
+  .plus-date-tag--spacious {
+    --plus-date-tag-height: var(--control-md);
+    --plus-date-tag-icon-box: calc(var(--image-xs) + var(--tag-gap-compact));
+    padding: 0 var(--tag-pad-x-end) 0 var(--pad-x-md);
+    gap: 0;
+    border-radius: var(--radius-control-md);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
+  .plus-date-tag--spacious .plus-date-tag__content {
+    padding-right: var(--tag-pad-x-end);
+    gap: var(--tag-gap);
+  }
+  .plus-date-tag__visual {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: var(--plus-date-tag-icon-box);
+  }
+  .plus-date-tag__visual > i {
+    font-size: var(--icon-sm);
+    line-height: 1;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual > i {
+    font-size: var(--icon-md);
+  }
+  /*
+   * Past `maxWidth` the label ends in an ellipsis; the full text is a tooltip.
+   * The label is body.small 12/16, and body.default 14/20 on a spacious one.
+   */
+  .plus-date-tag__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /*
+   * The color map: [text, inside border] per appearance. The border is the
+   * neutral border for neutral and the appearance's subtle border for warning
+   * and danger, the border every outlined label uses.
+   */
+  .plus-date-tag--neutral {
+    --plus-date-tag-edge: var(--ds-border);
+    color: var(--ds-text-subtle);
+  }
+  .plus-date-tag--warning {
+    --plus-date-tag-edge: var(--ds-border-warning-subtle);
+    color: var(--ds-text-warning);
+  }
+  .plus-date-tag--danger {
+    --plus-date-tag-edge: var(--ds-border-danger-subtle);
+    color: var(--ds-text-danger);
+  }
+  /*
+   * A TAG WITH A MENU is a button that opens a Popup, normally with a Calendar.
+   *
+   * The same box and outline as the label, plus a chevron: `angle-down`, and
+   * `angle-up` while open, in a 12 box on default and a 16 box on spacious. The
+   * padding is equal on both sides (`--pad-x-xs` / `--pad-x-md`) and the gap is
+   * `--stack-sm` / `--tag-gap`.
+   *
+   * STATES. There is no fill at rest. Hovered takes the neutral subtle hovered
+   * background, pressed and open (the tag is selected while its popup shows) the
+   * subtle pressed background. Disabled uses the disabled tokens with no
+   * opacity. Loading hides the content at `opacity: 0`, keeping its width, and
+   * centers one Spinner over the tag.
+   */
+  .plus-date-tag--menu {
+    position: relative;
+    padding: 0 var(--pad-x-xs);
+    gap: var(--stack-sm);
+    border: 0;
+    cursor: pointer;
+    text-align: start;
+    appearance: none;
+  }
+  .plus-date-tag--menu .plus-date-tag__content {
+    padding-right: 0;
+  }
+  .plus-date-tag--menu.plus-date-tag--spacious {
+    padding: 0 var(--pad-x-md);
+    gap: var(--tag-gap);
+  }
+  .plus-date-tag--menu.plus-date-tag--spacious .plus-date-tag__content {
+    padding-right: 0;
+  }
+  .plus-date-tag__chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: var(--plus-date-tag-icon-box);
+  }
+  .plus-date-tag__chevron > i {
+    font-size: var(--icon-sm);
+    line-height: 1;
+  }
+  .plus-date-tag--spacious .plus-date-tag__chevron > i {
+    font-size: var(--icon-md);
+  }
+  .plus-date-tag__spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+  }
+  .plus-date-tag--loading {
+    pointer-events: none;
+  }
+  .plus-date-tag--loading .plus-date-tag__content,
+  .plus-date-tag--loading .plus-date-tag__chevron {
+    opacity: 0;
+  }
+  .plus-date-tag--menu:hover, .plus-date-tag--menu[data-hovered] {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-date-tag--menu:active, .plus-date-tag--menu[data-pressed]:where(:not([aria-pressed])) {
+    background-color: var(--ds-background-neutral-subtle-pressed);
+  }
+  .plus-date-tag--menu[aria-expanded=true] {
+    background-color: var(--ds-background-neutral-subtle-pressed);
+  }
+  .plus-date-tag--menu:disabled:not(.plus-date-tag--loading), .plus-date-tag--menu[aria-disabled=true] {
+    color: var(--ds-text-disabled);
+    --plus-date-tag-edge: var(--ds-border-disabled);
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  .plus-date-tag--menu:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-date-tag--menu:focus-visible, .plus-date-tag--menu[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  /* Focusable only while truncated, as the tooltip's trigger. */
+  .plus-date-tag:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-date-tag:focus-visible, .plus-date-tag[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  /* Forced colors drop box-shadows; a real border keeps the edge. */
+  @media (forced-colors: active) {
+    .plus-date-tag {
+      border: var(--border-width-default) solid CanvasText;
+    }
+  }
+  /*
+   * Label heights — written down once, for the labels and their skeletons.
+   *
+   * Status, Tag, CompetencyTag, and Suggestion read the label height role
+   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
+   * read the item height (32, --control-md). Count and Change are always 16
+   * (--label-height-sm). Each label sets its own height custom property from
+   * these, and Skeleton's presets read the same values, so a label and its
+   * placeholder cannot drift apart.
+   */
+  /*
+   * Status tag — the condition something is in.
+   *
+   * THE BOX. Default is 20 tall (B3 12, icon 12, radius 4, `--label-height-md`);
+   * spacious is 32 (B2 14, icon 16, radius 8, `--control-md`). Both are local
+   * custom properties set from `_label-heights.scss`, which Skeleton reads too.
+   *
+   * THE PADDING, AS FIGMA BUILDS IT. The label and icon sit in an inner wrapper
+   * (`__content`) whose right padding, added to the outer right padding, makes
+   * the label's right inset equal its left one: 4 in default, 12 in spacious. A
+   * nested count is the outer box's last child, so it sits at the outer right
+   * padding — 2 in default, 6 in spacious — and the 16 count centers vertically
+   * in both. The 2 and 6 have no Element token, so they take the spacing
+   * primitives Figma binds.
+   *
+   * THE BORDER IS AN INSET SHADOW. A 1px inside border that takes no layout, as
+   * a Figma inside stroke does, so the height and the padding stay exact.
+   */
+  /*
+   * Colored material, for a small accent over media or a material surface.
+   *
+   * Bold fills with `--ds-background-{color}-material-bold` and takes the on-bold
+   * text (`--ds-text-warning-inverse` on warning, `--ds-text-inverse` elsewhere).
+   * Subtle sits on `--ds-surface-material-overlay` with `--ds-text-{color}`. Both
+   * carry the `--ds-border-material` edge. Transparency only: no blur, no
+   * gradient. The tokens switch to their solid fallbacks under reduced
+   * transparency and increased contrast, so nothing here restates them.
+   *
+   * `$block` is the component's class, `$edge` the property that draws its edge.
+   */
+  .plus-status {
+    --plus-status-height: var(--label-height-md);
+    --plus-status-icon-box: var(--image-xs);
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    box-sizing: border-box;
+    height: var(--plus-status-height);
+    min-width: 0;
+    /* The cap from `maxWidth` (200 by default), never wider than the container. */
+    max-width: min(var(--plus-status-max), 100%);
+    margin: 0;
+    padding: 0 var(--tag-pad-x-end-compact) 0 var(--pad-x-xs);
+    gap: var(--tag-gap-compact);
+    border-radius: var(--radius-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    vertical-align: middle;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 var(--border-width-default) var(--plus-status-edge);
+  }
+  .plus-status__content {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    padding-right: var(--tag-pad-x-end-compact);
+    gap: var(--stack-sm);
+  }
+  .plus-status--spacious {
+    --plus-status-height: var(--control-md);
+    --plus-status-icon-box: calc(var(--image-xs) + var(--tag-gap-compact));
+    padding: 0 var(--tag-pad-x-end) 0 var(--pad-x-md);
+    gap: 0;
+    border-radius: var(--radius-control-md);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
+  .plus-status--spacious .plus-status__content {
+    padding-right: var(--tag-pad-x-end);
+    gap: var(--tag-gap);
+  }
+  .plus-status__visual {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: var(--plus-status-icon-box);
+  }
+  .plus-status__visual > i {
+    font-size: var(--icon-sm);
+    line-height: 1;
+  }
+  .plus-status--spacious .plus-status__visual > i {
+    font-size: var(--icon-md);
+  }
+  /*
+   * Past `maxWidth` the label ends in an ellipsis; the full text is a tooltip.
+   * The label is body.small 12/16, and body.default 14/20 on a spacious one. The
+   * style sets the weight too, so a Status inside a `th` or a heading does not
+   * inherit bold.
+   */
+  .plus-status__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /*
+   * The color map: [fill, text, inside border] per appearance.
+   *
+   * fill    the appearance's tinted background token.
+   * text    the appearance's (Text) color.
+   * border  the appearance's pressed background token.
+   * pressed the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
+   * hovered the appearance's hovered background token, for a tag with a `menu`.
+   * Info is Tertiary and discovery is the curriculum palette's purple, the same
+   * mapping Count tag and Tag use.
+   */
+  .plus-status--neutral {
+    --plus-status-edge: var(--ds-background-neutral-pressed);
+    --plus-status-hovered: var(--ds-background-neutral-hovered);
+    --plus-status-pressed-text: var(--ds-text);
+    background-color: var(--ds-background-neutral);
+    color: var(--ds-text);
+  }
+  .plus-status--success {
+    --plus-status-edge: var(--ds-background-success-pressed);
+    --plus-status-hovered: var(--ds-background-success-hovered);
+    --plus-status-pressed-text: var(--ds-text-success-bolder);
+    background-color: var(--ds-background-success);
+    color: var(--ds-text-success);
+  }
+  .plus-status--warning {
+    --plus-status-edge: var(--ds-background-warning-pressed);
+    --plus-status-hovered: var(--ds-background-warning-hovered);
+    --plus-status-pressed-text: var(--ds-text-warning-bolder);
+    background-color: var(--ds-background-warning);
+    color: var(--ds-text-warning);
+  }
+  .plus-status--danger {
+    --plus-status-edge: var(--ds-background-danger-pressed);
+    --plus-status-hovered: var(--ds-background-danger-hovered);
+    --plus-status-pressed-text: var(--ds-text-danger-bolder);
+    background-color: var(--ds-background-danger);
+    color: var(--ds-text-danger);
+  }
+  .plus-status--info {
+    --plus-status-edge: var(--ds-background-information-pressed);
+    --plus-status-hovered: var(--ds-background-information-hovered);
+    --plus-status-pressed-text: var(--ds-text-information-bolder);
+    background-color: var(--ds-background-information);
+    color: var(--ds-text-information);
+  }
+  .plus-status--discovery {
+    --plus-status-edge: var(--ds-background-discovery-pressed);
+    --plus-status-hovered: var(--ds-background-discovery-hovered);
+    --plus-status-pressed-text: var(--ds-text-discovery-bolder);
+    background-color: var(--ds-background-discovery);
+    color: var(--ds-text-discovery);
+  }
+  /*
+   * A TAG WITH A MENU is a button that opens a DropdownMenu.
+   *
+   * The same box and tone as the label, plus a chevron: `angle-down`, and
+   * `angle-up` while open, in a 12 box on default and a 16 box on spacious. The
+   * padding is equal on both sides (`--pad-x-xs` / `--pad-x-md`) and the gap is
+   * `--stack-sm` / `--tag-gap`, so the content's own end padding is dropped.
+   *
+   * STATES. Hovered takes the tone's hovered background, pressed and open (the
+   * tag is selected while its menu shows) the tone's pressed background and its label the bolder text token; the
+   * edge stays the pressed background throughout. Disabled uses the disabled
+   * tokens with no opacity. Loading hides the content at `opacity: 0`, keeping
+   * its width, and centers one Spinner over the tag.
+   */
+  .plus-status--menu {
+    position: relative;
+    padding: 0 var(--pad-x-xs);
+    gap: var(--stack-sm);
+    border: 0;
+    cursor: pointer;
+    text-align: start;
+    appearance: none;
+  }
+  .plus-status--menu .plus-status__content {
+    padding-right: 0;
+  }
+  .plus-status--menu.plus-status--spacious {
+    padding: 0 var(--pad-x-md);
+    gap: var(--tag-gap);
+  }
+  .plus-status--menu.plus-status--spacious .plus-status__content {
+    padding-right: 0;
+  }
+  .plus-status__chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: var(--plus-status-icon-box);
+  }
+  .plus-status__chevron > i {
+    font-size: var(--icon-sm);
+    line-height: 1;
+  }
+  .plus-status--spacious .plus-status__chevron > i {
+    font-size: var(--icon-md);
+  }
+  .plus-status__spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+  }
+  .plus-status--loading {
+    pointer-events: none;
+  }
+  .plus-status--loading .plus-status__content,
+  .plus-status--loading .plus-status__chevron,
+  .plus-status--loading .plus-count {
+    opacity: 0;
+  }
+  .plus-status--menu:hover, .plus-status--menu[data-hovered] {
+    background-color: var(--plus-status-hovered);
+  }
+  .plus-status--menu:active, .plus-status--menu[data-pressed]:where(:not([aria-pressed])) {
+    background-color: var(--plus-status-edge);
+    color: var(--plus-status-pressed-text);
+  }
+  .plus-status--menu[aria-expanded=true] {
+    background-color: var(--plus-status-edge);
+    color: var(--plus-status-pressed-text);
+  }
+  .plus-status--menu:disabled:not(.plus-status--loading), .plus-status--menu[aria-disabled=true] {
+    background-color: var(--ds-background-disabled);
+    color: var(--ds-text-disabled);
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  .plus-status--menu:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-status--menu:focus-visible, .plus-status--menu[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  /* Focusable only while truncated, as the tooltip's trigger. */
+  .plus-status:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-status:focus-visible, .plus-status[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  /* Forced colors drop box-shadows; a real border keeps the edge. */
+  @media (forced-colors: active) {
+    .plus-status {
+      border: var(--border-width-default) solid CanvasText;
+    }
+  }
+  /*
+   * Colored material, for a status over media or a material surface. Bold or
+   * subtle, in the status color; the edge is the material border.
+   */
+  .plus-status--material-bold.plus-status--material-brand {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-background-brand-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-status--material-subtle.plus-status--material-brand {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-brand);
+  }
+  .plus-status--material-bold.plus-status--material-success {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-background-success-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-status--material-subtle.plus-status--material-success {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-success);
+  }
+  .plus-status--material-bold.plus-status--material-warning {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-background-warning-material-bold);
+    color: var(--ds-text-warning-inverse);
+  }
+  .plus-status--material-subtle.plus-status--material-warning {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-warning);
+  }
+  .plus-status--material-bold.plus-status--material-danger {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-background-danger-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-status--material-subtle.plus-status--material-danger {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-danger);
+  }
+  .plus-status--material-bold.plus-status--material-information {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-background-information-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-status--material-subtle.plus-status--material-information {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-information);
+  }
+  .plus-status--material-bold.plus-status--material-discovery {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-background-discovery-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-status--material-subtle.plus-status--material-discovery {
+    --plus-status-edge: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-discovery);
+  }
+  /*
+   * Label heights — written down once, for the labels and their skeletons.
+   *
+   * Status, Tag, CompetencyTag, and Suggestion read the label height role
+   * (--label-height-md is 20), and spacious StatusTag, DateTag, and CompetencyTag
+   * read the item height (32, --control-md). Count and Change are always 16
+   * (--label-height-sm). Each label sets its own height custom property from
+   * these, and Skeleton's presets read the same values, so a label and its
+   * placeholder cannot drift apart.
+   */
+  /*
+   * Colored material, for a small accent over media or a material surface.
+   *
+   * Bold fills with `--ds-background-{color}-material-bold` and takes the on-bold
+   * text (`--ds-text-warning-inverse` on warning, `--ds-text-inverse` elsewhere).
+   * Subtle sits on `--ds-surface-material-overlay` with `--ds-text-{color}`. Both
+   * carry the `--ds-border-material` edge. Transparency only: no blur, no
+   * gradient. The tokens switch to their solid fallbacks under reduced
+   * transparency and increased contrast, so nothing here restates them.
+   *
+   * `$block` is the component's class, `$edge` the property that draws its edge.
+   */
+  /*
+   * Tag — a category, outlined.
+   *
+   * ONE SIZE: 20 tall including a 1px border, B3 12 text, padding 4, gap 4,
+   * radius 4. Height is a local custom property set from `_label-heights.scss`
+   * (`--label-height-md`), as Status and Count do.
+   * The swatch 10, radius 2, × 16, the 16 avatar box (space-300) and the 12
+   * spinner inside it (space-200) are Figma-bound spacing and radius
+   * primitives, because no Element token names them.
+   *
+   * THE COLOR MAP. Each name is an accent family, a color with no meaning tied to
+   * it, so a tag never reads as a status. Per name, in order:
+   *
+   *   1 the border at rest        border.accent.{hue}.subtle (decorative)
+   *   2 the mark                  icon.accent.{hue}: the swatch and the spinner
+   *   3 the selected border       border.accent.{hue}
+   *   4 hovered                   background.accent.{hue}.subtlest
+   *   5 pressed                   background.accent.{hue}.subtlest.pressed
+   *   6 selected                  background.accent.{hue}.subtler, held under
+   *                               hover and press
+   *   7 the avatar fill           background.accent.{hue}.subtler
+   *   8 the avatar's initials     text.accent.{hue}, the ink made for that fill
+   *
+   * The text stays neutral (`color.text`) on every name: the steps it sits on
+   * are the accent's lightest, made for neutral text. Gray is the accent gray,
+   * which is the neutral ramp. A competency area is not a hue: it reads the competency
+   * layer through `CompetencyTag`, so the subject-to-hue pairing lives in the
+   * tokens alone. The map holds whole `var()` references so the generated docs
+   * list them.
+   */
+  .plus-tag {
+    --plus-tag-height: var(--label-height-md);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--stack-sm);
+    box-sizing: border-box;
+    height: var(--plus-tag-height);
+    /* The cap from `maxWidth`, still clamped by a container narrower than it. */
+    max-width: min(var(--plus-tag-max), 100%);
+    min-width: 0;
+    vertical-align: middle;
+    /*
+     * No margin: TagGroup owns the gaps between tags, so there is nothing to
+     * switch off when a parent sets `gap`.
+     */
+    margin: 0;
+    padding: 0 var(--pad-x-xs);
+    border: var(--border-width-default) solid var(--plus-tag-border-rest);
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    appearance: none;
+    /* Neutral text on every color: the hue is on the border and swatch. */
+    color: var(--ds-text);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  /*
+   * One entry of the map as the tag's custom properties. `$with-avatar: false`
+   * leaves the avatar fill alone, for the avatar types' neutral border below.
+   */
+  .plus-tag--gray {
+    --plus-tag-border-rest: var(--ds-border-accent-gray-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-gray);
+    --plus-tag-border-selected: var(--ds-border-accent-gray);
+    --plus-tag-hovered: var(--ds-background-accent-gray-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-gray-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-gray-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-gray-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-gray);
+  }
+  .plus-tag--blue {
+    --plus-tag-border-rest: var(--ds-border-accent-blue-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-blue);
+    --plus-tag-border-selected: var(--ds-border-accent-blue);
+    --plus-tag-hovered: var(--ds-background-accent-blue-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-blue-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-blue-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-blue-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-blue);
+  }
+  .plus-tag--green {
+    --plus-tag-border-rest: var(--ds-border-accent-green-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-green);
+    --plus-tag-border-selected: var(--ds-border-accent-green);
+    --plus-tag-hovered: var(--ds-background-accent-green-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-green-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-green-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-green-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-green);
+  }
+  .plus-tag--purple {
+    --plus-tag-border-rest: var(--ds-border-accent-purple-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-purple);
+    --plus-tag-border-selected: var(--ds-border-accent-purple);
+    --plus-tag-hovered: var(--ds-background-accent-purple-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-purple-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-purple-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-purple-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-purple);
+  }
+  .plus-tag--magenta {
+    --plus-tag-border-rest: var(--ds-border-accent-magenta-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-magenta);
+    --plus-tag-border-selected: var(--ds-border-accent-magenta);
+    --plus-tag-hovered: var(--ds-background-accent-magenta-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-magenta-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-magenta-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-magenta-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-magenta);
+  }
+  .plus-tag--yellow {
+    --plus-tag-border-rest: var(--ds-border-accent-yellow-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-yellow);
+    --plus-tag-border-selected: var(--ds-border-accent-yellow);
+    --plus-tag-hovered: var(--ds-background-accent-yellow-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-yellow-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-yellow-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-yellow-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-yellow);
+  }
+  .plus-tag--teal {
+    --plus-tag-border-rest: var(--ds-border-accent-teal-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-teal);
+    --plus-tag-border-selected: var(--ds-border-accent-teal);
+    --plus-tag-hovered: var(--ds-background-accent-teal-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-teal-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-teal-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-teal-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-teal);
+  }
+  .plus-tag--orange {
+    --plus-tag-border-rest: var(--ds-border-accent-orange-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-orange);
+    --plus-tag-border-selected: var(--ds-border-accent-orange);
+    --plus-tag-hovered: var(--ds-background-accent-orange-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-orange-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-orange-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-orange-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-orange);
+  }
+  .plus-tag--lime {
+    --plus-tag-border-rest: var(--ds-border-accent-lime-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-lime);
+    --plus-tag-border-selected: var(--ds-border-accent-lime);
+    --plus-tag-hovered: var(--ds-background-accent-lime-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-lime-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-lime-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-lime-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-lime);
+  }
+  .plus-tag--brown {
+    --plus-tag-border-rest: var(--ds-border-accent-brown-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-brown);
+    --plus-tag-border-selected: var(--ds-border-accent-brown);
+    --plus-tag-hovered: var(--ds-background-accent-brown-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-brown-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-brown-subtler);
+    --plus-tag-avatar: var(--ds-background-accent-brown-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-accent-brown);
+  }
+  /* ------------------------------------------------------------ avatar types */
+  /*
+   * A person, an agent or a team: the border and state layers are neutral on
+   * every color, because the avatar already says who it is and a hued border
+   * would claim a category as well. The color moves into the avatar's fill.
+   */
+  .plus-tag--person,
+  .plus-tag--agent,
+  .plus-tag--team {
+    --plus-tag-border-rest: var(--ds-border-accent-gray-subtle);
+    --plus-tag-hue: var(--ds-icon-accent-gray);
+    --plus-tag-border-selected: var(--ds-border-accent-gray);
+    --plus-tag-hovered: var(--ds-background-accent-gray-subtlest);
+    --plus-tag-pressed: var(--ds-background-accent-gray-subtlest-pressed);
+    --plus-tag-selected: var(--ds-background-accent-gray-subtler);
+  }
+  /*
+   * Gray avatars, as the Figma set draws them: a gray agent sits on discovery
+   * (the AI purple, which no longer borrows a SMART subject) and a gray team on
+   * the lightest blue, so neither reads as a person's neutral disc. Each takes
+   * the ink made for its fill.
+   */
+  .plus-tag--gray.plus-tag--agent {
+    --plus-tag-avatar: var(--ds-background-discovery-subtler);
+    --plus-tag-avatar-ink: var(--ds-text-discovery);
+  }
+  .plus-tag--gray.plus-tag--team {
+    --plus-tag-avatar: var(--ds-background-accent-blue-subtlest);
+    --plus-tag-avatar-ink: var(--ds-text-accent-blue);
+  }
+  /* A person is round: the tag, the avatar and the ×. */
+  .plus-tag--person {
+    border-radius: var(--radius-full);
+  }
+  /* The 16 avatar in the swatch's place. */
+  .plus-tag__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--image-xxs);
+    height: var(--image-xxs);
+    overflow: hidden;
+    background-color: var(--plus-tag-avatar);
+  }
+  .plus-tag__avatar--person {
+    border-radius: var(--radius-full);
+  }
+  /* Radius 2: the small radius role. */
+  .plus-tag__avatar--team {
+    border-radius: var(--radius-sm);
+  }
+  /* A hexagon 13.86 wide in the 16 box, pointed top and bottom, as in Figma. */
+  .plus-tag__avatar--agent {
+    clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+  }
+  /* While saving, the box stays and holds the spinner, with no fill. */
+  .plus-tag__avatar--saving {
+    background-color: transparent;
+  }
+  .plus-tag__avatar-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /*
+   * Initials: Google Sans Flex Medium 7. No text style is that small; 7 is
+   * the one size that fits two letters in the 16 disc, so it is the disc's size
+   * scaled, not a number of its own. The ink is the one made for the disc's fill.
+   */
+  .plus-tag__initials {
+    color: var(--plus-tag-avatar-ink);
+    font-family: var(--type-family-heading);
+    font-size: calc(var(--icon-md) * 7 / 16);
+    font-weight: var(--type-weight-medium);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .plus-tag__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit;
+  }
+  /*
+   * The swatch, opt-in through `swatchBefore`: 10 square, radius 2, in the hue
+   * unless a color token is set on it.
+   */
+  .plus-tag__swatch {
+    flex: none;
+    width: var(--tag-dot-size);
+    height: var(--tag-dot-size);
+    border-radius: var(--radius-sm);
+    background-color: var(--plus-tag-swatch, var(--plus-tag-hue));
+  }
+  /* A token swatch can carry any series color, which may sit near the ground. */
+  .plus-tag__swatch--custom {
+    box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border);
+  }
+  .plus-tag__elem-before {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  /* ------------------------------------------------------------ interactive */
+  /* Selectable tag: the tag is the button. */
+  .plus-tag--selectable {
+    appearance: none;
+    cursor: pointer;
+  }
+  /*
+   * Selected is a full-color border as well as the subtler fill, so the choice is
+   * not carried by a change of lightness alone. It holds the fill under hover
+   * and press: the hovered/pressed states below would otherwise change it.
+   */
+  .plus-tag--selectable:hover, .plus-tag--link:not(.plus-tag--split):hover, .plus-tag--split:has(> .plus-tag__link:hover) {
+    background-color: var(--plus-tag-hovered);
+  }
+  .plus-tag--selectable:active, .plus-tag--link:not(.plus-tag--split):active, .plus-tag--split:has(> .plus-tag__link:active) {
+    background-color: var(--plus-tag-pressed);
+  }
+  .plus-tag--selected, .plus-tag--selected:hover, .plus-tag--selected:active {
+    border-color: var(--plus-tag-border-selected);
+    background-color: var(--plus-tag-selected);
+  }
+  /* A link underlines on hover and press only, never at rest. */
+  .plus-tag--link {
+    cursor: pointer;
+  }
+  .plus-tag--link:not(.plus-tag--split):hover .plus-tag__label, .plus-tag__link:hover .plus-tag__label {
+    text-decoration: underline;
+  }
+  .plus-tag--link:not(.plus-tag--split):active .plus-tag__label, .plus-tag__link:active .plus-tag__label {
+    text-decoration: underline;
+  }
+  /* The link half of a link with a separate ×. The outer tag draws the box. */
+  .plus-tag__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--stack-sm);
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .plus-tag__link:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  /* Focus: the state mixin's 2px ring, 2px outside the tag. */
+  .plus-tag:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-tag:focus-visible, .plus-tag[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-tag--split:has(> .plus-tag__link:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  /* --------------------------------------------------------------- remove × */
+  /*
+   * The Remove button, small: 16 square, 12px ×, radius 2. Only the × reacts on
+   * a removable tag. It is neutral on every color, since the hue belongs to the
+   * border and the swatch.
+   */
+  .plus-tag__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--image-xxs);
+    height: var(--image-xxs);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    appearance: none;
+    background: transparent;
+    color: var(--ds-icon-subtle);
+    font-size: var(--icon-sm);
+    line-height: 1;
+    cursor: pointer;
+  }
+  .plus-tag__remove > i {
+    font-size: var(--icon-sm);
+    line-height: 1;
+  }
+  .plus-tag__remove:hover, .plus-tag__remove[data-hovered] {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-tag__remove:active, .plus-tag__remove[data-pressed]:where(:not([aria-pressed])) {
+    background-color: var(--ds-background-neutral-subtle-pressed);
+  }
+  /* Round on a person tag, as its host is. */
+  .plus-tag--person .plus-tag__remove {
+    border-radius: var(--radius-full);
+  }
+  /* Focus: a 2px Focus Ring 2px outside the ×, and no fill. */
+  .plus-tag__remove:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  /* ---------------------------------------------------------------- saving */
+  .plus-tag--loading,
+  .plus-tag--loading .plus-tag__remove {
+    cursor: progress;
+  }
+  /*
+   * The spinner takes the swatch's box exactly, so saving keeps the width. In an
+   * avatar's box it is 12, inset 2, as Figma draws it.
+   */
+  .plus-tag__spinner {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--tag-dot-size);
+    height: var(--tag-dot-size);
+    border: var(--border-width-default) solid transparent;
+    /* Three quarters of the ring: a 270° arc. */
+    border-top-color: var(--plus-tag-hue);
+    border-right-color: var(--plus-tag-hue);
+    border-bottom-color: var(--plus-tag-hue);
+    border-radius: var(--radius-full);
+    animation: plus-tag-spin var(--ds-motion-loop-duration) var(--ds-motion-loop) infinite;
+  }
+  /*
+   * In an avatar's box the spinner is Figma's: 12 across, in the subtle icon color
+   * on every color, a 3/4 arc with a 1.8 ring. The 1.8 lives in the SVG's
+   * stroke-width, a literal because no stroke token is 1.8.
+   */
+  .plus-tag__avatar-spinner {
+    display: block;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--ds-icon-subtle);
+    stroke: currentColor;
+    animation: plus-tag-spin var(--ds-motion-loop-duration) var(--ds-motion-loop) infinite;
+  }
+  @keyframes plus-tag-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plus-tag__spinner,
+    .plus-tag__avatar-spinner {
+      animation: none;
+    }
+  }
+  /* Heard once, never seen: the spinner is the visible half. */
+  .plus-tag__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  /* -------------------------------------------------------------- disabled */
+  /*
+   * Disabled comes from the field: the one disabled recipe, background.disabled
+   * with text.disabled words, icon.disabled on the swatch, no border unless
+   * selected, no ×, and no focus. The tag is a disabled button, or a span that
+   * Tag marks `aria-disabled`, so it reads as an inactive component, which
+   * WCAG exempts from text contrast. opacity.disabled is for images only, so a
+   * photo avatar stays whole. A selected tag keeps a border.bold edge, so the
+   * choice still shows.
+   *
+   * The same declarations repeat under hover and press because the hovered and
+   * pressed rules above outrank a bare `.plus-tag--disabled`. The mixin's own
+   * `disabled` state is not used: it would turn pointer events off and the
+   * cursor to not-allowed.
+   */
+  .plus-tag--disabled {
+    border-color: transparent;
+    background-color: var(--ds-background-disabled);
+    color: var(--ds-text-disabled);
+    cursor: default;
+  }
+  .plus-tag--disabled:hover {
+    border-color: transparent;
+    background-color: var(--ds-background-disabled);
+    color: var(--ds-text-disabled);
+    cursor: default;
+  }
+  .plus-tag--disabled:active {
+    border-color: transparent;
+    background-color: var(--ds-background-disabled);
+    color: var(--ds-text-disabled);
+    cursor: default;
+  }
+  .plus-tag--disabled .plus-tag__swatch {
+    background-color: var(--ds-icon-disabled);
+  }
+  .plus-tag--disabled.plus-tag--selected {
+    border-color: var(--ds-border-bold);
+  }
+  .plus-tag--disabled .plus-tag__label {
+    text-decoration: none;
+  }
+  /*
+   * A disabled avatar's fill and initials follow the tag's own. Saving keeps its
+   * clear ground, so the spinner never sits on a gray disc.
+   */
+  .plus-tag--disabled .plus-tag__avatar:not(.plus-tag__avatar--saving) {
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-tag--disabled .plus-tag__initials {
+    color: var(--ds-text-disabled);
+  }
+  /* -------------------------------------------------------------- on images */
+  /*
+   * Elevated, for a tag on a photo or a video: the overlay pair (the solid
+   * overlay surface and its shadow, the level for anything floating over
+   * content), no border and neutral text, with the hue kept on the swatch.
+   * Read-only and link only; the component never sets the class on anything
+   * else. The border turns clear rather than going away, so the tag stays 20
+   * tall.
+   *
+   * It sits after disabled on purpose: a disabled tag on a picture keeps its
+   * solid ground, since the translucent disabled fill would sink into the image,
+   * and takes only the disabled text and swatch.
+   */
+  .plus-tag--elevated {
+    border-color: transparent;
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-tag--elevated.plus-tag--disabled:hover {
+    border-color: transparent;
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-tag--elevated.plus-tag--disabled:active {
+    border-color: transparent;
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  /*
+   * A link's hover and press lay the neutral subtle hovered and pressed steps
+   * (translucent ink) over the solid fill, as Figma stacks them, rather than
+   * swapping the fill for the hue's tint. A one-color gradient is how CSS stacks
+   * a second fill.
+   */
+  .plus-tag--elevated.plus-tag--link:not(.plus-tag--split):hover, .plus-tag--elevated.plus-tag--split:has(> .plus-tag__link:hover) {
+    background-color: var(--ds-surface-overlay);
+    background-image: linear-gradient(var(--ds-background-neutral-subtle-hovered), var(--ds-background-neutral-subtle-hovered));
+  }
+  .plus-tag--elevated.plus-tag--link:not(.plus-tag--split):active, .plus-tag--elevated.plus-tag--split:has(> .plus-tag__link:active) {
+    background-color: var(--ds-surface-overlay);
+    background-image: linear-gradient(var(--ds-background-neutral-subtle-pressed), var(--ds-background-neutral-subtle-pressed));
+  }
+  /*
+   * Focus: the standard ring 2px outside the tag, with the 2px between them
+   * filled in the surface color, so the ring reads on a dark picture. The gap is
+   * a spread shadow under the outline, so it follows the tag's corners.
+   *
+   * The ring is restated literally rather than through `plus-ring`:
+   * check:focus-ring scores each rule on its own strongest indicator by reading
+   * the stylesheet's text, so an `@include` it cannot expand would leave only
+   * the white gap's box-shadow in this block, which alone fails it.
+   */
+  .plus-tag--elevated:focus-visible,
+  .plus-tag--elevated.plus-tag--split:has(> .plus-tag__link:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay), var(--ds-shadow-overlay);
+  }
+  /*
+   * The × of an elevated link takes the same gap on focus: 2px of the surface
+   * color between the × and its ring, so the ring reads on a dark picture. The
+   * ring is restated for check:focus-ring, as above.
+   */
+  .plus-tag--elevated .plus-tag__remove:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay);
+  }
+  /* -------------------------------------------------------- colored material */
+  /*
+   * Colored material, for a tag over media or a material surface. Read-only only,
+   * like elevated. Bold or subtle, in a status or brand color; the edge is the
+   * material border, and the text and ground come from the mixin.
+   */
+  .plus-tag--material-bold.plus-tag--material-brand {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-background-brand-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-tag--material-subtle.plus-tag--material-brand {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-brand);
+  }
+  .plus-tag--material-bold.plus-tag--material-success {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-background-success-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-tag--material-subtle.plus-tag--material-success {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-success);
+  }
+  .plus-tag--material-bold.plus-tag--material-warning {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-background-warning-material-bold);
+    color: var(--ds-text-warning-inverse);
+  }
+  .plus-tag--material-subtle.plus-tag--material-warning {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-warning);
+  }
+  .plus-tag--material-bold.plus-tag--material-danger {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-background-danger-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-tag--material-subtle.plus-tag--material-danger {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-danger);
+  }
+  .plus-tag--material-bold.plus-tag--material-information {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-background-information-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-tag--material-subtle.plus-tag--material-information {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-information);
+  }
+  .plus-tag--material-bold.plus-tag--material-discovery {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-background-discovery-material-bold);
+    color: var(--ds-text-inverse);
+  }
+  .plus-tag--material-subtle.plus-tag--material-discovery {
+    border-color: var(--ds-border-material);
+    background-color: var(--ds-surface-material-overlay);
+    color: var(--ds-text-discovery);
+  }
+  /*
+   * TagGroup — the gaps, the wrapping and the alignment.
+   *
+   * There is deliberately very little here. Everything about how a tag LOOKS is
+   * `Tag.scss`'s; everything about how a SET of them is arranged is this file's,
+   * and the split is what keeps a tag from carrying margin it would then need an
+   * escape hatch to remove.
+   */
+  .plus-tag-group {
+    /* The containing block for tags hidden past the edge of a collapsed row. */
+    position: relative;
+    display: flex;
+    align-items: center;
+    /* 8 across and 8 down, as the Figma set binds both. */
+    gap: var(--stack-md);
+    /* The list markers a `role="list"` container would otherwise inherit from a
+       `ul` reset are not wanted; this is a div, so only the box matters. */
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .plus-tag-group--wrap {
+    flex-wrap: wrap;
+  }
+  .plus-tag-group--end {
+    justify-content: flex-end;
+  }
+  /*
+   * `collapse` keeps one line. It does NOT scroll: a row that scrolls sideways
+   * hides its tail behind a gesture, which is the failure the `+n` tag exists to
+   * avoid. The component counts what fits, so tags keep their width. Only the
+   * first shrinks and truncates, and only when even it and `+n` do not fit.
+   */
+  .plus-tag-group--collapse {
+    flex-wrap: nowrap;
+  }
+  .plus-tag-group__item {
+    display: inline-flex;
+    min-width: 0;
+  }
+  .plus-tag-group--collapse > .plus-tag-group__item {
+    flex-shrink: 0;
+  }
+  .plus-tag-group--collapse > .plus-tag-group__item--squeezed {
+    flex-shrink: 1;
+  }
+  /*
+   * A tag past the edge stays mounted so it can be measured, but out of the row,
+   * out of sight, and so out of the tab order and the accessibility tree. It is
+   * pinned to the row's start and capped at the row's width, so it never pushes
+   * the page wider.
+   */
+  .plus-tag-group__item--hidden {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: 100%;
+    visibility: hidden;
+    pointer-events: none;
   }
   /*
    * Code: the inline snippet. The typeface and size come from the --code-default text style
