@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { fitsCanvas } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
@@ -75,6 +75,9 @@ export const TierOpenItems = {
         await expect(firstTab, 'clicking an open item marks it current').toHaveAttribute('aria-current', 'page');
         await userEvent.click(canvas.getByRole('button', { name: 'Home' }));
         await expect(canvas.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+        // The selection pill glides from the open item up to Home, behind the Toolkit title on the way.
+        // Wait for it to land so axe does not sample that mid-flight fill.
+        await waitFor(() => expect(canvasElement.querySelector('[data-gliding]')).toBeNull());
         await fitsCanvas(canvasElement);
     },
 };
