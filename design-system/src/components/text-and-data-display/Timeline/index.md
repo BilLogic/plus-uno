@@ -20,6 +20,7 @@ No PLUS screen uses `Timeline` yet. It fits a chronological record for one perso
 
 ## Alternatives
 
+- Looking for a chart of numbers over time? See [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs).
 - Use `ProgressTracker` for steps a person has to finish in sequence.
 - Use `TimelineChart` for events plotted on a time axis.
 - Use `DynamicTable` when people sort, filter, or compare many records.

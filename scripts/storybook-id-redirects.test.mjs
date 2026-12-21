@@ -76,7 +76,8 @@ const ids = new Set(PAGES.map((p) => p.id));
 const MOVED_DEVELOP = {
   'get-started-develop': 'Get started/Develop/Overview',
   'tech-stack-overview': 'Get started/Develop/Tech stack',
-  'tech-stack-base-ui': 'Get started/Develop/Base UI',
+  'tech-stack-base-ui': 'Get started/Develop/ui-sdk',
+  'get-started-develop-base-ui': 'Get started/Develop/ui-sdk',
   'tech-stack-font-awesome': 'Get started/Develop/Font Awesome',
   'tech-stack-highcharts': 'Get started/Develop/Highcharts',
   'tech-stack-motion': 'Get started/Develop/Motion',
@@ -357,7 +358,7 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 342);
+  assert.equal(rules.length, 337);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);

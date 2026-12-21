@@ -161,7 +161,7 @@ describe('Tabs — keyboard', () => {
     });
 
     it('reaches a disabled tab with the arrow keys but does not select it', async () => {
-        // Base UI's own choice, unlike the old hand-rolled strip (which walked
+        // ui-sdk's own choice, unlike the old hand-rolled strip (which walked
         // past a disabled tab entirely): a disabled tab stays in the arrow-key
         // path so its existence is discoverable, but `activateOnFocus` never
         // selects it.

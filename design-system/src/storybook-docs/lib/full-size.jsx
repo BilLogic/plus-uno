@@ -23,7 +23,7 @@ export const expectAtFullSize = async (canvasElement) => {
     const well = canvasElement.querySelector('.plus-page-view__well');
     await expect(well, 'the example sits in a page view').not.toBeNull();
     await expect(well.dataset.zoom, 'the page view opens at 100%').toBe('100');
-    await expect(canvasElement.querySelector('[inert]:not([data-base-ui-inert])'), 'the example is live, not inert').toBeNull();
+    await expect(canvasElement.querySelector('[inert]'), 'the example is live, not inert').toBeNull();
 };
 
 /**

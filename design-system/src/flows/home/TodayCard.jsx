@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Button as BaseButton } from '@base-ui/react/button';
+import { Button as SdkButton } from '@ui-sdk/react/button';
 
 import { Button, Heading, Icon, SectionMessage, Skeleton, StatusTag, Tooltip } from '@/components';
 import { Card } from '@/templates';
@@ -558,7 +558,7 @@ const TodayCard = ({
 
                                             return (
                                                 <Tooltip key={sess.id} text={`${sess.teacher}: ${sess.time}`}>
-                                                    <BaseButton
+                                                    <SdkButton
                                                         data-testid={`session-bar-${sess.id}`}
                                                         onClick={() => handleSessionClick(sess)}
                                                         style={{
@@ -593,7 +593,7 @@ const TodayCard = ({
                                                         >
                                                             {pillName}
                                                         </span>
-                                                    </BaseButton>
+                                                    </SdkButton>
                                                 </Tooltip>
                                             );
                                         })

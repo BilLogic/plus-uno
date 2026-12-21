@@ -4,15 +4,15 @@
 
 // The state mixin — one place that draws hover, press, selection,
 // disabled and the focus ring, for both a hand-rolled control (`:hover`,
-// `:active`, `[aria-selected]`, `:disabled`) and a Base UI part, which emits
+// `:active`, `[aria-selected]`, `:disabled`) and a ui-sdk part, which emits
 // the same states as `data-*` attributes (`[data-hovered]`, `[data-pressed]`,
 // `[data-selected]`, `[data-disabled]`, `[data-focus-visible]`) instead of
-// pseudo-classes. A component that wraps Base UI and one that does not both
+// pseudo-classes. A component that wraps ui-sdk and one that does not both
 // `@include plus-state(...)` and get the same pair of selectors for whichever
 // kind applies to it; the other kind simply never matches.
 //
 // `$states` is a map of `hovered` / `pressed` / `selected` / `disabled` to a
-// map of CSS declarations, the one token map ADR-037's state styling calls
+// map of CSS declarations, the one token map ADR-055's state styling calls
 // for: write it once in `--ds-*` tokens and both selector sets read it.
 // Leaving a key out of `$states` skips that state entirely, so a control with
 // no disabled state (Tag's remove button) does not get an empty rule.

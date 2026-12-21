@@ -482,7 +482,7 @@ const RAW_CONTROL_FIX = {
 };
 
 function rawControlEscapes(imports, elements, add) {
-  if (imports.some((imp) => /^@(?:ui-sdk|base-ui)\/react(?:\/|$)/.test(imp.source))) return;
+  if (imports.some((imp) => /^@ui-sdk\/react(?:\/|$)/.test(imp.source))) return;
   const renderSpans = elements.flatMap((el) =>
     el.attributes.filter((a) => a.name === 'render' && a.end !== undefined).map((a) => [a.index, a.end]),
   );

@@ -6,8 +6,7 @@
  * interactive component gets one through `useAgentLayer` (`@/lib/agentLayer`) or
  * `definePrimitive`. Display-only components are exempt, decided from their
  * source rather than a hand-written list. Components still waiting to move to
- * ui-sdk, any whose own files still import `@base-ui/react` included, are
- * listed in `scripts/exceptions.json` under `check:agent-layer.allowed`
+ * ui-sdk are listed in `scripts/exceptions.json` under `check:agent-layer.allowed`
  * and fail as stale once they pass.
  *
  * Run: `npm run check:agent-layer`.
@@ -76,10 +75,14 @@ const readComponentCode = (sourceRel, repoRoot, files) => {
   return { code: chunks.join('\n'), own: own.join('\n') };
 };
 
-const hasAgentLayer = ({ code, own }) => /@ui-sdk\/react\/|useAgentLayer\(|definePrimitive\(/.test(code) && !/@base-ui\/react/.test(own);
+const OTHER_BEHAVIOR_LIBS = /@(?:base-ui|radix-ui|headlessui)\/|react-aria/;
+
+const hasAgentLayer = ({ code, own }) =>
+  /@ui-sdk\/react\/|useAgentLayer\(|definePrimitive\(/.test(code) && !OTHER_BEHAVIOR_LIBS.test(own);
 
 const isInteractive = (code) =>
-  /@(ui-sdk|base-ui)\/react|definePrimitive\b|useAgentLayer\b/.test(code) ||
+  /@ui-sdk\/react|definePrimitive\b|useAgentLayer\b/.test(code) ||
+  OTHER_BEHAVIOR_LIBS.test(code) ||
   /<(button|input|select|textarea)\b/.test(code) ||
   /<a\b[^>]*\bhref/.test(code) ||
   /\brole=["'](button|checkbox|radio|switch|tab|slider|combobox|listbox|menu|menuitem|dialog|alertdialog|textbox|spinbutton|grid|tree|option)["']/.test(code) ||

@@ -174,6 +174,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
 
 ## Related
 
+- A tag that names what the AI can do? See also [Skills tag](?path=/docs/ai-ui-components-skills-tag--docs).
 - `TagGroup`: use when laying out a set of tags with shared spacing, alignment and overflow.
 - `CompetencyTag`: use when tagging one of the five competency areas.
 - `Suggestion`: use when offering proposed tags for the person to accept.

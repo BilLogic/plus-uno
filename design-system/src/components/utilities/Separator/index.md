@@ -4,6 +4,8 @@
 
 A thin line between groups of content, horizontal or vertical. A horizontal line can hold one short word, such as "or". It only divides: it takes no focus and has no hover or disabled state. With a word, the word is plain text between two drawn lines. The `separator` role hides its children from screen readers, so that line does not take it.
 
+Also asked as: divider, rule.
+
 **Import:** `import { Separator } from '@/components';`
 
 **Source:** `design-system/src/components/utilities/Separator/Separator.jsx`

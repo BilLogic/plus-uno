@@ -57,6 +57,7 @@ Don't: The brand role on a status mark.
 
 ## Related
 
+- A glyph for an AI action? See also [AI Icon](?path=/docs/ai-ui-components-icon--docs).
 - Iconography: use when choosing which glyph, style or size step fits a surface.
 - `IconButton`: use when an icon is an interactive trigger with no visible text label.
 

@@ -51,8 +51,8 @@ export const INDEX = 'design-system/agent-views/components/index.md';
 
 /** Components in the index that neither respond nor move. */
 export const STATIC = new Set([
-  'AiIcon', 'Code', 'CodeBlock', 'DateTag', 'Fieldset', 'Heading', 'Icon', 'Illustration', 'Image',
-  'Logo', 'Object', 'VisuallyHidden', 'Facts', 'ProvenanceIndicator', 'EvidenceBlock', 'FeedbackRating', 'AiQuestionBlock',
+  'AiIcon', 'AiQuestionBlock', 'Code', 'CodeBlock', 'DateTag', 'EvidenceBlock', 'Facts', 'FeedbackRating', 'Fieldset',
+  'Heading', 'Icon', 'Illustration', 'Image', 'Logo', 'Object', 'ProvenanceIndicator', 'VisuallyHidden',
   // The motion docs' "No motion" list (05-components.md): they never move.
   'SortableList', 'Timeline',
   'Avatar', 'AvatarGroup', 'ButtonGroup', 'Comment', 'CompetencyTag', 'CountTag', 'Dialog', 'EmptyState', 'FooterActions',

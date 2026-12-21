@@ -4,7 +4,7 @@
 
 Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this.
 
-Also asked as: field group.
+Also asked as: form layout, form section, field group.
 
 **Import:** `import { Fieldset } from '@/components';`
 
