@@ -1125,33 +1125,6 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13549-6703"
       }
     },
-    "Dialog": {
-      "code": {
-        "import": "@/components",
-        "export": "default",
-        "mdxPath": "design-system/src/components/messaging/Dialog/Dialog.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/Dialog",
-        "source": "design-system/src/components/messaging/Dialog/Dialog.jsx",
-        "storybookId": "components-messaging-dialog--docs"
-      },
-      "figma": {
-        "fileKey": "PHmUnivNcuL93FFbW41iQO",
-        "sets": [
-          {
-            "id": "dialog",
-            "name": "Dialog",
-            "componentSetNodeId": "20701:48348",
-            "key": "0fa102efbaa92b6e6d0c711c35c7a12d995e56b5",
-            "keyType": "COMPONENT_SET",
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348",
-            "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
-          }
-        ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
-      }
-    },
     "DropdownMenu": {
       "code": {
         "import": "@/components",
@@ -1185,33 +1158,6 @@
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19488"
-      }
-    },
-    "DynamicTable": {
-      "code": {
-        "import": "@/components",
-        "export": "default",
-        "mdxPath": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/DynamicTable",
-        "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
-        "storybookId": "components-text-and-data-display-dynamic-table--docs"
-      },
-      "figma": {
-        "fileKey": "PHmUnivNcuL93FFbW41iQO",
-        "sets": [
-          {
-            "id": "dynamic-table",
-            "name": "Dynamic table",
-            "componentSetNodeId": "20095:14282",
-            "key": "bbbd1962e4a903461eb31cd21b2fedf2b2f59d21",
-            "keyType": "COMPONENT_SET",
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-14282",
-            "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
-          }
-        ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27042"
       }
     },
     "EmptyState": {
@@ -2126,33 +2072,6 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-28"
       }
     },
-    "PageHeader": {
-      "code": {
-        "import": "@/components",
-        "export": "default",
-        "mdxPath": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/PageHeader",
-        "source": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx",
-        "storybookId": "components-layout-and-structure-page-header--docs"
-      },
-      "figma": {
-        "fileKey": "PHmUnivNcuL93FFbW41iQO",
-        "sets": [
-          {
-            "id": "page-header",
-            "name": "Page header",
-            "componentSetNodeId": "20622:81",
-            "key": "a0255b031873a2d36246e0018222e1c46c3fc917",
-            "keyType": "COMPONENT",
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20622-81",
-            "source": "node-chart",
-            "status": "verified",
-            "isComponentSet": false
-          }
-        ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2827"
-      }
-    },
     "Pagination": {
       "code": {
         "import": "@/components",
@@ -2177,33 +2096,6 @@
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19505"
-      }
-    },
-    "Popup": {
-      "code": {
-        "import": "@/components",
-        "export": "default",
-        "mdxPath": "design-system/src/components/overlays-and-layering/Popup/Popup.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/overlays-and-layering/Popup",
-        "source": "design-system/src/components/overlays-and-layering/Popup/Popup.jsx",
-        "storybookId": "components-overlays-and-layering-popup--docs"
-      },
-      "figma": {
-        "fileKey": "PHmUnivNcuL93FFbW41iQO",
-        "sets": [
-          {
-            "id": "popup",
-            "name": "Popup",
-            "componentSetNodeId": "20871:3153",
-            "key": "1c0499584ef7db2a2136d82a3c9ce4c7e11e6199",
-            "keyType": "COMPONENT_SET",
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20871-3153",
-            "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
-          }
-        ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506"
       }
     },
     "PopupSelect": {
@@ -3020,62 +2912,6 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-66"
       }
     },
-    "StaticTable": {
-      "code": {
-        "import": "@/components",
-        "export": "default",
-        "mdxPath": "design-system/src/components/text-and-data-display/StaticTable/StaticTable.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/StaticTable",
-        "source": "design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx",
-        "storybookId": "components-text-and-data-display-static-table--docs",
-        "props": {
-          "size": {
-            "type": "enum",
-            "values": [
-              32,
-              40,
-              48
-            ]
-          },
-          "frame": {
-            "type": "enum",
-            "values": [
-              "plain",
-              "framed"
-            ]
-          },
-          "verticalLines": {
-            "type": "boolean"
-          },
-          "striped": {
-            "type": "boolean"
-          },
-          "hover": {
-            "type": "boolean"
-          },
-          "bordered": {
-            "type": "boolean"
-          }
-        }
-      },
-      "figma": {
-        "fileKey": "PHmUnivNcuL93FFbW41iQO",
-        "sets": [
-          {
-            "id": "static-table",
-            "name": "Static table",
-            "componentSetNodeId": "20095:12263",
-            "key": "62f0db56b0e7968554981844231f42a6400e628c",
-            "keyType": "COMPONENT_SET",
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-12263",
-            "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
-          }
-        ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17156-122"
-      }
-    },
     "StatusTag": {
       "code": {
         "import": "@/components",
@@ -3613,33 +3449,6 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13265-5904"
       }
     },
-    "TreeTable": {
-      "code": {
-        "import": "@/components",
-        "export": "default",
-        "mdxPath": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/TreeTable",
-        "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
-        "storybookId": "components-text-and-data-display-tree-table--docs"
-      },
-      "figma": {
-        "fileKey": "PHmUnivNcuL93FFbW41iQO",
-        "sets": [
-          {
-            "id": "tree-table",
-            "name": "Tree table",
-            "componentSetNodeId": "20095:15470",
-            "key": "43820d1554c12709e1e1f741025a716e392cedb3",
-            "keyType": "COMPONENT_SET",
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-15470",
-            "source": "manual",
-            "status": "verified",
-            "isComponentSet": true
-          }
-        ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043"
-      }
-    },
     "VisuallyHidden": {
       "code": {
         "import": "@/components",
@@ -3943,6 +3752,93 @@
       "source": "designer-supplied",
       "status": "verified",
       "notes": "A Card composition, not a component in the index. The state axis is SUGGESTION_CARD_STATES; code's kind and confidence are content, not Figma variants. Shown on AI UI/AI suggests, you decide."
+    },
+    "Template/Page header": {
+      "componentSetNodeId": "20622:81",
+      "key": "a0255b031873a2d36246e0018222e1c46c3fc917",
+      "keyType": "COMPONENT",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20622-81",
+      "isComponentSet": false,
+      "source": "node-chart",
+      "status": "verified",
+      "notes": "The Page header component's Figma node, kept when its docs page folded into the Page page. The component is still exported from @/components."
+    },
+    "Template/Dialog": {
+      "componentSetNodeId": "20701:48348",
+      "key": "0fa102efbaa92b6e6d0c711c35c7a12d995e56b5",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348",
+      "isComponentSet": true,
+      "source": "manual",
+      "status": "verified",
+      "notes": "The Dialog component's Figma node, kept when its docs page folded into the Modal page (its inline type). The component is still exported from @/components."
+    },
+    "Template/Popup component": {
+      "componentSetNodeId": "20871:3153",
+      "key": "1c0499584ef7db2a2136d82a3c9ce4c7e11e6199",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20871-3153",
+      "isComponentSet": true,
+      "source": "manual",
+      "status": "verified",
+      "notes": "The Popup component's Figma node, kept when its docs page folded into the Popup page. The component is still exported from @/components."
+    },
+    "Template/Static table": {
+      "componentSetNodeId": "20095:12263",
+      "key": "62f0db56b0e7968554981844231f42a6400e628c",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-12263",
+      "isComponentSet": true,
+      "variantProps": {
+        "size": [
+          32,
+          40,
+          48
+        ],
+        "frame": [
+          "plain",
+          "framed"
+        ],
+        "verticalLines": [
+          "false",
+          "true"
+        ],
+        "striped": [
+          "false",
+          "true"
+        ],
+        "hover": [
+          "false",
+          "true"
+        ],
+        "bordered": [
+          "false",
+          "true"
+        ]
+      },
+      "source": "manual",
+      "status": "verified",
+      "notes": "The Static table component's Figma node, kept when its docs page folded into the Table page. The component is still exported from @/components."
+    },
+    "Template/Dynamic table": {
+      "componentSetNodeId": "20095:14282",
+      "key": "bbbd1962e4a903461eb31cd21b2fedf2b2f59d21",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-14282",
+      "isComponentSet": true,
+      "source": "manual",
+      "status": "verified",
+      "notes": "The Dynamic table component's Figma node, kept when its docs page folded into the Table page. The component is still exported from @/components."
+    },
+    "Template/Tree table": {
+      "componentSetNodeId": "20095:15470",
+      "key": "43820d1554c12709e1e1f741025a716e392cedb3",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-15470",
+      "isComponentSet": true,
+      "source": "manual",
+      "status": "verified",
+      "notes": "The Tree table component's Figma node, kept when its docs page folded into the Table page. The component is still exported from @/components."
     }
   }
 }

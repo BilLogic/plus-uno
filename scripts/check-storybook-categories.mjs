@@ -506,8 +506,15 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
 
   // (2) Folders.
   const byFolder = new Map(groups.map((g) => [folderOf(g), g]));
+  const listedFolders = new Set(
+    Object.entries(taxonomy.rootSources ?? {})
+      .filter(([root]) => root.startsWith('Components/'))
+      .flatMap(([, prefixes]) => prefixes.map((prefix) => prefix.match(/^design-system\/src\/components\/([^/]+)\//)?.[1]))
+      .filter(Boolean),
+  );
   for (const folder of folders) {
-    if (folder !== '_internal' && folder !== 'ai' && !byFolder.has(folder)) {
+    // A folder that still holds a part folded into another category's page stays while a rootSources entry lists it.
+    if (folder !== '_internal' && folder !== 'ai' && !byFolder.has(folder) && !listedFolders.has(folder)) {
       found.push(
         `design-system/src/components/${folder}/  is not a category folder.\n` +
           `      -> Folders are the taxonomy's component groups in kebab case: ${[...byFolder.keys()].join(', ')}.`,
@@ -537,7 +544,9 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
       );
       continue;
     }
-    if (folder !== '_internal' && byFolder.get(folder) !== category) {
+    // A folder listed in rootSources for the story's own category is a home for it, whatever its category folder says: a part folded into a page keeps its stories where its code is.
+    const listedHome = (taxonomy.rootSources?.[`Components/${category}`] ?? []).some((prefix) => rel.startsWith(prefix));
+    if (folder !== '_internal' && byFolder.get(folder) !== category && !listedHome) {
       found.push(
         `${rel}  lives in ${folder}/ but is titled under "${category}".\n` +
           `      -> A story's group is its folder's category: Components/${byFolder.get(folder)}/….`,

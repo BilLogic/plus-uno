@@ -18,8 +18,7 @@ authored half, counted rather than assumed.
   - For several lines of code or a snippet with line numbers, use `CodeBlock`.
 - **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence, a config file.
   - For a name or short phrase inside a sentence, use `Code`.
-- **[DynamicTable](DynamicTable/index.md)** — Use `DynamicTable` for a table of sessions or records where people act on the data: sort a column, filter or search the rows, select some for a bulk action, or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
-  - For a fixed grid people only read or a nested hierarchy, use `Table`.
+- **[DynamicTable](DynamicTable/index.md)** — Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }` per column. A column sorts by its cells' `key`. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row buttons. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onSetPage` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: "Select row N" on each row, "Select all rows" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says "N selected" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head cell's `width` turns this off; `isFixedSize` holds every column to its set width. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.
 - **[Facts](Facts/index.md)** — Use `Facts` to show a few facts about one thing, such as a school's name and the date it was created, when the reader only needs to read them.
   - For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
   - For facts about many things in rows, use `Table`.
@@ -28,8 +27,7 @@ authored half, counted rather than assumed.
 - **[SortableList](SortableList/index.md)** — No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.
   - Use `TagInput` to reorder options where people pick them.
   - Use `DynamicTable` to sort by a column.
-- **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
-  - For a table people sort or filter or page, use `Table`.
+- **[StaticTable](StaticTable/index.md)** — The Static table: a fixed grid people read. Rows rest or are highlighted (`rowStates`); there is nothing to sort, select, page or expand, so it takes no hover and no row click. Reach for the Dynamic table when rows act or people work the data. Takes `headers` and `rows`, plus `size`, `frame`, `titleColumn`, `summary`, `verticalLines` and `striped`.
 - **[Timeline](Timeline/index.md)** — No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
   - Use `ProgressTracker` for steps a person has to finish in sequence.
   - Use `TimelineChart` for events plotted on a time axis.
@@ -39,8 +37,7 @@ authored half, counted rather than assumed.
   - When each item has columns of data, use `TreeTable`.
   - For expandable sections of content, use `Accordion`.
   - For one path chosen one column per level, use `Cascader`.
-- **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels: a curriculum of units and lessons, a folder of sessions.
-  - For a flat grid people read or sort or page, use `Table`.
+- **[TreeTable](TreeTable/index.md)** — Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpandedIds` seeds the open rows; `expandedIds` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.
 - **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
   - To compare totals, such as minutes per student, use a bar chart instead.
   - To show a value over days or weeks, use a line chart.
@@ -54,17 +51,17 @@ authored half, counted rather than assumed.
 | [Carousel](Carousel/index.md) | 15 | ✅ | ✅ | ✅ |
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |
-| [DynamicTable](DynamicTable/index.md) | 40 | ✅ | ✅ | ✅ |
+| [DynamicTable](DynamicTable/index.md) | 40 | ✕ | ✕ | ✕ |
 | [Facts](Facts/index.md) | 2 | ✅ | ✕ | ✅ |
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |
-| [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
+| [StaticTable](StaticTable/index.md) | 15 | ✕ | ✕ | ✕ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
 | [Tree](Tree/index.md) | 17 | ✅ | ✕ | ✅ |
-| [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
+| [TreeTable](TreeTable/index.md) | 12 | ✕ | ✕ | ✕ |
 | [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 9/13 (69%) · Accessibility 13/13 (100%)
+**Authored coverage:** When to use 10/13 (77%) · Correct/incorrect 6/13 (46%) · Accessibility 10/13 (77%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

@@ -14,91 +14,9 @@ Also asked as: basic table.
 
 **Stories:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.stories.jsx` — Overview, Striped, Bordered, Sizes, FramedAndLines, Cells, RowStates, Summary, Static, HeadCells, Rest, Hovered, Pressed, Focused, Disabled, Invalid, Interactive, Overflow, OverflowWrappedHeader
 
-**Storybook page:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.mdx`
-
-## Usage
-
-Use `StaticTable` for a grid people only read: a record, a summary, a rate
-card.
-
-## Alternatives
-
-- For a table people sort or filter or page, use `Table`.
-
-## Best practices
-
-### Right-align numbers. {#right-align-numbers}
-
-Do: Numbers align by their digits, so the amounts line up.
-Don't: Left-aligned numbers do not line up.
-
-### Name the record in one column. {#name-the-record-in-one-column}
-
-Do: `titleColumn` marks the one column that names the row.
-Don't: Emphasis on every cell, so nothing stands out.
-
-### Let a cell longer than its column end in an ellipsis with a Tooltip. {#let-a-cell-longer-than-its-column-end-in-an-ellipsis-with-a-tooltip}
-
-The Tooltip is on only while the cell is clipped, and the row keeps its height. A header wraps by default; one that must stay on one line sets `shouldTruncate`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
-
-### Keep a cell to one line. {#keep-a-cell-to-one-line}
-
-Do: Long text truncates with an ellipsis and shows in full in a tooltip.
-Don't: Every cell wrapped, so rows grow uneven.
-
-## Accessibility
-
-- **It is a real table.** Headers are `th` in a `thead`, so a screen reader announces the column for each cell.
-- **Rows are not controls.** Nothing in a Static table takes focus; a table people interact with is a Dynamic table.
-- **State is not color alone.** A selected row sets `aria-selected`, a disabled row `aria-disabled`.
-- **Truncated text keeps its full value.** A cell that ends in an ellipsis shows the whole text in a tooltip.
-
 ## Related
 
-- `StatusTag`: use when showing a record's condition inside a cell.
-- `CountTag`: use when showing a numeric count inside a cell.
-- Table: use when choosing between Static, Dynamic and Tree tables.
-
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
-
-## Parts
-
-1. **Head cell.** A label with an optional type icon.
-2. **Row.** Cells in a band; rest, highlighted, selected or disabled.
-3. **Cell.** Text, a number, an icon or any node, with optional secondary text and an `elemBefore` slot.
-4. **Summary row.** One calculation per column, muted, with no rule under it.
-
-### States
-
-| State | What changes |
-| --- | --- |
-| Rest | Clear row; a striped table shades alternate rows. |
-| Hovered | Not applicable; a Static table never hovers. |
-| Pressed | Not applicable; a Static table never presses. |
-| Focused | Not applicable; a row is not a control. |
-| Disabled | Disabled ink, no pointer events, `aria-disabled`. |
-| Invalid | A cell with `state: 'error'` takes the danger ink. |
-
-### Tokens
-
-| Part | Token |
-| --- | --- |
-| Selected row | `--ds-background-selected` |
-| Highlighted row | `--ds-background-warning-bold` washed |
-| Disabled ink | `--ds-text-disabled` |
-| Error ink | `--ds-text-danger` |
-| Hairlines | `--ds-border` |
-| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
-| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Title the one column that names the record. | Bold several columns. |
-| Right-align numbers and keep units in the header. | Left-align numbers or repeat units in every cell. |
-| Keep a cell to one line; let long text truncate with its tooltip. | Wrap every cell. |
-| Use a dash for an empty cell. | Leave a cell blank or write "N/A". |
 
 ## Props
 
@@ -128,8 +46,8 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-## Figma
+<!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
 
-- "Static table" node 20095:12263 in file PHmUnivNcuL93FFbW41iQO
-
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+> No authored guidance yet: when to use, correct/incorrect, and accessibility
+> are unwritten for this component. Nothing above tells you whether
+> reaching for `StaticTable` is the right call, only what it accepts.

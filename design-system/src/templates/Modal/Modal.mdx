@@ -460,7 +460,7 @@ Use a Modal when the next step has to happen before anything else can: a confirm
 </tbody>
 </DocsTable>
 
-### Dialog
+### Dialog usage
 
 Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">Modal</DocsLink> container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
 
@@ -724,7 +724,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 - A blocked submit announces the first error; the color, icon, message and focus move carry it.
 - Close is named "Close". The Danger button in a type-the-name confirm stays disabled until the name matches, and the caption carries the reason.
 
-### Dialog
+### Dialog accessibility
 
 - **The close button is labeled `Close`**, hard-coded. Its icon is
   `aria-hidden`. `showCloseButton={false}` removes it.

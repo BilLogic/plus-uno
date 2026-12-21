@@ -16,20 +16,7 @@ Also asked as: heading with buttons, header actions, page heading.
 
 **Stories:** `design-system/src/components/layout-and-structure/PageHeader/PageHeader.stories.jsx` — Basic, SecondaryLevel, WithBreadcrumbsActionsAndBottomBar, DisableTitleStyles, Interactive, Rest, Hovered, Pressed, Focused
 
-**Storybook page:** `design-system/src/components/layout-and-structure/PageHeader/PageHeader.mdx`
-
 **Motion:** change `linear`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
-
-## Usage
-
-Use `PageHeader` once per page layout, at the top of the Page container's body,
-to carry the page's title and primary action or page-level actions. A page
-that is one form has none: its page-level Section header is the title
-(Forms). Pass a
-`Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions`
-at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it.
-`disableTitleStyles` lets a custom node such as `InlineEdit` replace the default
-heading wrapper.
 
 ## Motion
 
@@ -38,106 +25,6 @@ PageHeader reads these motion tokens and no literal duration or curve.
 | Event | Transition | Tokens | What it does |
 | --- | --- | --- | --- |
 | change | Scroll to a spot on the page | `--ds-motion-linear` | The small title fades over 24 px of scroll; actions and tabs travel up and pin. It follows the scroll one to one. |
-
-## Alternatives
-
-- For a heading inside a region of the page rather than the page itself, use `Heading`.
-
-## Best practices
-
-### Show the trail on nested pages. {#show-the-trail-on-nested-pages}
-
-Breadcrumbs tell the person where they are; on a page two levels down they are the way back.
-
-Do: Breadcrumbs on a nested page.
-Don't: Nested page with no way back.
-
-### Name the page in a word or two. {#name-the-page-in-a-word-or-two}
-
-The title shares a row with actions, so it has to stay on one line.
-
-Do: A short noun.
-Don't: A title that wraps and pushes actions down.
-
-### Use only the parts the page needs. {#use-only-the-parts-the-page-needs}
-
-Every extra row pushes content down; add a part only when the page uses it.
-
-Do: Title and one action.
-Don't: Breadcrumbs, actions and bottom bar all on.
-
-### Pass the title through `title` or `children`, not both. {#pass-the-title-through-title-or-children-not-both}
-
-Pass the title through `title`, or through `children` when that reads more
-naturally in the surrounding code; `children` is only used when `title` is
-not given.
-
-```jsx
-<PageHeader
-    title="Session plans"
-    breadcrumbs={<Breadcrumb items={trail} />}
-    actions={<Button text="New plan" />}
-/>
-```
-
-### Pass `titleAs="h2"` when the header sits below another page title. {#pass-titleas-h2-when-the-header-sits-below-another-page-title}
-
-A page has one `h1`. When a `PageHeader` sits under an existing page heading or
-inside a dialog below its `h1` title, pass `titleAs="h2"` so the heading
-outline keeps one `h1`.
-
-### Reach for `disableTitleStyles` only when the title is not plain text. {#reach-for-disabletitlestyles-only-when-the-title-is-not-plain-text}
-
-The default renders the title in a `Heading`. Turn styling off only when the
-title is a custom element already carrying its own heading semantics.
-
-## Accessibility
-
-- **A real heading.** The title renders as a `Heading` (`h1` by default),
-  giving the page one clear entry point for assistive technology navigating by
-  heading; see Best practices when a second header needs `titleAs="h2"`.
-- **Breadcrumbs keep their own semantics.** `PageHeader` does not wrap
-  `breadcrumbs` in extra markup — pass a `Breadcrumb` component, which
-  carries its own navigation landmark.
-
-## Related
-
-- [Section](?path=/docs/components-containers-section--docs): use when heading a section inside a page.
-- `Breadcrumb`: use when rendering the hierarchy trail above the page title.
-
-## Parts
-
-1. **Breadcrumbs.** Optional, above the title.
-2. **Title.** The page's `h1` by default, or any node with `disableTitleStyles`.
-3. **Actions.** Optional, at the end of the title row.
-4. **Bottom bar.** Optional, under the row: tabs, a filter bar or a status line.
-
-### States
-
-| State | What changes |
-| --- | --- |
-| Rest | A title row with its actions, no ground of its own. |
-| Hovered | Nothing changes. Hover belongs to the breadcrumbs, actions and tabs inside. |
-| Pressed | Nothing changes. |
-| Focused | Not focusable. Focus goes to the controls in the slots. |
-| Disabled | A header has no disabled state. Disable the controls in it. |
-
-### Tokens
-
-| Part | Token |
-| --- | --- |
-| Title | `Heading` at `xxl` (32/36); see Best practices for heading level. |
-| Rows | `--page-header-stack` between breadcrumbs, title row and bottom bar. |
-| Title row | `--page-header-gap` between the title and its actions; `--inline-lg` between actions. |
-| Breadcrumbs | `--body-sm`. |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Name the page for what a person does or sees: "Session plans". | Use the product name or "Page" as the title. |
-| Keep the title to a few words. | Write a sentence with a verb and a full stop. |
-| Put the one main action first in the actions. | Fill the actions with every command the page has. |
 
 ## Props
 
@@ -164,8 +51,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/layout-and-structure/PageHeader/PageHeader.scss`. Override these through the token layer, never with a literal.
 
-## Figma
+<!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
 
-- "Page header" node 20622:81 in file PHmUnivNcuL93FFbW41iQO
-
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+> No authored guidance yet: when to use, correct/incorrect, and accessibility
+> are unwritten for this component. Nothing above tells you whether
+> reaching for `PageHeader` is the right call, only what it accepts.

@@ -28,7 +28,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 ## Usage
 
-A table sits in a Section and spans it. Its first and last cells sit flush with the section edge. The Section header carries the views, then Search and the "Field: value" filters, and the record count at the end of that row. The bulk bar is never in the Section header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the Section header stays usable; loading and error states happen inside the table, under its header. Paging stays under the rows, inside the same Section.
+A table sits in a Section and spans it: how the two fit together is on the Section page, under Section with a table. This page covers the table itself.
 
 ### Type guidance
 
@@ -42,6 +42,65 @@ Choose by what people do with the rows. Read the questions in order and stop at 
 
 Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). When columns do not fit, the table scrolls sideways, each column keeps its width, and the first column can be frozen to keep it in view. Pass the table as `children` instead of `kind` when you build it yourself.
 
+### Static table usage
+
+Use `StaticTable` for a grid people only read: a record, a summary, a rate
+card.
+
+### Dynamic table usage
+
+Use `DynamicTable` for a table of sessions or records where people act on the
+data: sort a column, filter or search the rows, select some for a bulk action,
+or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
+
+`head` is one object with `cells`, never a list of columns:
+
+```jsx
+<DynamicTable
+    label="Sessions"
+    head={{
+        cells: [
+            { key: 'student', content: 'Student', isSortable: true },
+            { key: 'date', content: 'Date', isSortable: true },
+        ],
+    }}
+    rows={[
+        {
+            key: 'ava',
+            cells: [
+                { key: 'Ava Thompson', content: 'Ava Thompson' },
+                { key: 20261102, content: 'Nov 2' },
+            ],
+        },
+    ]}
+/>
+```
+
+### Tree table usage
+
+Use `TreeTable` for records that nest up to three levels: a curriculum of units
+and lessons, a folder of sessions.
+
+`head` is one object with `cells`, never a list of columns:
+
+```jsx
+<TreeTable
+    label="Schools"
+    head={{
+        cells: [
+            { key: 'name', content: 'Name' },
+            { key: 'students', content: 'Students', align: 'number' },
+        ],
+    }}
+    items={[
+        {
+            id: 'lincoln',
+            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
+        },
+    ]}
+/>
+```
+
 ## Motion
 
 Table reads these motion tokens and no literal duration or curve.
@@ -53,31 +112,11 @@ Table reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a few objects people scan one by one, use `Card`.
+- For a table people sort or filter or page, use `Table`.
+- For a fixed grid people only read or a nested hierarchy, use `Table`.
+- For a flat grid people read or sort or page, use `Table`.
 
 ## Best practices
-
-### Put a plain table in a Section. {#put-a-plain-table-in-a-section}
-
-**Checked:** Review
-
-Do: The table spans the Section under its header: no frame, no card, no padding of its own.
-Don't: The table sits inside its own frame with padding; it stops lining up with the Section and the Section header.
-
-### Put nothing between the header and the head row. {#put-nothing-between-the-header-and-the-head-row}
-
-**Checked:** Review
-
-Do: Search and filters live in the Section header rows, with the record count at the end of the Search row; the head row follows directly.
-Don't: A second toolbar sits between the Section header and the head row; the table has no toolbar of its own.
-
-### Put one table in each Section. {#put-one-table-in-each-section}
-
-**Checked:** Review
-
-Never mix a Static, Dynamic or Tree table in one Section either.
-
-Do: One table per Section, with its own header, so people always know which rows its Search and filters act on.
-Don't: Two tables share one Section and one header; search and filters no longer say which table they act on.
 
 ### Use a Dynamic table for rows people act on. {#use-a-dynamic-table-for-rows-people-act-on}
 
@@ -93,6 +132,89 @@ Don't: A roster people act on as a Static table; with no sort, selection or pagi
 Do: Classes nest under their school and students under their class; each level indents and keeps the columns.
 Don't: A hierarchy faked with expandable rows: the classes and students lose their columns and can't be sorted or selected.
 
+### Right-align numbers. {#right-align-numbers}
+
+**Checked:** Review
+
+Do: Numbers align by their digits, so the amounts line up.
+Don't: Left-aligned numbers do not line up.
+
+### Name the record in one column. {#name-the-record-in-one-column}
+
+**Checked:** Review
+
+Do: `titleColumn` marks the one column that names the row.
+Don't: Emphasis on every cell, so nothing stands out.
+
+### Let a cell longer than its column end in an ellipsis with a Tooltip. {#let-a-cell-longer-than-its-column-end-in-an-ellipsis-with-a-tooltip}
+
+**Checked:** Review
+
+The Tooltip is on only while the cell is clipped, and the row keeps its height. A header wraps by default; one that must stay on one line sets `shouldTruncate`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Keep a cell to one line. {#keep-a-cell-to-one-line}
+
+**Checked:** Review
+
+Do: Long text truncates with an ellipsis and shows in full in a tooltip.
+Don't: Every cell wrapped, so rows grow uneven.
+
+### Give a column a sortable key. {#give-a-column-a-sortable-key}
+
+**Checked:** Review
+
+A date needs a key that sorts, such as `20261024`, and its readable text as `content`.
+
+Do: A key per cell sorts chronologically rather than alphabetically.
+Don't: No key, so the formatted strings sort alphabetically instead.
+
+### Say what an empty table is for. {#say-what-an-empty-table-is-for}
+
+**Checked:** Review
+
+`empty` and `no results` replace the whole table (header row, footer and pagination included) with `EmptyState`. Word the message with `emptyView`.
+
+Do: A message that says what is missing and what happens next.
+Don't: No data, with no hint of why.
+
+### Page a long list, and truncate each cell. {#page-a-long-list-and-truncate-each-cell}
+
+**Checked:** Review
+
+The table shows one page and never grows with the list. A cell longer than its column ends in an ellipsis with a Tooltip while it is clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Page on the server when the list is long. {#page-on-the-server-when-the-list-is-long}
+
+**Checked:** Review
+
+With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the footer counts against the total.
+
+Do: One page of rows, counted against the total.
+Don't: The whole list loaded to page on the screen, when it is thousands of rows.
+
+### Keep every column at every level. {#keep-every-column-at-every-level}
+
+**Checked:** Review
+
+Do: Each level indents one step and keeps both columns.
+Don't: Levels that drop a column, so the type column goes ragged.
+
+### Load children late for a long tree. {#load-children-late-for-a-long-tree}
+
+**Checked:** Review
+
+Do: `hasChildren` with `loadChildren` fetches a branch the first time it opens.
+Don't: `hasChildren` with nothing to load them, so the branch opens onto the empty message.
+
+### Leave the row press for rows without controls. {#leave-the-row-press-for-rows-without-controls}
+
+**Checked:** Review
+
+`shouldExpandOnClick` never fires from a button or link in the row. A row that carries controls reads better with the chevron alone.
+
+Do: A row of plain text opens on a press anywhere.
+Don't: A link in the row, where a press means two things.
+
 ## Accessibility
 
 - Name every column with a head cell. Head cells are labels for a column, so they use Heading/xxsmall rather than a heading level.
@@ -103,12 +225,43 @@ Don't: A hierarchy faked with expandable rows: the classes and students lose the
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
 - Name the table with its `label`, or `label` on the template for the empty state box, when no caption names it.
 
+### Static table accessibility
+
+- **It is a real table.** Headers are `th` in a `thead`, so a screen reader announces the column for each cell.
+- **Rows are not controls.** Nothing in a Static table takes focus; a table people interact with is a Dynamic table.
+- **State is not color alone.** A selected row sets `aria-selected`, a disabled row `aria-disabled`.
+- **Truncated text keeps its full value.** A cell that ends in an ellipsis shows the whole text in a tooltip.
+
+### Dynamic table accessibility
+
+- **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
+- **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.
+- **A scroll region is reachable.** While the rows overflow it, sideways or past `maxHeight`, the region takes a tab stop and is a region named by the table's label, so the arrow keys scroll it; a table that fits takes neither.
+- **The arrow is decorative.** The sort state is in `aria-sort`, so color and the arrow never carry it alone.
+- **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
+- **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
+- **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (64 and 960 px). Each change is announced, like "Student column, 240 wide."
+- **An agent reads and acts on the table.** It finds the table by its name (the `label` or the caption) and reads the selected rows, sort, page and column widths. It can set each of them too, through the same handlers as a person, so `onSelectionChange`, `onSort`, `onSetPage` and `onColumnWidthsChange` hear it.
+
+### Tree table accessibility
+
+- **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
+- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, so a keyboard can scroll it.
+- **An agent can open and close rows.** It finds the table by its name, reads which rows show and which are open, and runs `expand` and `collapse` with a row's id.
+- **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
+- **Loading is busy.** A parent whose children are loading is `aria-busy`.
+
 ## Related
 
 - Section: use when the table needs the header rows that sit above it.
-- Static table, Dynamic table and Tree table: use when building the table yourself, one per type.
+- Static table, Dynamic table and Tree table: the three types, on this page.
 - Pagination: use when the rows span pages and the footer slot needs a pager.
 - Card: use when showing a few objects people scan; a table never sits inside a card.
+- `StatusTag`: use when showing a record's condition inside a cell.
+- `CountTag`: use when showing a numeric count inside a cell.
+- Table: use when choosing between Static, Dynamic and Tree tables.
+- `DynamicTable`: use when sorting, selecting or paging flat rows on the same table shell.
 
 Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
 
@@ -152,6 +305,102 @@ Row states are layered over each cell's fill, never swapped for it.
 | `--row-height-md` | 40 | The least height of the message row. |
 | Footer the shell draws (Dynamic/Tree): `--stack-md`, `--stack-sm` | 8, 4 | Gap between a Dynamic or Tree table and the footer it draws itself, and inside message and empty-state wrappers. |
 
+### Static table parts
+
+1. **Head cell.** A label with an optional type icon.
+2. **Row.** Cells in a band; rest, highlighted, selected or disabled.
+3. **Cell.** Text, a number, an icon or any node, with optional secondary text and an `elemBefore` slot.
+4. **Summary row.** One calculation per column, muted, with no rule under it.
+
+#### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Clear row; a striped table shades alternate rows. |
+| Hovered | Not applicable; a Static table never hovers. |
+| Pressed | Not applicable; a Static table never presses. |
+| Focused | Not applicable; a row is not a control. |
+| Disabled | Disabled ink, no pointer events, `aria-disabled`. |
+| Invalid | A cell with `state: 'error'` takes the danger ink. |
+
+#### Tokens
+
+| Part | Token |
+| --- | --- |
+| Selected row | `--ds-background-selected` |
+| Highlighted row | `--ds-background-warning-bold` washed |
+| Disabled ink | `--ds-text-disabled` |
+| Error ink | `--ds-text-danger` |
+| Hairlines | `--ds-border` |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
+| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
+
+### Dynamic table parts
+
+1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
+2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted.
+3. **Row.** Cells in a band, with hover and selected grounds.
+4. **Footer.** States the range on a table that pages.
+5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
+6. **Checkbox column.** With `isSelectable`: as wide as the row is tall, select-all in the head.
+7. **Bulk bar.** While rows are selected, the head row itself: select-all in its cell, then the count and `bulkActions` in one cell across the columns. The labels cross-fade in place and the row keeps its height.
+8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways.
+9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
+
+#### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Head cells clear; sorted columns keep their arrow. |
+| Hovered | A sortable head cell takes the subtle hovered ground and shows its arrow. |
+| Pressed | A sortable head cell takes the subtle pressed ground. |
+| Focused | The sort button shows the focus ring inset; focus is never a fill. |
+| Disabled | A row takes the disabled ink and ignores the pointer; there is no disabled sort. |
+| Rows selected | The head row becomes the bulk bar, at the same height; selected rows keep the selected ground. |
+
+#### Tokens
+
+| Part | Token |
+| --- | --- |
+| Head cell hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Row hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Selected row | `--ds-background-selected` and its states |
+| Disabled row | `--ds-text-disabled` |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
+| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
+| Footer slot (Table) | `--table-inline`, `--table-footer-height` |
+| Footer the shell draws (Dynamic/Tree) | `--stack-md` |
+| Empty state box | `--table-empty-surface`, `--table-empty-radius` |
+| Ring | `--ds-border-focused`, `--focus-ring-width` |
+
+### Tree table parts
+
+1. **Head cell.** A label, as in the other tables.
+2. **Chevron.** `12` tall in a `24` hit area, leading a parent's title cell; a spinner while children load.
+3. **Indent.** One `--table-indent` step per level, up to three levels.
+4. **Count.** An optional count beside a parent's name.
+5. **Message row.** Under an open parent that is loading or has nothing in it.
+
+#### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Clear rows; depth shows as indentation. |
+| Hovered, pressed | The row takes the subtle hovered and pressed steps. |
+| Focused | Shows the focus ring inset on the row; focus is never a fill. |
+| Expanded, collapsed, loading | The chevron points down or right, or turns into a spinner. |
+| Disabled | Not applicable. |
+
+#### Tokens
+
+| Part | Token |
+| --- | --- |
+| Indent per level | `--table-indent` |
+| Chevron, hit area | `--icon-sm`, `--control-sm` |
+| Ring | `--ds-border-focused`, `--focus-ring-width` |
+| Row height | `--row-height-md` |
+| Hairlines | `--ds-border` |
+
 ## Content guidelines
 
 | Do | Don't |
@@ -159,6 +408,16 @@ Row states are layered over each cell's fill, never swapped for it.
 | Name every column with a short head, in sentence case: "Last session". | A blank head, or one in all caps. |
 | Give the count in words at the end of the Search row: "340 students". | A count in the head row or under the table. |
 | An empty message that says what will appear and the first action: "No members yet", "Invite a member". | An empty table body with no message. |
+| Title the one column that names the record. | Bold several columns. |
+| Right-align numbers and keep units in the header. | Left-align numbers or repeat units in every cell. |
+| Keep a cell to one line; let long text truncate with its tooltip. | Wrap every cell. |
+| Use a dash for an empty cell. | Leave a cell blank or write "N/A". |
+| Label a column with the noun it holds: "Session date". | Label a column with a sentence or an instruction. |
+| Say what is missing when a table is empty: "No sessions yet". | Leave an empty table blank. |
+| Write the footer as a range: "1–3 of 3". | Write "Showing results". |
+| Name each node for what it contains: "Linear equations". | Repeat the parent's name in every child. |
+| Keep nesting to three levels. | Nest deeper than three levels. |
+| Put a total in its own column; use `count` for how many children a row holds. | Put counts in the node name. |
 
 ## Props
 

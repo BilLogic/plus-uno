@@ -155,7 +155,7 @@ Use a Static table when people only read it.
 
 <ComponentExample of={StaticTableStories.Summary} description={<>The summary row closes the table with one calculation per column.</>} />
 
-### Static table the static table
+### Static table default
 
 <ComponentExample of={StaticTableStories.Static} title="Static" description={<>A fixed grid people read: rows rest or are highlighted, and nothing hovers.</>} />
 
@@ -326,12 +326,12 @@ Choose by what people do with the rows. Read the questions in order and stop at 
 
 Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). When columns do not fit, the table scrolls sideways, each column keeps its width, and the first column can be frozen to keep it in view. Pass the table as `children` instead of `kind` when you build it yourself.
 
-### Static table
+### Static table usage
 
 Use `StaticTable` for a grid people only read: a record, a summary, a rate
 card.
 
-### Dynamic table
+### Dynamic table usage
 
 Use `DynamicTable` for a table of sessions or records where people act on the
 data: sort a column, filter or search the rows, select some for a bulk action,
@@ -360,7 +360,7 @@ or split a long result across numbered pages. It holds its own sort and page unt
 />
 ```
 
-### Tree table
+### Tree table usage
 
 Use `TreeTable` for records that nest up to three levels: a curriculum of units
 and lessons, a folder of sessions.
@@ -746,14 +746,14 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
 - Name the table with its `label`, or `label` on the template for the empty state box, when no caption names it.
 
-### Static table
+### Static table accessibility
 
 - **It is a real table.** Headers are `th` in a `thead`, so a screen reader announces the column for each cell.
 - **Rows are not controls.** Nothing in a Static table takes focus; a table people interact with is a Dynamic table.
 - **State is not color alone.** A selected row sets `aria-selected`, a disabled row `aria-disabled`.
 - **Truncated text keeps its full value.** A cell that ends in an ellipsis shows the whole text in a tooltip.
 
-### Dynamic table
+### Dynamic table accessibility
 
 - **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
 - **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.
@@ -765,7 +765,7 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 - **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (64 and 960 px). Each change is announced, like "Student column, 240 wide."
 - **An agent reads and acts on the table.** It finds the table by its name (the `label` or the caption) and reads the selected rows, sort, page and column widths. It can set each of them too, through the same handlers as a person, so `onSelectionChange`, `onSort`, `onSetPage` and `onColumnWidthsChange` hear it.
 
-### Tree table
+### Tree table accessibility
 
 - **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
 - **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, so a keyboard can scroll it.

@@ -15,7 +15,6 @@ import {
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/template-page.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
-import { FiltersInHeader, FramedTable, OneTablePerSection, PlainTable, SecondToolbar, TwoTables, CODE as TABLE_CODE } from '../Table/TableCases.jsx';
 import {
     ActionsInTitleRow,
     ActionsInTwoHomes,
@@ -27,6 +26,12 @@ import {
     SectionRepeatsCard,
     TitleInViewsRow,
     TitleRowAboveHeaderRows,
+    FiltersInHeader,
+    FramedTable,
+    OneTablePerSection,
+    PlainTable,
+    SecondToolbar,
+    TwoTables,
     CODE,
 } from './SectionCases.jsx';
 
@@ -425,10 +430,10 @@ The table's empty state replaces the whole table, by the Empty pattern; elevatio
 
 <DoDontPair
     doExample={<PlainTable />}
-    doCode={TABLE_CODE.PlainTable}
+    doCode={CODE.PlainTable}
     doCaption="The table spans the Section under its header: no frame, no card, no padding of its own."
     dontExample={<FramedTable />}
-    dontCode={TABLE_CODE.FramedTable}
+    dontCode={CODE.FramedTable}
     dontCaption="The table sits inside its own frame with padding; it stops lining up with the Section and the Section header."
 />
 
@@ -438,10 +443,10 @@ The table's empty state replaces the whole table, by the Empty pattern; elevatio
 
 <DoDontPair
     doExample={<FiltersInHeader />}
-    doCode={TABLE_CODE.FiltersInHeader}
+    doCode={CODE.FiltersInHeader}
     doCaption="Search and filters live in the Section header rows, with the record count at the end of the Search row; the head row follows directly."
     dontExample={<SecondToolbar />}
-    dontCode={TABLE_CODE.SecondToolbar}
+    dontCode={CODE.SecondToolbar}
     dontCaption="A second toolbar sits between the Section header and the head row; the table has no toolbar of its own."
 />
 
@@ -453,10 +458,10 @@ Never mix a Static, Dynamic or Tree table in one Section either.
 
 <DoDontPair
     doExample={<OneTablePerSection />}
-    doCode={TABLE_CODE.OneTablePerSection}
+    doCode={CODE.OneTablePerSection}
     doCaption="One table per Section, with its own header, so people always know which rows its Search and filters act on."
     dontExample={<TwoTables />}
-    dontCode={TABLE_CODE.TwoTables}
+    dontCode={CODE.TwoTables}
     dontCaption="Two tables share one Section and one header; search and filters no longer say which table they act on."
 />
 

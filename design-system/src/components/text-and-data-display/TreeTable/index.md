@@ -8,38 +8,13 @@ Also asked as: table tree, nested table.
 
 **Import:** `import { TreeTable } from '@/components';`
 
+**Used in:** Section (`ds guide section`)
+
 **Source:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx`
 
 **Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced
 
-**Storybook page:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.mdx`
-
 **Motion:** expand `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
-
-## Usage
-
-Use `TreeTable` for records that nest up to three levels: a curriculum of units
-and lessons, a folder of sessions.
-
-`head` is one object with `cells`, never a list of columns:
-
-```jsx
-<TreeTable
-    label="Schools"
-    head={{
-        cells: [
-            { key: 'name', content: 'Name' },
-            { key: 'students', content: 'Students', align: 'number' },
-        ],
-    }}
-    items={[
-        {
-            id: 'lincoln',
-            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
-        },
-    ]}
-/>
-```
 
 ## Motion
 
@@ -49,79 +24,9 @@ TreeTable reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | Tree rows reveal from their parent by spring height; collapse completes before removal. Reduced motion holds the final size and fades. |
 
-## Alternatives
-
-- For a flat grid people read or sort or page, use `Table`.
-
-## Best practices
-
-### Keep every column at every level. {#keep-every-column-at-every-level}
-
-Do: Each level indents one step and keeps both columns.
-Don't: Levels that drop a column, so the type column goes ragged.
-
-### Load children late for a long tree. {#load-children-late-for-a-long-tree}
-
-Do: `hasChildren` with `loadChildren` fetches a branch the first time it opens.
-Don't: `hasChildren` with nothing to load them, so the branch opens onto the empty message.
-
-### Leave the row press for rows without controls. {#leave-the-row-press-for-rows-without-controls}
-
-`shouldExpandOnClick` never fires from a button or link in the row. A row that carries controls reads better with the chevron alone.
-
-Do: A row of plain text opens on a press anywhere.
-Don't: A link in the row, where a press means two things.
-
-## Accessibility
-
-- **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
-- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, so a keyboard can scroll it.
-- **An agent can open and close rows.** It finds the table by its name, reads which rows show and which are open, and runs `expand` and `collapse` with a row's id.
-- **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
-- **Loading is busy.** A parent whose children are loading is `aria-busy`.
-
 ## Related
 
-- `DynamicTable`: use when sorting, selecting or paging flat rows on the same table shell.
-- Table: use when choosing between Static, Dynamic and Tree tables.
-
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `Waterfall`
-
-## Parts
-
-1. **Head cell.** A label, as in the other tables.
-2. **Chevron.** `12` tall in a `24` hit area, leading a parent's title cell; a spinner while children load.
-3. **Indent.** One `--table-indent` step per level, up to three levels.
-4. **Count.** An optional count beside a parent's name.
-5. **Message row.** Under an open parent that is loading or has nothing in it.
-
-### States
-
-| State | What changes |
-| --- | --- |
-| Rest | Clear rows; depth shows as indentation. |
-| Hovered, pressed | The row takes the subtle hovered and pressed steps. |
-| Focused | Shows the focus ring inset on the row; focus is never a fill. |
-| Expanded, collapsed, loading | The chevron points down or right, or turns into a spinner. |
-| Disabled | Not applicable. |
-
-### Tokens
-
-| Part | Token |
-| --- | --- |
-| Indent per level | `--table-indent` |
-| Chevron, hit area | `--icon-sm`, `--control-sm` |
-| Ring | `--ds-border-focused`, `--focus-ring-width` |
-| Row height | `--row-height-md` |
-| Hairlines | `--ds-border` |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Name each node for what it contains: "Linear equations". | Repeat the parent's name in every child. |
-| Keep nesting to three levels. | Nest deeper than three levels. |
-| Put a total in its own column; use `count` for how many children a row holds. | Put counts in the node name. |
 
 ## Props
 
@@ -152,8 +57,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/text-and-data-display/TreeTable/TreeTable.scss`. Override these through the token layer, never with a literal.
 
-## Figma
+<!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
 
-- "Tree table" node 20095:15470 in file PHmUnivNcuL93FFbW41iQO
-
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+> No authored guidance yet: when to use, correct/incorrect, and accessibility
+> are unwritten for this component. Nothing above tells you whether
+> reaching for `TreeTable` is the right call, only what it accepts.

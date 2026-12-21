@@ -6,6 +6,8 @@ Tree: a list where items open to show the items inside them. Supports single sel
 
 **Import:** `import { Tree } from '@/components';`
 
+**Used in:** Section (`ds guide section`)
+
 **Governed by:** Common actions (`ds guide common-actions`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/text-and-data-display/Tree/Tree.jsx`

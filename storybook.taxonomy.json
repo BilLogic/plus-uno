@@ -160,6 +160,9 @@
       "design-system/src/templates/Modal/",
       "design-system/src/templates/Panel/",
       "design-system/src/templates/Popup/",
+      "design-system/src/components/layout-and-structure/PageHeader/",
+      "design-system/src/components/messaging/Dialog/",
+      "design-system/src/components/overlays-and-layering/",
       "design-system/src/templates/HeadingOutline",
       "design-system/src/storybook-docs/templates/"
     ],
