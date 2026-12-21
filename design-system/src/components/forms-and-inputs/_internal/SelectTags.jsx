@@ -28,7 +28,7 @@ export default function SelectTags({
                 className="plus-select-tags"
                 label={label}
                 overflow={collapsed ? 'collapse' : 'wrap'}
-                isDisabled={disabled}
+                disabled={disabled}
                 onOverflowClick={live ? onOverflowClick : undefined}
             >
                 {values.map((v) => (

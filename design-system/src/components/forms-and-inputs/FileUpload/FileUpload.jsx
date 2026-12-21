@@ -82,7 +82,7 @@ const FileUpload = (rawProps) => {
     }, [fileItems]);
 
     const contextValue = useMemo(
-        () => ({ isDisabled: disabled, isReadOnly: readOnly }),
+        () => ({ disabled, readOnly }),
         [disabled, readOnly]
     );
 

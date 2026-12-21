@@ -881,7 +881,7 @@ const TagInput = (rawProps) => {
                     {currentTags.length > 0 && (
                         <TagGroup
                             label={`Selected: ${labelText}`}
-                            isDisabled={disabled}
+                            disabled={disabled}
                             overflow={expanded ? 'wrap' : 'collapse'}
                             onOverflowClick={() => inputRef.current?.focus()}
                             className="plus-tag-input__tags"

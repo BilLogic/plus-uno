@@ -154,8 +154,8 @@ const FileItem = (rawProps) => {
         ...props
     } = resolveLegacyProps('FileItem', rawProps);
     const fieldContext = useContext(FileUploadContext);
-    const readOnly = Boolean(readOnlyProp || fieldContext?.isReadOnly);
-    const disabled = Boolean(disabledProp || fieldContext?.isDisabled);
+    const readOnly = Boolean(readOnlyProp || fieldContext?.readOnly);
+    const disabled = Boolean(disabledProp || fieldContext?.disabled);
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     const resolvedStatus = FILE_ITEM_STATUSES.includes(status) ? status : 'done';
