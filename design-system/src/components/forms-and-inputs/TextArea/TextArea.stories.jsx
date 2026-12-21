@@ -193,6 +193,19 @@ export const Subtle = (args) => {
 };
 Subtle.args = { onSave: fn() };
 
+Subtle.parameters = {
+    redline: {
+        accept: [
+            {
+                rule: 'center-line',
+                selector: 'div > div.plus-field-stack.plus-text-area > div.plus-field.plus-field--default',
+                label: 'span | saving…',
+                reason: 'The save status sits on the first line of a field that holds several lines.',
+            },
+        ],
+    },
+};
+
 Subtle.play = async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole('textbox', { name: 'Session notes' });

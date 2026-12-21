@@ -248,7 +248,19 @@ export const Searchable = {
 
 /** Compact draws a 24 trigger and 32 rows, for a dense bar. */
 export const Spacing = {
-    parameters: { redline: { gallery: true } },
+    parameters: {
+        redline: {
+            gallery: true,
+            accept: [
+                {
+                    rule: 'center-line',
+                    selector: '#storybook-root > div',
+                    label: 'Status: Upcoming | Status: Upcoming',
+                    reason: 'The story lines up two control heights at the top to compare them.',
+                },
+            ],
+        },
+    },
     render: () => (
         <div style={{ ...pad, display: 'flex', gap: 'var(--inline-md)', alignItems: 'flex-start' }}>
             <PopupSelect label="Status" options={STATUSES} defaultValue="Upcoming" isSearchable={false} placement="bottom-start" />

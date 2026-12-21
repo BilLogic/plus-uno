@@ -99,6 +99,18 @@ export const Onboarding = {
  */
 export const Loading = {
     name: 'Loading',
+    parameters: {
+        redline: {
+            accept: [
+                {
+                    rule: 'center-line',
+                    selector: 'div.plus-template-section-content.plus-template-section-content--single > div > div',
+                    label: 'span | span',
+                    reason: 'The loaded title and count share a baseline, so their skeletons share a bottom edge.',
+                },
+            ],
+        },
+    },
     args: { state: 'loading' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
