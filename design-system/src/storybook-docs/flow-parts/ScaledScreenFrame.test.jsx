@@ -1,13 +1,16 @@
 import React from 'react';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ScaledScreenFrame } from './ScaledScreenFrame.jsx';
+import { TURN_TIMEOUT_MS } from './frameTurns.js';
 
 const STORY_ID = 'screens-toolkit-sessions-overview--nothing-open';
+const SECOND_STORY_ID = 'screens-toolkit-sessions-overview--with-sessions';
 const SCREEN_HREF = '/?path=/docs/screens-toolkit-sessions-overview--docs';
 
 afterEach(() => {
+    vi.useRealTimers();
     cleanup();
     document.body.innerHTML = '';
     vi.restoreAllMocks();
@@ -109,5 +112,153 @@ describe('ScaledScreenFrame', () => {
         fireEvent(window, new Event('blur'));
         await settle();
         expect(document.activeElement).toBe(iframe);
+    });
+
+    it('gives only the first near frame an iframe src, and starts the second after the first finishes', async () => {
+        const { container } = render(
+            <div>
+                <ScaledScreenFrame storyId={STORY_ID} label="First screen" href={SCREEN_HREF} />
+                <ScaledScreenFrame storyId={SECOND_STORY_ID} label="Second screen" />
+            </div>,
+        );
+
+        const [first, second] = container.querySelectorAll('[data-scaled-screen-frame]');
+        const firstIframe = first.querySelector('iframe');
+        expect(firstIframe?.getAttribute('src')).toContain(STORY_ID);
+        expect(second.querySelector('iframe')?.getAttribute('src')).toBeFalsy();
+
+        let finished;
+        let onFinished;
+        firstIframe.contentWindow.__STORYBOOK_ADDONS_CHANNEL__ = {
+            last: () => finished,
+            on: (name, listener) => { if (name === 'storyFinished') onFinished = listener; },
+        };
+
+        fireEvent.load(firstIframe);
+        expect(second.querySelector('iframe')?.getAttribute('src')).toBeFalsy();
+
+        finished = [{ storyId: STORY_ID }];
+        act(() => { onFinished(); });
+
+        await waitFor(() => {
+            expect(second.querySelector('iframe')?.getAttribute('src')).toContain(SECOND_STORY_ID);
+        });
+    });
+
+    it('hands picture focus back before the next frame starts', () => {
+        const { container, getByRole } = render(
+            <div>
+                <button type="button">Before frame</button>
+                <ScaledScreenFrame storyId={STORY_ID} label="First screen" href={SCREEN_HREF} />
+                <ScaledScreenFrame storyId={SECOND_STORY_ID} label="Second screen" />
+            </div>,
+        );
+
+        const button = getByRole('button', { name: 'Before frame' });
+        const [first, second] = container.querySelectorAll('[data-scaled-screen-frame]');
+        const firstIframe = first.querySelector('iframe');
+        vi.spyOn(window, 'focus').mockImplementation(() => {});
+        button.focus();
+        firstIframe.focus();
+
+        let finished;
+        let onFinished;
+        let activeDuringRelease = null;
+        firstIframe.contentWindow.__STORYBOOK_ADDONS_CHANNEL__ = {
+            last: () => finished,
+            on: (name, listener) => {
+                if (name === 'storyFinished') {
+                    onFinished = () => {
+                        listener();
+                        activeDuringRelease = document.activeElement;
+                    };
+                }
+            },
+        };
+
+        fireEvent.load(firstIframe);
+        finished = [{ storyId: STORY_ID }];
+        act(() => { onFinished(); });
+
+        expect(activeDuringRelease).toBe(button);
+        expect(second.querySelector('iframe')?.getAttribute('src')).toContain(SECOND_STORY_ID);
+    });
+
+    it('starts the next frame when the active frame unmounts', async () => {
+        const { container, rerender } = render(
+            <div>
+                <ScaledScreenFrame storyId={STORY_ID} label="First screen" href={SCREEN_HREF} />
+                <ScaledScreenFrame storyId={SECOND_STORY_ID} label="Second screen" />
+            </div>,
+        );
+
+        const [, secondBefore] = container.querySelectorAll('[data-scaled-screen-frame]');
+        expect(secondBefore.querySelector('iframe')?.getAttribute('src')).toBeFalsy();
+
+        rerender(
+            <div>
+                <ScaledScreenFrame storyId={SECOND_STORY_ID} label="Second screen" />
+            </div>,
+        );
+
+        await waitFor(() => {
+            const secondAfter = container.querySelector('[data-scaled-screen-frame]');
+            expect(secondAfter.querySelector('iframe')?.getAttribute('src')).toContain(SECOND_STORY_ID);
+        });
+    });
+
+    it('gives up its turn after the safety timeout if a story never finishes', () => {
+        vi.useFakeTimers();
+
+        const { container } = render(
+            <div>
+                <ScaledScreenFrame storyId={STORY_ID} label="First screen" href={SCREEN_HREF} />
+                <ScaledScreenFrame storyId={SECOND_STORY_ID} label="Second screen" />
+            </div>,
+        );
+
+        const [first, second] = container.querySelectorAll('[data-scaled-screen-frame]');
+        const firstIframe = first.querySelector('iframe');
+        firstIframe.contentWindow.__STORYBOOK_ADDONS_CHANNEL__ = {
+            last: () => undefined,
+            on: () => {},
+        };
+        fireEvent.load(firstIframe);
+        expect(second.querySelector('iframe')?.getAttribute('src')).toBeFalsy();
+
+        act(() => {
+            vi.advanceTimersByTime(TURN_TIMEOUT_MS);
+        });
+
+        expect(second.querySelector('iframe')?.getAttribute('src')).toContain(SECOND_STORY_ID);
+    });
+
+    it('releases the turn after load when no Storybook channel is reachable or storyFinished already fired', () => {
+        const { container, unmount } = render(
+            <div>
+                <ScaledScreenFrame storyId={STORY_ID} label="First screen" href={SCREEN_HREF} />
+                <ScaledScreenFrame storyId={SECOND_STORY_ID} label="Second screen" />
+            </div>,
+        );
+
+        const [first, second] = container.querySelectorAll('[data-scaled-screen-frame]');
+        fireEvent.load(first.querySelector('iframe'));
+        expect(second.querySelector('iframe')?.getAttribute('src')).toContain(SECOND_STORY_ID);
+        unmount();
+
+        const secondRun = render(
+            <div>
+                <ScaledScreenFrame storyId={STORY_ID} label="First screen" href={SCREEN_HREF} />
+                <ScaledScreenFrame storyId={SECOND_STORY_ID} label="Second screen" />
+            </div>,
+        );
+        const [firstPre, secondPre] = secondRun.container.querySelectorAll('[data-scaled-screen-frame]');
+        const preIframe = firstPre.querySelector('iframe');
+        preIframe.contentWindow.__STORYBOOK_ADDONS_CHANNEL__ = {
+            last: () => [{ storyId: STORY_ID }],
+            on: () => {},
+        };
+        fireEvent.load(preIframe);
+        expect(secondPre.querySelector('iframe')?.getAttribute('src')).toContain(SECOND_STORY_ID);
     });
 });

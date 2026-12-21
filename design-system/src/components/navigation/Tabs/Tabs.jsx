@@ -611,11 +611,11 @@ const Tabs = ({
     const listClasses = ['plus-tabs-list', alignmentClass(alignment)].filter(Boolean).join(' ');
 
     /*
-     * In menu mode there is no tablist to carry the strip's name, so it moves
-     * onto the trigger ("Views: Active") rather than sit on a root with no
-     * role, and each panel is labeled by the trigger.
+     * The strip's accessible name belongs on the tablist (not on the root box,
+     * which has no role). In menu mode there is no tablist, so `aria-label`
+     * moves onto the trigger ("Views: Active") and each panel is labeled by it.
      */
-    const { 'aria-label': stripLabel, ...rootProps } = props;
+    const { 'aria-label': stripLabel, 'aria-labelledby': stripLabelledBy, ...rootProps } = props;
     const selectedLabel = labelText(selectedTab?.props.children) || String(selectedTab ? tabKeyOf(selectedTab.props) : '');
     const panels = isMenu
         ? rest.map((child) => (React.isValidElement(child) && child.type === Panel
@@ -639,7 +639,8 @@ const Tabs = ({
                 select(originalKey, details);
             }}
             className={rootClasses}
-            {...(isMenu ? rootProps : props)}
+            {...(isMenu && stripLabelledBy !== undefined ? { 'aria-labelledby': stripLabelledBy } : {})}
+            {...rootProps}
         >
             <span ref={indicatorRef} className="plus-tabs-indicator" aria-hidden="true" />
             {isMenu ? (
@@ -663,6 +664,8 @@ const Tabs = ({
             ) : (
                 <SdkTabsList
                     ref={listRef}
+                    aria-label={stripLabel}
+                    aria-labelledby={stripLabelledBy}
                     className={listClasses}
                     onKeyDownCapture={collapses ? handleListKeyDown : undefined}
                 >

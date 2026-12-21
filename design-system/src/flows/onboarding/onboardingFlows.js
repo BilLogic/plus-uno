@@ -9,8 +9,8 @@ export const ONBOARDING_STATES_PREFIXES = {
     'Before you start': 'screens-login-before-you-start',
     'Try a demo': 'screens-login-try-a-demo',
     Home: 'screens-home-overview',
-    Journey: 'flows-login-journey',
-    AppJourney: 'flows-app-app-journey',
+    Journey: 'flows-onboarding-employment-access-journey',
+    AppJourney: 'flows-program-administration-no-blueprint-scenario-app-journey',
 };
 
 export const LOGIN_PART_LINKS = {
