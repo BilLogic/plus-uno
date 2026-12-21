@@ -201,7 +201,10 @@ export function loadFacts(root) {
   // tokens.json keeps each stylesheet's order for the docs; a lookup answers in name order.
   const tokenManifest = { ...stored, tokens: [...stored.tokens].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) };
   const inventions = optional('_inventions.json', { components: [], props: [], tokens: [] });
-  const templates = optional('_templates.json', { templates: [] }).templates;
+  const containersRaw = fs.existsSync(path.join(views, '_containers.json'))
+    ? readJson(path.join(views, '_containers.json'))
+    : optional('_templates.json', { containers: [] });
+  const containers = containersRaw.containers ?? containersRaw.templates ?? [];
   const placements = [
     ...placementsFromSlots(optional('_slots.json', { slots: [] })),
     ...optional('_placements.json', { placements: [] }).placements,
@@ -217,7 +220,7 @@ export function loadFacts(root) {
   const retired = retiredRenames();
 
   const records = new Map(componentManifest.components.map((c) => [c.name, c]));
-  const templateRows = new Map(templates.map((r) => [r.name, r]));
+  const containerRows = new Map(containers.map((r) => [r.name, r]));
   const tokenRecords = new Map(tokenManifest.tokens.map((t) => [t.name, t]));
   const inventedComponents = new Map(inventions.components.map((r) => [r.not, r]));
   const inventedProps = inventions.props.map((r) => ({ row: r, ...parsePropRow(r.not) })).filter((r) => r.component);
@@ -241,7 +244,7 @@ export function loadFacts(root) {
   const note = (row) => (row ? { replacement: [...row.use], why: row.why ?? null } : {});
 
   /**
-   * A component, pattern or barrel export, by its exported name. A pattern's
+   * A component, pattern or barrel export, by its exported name. A container's
    * group and summary are the hand-kept list's: the group it is filed under
    * and when to reach for it, which source cannot say.
    */
@@ -252,7 +255,7 @@ export function loadFacts(root) {
       const kind = record.kind ?? 'component';
       const aliasOf = kind === 'component' ? barrel.aliases[name] ?? null : null;
       const props = record.props ?? (aliasOf ? records.get(aliasOf)?.props ?? null : null);
-      const row = kind === 'template' ? templateRows.get(name) : undefined;
+      const row = (kind === 'container' || kind === 'template') ? containerRows.get(name) : undefined;
       return answer(name, 'exists', {
         kind,
         import: record.import,

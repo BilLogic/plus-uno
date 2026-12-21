@@ -40,15 +40,15 @@ test('a container whose title has a visible child fails', () => {
 test('a container with two agent files, or none, or one in the wrong place fails', () => {
   const m = agreeing();
   m.agentFiles = {
-    Panel: ['design-system/src/components/containers/Panel/index.md', 'design-system/agent-views/templates/Panel.md'],
+    Panel: ['design-system/src/components/containers/Panel/index.md', 'design-system/agent-views/containers/Panel.md'],
     Popup: [],
     Card: ['design-system/src/components/containers/Card/index.md'],
-    Section: ['design-system/agent-views/templates/Section.md'],
+    Section: ['design-system/agent-views/containers/Section.md'],
   };
   assert.deepEqual(checkRoster(m), [
-    'Panel has 2 generated agent files (design-system/src/components/containers/Panel/index.md, design-system/agent-views/templates/Panel.md); a container has exactly one',
+    'Panel has 2 generated agent files (design-system/src/components/containers/Panel/index.md, design-system/agent-views/containers/Panel.md); a container has exactly one',
     'Popup has 0 generated agent files (none); a container has exactly one',
-    "Section's agent file is design-system/agent-views/templates/Section.md; it belongs at design-system/src/components/containers/Section/index.md",
+    "Section's agent file is design-system/agent-views/containers/Section.md; it belongs at design-system/src/components/containers/Section/index.md",
   ]);
 });
 

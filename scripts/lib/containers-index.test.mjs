@@ -9,8 +9,8 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 /** What the facts answer for each name: a container, a component, or nothing. */
 const ANSWERS = {
-  Frame: { status: 'exists', kind: 'template', import: "import { Frame } from '@/components';", source: 'p/Frame.jsx' },
-  Card: { status: 'exists', kind: 'template', import: "import { Card } from '@/components';", source: 'p/Card.jsx' },
+  Frame: { status: 'exists', kind: 'container', import: "import { Frame } from '@/components';", source: 'p/Frame.jsx' },
+  Card: { status: 'exists', kind: 'container', import: "import { Card } from '@/components';", source: 'p/Card.jsx' },
   Popup: { status: 'exists', kind: 'component', import: "import { Popup } from '@/components';", source: 'c/Popup.jsx' },
 };
 const lookup = (name) => ANSWERS[name] ?? { status: 'unknown', kind: null, import: null, source: null };

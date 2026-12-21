@@ -34,7 +34,7 @@ export function deprecationOf(description) {
 
 /**
  * One record per barrel export, each with its `kind`: a `component` or a
- * `template` (container) from `@/components`. A component the barrel does not export is not part of the
+ * `container` from `@/components`. A component the barrel does not export is not part of the
  * public surface and is left out; an export with no parsed component (a hook,
  * a constant) is still listed, with `props: null`, so the manifest and the
  * existence index agree name for name.
@@ -42,6 +42,8 @@ export function deprecationOf(description) {
  * @param {{
  *   exports: string[],
  *   components: ParsedComponent[],
+ *   containers?: {name: string, from: string}[],
+ *   parsedContainers?: ParsedComponent[],
  *   templates?: {name: string, from: string}[],
  *   parsedTemplates?: ParsedComponent[],
  *   version: string,
@@ -52,22 +54,24 @@ export function deprecationOf(description) {
  *   defaults?: Record<string,string>, descriptions?: Record<string,string>,
  *   doc?: {implementedAs?: string, stories?: string[], tokens?: string[], subComponents?: object[], behavior?: object}}} ParsedComponent
  */
-export function buildComponentsManifest({ exports, components, templates = [], parsedTemplates = [], version }) {
+export function buildComponentsManifest({ exports, components, containers, parsedContainers, templates = [], parsedTemplates = [], version }) {
+  const extraContainers = containers ?? templates;
+  const parsedExtra = parsedContainers ?? parsedTemplates;
   const componentNames = new Set(exports);
-  for (const { name, from } of templates) {
+  for (const { name, from } of extraContainers) {
     if (componentNames.has(name)) throw new Error(`${name} is exported from both @/components and ${from}: one name, one record`);
   }
   const parsedComponents = new Map(components.map((c) => [c.name, c]));
-  const parsedTemplate = new Map(parsedTemplates.map((c) => [c.name, c]));
+  const parsedContainer = new Map(parsedExtra.map((c) => [c.name, c]));
   const records = [
     ...[...componentNames].map((name) => {
       const parsed = parsedComponents.get(name);
-      const kind = !templates.length && parsed?.group === 'containers' ? 'template' : 'component';
+      const kind = !extraContainers.length && parsed?.group === 'containers' ? 'container' : 'component';
       return recordOf(name, parsed, kind, '@/components');
     }),
-    ...templates.map(({ name, from }) => recordOf(name, parsedTemplate.get(name), 'template', from)),
+    ...extraContainers.map(({ name, from }) => recordOf(name, parsedContainer.get(name), 'container', from)),
   ];
-  // `behavior.uses` holds what the file imported from PLUS paths; only a component or template is a use, and never itself.
+  // `behavior.uses` holds what the file imported from PLUS paths; only a component or container is a use, and never itself.
   const known = new Set(records.map((r) => r.name));
   for (const r of records) if (r.behavior) r.behavior = { ...r.behavior, uses: r.behavior.uses.filter((n) => known.has(n) && n !== r.name) };
   return { version, components: records.sort(byName) };

@@ -29,7 +29,7 @@ test('one record per barrel export, in name order, with the import path', () => 
   assert.equal(m.components[0].import, "import { Button } from '@/components';");
 });
 
-test('a container in group containers is a record of kind template from @/components, with props from source', () => {
+test('a container in group containers is a record of kind container from @/components, with props from source', () => {
   const card = { ...button, name: 'Card', group: 'containers', source: 'design-system/src/components/containers/Card/Card.jsx' };
   const m = buildComponentsManifest({
     exports: ['Button', 'Card'],
@@ -38,30 +38,30 @@ test('a container in group containers is a record of kind template from @/compon
   });
   const [b, p] = m.components;
   assert.equal(b.kind, 'component');
-  assert.equal(p.kind, 'template');
+  assert.equal(p.kind, 'container');
   assert.equal(p.import, "import { Card } from '@/components';");
   assert.deepEqual(p.props.find((x) => x.name === 'appearance').values, ['primary', 'subtle']);
 });
 
-test('a template is a record of kind template, imported from its own barrel, with props from source', () => {
+test('a container is a record of kind container, imported from its own barrel, with props from source', () => {
   const card = { ...button, name: 'Card', group: 'containers', source: 'design-system/src/components/containers/Card/Card.jsx' };
   const m = buildComponentsManifest({
     exports: ['Button'],
-    templates: [{ name: 'Card', from: '@/components' }],
+    containers: [{ name: 'Card', from: '@/components' }],
     components: [button],
-    parsedTemplates: [card],
+    parsedContainers: [card],
     version: '0',
   });
   const [b, p] = m.components;
   assert.equal(b.kind, 'component');
-  assert.equal(p.kind, 'template');
+  assert.equal(p.kind, 'container');
   assert.equal(p.import, "import { Card } from '@/components';");
   assert.deepEqual(p.props.find((x) => x.name === 'appearance').values, ['primary', 'subtle']);
 });
 
-test('a name both a component and a template is refused', () => {
+test('a name both a component and a container is refused', () => {
   assert.throws(
-    () => buildComponentsManifest({ exports: ['Button'], templates: [{ name: 'Button', from: '@/components' }], components: [button], version: '0' }),
+    () => buildComponentsManifest({ exports: ['Button'], containers: [{ name: 'Button', from: '@/components' }], components: [button], version: '0' }),
     /Button is exported from both @\/components and @\/components/,
   );
 });

@@ -1,6 +1,6 @@
 /**
  * The "Containers" section of `design-system/agent-views/components/index.md`,
- * from `design-system/agent-views/_templates.json` and the DS facts.
+ * from `design-system/agent-views/_containers.json` and the DS facts.
  *
  * Agents read the component index as the existence list, so a container missing
  * from it reads as missing from the system: the ds-usage eval's agents wrote
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadFacts } from './ds-facts.mjs';
 
-export const CONTAINERS_FILE = 'design-system/agent-views/_templates.json';
+export const CONTAINERS_FILE = 'design-system/agent-views/_containers.json';
 
 /** Groups for a part the `@/components` barrel files with the containers that is not a container (Table, whose home is Text and data display). */
 export const NOT_CONTAINERS = new Set(['Data display']);
@@ -56,7 +56,7 @@ export function checkContainers(rows, { lookup, exists, required, pageOf }) {
     const extra = Object.keys(r).filter((k) => !ROW_FIELDS.has(k));
     if (extra.length) problems.push(`${r.name}: ${extra.map((k) => `\`${k}\``).join(', ')} come from source; a row keeps only group, name and use`);
     const answer = lookup(r.name);
-    if (answer.status !== 'exists' || !['template', 'component'].includes(answer.kind)) {
+    if (answer.status !== 'exists' || !['container', 'template', 'component'].includes(answer.kind)) {
       problems.push(`${r.name} is not a container or component the design system exports`);
       continue;
     }
@@ -90,14 +90,15 @@ export function renderContainers(rows, { from, lookup, pageOf }) {
 
 /** The committed list's rows. */
 export function readContainers(repoRoot) {
-  return JSON.parse(fs.readFileSync(path.join(repoRoot, CONTAINERS_FILE), 'utf8')).templates;
+  const data = JSON.parse(fs.readFileSync(path.join(repoRoot, CONTAINERS_FILE), 'utf8'));
+  return data.containers ?? data.templates;
 }
 
 /** The component index that renders the Containers table. */
 export const OVERVIEW_FILE = 'design-system/agent-views/components/index.md';
 
 /** Every container the facts hold: the containers and Table. */
-const containerNames = (facts) => facts.manifests.components.components.filter((c) => c.kind === 'template').map((c) => c.name);
+const containerNames = (facts) => facts.manifests.components.components.filter((c) => c.kind === 'container' || c.kind === 'template').map((c) => c.name);
 
 /** The committed list, read against the real facts and the rendered index. */
 export function checkCommitted(repoRoot) {

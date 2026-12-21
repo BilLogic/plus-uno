@@ -74,10 +74,10 @@ test('a bare accept or dismiss does not route to the AI suggests, you decide pag
   assert.ok(hit.includes('AI suggests, you decide'));
 });
 
-test('find answers "card" with Card as a template from @/components', () => {
-  const { results, next } = lookup.find('card');
-  const card = results.find((r) => r.name === 'Card');
-  assert.equal(card.kind, 'template');
+test('find answers "card" with Card as a container from @/components', () => {
+  const result = lookup.find('card');
+  const card = result.results.find((r) => r.name === 'Card');
+  assert.equal(card.kind, 'container');
   assert.equal(card.import, "import { Card } from '@/components';");
   assert.match(next, /ds_get/);
 });
@@ -202,13 +202,13 @@ test('tokens returns steps with intent and leaves primitives out', () => {
 
 
 /** A lookup over a tree whose index lacks a layer: its pages' topics, its pages, or its flows. */
-function lookupWithout(tmp, { templates = false, patterns = false, flows = false } = {}) {
+function lookupWithout(tmp, { containers = false, patterns = false, flows = false } = {}) {
   const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
-  const gone = [templates && 'design-system/agent-views/templates/', templates && 'design-system/src/components/containers/', patterns && 'design-system/agent-views/patterns/'].filter(Boolean);
+  const gone = [containers && 'design-system/agent-views/containers/', containers && 'design-system/agent-views/templates/', containers && 'design-system/src/components/containers/', patterns && 'design-system/agent-views/patterns/'].filter(Boolean);
   for (const [topic, rel] of Object.entries(index.topics)) if (gone.some((g) => rel.startsWith(g))) delete index.topics[topic];
-  index.contextPages = index.contextPages.filter((p) => !(templates && p.kind === 'template') && !(patterns && p.kind === 'pattern'));
+  index.contextPages = index.contextPages.filter((p) => !(containers && (p.kind === 'container' || p.kind === 'template')) && !(patterns && p.kind === 'pattern'));
   if (patterns) for (const edge of Object.values(index.backEdges)) edge.governedBy = [];
-  if (templates) for (const edge of Object.values(index.backEdges)) edge.usedIn = [];
+  if (containers) for (const edge of Object.values(index.backEdges)) edge.usedIn = [];
   if (flows) index.flows = [];
   fs.mkdirSync(path.join(tmp, path.dirname(DS_INDEX)), { recursive: true });
   fs.writeFileSync(path.join(tmp, DS_INDEX), serializeDsIndex(index));
@@ -225,22 +225,22 @@ test('on the real index the orientation, the instructions and the tool descripti
   assert.deepEqual(tools(toolsFor(lookup.features, lookup.hasTopic)), ORIENTATION_FIXTURE.tools);
 });
 
-test('a tree without template pages, pattern pages or flows sends an orientation and tool descriptions that name none of them', () => {
+test('a tree without container pages, pattern pages or flows sends an orientation and tool descriptions that name none of them', () => {
   const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-orientation-'));
   try {
-    const bare = lookupWithout(tmp, { templates: true, patterns: true, flows: true });
+    const bare = lookupWithout(tmp, { containers: true, patterns: true, flows: true });
     const text = [bare.guide().text, instructionsFor(bare.features), JSON.stringify(toolsFor(bare.features, bare.hasTopic))].join('\n');
-    assert.doesNotMatch(text, /ds_guide\("(?:templates|patterns|frame|flow)|<pattern>|Frame with the PLUS Sidebar|A screen starts from a template|"filter"|nearest Flow|"flow <name>"|"flows"/);
-    assert.doesNotMatch(bare.guide().text, /^1\. Template|^\d\. Blocks/m);
+    assert.doesNotMatch(text, /ds_guide\("(?:containers|templates|patterns|frame|flow)|<pattern>|Frame with the PLUS Sidebar|A screen starts from a container|"filter"|nearest Flow|"flow <name>"|"flows"/);
+    assert.doesNotMatch(bare.guide().text, /^1\. Container|^\d\. Blocks/m);
     assert.match(bare.guide().text, /^Build in three stages:\n1\. Pieces/m, 'the stages are renumbered');
     assert.match(bare.guide().text, /^- Build new interactive behavior on @ui-sdk\/react/m);
     assert.match(bare.guide().text, /^1\. Pieces — .*\n2\. Polish — .*\n3\. Motion — /m);
     assert.match(bare.guide().text, /^PLUS design system: the React components and tokens every/);
-    // A layer left in keeps its words: templates and Frame stay when only the patterns and flows go.
+    // A layer left in keeps its words: containers and Frame stay when only the patterns and flows go.
     const some = lookupWithout(tmp, { patterns: true, flows: true });
-    assert.match(some.guide().text, /^1\. Template — .*\(a brief or component list returns the kit\), ds_guide\("templates"\)$/m);
+    assert.match(some.guide().text, /^1\. Container — .*\(a brief or component list returns the kit\), ds_guide\("containers"\)$/m);
     assert.doesNotMatch(some.guide().text, /Blocks|nearest Flow/);
-    assert.match(some.guide().text, /Template, then pieces; build new/);
+    assert.match(some.guide().text, /Container, then pieces; build new/);
     const noFlows = lookupWithout(tmp, { flows: true });
     assert.doesNotMatch(noFlows.guide().text, /nearest Flow|flow <name>/);
     assert.match(noFlows.guide().text, /ds_guide\("patterns"\)/);
@@ -251,18 +251,18 @@ test('a tree without template pages, pattern pages or flows sends an orientation
 
 test('guide returns the orientation, a guideline and a rule section', () => {
   assert.equal(lookup.guide().text, ORIENTATION);
-  assert.match(ORIENTATION, /Template, then blocks, then pieces/);
+  assert.match(ORIENTATION, /Container, then blocks, then pieces/);
   // The barrel is named: a missing index into BARRELS renders as the word `undefined`.
   assert.doesNotMatch(ORIENTATION, /undefined/);
   assert.match(ORIENTATION, /^- @\/components: all components and containers/m);
-  assert.equal(lookup.guide('layout').path, 'design-system/agent-views/templates/TemplatesOverview.md');
-  assert.equal(lookup.guide('layout formulas').path, 'design-system/agent-views/templates/TemplatesOverview.md');
+  assert.equal(lookup.guide('layout').path, 'design-system/agent-views/containers/TemplatesOverview.md');
+  assert.equal(lookup.guide('layout formulas').path, 'design-system/agent-views/containers/TemplatesOverview.md');
   assert.equal(lookup.guide('a11y').path, 'design-system/agent-views/foundations/Accessibility.md');
   assert.match(lookup.guide('no-raw-literal').text, /^## ds\/no-raw-literal/);
   assert.ok(lookup.guide('nope').topics.includes('layout'));
 });
 
-test('guide answers pattern, template and foundation topics and situation aliases, with brief form by default and full page on request', () => {
+test('guide answers pattern, container and foundation topics and situation aliases, with brief form by default and full page on request', () => {
   for (const alias of ['filtering', 'filter', 'filters']) {
     const g = lookup.guide(alias);
     assert.equal(g.path, 'design-system/agent-views/patterns/Filtering.md', alias);
@@ -279,9 +279,9 @@ test('guide answers pattern, template and foundation topics and situation aliase
   assert.match(fullFiltering.text, /^## Best practices$/m);
   assert.equal(lookup.guide('filtering --full').text, fullFiltering.text);
 
-  for (const alias of ['layout', 'page', 'pages', 'templates', 'template']) {
+  for (const alias of ['layout', 'page', 'pages', 'containers', 'container', 'templates', 'template']) {
     const g = lookup.guide(alias);
-    assert.equal(g.path, 'design-system/agent-views/templates/TemplatesOverview.md', alias);
+    assert.equal(g.path, 'design-system/agent-views/containers/TemplatesOverview.md', alias);
     assert.equal(g.brief, true, `${alias} is brief by default`);
     assert.match(g.text, /^## Which container for which job$/m, alias);
     assert.match(g.text, /^## Sections$/m, alias);
@@ -448,7 +448,7 @@ test('get --section behavior returns the ui-sdk parts, states and events, and a 
   assert.equal(lookup.get(['Modal'], 'behavior').records[0].behavior, sectionsOf(lookup.get(['Modal']).records[0].text, ['Behavior']));
 });
 
-test('component lookups expose capped template and pattern back-edges in every answer', () => {
+test('component lookups expose capped container and pattern back-edges in every answer', () => {
   const full = lookup.get('SearchField').records[0];
   assert.match(full.text, /\*\*Used in:\*\*.*Section/);
   assert.match(full.text, /\*\*Governed by:\*\*.*Search/);
@@ -464,33 +464,33 @@ test('component lookups expose capped template and pattern back-edges in every a
 test('a brief or three component names returns a screen kit in one answer', () => {
   for (const query of ['Build a student list screen with search and filters', 'Frame Sidebar Page PageHeader Section Table Panel']) {
     const result = lookup.find(query);
-    assert.equal(result.kit.template.kind, 'template');
+    assert.equal(result.kit.container.kind, 'container');
     assert.ok(result.kit.patterns.length);
     if (query.startsWith('Build')) assert.ok(result.kit.patterns.some((p) => p.name === 'Filtering'));
     assert.ok(result.kit.components.length >= 3);
     assert.ok(result.kit.tokenRoles.some((r) => r.role === 'stack' && r.steps.length));
     const text = render('find', result);
-    for (const label of ['Template:', 'Patterns:', 'Components:', 'Token roles:']) assert.ok(text.includes(label), query);
-    assert.match(result.next, /template/i);
+    for (const label of ['Container:', 'Patterns:', 'Components:', 'Token roles:']) assert.ok(text.includes(label), query);
+    assert.match(result.next, /container/i);
   }
   assert.equal(lookup.find('SearchField FilterButton').kit, undefined);
 });
 
-test('a tree whose index has no template pages answers a brief with a kit that names no template', () => {
-  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-no-templates-'));
+test('a tree whose index has no container pages answers a brief with a kit that names no container', () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-no-containers-'));
   try {
     const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
-    index.contextPages = index.contextPages.filter((p) => p.kind !== 'template');
+    index.contextPages = index.contextPages.filter((p) => p.kind !== 'container' && p.kind !== 'template');
     fs.mkdirSync(path.join(tmp, path.dirname(DS_INDEX)), { recursive: true });
     fs.writeFileSync(path.join(tmp, DS_INDEX), serializeDsIndex(index));
     const bare = createLookup(tmp);
     for (const query of ['Build a student list screen with search and filters', 'Frame Sidebar Page PageHeader Section Table Panel', 'a form in a modal']) {
       const result = bare.find(query);
       assert.ok(result.kit, query);
-      assert.equal(result.kit.template, undefined, query);
+      assert.equal(result.kit.container, undefined, query);
       assert.ok(result.kit.components.length, query);
-      assert.doesNotMatch(render('find', result), /^Template:/m, query);
-      assert.doesNotMatch(result.next, /Start from that template/, query);
+      assert.doesNotMatch(render('find', result), /^Container:/m, query);
+      assert.doesNotMatch(result.next, /Start from that container/, query);
     }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -524,44 +524,44 @@ test('a form brief on a tree with no pattern pages gets no ds_guide("forms") nex
       assert.match(lookup.find(query).next, /ds_guide\("forms"\) picks the form's host/, query);
       const bare = lookupWithout(tmp, { patterns: true });
       const result = bare.find(query);
-      assert.ok(result.kit?.template, `${query}: still a kit with a template`);
+      assert.ok(result.kit?.container, `${query}: still a kit with a container`);
       assert.doesNotMatch(result.next, /ds_guide\("forms"\)/, query);
-      assert.match(result.next, /Start from that template/, query);
+      assert.match(result.next, /Start from that container/, query);
     }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
 
-test('a kit whose template is Frame names the Sidebar line it passes; a kit in another template does not', () => {
+test('a kit whose container is Frame names the Sidebar line it passes; a kit in another container does not', () => {
   for (const query of ['Build a student list screen with search and filters', 'add availability form']) {
     const result = lookup.find(query);
-    assert.equal(result.kit.template.name, 'Frame', query);
-    assert.match(result.kit.template.sidebar, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/, query);
+    assert.equal(result.kit.container.name, 'Frame', query);
+    assert.match(result.kit.container.sidebar, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/, query);
     const text = render('find', result);
-    const at = text.split('\n').findIndex((l) => l.startsWith('Template: Frame'));
+    const at = text.split('\n').findIndex((l) => l.startsWith('Container: Frame'));
     const sidebar = text.split('\n').slice(at).find((l) => l.trim().startsWith('Sidebar:'));
-    assert.ok(sidebar, `${query}: no Sidebar line under the Template line`);
+    assert.ok(sidebar, `${query}: no Sidebar line under the Container line`);
     assert.match(sidebar, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/);
   }
   const modal = lookup.find('create student form in a modal with name and grade');
-  assert.equal(modal.kit.template.name, 'Modal');
-  assert.equal(modal.kit.template.sidebar, undefined);
+  assert.equal(modal.kit.container.name, 'Modal');
+  assert.equal(modal.kit.container.sidebar, undefined);
   assert.doesNotMatch(render('find', modal), /^\s*Sidebar: /m);
   assert.match(ORIENTATION, /sidebar=\{<Sidebar user activeId \/>\}/);
 });
 
-test('situation patterns lead their components and templates have their own result kind', () => {
+test('situation patterns lead their components and containers have their own result kind', () => {
   for (const [query, name] of [['narrow a list', 'Filtering'], ['nothing to show', 'Empty'], ['confirm before deleting', 'Common actions']]) {
     const first = lookup.find(query).results[0];
     assert.equal(first.kind, 'pattern', query);
     assert.equal(first.name, name, query);
   }
-  assert.equal(lookup.find('Frame').results[0].kind, 'template');
+  assert.equal(lookup.find('Frame').results[0].kind, 'container');
 });
 
-test('a clean check names the template and pattern fit limit', () => {
-  assert.match(lookup.check({ code: 'export const value = 1;', path: 'prototypes/a.js' }).next, /[Tt]emplate.*pattern fit is not checked/);
+test('a clean check names the container and pattern fit limit', () => {
+  assert.match(lookup.check({ code: 'export const value = 1;', path: 'prototypes/a.js' }).next, /[Cc]ontainer.*pattern fit is not checked/);
 });
 
 test('a cold lookup reads only ds-index.json for find, get, tokens and guide, even when no source or guide files exist on disk', () => {
@@ -629,12 +629,12 @@ test('editing a docs page, component, guideline or rule doc without regenerating
   }
 });
 
-test('a template answers under its new name from @/components, as a template, and its old name still answers', () => {
+test('a container answers under its name from @/components, as a container', () => {
   const answer = (n) => lookup.get([n]).records[0];
   for (const name of ['Frame', 'Page', 'Section', 'Card', 'Modal', 'Panel']) {
     const a = answer(name);
     assert.equal(a.status, 'exists', name);
-    assert.equal(a.kind, 'template', name);
+    assert.equal(a.kind, 'container', name);
     assert.equal(a.import, `import { ${name} } from '@/components';`);
   }
   const table = answer('Table');
@@ -644,7 +644,7 @@ test('a template answers under its new name from @/components, as a template, an
   assert.equal(answer('Section').status, 'exists');
   assert.equal(answer('Card').status, 'exists');
   assert.equal(answer('Popup').status, 'exists');
-  assert.ok(lookup.find('Section').results.some((r) => r.name === 'Section' && r.kind === 'template'));
+  assert.ok(lookup.find('Section').results.some((r) => r.name === 'Section' && r.kind === 'container'));
 });
 
 test('the check accepts container imports from @/components', () => {

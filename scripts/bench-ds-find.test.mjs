@@ -286,8 +286,8 @@ test('a pattern page with no Best practices section degrades to the pointer alon
   assert.ok(!nextLine || !nextLine.startsWith('    '), `Overview with no rules did not degrade to pointer alone; followed by: ${nextLine}`);
 });
 
-test("a template's slot names are its content slots: settings and Planned rows are left out", async () => {
-  const { extractTemplateSlots } = await import('./lib/component-context.mjs');
+test("a container's slot names are its content slots: settings and Planned rows are left out", async () => {
+  const { extractContainerSlots } = await import('./lib/component-context.mjs');
   const table = [
     '| Slot or prop | Holds |',
     '| --- | --- |',
@@ -299,6 +299,6 @@ test("a template's slot names are its content slots: settings and Planned rows a
     '| `status` | Planned. Not built yet. |',
   ].join('\n');
   const record = { props: [{ name: 'trigger', type: 'node' }, { name: 'width', type: 'enum' }, { name: 'panel', type: 'node' }, { name: 'panelKind', type: 'enum' }, { name: 'rows', type: 'arrayOf' }] };
-  assert.deepEqual(extractTemplateSlots(table, record), ['trigger', 'panel', 'rows', 'docsOnly']);
-  assert.deepEqual(extractTemplateSlots(undefined, record), []);
+  assert.deepEqual(extractContainerSlots(table, record), ['trigger', 'panel', 'rows', 'docsOnly']);
+  assert.deepEqual(extractContainerSlots(undefined, record), []);
 });
