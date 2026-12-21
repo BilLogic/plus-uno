@@ -75,10 +75,14 @@ const readComponentCode = (sourceRel, repoRoot, files) => {
   return { code: chunks.join('\n'), own: own.join('\n') };
 };
 
-const hasAgentLayer = ({ code }) => /@ui-sdk\/react\/|useAgentLayer\(|definePrimitive\(/.test(code);
+const OTHER_BEHAVIOR_LIBS = /@(?:base-ui|radix-ui|headlessui)\/|react-aria/;
+
+const hasAgentLayer = ({ code, own }) =>
+  /@ui-sdk\/react\/|useAgentLayer\(|definePrimitive\(/.test(code) && !OTHER_BEHAVIOR_LIBS.test(own);
 
 const isInteractive = (code) =>
   /@ui-sdk\/react|definePrimitive\b|useAgentLayer\b/.test(code) ||
+  OTHER_BEHAVIOR_LIBS.test(code) ||
   /<(button|input|select|textarea)\b/.test(code) ||
   /<a\b[^>]*\bhref/.test(code) ||
   /\brole=["'](button|checkbox|radio|switch|tab|slider|combobox|listbox|menu|menuitem|dialog|alertdialog|textbox|spinbutton|grid|tree|option)["']/.test(code) ||
