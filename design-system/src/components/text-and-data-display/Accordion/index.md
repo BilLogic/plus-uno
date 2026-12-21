@@ -19,8 +19,8 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 ## Usage
 
 Use `Accordion` when a page carries several long, independent sections and only
-one of them matters at a time — a settings page, a FAQ, the optional detail
-under a form. Each item is collapsed until asked for, so the page keeps its
+one of them matters at a time — a settings page, a FAQ; optional fields allowed,
+required never. Each item is collapsed until asked for, so the page keeps its
 shape and the headers stay a readable index of what is there.
 
 It is uncontrolled by default: give it `defaultValue` and it tracks the open
@@ -44,6 +44,15 @@ Accordion reads these motion tokens and no literal duration or curve.
 - For switching between alternative views of the same content, use `Tabs`.
 
 ## Best practices
+
+### What goes in a body {#what-goes-in-a-body}
+
+1. Allowed: body text, short lists, links, small read-only groups of facts.
+2. Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
+3. Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
+4. A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
+5. A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
+6. Headers say what's inside, at a heading level that fits the page.
 
 ### Open one section at a time. {#open-one-section-at-a-time}
 
