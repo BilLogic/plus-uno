@@ -277,7 +277,7 @@ export function speaksTokens(query) {
   const ql = String(query ?? '').trim().toLowerCase();
   return ql.startsWith('--') || (ql.match(/[a-z0-9]+/g) ?? []).some((w) => TOKEN_WORDS.has(w));
 }
-const SECTIONS = ['props', 'usage', 'practices', 'a11y', 'figma'];
+const SECTIONS = ['props', 'usage', 'practices', 'a11y', 'behavior', 'figma'];
 /** A page section as `get` prints it: its heading, then its text. */
 const headed = (page, title) => {
   const text = sectionText(page, title);

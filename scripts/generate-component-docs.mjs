@@ -35,6 +35,7 @@ import { varReferencePattern } from '../design-system/src/lib/tokens.mjs';
 import { readBarrel } from './lib/ds-facts.mjs';
 import { DS_GLOSSARY, aliasInputs, searchAliases } from './lib/ds-vocabulary.mjs';
 import { buildComponentsManifest, serializeManifest } from './lib/agent-manifests.mjs';
+import { behaviorOf } from './lib/component-behavior.mjs';
 import { AGENT_ROOT } from './agent-views-paths.js';
 import { enumValuesOf } from './lib/enum-values.mjs';
 import { coverage as coverageTotals, describeGap, gapKeys } from './lib/doc-coverage.mjs';
@@ -403,6 +404,7 @@ function parseEntry({ name, group, jsx }) {
     ...(stories ? { stories: storyExports(stories) } : {}),
     ...(tokens.length ? { tokens } : {}),
     ...(subs.length ? { subComponents: subs } : {}),
+    behavior: behaviorOf(source, props),
   };
   return { entry, gaps };
 }

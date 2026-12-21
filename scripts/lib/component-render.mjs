@@ -25,7 +25,7 @@
  * type grids and Anatomy, Parts, its Slots and Sizes, and Content guidelines; a
  * component with a row in the motion registry adds a Motion line to the header
  * facts and a Motion section after Usage. Then the facts derived from source:
- * props, variants, sub-components, tokens touched, the Figma set and node. No raw
+ * props, variants, sub-components, behavior (ui-sdk parts, agent layer, states, events), tokens touched, the Figma set and node. No raw
  * Figma URL and no hint about which tool to call next: an adapter that wants a
  * hint adds it.
  */
@@ -34,6 +34,7 @@ import path from 'node:path';
 import { contextLabel, contextLines, contextList } from './component-context.mjs';
 
 import { AUTHORED_SECTIONS, coverageOf } from './authored-coverage.mjs';
+import { behaviorLines } from './component-behavior.mjs';
 import { sectionText } from './docs-page.mjs';
 import { motionLineOf, motionRowOf, motionSectionOf } from './tokens/motion-docs.mjs';
 
@@ -45,6 +46,7 @@ export const SECTION_TITLES = {
   usage: ['Usage', 'Alternatives', 'Related', 'Anatomy', 'Width behavior', 'Widths', 'Placement', 'Composition', 'Key states', 'Parts', 'Slots', 'Sizes', 'Content guidelines'],
   practices: ['Best practices'],
   a11y: ['Accessibility'],
+  behavior: ['Behavior'],
   figma: ['Figma'],
 };
 
@@ -207,6 +209,7 @@ export function renderComponent(facts, docs, edges) {
       if (sub.props.length) d += propsTable(sub.props);
     }
   }
+  if (facts.behavior) d += `## Behavior\n\n${behaviorLines(facts.behavior).join('\n')}\n\n`;
   if (facts.tokens?.length) {
     d += `## Tokens touched\n\n${facts.tokens.map(code).join(' · ')}\n\n`;
     d += `From ${code(sibling(facts.source, '.scss'))}. Override these through the token layer, never with a literal.\n\n`;
