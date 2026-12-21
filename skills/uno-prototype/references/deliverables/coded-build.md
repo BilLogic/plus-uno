@@ -34,19 +34,20 @@ b. Scaffold: `bash skills/uno-prototype/scripts/scaffold-prototype.sh <slug>`
 c. **Follow the staged build** (`design-system/guidelines/overview.md`):
    **1. Container → 2. Blocks → 3. Pieces → 4. Polish → 5. Motion**.
    Look names up with `ds find` / `ds get` / `ds tokens` (or MCP tools),
-   the kit's worked example (`ds guide flow <name>`) first.
+   the kit's worked example (`ds guide flow <name>`) first. Read a component's
+   behavior (`ds get <name> --section behavior`) before building on it.
+   New interactive behavior: describe the interaction, build the smallest
+   version, check it, then refine.
 d. **One human check-in after the Container stage.** Once Stage 1 is
    in place — the outer shell (`Frame` with `Sidebar`, `Page`, `Modal`,
    `Panel`, `Popup`) and what fills each slot — pause for one check-in with the
    designer before building Blocks, Pieces, Polish and Motion. Headless runs
    continue through all five stages in one pass.
-e. **Reuse ladder (method §4):** take the lowest rung that fits; a local
-   component goes under `prototypes/<slug>/src/components/`.
+e. **Reuse ladder (method §4):** take the lowest rung that fits.
 f. Playground or WIP pages in Figma → summon **writers/figma**
    (obeys `docs/connectors/figma/overview.md`).
 
-`AGENTS.md` § Hard rules apply in full; `ds check` (`check:ds-usage`) is their
-gate in code. Build only what the plan names.
+`AGENTS.md` § Hard rules apply in full; `ds check` is their gate in code. Build only what the plan names.
 
 ## Outside plus-uno
 
@@ -67,8 +68,7 @@ dials, nothing from the won't-include list):
    `design-system/agent-views/components/index.md` to verify container and
    pattern fit.
 2. **Exit check**: the post-edit hook catches escapes as you edit; run one exit
-   `npm run ds -- check prototypes/{project}` (`npm run check:ds-usage -- prototypes/{project}`)
-   and fix what it reports. Each finding names its fix; the rules are
+   `npm run ds -- check prototypes/{project}` and fix what it reports. Each finding names its fix; the rules are
    `docs/engineering/ds-usage-rules.md`.
 
 The rest of the check set — a runtime without Storybook MCP or a browser runs
@@ -87,6 +87,6 @@ the shape script and records the rest as unavailable, not as failures:
 
 **Exit (required):** done means **reviewers/ds-lens** has run and each
 finding is fixed or listed with its rule. The report lists both; manifest: fidelity · tools · PRD link · `ds check`
-(`check:ds-usage`) result (`clean` or escapes) · sample rows that broke a PRD
+result (`clean` or escapes) · sample rows that broke a PRD
 rule · other
 failures. Then `skills/uno-review` (stage lens).

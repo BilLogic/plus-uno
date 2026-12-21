@@ -28,7 +28,8 @@ produced directly (`canvas-artifact.md`); this spec route serves the tools below
     invented behavior there (missing-context gate, method §4: if grounding
     lacks a state, ask, don't invent);
   - **the specific behavior under test** — which interaction must actually
-    work, at which fidelity dial setting.
+    work, at which fidelity dial setting, described step by step. Ask the tool
+    for the smallest version first, to check it, then to refine.
 - **What is out of scope** — name it explicitly so the tool doesn't invent it
   (the won't-include list travels into the spec).
 - End with the embedded **self-check block** (method §3): brief card + dial
