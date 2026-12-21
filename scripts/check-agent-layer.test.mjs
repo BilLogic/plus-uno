@@ -63,7 +63,7 @@ test('display-only component passes without an exception', () => {
   assert.deepEqual(findingsOf(facts, [], root), []);
 });
 
-test('excepted component passes while unmigrated and fails as stale once it passes', () => {
+test('excepted component passes while it needs the exception and fails as stale once it passes', () => {
   const root = makeFixture({
     'design-system/src/components/inputs/Old/Old.jsx': 'export const Old = ({ onClick }) => <button onClick={onClick}>Old</button>;\n',
     'design-system/src/components/inputs/Migrated/Migrated.jsx': "import { Button } from '@ui-sdk/react/button';\nexport const Migrated = () => <Button>New</Button>;\n",
@@ -75,8 +75,8 @@ test('excepted component passes while unmigrated and fails as stale once it pass
     ],
   };
   const allowed = [
-    { at: 'Old', reason: 'component has not moved to ui-sdk yet; keep until its migration ticket' },
-    { at: 'Migrated', reason: 'component has not moved to ui-sdk yet; keep until its migration ticket' },
+    { at: 'Old', reason: 'draws Button, which has the agent layer; the check reads only its own files' },
+    { at: 'Migrated', reason: 'draws Button, which has the agent layer; the check reads only its own files' },
   ];
   const found = findingsOf(facts, allowed, root);
   assert.equal(found.length, 1);

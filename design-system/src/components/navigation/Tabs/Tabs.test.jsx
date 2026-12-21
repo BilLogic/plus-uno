@@ -4,7 +4,7 @@
  * ui-sdk owns the WAI-ARIA tabs pattern itself (roving tabindex, arrow-key
  * navigation, the `aria-controls`/`aria-labelledby` pairing) — these tests
  * cover this wrapper's own contract: the `value`/`defaultValue`/`onValueChange`
- * and legacy `eventKey`/`activeKey`/`onSelect` vocabulary, the appearance/alignment
+ * and the deprecated `eventKey`/`activeKey`/`onSelect` aliases, the appearance/alignment
  * classes, the narrow forms, and that arbitrary props still reach the underlying tab.
  */
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
@@ -104,7 +104,7 @@ describe('Tabs — panels', () => {
         expect(screen.getByRole('tabpanel')).not.toHaveAttribute('tabindex');
     });
 
-    it('supports numeric keys, keeps last value when value becomes undefined, and supports legacy props', () => {
+    it('supports numeric keys, and keeps the last value when value becomes undefined', () => {
         const onValueChange = vi.fn();
         const { rerender } = render(
             <Tabs value={1} onValueChange={onValueChange}>

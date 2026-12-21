@@ -165,9 +165,9 @@ DropdownControlledToggle.play = async ({ canvasElement }) => {
     await waitFor(() => expect(state).toHaveTextContent('open'));
     await waitFor(() => expect(toggle).toHaveAttribute('aria-expanded', 'true'));
 
-    // Base UI's own trigger swallows a second mousedown within 200ms of the
-    // first as a double-click guard, so the toggle-closed click below has to
-    // land after that window, not immediately back to back with the first.
+    // Pause so the toggle-closed click below is a new click, not a
+    // double-click on the first. Kept from before the move to ui-sdk; not
+    // re-tested without the pause.
     await new Promise((resolve) => { setTimeout(resolve, 250); });
 
     // The defect: before #207 this click changed nothing at all.

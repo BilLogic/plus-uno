@@ -100,7 +100,7 @@ describe('CheckboxGroup', () => {
         expect(onValueChange).toHaveBeenLastCalledWith([1, 3]);
     });
 
-    it('supports disabled options, required, invalid and legacy onChange', async () => {
+    it('supports disabled options, required, invalid and the deprecated onChange', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
 

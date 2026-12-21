@@ -81,7 +81,7 @@ describe('SpotlightAction', () => {
     });
 });
 
-describe('Spotlight dismissal, target forms, legacy props, and agent layer', () => {
+describe('Spotlight dismissal, target forms, and agent layer', () => {
     it('calls onDismiss on Escape and outside press when dismissible, and ignores them when dismissible={false}', async () => {
         const user = userEvent.setup();
         const onDismiss = vi.fn();

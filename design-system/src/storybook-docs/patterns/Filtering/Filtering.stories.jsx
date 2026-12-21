@@ -35,7 +35,7 @@ const INSET = 16;
 /**
  * A picture at `width`, with a little room inside the stage that clips it. A menu held open from the first trigger
  * hangs 15 px past that trigger's start (a 160 menu on a 145 trigger) and the layer keeps an 8 px screen gap: with
- * the Section flush to the clip edge only 15 px was there and the end alignment overflowed by 0.3 px, so Base UI
+ * the Section flush to the clip edge only 15 px was there and the end alignment overflowed by 0.3 px, so the layer
  * flipped it to the start edge. That is the settled answer, but the first measure, taken as the stage lays out,
  * sometimes still read "end", so Tier 1 passed or failed by timing. With the room, "end" fits at every measure. An
  * app's Section sits beside a Sidebar and has this room already.

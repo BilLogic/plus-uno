@@ -66,7 +66,7 @@ describe('EvidenceBlock', () => {
         expect(screen.queryByRole('button', { name: /conversation around it/ })).toBeNull();
     });
 
-    it('can be controlled with open/onOpenChange and still supports legacy isExpanded/defaultExpanded/onToggle', () => {
+    it('can be controlled with open/onOpenChange and still supports the deprecated isExpanded/defaultExpanded/onToggle', () => {
         const onOpenChange = vi.fn();
         const onToggle = vi.fn();
         const { rerender } = render(excerpt({ open: false, onOpenChange, onToggle }));
