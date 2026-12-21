@@ -193,14 +193,18 @@ const isPlusPath = (spec) => spec.startsWith('.') || /^(?:@|@plus-ds)\/(?:compon
 /**
  * @param {string} source  the component's file
  * @param {{name: string, type: string}[]} props  its parsed props
+ * @param {string[]} [helpers]  the texts of the helper files it reaches; their `@ui-sdk/react/*` imports count as parts
  */
-export function behaviorOf(source, props) {
+export function behaviorOf(source, props, helpers = []) {
   const parts = new Set();
   const uses = new Set();
   for (const { clause, spec } of importsOf(source)) {
     const sdk = spec.match(/^@ui-sdk\/(.+)$/);
     if (sdk) parts.add(sdk[1]);
     else if (isPlusPath(spec)) for (const name of plusNames(clause)) uses.add(name);
+  }
+  for (const text of helpers) {
+    for (const { spec } of importsOf(text)) if (/^@ui-sdk\/react\//.test(spec)) parts.add(spec.slice('@ui-sdk/'.length));
   }
   return {
     parts: [...parts].sort(),
@@ -217,8 +221,10 @@ export function behaviorLines(b) {
   const list = (xs) => xs.map(code).join(', ');
   const lines = [];
   const uses = b.uses?.length ? `Composes: ${list(b.uses)}.` : '';
+  // An agent layer is not a part: say so, so "No ui-sdk part." never sits as a bare line above one.
+  const agentOnly = b.agent?.length ? ', agent layer only' : '';
   if (b.parts.length) lines.push(`ui-sdk: ${list(b.parts)}.${uses && ` ${uses}`}`);
-  else lines.push(uses ? `No ui-sdk part of its own. ${uses}` : 'No ui-sdk part.');
+  else lines.push(uses ? `No ui-sdk part of its own${agentOnly}. ${uses}` : `No ui-sdk part${agentOnly}.`);
   for (const a of b.agent ?? []) {
     const bits = [a.state && `state ${list(a.state)}`, a.actions && `actions ${list(a.actions)}`].filter(Boolean);
     lines.push(`Agent layer ${code(a.name)}${bits.length ? `: ${bits.join('; ')}` : ''}.`);

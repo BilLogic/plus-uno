@@ -440,7 +440,7 @@ test('a get section is that part of the same text', () => {
 
 test('get --section behavior returns the ui-sdk parts, states and events, and a part-less component says so', () => {
   const modal = render('get', lookup.get(['Modal'], 'behavior'));
-  assert.match(modal, /^# Modal\n\nimport \{ Modal \} from '@\/templates';\n\n## Behavior\n\nui-sdk: `react\/dialog`\./);
+  assert.match(modal, /^# Modal\n\nimport \{ Modal \} from '@\/templates';\n\n[\s\S]*## Behavior\n\nui-sdk: `react\/dialog`, `react\/primitive`\. Composes: `Dialog`\./);
   assert.match(modal, /\nStates: .*`open`/);
   assert.match(modal, /\nEvents: .*`onOpenChange`/);
   assert.doesNotMatch(modal, /## (Props|Usage)/);

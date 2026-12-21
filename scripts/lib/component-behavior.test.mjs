@@ -145,6 +145,13 @@ test('the page lists parts, composed components, agent layer, states and events'
   ].join('\n'));
 });
 
+test('an agent layer with no part is not read as "No ui-sdk part."', () => {
+  const text = render({ parts: [], uses: [], agent: [{ name: 'link', state: ['href'] }], states: [], events: [] });
+  assert.equal(sectionsOf(text, SECTION_TITLES.behavior), '## Behavior\n\nNo ui-sdk part, agent layer only.\nAgent layer `link`: state `href`.');
+  const wrapped = render({ parts: [], uses: ['Icon'], agent: [{ name: 'link' }], states: [], events: [] });
+  assert.match(sectionsOf(wrapped, SECTION_TITLES.behavior), /^## Behavior\n\nNo ui-sdk part of its own, agent layer only\. Composes: `Icon`\.\n/);
+});
+
 test('a wrapper with no part of its own says what it composes', () => {
   const text = render({ parts: [], uses: ['Tag'], agent: [], states: [], events: [] });
   assert.match(sectionsOf(text, SECTION_TITLES.behavior), /No ui-sdk part of its own\. Composes: `Tag`\./);
