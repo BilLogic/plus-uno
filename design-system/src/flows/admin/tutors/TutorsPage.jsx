@@ -23,8 +23,12 @@ import {
     Tooltip,
     VisuallyHidden,
     Illustration,
+    Frame,
+    Modal,
+    Page,
+    Section,
+    Table,
 } from '@/components';
-import { Frame, Modal, Page, Section, Table } from '@/templates';
 import { FrameModalLayer, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 

@@ -5,12 +5,10 @@ import {
     Flag,
     FlagGroup,
     SectionMessage,
-} from '@/components';
-import {
     Page,
     Section,
-} from '@/templates';
-import { DemoPageHeader } from '../../../templates/Page/pageDemo.jsx';
+} from '@/components';
+import { DemoPageHeader } from '../../../components/containers/Page/pageDemo.jsx';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { StudentsTable } from '@/storybook-docs/lib/view-bar.jsx';
 

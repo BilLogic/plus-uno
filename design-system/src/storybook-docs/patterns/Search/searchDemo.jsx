@@ -1,7 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Button, DynamicTable, EmptyState, PageHeader, SearchField, SearchFieldAction, Skeleton } from '@/components';
-import { Section } from '@/templates';
+import {
+    Button,
+    DynamicTable,
+    EmptyState,
+    PageHeader,
+    SearchField,
+    SearchFieldAction,
+    Skeleton,
+    Section,
+} from '@/components';
 import { SectionActions } from '@/storybook-docs/lib/section-header.jsx';
 import { STUDENTS, ViewPills, row, useLayerMount } from '@/storybook-docs/lib/view-bar.jsx';
 import { typeStyle } from '../../lib/type-style.js';

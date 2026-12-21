@@ -3,8 +3,7 @@ import React from 'react';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { useLayerMount, STUDENTS, StudentsTable } from '@/storybook-docs/lib/view-bar.jsx';
-import { DynamicTable, SectionMessage, StatusTag, Tag, TagGroup } from '@/components';
-import { Section } from '@/templates';
+import { DynamicTable, SectionMessage, StatusTag, Tag, TagGroup, Section } from '@/components';
 
 /**
  * The Overflow pattern's examples: real parts holding text longer than their

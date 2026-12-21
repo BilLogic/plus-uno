@@ -7,8 +7,7 @@ import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { TableFooter, TableShell } from './TableParts';
-import { Section } from '@/templates';
-import { Checkbox, Button, EmptyState as PlusEmptyState, Pagination } from '@/components';
+import { Checkbox, Button, EmptyState as PlusEmptyState, Pagination, Section } from '@/components';
 
 const sampleRows = [
     { name: 'Jordan Blake', role: 'Tutor', status: 'Active' },

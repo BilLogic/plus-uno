@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { CompetencyTag, Tile } from '@/components';
-import { Card } from '@/templates';
+import { CompetencyTag, Tile, Card } from '@/components';
 
 /**
  * The thumbnail drawn in place of a video still: the competency's accent, a

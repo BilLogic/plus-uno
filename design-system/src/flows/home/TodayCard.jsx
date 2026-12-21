@@ -2,8 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Button as SdkButton } from '@ui-sdk/react/button';
 
-import { Button, Heading, Icon, SectionMessage, Skeleton, StatusTag, Tooltip } from '@/components';
-import { Card } from '@/templates';
+import {
+    Button,
+    Heading,
+    Icon,
+    SectionMessage,
+    Skeleton,
+    StatusTag,
+    Tooltip,
+    Card,
+} from '@/components';
 
 import {
     DEFAULT_AS_OF,

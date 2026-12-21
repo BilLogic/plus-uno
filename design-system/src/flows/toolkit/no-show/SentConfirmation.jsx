@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions } from '@/components';
-import { Modal } from '@/templates';
+import { Button, FooterActions, Modal } from '@/components';
 
 /**
  * The confirmation after a complete Submit: a Modal over the sent form that

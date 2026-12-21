@@ -1,7 +1,20 @@
 import React, { useEffect, useRef } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Button, DynamicTable, HeadingContextProvider, Popup, Select, StaticTable, Tooltip } from '@/components';
-import { Modal, Card, Section, PanelBody, PanelContainer, PanelHeader } from '@/templates';
+import {
+    Button,
+    DynamicTable,
+    HeadingContextProvider,
+    Popup,
+    Select,
+    StaticTable,
+    Tooltip,
+    Modal,
+    Card,
+    Section,
+    PanelBody,
+    PanelContainer,
+    PanelHeader,
+} from '@/components';
 import { InAppFrame } from '@/storybook-docs/lib/template-demo.jsx';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { Do, Dont, DoDont, C } from '@/storybook-docs/foundation-blocks.jsx';

@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Sidebar } from '@/components';
-import { AreaStage, DrillStack, Frame, PanelOverlay, useDrillStack } from '@/templates';
+import { Sidebar, AreaStage, DrillStack, Frame, PanelOverlay, useDrillStack } from '@/components';
 
 import { LOGIN_USER } from '../login/fixtures.js';
 import LoginFlow from '../login/LoginFlow.jsx';

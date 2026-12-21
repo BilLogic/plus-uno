@@ -1,7 +1,7 @@
 import React from 'react';
 import { CaseSurface } from '@/storybook-docs/lib/case-surface.jsx';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
-import { Section } from '@/templates';
+import { Section } from '@/components';
 import { showCode } from '@/storybook-docs/lib/show-code.js';
 import * as Example from './OverflowExamples.jsx';
 import examplesSource from './OverflowExamples.jsx?raw';

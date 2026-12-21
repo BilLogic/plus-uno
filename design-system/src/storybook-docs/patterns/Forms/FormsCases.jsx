@@ -4,8 +4,7 @@ import { CaseSurface } from '@/storybook-docs/lib/case-surface.jsx';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { inlineModals } from '@/storybook-docs/lib/inline-modals.jsx';
 import { showCode } from '@/storybook-docs/lib/show-code.js';
-import { Skeleton } from '@/components';
-import { Section } from '@/templates';
+import { Skeleton, Section } from '@/components';
 import * as Example from './FormsExamples.jsx';
 import examplesSource from './FormsExamples.jsx?raw';
 

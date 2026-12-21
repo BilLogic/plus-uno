@@ -16,8 +16,8 @@ import {
     Tabs,
     TextField,
     VisuallyHidden,
+    Modal,
 } from '@/components';
-import { Modal } from '@/templates';
 
 import {
     CSV_INITIAL_ATTENTION_ROWS,

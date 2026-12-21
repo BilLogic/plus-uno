@@ -2,8 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import { Button, PageHeader, Sidebar } from '@/components';
-import { Frame, Page } from '@/templates';
+import { Button, PageHeader, Sidebar, Frame, Page } from '@/components';
 
 import { FrameOverlay, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';

@@ -13,8 +13,8 @@ import {
     StatusTag,
     Tabs,
     Illustration,
+    Table,
 } from '@/components';
-import { Table } from '@/templates';
 
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';

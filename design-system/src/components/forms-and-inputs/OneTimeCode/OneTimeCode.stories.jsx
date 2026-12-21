@@ -3,8 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import { Button, Link } from '@/components';
-import { Card } from '@/templates';
+import { Button, Link, Card } from '@/components';
 import OneTimeCode from './OneTimeCode';
 
 export default {

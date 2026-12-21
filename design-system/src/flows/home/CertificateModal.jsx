@@ -1,8 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions, IconButton, Illustration, Tooltip } from '@/components';
-import { Card, Modal } from '@/templates';
+import {
+    Button,
+    FooterActions,
+    IconButton,
+    Illustration,
+    Tooltip,
+    Card,
+    Modal,
+} from '@/components';
 import { useTooltipEscapeClaim } from '@/lib/overlay';
 
 import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';

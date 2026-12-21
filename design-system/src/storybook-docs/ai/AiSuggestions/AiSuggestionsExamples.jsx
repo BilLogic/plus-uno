@@ -1,6 +1,5 @@
 import React from 'react';
-import { Button, ButtonGroup, ProvenanceIndicator, StatusTag } from '@/components';
-import { Card } from '@/templates';
+import { Button, ButtonGroup, ProvenanceIndicator, StatusTag, Card } from '@/components';
 
 /**
  * The AI suggests, you decide page's do and don't examples, as PLUS parts only. Show

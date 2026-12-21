@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { Button, Image } from '@/components';
-import { Modal } from '@/templates';
+import { Button, Image, Modal } from '@/components';
 import tutor from '@/assets/images/lessons/banners/prompting-students-to-explain.webp';
 import lesson from '@/assets/images/lessons/banners/generating-trust.webp';
 import ImageCropper, { cropImage } from './index';

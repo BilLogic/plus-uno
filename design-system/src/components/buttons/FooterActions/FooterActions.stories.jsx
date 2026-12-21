@@ -1,13 +1,15 @@
 import React from 'react';
 import { expect, within } from 'storybook/test';
-import { Button, FooterActions, LinkButton } from '@/components';
 import {
+    Button,
+    FooterActions,
+    LinkButton,
     PanelBody,
     PanelCloseAction,
     PanelContainer,
     PanelFooter,
     PanelHeader,
-} from '@/templates';
+} from '@/components';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';

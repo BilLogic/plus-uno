@@ -1,10 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Button, EmptyState, FilterMenu, IconButton, PopupSelect, Skeleton } from '@/components';
+import {
+    Button,
+    EmptyState,
+    FilterMenu,
+    IconButton,
+    PopupSelect,
+    Skeleton,
+    Page,
+    Card,
+    Section,
+    SECTION_DETAIL_FLOOR,
+    FRAME_LAYOUT,
+    useOwnWidth,
+} from '@/components';
 import { LoadThenReveal } from '@/lib/loadRevealMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
 import { PageWidthContext } from '@/lib/pageWidth';
-import { Page, Card, Section, SECTION_DETAIL_FLOOR, FRAME_LAYOUT, useOwnWidth } from '@/templates';
 import { PageTabs, SessionsTable } from '@/storybook-docs/lib/sessions-demo.jsx';
 import { SectionActions, categoryFilters } from '@/storybook-docs/lib/section-header.jsx';
 import { FilterSide, StudentsTable, ViewPills, useLayerMount } from '@/storybook-docs/lib/view-bar.jsx';

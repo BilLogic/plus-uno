@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTHS } from './Dialog';
 import Button from '@/components/buttons/Button';
-import { Section } from '@/templates';
+import { Section } from '@/components';
 
 describe('Dialog', () => {
     it('renders inline without a Blanket or modal portal', () => {

@@ -118,8 +118,7 @@ EOF
 
 cat > "$dest/src/App.jsx" <<EOF
 import React from 'react';
-import { PageHeader, Sidebar } from '@/components';
-import { Frame, Page, Section } from '@/templates';
+import { PageHeader, Sidebar, Frame, Page, Section } from '@/components';
 
 const GROUPS = [
     {

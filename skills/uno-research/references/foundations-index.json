@@ -36,14 +36,14 @@
       "name": "card",
       "token_scope": "--card-*",
       "typical_locations": [
-        "design-system/src/templates/Card/"
+        "design-system/src/components/containers/Card/"
       ]
     },
     {
       "name": "section",
       "token_scope": "--section-*",
       "typical_locations": [
-        "design-system/src/templates/Section/"
+        "design-system/src/components/containers/Section/"
       ]
     },
     {
@@ -58,13 +58,13 @@
       "token_scope": "--modal-*",
       "typical_locations": [
         "design-system/src/components/messaging/Dialog/",
-        "design-system/src/templates/Modal/"
+        "design-system/src/components/containers/Modal/"
       ]
     },
     {
       "name": "page",
       "typical_locations": [
-        "design-system/src/templates/Page/"
+        "design-system/src/components/containers/Page/"
       ]
     }
   ],

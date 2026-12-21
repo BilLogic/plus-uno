@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { Breadcrumb, Button } from '@/components';
-import { Frame } from '@/templates';
+import { Breadcrumb, Button, Frame } from '@/components';
 import Sidebar, {
     createOpenTabsStore,
     OpenTabsProvider,

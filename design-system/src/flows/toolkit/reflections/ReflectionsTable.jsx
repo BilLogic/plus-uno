@@ -8,8 +8,8 @@ import {
     StatusTag,
     Tabs,
     Tooltip,
+    Table,
 } from '@/components';
-import { Table } from '@/templates';
 
 import { formatRowTime } from '../../shared/sessionTimes.js';
 import { OWED_KINDS } from '../fixtures.js';

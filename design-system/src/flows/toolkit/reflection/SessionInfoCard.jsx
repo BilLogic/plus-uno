@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, Fieldset, Heading, Select, Tile } from '@/components';
-import { Card } from '@/templates';
+import { Avatar, Fieldset, Heading, Select, Tile, Card } from '@/components';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS } from '../fixtures.js';
 import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';

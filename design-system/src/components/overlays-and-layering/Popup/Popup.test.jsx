@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { Button, DropdownMenu, ButtonItem, Select } from '@/components';
 import { OverlayContainer } from '@/lib/overlay';
-import Modal from '@/templates/Modal';
+import Modal from '../../containers/Modal';
 import Popup from './Popup';
 
 afterEach(() => {

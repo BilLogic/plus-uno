@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
-import { Modal } from '@/templates';
+import { Modal } from '@/components';
 import CommandMenu from './CommandMenu';
 
 const SUGGESTED = [

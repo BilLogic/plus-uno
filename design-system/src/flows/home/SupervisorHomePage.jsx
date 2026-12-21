@@ -10,8 +10,11 @@ import {
     Skeleton,
     StatusTag,
     VisuallyHidden,
+    Card,
+    Frame,
+    Page,
+    PanelOverlay,
 } from '@/components';
-import { Card, Frame, Page, PanelOverlay } from '@/templates';
 import { SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 import { formatHour } from '../shared/sessionTimes.js';
 

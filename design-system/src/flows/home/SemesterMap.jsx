@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Select, Skeleton } from '@/components';
-import { Card, Section } from '@/templates';
+import { Select, Skeleton, Card, Section } from '@/components';
 import { SEMESTER_ACTIVITY, SEMESTER_OPTIONS } from './fixtures.js';
 
 const DAY_LABELS = ['M', 'T', 'W', 'T', 'F'];

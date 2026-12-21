@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Cascader, DatePicker, Select, TreeSelect } from '@/components';
-import { Modal } from '@/templates';
+import { Cascader, DatePicker, Select, TreeSelect, Modal } from '@/components';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { OverlayContainer } from '@/lib/overlay';
 

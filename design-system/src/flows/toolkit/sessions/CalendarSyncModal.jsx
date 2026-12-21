@@ -1,8 +1,18 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { CloseButton, Icon, Image, Link, SectionMessage, TextField, Tooltip, VisuallyHidden } from '@/components';
-import { Card, Modal } from '@/templates';
+import {
+    CloseButton,
+    Icon,
+    Image,
+    Link,
+    SectionMessage,
+    TextField,
+    Tooltip,
+    VisuallyHidden,
+    Card,
+    Modal,
+} from '@/components';
 
 import googleCalendarMark from '@/assets/images/icons/google-calendar.png';
 import appleCalendarMark from '@/assets/images/icons/apple-calendar.png';

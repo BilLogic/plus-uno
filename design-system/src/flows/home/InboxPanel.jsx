@@ -12,13 +12,11 @@ import {
     NotificationItem,
     Tabs,
     Tile,
-} from '@/components';
-import {
     PanelBody,
     PanelCloseAction,
     PanelContainer,
     PanelHeader,
-} from '@/templates';
+} from '@/components';
 
 import { INBOX_ITEMS_TUTOR } from './fixtures.js';
 

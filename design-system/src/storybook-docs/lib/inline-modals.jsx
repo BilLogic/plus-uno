@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Modal } from '@/templates';
+import { Modal } from '@/components';
 
 /**
  * Draws a printed Modal example inside its picture. A consumer's Modal opens

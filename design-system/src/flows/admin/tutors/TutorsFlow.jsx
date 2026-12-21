@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
-import { Sidebar } from '@/components';
-import { Frame } from '@/templates';
+import { Sidebar, Frame } from '@/components';
 
 import { FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
 import {

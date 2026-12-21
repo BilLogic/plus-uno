@@ -1,8 +1,16 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, DynamicTable, Image, Skeleton, StatusTag, Tooltip, VisuallyHidden } from '@/components';
-import { Table } from '@/templates';
+import {
+    Button,
+    DynamicTable,
+    Image,
+    Skeleton,
+    StatusTag,
+    Tooltip,
+    VisuallyHidden,
+    Table,
+} from '@/components';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Disabled', 'Indicators', 'Loading'];

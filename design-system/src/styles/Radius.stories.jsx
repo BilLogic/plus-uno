@@ -1,7 +1,6 @@
 import React from 'react';
 import { expect, waitFor } from 'storybook/test';
-import { Icon, IconButton } from '@/components';
-import { PanelContainer, PanelHeader } from '@/templates';
+import { Icon, IconButton, PanelContainer, PanelHeader } from '@/components';
 import { Do, Dont, DoDont } from '@/storybook-docs/foundation-blocks.jsx';
 import {
     ButtonInField,

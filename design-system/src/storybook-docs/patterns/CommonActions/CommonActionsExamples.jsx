@@ -1,6 +1,5 @@
 import React from 'react';
-import { Button, ButtonGroup, Fieldset, FooterActions, TextField } from '@/components';
-import { Modal } from '@/templates';
+import { Button, ButtonGroup, Fieldset, FooterActions, TextField, Modal } from '@/components';
 
 /**
  * The Common actions page's do and don't examples, as PLUS parts only. Show

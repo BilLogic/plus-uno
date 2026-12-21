@@ -1,8 +1,7 @@
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Icon } from '@/components';
-import { Section } from '@/templates';
+import { Button, Icon, Section } from '@/components';
 
 import { JOIN_AND_RECORD_STEPS } from '../fixtures.js';
 import { DescribedButton, DescribedText } from '../sessions/describedControls.jsx';

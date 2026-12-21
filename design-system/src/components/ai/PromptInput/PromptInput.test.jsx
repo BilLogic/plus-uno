@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { click, keys, type } from '@/lib/trustedInput';
 import { PromptInput } from '@/components';
-import Modal from '@/templates/Modal';
+import Modal from '../../containers/Modal';
 
 afterEach(cleanup);
 

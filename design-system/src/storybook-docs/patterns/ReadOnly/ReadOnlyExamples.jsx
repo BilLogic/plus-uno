@@ -1,6 +1,5 @@
 import React from 'react';
-import { Facts, TextField } from '@/components';
-import { Section } from '@/templates';
+import { Facts, TextField, Section } from '@/components';
 
 /**
  * The Read-only page's do and don't examples, as PLUS parts only. Show code

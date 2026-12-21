@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { RadioGroup, TextArea } from '@/components';
-import { Card } from '@/templates';
+import { RadioGroup, TextArea, Card } from '@/components';
 import { MISSING_ONE, questions } from './WholeSessionSection.jsx';
 
 export const FORM_FEEDBACK_ID = 'wrap-up-form-feedback';

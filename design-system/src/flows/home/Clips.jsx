@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Icon, LinkButton, Skeleton } from '@/components';
-import { Card, Section } from '@/templates';
+import { Icon, LinkButton, Skeleton, Card, Section } from '@/components';
 import { DEFAULT_CLIPS } from './fixtures.js';
 
 /**

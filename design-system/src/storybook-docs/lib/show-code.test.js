@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { showCode, sourceOf } from './show-code.js';
 
 const FILE = `import React from 'react';
-import { Button, Tag } from '@/components';
-import { Frame } from '@/templates';
+import { Button, Tag, Frame } from '@/components';
 
 /** The label. */
 const LABEL = 'Save';

@@ -10,10 +10,10 @@ import {
     SearchField,
     Tabs,
     Tag,
+    Card,
 } from '@/components';
 import { HeadingContextProvider } from '@/lib/headingLevel';
 import { SwapInPlace } from '@/lib/swapMotion';
-import { Card } from '@/templates';
 import {
     MOTION_FAMILIES,
     MOTION_TIERS,

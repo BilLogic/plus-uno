@@ -1,14 +1,24 @@
 import React, { useEffect, useState } from 'react';
 
-import { Button, ButtonItem, DropdownMenu, IconButton, InlineEdit, LinkButton, TextField, Tooltip } from '@/components';
-import { Card, Section } from '@/templates';
+import {
+    Button,
+    ButtonItem,
+    DropdownMenu,
+    IconButton,
+    InlineEdit,
+    LinkButton,
+    TextField,
+    Tooltip,
+    Card,
+    Section,
+} from '@/components';
 import { HeaderSearch, SectionActions } from '@/storybook-docs/lib/section-header.jsx';
 import { FilterSide, StudentsTable, ViewPills, useLayerMount } from '@/storybook-docs/lib/view-bar.jsx';
 import { FooterCells } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { MultiStepTaskType } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { FILLED, FormInPage, PAGE_WIDTH as FORM_PAGE_WIDTH } from '../Forms/formHosts.jsx';
-import { ModalStage, LeadingCells, TwoCells } from '../../../templates/Modal/modalDemo.jsx';
-import { FilterMenuLayer, PopupStage } from '../../../templates/Popup/popupDemo.jsx';
+import { ModalStage, LeadingCells, TwoCells } from '../../../components/containers/Modal/modalDemo.jsx';
+import { FilterMenuLayer, PopupStage } from '../../../components/containers/Popup/popupDemo.jsx';
 import { typeStyle } from '../../lib/type-style.js';
 
 /** Room for the open filter menu in its stage: docs geometry, in px. */

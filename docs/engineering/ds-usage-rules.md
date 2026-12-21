@@ -22,7 +22,7 @@ Rules at level **fail** block; rules at level **warn** print and let the run pas
 
 ## ds/no-unknown-component
 
-**fail.** A name imported from a public barrel (`@/components` or `@/templates`) that the barrel does not export, or `<DS.Name>` through a namespace import of one. A real component or template imported from the wrong barrel fails too, and its fix is the import line it belongs on.
+**fail.** A name imported from a public barrel (`@/components` or `@/components`) that the barrel does not export, or `<DS.Name>` through a namespace import of one. A real component or template imported from the wrong barrel fails too, and its fix is the import line it belongs on.
 
 A capitalized element the file neither imports nor declares fails as well. When a barrel exports the name, the fix is its import line and its props are then checked; when the name is on the not-here list, the fix is its replacement. A code example on a docs page is a fragment of a file, so it owes no import line, but its props are checked the same way.
 
@@ -50,7 +50,7 @@ Read a token: `var(--ds-text)`, `var(--stack-md)`, a typography token. `0`, unit
 
 **fail.** In component and container CSS/SCSS under `design-system/src/`, a `transition` or `animation` shorthand, duration or timing function with literal times, `ease*` or `cubic-bezier()` fails. Separate stagger delays retain their documented cadence. This rule checks DS implementation styles; the other usage rules check consumer code.
 
-Read the matching `--ds-motion-*` semantic and its `-duration`. Loops use `--ds-motion-loop`; time-following progress uses `--ds-motion-linear`. Under reduced motion the token layer maps every spatial semantic to the appearance fast fade, so a state change fades in its final place and size instead of traveling or cutting; a transform that would still travel opts out with `no-travel` from `styles/_reduced-motion.scss`, and each loop stops in its own reduced-motion block. For React transitions and choreography, import the motion helpers and spring table from `@/templates` (`AreaStage`, `DrillStack`, `useDrillStack`, `SlideViews`, `StepStage`, `scrollToSpot`, `callAttention`, `SwapInPlace`, `LoadThenReveal`, `LoadRevealSlot`, `PresenceSlot`, `useMotionReduced`, `SPRINGS`).
+Read the matching `--ds-motion-*` semantic and its `-duration`. Loops use `--ds-motion-loop`; time-following progress uses `--ds-motion-linear`. Under reduced motion the token layer maps every spatial semantic to the appearance fast fade, so a state change fades in its final place and size instead of traveling or cutting; a transform that would still travel opts out with `no-travel` from `styles/_reduced-motion.scss`, and each loop stops in its own reduced-motion block. For React transitions and choreography, import the motion helpers and spring table from `@/components` (`AreaStage`, `DrillStack`, `useDrillStack`, `SlideViews`, `StepStage`, `scrollToSpot`, `callAttention`, `SwapInPlace`, `LoadThenReveal`, `LoadRevealSlot`, `PresenceSlot`, `useMotionReduced`, `SPRINGS`).
 
 ## ds/no-unknown-token
 
@@ -89,7 +89,7 @@ A module is page-level by its path, and nothing else is checked:
 
 The outer element is what the default-exported component returns last at its shallowest indent; a reference-screen story checks each inline `render`. A fragment and a `*Provider` are stepped through to the child written directly inside; a child behind a condition (`{open && <Fab />}`) is not outermost, and neither is a router or any other component. A bare `<div>` with no class or style carries no layout of its own and passes.
 
-Start the page from a container (`Frame` with the PLUS `Sidebar`; `import { Frame } from '@/templates';`, or `Page`, `Card` and the rest from `@/templates`), and put the hand-made layout inside it if any is still needed.
+Start the page from a container (`Frame` with the PLUS `Sidebar`; `import { Frame } from '@/components';`, or `Page`, `Card` and the rest from `@/components`), and put the hand-made layout inside it if any is still needed.
 
 ## ds/placement
 
@@ -117,7 +117,7 @@ Write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per colu
 
 Its reach ends at two places: a `Frame` rendered through a helper in a non-story file under `design-system/src`, which is outside the checker's scope, and a `Frame` whose props come through a spread, which may carry the Sidebar.
 
-One exception is recorded: the Page docs' width stage, `PageStage` in `design-system/src/templates/Page/pageDemo.jsx`, stays bare because it measures the Page container's own width. It is held by name, with its reason, in `scripts/check-ds-usage.test.mjs`, which runs this rule over the Page story sources and that helper directly.
+One exception is recorded: the Page docs' width stage, `PageStage` in `design-system/src/components/containers/Page/pageDemo.jsx`, stays bare because it measures the Page container's own width. It is held by name, with its reason, in `scripts/check-ds-usage.test.mjs`, which runs this rule over the Page story sources and that helper directly.
 
 Pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app's navigation itself. See `ds guide frame`.
 

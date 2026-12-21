@@ -7,8 +7,7 @@
  */
 import React from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { Button, Sidebar } from "@/components";
-import { Frame, Page } from "@/templates";
+import { Button, Sidebar, Frame, Page } from "@/components";
 import { ACCOUNT } from "@/storybook-docs/lib/template-demo.jsx";
 
 export default {

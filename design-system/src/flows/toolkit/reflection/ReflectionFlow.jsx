@@ -1,8 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, Link, PageHeader, ProgressTracker, SectionMessage, Sidebar } from '@/components';
-import { StepStage } from '@/templates';
+import {
+    Button,
+    Heading,
+    Link,
+    PageHeader,
+    ProgressTracker,
+    SectionMessage,
+    Sidebar,
+    StepStage,
+} from '@/components';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';

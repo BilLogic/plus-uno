@@ -15,8 +15,9 @@ import {
     Skeleton,
     StatusTag,
     Tooltip,
+    Section,
+    Table,
 } from '@/components';
-import { Section, Table } from '@/templates';
 
 import { AREAS, DEFAULT_FILTERS, SEVERITIES } from './fixtures.js';
 import './FlagsTable.scss';
