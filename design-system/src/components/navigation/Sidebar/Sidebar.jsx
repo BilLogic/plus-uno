@@ -8,7 +8,7 @@ import { ControlsTrigger } from '@/lib/ControlsTrigger';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { measureRelativeBox } from '@/lib/navigationMotion';
 import Button from '../../buttons/Button';
-import CountTag from '../../labels/CountTag';
+import CountTag from '../../tags/CountTag';
 import DropdownMenu, { ButtonItem } from '../../buttons/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../buttons/IconButton';

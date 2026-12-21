@@ -463,7 +463,7 @@
         "mdxPath": "design-system/src/components/navigation/Breadcrumb/Breadcrumb.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/navigation/Breadcrumb",
         "source": "design-system/src/components/navigation/Breadcrumb/Breadcrumb.jsx",
-        "storybookId": "components-navigation-breadcrumbs--docs"
+        "storybookId": "components-navigation-breadcrumb--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -673,10 +673,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/labels/ChangeTag/ChangeTag.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/ChangeTag",
-        "source": "design-system/src/components/labels/ChangeTag/ChangeTag.jsx",
-        "storybookId": "components-labels-change-tag--docs"
+        "mdxPath": "design-system/src/components/tags/ChangeTag/ChangeTag.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/ChangeTag",
+        "source": "design-system/src/components/tags/ChangeTag/ChangeTag.jsx",
+        "storybookId": "components-tags-change-tag--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -927,10 +927,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/labels/CompetencyTag/CompetencyTag.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/CompetencyTag",
-        "source": "design-system/src/components/labels/CompetencyTag/CompetencyTag.jsx",
-        "storybookId": "components-labels-tag-competency-tag--docs"
+        "mdxPath": "design-system/src/components/tags/CompetencyTag/CompetencyTag.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/CompetencyTag",
+        "source": "design-system/src/components/tags/CompetencyTag/CompetencyTag.jsx",
+        "storybookId": "components-tags-tag-competency-tag--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -962,10 +962,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/labels/CountTag/CountTag.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/CountTag",
-        "source": "design-system/src/components/labels/CountTag/CountTag.jsx",
-        "storybookId": "components-labels-count-tag--docs",
+        "mdxPath": "design-system/src/components/tags/CountTag/CountTag.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/CountTag",
+        "source": "design-system/src/components/tags/CountTag/CountTag.jsx",
+        "storybookId": "components-tags-count-tag--docs",
         "props": {
           "appearance": {
             "type": "enum",
@@ -1042,10 +1042,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/labels/DateTag/DateTag.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/DateTag",
-        "source": "design-system/src/components/labels/DateTag/DateTag.jsx",
-        "storybookId": "components-labels-date-tag--docs",
+        "mdxPath": "design-system/src/components/tags/DateTag/DateTag.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/DateTag",
+        "source": "design-system/src/components/tags/DateTag/DateTag.jsx",
+        "storybookId": "components-tags-date-tag--docs",
         "props": {
           "appearance": {
             "type": "enum",
@@ -1833,7 +1833,7 @@
         "mdxPath": "design-system/src/components/forms-and-inputs/LabelAndCaption.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs",
         "source": "design-system/src/components/forms-and-inputs/LabelAndCaption.stories.jsx",
-        "storybookId": "components-forms-and-inputs-form--docs"
+        "storybookId": "components-forms-and-inputs-label-and-caption--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2822,7 +2822,7 @@
         "mdxPath": "design-system/src/components/navigation/Sidebar/Sidebar.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/navigation/Sidebar",
         "source": "design-system/src/components/navigation/Sidebar/Sidebar.jsx",
-        "storybookId": "components-navigation-navigation-system-navigation-system--docs"
+        "storybookId": "components-navigation-sidebar-sidebar--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2849,7 +2849,7 @@
         "mdxPath": "design-system/src/components/navigation/Sidebar/SidebarTab.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/navigation/Sidebar/SidebarTab.jsx",
         "source": "design-system/src/components/navigation/Sidebar/SidebarTab.jsx",
-        "storybookId": "components-navigation-navigation-system-sidebar-tab--docs"
+        "storybookId": "components-navigation-sidebar-sidebar-tab--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -3080,10 +3080,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/labels/StatusTag/StatusTag.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/StatusTag",
-        "source": "design-system/src/components/labels/StatusTag/StatusTag.jsx",
-        "storybookId": "components-labels-status-tag--docs",
+        "mdxPath": "design-system/src/components/tags/StatusTag/StatusTag.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/StatusTag",
+        "source": "design-system/src/components/tags/StatusTag/StatusTag.jsx",
+        "storybookId": "components-tags-status-tag--docs",
         "props": {
           "appearance": {
             "type": "enum",
@@ -3207,10 +3207,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/labels/Tag/Tag.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/Tag",
-        "source": "design-system/src/components/labels/Tag/Tag.jsx",
-        "storybookId": "components-labels-tag-tag--docs",
+        "mdxPath": "design-system/src/components/tags/Tag/Tag.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/Tag",
+        "source": "design-system/src/components/tags/Tag/Tag.jsx",
+        "storybookId": "components-tags-tag-tag--docs",
         "props": {
           "color": {
             "type": "enum",
@@ -3269,10 +3269,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/labels/TagGroup/TagGroup.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/labels/TagGroup",
-        "source": "design-system/src/components/labels/TagGroup/TagGroup.jsx",
-        "storybookId": "components-labels-tag-group--docs",
+        "mdxPath": "design-system/src/components/tags/TagGroup/TagGroup.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/TagGroup",
+        "source": "design-system/src/components/tags/TagGroup/TagGroup.jsx",
+        "storybookId": "components-tags-tag-group--docs",
         "props": {
           "overflow": {
             "type": "enum",

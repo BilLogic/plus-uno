@@ -19,7 +19,7 @@ test('a DocsLink names its page by id, and a story by id and story', () => {
 });
 
 test('a registry storybookId and an iframe id are links', () => {
-  assert.deepEqual(ids('"storybookId": "components-labels-ai-label-ai-label--docs"'), ['components-labels-ai-label-ai-label--docs']);
+  assert.deepEqual(ids('"storybookId": "components-tags-ai-label-ai-label--docs"'), ['components-tags-ai-label-ai-label--docs']);
   assert.deepEqual(ids('src="iframe.html?id=foundations-visual-color--surface-roles&viewMode=story"'), ['foundations-visual-color--surface-roles']);
 });
 

@@ -12,11 +12,11 @@ Also asked as: lozenge, pill, state label.
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
 
-**Source:** `design-system/src/components/labels/StatusTag/StatusTag.jsx`
+**Source:** `design-system/src/components/tags/StatusTag/StatusTag.jsx`
 
-**Stories:** `design-system/src/components/labels/StatusTag/StatusTag.stories.jsx` — ColoredMaterial, Styles, WithCount, TrailingMetricAppearance, IconBefore, Overflow, NarrowContainer, NeverAButton, PinnedWeight, UnknownValuesFallBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled, WithMenu, MenuRest, MenuHovered, MenuPressed, MenuFocused, MenuOpen, MenuPick, MenuLoading, MenuDisabled, MenuKeyboard, MenuAccessibleName, InteractiveMenu
+**Stories:** `design-system/src/components/tags/StatusTag/StatusTag.stories.jsx` — ColoredMaterial, Styles, WithCount, TrailingMetricAppearance, IconBefore, Overflow, NarrowContainer, NeverAButton, PinnedWeight, UnknownValuesFallBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled, WithMenu, MenuRest, MenuHovered, MenuPressed, MenuFocused, MenuOpen, MenuPick, MenuLoading, MenuDisabled, MenuKeyboard, MenuAccessibleName, InteractiveMenu
 
-**Storybook page:** `design-system/src/components/labels/StatusTag/StatusTag.mdx`
+**Storybook page:** `design-system/src/components/tags/StatusTag/StatusTag.mdx`
 
 ## Usage
 
@@ -226,7 +226,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 `--body-default` · `--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-hovered` · `--ds-background-danger-pressed` · `--ds-background-disabled` · `--ds-background-discovery` · `--ds-background-discovery-hovered` · `--ds-background-discovery-pressed` · `--ds-background-information` · `--ds-background-information-hovered` · `--ds-background-information-pressed` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-hovered` · `--ds-background-success-pressed` · `--ds-background-warning` · `--ds-background-warning-hovered` · `--ds-background-warning-pressed` · `--ds-text` · `--ds-text-danger` · `--ds-text-danger-bolder` · `--ds-text-disabled` · `--ds-text-discovery` · `--ds-text-discovery-bolder` · `--ds-text-information` · `--ds-text-information-bolder` · `--ds-text-success` · `--ds-text-success-bolder` · `--ds-text-warning` · `--ds-text-warning-bolder` · `--icon-md` · `--icon-sm` · `--image-xs` · `--pad-x-md` · `--pad-x-xs` · `--plus-status-edge` · `--plus-status-height` · `--plus-status-hovered` · `--plus-status-icon-box` · `--plus-status-max` · `--plus-status-pressed-text` · `--radius-control-md` · `--radius-md` · `--stack-sm` · `--tag-gap` · `--tag-gap-compact` · `--tag-pad-x-end` · `--tag-pad-x-end-compact`
 
-From `design-system/src/components/labels/StatusTag/StatusTag.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/tags/StatusTag/StatusTag.scss`. Override these through the token layer, never with a literal.
 
 ## Figma
 

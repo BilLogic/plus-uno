@@ -99,7 +99,7 @@ test('prepare: checker-removed takes the checker out of the copy, and the hook s
         env: { ...process.env, CLAUDE_PROJECT_DIR: root },
         encoding: 'utf8',
       });
-    fs.writeFileSync(app, "import StatusTag from '@/components/labels/StatusTag';\nexport default () => <StatusTag />;\n");
+    fs.writeFileSync(app, "import StatusTag from '@/components/tags/StatusTag';\nexport default () => <StatusTag />;\n");
     const dirty = hook();
     assert.equal(dirty.status, 2, dirty.stderr);
     assert.match(dirty.stderr, /ds\/no-deep-import/);

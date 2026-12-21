@@ -55,7 +55,7 @@ const LABELS = [
   'StatusTag',
   'Tag',
   'TagGroup',
-].map((name) => `design-system/src/components/labels/${name}/${name}.mdx`);
+].map((name) => `design-system/src/components/tags/${name}/${name}.mdx`);
 
 const AI = ['Suggestion'].map((name) => `design-system/src/components/ai/${name}/${name}.mdx`);
 

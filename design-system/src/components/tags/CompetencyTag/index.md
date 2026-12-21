@@ -10,11 +10,11 @@ Also asked as: skill tag.
 
 **Governed by:** Indicators (`ds guide indicators`)
 
-**Source:** `design-system/src/components/labels/CompetencyTag/CompetencyTag.jsx`
+**Source:** `design-system/src/components/tags/CompetencyTag/CompetencyTag.jsx`
 
-**Stories:** `design-system/src/components/labels/CompetencyTag/CompetencyTag.stories.jsx` — Overview, CustomLabel, PassesThroughTagProps, UnknownSubjectFallsBack, BesideHeading, Interactive, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/tags/CompetencyTag/CompetencyTag.stories.jsx` — Overview, CustomLabel, PassesThroughTagProps, UnknownSubjectFallsBack, BesideHeading, Interactive, Rest, Hovered, Pressed, Focused, Disabled
 
-**Storybook page:** `design-system/src/components/labels/CompetencyTag/CompetencyTag.mdx`
+**Storybook page:** `design-system/src/components/tags/CompetencyTag/CompetencyTag.mdx`
 
 ## Usage
 
@@ -139,7 +139,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 `--body-default` · `--icon-md` · `--icon-sm` · `--pad-x-md` · `--radius-control-md` · `--tag-gap`
 
-From `design-system/src/components/labels/CompetencyTag/CompetencyTag.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/tags/CompetencyTag/CompetencyTag.scss`. Override these through the token layer, never with a literal.
 
 ## Figma
 

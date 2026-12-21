@@ -53,7 +53,7 @@ PLUS Review: prototypes/parent-dashboard/src
   PASS  No raw HTML form elements (using DS components)
   FAIL  Found 3 deep imports (use the @/components barrel)
     src/pages/Dashboard.jsx:2: from 'design-system/src/components/buttons/Button/Button.jsx'
-    src/pages/Dashboard.jsx:3: from 'design-system/src/components/labels/StatusTag/StatusTag.jsx'
+    src/pages/Dashboard.jsx:3: from 'design-system/src/components/tags/StatusTag/StatusTag.jsx'
     src/pages/Settings.jsx:1: from 'design-system/src/components/messaging/Flag/Flag.jsx'
   PASS  No hardcoded pixel values in inline styles
   FAIL  Found 2 FA Pro icon references (only fa-solid, fa-regular, fa-brands allowed)

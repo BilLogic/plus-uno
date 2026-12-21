@@ -42,7 +42,7 @@ import {
     writeAiChatMessages,
 } from './aiChatState';
 import './AiChat.scss';
-import Tag from '../../labels/Tag';
+import Tag from '../../tags/Tag';
 import SkillIcon from '../PromptInput/SkillIcon';
 import { plainText } from '../AiMessage/aiMarkdown';
 

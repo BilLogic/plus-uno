@@ -364,7 +364,7 @@ test('Pagination: hovered, pressed, current page selected, focus a ring with no 
 /* ─── Tag ────────────────────────────────────────────────────────────────── */
 
 test("Tag: the accent's hovered, pressed and selected steps; the × on the neutral steps, focus a ring", () => {
-  const file = 'components/labels/Tag/Tag.scss';
+  const file = 'components/tags/Tag/Tag.scss';
   expectRule(file, '.plus-tag--selectable:hover', { 'background-color': layer('--plus-tag-hovered') });
   expectRule(file, '.plus-tag--selectable:active', { 'background-color': layer('--plus-tag-pressed') });
   for (const selected of ['.plus-tag--selected', '.plus-tag--selected:hover', '.plus-tag--selected:active']) {

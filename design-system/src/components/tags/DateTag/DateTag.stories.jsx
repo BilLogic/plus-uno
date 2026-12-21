@@ -22,7 +22,7 @@ import { expectGroundUnder, expectNoStateChange, expectNotAControl } from '@/sto
  */
 
 export default {
-    title: 'Components/Labels/Date tag',
+    title: 'Components/Tags/Date tag',
     component: DateTag,
     tags: ['!dev', '!autodocs'],
     parameters: {

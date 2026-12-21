@@ -1,8 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import AiIcon from '../AiIcon';
-import StatusTag from '../../labels/StatusTag';
-import Tag from '../../labels/Tag';
+import StatusTag from '../../tags/StatusTag';
+import Tag from '../../tags/Tag';
 import VisuallyHidden from '../../utilities/VisuallyHidden';
 import './ProvenanceIndicator.scss';
 

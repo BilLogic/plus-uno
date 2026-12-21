@@ -99,7 +99,7 @@ The field keeps its width, scrolls vertically past `rows` and can be resized fro
 
 - `TextField`: use when collecting a single line of text.
 - `RichTextEditor`: use when the text needs formatting such as lists or links.
-- [Form](?path=/docs/components-forms-and-inputs-form--docs): use when reviewing label and caption rules across fields.
+- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
 

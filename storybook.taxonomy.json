@@ -45,11 +45,11 @@
       "Date picker",
       "Time picker",
       "Fieldset",
+      "Label and caption",
       "File upload",
       "File item",
       "Filter menu",
       "Inline edit",
-      "Form",
       "One-time code",
       "Popup select",
       "Radio",
@@ -80,15 +80,6 @@
       "Object",
       "Tile"
     ],
-    "Labels": [
-      "Change tag",
-      "Count tag",
-      "Date tag",
-      "Status tag",
-      "Tag",
-      "Competency tag",
-      "Tag group"
-    ],
     "Layout and structure": [
       "Page header"
     ],
@@ -112,17 +103,26 @@
       "Tooltip"
     ],
     "Navigation": [
-      "Breadcrumbs",
+      "Breadcrumb",
       "Command menu",
       "Link",
       "Navigation menu",
-      "Navigation system",
+      "Sidebar",
       "Sidebar tab",
       "Pagination",
       "Tabs"
     ],
     "Overlays and layering": [
       "Popup"
+    ],
+    "Tags": [
+      "Change tag",
+      "Count tag",
+      "Date tag",
+      "Status tag",
+      "Tag",
+      "Competency tag",
+      "Tag group"
     ],
     "Text and data display": [
       "Accordion",
@@ -149,13 +149,13 @@
   "$categoryJobsComment": "Each Components category's main job: the part exists to ... (ADR-056). Rendered on Components/Overview and in each generated category index.",
   "categoryJobs": {
     "Containers": "hold and arrange other components in named areas, with rules about what goes inside",
-    "Buttons": "run an action when pressed, or open a menu of actions",
+    "Buttons": "a pressable control that runs an action, or takes people somewhere, styled as a button",
     "Forms and inputs": "let a person enter, choose or change a value",
     "Images and icons": "show a picture that stands for a person, thing or idea",
-    "Labels": "name or classify a thing in a short tag beside it",
     "Progress and loading": "show how far something has got, or that it's still working",
-    "Messaging": "tell a person something happened or needs their attention",
+    "Messaging": "tells a person something: an update, a warning, or a hint",
     "Navigation": "move a person to another place, view or step",
+    "Tags": "name or classify a thing in a short tag beside it",
     "Text and data display": "present text, records or data for reading",
     "Utilities": "help other parts look or read right, with no content job of their own"
   },
@@ -347,6 +347,7 @@
           "Time picker"
         ],
         "Fieldset",
+        "Label and caption",
         "File upload",
         [
           "File upload",
@@ -354,7 +355,6 @@
         ],
         "Filter menu",
         "Inline edit",
-        "Form",
         "One-time code",
         "Popup select",
         "Radio",
@@ -392,19 +392,6 @@
         "Object",
         "Tile"
       ],
-      "Labels",
-      [
-        "Change tag",
-        "Count tag",
-        "Date tag",
-        "Status tag",
-        "Tag",
-        [
-          "Tag",
-          "Competency tag"
-        ],
-        "Tag group"
-      ],
       "Layout and structure",
       [
         "Page header"
@@ -432,13 +419,13 @@
       ],
       "Navigation",
       [
-        "Breadcrumbs",
+        "Breadcrumb",
         "Command menu",
         "Link",
         "Navigation menu",
-        "Navigation system",
+        "Sidebar",
         [
-          "Navigation system",
+          "Sidebar",
           "Sidebar tab"
         ],
         "Pagination",
@@ -447,6 +434,19 @@
       "Overlays and layering",
       [
         "Popup"
+      ],
+      "Tags",
+      [
+        "Change tag",
+        "Count tag",
+        "Date tag",
+        "Status tag",
+        "Tag",
+        [
+          "Tag",
+          "Competency tag"
+        ],
+        "Tag group"
       ],
       "Text and data display",
       [

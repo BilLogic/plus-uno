@@ -10,11 +10,11 @@ A container holds and arranges other components, with rules about what goes insi
 
 ## What makes a container
 
-Pick a component's category by its main job. If the job is holding and arranging other components, it's a container, and it comes with rules about what goes inside. To check a case: if the main props are areas for other components (`children`, `header`, `footer`, `actions`), it's a container; if they're items, rows or a label, it isn't. That is why Table is a component under Text and data display: its job is showing data.
+Pick a component's category by its main job. If the job is holding and arranging other components, it's a container, and it comes with rules about what goes inside. To check a case: if the main props are areas for other components (`children`, `header`, `footer`, `actions`), it's a container; if they're items, rows or a label, it isn't. How to check: a container draws its own box (background, padding, rounded corners or shadow) and you can put different kinds of things in it. A group of one kind of part, such as Button group or Tag group, stays with that part. That is why Table, Carousel and Fieldset are components.
 
 A container carries two kinds of rules:
 
-- **The nesting order.** Frame holds Page, Page holds Section, Section holds Card. Modal, Panel and Popup open on top of the page and are never placed inside a Card.
+- **The nesting order.** Frame holds Page, Page holds Section, Section holds Card. Modal, Panel and Popup are the overlays: they open on top of the page and are never placed inside a Card.
 - **What each slot accepts.** Each container's page lists its slots and what goes in each.
 
 ## The seven containers

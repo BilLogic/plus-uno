@@ -26,7 +26,7 @@ import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { RadioItem, Section } from '@/lib/menu';
 import DropdownMenu from '../../buttons/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
-import CountTag from '../../labels/CountTag';
+import CountTag from '../../tags/CountTag';
 import './Tabs.scss';
 
 const alignmentClass = (alignment) =>

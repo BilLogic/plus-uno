@@ -17,7 +17,7 @@ import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
  */
 
 export default {
-    title: 'Components/Labels/Tag/Competency tag',
+    title: 'Components/Tags/Tag/Competency tag',
     component: CompetencyTag,
     tags: ['!dev', '!autodocs'],
     parameters: {

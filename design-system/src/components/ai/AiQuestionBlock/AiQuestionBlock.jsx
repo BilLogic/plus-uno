@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import Button from '../../buttons/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
-import Tag from '../../labels/Tag';
+import Tag from '../../tags/Tag';
 import EmptyState from '../../messaging/EmptyState';
 import AiIcon from '../AiIcon';
 import AiSourceTrail, { AI_SOURCE_SHAPE, AI_SOURCE_STEP_MS } from '../AiSourceTrail';

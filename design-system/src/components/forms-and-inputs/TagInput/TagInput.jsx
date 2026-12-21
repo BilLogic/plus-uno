@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import PropTypes from 'prop-types';
 import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Listbox as SdkListbox } from '@ui-sdk/react/listbox';
-import Tag, { TAG_COLORS } from '@/components/labels/Tag';
-import TagGroup from '@/components/labels/TagGroup';
+import Tag, { TAG_COLORS } from '@/components/tags/Tag';
+import TagGroup from '@/components/tags/TagGroup';
 import IconButton from '@/components/buttons/IconButton';
 import TextField from '../TextField/TextField';
 import useFieldId from '../useFieldId';

@@ -67,7 +67,7 @@ const REGISTRY: DevLinkRegistry = {
       },
     },
     Badge: {
-      code: { source: "design-system/src/components/labels/Badge/Badge.jsx", storybookId: "components-labels-deprecated-badge--docs" },
+      code: { source: "design-system/src/components/tags/Badge/Badge.jsx", storybookId: "components-tags-deprecated-badge--docs" },
       figma: { fileKey: LIB, sets: [{ componentSetNodeId: "25:568", status: "verified" }] },
     },
     Card: {

@@ -10,11 +10,11 @@ Also asked as: date pill.
 
 **Governed by:** Indicators (`ds guide indicators`)
 
-**Source:** `design-system/src/components/labels/DateTag/DateTag.jsx`
+**Source:** `design-system/src/components/tags/DateTag/DateTag.jsx`
 
-**Stories:** `design-system/src/components/labels/DateTag/DateTag.stories.jsx` — Overview, Styles, Truncation, NeverAButton, UnknownAppearanceFallsBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled, WithCalendar, CalendarRest, CalendarHovered, CalendarPressed, CalendarFocused, CalendarOpen, CalendarLoading, CalendarDisabled, CalendarKeyboard, CalendarAccessibleName
+**Stories:** `design-system/src/components/tags/DateTag/DateTag.stories.jsx` — Overview, Styles, Truncation, NeverAButton, UnknownAppearanceFallsBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled, WithCalendar, CalendarRest, CalendarHovered, CalendarPressed, CalendarFocused, CalendarOpen, CalendarLoading, CalendarDisabled, CalendarKeyboard, CalendarAccessibleName
 
-**Storybook page:** `design-system/src/components/labels/DateTag/DateTag.mdx`
+**Storybook page:** `design-system/src/components/tags/DateTag/DateTag.mdx`
 
 ## Usage
 
@@ -174,7 +174,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 `--body-default` · `--body-sm` · `--border-width-default` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-border` · `--ds-border-danger-subtle` · `--ds-border-disabled` · `--ds-border-warning-subtle` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-warning` · `--icon-md` · `--icon-sm` · `--image-xs` · `--pad-x-md` · `--pad-x-xs` · `--plus-date-tag-edge` · `--plus-date-tag-height` · `--plus-date-tag-icon-box` · `--plus-date-tag-max` · `--radius-control-md` · `--radius-md` · `--stack-sm` · `--tag-gap` · `--tag-gap-compact` · `--tag-pad-x-end` · `--tag-pad-x-end-compact`
 
-From `design-system/src/components/labels/DateTag/DateTag.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/tags/DateTag/DateTag.scss`. Override these through the token layer, never with a literal.
 
 ## Figma
 

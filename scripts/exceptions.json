@@ -196,22 +196,22 @@
           "reason": "Keep the existing 2px small mark; the control roles are 6/8/10px and would change its shape."
         },
         {
-          "at": "design-system/src/components/labels/ChangeTag/ChangeTag.scss",
+          "at": "design-system/src/components/tags/ChangeTag/ChangeTag.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
         {
-          "at": "design-system/src/components/labels/CountTag/CountTag.scss",
+          "at": "design-system/src/components/tags/CountTag/CountTag.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
         {
-          "at": "design-system/src/components/labels/DateTag/DateTag.scss",
+          "at": "design-system/src/components/tags/DateTag/DateTag.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
         {
-          "at": "design-system/src/components/labels/StatusTag/StatusTag.scss",
+          "at": "design-system/src/components/tags/StatusTag/StatusTag.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
@@ -221,12 +221,12 @@
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
         {
-          "at": "design-system/src/components/labels/Tag/Tag.scss",
+          "at": "design-system/src/components/tags/Tag/Tag.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
         {
-          "at": "design-system/src/components/labels/Tag/Tag.scss",
+          "at": "design-system/src/components/tags/Tag/Tag.scss",
           "token": "--radius-sm",
           "reason": "Keep the existing 2px small mark; the control roles are 6/8/10px and would change its shape."
         },

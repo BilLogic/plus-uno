@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import Button from '../../buttons/Button';
 import Select from '../Select';
 import Toggle from '../Toggle';
-import StatusTag from '../../labels/StatusTag';
+import StatusTag from '../../tags/StatusTag';
 import SettingRow from './SettingRow';
 
 const LEAD_TIMES = [

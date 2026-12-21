@@ -53,7 +53,7 @@ export const PART_CLASSES = {
   // An elevated Tag lifts (Tag.mdx § Elevated); a Flag is a Layer 3 overlay even when a story shows it in the flow.
   tagElevated: 'plus-tag--elevated',
   flag: 'plus-flag',
-  // components/labels/Tag/Tag.jsx and components/labels/CountTag/CountTag.jsx.
+  // components/tags/Tag/Tag.jsx and components/tags/CountTag/CountTag.jsx.
   tag: 'plus-tag',
   tagSpacious: 'plus-tag--spacious',
   tagLabel: 'plus-tag__label',

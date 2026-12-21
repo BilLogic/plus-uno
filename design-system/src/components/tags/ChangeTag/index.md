@@ -10,11 +10,11 @@ Also asked as: delta tag, trend indicator.
 
 **Governed by:** Indicators (`ds guide indicators`)
 
-**Source:** `design-system/src/components/labels/ChangeTag/ChangeTag.jsx`
+**Source:** `design-system/src/components/tags/ChangeTag/ChangeTag.jsx`
 
-**Stories:** `design-system/src/components/labels/ChangeTag/ChangeTag.stories.jsx` — Overview, Styles, Formats, CustomIcon, ValueChange, NeverAButton, UnknownValuesFallBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/tags/ChangeTag/ChangeTag.stories.jsx` — Overview, Styles, Formats, CustomIcon, ValueChange, NeverAButton, UnknownValuesFallBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled
 
-**Storybook page:** `design-system/src/components/labels/ChangeTag/ChangeTag.mdx`
+**Storybook page:** `design-system/src/components/tags/ChangeTag/ChangeTag.mdx`
 
 **Motion:** change `appearance.default`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -147,7 +147,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 `--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-pressed` · `--ds-background-neutral` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-pressed` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-text` · `--ds-text-danger` · `--ds-text-subtle` · `--ds-text-success` · `--icon-sm` · `--inline-sm` · `--pad-x-xs` · `--plus-change-tag-edge` · `--plus-change-tag-fill` · `--plus-change-tag-height` · `--plus-change-tag-ink` · `--radius-md` · `--tag-gap-compact`
 
-From `design-system/src/components/labels/ChangeTag/ChangeTag.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/tags/ChangeTag/ChangeTag.scss`. Override these through the token layer, never with a literal.
 
 ## Figma
 

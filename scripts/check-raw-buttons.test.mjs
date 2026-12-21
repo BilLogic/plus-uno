@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 import { run, scan } from './check-raw-buttons.mjs';
 
-const F = 'design-system/src/components/labels/A/A.stories.jsx';
+const F = 'design-system/src/components/tags/A/A.stories.jsx';
 const src = (text, file = F) => ({ path: file, text });
 
 test('a raw <button> counts', () => {

@@ -24,7 +24,7 @@ import { expectGroundUnder, expectNoStateChange, expectNotAControl } from '@/sto
  */
 
 export default {
-    title: 'Components/Labels/Status tag',
+    title: 'Components/Tags/Status tag',
     component: StatusTag,
     tags: ['!dev', '!autodocs'],
     parameters: {

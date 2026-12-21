@@ -25,7 +25,7 @@ import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/lab
  */
 
 export default {
-    title: 'Components/Labels/Change tag',
+    title: 'Components/Tags/Change tag',
     component: ChangeTag,
     tags: ['!dev', '!autodocs'],
     parameters: {

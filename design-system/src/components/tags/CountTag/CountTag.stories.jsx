@@ -22,7 +22,7 @@ import { Ground } from '@/storybook-docs/lib/ground.jsx';
  */
 
 export default {
-    title: 'Components/Labels/Count tag',
+    title: 'Components/Tags/Count tag',
     component: CountTag,
     tags: ['!dev', '!autodocs'],
     parameters: {

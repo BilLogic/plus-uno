@@ -323,7 +323,7 @@ test('propTypes enums are read off the real Button', () => {
 
 test('an enum named by a constant is read, not skipped — the #276 blind spot', () => {
   const source = fs.readFileSync(
-    path.join(REPO_ROOT, 'design-system/src/components/labels/Tag/Tag.jsx'),
+    path.join(REPO_ROOT, 'design-system/src/components/tags/Tag/Tag.jsx'),
     'utf8',
   );
   const props = new Map(parsePropTypes(source, 'Tag').map((p) => [p.name, p.enumValues]));
@@ -364,14 +364,14 @@ test('the commented props of the real Tag and StatusTag all survive', () => {
   const read = (p) => fs.readFileSync(path.join(REPO_ROOT, p), 'utf8');
 
   const tag = parsePropTypes(
-    read('design-system/src/components/labels/Tag/Tag.jsx'), 'Tag',
+    read('design-system/src/components/tags/Tag/Tag.jsx'), 'Tag',
   ).map((p) => p.name);
   for (const name of ['elemBefore', 'swatchBefore', 'maxWidth', 'href', 'isSelected', 'onClick']) {
     assert.ok(tag.includes(name), `Tag.${name} was dropped`);
   }
 
   const status = parsePropTypes(
-    read('design-system/src/components/labels/StatusTag/StatusTag.jsx'), 'StatusTag',
+    read('design-system/src/components/tags/StatusTag/StatusTag.jsx'), 'StatusTag',
   ).map((p) => p.name);
   for (const name of ['spacing', 'appearance', 'iconBefore', 'maxWidth', 'trailingMetric']) {
     assert.ok(status.includes(name), `StatusTag.${name} was dropped`);

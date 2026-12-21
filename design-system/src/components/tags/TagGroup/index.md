@@ -10,11 +10,11 @@ Also asked as: tag list.
 
 **Governed by:** Overflow (`ds guide overflow`)
 
-**Source:** `design-system/src/components/labels/TagGroup/TagGroup.jsx`
+**Source:** `design-system/src/components/tags/TagGroup/TagGroup.jsx`
 
-**Stories:** `design-system/src/components/labels/TagGroup/TagGroup.stories.jsx` — Wrapping, Collapse, CollapseMenu, CollapseWithSuggestions, MenuKeepsActions, MaxVisible, OneMoreTag, CapNeverSqueezes, WrappedSuggestionsAreNotCounted, NoOverflowWhenItFits, ConditionalChildrenAreNotCounted, OverflowTag, DigitBoundary, StableOnParentRender, SqueezedFirstReplaced, AlignmentRight, Disabled, RemovableSet, CustomOverflowAction, Interactive, Rest, Hovered, Pressed, Focused, DisabledSet
+**Stories:** `design-system/src/components/tags/TagGroup/TagGroup.stories.jsx` — Wrapping, Collapse, CollapseMenu, CollapseWithSuggestions, MenuKeepsActions, MaxVisible, OneMoreTag, CapNeverSqueezes, WrappedSuggestionsAreNotCounted, NoOverflowWhenItFits, ConditionalChildrenAreNotCounted, OverflowTag, DigitBoundary, StableOnParentRender, SqueezedFirstReplaced, AlignmentRight, Disabled, RemovableSet, CustomOverflowAction, Interactive, Rest, Hovered, Pressed, Focused, DisabledSet
 
-**Storybook page:** `design-system/src/components/labels/TagGroup/TagGroup.mdx`
+**Storybook page:** `design-system/src/components/tags/TagGroup/TagGroup.mdx`
 
 ## Usage
 
@@ -134,7 +134,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 `--stack-md`
 
-From `design-system/src/components/labels/TagGroup/TagGroup.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/tags/TagGroup/TagGroup.scss`. Override these through the token layer, never with a literal.
 
 ## Figma
 

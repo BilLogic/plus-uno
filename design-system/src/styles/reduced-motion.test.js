@@ -43,7 +43,7 @@ describe('reduced motion', () => {
         'components/progress-and-loading/Skeleton/Skeleton.scss',
         'components/progress-and-loading/Spinner/Spinner.scss',
         'components/progress-and-loading/ProgressBar/ProgressBar.scss',
-        'components/labels/Tag/Tag.scss',
+        'components/tags/Tag/Tag.scss',
         'components/ai/GenerativeBorder/GenerativeBorder.scss',
         'components/ai/AiMessage/AiMessage.scss',
     ])('%s stops its loop in its own reduced-motion block', (path) => {

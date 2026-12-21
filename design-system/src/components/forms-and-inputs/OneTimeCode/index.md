@@ -88,7 +88,7 @@ const handleCommit = async (nextCode) => {
 ## Related
 
 - `TextField`: use for general text, IDs, or passwords.
-- [Form](?path=/docs/components-forms-and-inputs-form--docs): manages validation, submit, and reset around fields.
+- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): manages validation, submit, and reset around fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
 

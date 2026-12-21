@@ -138,7 +138,7 @@ The box keeps its height and the elements in its slots keep their places. Focus 
 - `SearchField`: use when searching a list or table by typing.
 - `Select`: use when choosing a value from a list of options.
 - `DatePicker`: use when selecting a date or date range.
-- [Form](?path=/docs/components-forms-and-inputs-form--docs): use when reviewing label and caption rules across fields.
+- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TimePicker` · `Toggle` · `TreeSelect`
 

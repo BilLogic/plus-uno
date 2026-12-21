@@ -11,7 +11,7 @@ import { resolveLegacyProps } from '@/lib/legacyProps';
 import GenerativeBorder from '../GenerativeBorder';
 import TriggerList from './TriggerList';
 import FileItem from '../../forms-and-inputs/FileItem';
-import Tag from '../../labels/Tag';
+import Tag from '../../tags/Tag';
 import VisuallyHidden from '../../utilities/VisuallyHidden';
 import SkillIcon from './SkillIcon';
 import './PromptInput.scss';

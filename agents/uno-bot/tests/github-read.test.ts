@@ -147,7 +147,7 @@ test("a component folder listing carries its Storybook docs link too, and a flat
   assert.match(dir.storybook?.url ?? "", /components-buttons-button--docs$/);
 
   const flat = (await run({ path: "design-system/src/components/forms-and-inputs/LabelAndCaption.stories.jsx" }, fakes())) as Result & { storybook?: { url: string } };
-  assert.match(flat.storybook?.url ?? "", /components-forms-and-inputs-form--docs$/);
+  assert.match(flat.storybook?.url ?? "", /components-forms-and-inputs-label-and-caption--docs$/);
 });
 
 test("no Storybook link for a path outside a component, or for the same path in another repo", async () => {

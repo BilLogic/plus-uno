@@ -143,7 +143,7 @@ const settledLayout = (Story) => <MotionPreferenceContext.Provider value><Story 
 
 export default {
     decorators: [settledLayout],
-    title: 'Components/Navigation/Navigation system/Navigation system',
+    title: 'Components/Navigation/Sidebar/Sidebar',
     component: Sidebar,
     tags: ['!dev', '!autodocs'],
     render: (args) => <Live {...args} />,

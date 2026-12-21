@@ -19,7 +19,7 @@ import { expectGroundUnder, expectNoStateChange } from '@/storybook-docs/lib/lab
  */
 
 export default {
-    title: 'Components/Labels/Tag group',
+    title: 'Components/Tags/Tag group',
     component: TagGroup,
     tags: ['!dev', '!autodocs'],
     parameters: {

@@ -16,7 +16,7 @@ const sampleItems = [
 ];
 
 export default {
-    title: 'Components/Navigation/Breadcrumbs',
+    title: 'Components/Navigation/Breadcrumb',
     component: Breadcrumb,
     tags: ['!dev', '!autodocs'],
     parameters: {

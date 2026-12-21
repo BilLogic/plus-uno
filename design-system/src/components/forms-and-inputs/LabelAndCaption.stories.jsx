@@ -6,7 +6,7 @@ import TextField from './TextField';
 import { Label, Caption } from '@/storybook-docs/form-demos.jsx';
 
 export default {
-    title: 'Components/Forms and inputs/Form',
+    title: 'Components/Forms and inputs/Label and caption',
     component: Label,
     tags: ['!dev', '!autodocs'],
     parameters: {

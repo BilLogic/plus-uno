@@ -2868,8 +2868,8 @@
       "name": "ChangeTag",
       "kind": "component",
       "import": "import { ChangeTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/ChangeTag/ChangeTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/ChangeTag/ChangeTag.jsx",
       "summary": "A small label for change over time, such as \"+3 vs last week\". The sign sets the arrow, `goodDirection` sets the tone, and the change is spoken in words. It is never a button.",
       "props": [
         {
@@ -4600,8 +4600,8 @@
       "name": "CompetencyTag",
       "kind": "component",
       "import": "import { CompetencyTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/CompetencyTag/CompetencyTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/CompetencyTag/CompetencyTag.jsx",
       "summary": "A tag for one of the five competency areas. The `subject` fixes its color and leading icon, and the rest is passed to Tag.",
       "props": [
         {
@@ -4687,8 +4687,8 @@
       "name": "CountTag",
       "kind": "component",
       "import": "import { CountTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/CountTag/CountTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/CountTag/CountTag.jsx",
       "summary": "CountTag: a number on its own, as a near-square countTag.",
       "props": [
         {
@@ -5165,8 +5165,8 @@
       "name": "DateTag",
       "kind": "component",
       "import": "import { DateTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/DateTag/DateTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/DateTag/DateTag.jsx",
       "summary": "An outlined label for a due or event date, such as \"Due tomorrow\". The app picks the appearance from how close the date is; it is never a button.",
       "props": [
         {
@@ -18129,8 +18129,8 @@
       "name": "StatusTag",
       "kind": "component",
       "import": "import { StatusTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/StatusTag/StatusTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/StatusTag/StatusTag.jsx",
       "summary": "A filled label for the condition something is in, such as \"Needs review\" or \"Overdue\". It is never a button; its appearance carries the meaning.",
       "props": [
         {
@@ -19042,8 +19042,8 @@
       "name": "Tag",
       "kind": "component",
       "import": "import { Tag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/Tag/Tag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/Tag/Tag.jsx",
       "summary": "A small outlined label that names a category, person, agent or team. It can also act as a link, a toggle or a removable tag, depending on its props.",
       "props": [
         {
@@ -19456,8 +19456,8 @@
       "name": "TagGroup",
       "kind": "component",
       "import": "import { TagGroup } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/TagGroup/TagGroup.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/TagGroup/TagGroup.jsx",
       "summary": "TagGroup: the wrapper for more than one Tag together. It owns their spacing, wrapping, alignment and disabled state.",
       "props": [
         {

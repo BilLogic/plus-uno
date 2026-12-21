@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import StatusTag from '@/components/labels/StatusTag';
+import StatusTag from '@/components/tags/StatusTag';
 import Button from '@/components/buttons/Button/Button';
 import Pagination from '@/components/navigation/Pagination/Pagination';
 import ProgressBar from '@/components/progress-and-loading/ProgressBar/ProgressBar';

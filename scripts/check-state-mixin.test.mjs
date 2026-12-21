@@ -8,7 +8,7 @@ import path from 'node:path';
 import { BASELINE, measure, run } from './check-state-mixin.mjs';
 
 const src = (file, text) => ({ path: file, text });
-const A = 'design-system/src/components/labels/A/A.scss';
+const A = 'design-system/src/components/tags/A/A.scss';
 
 /** A scratch repo root holding a baseline record of `counts`, one entry per key. */
 function scratch(counts) {

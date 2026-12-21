@@ -4,7 +4,7 @@ import Avatar, { initialsOf } from '../../images-and-icons/Avatar';
 import DropdownMenu, { ButtonItem, LinkItem, Section } from '../../buttons/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../buttons/IconButton';
-import CountTag from '../../labels/CountTag';
+import CountTag from '../../tags/CountTag';
 import { warnRenamed } from '@/lib/legacyProps';
 
 /** The roles an account can hold. */

@@ -200,7 +200,7 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/forms-and-inputs/LabelAndCaption.stories.",
     "LabelAndCaption",
-    "components-forms-and-inputs-form--docs"
+    "components-forms-and-inputs-label-and-caption--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/PopupSelect/",
@@ -313,41 +313,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-images-and-icons-tile--docs"
   ],
   [
-    "design-system/src/components/labels/ChangeTag/",
-    "ChangeTag",
-    "components-labels-change-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/CompetencyTag/",
-    "CompetencyTag",
-    "components-labels-tag-competency-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/CountTag/",
-    "CountTag",
-    "components-labels-count-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/DateTag/",
-    "DateTag",
-    "components-labels-date-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/StatusTag/",
-    "StatusTag",
-    "components-labels-status-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/Tag/",
-    "Tag",
-    "components-labels-tag-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/TagGroup/",
-    "TagGroup",
-    "components-labels-tag-group--docs"
-  ],
-  [
     "design-system/src/components/layout-and-structure/PageHeader/",
     "PageHeader",
     "components-layout-and-structure-page-header--docs"
@@ -400,7 +365,7 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/navigation/Breadcrumb/",
     "Breadcrumb",
-    "components-navigation-breadcrumbs--docs"
+    "components-navigation-breadcrumb--docs"
   ],
   [
     "design-system/src/components/navigation/Link/",
@@ -415,12 +380,12 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/navigation/Sidebar/",
     "Sidebar",
-    "components-navigation-navigation-system-navigation-system--docs"
+    "components-navigation-sidebar-sidebar--docs"
   ],
   [
     "design-system/src/components/navigation/Sidebar/SidebarTab.",
     "SidebarTab",
-    "components-navigation-navigation-system-sidebar-tab--docs"
+    "components-navigation-sidebar-sidebar-tab--docs"
   ],
   [
     "design-system/src/components/navigation/Tabs/",
@@ -461,6 +426,41 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/progress-and-loading/Spinner/",
     "Spinner",
     "components-progress-and-loading-spinner--docs"
+  ],
+  [
+    "design-system/src/components/tags/ChangeTag/",
+    "ChangeTag",
+    "components-tags-change-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/CompetencyTag/",
+    "CompetencyTag",
+    "components-tags-tag-competency-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/CountTag/",
+    "CountTag",
+    "components-tags-count-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/DateTag/",
+    "DateTag",
+    "components-tags-date-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/StatusTag/",
+    "StatusTag",
+    "components-tags-status-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/Tag/",
+    "Tag",
+    "components-tags-tag-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/TagGroup/",
+    "TagGroup",
+    "components-tags-tag-group--docs"
   ],
   [
     "design-system/src/components/text-and-data-display/Accordion/",

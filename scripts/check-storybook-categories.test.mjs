@@ -91,8 +91,8 @@ test('a fixture with only good titles is green', () => {
 test('a retired group, a wrong folder, Title Case and a retired path each go red', () => {
   const retired = ['design-system', 'src', 'components', 'actions', 'Button'].join('/');
   const root = fixture({
-    'design-system/src/components/labels/Tag.stories.jsx': story('Components/Status and loading/Tag'),
-    'design-system/src/components/labels/Count.stories.jsx': story('Components/Forms and inputs/Count'),
+    'design-system/src/components/tags/Tag.stories.jsx': story('Components/Status and loading/Tag'),
+    'design-system/src/components/tags/Count.stories.jsx': story('Components/Forms and inputs/Count'),
     'design-system/src/components/forms-and-inputs/Text.stories.jsx': story('Components/Forms and inputs/Text Field'),
     'design-system/src/components/status-and-loading/Old.jsx': '',
     'docs/note.md': `see ${retired}/Button.jsx`,
@@ -128,8 +128,8 @@ test('a collapsed corpus is refused rather than passed', () => {
 
 test('an _internal story may name any category; a titleless story goes red', () => {
   const root = fixture({
-    'design-system/src/components/_internal/Navbar.stories.jsx': story('Components/Labels/Navbar'),
-    'design-system/src/components/labels/Empty.stories.jsx': 'export default {};\n',
+    'design-system/src/components/_internal/Navbar.stories.jsx': story('Components/Tags/Navbar'),
+    'design-system/src/components/tags/Empty.stories.jsx': 'export default {};\n',
   });
   const found = messages(root);
   assert.ok(!found.some((m) => m.includes('Navbar.stories.jsx')));
@@ -211,7 +211,7 @@ test('a component story under Patterns goes red: components are titled under the
 test('an AI component sits in components/ai/ under AI UI, and only one the taxonomy names', () => {
   const root = fixture({
     'design-system/src/components/ai/AiMessage.stories.jsx': story('AI UI/Components/AI message'),
-    'design-system/src/components/labels/AiMessageCopy.stories.jsx': story('AI UI/Components/AI message'),
+    'design-system/src/components/tags/AiMessageCopy.stories.jsx': story('AI UI/Components/AI message'),
     'design-system/src/components/ai/Tag.stories.jsx': story('AI UI/Components/Tag'),
   });
   const found = messages(root);
@@ -433,7 +433,7 @@ function sameAcrossCopies(root, read) {
 }
 
 test('a fixture root reads the same beside a second copy of the tree', () => {
-  const root = fixture({ 'design-system/src/components/labels/Tag.stories.jsx': story('Components/Status and loading/Tag') });
+  const root = fixture({ 'design-system/src/components/tags/Tag.stories.jsx': story('Components/Status and loading/Tag') });
   const key = (found) => JSON.stringify(found.map((f) => f.message));
   const tracked = key(run({ repoRoot: root }));
   assert.match(tracked, /outside every component category/);

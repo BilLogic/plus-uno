@@ -14,7 +14,7 @@ import SidebarTab from './SidebarTab';
  */
 
 export default {
-    title: 'Components/Navigation/Navigation system/Sidebar tab',
+    title: 'Components/Navigation/Sidebar/Sidebar tab',
     component: SidebarTab,
     tags: ['!dev', '!autodocs'],
     decorators: [(Story) => <div style={{ width: 'var(--frame-sidebar-width)' }}><Story /></div>],

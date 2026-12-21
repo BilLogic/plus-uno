@@ -71,14 +71,6 @@ export { default as Logo } from '@/components/images-and-icons/Logo';
 export { default as Object, createObjectIcon, GoalIcon, LessonIcon, NoteIcon, OBJECT_SIZES, ReflectionIcon, SessionIcon, StudentIcon } from '@/components/images-and-icons/Object';
 export { default as Tile, TILE_APPEARANCES, TILE_COLORS, TILE_CONTENTS, TILE_SIZES } from '@/components/images-and-icons/Tile';
 
-export { default as ChangeTag, CHANGE_TAG_FORMATS, CHANGE_TAG_GOOD_DIRECTIONS, CHANGE_TAG_ICONS, changeTone, describeChange } from '@/components/labels/ChangeTag';
-export { default as CompetencyTag, COMPETENCY_TAG_SPACINGS, COMPETENCY_TAG_SUBJECTS } from '@/components/labels/CompetencyTag';
-export { default as CountTag, COUNT_TAG_APPEARANCES, formatCount } from '@/components/labels/CountTag';
-export { default as DateTag, DATE_TAG_APPEARANCES, DATE_TAG_ICONS, DATE_TAG_SPACINGS } from '@/components/labels/DateTag';
-export { default as StatusTag, STATUS_TAG_APPEARANCES, STATUS_TAG_MATERIALS, STATUS_TAG_SPACINGS } from '@/components/labels/StatusTag';
-export { default as Tag, AVATAR_TAG_TYPES, resolveTagKind, TAG_COLOR_OF_CURRICULUM, TAG_COLORS, TAG_MATERIAL_COLORS, TAG_MATERIALS, TAG_TYPES, TagContext, useTagContext } from '@/components/labels/Tag';
-export { default as TagGroup, TAG_GROUP_ALIGNMENTS, TAG_GROUP_OVERFLOWS } from '@/components/labels/TagGroup';
-
 export { default as PageHeader } from '@/components/layout-and-structure/PageHeader';
 
 export { default as Banner, BANNER_APPEARANCES, BANNER_ICONS } from '@/components/messaging/Banner';
@@ -107,6 +99,14 @@ export { default as ProgressRing, PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES
 export { default as ProgressTracker, PROGRESS_TRACKER_ORIENTATIONS, PROGRESS_TRACKER_SPACINGS, PROGRESS_TRACKER_STATUSES } from '@/components/progress-and-loading/ProgressTracker';
 export { default as Skeleton } from '@/components/progress-and-loading/Skeleton';
 export { default as Spinner, SPINNER_APPEARANCES, SPINNER_SIZES } from '@/components/progress-and-loading/Spinner';
+
+export { default as ChangeTag, CHANGE_TAG_FORMATS, CHANGE_TAG_GOOD_DIRECTIONS, CHANGE_TAG_ICONS, changeTone, describeChange } from '@/components/tags/ChangeTag';
+export { default as CompetencyTag, COMPETENCY_TAG_SPACINGS, COMPETENCY_TAG_SUBJECTS } from '@/components/tags/CompetencyTag';
+export { default as CountTag, COUNT_TAG_APPEARANCES, formatCount } from '@/components/tags/CountTag';
+export { default as DateTag, DATE_TAG_APPEARANCES, DATE_TAG_ICONS, DATE_TAG_SPACINGS } from '@/components/tags/DateTag';
+export { default as StatusTag, STATUS_TAG_APPEARANCES, STATUS_TAG_MATERIALS, STATUS_TAG_SPACINGS } from '@/components/tags/StatusTag';
+export { default as Tag, AVATAR_TAG_TYPES, resolveTagKind, TAG_COLOR_OF_CURRICULUM, TAG_COLORS, TAG_MATERIAL_COLORS, TAG_MATERIALS, TAG_TYPES, TagContext, useTagContext } from '@/components/tags/Tag';
+export { default as TagGroup, TAG_GROUP_ALIGNMENTS, TAG_GROUP_OVERFLOWS } from '@/components/tags/TagGroup';
 
 export { default as Accordion } from '@/components/text-and-data-display/Accordion';
 export { default as Carousel } from '@/components/text-and-data-display/Carousel';

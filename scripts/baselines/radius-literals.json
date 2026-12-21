@@ -33,25 +33,25 @@
         "design-system/src/components/ai/AiMessage/AiMessage.scss|--radius-sm": {
           "count": 1
         },
-        "design-system/src/components/labels/ChangeTag/ChangeTag.scss|--radius-md": {
+        "design-system/src/components/tags/ChangeTag/ChangeTag.scss|--radius-md": {
           "count": 1
         },
-        "design-system/src/components/labels/CountTag/CountTag.scss|--radius-md": {
+        "design-system/src/components/tags/CountTag/CountTag.scss|--radius-md": {
           "count": 1
         },
-        "design-system/src/components/labels/DateTag/DateTag.scss|--radius-md": {
+        "design-system/src/components/tags/DateTag/DateTag.scss|--radius-md": {
           "count": 1
         },
-        "design-system/src/components/labels/StatusTag/StatusTag.scss|--radius-md": {
+        "design-system/src/components/tags/StatusTag/StatusTag.scss|--radius-md": {
           "count": 1
         },
         "design-system/src/components/ai/Suggestion/Suggestion.scss|--radius-md": {
           "count": 1
         },
-        "design-system/src/components/labels/Tag/Tag.scss|--radius-md": {
+        "design-system/src/components/tags/Tag/Tag.scss|--radius-md": {
           "count": 1
         },
-        "design-system/src/components/labels/Tag/Tag.scss|--radius-sm": {
+        "design-system/src/components/tags/Tag/Tag.scss|--radius-sm": {
           "count": 3
         },
         "design-system/src/components/utilities/ScrollBar/ScrollBar.scss|--radius-md": {

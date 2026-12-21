@@ -10,11 +10,11 @@ Also asked as: counter, unread count, numeric badge.
 
 **Governed by:** Filtering (`ds guide filtering`); Indicators (`ds guide indicators`)
 
-**Source:** `design-system/src/components/labels/CountTag/CountTag.jsx`
+**Source:** `design-system/src/components/tags/CountTag/CountTag.jsx`
 
-**Stories:** `design-system/src/components/labels/CountTag/CountTag.stories.jsx` — Appearances, Size, Max, Zero, Ring, Styles, DotNeedsALabel, LabeledNumber, Interactive, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/tags/CountTag/CountTag.stories.jsx` — Appearances, Size, Max, Zero, Ring, Styles, DotNeedsALabel, LabeledNumber, Interactive, Rest, Hovered, Pressed, Focused, Disabled
 
-**Storybook page:** `design-system/src/components/labels/CountTag/CountTag.mdx`
+**Storybook page:** `design-system/src/components/tags/CountTag/CountTag.mdx`
 
 ## Usage
 
@@ -146,7 +146,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 `--body-sm` · `--control-sm` · `--count-tag-dot-size` · `--count-tag-ring-width` · `--ds-background-danger` · `--ds-background-danger-bold` · `--ds-background-discovery` · `--ds-background-discovery-bold` · `--ds-background-information` · `--ds-background-information-bold` · `--ds-background-neutral` · `--ds-background-neutral-bold` · `--ds-background-success` · `--ds-background-success-bold` · `--ds-background-warning` · `--ds-background-warning-bold` · `--ds-icon-danger` · `--ds-icon-discovery` · `--ds-icon-information` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-surface` · `--ds-text` · `--ds-text-danger` · `--ds-text-discovery` · `--ds-text-information` · `--ds-text-inverse` · `--ds-text-subtle` · `--ds-text-success` · `--ds-text-warning` · `--ds-text-warning-inverse` · `--pad-x-xs` · `--plus-count-min` · `--plus-count-size` · `--radius-full` · `--radius-md`
 
-From `design-system/src/components/labels/CountTag/CountTag.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/tags/CountTag/CountTag.scss`. Override these through the token layer, never with a literal.
 
 ## Figma
 

@@ -31,7 +31,7 @@ import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPl
  */
 
 export default {
-    title: 'Components/Labels/Tag/Tag',
+    title: 'Components/Tags/Tag/Tag',
     component: Tag,
     tags: ['!dev', '!autodocs'],
     parameters: {
