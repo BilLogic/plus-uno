@@ -55,12 +55,12 @@ const Popup = ({
     label,
     placement = 'top',
     triggerType = 'click',
-    defaultOpen: defaultOpenProp,
-    defaultShow,
-    open: openProp,
-    show,
-    onOpenChange: onOpenChangeProp,
-    onToggle,
+    defaultOpen = false,
+    defaultShow: _defaultShow,
+    open,
+    show: _show,
+    onOpenChange,
+    onToggle: _onToggle,
     container,
     offset,
     rootClose,
@@ -70,10 +70,6 @@ const Popup = ({
     id,
     ...props
 }) => {
-    const controlledOpen = openProp !== undefined ? openProp : show;
-    const resolvedDefaultOpen = defaultOpenProp !== undefined ? defaultOpenProp : (defaultShow ?? false);
-    const resolvedOnOpenChange = onOpenChangeProp ?? onToggle;
-
     const reduced = useMotionReduced();
     const widthClass = POPUP_WIDTHS.includes(width) && width !== 'auto' ? `plus-popup--${width}` : '';
     const [along, away] = offset ?? [];
@@ -82,15 +78,15 @@ const Popup = ({
     // the caller says otherwise with `rootClose={false}`.
     const dismissible = rootClose !== undefined ? rootClose : triggerType !== 'manual';
 
-    const [uncontrolledOpen, setUncontrolledOpen] = useState(resolvedDefaultOpen);
-    const isOpen = controlledOpen !== undefined ? Boolean(controlledOpen) : uncontrolledOpen;
+    const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+    const isOpen = open !== undefined ? Boolean(open) : uncontrolledOpen;
     const keyboardOpen = useKeyboardOpen(isOpen);
 
     const [triggerNode, setTriggerNode] = useState(null);
 
     const handleOpenChange = (next, details) => {
-        if (controlledOpen === undefined) setUncontrolledOpen(next);
-        resolvedOnOpenChange?.(next, details);
+        if (open === undefined) setUncontrolledOpen(next);
+        onOpenChange?.(next, details);
     };
 
     const isTextTrigger = trigger !== undefined && !React.isValidElement(trigger);
@@ -232,16 +228,10 @@ Popup.propTypes = {
     ]),
     /** Whether the popup starts open when uncontrolled. */
     defaultOpen: PropTypes.bool,
-    /** Deprecated alias for `defaultOpen`. */
-    defaultShow: PropTypes.bool,
     /** Controls whether the popup is open. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    show: PropTypes.bool,
     /** Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is. */
     onOpenChange: PropTypes.func,
-    /** Deprecated alias for `onOpenChange`. */
-    onToggle: PropTypes.func,
     /** Where the popup portals to. Defaults to the page, or the modal the trigger sits in. */
     container: PropTypes.object,
     offset: PropTypes.array,
