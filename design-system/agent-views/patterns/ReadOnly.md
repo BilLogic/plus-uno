@@ -136,6 +136,6 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#ReadOnl
 import { TextField } from '@/components';
 
 function ReadOnlyExample() {
-    return <TextField label="Student ID" value="S-1042" isReadOnly caption="Assigned by the school." />;
+    return <TextField label="Student ID" value="S-1042" readOnly caption="Assigned by the school." />;
 }
 ```

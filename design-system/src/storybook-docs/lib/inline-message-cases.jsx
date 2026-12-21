@@ -41,7 +41,7 @@ export const LiveInlineMessage = ({
                     label={label}
                     title={title}
                     placement="bottom"
-                    isOpen={open}
+                    open={open}
                     onOpenChange={handleOpenChange}
                 >
                     {children}

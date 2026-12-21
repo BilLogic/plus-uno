@@ -42,7 +42,7 @@ describe('ReadOnly live cases and TypeCard links', () => {
 
     it('prints each example from its own source', () => {
         expect(Object.keys(CODE)).toEqual(['ReadableWithReason', 'FadedNoReason', 'PlainValue', 'FieldForFixedValue']);
-        expect(CODE.ReadableWithReason).toContain('isReadOnly caption="Set by your supervisor."');
+        expect(CODE.ReadableWithReason).toContain('readOnly caption="Set by your supervisor."');
         expect(CODE.FadedNoReason).toContain('const column');
         expect(CODE.PlainValue).toContain("import { Section } from '@/templates';");
         expect(CODE.PlainValue).toContain('<Facts items=');

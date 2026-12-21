@@ -74,7 +74,7 @@ export const LiveSpotlight = ({
                     <Spotlight
                         headline={headline}
                         stepCount={stepCount}
-                        isOpen={isOpen}
+                        open={isOpen}
                         onDismiss={() => {
                             if (insideGestureRef.current) {
                                 insideGestureRef.current = false;

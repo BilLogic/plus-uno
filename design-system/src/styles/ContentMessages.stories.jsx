@@ -129,7 +129,7 @@ export const FieldErrors = {
                     id="msg-length-do"
                     label="Session length"
                     defaultValue="95"
-                    isInvalid
+                    invalid
                     errorMessage="Enter 30 to 90 minutes."
                 />
             </Do>
@@ -138,7 +138,7 @@ export const FieldErrors = {
                     id="msg-length-dont"
                     label="Session length"
                     defaultValue="95"
-                    isInvalid
+                    invalid
                     errorMessage="Must be between 30 and 90."
                 />
             </Dont>

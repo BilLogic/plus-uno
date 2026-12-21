@@ -8,13 +8,13 @@ import { ButtonItem, DropdownMenu, IconButton, Select, Tooltip } from '@/compone
  */
 
 export const ReasonInCaption = () => (
-    <Select label="Group" options={[]} value={null} onChange={() => {}} isDisabled caption="Choose a school first." />
+    <Select label="Group" options={[]} value={null} onChange={() => {}} disabled caption="Choose a school first." />
 );
 
 export const ReasonInTooltip = () => (
     <Tooltip text="Choose a school first." placement="bottom">
         <div style={{ inlineSize: '100%' }}>
-            <Select label="Group" options={[]} value={null} onChange={() => {}} isDisabled />
+            <Select label="Group" options={[]} value={null} onChange={() => {}} disabled />
         </div>
     </Tooltip>
 );
@@ -32,6 +32,6 @@ export const DimmedInMenu = () => (
     <DropdownMenu placement="bottom-end" minWidth="var(--menu-group-min-width)" trigger={moreTrigger}>
         <ButtonItem onClick={() => {}}>Edit</ButtonItem>
         <ButtonItem onClick={() => {}}>Remove from group</ButtonItem>
-        <ButtonItem isDisabled onClick={() => {}}>Delete school</ButtonItem>
+        <ButtonItem disabled onClick={() => {}}>Delete school</ButtonItem>
     </DropdownMenu>
 );

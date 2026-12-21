@@ -168,7 +168,7 @@ export const EditRecord = ({ held = false }) => {
                 <DropdownMenu
                     trigger={<IconButton icon="ellipsis" label="More" appearance="subtle" />}
                     placement="bottom-end"
-                    {...(held && mount ? { isOpen: true, onOpenChange: () => {} } : {})}
+                    {...(held && mount ? { open: true, onOpenChange: () => {} } : {})}
                     container={mount ?? undefined}
                 >
                     <ButtonItem onClick={() => {}}>Edit</ButtonItem>

@@ -86096,7 +86096,7 @@
 				"function DisabledExample() {\n",
 				"    return (\n",
 				"        <div>\n",
-				"            <Select label=\"Group\" options={[]} value={null} onChange={() => {}} isDisabled caption=\"Choose a school first.\" />\n",
+				"            <Select label=\"Group\" options={[]} value={null} onChange={() => {}} disabled caption=\"Choose a school first.\" />\n",
 				"            <Button text=\"Save review\" />\n",
 				"        </div>\n",
 				"    );\n",
@@ -86465,7 +86465,7 @@
 				"import { TextField } from '@/components';\n",
 				"\n",
 				"function ErrorExample() {\n",
-				"    return <TextField label=\"Student name\" isInvalid errorMessage=\"Enter the student name.\" />;\n",
+				"    return <TextField label=\"Student name\" invalid errorMessage=\"Enter the student name.\" />;\n",
 				"}\n",
 				"```"
 			]
@@ -86894,8 +86894,8 @@
 				"                <Section level=\"page\" title=\"Add a student\">\n",
 				"                    <form noValidate onSubmit={submit}>\n",
 				"                        <Fieldset legend=\"Student details\">\n",
-				"                            <TextField label=\"Student name\" value={name} inputRef={input} isRequired\n",
-				"                                isInvalid={Boolean(error)} errorMessage={error}\n",
+				"                            <TextField label=\"Student name\" value={name} inputRef={input} required\n",
+				"                                invalid={Boolean(error)} errorMessage={error}\n",
 				"                                onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}\n",
 				"                                onBlur={() => setError(check(name))}\n",
 				"                                caption=\"Use the name the student goes by.\" />\n",
@@ -87988,7 +87988,7 @@
 				"import { TextField } from '@/components';\n",
 				"\n",
 				"function ReadOnlyExample() {\n",
-				"    return <TextField label=\"Student ID\" value=\"S-1042\" isReadOnly caption=\"Assigned by the school.\" />;\n",
+				"    return <TextField label=\"Student ID\" value=\"S-1042\" readOnly caption=\"Assigned by the school.\" />;\n",
 				"}\n",
 				"```"
 			]

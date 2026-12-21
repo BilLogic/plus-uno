@@ -283,7 +283,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     Checkbox: ({ step }) => (
         <Checkbox
             label="Complete warm-up check"
-            isChecked={step === 'landing'}
+            checked={step === 'landing'}
             onChange={NOOP}
         />
     ),
@@ -719,7 +719,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             name="session-length-demo"
             value="45"
             label="45-minute session"
-            isChecked={step === 'landing'}
+            checked={step === 'landing'}
             onChange={NOOP}
         />
     ),
@@ -801,7 +801,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <SettingRow
                 label="Email reminders"
                 description="Send 24 hours before each session."
-                control={<Toggle aria-label="Email reminders" isChecked={step === 'landing'} onChange={NOOP} />}
+                control={<Toggle aria-label="Email reminders" checked={step === 'landing'} onChange={NOOP} />}
             />
         </div>
     ),
@@ -985,7 +985,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     Toggle: ({ step }) => (
         <Toggle
             label="Record session"
-            isChecked={step === 'landing'}
+            checked={step === 'landing'}
             onChange={NOOP}
         />
     ),

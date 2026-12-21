@@ -32,24 +32,24 @@ const NOTE = 'Ana is working on fractions. She asked to review ratios before the
 /** A time someone else set: neutral fill, full contrast, the reason in the caption. */
 export const ReadOnlyField = ({ padded = true }) => (
     <div style={padded ? paddedColumn : column}>
-        <TextField label="Session time" value="Thursday at 4:00 PM" onChange={noop} isReadOnly caption="Set by your supervisor." />
+        <TextField label="Session time" value="Thursday at 4:00 PM" onChange={noop} readOnly caption="Set by your supervisor." />
     </div>
 );
 
 /** A Select and a DatePicker: no angle, no calendar button, the value reads as text. */
 export const ReadOnlyPickers = () => (
     <div style={paddedColumn}>
-        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onChange={noop} isReadOnly caption="Set by your supervisor." />
-        <DatePicker aria-label="Date" value="2026-03-05" onChange={noop} isReadOnly />
+        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onChange={noop} readOnly caption="Set by your supervisor." />
+        <DatePicker aria-label="Date" value="2026-03-05" onChange={noop} readOnly />
     </div>
 );
 
 /** A Checkbox, a RadioGroup and a Toggle keep their state at full contrast and ignore clicks. */
 export const ReadOnlyChoices = () => (
     <div style={paddedColumn}>
-        <Checkbox label="Parent notified" isChecked onChange={noop} isReadOnly />
-        <RadioGroup legend="Format" value="video" onChange={noop} isReadOnly options={[{ value: 'person', label: 'In person' }, { value: 'video', label: 'Video' }]} />
-        <Toggle label="Send a reminder" isChecked onChange={noop} isReadOnly />
+        <Checkbox label="Parent notified" checked onChange={noop} readOnly />
+        <RadioGroup legend="Format" value="video" onChange={noop} readOnly options={[{ value: 'person', label: 'In person' }, { value: 'video', label: 'Video' }]} />
+        <Toggle label="Send a reminder" checked onChange={noop} readOnly />
     </div>
 );
 
@@ -67,9 +67,9 @@ export const OwnedForm = () => (
             <Page>
                 <Section level="page" title="Session details" description="Set by Lincoln's supervisor.">
                     <div style={column}>
-                        <TextField label="Student" value="Ana Ruiz" onChange={noop} isReadOnly />
-                        <TextField label="Time" value="Thursday at 4:00 PM" onChange={noop} isReadOnly />
-                        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onChange={noop} isReadOnly />
+                        <TextField label="Student" value="Ana Ruiz" onChange={noop} readOnly />
+                        <TextField label="Time" value="Thursday at 4:00 PM" onChange={noop} readOnly />
+                        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onChange={noop} readOnly />
                     </div>
                 </Section>
             </Page>
@@ -83,7 +83,7 @@ const LONG_ROWS = 6; // docs-literal
 /** A long value is never truncated: the rows are set so all of it shows. */
 export const LongValue = () => (
     <div style={paddedColumn}>
-        <TextArea label="Session notes" value={NOTE} onChange={noop} isReadOnly rows={LONG_ROWS} caption="Locked while the import runs." />
+        <TextArea label="Session notes" value={NOTE} onChange={noop} readOnly rows={LONG_ROWS} caption="Locked while the import runs." />
     </div>
 );
 
