@@ -37,7 +37,7 @@ jobs:
     # Same Playwright container and user setup as storybook-gate.yml so
     # Chromium matches package-lock.json (`check:playwright-image`).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
     timeout-minutes: 60
 

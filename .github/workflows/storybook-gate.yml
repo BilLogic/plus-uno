@@ -70,7 +70,7 @@ jobs:
     # User 1001 is the runner's own user, so the checkout and the npm cache stay
     # writable; --ipc=host gives chromium the shared memory it needs.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
     # About eight minutes measured; 20 lets a slow runner through without
     # letting a hang burn an hour.
@@ -108,7 +108,7 @@ jobs:
   docs-chrome:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
     timeout-minutes: 20
 
@@ -139,7 +139,7 @@ jobs:
   docs-fit-links:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
     timeout-minutes: 20
 
