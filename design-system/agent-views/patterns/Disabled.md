@@ -156,7 +156,7 @@ import { Button, Select } from '@/components';
 function DisabledExample() {
     return (
         <div>
-            <Select label="Group" options={[]} value={null} onChange={() => {}} isDisabled caption="Choose a school first." />
+            <Select label="Group" options={[]} value={null} onChange={() => {}} disabled caption="Choose a school first." />
             <Button text="Save review" />
         </div>
     );

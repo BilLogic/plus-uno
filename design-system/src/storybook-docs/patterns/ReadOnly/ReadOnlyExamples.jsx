@@ -12,13 +12,13 @@ const column = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)
 
 export const ReadableWithReason = () => (
     <div style={column}>
-        <TextField label="Session time" value="Thursday at 4:00 PM" onChange={() => {}} isReadOnly caption="Set by your supervisor." />
+        <TextField label="Session time" value="Thursday at 4:00 PM" onChange={() => {}} readOnly caption="Set by your supervisor." />
     </div>
 );
 
 export const FadedNoReason = () => (
     <div style={column}>
-        <TextField label="Session time" value="Thursday at 4:00 PM" onChange={() => {}} isDisabled />
+        <TextField label="Session time" value="Thursday at 4:00 PM" onChange={() => {}} disabled />
     </div>
 );
 
@@ -34,8 +34,8 @@ export const PlainValue = () => (
 export const FieldForFixedValue = () => (
     <Section title="Details" description="Lincoln Middle">
         <div style={column}>
-            <TextField label="School" value="Lincoln Middle School" onChange={() => {}} isReadOnly />
-            <TextField label="Created" value="Sep 3, 2026" onChange={() => {}} isReadOnly />
+            <TextField label="School" value="Lincoln Middle School" onChange={() => {}} readOnly />
+            <TextField label="Created" value="Sep 3, 2026" onChange={() => {}} readOnly />
         </div>
     </Section>
 );

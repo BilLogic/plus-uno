@@ -56,8 +56,8 @@ export const BoundInputs = () => {
     return (
         <div style={{ padding: 'var(--page-pad)', maxInlineSize: 'calc(var(--card-min-width-lg))' }}>
             <Fieldset legend="Session">
-                <RadioGroup legend="Format" isRequired options={['In person', 'Video', 'Phone']} value={format} onChange={setFormat} />
-                <Select label="Grade" isRequired options={GRADES.map((g) => ({ value: g, label: g }))} value={grade} onChange={setGrade} />
+                <RadioGroup legend="Format" required options={['In person', 'Video', 'Phone']} value={format} onChange={setFormat} />
+                <Select label="Grade" required options={GRADES.map((g) => ({ value: g, label: g }))} value={grade} onChange={setGrade} />
                 <TextField label="Notes" labelMarker="optional" value="" onChange={() => {}} />
             </Fieldset>
         </div>
@@ -114,7 +114,7 @@ export const SettingsPage = () => {
                                 description="Send an email before each scheduled tutoring session."
                                 control={(
                                     <Toggle
-                                        isChecked={reminders}
+                                        checked={reminders}
                                         onChange={(e) => handleToggle('Session reminders', e.target.checked, setReminders)}
                                     />
                                 )}
@@ -127,7 +127,7 @@ export const SettingsPage = () => {
                                         ? 'How far ahead we send your session reminder email.'
                                         : 'Turn on session reminders above to choose a lead time.'
                                 }
-                                isDisabled={!reminders}
+                                disabled={!reminders}
                                 control={(
                                     <Select
                                         spacing="compact"
@@ -144,7 +144,7 @@ export const SettingsPage = () => {
                                 description="Receive a Monday summary of completed sessions."
                                 control={(
                                     <Toggle
-                                        isChecked={digest}
+                                        checked={digest}
                                         onChange={(e) => handleToggle('Weekly digest', e.target.checked, setDigest)}
                                     />
                                 )}

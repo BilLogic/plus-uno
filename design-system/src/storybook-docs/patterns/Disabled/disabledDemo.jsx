@@ -46,13 +46,13 @@ export const Explains = () => {
         <div style={column}>
             <TextField
                 label="Student"
-                isRequired
+                required
                 value={student}
                 onChange={(e) => {
                     setStudent(e.target.value);
                     setSaved(false);
                 }}
-                isInvalid={missing}
+                invalid={missing}
                 errorMessage="Enter the student's name."
                 successMessage={saved ? 'Session saved.' : undefined}
             />
@@ -87,7 +87,7 @@ export const Explains = () => {
 /** A disabled field with its reason as the caption, visible text that keeps full contrast. */
 export const DisabledWithReason = () => (
     <div style={column}>
-        <TextField label="Time" value="" onChange={noop} isDisabled caption="Choose a date first." />
+        <TextField label="Time" value="" onChange={noop} disabled caption="Choose a date first." />
     </div>
 );
 
@@ -132,7 +132,7 @@ export const OptionCannotApply = () => {
                 onChange={setSlot}
                 options={[
                     { value: '3', label: '3:00 PM' },
-                    { value: '4', label: '4:00 PM', isDisabled: true, description: 'Ms. Ortiz has a session then.' },
+                    { value: '4', label: '4:00 PM', disabled: true, description: 'Ms. Ortiz has a session then.' },
                     { value: '5', label: '5:00 PM' },
                 ]}
             />
@@ -177,7 +177,7 @@ export const BlocksAction = () => {
                     options={GROUPS}
                     value={group}
                     onChange={setGroup}
-                    isDisabled={!hasSchool}
+                    disabled={!hasSchool}
                     caption={hasSchool ? undefined : 'Needs a school first.'}
                 />
                 <Select
@@ -185,7 +185,7 @@ export const BlocksAction = () => {
                     options={TIMES}
                     value={time}
                     onChange={setTime}
-                    isDisabled={!hasSchool}
+                    disabled={!hasSchool}
                     caption={hasSchool ? undefined : 'Needs a school first.'}
                 />
             </div>

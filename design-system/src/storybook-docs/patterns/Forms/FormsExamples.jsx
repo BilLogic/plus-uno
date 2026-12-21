@@ -22,12 +22,12 @@ const SessionFields = () => {
         <Fieldset legend="Session">
             <TextField
                 label="Student"
-                isRequired
+                required
                 value={student}
                 onChange={(e) => setStudent(e.target.value)}
                 caption="First and last name, as on the roster."
             />
-            <Select label="Site" isRequired options={SITES} value={site} onChange={setSite} />
+            <Select label="Site" required options={SITES} value={site} onChange={setSite} />
             <TextField label="Notes" labelMarker="optional" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Fieldset>
     );
@@ -60,11 +60,11 @@ export const OneColumnFields = () => {
     const [time, setTime] = useState('4:00 PM');
     return (
         <Fieldset legend="Session">
-            <TextField label="Student" isRequired value={student} onChange={(e) => setStudent(e.target.value)} />
-            <Select label="Site" isRequired options={SITES} value={site} onChange={setSite} />
+            <TextField label="Student" required value={student} onChange={(e) => setStudent(e.target.value)} />
+            <Select label="Site" required options={SITES} value={site} onChange={setSite} />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--inline-md)' }}>
-                <TextField label="Session date" isRequired value={date} onChange={(e) => setDate(e.target.value)} />
-                <TextField label="Start time" isRequired value={time} onChange={(e) => setTime(e.target.value)} />
+                <TextField label="Session date" required value={date} onChange={(e) => setDate(e.target.value)} />
+                <TextField label="Start time" required value={time} onChange={(e) => setTime(e.target.value)} />
             </div>
         </Fieldset>
     );
@@ -78,8 +78,8 @@ export const TwoColumnFields = () => {
     return (
         <Fieldset legend="Session">
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--inline-md)' }}>
-                <TextField label="Student" isRequired value={student} onChange={(e) => setStudent(e.target.value)} />
-                <Select label="Site" isRequired options={SITES} value={site} onChange={setSite} />
+                <TextField label="Student" required value={student} onChange={(e) => setStudent(e.target.value)} />
+                <Select label="Site" required options={SITES} value={site} onChange={setSite} />
                 <TextField label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
                 <TextField label="Notes" labelMarker="optional" value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
@@ -108,14 +108,14 @@ export const EditInModal = () => (
 
 export const ErrorOnField = () => (
     <Modal open title="Log a session" footer={<LogSessionFooter />}>
-        <TextField label="Student" isRequired defaultValue="" isInvalid errorMessage="Enter the student’s name" />
+        <TextField label="Student" required defaultValue="" invalid errorMessage="Enter the student’s name" />
     </Modal>
 );
 
 export const ErrorInSecondDialog = () => (
     <>
         <Modal open title="Log a session" footer={<LogSessionFooter />}>
-            <TextField label="Student" isRequired defaultValue="" isInvalid />
+            <TextField label="Student" required defaultValue="" invalid />
         </Modal>
         <Modal
             open
@@ -130,16 +130,16 @@ export const ErrorInSecondDialog = () => (
 
 export const MinorityMarked = () => (
     <>
-        <TextField label="Student" isRequired defaultValue="Ana Ruiz" />
-        <TextField label="Site" isRequired defaultValue="Lincoln Middle" />
+        <TextField label="Student" required defaultValue="Ana Ruiz" />
+        <TextField label="Site" required defaultValue="Lincoln Middle" />
         <TextField label="Notes" labelMarker="optional" placeholder="Anything we should know?" />
     </>
 );
 
 export const MajorityMarked = () => (
     <>
-        <TextField label="Student" isRequired labelMarker="required" defaultValue="Ana Ruiz" />
-        <TextField label="Site" isRequired labelMarker="required" defaultValue="Lincoln Middle" />
+        <TextField label="Student" required labelMarker="required" defaultValue="Ana Ruiz" />
+        <TextField label="Site" required labelMarker="required" defaultValue="Lincoln Middle" />
         <TextField label="Notes" labelMarker="optional" placeholder="Anything we should know?" />
     </>
 );

@@ -34,7 +34,7 @@ describe('Loading live cases and TypeCard links', () => {
         expect(CODE.SkeletonInShape).toContain('const SkeletonRows');
         expect(CODE.SpinnerInBlank).toContain('<Spinner size={24} label="Loading students" />');
         expect(CODE.MenuOneRow).toMatch(/<DropdownMenu[^>]*isLoading/s);
-        expect(CODE.MenuOneRow).not.toContain('isOpen');
+        expect(CODE.MenuOneRow).not.toMatch(/<DropdownMenu[^>]*\s(isOpen|open)\b/s);
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);
     });
 

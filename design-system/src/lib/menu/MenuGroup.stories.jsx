@@ -25,7 +25,7 @@ export const ButtonAndLinkItems = () => (
         </Section>
         <Section title="Actions" hasSeparator>
             <ButtonItem elemBefore={<i className={iconClass('plus')} aria-hidden="true" />} id="menu-item-create">Create</ButtonItem>
-            <ButtonItem isDisabled id="menu-item-disabled">Archive (disabled)</ButtonItem>
+            <ButtonItem disabled id="menu-item-disabled">Archive (disabled)</ButtonItem>
         </Section>
     </MenuGroup>
 );
@@ -68,7 +68,7 @@ function CustomRow() {
     const [checked, setChecked] = useState(false);
     return (
         <CustomItem component="span" description="A row rendered through the caller's own component">
-            <Checkbox label="Custom row" isChecked={checked} onChange={(e) => setChecked(e.target.checked)} />
+            <Checkbox label="Custom row" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
         </CustomItem>
     );
 }
@@ -133,8 +133,8 @@ const StateMenu = () => (
     <MenuGroup>
         <ButtonItem id="state-item">Rename board</ButtonItem>
         <ButtonItem isSelected id="state-selected">Current board</ButtonItem>
-        <ButtonItem isDisabled id="state-disabled">Archive board</ButtonItem>
-        <LinkItem href="#" isDisabled id="state-disabled-link">Open archive</LinkItem>
+        <ButtonItem disabled id="state-disabled">Archive board</ButtonItem>
+        <LinkItem href="#" disabled id="state-disabled-link">Open archive</LinkItem>
         <LinkItem href="#" id="state-link">Open in a new view</LinkItem>
     </MenuGroup>
 );
