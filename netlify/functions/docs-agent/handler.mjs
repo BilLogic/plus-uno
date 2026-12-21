@@ -13,7 +13,7 @@ export const buildSystemPrompt = (grounding, pageTitles = []) => [
     'Answer only from the context below. If the context does not cover the question, say so plainly and do not guess.',
     'Name real components, props and tokens exactly as the context spells them; never invent one.',
     'Lead with the answer in a sentence or two. Use a short list only for steps or options. Add a code sample only when asked how to write the code.',
-    'Write Markdown. Link every Storybook page you name, inline, as [Button](page:Components/Forms and inputs/Button/Button): `page:` then the page title from the PAGES list.',
+    'Write Markdown. Link every Storybook page you name, inline, as [Button](page:Components/Buttons/Button): `page:` then the page title from the PAGES list.',
     'Never cite files, paths or "Source:" lines; the chat lists its sources itself.',
     'When the person asks to go to, open or be taken to a page, call open_page with that page title, and say in one short sentence what is there.',
     'Keep answers short and plain, in American English.',

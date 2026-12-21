@@ -1,0 +1,347 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import { IconButton, Button, SegmentedControl } from '@/components';
+import * as IconButtonStories from './IconButton.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    FigureRow,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+export const figmaMeta = {
+  "fileKey": "PHmUnivNcuL93FFbW41iQO",
+  "props": {
+    "icon": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "appearance": {
+      "type": "enum",
+      "values": [
+        "default",
+        "subtle",
+        "primary",
+        "discovery"
+      ]
+    },
+    "spacing": {
+      "type": "enum",
+      "values": [
+        "default",
+        "compact"
+      ]
+    },
+    "shape": {
+      "type": "enum",
+      "values": [
+        "default",
+        "circle"
+      ]
+    },
+    "isSelected": {
+      "type": "boolean"
+    },
+    "disabled": {
+      "type": "boolean"
+    },
+    "isLoading": {
+      "type": "boolean"
+    }
+  },
+  "sets": [
+    {
+      "id": "icon-button",
+      "name": "Icon button",
+      "componentSetNodeId": "20299:9069",
+      "key": "5e20ebf1d64db5b4f433030591efef082c718442",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-9069",
+      "source": "manual",
+      "status": "verified",
+      "isComponentSet": true
+    }
+  ]
+};
+
+<Meta of={IconButtonStories} tags={['dev']} />
+
+<Title />
+An icon button is a button with an icon and no visible label. Its required `label` is the accessible name and the tooltip.
+
+<DocsTabs of={IconButtonStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-5105"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/IconButton"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={IconButtonStories.Default} title="Default" description="Most icon buttons: an action with a clear, familiar glyph, and the More (…) button at the end of a page, Section or Card header." />
+
+<ComponentExample of={IconButtonStories.Subtle} title="Subtle" description="Toolbars and table rows where it is already clear they are interactive, such as More actions in a row. A header's More stays default." />
+
+<ComponentExample of={IconButtonStories.Primary} title="Primary" description="The main action of a small area when space allows no label, such as a Section's Primary under 768. Use sparingly." />
+
+<ComponentExample of={IconButtonStories.Discovery} title="Discovery" description="The call to action for a new experience." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Size and shape
+
+<ComponentExample of={IconButtonStories.Compact} title="Compact" description="Spacing compact draws 24, for table rows and inline toolbars. Default draws 32." />
+
+<ComponentExample of={IconButtonStories.Circle} title="Circle" description="Round, for top navigation." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={IconButtonStories.Selected} title="Selected" description="Sets aria-pressed." />
+
+<ComponentExample of={IconButtonStories.Disabled} title="Disabled" description="A change of color, not of opacity. Avoid disabling icon buttons." />
+
+<ComponentExample of={IconButtonStories.DisabledWithReason} title="Disabled with a reason" description="A disabled icon button drops its tooltip. The reason is text beside it." />
+
+<ComponentExample of={IconButtonStories.Loading} title="Loading" description="A spinner replaces the icon while the button is busy." />
+
+<ComponentExample of={IconButtonStories.FilterCount} title="Filter count" description="A filter trigger with filters on shows how many after the icon, on the selected fill. The button keeps its height and grows by the count." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="IconButton" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={IconButtonStories.Interactive}
+    description="Use the table below to change props."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a table row, a card header.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For an action where space allows a text label, use `Button`.
+- For an icon that navigates to another page or site, use `LinkIconButton`.
+- For dismissing a surface as a whole, use `CloseButton`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Container.** A square, 32 at default spacing and 24 at compact. `shape="circle"` rounds it for top navigation.
+2. **Icon.** A Font Awesome Free glyph at 16. Use an existing system glyph; do not draw custom icons.
+3. **Label.** Not drawn. It is the accessible name and the tooltip on hover and focus. `isTooltipDisabled` turns that tooltip off when the surface already makes the control obvious, such as the close button in a Modal or Spotlight.
+4. **Spinner** (loading only). Replaces the icon while the button is busy.
+5. **Count** (filter triggers only). `trailingMetric`, the number of filters applied, after the icon. The button keeps its height and the icon keeps its place; the count widens it.
+
+### Appearance
+
+<DocsTable>
+<thead>
+<tr><th>Appearance</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Default</td><td>Most icon buttons: an action with a clear, familiar glyph. Examples: Edit page; the More (…) button in a page, Section or Card header.</td></tr>
+<tr><td>Subtle</td><td>Toolbars and table rows, where items already read as interactive. Example: More actions in a table row. Not a header's More, which is default.</td></tr>
+<tr><td>Primary</td><td>The main action of a small area when space allows no label. Use sparingly. Example: Send comment.</td></tr>
+<tr><td>Discovery</td><td>The call to action for a new experience. Example: Try the new view.</td></tr>
+</tbody>
+</DocsTable>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Hovered</td><td>The container takes the appearance's hovered fill.</td></tr>
+<tr><td>Pressed</td><td>The container takes the appearance's pressed fill.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
+<tr><td>Selected</td><td>The selected role fill, 1px <code>--ds-border-selected</code> edge and icon. Applies to default and subtle, and sets <code>aria-pressed</code>.</td></tr>
+<tr><td>Disabled</td><td>The disabled fill and icon. Avoid disabling icon buttons.</td></tr>
+<tr><td>Loading</td><td>A spinner replaces the icon. The container keeps its fill, blocks interaction and sets <code>aria-busy</code>.</td></tr>
+<tr><td>Count changes</td><td>The first count opens the button to its width; set at the end of a toolbar, the right edge stays put and it grows left. Each new count fades in; it never counts up. With reduced motion both are instant.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Fill: default, subtle</td><td><code>--ds-background-neutral</code> (default) and <code>--ds-background-neutral-subtle</code> (subtle), each with hovered and pressed steps. Neither draws an edge.</td></tr>
+<tr><td>Fill: primary, discovery</td><td><code>--ds-background-brand-bold</code>, <code>--ds-background-discovery-bold</code>, each with hovered and pressed steps.</td></tr>
+<tr><td>Fill: selected, disabled</td><td><code>--ds-background-selected</code> with hovered and pressed steps and a 1px <code>--ds-border-selected</code> edge; <code>--ds-background-disabled</code>.</td></tr>
+<tr><td>Icon</td><td><code>--ds-icon</code> (default), <code>--ds-icon-subtle</code> (subtle), <code>--ds-icon-inverse</code> (primary, discovery); the selected and disabled roles. 16, <code>--icon-md</code> (12, <code>--icon-sm</code> for chevrons).</td></tr>
+<tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
+<tr><td>Size</td><td>32: <code>--control-md</code>. 24: <code>--control-sm</code>. Square, except with a count.</td></tr>
+<tr><td>Count</td><td><code>--ds-text-subtlest</code>, or the selected text color when selected. <code>--inline-sm</code> after the icon. Motion: <code>--ds-motion-appearance-default</code> to open, <code>--ds-motion-appearance-fast</code> to fade in.</td></tr>
+<tr><td>Radius</td><td>6: <code>--button-radius-default</code>. Compact 4: <code>--button-radius-compact</code>. Circle 50%.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Keep space between icon buttons.
+
+Leave a gap so neighboring icon buttons read as separate targets.
+
+<DoDontPair
+    doExample={<FigureRow><IconButton icon="pen" label="Edit page" /><IconButton icon="link" label="Copy link" /><IconButton icon="trash" label="Delete page" /></FigureRow>}
+    doCaption="A clear gap between icon buttons."
+    dontExample={<FigureRow gap="none"><IconButton icon="pen" label="Edit page" /><IconButton icon="link" label="Copy link" /><IconButton icon="trash" label="Delete page" /></FigureRow>}
+    dontCaption="Icon buttons touching."
+/>
+
+### Give every icon button an accessible name.
+
+Every icon button carries a `label` that is its accessible name and its tooltip. Name the action and the object acted on: "Edit page", not a bare "Edit".
+
+```jsx
+// Incorrect: a bare verb.
+<IconButton icon="pen" label="Edit" />
+
+// Correct: the action and its object.
+<IconButton icon="pen" label="Edit page" />
+```
+
+### Keep it square.
+
+Icon buttons stay square at `--control-md` (`default`) or `--control-sm` (`compact`), and round only in top navigation (`shape="circle"`). Never stretch one to fill a row; only a filter trigger's `trailingMetric` widens the button.
+
+### Show the applied count on a filter trigger.
+
+When filters are on, pass their number as `trailingMetric`. A positive count draws the selected fill by itself; omit it when no filter is active.
+
+```jsx
+<IconButton icon="filter" label="Filters" trailingMetric={applied} />
+```
+
+### Use primary sparingly.
+
+Primary marks the main action of a small area. The other icon buttons beside it stay default or subtle.
+
+<DoDontPair
+    doExample={<FigureRow><IconButton icon="pen" label="Edit comment" appearance="subtle" /><IconButton icon="link" label="Copy link" appearance="subtle" /><IconButton icon="paper-plane" label="Send comment" appearance="primary" /></FigureRow>}
+    doCaption="One primary icon button, with the other actions subtle."
+    dontExample={<FigureRow><IconButton icon="pen" label="Edit comment" appearance="primary" /><IconButton icon="link" label="Copy link" appearance="primary" /><IconButton icon="paper-plane" label="Send comment" appearance="primary" /></FigureRow>}
+    dontCaption="Three primary icon buttons compete for attention."
+/>
+
+### Pick a glyph people recognize at a glance.
+
+If you cannot find a suitable glyph in five seconds, it probably will not communicate the action. Check the meaning holds across cultures and languages, and do not reuse one glyph for different actions.
+
+### Group icon buttons that act together.
+
+Put related icon buttons in a `ButtonGroup`. For a choice between views, use `SegmentedControl` with icon-only segments instead of selected icon buttons.
+
+<DoDontPair
+    doExample={<SegmentedControl label="View" defaultValue="grid" options={[{ value: 'grid', label: 'Grid view', icon: 'grip', isIconOnly: true }, { value: 'list', label: 'List view', icon: 'list', isIconOnly: true }]} />}
+    doCaption="Grid and list views in one segmented control, with the current view selected."
+    dontExample={<FigureRow><IconButton icon="grip" label="Grid view" isSelected /><IconButton icon="list" label="List view" /></FigureRow>}
+    dontCaption="The same two views as loose buttons read as unrelated actions."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name the object acted on: "Edit page", "Delete session".</td><td>A bare verb such as "Edit", or a label that repeats the glyph: "Pencil icon".</td></tr>
+<tr><td>Use sentence case: "Copy link".</td><td>Title case: "Copy Link".</td></tr>
+<tr><td>Describe the action, not the picture.</td><td>Describe the picture: "Trash can".</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- `label` is required and provides both the accessible name and the tooltip (`isTooltipDisabled` suppresses the tooltip when the surface already makes the action clear). A missing label fails `check:icon-button-name`.
+- Disable an icon button only while it is sending (`isLoading`); otherwise keep it enabled and explain on press. A disabled icon button leaves the tab order, drops its tooltip and `title`, and takes no `aria-disabled` stand-in that keeps it focusable. Say why in visible text beside it. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+- `isSelected` sets `aria-pressed`, never color alone. A menu trigger reports `aria-expanded` only, so it never carries `aria-pressed`.
+- The focus ring is 2px in `--ds-border-focused`. Never remove it. The glyph is decoration once the button has a name, so it is hidden from assistive technology.
+- With `trailingMetric`, the accessible name includes the count ("Filters, 2 applied"; a count of zero adds nothing) and hides the visual digits from assistive technology so the count is not read twice.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Button`: use when space allows a visible text label.
+- `LinkIconButton`: use when the icon navigates to another page or URL.
+- `CloseButton`: use when dismissing a modal, message or flag.
+- `ButtonGroup`: use when setting related icon buttons in one spaced row.
+- `SegmentedControl`: use when the icons switch between views of the same content.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

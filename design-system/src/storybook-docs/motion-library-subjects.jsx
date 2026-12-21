@@ -607,7 +607,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <Popup
                 trigger={<Button spacing="compact" onClick={NOOP}>Session details</Button>}
                 title="Room 204"
-                show={false}
+                open={false}
             >
                 Bring fraction tiles.
             </Popup>
@@ -1002,7 +1002,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <div className="plus-tooltip">
                 Copy session link
             </div>
-            <Tooltip text="Copy session link" placement="top" show={false}>
+            <Tooltip text="Copy session link" placement="top" open={false}>
                 <IconButton
                     icon="link"
                     label="Copy session link"

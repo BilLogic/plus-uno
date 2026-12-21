@@ -82,7 +82,7 @@ const CertificateModal = ({
         // Escape is read here because an inline Modal carries no keyboard handling of its own.
         <div ref={root} onKeyDown={handleKeyDown} style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
             <Modal
-                show
+                open
                 inline
                 screenWidth="100%"
                 screenHeight="100%"
@@ -116,7 +116,7 @@ const CertificateModal = ({
                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtlest)' }}>{certificate.issuedLine}</span>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--card-inline-sm)', maxInlineSize: '100%' }}>
                             <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)', overflowWrap: 'anywhere' }}>{certificate.link}</span>
-                            <Tooltip text={copied ? 'Copied' : 'Copy link'} placement="top" show={copied ? true : undefined}>
+                            <Tooltip text={copied ? 'Copied' : 'Copy link'} placement="top" open={copied ? true : undefined}>
                                 <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
                             </Tooltip>
                         </div>

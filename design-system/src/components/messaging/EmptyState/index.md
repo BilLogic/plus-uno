@@ -8,7 +8,7 @@ Also asked as: no data, zero state, blank slate.
 
 **Import:** `import { EmptyState } from '@/components';`
 
-**Used in:** Section (`ds guide section`); Table (`ds guide table`)
+**Used in:** Section (`ds guide section`)
 
 **Governed by:** Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Notifications (`ds guide notifications`); Search (`ds guide search`)
 
@@ -84,7 +84,7 @@ Don't: An empty-view invitation when the load failed.
 
 ### Replace a Table with an EmptyState, never stack it under one. {#replace-a-table-with-an-emptystate-never-stack-it-under-one}
 
-Pass `EmptyState` to `DynamicTable`'s `emptyView` (or the Table template's `emptyState` with `empty`) so it replaces the whole table, header row and footer included. Never stack an `EmptyState` under an empty Static table.
+Pass `EmptyState` to `DynamicTable`'s `emptyView` (or the Table container's `emptyState` with `empty`) so it replaces the whole table, header row and footer included. Never stack an `EmptyState` under an empty Static table.
 
 Do: An EmptyState in DynamicTable's emptyView replaces the whole table.
 Don't: An EmptyState under a Static table with an empty body.
@@ -106,7 +106,7 @@ Don't: An EmptyState under a Static table with an empty body.
 - `Illustration`: use when placing a PLUS character in the `image` slot.
 - Empty: use when choosing empty and error states across pages, sections and tables.
 
-Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight`
+Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight` · `Tooltip`
 
 ## Parts
 

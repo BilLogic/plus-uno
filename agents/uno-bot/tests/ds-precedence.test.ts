@@ -68,8 +68,8 @@ const MEMBERS = ["U0MEMBER1", "U0MEMBER2"];
 /** The design-system facts, as baked: three components, an alias and a template. */
 const FACTS: BakedDsFacts = {
   components: [
-    { name: "Button", kind: "component", doc: "design-system/src/components/forms-and-inputs/Button/index.md" },
-    { name: "Tooltip", kind: "component", doc: "design-system/src/components/overlays-and-layering/Tooltip/index.md" },
+    { name: "Button", kind: "component", doc: "design-system/src/components/buttons/Button/index.md" },
+    { name: "Tooltip", kind: "component", doc: "design-system/src/components/messaging/Tooltip/index.md" },
     { name: "TreeSelect", kind: "component", doc: "design-system/src/components/forms-and-inputs/TreeSelect.md" },
     { name: "Scale", kind: "component", doc: "design-system/src/components/forms-and-inputs/RadioButtonGroup.md", aliasOf: "RadioButtonGroup" },
     { name: "Card", kind: "template", import: "import { Card } from '@/templates';" },
@@ -124,7 +124,7 @@ const REGISTRY: PrecedenceRegistry = {
   components: {
     Button: {
       code: {
-        mdxPath: "design-system/src/components/forms-and-inputs/Button/Button.mdx",
+        mdxPath: "design-system/src/components/buttons/Button/Button.mdx",
         props: {
           style: { type: "enum", values: ["primary", "secondary"] },
           fill: { type: "enum", values: ["filled", "tonal", "outline", "ghost", "text"] },
@@ -144,7 +144,7 @@ const REGISTRY: PrecedenceRegistry = {
     },
     Tooltip: {
       code: {
-        mdxPath: "design-system/src/components/overlays-and-layering/Tooltip/Tooltip.mdx",
+        mdxPath: "design-system/src/components/messaging/Tooltip/Tooltip.mdx",
         props: { placement: { type: "enum", values: ["top", "bottom"] } },
       },
       figma: { sets: [{ name: "Tooltip", componentSetNodeId: "300:1", status: "verified" }] },
@@ -256,8 +256,8 @@ describe("the comparison", () => {
     assert.deepEqual(
       INDEX.map((e) => [e.name, e.docPath]),
       [
-        ["Button", "design-system/src/components/forms-and-inputs/Button/index.md"],
-        ["Tooltip", "design-system/src/components/overlays-and-layering/Tooltip/index.md"],
+        ["Button", "design-system/src/components/buttons/Button/index.md"],
+        ["Tooltip", "design-system/src/components/messaging/Tooltip/index.md"],
         ["TreeSelect", "design-system/src/components/forms-and-inputs/TreeSelect.md"],
       ],
     );
@@ -274,7 +274,7 @@ describe("the comparison", () => {
     assert.match(d!.summary, /^code has one `fill` prop \(/);
     assert.match(d!.summary, /, the library splits it into \d+ components: .*Filled buttons/);
     assert.match(d!.summary, /; `ghost` has no component$/);
-    assert.equal(d!.codeUrl, `https://github.com/${REPO}/blob/main/design-system/src/components/forms-and-inputs/Button/index.md`);
+    assert.equal(d!.codeUrl, `https://github.com/${REPO}/blob/main/design-system/src/components/buttons/Button/index.md`);
     assert.match(d!.figmaUrl, /node-id=33-2470/);
   });
 

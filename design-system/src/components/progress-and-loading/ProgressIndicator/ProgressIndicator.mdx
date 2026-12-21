@@ -1,0 +1,301 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as ProgressIndicatorStories from './ProgressIndicator.stories.jsx';
+import { ProgressIndicator } from '@/components';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    FigureGround,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+export const figmaMeta = {
+  "fileKey": "PHmUnivNcuL93FFbW41iQO",
+  "sets": [
+    {
+      "id": "progress-indicator",
+      "name": "Progress indicator",
+      "componentSetNodeId": "21256:741",
+      "key": "894d8521e4fd620e65851019170ac890a5df2e5e",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21256-741",
+      "source": "manual",
+      "status": "mapped",
+      "isComponentSet": true,
+      "codeDefaults": {
+        "appearance": "default",
+        "spacing": "default",
+        "size": 8
+      },
+      "variantProps": {
+        "appearance": "appearance",
+        "spacing": "spacing",
+        "size": "size"
+      },
+      "variantValueMap": {}
+    }
+  ]
+};
+
+<Meta of={ProgressIndicatorStories} tags={['dev']} />
+
+<Title />
+A row of step markers showing where you are along the steps of a journey. Unlike
+`ProgressTracker`, each step marker carries no visible label of its own, only a
+position.
+
+<DocsTabs of={ProgressIndicatorStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-5467"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/progress-and-loading/ProgressIndicator"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={ProgressIndicatorStories.Default} title="Default" description="Four steps, the second one current." />
+
+<ComponentExample of={ProgressIndicatorStories.Appearances} title="Appearances" description={<><code>default</code>, <code>primary</code> and <code>help</code> for light surfaces; <code>inverted</code> for a dark one.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Size and spacing
+
+<ComponentExample of={ProgressIndicatorStories.Sizes} title="Size" description={<><code>size</code> sets the marker diameter, 8 or 12.</>} />
+
+<ComponentExample of={ProgressIndicatorStories.Spacing} title="Spacing" description={<><code>spacing</code> sets the gap between markers: <code>spacious</code> 12, <code>default</code> 8 (the default) or <code>compact</code> 4.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Timed bar
+
+<ComponentExample of={ProgressIndicatorStories.Timed} title="Progress" description={<>With <code>progress</code>, the current pill draws a bar whose fill grows to that fraction, from 0 to 1. A step with no clock passes <code>1</code>, so the bar shows full.</>} />
+
+<ComponentExample of={ProgressIndicatorStories.Clock} title="On a clock" description={<>A clock drives <code>progress</code>: the bar fills over the step's time, then the next marker becomes the pill and starts over. A carousel that moves on its own works this way.</>} />
+
+<ComponentExample of={ProgressIndicatorStories.TimedInteractive} title="Timed and selectable" description={<>With <code>onSelect</code> as well, every marker is a button a person can press to jump there.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={ProgressIndicatorStories.Rest} title="Rest" description="Markers on the bold border ground; the current step is a brand pill." />
+
+<ComponentExample of={ProgressIndicatorStories.Hovered} title="Hovered" description="An unselected marker steps to the subtle icon ground; the current marker keeps its ground." />
+
+<ComponentExample of={ProgressIndicatorStories.Pressed} title="Pressed" description="An unselected marker steps to the default icon ground." />
+
+<ComponentExample of={ProgressIndicatorStories.Focused} title="Focused" description="Tab reaches each marker and draws the focus ring." />
+
+<ComponentExample of={ProgressIndicatorStories.Decorative} title="Disabled" description={<>No disabled state. Without <code>onSelect</code> the markers are not buttons and Tab skips them.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="ProgressIndicator" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={ProgressIndicatorStories.Interactive}
+    description="Click a marker to jump to that step, or change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ProgressIndicator` for a short sequence where position matters more than
+the name of each step — a carousel, an onboarding flight, a slide deck.
+
+When each step lasts a set time and moves on by itself, pass `progress` so the
+current marker shows how much of its time is left.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For steps with their own visible labels, use `ProgressTracker`.
+- For a single bar showing percent complete, use `ProgressBar`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Step marker.** One circle per step (`8` or `12` across), on the bold border ground.
+2. **Current marker.** A pill `--control-md` long, on the brand ground (discovery for help, inverse icon for inverted), with `aria-current="step"`. Its shape marks the step, so it does not rely on color alone.
+3. **Group.** The row, named by `label`.
+4. **Bar.** With `progress`, the current pill draws a bar: the bold border ground is the track, and the fill grows from the start edge. Under reduced motion it shows full.
+5. **Target.** A marker that is a button keeps a `--control-sm` target, so the gap between buttons widens to fit it.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Subtlest icon ground; the current marker is on its appearance ground.</td></tr>
+<tr><td>Hovered</td><td>Interactive only: an unselected marker takes the subtle icon ground.</td></tr>
+<tr><td>Pressed</td><td>Interactive only: an unselected marker takes the default icon ground.</td></tr>
+<tr><td>Focused</td><td>Interactive only: shows the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td>A progress indicator has no disabled state; without <code>onSelect</code> it is decorative.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Marker ground</td><td><code>--ds-border-bold</code>, <code>--ds-icon-subtle</code>, <code>--ds-icon</code></td></tr>
+<tr><td>Current marker</td><td><code>--control-md</code> long; <code>--ds-background-brand-bold</code>, <code>--ds-background-discovery-bold</code>, <code>--ds-icon-inverse</code></td></tr>
+<tr><td>Inverted marker</td><td><code>--ds-background-inverse-subtle</code> and its states</td></tr>
+<tr><td>Size</td><td><code>--progress-indicator-dot-size-8</code>, <code>--progress-indicator-dot-size-12</code></td></tr>
+<tr><td>Bar</td><td>The current pill; track <code>--ds-border-bold</code>, fill the current marker's color</td></tr>
+<tr><td>Gap</td><td><code>--inline-md</code>, <code>--inline-sm</code>, <code>--stack-sm</code>; between buttons at least <code>--control-sm</code> less the marker</td></tr>
+<tr><td>Ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Pass `onSelect` only when jumping ahead makes sense.
+
+Without `onSelect` the markers are decorative and only `aria-current` marks the active one. With it, every marker becomes a button a person can press to jump there directly. That suits a carousel, not a linear flow someone must complete in order.
+
+<DoDontPair
+    doExample={<ProgressIndicator values={['Slide 1', 'Slide 2', 'Slide 3', 'Slide 4']} selectedIndex={1} onSelect={() => {}} label="Carousel slides" />}
+    doCaption="Interactive markers on a carousel, where any slide can be opened."
+    dontExample={<ProgressIndicator values={['Step 1', 'Step 2', 'Step 3', 'Step 4']} selectedIndex={1} onSelect={() => {}} label="Checkout steps" />}
+    dontCaption="Interactive markers on a flow that must be finished in order."
+/>
+
+```jsx
+<ProgressIndicator
+    values={slides}
+    selectedIndex={index}
+    onSelect={({ index }) => setIndex(index)}
+    ariaControls="carousel-panel"
+/>
+```
+
+### Keep the number of steps small.
+
+A short row reads at a glance. With many steps, position stops being readable.
+
+<DoDontPair
+    doExample={<ProgressIndicator values={['Session setup', 'Warm-up', 'Practice', 'Reflection']} selectedIndex={1} />}
+    doCaption="A handful of steps, so the current one is easy to find."
+    dontExample={<ProgressIndicator values={Array.from({ length: 24 }, (_, i) => `Step ${i + 1}`)} selectedIndex={11} size={8} spacing="compact" />}
+    dontCaption="Two dozen steps, where the current one is lost in the row."
+/>
+
+### Match the appearance to the surface.
+
+`inverted` is for a dark surface; on a light one use `default`, `primary` or `help`.
+
+<DoDontPair
+    doExample={<FigureGround ground="inverse"><ProgressIndicator values={['Session setup', 'Warm-up', 'Practice', 'Reflection']} selectedIndex={1} appearance="inverted" /></FigureGround>}
+    doCaption="Inverted indicator on a dark ground."
+    dontExample={<ProgressIndicator values={['Session setup', 'Warm-up', 'Practice', 'Reflection']} selectedIndex={1} appearance="inverted" />}
+    dontCaption="Inverted indicator on a light surface, where it vanishes."
+/>
+
+### Use `values` to supply the step count and each button's accessible name.
+
+The array's content never renders visually. Its length becomes the number of step markers, and when `onSelect` is set each entry becomes a button's accessible name.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name each entry for its step when the markers are buttons: "Step 2, Reflection".</td><td>Leave interactive steps unnamed or number them only.</td></tr>
+<tr><td>Give the group a <code>label</code> that says what it tracks: "Carousel slides".</td><td>Keep the default "Progress" when a page holds two indicators.</td></tr>
+<tr><td>Use it where steps have no labels of their own.</td><td>Use it where each step needs a title; use Progress tracker.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A named group.** The row has `role="group"` with a `label` ("Progress" by
+  default), so a screen reader announces it as one control.
+- **The current step is `aria-current="step"`.** This is the only state a
+  non-interactive indicator exposes.
+- **Interactive markers are real buttons**, each named from its `values` entry
+  and linked to the content it controls with `ariaControls`.
+- **The bar is hidden from assistive technology.** Its fill is a picture of
+  time; `aria-current` still names the current step.
+- **Reduced motion shows the bar full**, so nothing grows on screen.
+- **Agents.** When interactive, reads `steps`, `selectedIndex`, and `progress` and selects a step via `select`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Carousel`: use when pairing `ProgressIndicator` with an autoplaying slide stage.
+- `ProgressTracker`: use when each step needs a visible label beside its marker.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

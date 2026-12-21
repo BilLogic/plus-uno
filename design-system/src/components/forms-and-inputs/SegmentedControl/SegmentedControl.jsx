@@ -9,7 +9,7 @@ import {
 import { useMotionReduced } from '@/lib/motionPreference';
 import { devWarn } from '@/lib/devWarn';
 import Icon from '../../images-and-icons/Icon';
-import Tooltip from '../../overlays-and-layering/Tooltip/Tooltip';
+import Tooltip from '../../messaging/Tooltip/Tooltip';
 import './SegmentedControl.scss';
 
 const warn = devWarn('SegmentedControl');
@@ -18,7 +18,7 @@ export const SEGMENTED_CONTROL_SPACINGS = ['default', 'compact'];
 const MAX_SEGMENTS = 5;
 const MAX_ICON_ONLY_SEGMENTS = 6;
 
-const isOff = (option) => Boolean(option.disabled ?? option.isDisabled);
+const isOff = (option) => Boolean(option.disabled);
 
 /**
  * The raised chip under the selected segment. ui-sdk measures the segment and

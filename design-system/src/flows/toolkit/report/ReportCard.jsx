@@ -90,7 +90,7 @@ const useReasonTips = () => {
         return {
             value: label,
             label: tip
-                ? <Tooltip text={tip} show={focused === label ? true : undefined}><span data-option={label}>{label}</span></Tooltip>
+                ? <Tooltip text={tip} open={focused === label ? true : undefined}><span data-option={label}>{label}</span></Tooltip>
                 : <span data-option={label}>{label}</span>,
         };
     };

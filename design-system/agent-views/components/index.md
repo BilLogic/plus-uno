@@ -4,7 +4,7 @@
 
 > **CRITICAL**: Only use components and templates listed here. If it's not listed, it DOES NOT EXIST.
 
-Mirrors `design-system/src/components/`. Import from the barrel: `import { Button } from '@/components';`. Templates import from `@/templates` (§ Templates).
+Mirrors `design-system/src/components/`. Import from the barrel: `import { Button } from '@/components';`. Containers import from `@/templates` (§ Containers).
 
 This index is the existence list. Each entry links to its generated doc — props, variants, tokens touched — derived from source.
 
@@ -81,9 +81,9 @@ Names agents reach for that this system does not have, or has retired. Write the
 | `--ds-on-surface` | `--ds-text`, `--ds-text-subtle` |
 | `--size-element-*, --element-*` | `--pad-x-md`, `--stack-md`, `--radius-md` (retired; these are the commonest replacements, and check:ds-usage names the exact one for each old name) |
 
-## Templates: start a page, section, card, table or overlay here
+## Containers: start a page, section, card or overlay here
 
-A template is a shell that owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. Build a page or a container from these before writing a `div` with its own flex or grid. Each one's props are on its page (linked) and in its source.
+A container holds and arranges other components: it owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. Build a page or a container from these before writing a `div` with its own flex or grid. Each one's props are on its page (linked) and in its source.
 
 | Group | Name | Import | Reach for it when |
 |---|---|---|---|
@@ -91,14 +91,15 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 |   | [`Page`](../../src/templates/Page/Page.mdx) | `import { Page } from '@/templates';` | The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading. |
 | Blocks | [`Section`](../../src/templates/Section/Section.mdx) | `import { Section } from '@/templates';` | A span of the page grid under one heading: a header, a body, and an optional side, detail and footer. The header owns the title row, the views and the filters. |
 |   | [`Card`](../../src/templates/Card/Card.mdx) | `import { Card } from '@/templates';` | A container for one student, session, metric or other object, with slots for an image, header, body and footer. |
-|   | [`Table`](../../src/templates/Table/Table.mdx) | `import { Table } from '@/templates';` | How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state. |
 | Overlays | [`Modal`](../../src/templates/Modal/Modal.mdx) | `import { Modal } from '@/templates';` | A dialog for one task before anything else can happen, centered over a Blanket. Four types: Passive, Active, Acknowledge and Steps. |
 |   | [`Panel`](../../src/templates/Panel/Panel.mdx) | `import { Panel } from '@/templates';` | A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region. |
 |   | [`Popup`](../../src/templates/Popup/Popup.mdx) | `import { Popup } from '@/components';` | A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. |
 
+[`Table`](../../src/templates/Table/Table.mdx) (`import { Table } from '@/templates';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
+
 ## UI components (111)
 
-- [Accordion](../../src/components/layout-and-structure/Accordion/index.md)
+- [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
 - [AiIcon](../../src/components/ai/AiIcon/index.md)
 - [AiMessage](../../src/components/ai/AiMessage/index.md)
@@ -109,28 +110,28 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [AvatarGroup](../../src/components/images-and-icons/AvatarGroup/index.md)
 - [Banner](../../src/components/messaging/Banner/index.md)
 - [Breadcrumb](../../src/components/navigation/Breadcrumb/index.md)
-- [Button](../../src/components/forms-and-inputs/Button/index.md)
-- [ButtonGroup](../../src/components/forms-and-inputs/ButtonGroup/index.md)
+- [Button](../../src/components/buttons/Button/index.md)
+- [ButtonGroup](../../src/components/buttons/ButtonGroup/index.md)
 - [Calendar](../../src/components/forms-and-inputs/Calendar/index.md)
-- [Carousel](../../src/components/layout-and-structure/Carousel/index.md)
+- [Carousel](../../src/components/text-and-data-display/Carousel/index.md)
 - [Cascader](../../src/components/forms-and-inputs/Cascader/index.md)
-- [ChangeTag](../../src/components/labels/ChangeTag/index.md)
+- [ChangeTag](../../src/components/tags/ChangeTag/index.md)
 - [Checkbox](../../src/components/forms-and-inputs/Checkbox/index.md)
 - [CheckboxGroup](../../src/components/forms-and-inputs/CheckboxGroup/index.md)
 - [ChoiceGrid](../../src/components/forms-and-inputs/ChoiceGrid/index.md)
-- [CloseButton](../../src/components/forms-and-inputs/CloseButton/index.md)
+- [CloseButton](../../src/components/buttons/CloseButton/index.md)
 - [Code](../../src/components/text-and-data-display/Code/index.md)
 - [CodeBlock](../../src/components/text-and-data-display/CodeBlock/index.md)
 - [ColorPicker](../../src/components/forms-and-inputs/ColorPicker/index.md)
-- [CommandMenu](../../src/components/overlays-and-layering/CommandMenu/index.md)
+- [CommandMenu](../../src/components/navigation/CommandMenu/index.md)
 - [Comment](../../src/components/forms-and-inputs/Comment/index.md)
-- [CompetencyTag](../../src/components/labels/CompetencyTag/index.md)
-- [CountTag](../../src/components/labels/CountTag/index.md)
+- [CompetencyTag](../../src/components/tags/CompetencyTag/index.md)
+- [CountTag](../../src/components/tags/CountTag/index.md)
 - [DatePicker](../../src/components/forms-and-inputs/DatePicker/index.md)
-- [DateTag](../../src/components/labels/DateTag/index.md)
+- [DateTag](../../src/components/tags/DateTag/index.md)
 - [DateTimePicker](../../src/components/forms-and-inputs/DateTimePicker/index.md)
 - [Dialog](../../src/components/messaging/Dialog/index.md)
-- [DropdownMenu](../../src/components/forms-and-inputs/DropdownMenu/index.md)
+- [DropdownMenu](../../src/components/buttons/DropdownMenu/index.md)
 - [DynamicTable](../../src/components/text-and-data-display/DynamicTable/index.md)
 - [EmptyState](../../src/components/messaging/EmptyState/index.md)
 - [EvidenceBlock](../../src/components/ai/EvidenceBlock/index.md)
@@ -139,23 +140,23 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [Fieldset](../../src/components/forms-and-inputs/Fieldset.md)
 - [FileItem](../../src/components/forms-and-inputs/FileItem/index.md)
 - [FileUpload](../../src/components/forms-and-inputs/FileUpload/index.md)
-- [FilterButton](../../src/components/forms-and-inputs/FilterButton/index.md)
+- [FilterButton](../../src/components/buttons/FilterButton/index.md)
 - [FilterMenu](../../src/components/forms-and-inputs/FilterMenu/index.md)
 - [Flag](../../src/components/messaging/Flag/index.md)
-- [FooterActions](../../src/components/forms-and-inputs/FooterActions/index.md)
+- [FooterActions](../../src/components/buttons/FooterActions/index.md)
 - [GenerativeBorder](../../src/components/ai/GenerativeBorder/index.md)
 - [Heading](../../src/components/text-and-data-display/Heading/index.md)
 - [Icon](../../src/components/images-and-icons/Icon/index.md)
-- [IconButton](../../src/components/forms-and-inputs/IconButton/index.md)
+- [IconButton](../../src/components/buttons/IconButton/index.md)
 - [Illustration](../../src/components/images-and-icons/Illustration/index.md)
 - [Image](../../src/components/images-and-icons/Image/index.md)
 - [ImageCropper](../../src/components/images-and-icons/ImageCropper/index.md)
-- [InlineEdit](../../src/components/text-and-data-display/InlineEdit/index.md)
+- [InlineEdit](../../src/components/forms-and-inputs/InlineEdit/index.md)
 - [InlineEditableTextfield](../../src/components/forms-and-inputs/InlineEditableTextfield/index.md)
 - [InlineMessage](../../src/components/messaging/InlineMessage/index.md)
 - [Link](../../src/components/navigation/Link/index.md)
-- [LinkButton](../../src/components/forms-and-inputs/LinkButton/index.md)
-- [LinkIconButton](../../src/components/forms-and-inputs/LinkIconButton/index.md)
+- [LinkButton](../../src/components/buttons/LinkButton/index.md)
+- [LinkIconButton](../../src/components/buttons/LinkIconButton/index.md)
 - Logo — exported here, implemented outside `src/components/`; read the source
 - [NavigationMenu](../../src/components/navigation/NavigationMenu/index.md)
 - [NotificationItem](../../src/components/messaging/NotificationItem/index.md)
@@ -165,10 +166,10 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [Pagination](../../src/components/navigation/Pagination/index.md)
 - [Popup](../../src/components/overlays-and-layering/Popup/index.md)
 - [PopupSelect](../../src/components/forms-and-inputs/PopupSelect/index.md)
-- [ProgressBar](../../src/components/loading/ProgressBar/index.md)
-- [ProgressIndicator](../../src/components/status-indicators/ProgressIndicator/index.md)
-- [ProgressRing](../../src/components/loading/ProgressRing/index.md)
-- [ProgressTracker](../../src/components/status-indicators/ProgressTracker/index.md)
+- [ProgressBar](../../src/components/progress-and-loading/ProgressBar/index.md)
+- [ProgressIndicator](../../src/components/progress-and-loading/ProgressIndicator/index.md)
+- [ProgressRing](../../src/components/progress-and-loading/ProgressRing/index.md)
+- [ProgressTracker](../../src/components/progress-and-loading/ProgressTracker/index.md)
 - [PromptInput](../../src/components/ai/PromptInput/index.md)
 - [PromptStarters](../../src/components/ai/PromptStarters/index.md)
 - [ProvenanceIndicator](../../src/components/ai/ProvenanceIndicator/index.md)
@@ -177,25 +178,25 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [Range](../../src/components/forms-and-inputs/Range/index.md)
 - [Rating](../../src/components/forms-and-inputs/Rating/index.md)
 - [RichTextEditor](../../src/components/forms-and-inputs/RichTextEditor/index.md)
-- [ScrollBar](../../src/components/layout-and-structure/ScrollBar/index.md)
+- [ScrollBar](../../src/components/utilities/ScrollBar/index.md)
 - [SearchField](../../src/components/forms-and-inputs/SearchField/index.md)
 - [SectionMessage](../../src/components/messaging/SectionMessage/index.md)
 - [SegmentedControl](../../src/components/forms-and-inputs/SegmentedControl/index.md)
 - [Select](../../src/components/forms-and-inputs/Select/index.md)
-- [Separator](../../src/components/layout-and-structure/Separator/index.md)
+- [Separator](../../src/components/utilities/Separator/index.md)
 - [SettingRow](../../src/components/forms-and-inputs/SettingRow/index.md)
 - [Sidebar](../../src/components/navigation/Sidebar/index.md)
-- [Skeleton](../../src/components/loading/Skeleton/index.md)
+- [Skeleton](../../src/components/progress-and-loading/Skeleton/index.md)
 - [SortableList](../../src/components/text-and-data-display/SortableList/index.md)
-- [Spinner](../../src/components/loading/Spinner/index.md)
-- [SplitButton](../../src/components/forms-and-inputs/SplitButton/index.md)
+- [Spinner](../../src/components/progress-and-loading/Spinner/index.md)
+- [SplitButton](../../src/components/buttons/SplitButton/index.md)
 - [Spotlight](../../src/components/messaging/Spotlight/index.md)
 - [StaticTable](../../src/components/text-and-data-display/StaticTable/index.md)
-- [StatusTag](../../src/components/labels/StatusTag/index.md)
+- [StatusTag](../../src/components/tags/StatusTag/index.md)
 - [Suggestion](../../src/components/ai/Suggestion/index.md)
 - [Tabs](../../src/components/navigation/Tabs/index.md)
-- [Tag](../../src/components/labels/Tag/index.md)
-- [TagGroup](../../src/components/labels/TagGroup/index.md)
+- [Tag](../../src/components/tags/Tag/index.md)
+- [TagGroup](../../src/components/tags/TagGroup/index.md)
 - [TagInput](../../src/components/forms-and-inputs/TagInput/index.md)
 - [TextArea](../../src/components/forms-and-inputs/TextArea/index.md)
 - [TextField](../../src/components/forms-and-inputs/TextField/index.md)
@@ -203,15 +204,15 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
 - [Timeline](../../src/components/text-and-data-display/Timeline/index.md)
 - [Toggle](../../src/components/forms-and-inputs/Toggle/index.md)
-- [Tooltip](../../src/components/overlays-and-layering/Tooltip/index.md)
+- [Tooltip](../../src/components/messaging/Tooltip/index.md)
 - [Tree](../../src/components/text-and-data-display/Tree/index.md)
 - [TreeSelect](../../src/components/forms-and-inputs/TreeSelect/index.md)
 - [TreeTable](../../src/components/text-and-data-display/TreeTable/index.md)
-- [VisuallyHidden](../../src/components/text-and-data-display/VisuallyHidden/index.md)
+- [VisuallyHidden](../../src/components/utilities/VisuallyHidden/index.md)
 - [Waterfall](../../src/components/text-and-data-display/Waterfall/index.md)
 
 ## Before you finish
 
-Re-read what you wrote for template and pattern fit: a full page sits in a template (`Frame` with the PLUS `Sidebar` and `Page`), each section, card, table or overlay uses its template from the Templates table above, and each situation (filtering, search, forms, common actions, notifications, empty, loading, errors) follows its governing pattern.
+Re-read what you wrote for container and pattern fit: a full page sits in a container (`Frame` with the PLUS `Sidebar` and `Page`), each section, card, table or overlay uses its container from the table above, and each situation (filtering, search, forms, common actions, notifications, empty, loading, errors) follows its governing pattern.
 
 Then run `npm run check:ds-usage -- <your files>` and fix what it reports; its rules are `docs/engineering/ds-usage-rules.md`.

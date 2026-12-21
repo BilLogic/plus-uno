@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
-import Button from '../../forms-and-inputs/Button';
+import Button from '../../buttons/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
 import Icon from '../../images-and-icons/Icon';
 import GenerativeBorder from '../GenerativeBorder';

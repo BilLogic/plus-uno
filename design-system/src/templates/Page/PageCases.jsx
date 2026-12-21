@@ -6,7 +6,7 @@ import * as Example from './PageExamples.jsx';
 import examplesSource from './PageExamples.jsx?raw';
 
 /**
- * The live do and don't examples of the Page template page, built from
+ * The live do and don't examples of the Page container page, built from
  * `Page`, `PageHeader`, `Section`, `PopupSelect`, `Tabs` and `Button`.
  */
 

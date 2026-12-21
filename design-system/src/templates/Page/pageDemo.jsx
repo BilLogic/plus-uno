@@ -158,7 +158,7 @@ export const RecordTabSection = ({ tab = 'sessions', status = 'upcoming', onStat
  * holding a page. `type` is the Frame's `width`: default caps the grid at 1232,
  * full lifts the cap, reading caps it at 864.
  *
- * It stays bare on purpose. It measures the Page template's own width (the
+ * It stays bare on purpose. It measures the Page container's own width (the
  * cap, the reading measure, the parts), and a Sidebar would spend that width
  * and get in the way: under 1024, where the
  * scenarios sit, it collapses to an inert layer inside the live example, and

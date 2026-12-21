@@ -21,12 +21,12 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
   const pages = [
     {
       file: 'design-system/src/templates/Panel/Panel.mdx',
-      docsId: 'templates-panel--docs',
-      source: ['<Meta title="Templates/Panel" />', '', '## Motion', '', '<MotionSection component="Panel" tier="template" />', ''].join('\n'),
+      docsId: 'components-containers-panel--docs',
+      source: ['<Meta title="Components/Containers/Panel" />', '', '## Motion', '', '<MotionSection component="Panel" tier="template" />', ''].join('\n'),
     },
     {
-      file: 'design-system/src/components/layout-and-structure/Carousel/Carousel.mdx',
-      docsId: 'components-layout-and-structure-carousel--docs',
+      file: 'design-system/src/components/text-and-data-display/Carousel/Carousel.mdx',
+      docsId: 'components-text-and-data-display-carousel--docs',
       source: [
         '<Meta of={CarouselStories} />',
         '',
@@ -42,9 +42,9 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
     },
     {
       file: 'design-system/src/templates/Modal/Modal.mdx',
-      docsId: 'templates-modal--docs',
+      docsId: 'components-containers-modal--docs',
       source: [
-        '<Meta title="Templates/Modal" />',
+        '<Meta title="Components/Containers/Modal" />',
         '## Motion',
         '<MotionSection component="Modal" tier="template" />',
         '### Blanket motion',
@@ -60,22 +60,22 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
 
   const links = deriveMotionLibraryLinksFromPages(pages, REGISTRY);
   assert.deepEqual(links, {
-    'component:Carousel': '?path=/docs/components-layout-and-structure-carousel--docs#motion',
+    'component:Carousel': '?path=/docs/components-text-and-data-display-carousel--docs#motion',
     'pattern:Filtering': '?path=/docs/patterns-filtering--docs#custom-motion',
-    'template:Blanket': '?path=/docs/templates-modal--docs#blanket-motion',
-    'template:Panel': '?path=/docs/templates-panel--docs#motion',
-    'template:Modal': '?path=/docs/templates-modal--docs#motion',
+    'template:Blanket': '?path=/docs/components-containers-modal--docs#blanket-motion',
+    'template:Panel': '?path=/docs/components-containers-panel--docs#motion',
+    'template:Modal': '?path=/docs/components-containers-modal--docs#motion',
   });
   assert.equal(links['component:Unpaged'], undefined);
 });
 
 test('deriveMotionLibraryLinks resolves <Meta of={...}> and <Meta title="..."> from a repo tree', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-links-'));
-  const btnDir = path.join(root, 'design-system/src/components/forms-and-inputs/Button');
+  const btnDir = path.join(root, 'design-system/src/components/buttons/Button');
   fs.mkdirSync(btnDir, { recursive: true });
   fs.writeFileSync(
     path.join(btnDir, 'Button.stories.jsx'),
-    "export default { title: 'Components/Forms and inputs/Button/Button' };\n",
+    "export default { title: 'Components/Buttons/Button' };\n",
   );
   fs.writeFileSync(
     path.join(btnDir, 'Button.mdx'),
@@ -91,13 +91,13 @@ test('deriveMotionLibraryLinks resolves <Meta of={...}> and <Meta title="..."> f
   );
 
   assert.deepEqual(deriveMotionLibraryLinks(root, REGISTRY), {
-    'component:Button': '?path=/docs/components-forms-and-inputs-button-button--docs#motion',
+    'component:Button': '?path=/docs/components-buttons-button--docs#motion',
   });
 });
 
 test('live repo links match all 95 MotionSection tags across the 94 docs pages', () => {
   const links = deriveMotionLibraryLinks();
   assert.equal(Object.keys(links).length, 95);
-  assert.equal(links['template:Blanket'], '?path=/docs/templates-modal--docs#blanket-motion');
-  assert.equal(links['template:Modal'], '?path=/docs/templates-modal--docs#motion');
+  assert.equal(links['template:Blanket'], '?path=/docs/components-containers-modal--docs#blanket-motion');
+  assert.equal(links['template:Modal'], '?path=/docs/components-containers-modal--docs#motion');
 });

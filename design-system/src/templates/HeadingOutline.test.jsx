@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 // Module paths rather than the barrels, so the rest stays light.
 import Card from './Card';
-import DropdownMenu from '@/components/forms-and-inputs/DropdownMenu';
+import DropdownMenu from '@/components/buttons/DropdownMenu';
 import { ButtonItem, Section as MenuSection } from '@/lib/menu';
 import PageHeader from '@/components/layout-and-structure/PageHeader';
 import Sidebar from '@/components/navigation/Sidebar';
@@ -18,7 +18,7 @@ import Page from './Page';
  * its own page: its title is an h1 and names it. Group labels are not headings.
  *
  * The sizes each level draws are asserted in the browser, in the
- * `Templates/Heading outline` stories; this file holds the tags.
+ * `Components/Containers/Heading outline` stories; this file holds the tags.
  */
 const outline = () => screen.queryAllByRole('heading').map((h) => [h.tagName.toLowerCase(), h.textContent]);
 
@@ -84,7 +84,7 @@ describe('the page outline', () => {
 describe('a dialog', () => {
     it('is named by its h1 title, and a section inside it is an h2', () => {
         render(
-            <Modal show title="Edit session" description="Changes apply to the series." onClose={() => {}}>
+            <Modal open title="Edit session" description="Changes apply to the series." onClose={() => {}}>
                 <Section title="When">
                     <Card title="Monday" />
                 </Section>
@@ -102,7 +102,7 @@ describe('a dialog', () => {
 
     it('steps a PageHeader with titleAs="h2" below the dialog title', () => {
         render(
-            <Modal show title="Edit session" onClose={() => {}}>
+            <Modal open title="Edit session" onClose={() => {}}>
                 <PageHeader title="Details" titleAs="h2" />
             </Modal>,
         );

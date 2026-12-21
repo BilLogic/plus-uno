@@ -1,0 +1,285 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as TagGroupStories from './TagGroup.stories.jsx';
+import { Tag, TagGroup } from '@/components';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    FigureStack,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+export const figmaMeta = {
+  "fileKey": "PHmUnivNcuL93FFbW41iQO",
+  "props": {
+    "overflow": {
+      "type": "enum",
+      "values": ["wrap", "collapse"]
+    },
+    "alignment": {
+      "type": "enum",
+      "values": ["start", "end"]
+    },
+    "isDisabled": { "type": "boolean" }
+  },
+  "sets": [
+    {
+      "id": "tag-group",
+      "name": "Tag group",
+      "componentSetNodeId": "20095:1896",
+      "key": "a6133cb887f1546809203c211ec0784c8987f36e",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-1896",
+      "source": "manual",
+      "status": "verified",
+      "isComponentSet": true,
+      "notes": "On the Status, Count & Tag page (docs page: node 17884:2099). overflow, alignment (start, end) and isDisabled match code by name and value. The Tags slot (preferred values Tag and Suggestion) is children. The +n is a gray selectable Tag with no swatch (TagGroup hides it); code sizes the collapsed row by width, where Figma draws two tags and +n. Suggestions are never counted into +n and stay after it; menu items keep their tag's action (selectable toggles, link opens with a trailing arrow); remove stays on the row."
+    }
+  ]
+};
+
+<Meta of={TagGroupStories} tags={['dev']} />
+
+<Title />
+A set of tags, and the `Suggestion` items offered beside them. It owns what no
+single tag can decide: the gap between them, whether a long set wraps or
+collapses, which edge it lines up on, and whether it is disabled.
+
+<DocsTabs of={TagGroupStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20454-1779"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/TagGroup"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Size and layout
+
+<ComponentExample of={TagGroupStories.Wrapping} title="Wrap" description="The default: tags flow onto as many lines as they need, spaced in both directions, and the set announces itself as a list." />
+
+<ComponentExample of={TagGroupStories.Collapse} title="Collapse" description={<>One line: as many tags as fit, then a <code>+n</code> for the rest, with the count following the width of the container.</>} />
+
+<ComponentExample of={TagGroupStories.MaxVisible} title="Max visible" description={<><code>maxVisible</code> caps the count even when more would fit.</>} />
+
+<ComponentExample of={TagGroupStories.CapNeverSqueezes} title="Cap never squeezes" description={<><code>maxVisible={'{0}'}</code> puts every tag behind <code>+n</code>, and a cap of 1 with room shows its tag whole.</>} />
+
+<ComponentExample of={TagGroupStories.NoOverflowWhenItFits} title="No overflow when it fits" description="A set short enough to fit shows no overflow tag at all." />
+
+<ComponentExample of={TagGroupStories.AlignmentRight} title="End alignment" description={<><code>alignment="end"</code> lines every row, and the <code>+n</code> of a collapsed row, up on the end edge, for a right-aligned table column.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={TagGroupStories.CollapseMenu} title="Overflow menu" description={<>Pressing <code>+n</code> opens a menu of the hidden tags: Enter or Space opens it, Tab reaches the tags, Escape closes it.</>} />
+
+<ComponentExample of={TagGroupStories.CollapseWithSuggestions} title="Suggestions stay on the row" description={<>Suggestions are never counted into <code>+n</code> or put in its menu; they stay on the row after it.</>} />
+
+<ComponentExample of={TagGroupStories.MenuKeepsActions} title="Menu keeps actions" description="A hidden tag keeps its action in the menu: a selectable tag toggles, a link is a link, a saving tag is busy, and remove stays on the row." />
+
+<ComponentExample of={TagGroupStories.OverflowTag} title="Overflow tag" description={<>The <code>+n</code> is a gray selectable tag with no swatch, named by its label and count ("+3 more tags").</>} />
+
+<ComponentExample of={TagGroupStories.ConditionalChildrenAreNotCounted} title="Conditional children" description={<>Conditional children are skipped rather than counted, so <code>+n</code> stays right about the screen.</>} />
+
+<ComponentExample of={TagGroupStories.RemovableSet} title="Removable set" description="The group holds the gaps; the tags hold the values." />
+
+<ComponentExample of={TagGroupStories.CustomOverflowAction} title="Custom overflow action" description={<><code>onOverflowClick</code> replaces the menu, for opening a picker instead.</>} />
+
+<ComponentExample of={TagGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> disables every Tag and Suggestion in the group, as a disabled field does: no ×, nothing to focus, nothing to press.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={TagGroupStories.Rest} title="Rest" description="A named list; each tag keeps its own state." />
+
+<ComponentExample of={TagGroupStories.Hovered} title="Hovered" description="The group has no ground; the tag under the pointer reacts." />
+
+<ComponentExample of={TagGroupStories.Pressed} title="Pressed" description="The group does not react; the tag does." />
+
+<ComponentExample of={TagGroupStories.Focused} title="Focused" description="Tab skips the list and lands on the first control inside it." />
+
+<ComponentExample of={TagGroupStories.DisabledSet} title="Disabled" description="The set's, passed to every tag and suggestion." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={TagGroupStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `TagGroup` wherever more than one `Tag` appears together: the subjects on a
+profile, the filters above a table, the recipients on a message. It is the
+right wrapper even when the set is short, because the spacing, wrapping,
+alignment and disabled state belong to the set rather than to any tag in it.
+`Suggestion` items offered for the field go in the same group; they always sit
+at the end of the row, after the tags and `+n`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For one value rather than a set, use `Tag`.
+- For a labeled field where the person picks and removes tags, use `TagInput`.
+- For a long list that needs paging rather than an overflow count, use `Pagination`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Tags and suggestions.** The group owns the gaps between them; a tag carries no margin.
+2. **Overflow tag.** A `+n` that opens a menu of the hidden tags, or runs `onOverflowClick`.
+3. **List.** A named `list` of `listitem`s; `label` is its accessible name.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>A wrapping row, or a collapsed row with a <code>+n</code> tag.</td></tr>
+<tr><td>Hovered, pressed</td><td>None on the group. Each tag reacts as it would alone.</td></tr>
+<tr><td>Focused</td><td>None on the list. Tab reaches the controls inside it in order: selectable tags, links, ×, suggestions, the overflow tag.</td></tr>
+<tr><td>Disabled</td><td><code>disabled</code> disables every tag and suggestion and the overflow menu, as a disabled field does.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Gap</td><td><code>--stack-md</code> (8) between tags, and between rows.</td></tr>
+<tr><td>Overflow tag</td><td>A selectable Tag, so its ground, ring and disabled tokens are Tag's.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code> and <code>--ds-text-disabled</code>, from <code>TagContext</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Collapse long groups in tight rows.
+
+`overflow="collapse"` keeps one line and puts the rest behind `+n`, measured by the container's width: give the group a width to fit into, because a group that can grow shows everything. Use `maxVisible` only to show fewer than fit (`maxVisible={0}` puts every tag behind `+n`), and `+n` reserves room for the widest label at its digit count (`+88` when up to `99` tags are hidden).
+
+`Suggestion` children are offers, not values: they are not counted into `+n`, never appear in its menu and always sit after it. Their width comes off the row before tags are counted, so a group with suggestions shows fewer tags, not fewer suggestions. Pass `Suggestion`s as direct children; a custom wrapper must copy the marker (`MySuggestion.isSuggestion = Suggestion.isSuggestion`) or it is counted as a tag. In the `+n` menu, a selectable tag toggles (`aria-pressed`) with the menu staying open, a link tag navigates, a saving tag is a disabled, busy row, a read-only or removable tag is a static row, and remove is only offered on the row, never from the menu.
+
+<DoDontPair
+    doExample={<FigureStack width="narrow"><TagGroup label="Skills" overflow="collapse"><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup></FigureStack>}
+    doCaption="Collapse in a tight row."
+    dontExample={<FigureStack width="narrow"><TagGroup label="Skills"><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup></FigureStack>}
+    dontCaption="Wrap pushes the row taller."
+/>
+
+### Align to the surrounding text.
+
+`alignment="end"` belongs in a table column whose other cells are right-aligned. Everywhere else, tags read from the start.
+
+<DoDontPair
+    doExample={<FigureStack gap="sm"><span>Skills</span><TagGroup label="Skills"><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup></FigureStack>}
+    doCaption="Start beside left-aligned text."
+    dontExample={<FigureStack gap="sm"><span>Skills</span><TagGroup label="Skills" alignment="end"><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup></FigureStack>}
+    dontCaption="End beside left-aligned text."
+/>
+
+### Disable the whole group when read-only.
+
+Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.
+
+<DoDontPair
+    doExample={<TagGroup label="Focus areas" disabled><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
+    doCaption="The whole group disabled."
+    dontExample={<TagGroup label="Focus areas"><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
+    dontCaption="A read-only group that looks editable."
+/>
+
+### Let the group own the gap.
+
+`Tag` sets `margin: 0` and `TagGroup` sets `gap`, so spacing is defined in one place rather than on both the parent and each child.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Give the group a <code>label</code> that names the set: "Focus areas".</td><td>Leave it out, or write "Tags".</td></tr>
+<tr><td>Order tags by importance or by the order the person added them.</td><td>Sort them arbitrarily.</td></tr>
+<tr><td>Name the overflow by what is hidden: "+3 focus areas".</td><td>Say "More" with no count.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Named list.** The group renders `role="list"` named by `label`, wrapping each child in a `listitem` so `Tag` stays usable outside a group. `label` has no default, so a group without it is an unnamed list.
+- **Hidden tags leave the list.** Collapsed tags stay out of the tab order and list count until the `+n` menu opens.
+- **Suggestions stay reachable.** They are never behind `+n`, so a keyboard user reaches them on the row after `+n`.
+- **Disabled is announced per tag.** A selectable tag, a Suggestion and `+n` are native disabled buttons; every other tag is a plain span that carries visually hidden text and reads as "Science, disabled". Nothing in a disabled group takes focus.
+- **`+n` announces its count and menu state.** Its name starts with what it shows ("+3 more tags", "+1 more tag"). Enter or Space opens the menu, Tab reaches each interactive item inside, and Escape returns focus to `+n`. Selectable tags toggle in place (`aria-pressed`), links keep their `href`, and remove stays on the row.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Tag`: use when configuring individual items inside the group.
+- `CompetencyTag`: use when tagging competency areas inside the group.
+- `Suggestion`: use when offering proposed tags at the end of the group.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

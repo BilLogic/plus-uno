@@ -9,7 +9,7 @@ import * as Example from './PanelExamples.jsx';
 import examplesSource from './PanelExamples.jsx?raw';
 
 /**
- * The live do and don't examples of the Panel template page, built from
+ * The live do and don't examples of the Panel container page, built from
  * `PanelContainer`, `PanelHeader`, `PanelBody`, `PanelFooter` and `FooterActions`.
  */
 

@@ -5,7 +5,7 @@ import { typeStyle } from './type-style.js';
 
 /**
  * The parts a Section example hands to its header slots and the rows it acts
- * on, shared by the Section template's stories and every pattern page. Each
+ * on, shared by the Section container's stories and every pattern page. Each
  * part is the real PLUS component; only the arrangement lives here.
  *
  *   ViewPills       pill views: a fixed set of two or more

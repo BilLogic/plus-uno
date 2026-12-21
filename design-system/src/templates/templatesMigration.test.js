@@ -53,12 +53,12 @@ describe('templates migration', () => {
         expect(hits).toEqual([]);
     });
 
-    it('every coded template story sits under the Templates root', () => {
+    it('every coded container story sits under Components/Containers (Table, still coded here, under Text and data display)', () => {
         const stories = files.filter(
             (f) => /\.stories\.jsx?$/.test(f) && /\/design-system\/src\/templates\//.test(f),
         );
         expect(stories.length).toBeGreaterThan(5);
-        const misplaced = stories.filter((f) => !/title:\s*['"`]Templates\//.test(readFileSync(f, 'utf8')));
+        const misplaced = stories.filter((f) => !/title:\s*['"`]Components\/(?:Containers|Text and data display)\//.test(readFileSync(f, 'utf8')));
         expect(misplaced).toEqual([]);
     });
 });

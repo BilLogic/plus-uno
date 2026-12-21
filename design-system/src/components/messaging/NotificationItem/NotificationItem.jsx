@@ -2,8 +2,8 @@ import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useAgentLayer } from '@/lib/agentLayer';
-import IconButton from '@/components/forms-and-inputs/IconButton';
-import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
+import IconButton from '@/components/buttons/IconButton';
+import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import './NotificationItem.scss';
 
 /**

@@ -624,7 +624,7 @@ export const BehaviorGuide = () => {
             <DocsTable>
                 <thead>
                     <tr>
-                        {['Behavior', 'Level', 'Shadow', 'Layer', 'Templates and components'].map((h) => <th key={h} scope="col">{h}</th>)}
+                        {['Behavior', 'Level', 'Shadow', 'Layer', 'Containers and components'].map((h) => <th key={h} scope="col">{h}</th>)}
                     </tr>
                 </thead>
                 <tbody>
@@ -1024,7 +1024,7 @@ export const ClipDemo = () => {
                                 title="Session 12"
                                 placement="bottom"
                                 triggerType="manual"
-                                show
+                                open
                                 rootClose={false}
                                 initialFocus={false}
                             >
@@ -1125,7 +1125,7 @@ export const ContrastDemo = () => {
                         title="Popup"
                         placement="bottom-start"
                         triggerType="manual"
-                        show
+                        open
                         rootClose={false}
                         initialFocus={false}
                     >

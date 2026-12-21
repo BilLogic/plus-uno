@@ -10,7 +10,7 @@ import { FormFields, FILLED } from '@/storybook-docs/patterns/Forms/formHosts.js
 import { typeStyle } from '../../storybook-docs/lib/type-style.js';
 
 /**
- * The Modal template's examples: the real PLUS parts, placed the way each type
+ * The Modal container's examples: the real PLUS parts, placed the way each type
  * lays them out. Every footer uses the 4-track FooterActions layout inside the
  * container padding.
  */

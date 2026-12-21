@@ -1,6 +1,6 @@
 import React from 'react';
-import Tag from '@/components/labels/Tag';
-import TagGroup from '@/components/labels/TagGroup';
+import Tag from '@/components/tags/Tag';
+import TagGroup from '@/components/tags/TagGroup';
 
 /**
  * A multi Select's picked values inside the field: Tags in a TagGroup

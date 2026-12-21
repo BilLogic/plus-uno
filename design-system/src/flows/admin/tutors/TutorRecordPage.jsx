@@ -370,7 +370,7 @@ export const TutorRecordPageBody = ({
         { label: 'Supervisor', value: tutor.supervisor },
     ];
 
-    // PageHeader component for the Page template's header slot
+    // PageHeader component for the Page container's header slot
     const pageHeader = (
         <PageHeader
             disableTitleStyles
@@ -697,7 +697,7 @@ export const TutorRecordPageBody = ({
             {isModalOpen && (
                 <FrameModalLayer onClose={handleKeepTutor} initialFocus={() => confirmButtonRef.current}>
                     <Modal
-                        show
+                        open
                         inline
                         screenWidth="100%"
                         screenHeight="100%"

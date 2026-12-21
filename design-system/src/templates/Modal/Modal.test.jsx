@@ -9,7 +9,7 @@ import Popup from '@/components/overlays-and-layering/Popup/Popup';
 import { subscribeOverlays } from '@/lib/overlay';
 import { CODE as MODAL_CODE, FooterPinnedModal, ButtonInBodyModal, StepsFooterModal, TabsForStepsModal, ConfirmNarrow, ConfirmWide, ConfirmsInside, ModalOnModal } from './ModalCases';
 
-describe('Modal template', () => {
+describe('Modal container', () => {
     const open = async (props = {}) => {
         const user = userEvent.setup();
         function Host() {
@@ -78,8 +78,8 @@ describe('Modal template', () => {
             const onSecondClose = vi.fn();
             render(
                 <>
-                    <Modal show title="First" body="Already open" onClose={() => {}} />
-                    <Modal show title="Second" body="Refused" onClose={onSecondClose} />
+                    <Modal open title="First" body="Already open" onClose={() => {}} />
+                    <Modal open title="Second" body="Refused" onClose={onSecondClose} />
                 </>,
             );
             expect(screen.getByRole('dialog', { name: 'First' })).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('Modal template', () => {
                 <>
                     {hasTrigger && <button type="button" onClick={() => setShow(true)}>Open</button>}
                     <Modal
-                        show={show}
+                        open={show}
                         title="Settings"
                         primaryButton={{
                             text: 'Done',
@@ -126,7 +126,7 @@ describe('Modal template', () => {
 
     it('renders inline stage with screenWidth and screenHeight', () => {
         const { container } = render(
-            <Modal inline show screenWidth={1024} screenHeight={480} width="8-col" title="Inline stage" onClose={() => {}}>
+            <Modal inline open screenWidth={1024} screenHeight={480} width="8-col" title="Inline stage" onClose={() => {}}>
                 <p>Body</p>
             </Modal>,
         );
@@ -160,7 +160,7 @@ describe('Modal template', () => {
     it('fires onBlanketClick when clicking the inline blanket outside the panel', () => {
         const onClose = vi.fn();
         const { container } = render(
-            <Modal inline show title="Inline" onClose={onClose}>
+            <Modal inline open title="Inline" onClose={onClose}>
                 <p>Inside</p>
             </Modal>,
         );

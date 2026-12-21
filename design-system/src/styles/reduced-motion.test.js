@@ -40,10 +40,10 @@ describe('reduced motion', () => {
     });
 
     it.each([
-        'components/loading/Skeleton/Skeleton.scss',
-        'components/loading/Spinner/Spinner.scss',
-        'components/loading/ProgressBar/ProgressBar.scss',
-        'components/labels/Tag/Tag.scss',
+        'components/progress-and-loading/Skeleton/Skeleton.scss',
+        'components/progress-and-loading/Spinner/Spinner.scss',
+        'components/progress-and-loading/ProgressBar/ProgressBar.scss',
+        'components/tags/Tag/Tag.scss',
         'components/ai/GenerativeBorder/GenerativeBorder.scss',
         'components/ai/AiMessage/AiMessage.scss',
     ])('%s stops its loop in its own reduced-motion block', (path) => {
@@ -90,7 +90,7 @@ describe('reduced motion', () => {
         'components/forms-and-inputs/Toggle/Toggle.scss',
         'components/forms-and-inputs/Cascader/Cascader.scss',
         'components/forms-and-inputs/TreeSelect/TreeSelect.scss',
-        'components/layout-and-structure/Accordion/Accordion.scss',
+        'components/text-and-data-display/Accordion/Accordion.scss',
         'components/navigation/Sidebar/Sidebar.scss',
         'templates/Section/Section.scss',
     ];
@@ -139,8 +139,8 @@ describe('reduced motion', () => {
 
     it.each([
         ['components/forms-and-inputs/SegmentedControl/SegmentedControl.scss', '.plus-segmented-control__indicator'],
-        ['components/layout-and-structure/Carousel/Carousel.scss', '.plus-carousel-track'],
-        ['components/layout-and-structure/Carousel/Carousel.scss', '.plus-carousel-caption-inner'],
+        ['components/text-and-data-display/Carousel/Carousel.scss', '.plus-carousel-track'],
+        ['components/text-and-data-display/Carousel/Carousel.scss', '.plus-carousel-caption-inner'],
     ])('%s fades %s by its data-fade value', (path, selector) => {
         const css = compile(path);
         expect(css).toContain(`${selector}[data-fade=off]`);
@@ -163,8 +163,8 @@ describe('reduced motion', () => {
     });
 
     it.each([
-        ['components/loading/ProgressRing/ProgressRing.scss', /transition:\s*none/],
-        ['components/status-indicators/ProgressIndicator/ProgressIndicator.scss', /transform:\s*none/],
+        ['components/progress-and-loading/ProgressRing/ProgressRing.scss', /transition:\s*none/],
+        ['components/progress-and-loading/ProgressIndicator/ProgressIndicator.scss', /transform:\s*none/],
     ])('%s still holds its fill still in its own reduced-motion block', (path, rule) => {
         expect(reducedBlocks(read(path)).some((block) => rule.test(block.slice(0, 400)))).toBe(true);
     });

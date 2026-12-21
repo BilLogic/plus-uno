@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
-import Tooltip from '@/components/overlays-and-layering/Tooltip';
+import Tooltip from '@/components/messaging/Tooltip';
 import { useIsTruncated } from './useIsTruncated';
 
 /**

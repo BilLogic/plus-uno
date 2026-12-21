@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import Spinner from '@/components/loading/Spinner/Spinner';
+import Spinner from '@/components/progress-and-loading/Spinner/Spinner';
 import Icon from '../../images-and-icons/Icon';
 
 /**

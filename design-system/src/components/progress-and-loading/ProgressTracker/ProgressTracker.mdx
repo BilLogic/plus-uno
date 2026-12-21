@@ -1,0 +1,348 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as ProgressTrackerStories from './ProgressTracker.stories.jsx';
+import { ProgressTracker } from '@/components';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    FigureStack,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+export const figmaMeta = {
+  "fileKey": "PHmUnivNcuL93FFbW41iQO",
+  "sets": [
+    {
+      "id": "progress-tracker",
+      "name": "Progress tracker",
+      "componentSetNodeId": "21257:1514",
+      "key": "014da09e640d3910d5aee77386bda84c42e2307f",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21257-1514",
+      "source": "manual",
+      "status": "mapped",
+      "isComponentSet": true,
+      "codeDefaults": {
+        "spacing": "default",
+        "orientation": "horizontal"
+      },
+      "variantProps": {
+        "spacing": "spacing",
+        "orientation": "orientation"
+      },
+      "variantValueMap": {}
+    }
+  ]
+};
+
+<Meta of={ProgressTrackerStories} tags={['dev']} />
+
+<Title />
+The steps of a journey, each labeled and marked done, current or upcoming.
+Unlike `ProgressIndicator`, every step shows its own name.
+
+<DocsTabs of={ProgressTrackerStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-5907"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/progress-and-loading/ProgressTracker"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Status
+
+A step's status drives its marker and whether it is reachable: `visited` shows a check, `current` and `unvisited` show a dot, `visited-current` shows the check on the current step's selected ground, and `disabled` steps cannot be opened even when `href`, `onClick`, or `onValueChange` is passed.
+
+<ComponentExample of={ProgressTrackerStories.Default} title="Default" description="Four steps: one visited, one current, one unvisited, one disabled." />
+
+<ComponentExample of={ProgressTrackerStories.Clickable} title="Clickable" description="Clicking a reachable step runs its action. Disabled steps are announced as unavailable and do nothing when pressed." />
+
+<ComponentExample of={ProgressTrackerStories.Links} title="Links" description="Steps with href render as real links while keeping arrow-key navigation across the tracker." />
+
+<ComponentExample of={ProgressTrackerStories.Keyboard} title="Keyboard" description="One Tab stop enters the current step; arrow keys move between steps, and Enter or Space opens a reachable step." />
+
+<ComponentExample of={ProgressTrackerStories.Completed} title="Completed" description="Every step visited but the last, which is current." />
+
+<ComponentExample of={ProgressTrackerStories.DoneAndCurrent} title="Done and current" description={<>A finished task opened for review: <code>visited-current</code> marks the step in view as done, and the other steps stay <code>visited</code>.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Size and layout
+
+<ComponentExample of={ProgressTrackerStories.Vertical} title="Orientation" description={<><code>orientation="vertical"</code> stacks the steps instead of laying them in a row.</>} />
+
+<ComponentExample of={ProgressTrackerStories.Spacing} title="Spacing" description={<><code>spacing</code> sets the gap between steps: <code>spacious</code>, <code>default</code> or <code>compact</code>.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={ProgressTrackerStories.Rest} title="Rest" description="The current step on the selected ground; a visited step carries the success check." />
+
+<ComponentExample of={ProgressTrackerStories.Hovered} title="Hovered" description="A step that can be opened takes the subtle hovered step." />
+
+<ComponentExample of={ProgressTrackerStories.Pressed} title="Pressed" description="The same step takes the subtle pressed step." />
+
+<ComponentExample of={ProgressTrackerStories.Focused} title="Focused" description="A step that can be opened shows the focus ring inset in the step." />
+
+<ComponentExample of={ProgressTrackerStories.Disabled} title="Disabled" description="The step takes the disabled ink and is neither a link nor a button." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="ProgressTracker" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={ProgressTrackerStories.Interactive}
+    description="Click a step to make it current, or change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ProgressTracker` when each step of a journey has its own name people
+need to see and, often, jump back to — a multi-page form, a setup flow, a
+reflection with named sections.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a short sequence where position matters more than each step's name, use `ProgressIndicator`.
+- For a single bar showing percent complete, use `ProgressBar`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step.
+2. **Label.** One line, truncating with an ellipsis.
+3. **Step.** A link, a button or plain text (when the tracker is read-only), with `aria-current="step"` on the current one.
+4. **Rule.** A hairline joining horizontal steps.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Subtle text on no ground; the current step is on the selected ground in medium weight.</td></tr>
+<tr><td>Hovered</td><td>A reachable link or button step takes the subtle neutral hovered ground.</td></tr>
+<tr><td>Pressed</td><td>A reachable link or button step takes the subtle neutral pressed ground.</td></tr>
+<tr><td>Focused</td><td>A step in an interactive tracker shows the focus ring inset in the step; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td>Disabled ink and icon; rendered as a focusable button with <code>aria-disabled="true"</code> in an interactive tracker (or plain text with <code>aria-disabled</code> when read-only) so screen readers announce it as unavailable.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Step text</td><td><code>--ds-text-subtle</code>, <code>--ds-text-selected</code>, <code>--ds-text-disabled</code></td></tr>
+<tr><td>Current ground</td><td><code>--ds-background-selected</code></td></tr>
+<tr><td>Hovered, pressed</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
+<tr><td>Visited check</td><td><code>--ds-icon-success</code></td></tr>
+<tr><td>Marker, rule</td><td><code>--ds-icon-subtle</code>, <code>--ds-border</code></td></tr>
+<tr><td>Gap</td><td><code>--stack-lg</code>, <code>--stack-md</code>, <code>--stack-sm</code></td></tr>
+<tr><td>Ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Set an item's status and its action separately.
+
+`status` alone decides how a step looks. Give any non-`disabled` item an `href` or `onClick`, or pass `onValueChange` to the tracker, to make steps reachable. The current step is already open, so its own `href` or `onClick` does nothing. When no step can open and `onValueChange` is omitted, the tracker is read-only and every step renders as plain text.
+
+```jsx
+<ProgressTracker
+    items={[
+        { id: 'info', label: 'Session information', status: 'visited', onClick: goTo('info') },
+        { id: 'reflection', label: 'Student reflection', status: 'current' },
+        { id: 'feedback', label: 'Form feedback', status: 'disabled' },
+    ]}
+/>
+```
+
+### Let people go back to a step they finished.
+
+Give a `visited` step an action so it can be reopened. Leave a step that cannot be reached yet `disabled`.
+
+<DoDontPair
+    doExample={<ProgressTracker label="Do: reachable visited step" items={[
+        { id: 'a', label: 'Session information', status: 'visited', onClick: () => {} },
+        { id: 'b', label: 'Student reflection', status: 'current' },
+        { id: 'c', label: 'Form feedback', status: 'disabled' },
+    ]} />}
+    doCaption="A finished step opens again; a step not yet reachable is disabled."
+    dontExample={<ProgressTracker label="Don't: visited step with no action" items={[
+        { id: 'a', label: 'Session information', status: 'visited' },
+        { id: 'b', label: 'Student reflection', status: 'current' },
+        { id: 'c', label: 'Form feedback', status: 'unvisited', onClick: () => {} },
+    ]} />}
+    dontCaption="A finished step is plain text, while a step not yet ready can be opened."
+/>
+
+### Show a finished task under review as done and current.
+
+When a submitted task opens again to be read, mark the step in view `visited-current` and the others `visited`. Leave every step without an action while it is read-only.
+
+<DoDontPair
+    doExample={<ProgressTracker label="Do: done and current" items={[
+        { id: 'a', label: 'Information', status: 'visited' },
+        { id: 'b', label: 'Reflection', status: 'visited-current' },
+        { id: 'c', label: 'Feedback', status: 'visited' },
+    ]} />}
+    doCaption="Every step done, and the one in view on the selected ground."
+    dontExample={<ProgressTracker label="Don't: current without done" items={[
+        { id: 'a', label: 'Information', status: 'visited' },
+        { id: 'b', label: 'Reflection', status: 'current' },
+        { id: 'c', label: 'Feedback', status: 'visited' },
+    ]} />}
+    dontCaption="The step in view loses its check, so a finished task reads as unfinished."
+/>
+
+### Keep labels short.
+
+One line per step, a few words. A long label truncates with an ellipsis.
+
+<DoDontPair
+    doExample={<ProgressTracker label="Do: short labels" items={[
+        { id: 'a', label: 'Information', status: 'visited', onClick: () => {} },
+        { id: 'b', label: 'Reflection', status: 'current' },
+        { id: 'c', label: 'Feedback', status: 'unvisited' },
+    ]} />}
+    doCaption="Each label names the task in a word or two."
+    dontExample={<ProgressTracker label="Don't: long labels" items={[
+        { id: 'a', label: 'Information about the session you just taught', status: 'visited', onClick: () => {} },
+        { id: 'b', label: 'Your reflection on how the student did', status: 'current' },
+        { id: 'c', label: 'Feedback on the form you filled out', status: 'unvisited' },
+    ]} />}
+    dontCaption="Sentence-length labels that cut off mid-word."
+/>
+
+### Use the vertical orientation when the row will not fit.
+
+Stack the steps in a narrow column such as a sidebar; keep the row when there is width for it.
+
+<DoDontPair
+    doExample={<FigureStack width="narrow"><ProgressTracker label="Do: vertical in a narrow column" orientation="vertical" items={[
+        { id: 'a', label: 'Information', status: 'visited', onClick: () => {} },
+        { id: 'b', label: 'Reflection', status: 'current' },
+        { id: 'c', label: 'Feedback', status: 'unvisited' },
+    ]} /></FigureStack>}
+    doCaption="Vertical steps in a narrow column, each label readable."
+    dontExample={<FigureStack width="narrow"><ProgressTracker label="Don't: row in a narrow column" items={[
+        { id: 'a', label: 'Information', status: 'visited', onClick: () => {} },
+        { id: 'b', label: 'Reflection', status: 'current' },
+        { id: 'c', label: 'Feedback', status: 'unvisited' },
+    ]} /></FigureStack>}
+    dontCaption="A row squeezed into a narrow column, so every label truncates."
+/>
+
+### Mark unreachable steps `disabled`.
+
+A `disabled` item cannot be opened regardless of what `href` or `onClick` is passed. In an interactive tracker it stays reachable by arrow keys with `aria-disabled="true"` so people hear what steps lie ahead, while Tab enters only the current step.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name each step for the task it holds: "Student reflection".</td><td>Number the steps in the label or repeat "Step".</td></tr>
+<tr><td>Keep each label to a few words.</td><td>Write labels that truncate.</td></tr>
+<tr><td>Use the same names as the page titles they lead to.</td><td>Rename a step between the tracker and its page.</td></tr>
+<tr><td>Give the nav a <code>label</code> that says what it tracks: "Reflection steps".</td><td>Keep the default when a page holds two trackers.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A named landmark.** The tracker is a `nav` with `label` as its accessible
+  name ("Progress tracker" by default), and its steps are an ordered list.
+- **The current step is `aria-current="step"`.** Screen readers announce it
+  as the one in progress.
+- **A done step says so.** The check on every `visited` and `visited-current`
+  step is named "Completed"; a `visited-current` step is current too, so it
+  is announced as completed and current.
+- **Keyboard navigation.** An interactive tracker has one Tab stop on the
+  current step (or the first reachable step when none is current). Arrow keys
+  move between steps, Home and End jump to the first and last steps, and
+  Enter or Space opens a reachable step. Steps that cannot open carry
+  `aria-disabled="true"`, are announced as unavailable, and do nothing when
+  pressed.
+- **Read-only trackers are plain text.** When no step can open and
+  `onValueChange` is omitted, every step renders as plain text with no Tab
+  stop.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- <a href="?path=/docs/patterns-forms--docs">Forms</a>: use when pairing `ProgressTracker` with a multi-step form layout.
+- `ProgressIndicator`: use when steps have no visible labels of their own.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

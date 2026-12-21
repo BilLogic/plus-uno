@@ -3,15 +3,15 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import { createTriggerMenuController, textFieldAdapter } from '@ui-sdk/react/trigger-menu';
-import { IconButton } from '../../forms-and-inputs/IconButton/IconButton';
+import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
 import GenerativeBorder from '../GenerativeBorder';
 import TriggerList from './TriggerList';
 import FileItem from '../../forms-and-inputs/FileItem';
-import Tag from '../../labels/Tag';
-import VisuallyHidden from '../../text-and-data-display/VisuallyHidden';
+import Tag from '../../tags/Tag';
+import VisuallyHidden from '../../utilities/VisuallyHidden';
 import SkillIcon from './SkillIcon';
 import './PromptInput.scss';
 

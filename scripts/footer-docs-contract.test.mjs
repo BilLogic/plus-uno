@@ -19,8 +19,8 @@ import { readStorybookPage, scanStorybookPages } from './lib/storybook-pages.mjs
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const PAGES = {
-  FooterActions: 'design-system/src/components/forms-and-inputs/FooterActions/FooterActions.mdx',
-  Button: 'design-system/src/components/forms-and-inputs/Button/Button.mdx',
+  FooterActions: 'design-system/src/components/buttons/FooterActions/FooterActions.mdx',
+  Button: 'design-system/src/components/buttons/Button/Button.mdx',
   Dialog: 'design-system/src/components/messaging/Dialog/Dialog.mdx',
   Modal: 'design-system/src/templates/Modal/Modal.mdx',
 };

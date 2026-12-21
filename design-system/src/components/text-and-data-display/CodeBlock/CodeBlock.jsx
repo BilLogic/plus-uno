@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import VisuallyHidden from '../VisuallyHidden';
+import VisuallyHidden from '../../utilities/VisuallyHidden';
 import './CodeBlock.scss';
 
 /**

@@ -442,7 +442,7 @@ export const LessonViewBody = ({
 
                     <Popup
                         anchor={nextButtonRef}
-                        show={isNextBlockedByFeedback}
+                        open={isNextBlockedByFeedback}
                         triggerType="manual"
                         placement="top"
                         title="Before you go on"

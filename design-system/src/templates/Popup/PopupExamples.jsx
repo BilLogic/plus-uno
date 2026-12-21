@@ -61,7 +61,7 @@ export const FieldsInModal = () => {
         <>
             <Button text="Add session" onClick={() => setOpen(true)} />
             <Modal
-                show={open}
+                open={open}
                 onClose={() => setOpen(false)}
                 title="Add session"
                 body={(

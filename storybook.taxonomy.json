@@ -7,14 +7,23 @@
     "Foundations/",
     "Components/",
     "Patterns/",
-    "Templates/",
     "AI UI/",
-    "Flows/",
     "Screens/",
+    "Flows/",
     "Data visualizations/"
   ],
   "componentGroups": {
-    "Forms and inputs": [
+    "Containers": [
+      "Overview",
+      "Frame",
+      "Page",
+      "Section",
+      "Card",
+      "Modal",
+      "Panel",
+      "Popup"
+    ],
+    "Buttons": [
       "Button",
       "Icon button",
       "Link button",
@@ -24,6 +33,9 @@
       "Button group",
       "Close button",
       "Footer actions",
+      "Dropdown menu"
+    ],
+    "Forms and inputs": [
       "Calendar",
       "Checkbox",
       "Checkbox group",
@@ -32,12 +44,12 @@
       "Date time picker",
       "Date picker",
       "Time picker",
-      "Dropdown menu",
       "Fieldset",
+      "Label and caption",
       "File upload",
       "File item",
       "Filter menu",
-      "Form",
+      "Inline edit",
       "One-time code",
       "Popup select",
       "Radio",
@@ -46,6 +58,7 @@
       "Range",
       "Rating",
       "Rich text editor",
+      "Search field",
       "Segmented control",
       "Select",
       "Cascader",
@@ -67,28 +80,16 @@
       "Object",
       "Tile"
     ],
-    "Labels": [
-      "Change tag",
-      "Count tag",
-      "Date tag",
-      "Status tag",
-      "Tag",
-      "Competency tag",
-      "Tag group"
-    ],
     "Layout and structure": [
-      "Accordion",
-      "Carousel",
-      "Page header",
-      "Panel",
-      "Scrollbar",
-      "Separator"
+      "Page header"
     ],
-    "Loading": [
+    "Progress and loading": [
       "Progress bar",
       "Progress ring",
       "Skeleton",
-      "Spinner"
+      "Spinner",
+      "Progress indicator",
+      "Progress tracker"
     ],
     "Messaging": [
       "Banner",
@@ -98,49 +99,74 @@
       "Inline message",
       "Notification item",
       "Section message",
-      "Spotlight"
+      "Spotlight",
+      "Tooltip"
     ],
     "Navigation": [
-      "Breadcrumbs",
+      "Breadcrumb",
+      "Command menu",
       "Link",
       "Navigation menu",
-      "Navigation system",
+      "Sidebar",
       "Sidebar tab",
       "Pagination",
       "Tabs"
     ],
     "Overlays and layering": [
-      "Command menu",
-      "Popup",
-      "Tooltip"
+      "Popup"
     ],
-    "Status indicators": [
-      "Progress indicator",
-      "Progress tracker"
+    "Tags": [
+      "Change tag",
+      "Count tag",
+      "Date tag",
+      "Status tag",
+      "Tag",
+      "Competency tag",
+      "Tag group"
     ],
     "Text and data display": [
+      "Accordion",
+      "Carousel",
       "Code",
       "Code block",
+      "Facts",
       "Heading",
-      "Inline edit",
+      "Sortable list",
+      "Table",
       "Static table",
       "Dynamic table",
       "Tree",
       "Tree table",
       "Timeline",
-      "Visually hidden",
       "Waterfall"
+    ],
+    "Utilities": [
+      "Scrollbar",
+      "Separator",
+      "Visually hidden"
     ]
+  },
+  "$categoryJobsComment": "Each Components category's main job: the part exists to ... (ADR-056). Rendered on Components/Overview and in each generated category index.",
+  "categoryJobs": {
+    "Containers": "hold and arrange other components in named areas, with rules about what goes inside",
+    "Buttons": "a pressable control that runs an action, or takes people somewhere, styled as a button",
+    "Forms and inputs": "let a person enter, choose or change a value",
+    "Images and icons": "show a picture that stands for a person, thing or idea",
+    "Progress and loading": "show how far something has got, or that it's still working",
+    "Messaging": "tells a person something: an update, a warning, or a hint",
+    "Navigation": "move a person to another place, view or step",
+    "Tags": "name or classify a thing in a short tag beside it",
+    "Text and data display": "present text, records or data for reading",
+    "Utilities": "help other parts look or read right, with no content job of their own"
   },
   "$aiComponentsComment": "AI components: titled AI UI/Components/<name>, folder lives under components/ai/ (check:storybook-categories).",
   "$rootSourcesComment": "Source folders (or file prefixes) of each shared root. A page titled under one of these roots sits in one of its sources, and a page in a source is titled under that root (check:storybook-categories).",
   "rootSources": {
-    "Templates": [
+    "Components/Containers": [
       "design-system/src/templates/Frame/",
       "design-system/src/templates/Page/",
       "design-system/src/templates/Section/",
       "design-system/src/templates/Card/",
-      "design-system/src/templates/Table/",
       "design-system/src/templates/Modal/",
       "design-system/src/templates/Panel/",
       "design-system/src/templates/Popup/",
@@ -186,7 +212,6 @@
         "Overview",
         "Tech stack",
         "ui-sdk",
-        "Base UI",
         "Font Awesome",
         "Highcharts",
         "Motion"
@@ -267,20 +292,45 @@
     ],
     "Components",
     [
-      "Forms and inputs",
+      "Overview",
+      "Containers",
+      [
+        "Overview",
+        "Frame",
+        "Page",
+        "Section",
+        [
+          "Section"
+        ],
+        "Card",
+        "Modal",
+        [
+          "Modal"
+        ],
+        "Panel",
+        [
+          "Panel"
+        ],
+        "Popup",
+        [
+          "Popup"
+        ]
+      ],
+      "Buttons",
       [
         "Button",
-        [
-          "Button",
-          "Icon button",
-          "Link button",
-          "Link icon button",
-          "Split button",
-          "Filter button",
-          "Button group",
-          "Close button",
-          "Footer actions"
-        ],
+        "Icon button",
+        "Link button",
+        "Link icon button",
+        "Split button",
+        "Filter button",
+        "Button group",
+        "Close button",
+        "Footer actions",
+        "Dropdown menu"
+      ],
+      "Forms and inputs",
+      [
         "Calendar",
         "Checkbox",
         [
@@ -295,15 +345,15 @@
           "Date picker",
           "Time picker"
         ],
-        "Dropdown menu",
         "Fieldset",
+        "Label and caption",
         "File upload",
         [
           "File upload",
           "File item"
         ],
         "Filter menu",
-        "Form",
+        "Inline edit",
         "One-time code",
         "Popup select",
         "Radio",
@@ -315,6 +365,7 @@
         "Range",
         "Rating",
         "Rich text editor",
+        "Search field",
         "Segmented control",
         "Select",
         [
@@ -340,7 +391,50 @@
         "Object",
         "Tile"
       ],
-      "Labels",
+      "Layout and structure",
+      [
+        "Page header"
+      ],
+      "Progress and loading",
+      [
+        "Progress bar",
+        "Progress ring",
+        "Skeleton",
+        "Spinner",
+        "Progress indicator",
+        "Progress tracker"
+      ],
+      "Messaging",
+      [
+        "Banner",
+        "Dialog",
+        "Empty state",
+        "Flag",
+        "Inline message",
+        "Notification item",
+        "Section message",
+        "Spotlight",
+        "Tooltip"
+      ],
+      "Navigation",
+      [
+        "Breadcrumb",
+        "Command menu",
+        "Link",
+        "Navigation menu",
+        "Sidebar",
+        [
+          "Sidebar",
+          "Sidebar tab"
+        ],
+        "Pagination",
+        "Tabs"
+      ],
+      "Overlays and layering",
+      [
+        "Popup"
+      ],
+      "Tags",
       [
         "Change tag",
         "Count tag",
@@ -353,71 +447,31 @@
         ],
         "Tag group"
       ],
-      "Layout and structure",
+      "Text and data display",
       [
         "Accordion",
         "Carousel",
-        "Page header",
-        "Panel",
-        "Scrollbar"
-      ],
-      "Loading",
-      [
-        "Progress bar",
-        "Progress ring",
-        "Skeleton",
-        "Spinner"
-      ],
-      "Messaging",
-      [
-        "Banner",
-        "Dialog",
-        "Empty state",
-        "Flag",
-        "Inline message",
-        "Notification item",
-        "Section message",
-        "Spotlight"
-      ],
-      "Navigation",
-      [
-        "Breadcrumbs",
-        "Link",
-        "Navigation menu",
-        "Navigation system",
-        [
-          "Navigation system",
-          "Sidebar tab"
-        ],
-        "Pagination",
-        "Tabs"
-      ],
-      "Overlays and layering",
-      [
-        "Command menu",
-        "Popup",
-        "Tooltip"
-      ],
-      "Status indicators",
-      [
-        "Progress indicator",
-        "Progress tracker"
-      ],
-      "Text and data display",
-      [
         "Code",
         [
           "Code",
           "Code block"
         ],
+        "Facts",
         "Heading",
-        "Inline edit",
+        "Sortable list",
+        "Table",
         "Static table",
         "Dynamic table",
         "Tree",
         "Tree table",
-        "Visually hidden",
+        "Timeline",
         "Waterfall"
+      ],
+      "Utilities",
+      [
+        "Scrollbar",
+        "Separator",
+        "Visually hidden"
       ]
     ],
     "Patterns",
@@ -438,31 +492,6 @@
         "Overflow",
         "Disabled",
         "Read-only"
-      ]
-    ],
-    "Templates",
-    [
-      "Overview",
-      "Frame",
-      "Page",
-      "Section",
-      [
-        "Section"
-      ],
-      "Card",
-      "Table",
-      "Form",
-      "Modal",
-      [
-        "Modal"
-      ],
-      "Panel",
-      [
-        "Panel"
-      ],
-      "Popup",
-      [
-        "Popup"
       ]
     ],
     "AI UI",
@@ -503,6 +532,146 @@
         "Evidence block",
         "Feedback rating",
         "Provenance indicator"
+      ]
+    ],
+    "Data visualizations",
+    [
+      "Color",
+      "Comparison",
+      "Correlation",
+      "Distribution",
+      "Flow & relationships",
+      "Part-to-whole",
+      "Temporal"
+    ],
+    "Screens",
+    [
+      "Overview",
+      "Home",
+      [
+        "Overview",
+        "Today card",
+        "Today card (Lead tutor)",
+        "Notice message",
+        "To do section",
+        "To do section (Supervisor)",
+        "Students card",
+        "Inbox panel",
+        "Profile menu",
+        "*"
+      ],
+      "Login",
+      [
+        "Overview",
+        "Before you start",
+        "Try a demo",
+        "Login card",
+        "Login page",
+        "*"
+      ],
+      "Training",
+      [
+        "Lessons",
+        [
+          "Overview",
+          "Detail",
+          "*"
+        ],
+        "Clips",
+        [
+          "Overview",
+          "Clip library section",
+          "*"
+        ],
+        "Onboarding",
+        [
+          "Overview",
+          "Detail",
+          "Onboarding steps table",
+          "Certificate card",
+          "Onboarding module card (Lead tutor)",
+          "*"
+        ],
+        "*"
+      ],
+      "Toolkit",
+      [
+        "Sessions",
+        [
+          "Overview",
+          "Detail",
+          "Sessions table",
+          "Sign-up modal",
+          "Call-off modal",
+          "Fill-in flag",
+          "Calendar sync modal",
+          "Student table",
+          "Student modal",
+          "Checklist row",
+          "Goal check-in section",
+          "Roster changes section",
+          "*"
+        ],
+        "Reflections",
+        [
+          "Overview",
+          "Detail",
+          "No-show",
+          "Report what happened",
+          "Reflections table",
+          "Reflection charts card",
+          "Reflection due card",
+          "Session info card",
+          "Student questions section",
+          "Whole session section",
+          "Form feedback section",
+          "Roster recap section",
+          "Recording upload section",
+          "Submitted modal",
+          "AI question block",
+          "AI note cleanup",
+          "No-show modal",
+          "Report card",
+          "*"
+        ],
+        "Students",
+        [
+          "Overview",
+          "Students table",
+          "*"
+        ],
+        "Feedback",
+        [
+          "Overview",
+          "Feedback item",
+          "Feedback streak",
+          "*"
+        ],
+        "Shared parts",
+        "*"
+      ],
+      "Admin",
+      [
+        "Tutors",
+        [
+          "Overview",
+          "Detail",
+          "Attendance strip",
+          "*"
+        ],
+        "Sessions",
+        [
+          "Overview",
+          "Approvals table",
+          "*"
+        ],
+        "Coaching",
+        [
+          "Overview",
+          "Flags table",
+          "*"
+        ],
+        "*"
       ]
     ],
     "Flows",
@@ -697,146 +866,6 @@
           "Move between areas of the app"
         ]
       ]
-    ],
-    "Screens",
-        [
-      "Overview",
-      "Home",
-      [
-        "Overview",
-        "Today card",
-        "Today card (Lead tutor)",
-        "Notice message",
-        "To do section",
-        "To do section (Supervisor)",
-        "Students card",
-        "Inbox panel",
-        "Profile menu",
-        "*"
-      ],
-      "Login",
-      [
-        "Overview",
-        "Before you start",
-        "Try a demo",
-        "Login card",
-        "Login page",
-        "*"
-      ],
-      "Training",
-      [
-        "Lessons",
-        [
-          "Overview",
-          "Detail",
-          "*"
-        ],
-        "Clips",
-        [
-          "Overview",
-          "Clip library section",
-          "*"
-        ],
-        "Onboarding",
-        [
-          "Overview",
-          "Detail",
-          "Onboarding steps table",
-          "Certificate card",
-          "Onboarding module card (Lead tutor)",
-          "*"
-        ],
-        "*"
-      ],
-      "Toolkit",
-      [
-        "Sessions",
-        [
-          "Overview",
-          "Detail",
-          "Sessions table",
-          "Sign-up modal",
-          "Call-off modal",
-          "Fill-in flag",
-          "Calendar sync modal",
-          "Student table",
-          "Student modal",
-          "Checklist row",
-          "Goal check-in section",
-          "Roster changes section",
-          "*"
-        ],
-        "Reflections",
-        [
-          "Overview",
-          "Detail",
-          "No-show",
-          "Report what happened",
-          "Reflections table",
-          "Reflection charts card",
-          "Reflection due card",
-          "Session info card",
-          "Student questions section",
-          "Whole session section",
-          "Form feedback section",
-          "Roster recap section",
-          "Recording upload section",
-          "Submitted modal",
-          "AI question block",
-          "AI note cleanup",
-          "No-show modal",
-          "Report card",
-          "*"
-        ],
-        "Students",
-        [
-          "Overview",
-          "Students table",
-          "*"
-        ],
-        "Feedback",
-        [
-          "Overview",
-          "Feedback item",
-          "Feedback streak",
-          "*"
-        ],
-        "Shared parts",
-        "*"
-      ],
-      "Admin",
-      [
-        "Tutors",
-        [
-          "Overview",
-          "Detail",
-          "Attendance strip",
-          "*"
-        ],
-        "Sessions",
-        [
-          "Overview",
-          "Approvals table",
-          "*"
-        ],
-        "Coaching",
-        [
-          "Overview",
-          "Flags table",
-          "*"
-        ],
-        "*"
-      ]
-    ],
-    "Data visualizations",
-    [
-      "Color",
-      "Comparison",
-      "Correlation",
-      "Distribution",
-      "Flow & relationships",
-      "Part-to-whole",
-      "Temporal"
     ],
     "*"
   ],

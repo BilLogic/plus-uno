@@ -10,7 +10,7 @@ Feedback streak: the first block under the Feedback page title, with no card aro
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Heading`, `Icon`
 - **Patterns:** `Indicators`
 

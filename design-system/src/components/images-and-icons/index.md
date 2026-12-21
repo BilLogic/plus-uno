@@ -2,6 +2,8 @@
 
 # Images and icons
 
+Main job: a part here exists to show a picture that stands for a person, thing or idea.
+
 8 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 

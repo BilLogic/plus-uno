@@ -74,6 +74,22 @@ test('ruleFor reads one rule for every caller', () => {
   assert.equal(ruleFor({ name: 'disabled', type: 'bool' }), null);
 });
 
+test('sub-component props are checked and reported with their parent name', () => {
+  const pagination = {
+    ...comp('Pagination', ['currentPage', 'number']),
+    subComponents: [{ name: 'Navigator', props: [{ name: 'isDisabled', type: 'bool' }] }],
+  };
+  assert.deepEqual(
+    findingsOf(facts(pagination)).map((f) => f.message),
+    ['Pagination.Navigator `isDisabled`: name it `disabled`'],
+  );
+});
+
+test('isInboxOpen is flagged and points to inboxOpen', () => {
+  const found = findingsOf(facts(comp('Sidebar', ['isInboxOpen', 'bool'])));
+  assert.deepEqual(found.map((f) => f.message), ['Sidebar `isInboxOpen`: name it `inboxOpen`']);
+});
+
 test('the tree has no old is… or variant/tone prop', () => {
   assert.deepEqual(run(), []);
 });

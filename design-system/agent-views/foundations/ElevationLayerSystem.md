@@ -26,8 +26,8 @@ The page and everything in its flow. What sits on it is broken down below, in Wi
 #### Usage & styling
 
 - **Flat by default.** Set off from the Frame by tone alone.
-- **One surface, one pad.** The Page paints `--ds-surface` edge to edge with `--page-pad` on every side, and takes no radius, border or shadow. See Templates › Page.
-- **A standalone Panel** sits on Default: `--ds-surface` with an edge line, and no shadow. Only a floating Panel moves to Layer 3. See Templates › Panel.
+- **One surface, one pad.** The Page paints `--ds-surface` edge to edge with `--page-pad` on every side, and takes no radius, border or shadow. See Containers › Page.
+- **A standalone Panel** sits on Default: `--ds-surface` with an edge line, and no shadow. Only a floating Panel moves to Layer 3. See Containers › Panel.
 
 ### Layer 2 · Navigation
 
@@ -111,6 +111,6 @@ The one card a view is about, a clickable card on hover, a grabbed control.
 - **Hover lifts in place;** the card never moves.
 - **Dragged,** it takes the overlay pair.
 
-### By template
+### By container
 
-How a Section, its side and its detail sit on the page is in Templates › Section; the table and its empty box are in Templates › Table; the Card and its three surfaces are in Templates › Card. Elevation sets only their surface: a Section takes none.
+How a Section, its side and its detail sit on the page is in Containers › Section; the table and its empty box are in Containers › Table; the Card and its three surfaces are in Containers › Card. Elevation sets only their surface: a Section takes none.

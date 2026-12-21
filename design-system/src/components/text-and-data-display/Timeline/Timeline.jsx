@@ -10,7 +10,7 @@ import {
     TimelineTitle,
 } from '@ui-sdk/react/timeline';
 import { useAgentLayer } from '../../../lib/agentLayer';
-import Spinner from '../../loading/Spinner';
+import Spinner from '../../progress-and-loading/Spinner';
 import './Timeline.scss';
 
 export const TIMELINE_STATUSES = ['complete', 'current', 'upcoming'];
