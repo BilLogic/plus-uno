@@ -1,6 +1,6 @@
 /**
  * Cross-links between docs pages: a pattern page pointing at the exact rule a
- * template page owns, `?path=/docs/<page id>--docs#<heading slug>`, and back.
+ * container page owns, `?path=/docs/<page id>--docs#<heading slug>`, and back.
  *
  *   docsIndex(root)       { [docsId]: Set<slug> }  every MDX page's docs id and heading slugs
  *   crossLinksIn(text)    [{ id, anchor, line }]   the docs links a page writes

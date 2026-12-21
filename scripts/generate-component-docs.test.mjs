@@ -160,7 +160,7 @@ test('a page with no rule tags renders its rules without Checked lines', () => {
   assert.doesNotMatch(text, /\*\*Checked:\*\*/);
 });
 
-test('a template page\'s Slots table follows Parts, so an agent sees which slots are planned', () => {
+test('a container page\'s Slots table follows Parts, so an agent sees which slots are planned', () => {
   const page = readDocsPage(`## Usage\n\nUse it.\n\n## Sizes\n\n| Token | Used for |\n| --- | --- |\n| \`--gap\` | Between. |\n\n## Slots\n\n| Slot | Holds |\n| --- | --- |\n| \`side\` Planned | A second column. |\n\n## Parts\n\n1. **Box.**\n`);
   const text = renderComponent(componentFacts(FIXTURE_MANIFEST, 'Widget'), { path: 'w.mdx', page });
   const order = [...text.matchAll(/^## (.*)$/gm)].map((m) => m[1]);
@@ -168,7 +168,7 @@ test('a template page\'s Slots table follows Parts, so an agent sees which slots
   assert.match(text, /## Slots\n\n\| Slot \| Holds \|/);
 });
 
-test('a template page\'s type grids carry as one line per type, before Parts', () => {
+test('a container page\'s type grids carry as one line per type, before Parts', () => {
   const page = readDocsPage(`## Types\n\n<TypeGrid>\n<TypeCard of={S.List} title="List">The view bar alone, one table.</TypeCard>\n<TypeCard of={S.Queue} title="Queue">A list with a detail.</TypeCard>\n</TypeGrid>\n\n## Header types\n\n<TypeGrid>\n<TypeCard of={S.Title} title="Title">A title, nothing to act on.</TypeCard>\n</TypeGrid>\n\n## Anatomy\n\nPicture.\n\n## Usage\n\nUse it.\n\n## Parts\n\n1. **Box.**\n`);
   const text = renderComponent(componentFacts(FIXTURE_MANIFEST, 'Widget'), { path: 'w.mdx', page });
   const order = [...text.matchAll(/^## (.*)$/gm)].map((m) => m[1]);
@@ -190,7 +190,7 @@ test('a component in its own folder is written as index.md, a flat one as <Name>
   assert.equal(docPathOf({ name: 'PatternSidebar', source: 'p/Sidebar/Sidebar.jsx' }), 'p/Sidebar/index.md');
 });
 
-test('generated template slot JSDoc carries the governing pattern where source readers look', async () => {
+test('generated container slot JSDoc carries the governing pattern where source readers look', async () => {
   const fs = await import('node:fs');
   const source = fs.readFileSync('design-system/src/components/containers/Section/Section.jsx', 'utf8');
   const search = source.match(/\/\*\*([^*]|\*(?!\/))*\*\/\s*search: PropTypes.node/)[0];

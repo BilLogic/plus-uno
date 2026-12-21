@@ -96,21 +96,21 @@ export function contextLines(edges = {}, limit = 360) {
 }
 
 /** Regenerated JSDoc tags stay beside existing slot descriptions; they are omitted from prop facts. */
-export function slotContextSource(source, template, context) {
-  const record = context.records.find((r) => r.name === template.slotComponent);
-  const at = source.indexOf(`${record?.implementedAs ?? template.slotComponent}.propTypes`);
+export function slotContextSource(source, container, context) {
+  const record = context.records.find((r) => r.name === container.slotComponent);
+  const at = source.indexOf(`${record?.implementedAs ?? container.slotComponent}.propTypes`);
   if (at === -1) return source;
   const end = source.indexOf('\n};', at);
   if (end === -1) return source;
   const props = source.slice(at, end).replace(/([ \t]*)(?:\/\*\*((?:[^*]|\*(?!\/))*)\*\/\s*)?(\w+):\s*PropTypes\.node/g, (whole, indent, body = '', prop) => {
     const clean = body.replace(/\n[ \t]*\* @ds-context[^\n]*/g, '').trimEnd();
-    const row = template.slots.split('\n').find((line) => line.split('|')[1]?.includes(`\`${prop}\``)) ?? `| ${prop} | ${clean} |`;
+    const row = container.slots.split('\n').find((line) => line.split('|')[1]?.includes(`\`${prop}\``)) ?? `| ${prop} | ${clean} |`;
     const patterns = context.pages.filter((p) => p.kind === 'pattern' && p.name !== 'Overview' && p.name.toLowerCase().split(/ /).some((w) => {
       const stem = w.replace(/(?:ing|s)$/, '');
       return stem.length >= 4 && new RegExp(`\\b${stem}\\w*`, 'i').test(`${prop} ${row.split('|').slice(2).join('|')}`);
     }));
     const governed = contextList(patterns.map((p) => `${p.name} (ds guide ${guideSlug(p.name)})`), 340);
-    const tags = [`Used in: ${template.name}.${prop} (ds guide ${template.name.toLowerCase()})`, ...(governed ? [`Governed by: ${governed}`] : [])];
+    const tags = [`Used in: ${container.name}.${prop} (ds guide ${container.name.toLowerCase()})`, ...(governed ? [`Governed by: ${governed}`] : [])];
     return `${indent}/**${clean}\n${indent} * ${tags.map((t) => `@ds-context ${t}`).join(`\n${indent} * `)}\n${indent} */\n${indent}${prop}: PropTypes.node`;
   });
   return source.slice(0, at) + props + source.slice(end);

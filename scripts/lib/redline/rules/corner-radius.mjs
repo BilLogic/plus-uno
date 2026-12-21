@@ -1,5 +1,5 @@
 /**
- * Corner radius follows the control, nested, focus ring and template rules.
+ * Corner radius follows the control, nested, focus ring and container rules.
  *
  * Control radius = height ÷ 4. A button in a field = field radius − 4.
  * Nested inner = outer − padding. Focus ring drawn 2 outside.
@@ -19,7 +19,7 @@ const ROW_ROLES = new Set(['option', 'menuitem', 'menuitemradio', 'menuitemcheck
 
 export default {
   id: 'corner-radius',
-  description: 'Corner radius follows the control, nested, focus ring and template rules.',
+  description: 'Corner radius follows the control, nested, focus ring and container rules.',
   severity: 'report',
   source: 'design-system/src/styles/Radius.mdx § Overview and § Controls',
   conflict:
@@ -29,16 +29,16 @@ export default {
     const index = indexById(elements);
     const findings = [];
     for (const e of elements) {
-      // 1. Templates.
+      // 1. Containers.
       const isCard = is(e, 'card');
       const isModal = is(e, 'modal') || is(e, 'dialog');
       const isPopup = is(e, 'popup') || is(e, 'menu') || is(e, 'listbox');
       const isFlag = is(e, 'flagContainer');
-      const isTable = is(e, 'table') || is(e, 'tableTemplate');
+      const isTable = is(e, 'table') || is(e, 'tableContainer');
       const unframed = e.framed === false;
 
       if (unframed || isFlag) {
-        // Nothing drawn, nothing rounded: no template radius to judge.
+        // Nothing drawn, nothing rounded: no container radius to judge.
       } else if ((isCard || isModal) && e.radius !== undefined) {
         const expected = isCard ? radii.card : radii.modal;
         if (Math.abs(e.radius - expected) > TOLERANCE) {
@@ -139,11 +139,11 @@ export default {
       }
 
       // 4. Nested inner.
-      const isTemplate = isCard || isModal || isPopup || isFlag || isTable;
+      const isContainer = isCard || isModal || isPopup || isFlag || isTable;
       const parentPad = e.parentPadding ?? e.padding;
       if (
         (e.nestedInner || (e.parentRadius !== undefined && parentPad !== undefined)) &&
-        !isTemplate &&
+        !isContainer &&
         !unframed &&
         !e.ownRadius &&
         !btn &&

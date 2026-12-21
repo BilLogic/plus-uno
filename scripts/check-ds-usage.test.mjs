@@ -271,7 +271,7 @@ export const Literal = { render: () => <div style={{ color: '#ff0000' }} /> };`;
  */
 const PAGE_SOURCES = ['design-system/src/components/containers/Page/Page.stories.jsx', 'design-system/src/components/containers/Page/pageDemo.jsx'];
 const PAGE_BARE_FRAMES = [
-  // `PageStage`: the width stage the type, anatomy and scenario stories measure the Page template in; its comment says why it has no Sidebar.
+  // `PageStage`: the width stage the type, anatomy and scenario stories measure the Page container in; its comment says why it has no Sidebar.
   { file: 'design-system/src/components/containers/Page/pageDemo.jsx', within: 'PageStage' },
 ];
 
@@ -291,7 +291,7 @@ test('the Page story sources pass the Sidebar to every Frame, the helper outside
   assert.deepEqual(found.filter(named), PAGE_BARE_FRAMES, 'each named exception is still there, once');
 });
 
-test('every reference-screen render starts from a template', () => {
+test('every reference-screen render starts from a container', () => {
   const code = `export default { tags: ['reference-screen'] };
 export const Good = { render: () => <Page /> };
 export const Bad = { render: () => <div className="shell" /> };`;

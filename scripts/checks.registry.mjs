@@ -777,7 +777,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-show-code.mjs',
-    guards: 'a template docs example\'s Show code being printed from its own source, with no hand-typed code string and no docs-only wrapper in an examples module.',
+    guards: 'a container docs example\'s Show code being printed from its own source, with no hand-typed code string and no docs-only wrapper in an examples module.',
   },
   {
     name: 'check:docs-landing',
@@ -785,7 +785,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-docs-landing.mjs',
-    guards: 'covered Foundations, Templates and Patterns pages opening with DocsLanding, and every covered page id having a hero in the registry.',
+    guards: 'covered Foundations, Containers and Patterns pages opening with DocsLanding, and every covered page id having a hero in the registry.',
   },
   {
     name: 'check:storybook-categories',

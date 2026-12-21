@@ -329,11 +329,11 @@ test('table-in-card: a Table in a Card is named', () => {
   assert.match(finding.measured, /inside the Card .*"Roster"/);
 });
 
-test('table-in-card: edge: the template wrapper and its table in a Card are one table, named once', () => {
+test('table-in-card: edge: the container wrapper and its table in a Card are one table, named once', () => {
   const card = part('card');
-  const wrapper = part('tableTemplate', { parent: card.id, label: 'Students' });
+  const wrapper = part('tableContainer', { parent: card.id, label: 'Students' });
   const findings = run([card, wrapper, part('table', { parent: wrapper.id })], 'table-in-card');
-  assert.equal(findings.length, 1, 'the template wrapper and its table are one table');
+  assert.equal(findings.length, 1, 'the container wrapper and its table are one table');
   assert.equal(findings[0].label, 'Students');
 });
 

@@ -7,7 +7,7 @@
  *   tokenRoles(facts)                  the roles a twin is written for
  *
  * `patterns` maps a pattern name to its generated agent view. Twins sit under `llms/`
- * beside the index, filed by kind: components, templates, exports, patterns, tokens.
+ * beside the index, filed by kind: components, containers, exports, patterns, tokens.
  */
 
 export const SITE_URL = 'https://plus-uno.netlify.app/storybook/';

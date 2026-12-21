@@ -766,7 +766,7 @@ test('container-spec overlay: draws the three column guides (32, 48, 208) and ro
   assert.ok(yGuides.every((m) => typeof m.guide.start === 'number' && typeof m.guide.end === 'number'), 'row rhythm guides stay bounded to the Sidebar');
 });
 
-test('container-spec: stays quiet on pages with no hooked template root', () => {
+test('container-spec: stays quiet on pages with no hooked container root', () => {
   const { findings, passes } = runSpecWithPasses([
     makeEl({ id: 'plain', selector: 'div.page', label: 'Page', box: { left: 0, top: 0, width: 800, height: 600 } }),
   ]);

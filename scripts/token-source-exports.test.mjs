@@ -1,6 +1,6 @@
 /**
  * Token source export invariants:
- * - No source file or frame-layer collection uses a `patterns` name (renamed to `templates`).
+ * - No source file or frame-layer collection uses a `patterns` name (renamed to `containers`).
  * - Every `WEB` code syntax (`var(--name)`) in `design-system/src/tokens/source/*.json`
  *   names a token with a live declaration in the generated SCSS.
  * - `scripts/generate-all-tokens.js` no longer carries the retired `old` drop list.

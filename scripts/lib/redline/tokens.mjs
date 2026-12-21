@@ -154,7 +154,7 @@ export function pageStack(options = {}) {
 }
 
 /**
- * Corner radius values read from the token source: template radii
+ * Corner radius values read from the token source: container radii
  * (`--card-radius`, `--modal-radius`, `--dialog-radius`, `--popup-radius`,
  * `--table-radius`), button radii (`--button-radius-default`,
  * `--button-radius-compact`, `--button-radius-spacious`) and their control

@@ -3,7 +3,7 @@
 import { is } from '../parts.mjs';
 import { findAncestor, indexById } from './shared.mjs';
 
-const isTable = (e) => is(e, 'table') || is(e, 'tableTemplate');
+const isTable = (e) => is(e, 'table') || is(e, 'tableContainer');
 
 export default {
   id: 'table-in-card',
@@ -14,7 +14,7 @@ export default {
     const index = indexById(elements);
     const findings = [];
     for (const table of elements.filter(isTable)) {
-      // The nearest Card, or the nearest outer table: the Table template's wrapper
+      // The nearest Card, or the nearest outer table: the Table container's wrapper
       // and the table it holds are one table, so only the outer one is named.
       const outer = findAncestor(table, index, (a) => is(a, 'card') || isTable(a));
       if (!outer || isTable(outer)) continue;

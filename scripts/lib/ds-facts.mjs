@@ -13,7 +13,7 @@
  *   CONSUMER_ROOTS             the folders consumer code lives in; SOURCE_ROOTS
  *                              and the named roots beside them are the checks'
  *                              documented extensions of it
- *   BARRELS                    the public barrels: components and templates
+ *   BARRELS                    the public barrels: components and containers
  *
  * Every reader of these facts is an adapter at this seam: `check:ds-usage`,
  * the component index generator and the manifest generator today. Each answer
@@ -23,7 +23,7 @@
  * WHERE THE FACTS COME FROM. The generated manifests
  * (`agent-views/components.json`, `tokens.json`: components and patterns,
  * each with its kind, import, props and values), the hand-kept
- * lists (`_inventions.json`; `_templates.json`, which adds only a template's group
+ * lists (`_inventions.json`; `_templates.json`, which adds only a container's group
  * and when to reach for it; `_aliases.json`, the other words a component is
  * asked by, as `lookup(name).aliases`), the glossary's design-system avoid-words
  * (`docs/conventions/design-system-glossary.md`, read through `ds-vocabulary.mjs` and appended to those aliases;
@@ -46,7 +46,7 @@ import { placementsFromSlots } from './ds-placements.mjs';
 /** Where consumer code lives: what the usage checks read and hold to the system. */
 /**
  * The design system's internal shared-UI modules (`@/lib/field`, `@/lib/menu`): source the
- * component checks scan beside `components` and `templates`, kept out of `@/components`.
+ * component checks scan beside `components` and `containers`, kept out of `@/components`.
  */
 export const SHARED_UI_ROOTS = ['design-system/src/lib/field', 'design-system/src/lib/menu'];
 

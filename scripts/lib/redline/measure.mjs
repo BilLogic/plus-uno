@@ -58,7 +58,7 @@
  * is revealed by). The rules that read layout never see a text-only element.
  *
  * The measure step also collects every visible element carrying a stable
- * `data-redline="<part>"` hook (used by template specs such as
+ * `data-redline="<part>"` hook (used by container specs such as
  * `Sidebar.redline.mjs`), regardless of display type, so columns, labels,
  * icon slots, and row rhythm are judged by data hooks rather than class names.
  *

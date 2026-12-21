@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The Patterns overview routes to every pattern page, and the Templates
+ * The Patterns overview routes to every pattern page, and the Containers
  * overview's Patterns column routes there too. Read from source with the same
  * docs index `check:pointers` uses, so a link must land on a page that exists:
  *

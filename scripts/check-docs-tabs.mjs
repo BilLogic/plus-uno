@@ -97,7 +97,7 @@ const USAGE_HEADINGS = new Set([
 
 /**
  * The headings a page may author in its Code tab. Code is generated (the
- * import line and the props table); a template page adds its Slots table,
+ * import line and the props table); a container page adds its Slots table,
  * with its planned slots marked, and the tab draws it between the two.
  */
 const CODE_HEADINGS = new Set(['Slots']);
@@ -197,7 +197,7 @@ export function checkFile(file, source, tabbed = isTabbedDocsPage(file), retired
   const unknown = read.tabs.filter((t) => t !== 'examples' && t !== 'usage' && t !== 'code');
   if (unknown.length) {
     found.push(
-      `${file}: only "examples", "usage" and a template's "code" Slots are authored — ` +
+      `${file}: only "examples", "usage" and a container's "code" Slots are authored — ` +
         `the rest of Code and Harness are generated. Found: ${unknown.join(', ')}.`,
     );
   }

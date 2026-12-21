@@ -86,7 +86,7 @@ export function slugOf(pageUrl) {
 /**
  * Loads the design-system token values used by the redline judge.
  *
- * @returns {{ steps: number[], heights: Record<string, number[]>, layers: object[], popup: object, modal: object, radii: object, tileInset: number, pageStack: number, templateSpecs: object }}
+ * @returns {{ steps: number[], heights: Record<string, number[]>, layers: object[], popup: object, modal: object, radii: object, tileInset: number, pageStack: number, containerSpecs: object }}
  */
 export const loadRedlineValues = () => ({
   steps: spacingSteps(),
@@ -97,7 +97,7 @@ export const loadRedlineValues = () => ({
   radii: cornerRadii(),
   tileInset: tileInset(),
   pageStack: pageStack(),
-  templateSpecs: TEMPLATE_SPECS,
+  containerSpecs: CONTAINER_SPECS,
 });
 
 /**

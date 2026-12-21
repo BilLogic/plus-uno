@@ -9,7 +9,7 @@
  *   export const foldedFigmaMeta = { <Component>: { source, figma: { fileKey, sets } } };
  * and each key is an entry of its own (see `foldedEntriesOf`).
  *
- * Source of truth (patterns): design-system/figma/patterns.json. Templates are
+ * Source of truth (patterns): design-system/figma/patterns.json. Containers are
  * the layout/composition layer — Figma component sets bound to a `size /
  * semantics` token family. Each is exported from `@/components`
  * (`design-system/src/components/index.js`); they live in their own registry
@@ -18,7 +18,7 @@
  * This script scans both and emits a single generated artifact:
  *   design-system/figma/component-registry.json   (DO NOT EDIT BY HAND)
  *
- * Every set and template carries its published Core `key` and `keyType`
+ * Every set and container carries its published Core `key` and `keyType`
  * (COMPONENT_SET or COMPONENT), read from Figma, so an agent imports straight
  * from the registry; `--check` fails when one is missing.
  *
@@ -166,8 +166,8 @@ function extractFromMdx(mdxPath) {
  * carries `export const foldedFigmaMeta = { <Component>: { source, githubLink?,
  * props?, figma: { fileKey, sets, docsPageUrl? } } }`. Each key becomes an entry
  * of its own: the component's Figma nodes, its source and its Storybook link (the
- * page's) stay in the registry. It names no `mdxPath`: the page is a template's, and
- * nothing outside the template layer may point at it. The page's `view` for the
+ * page's) stay in the registry. It names no `mdxPath`: the page is a container's, and
+ * nothing outside the container layer may point at it. The page's `view` for the
  * component (`foldedViewOf`) is what the component's doc and its ranking read.
  */
 export function foldedEntriesOf(mdxPath, content = fs.readFileSync(mdxPath, 'utf8')) {
@@ -215,7 +215,7 @@ const KEY_RE = /^[0-9a-f]{40}$/;
 const KEY_TYPES = ['COMPONENT_SET', 'COMPONENT'];
 
 /**
- * Every set and template whose published key is missing or malformed, one
+ * Every set and container whose published key is missing or malformed, one
  * line each. The key is what `importComponentSetByKeyAsync` /
  * `importComponentByKeyAsync` take; `keyType` says which of the two to call.
  */

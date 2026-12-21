@@ -3,7 +3,7 @@ import path from 'node:path';
 
 /**
  * Slot acceptance becomes checker rows; ordering remains hand-authored. A row with no `prop` guards a whole container.
- * A prop slot's `forwardedBy` names the templates that pass that prop through to the owner (the Table template hands
+ * A prop slot's `forwardedBy` names the containers that pass that prop through to the owner (the Table container hands
  * `filters` to its Section), so the row watches the prop on each of them too.
  */
 export function placementsFromSlots({ slots = [] }) {
@@ -33,12 +33,12 @@ function destructuredNames(pattern) {
 }
 
 /**
- * The props a template passes through to `owner`, read from the template's source: when it gathers the rest of its
+ * The props a container passes through to `owner`, read from the container's source: when it gathers the rest of its
  * props (`({ kind, footer, ...rest })`) and spreads them onto the owner (`<Section {...rest}>`), every prop the owner
- * declares that the template does not take for itself reaches the owner. The Table template forwards its Section's
- * header props this way. A template with no such spread forwards nothing.
+ * declares that the container does not take for itself reaches the owner. The Table container forwards its Section's
+ * header props this way. A container with no such spread forwards nothing.
  *
- * @param {{ name: string, source?: string }} record  the template, as the component facts give it
+ * @param {{ name: string, source?: string }} record  the container, as the component facts give it
  * @param {{ name: string, props?: { name: string }[] }} owner  the component it renders
  * @param {string} root  the repo root the record's `source` is relative to
  */

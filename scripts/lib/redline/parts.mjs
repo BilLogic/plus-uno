@@ -10,15 +10,15 @@
 
 /** One class per part; an element is the part when it carries the class. */
 export const PART_CLASSES = {
-  // templates/Card/Card.jsx: the root and the inner box that carries `--card-pad`.
+  // components/containers/Card/Card.jsx: the root and the inner box that carries `--card-pad`.
   card: 'plus-template-card',
   cardInner: 'plus-template-card-inner',
-  // templates/Section/Section.jsx: the root, and the columns a table can span.
+  // components/containers/Section/Section.jsx: the root, and the columns a table can span.
   section: 'plus-template-section',
-  // components/text-and-data-display/Table/TableParts.jsx, and the Table template's wrapper.
+  // components/text-and-data-display/Table/TableParts.jsx, and the Table container's wrapper.
   table: 'plus-table',
-  tableTemplate: 'plus-table-template',
-  // templates/Modal: the Blanket, its docs stand-in, and the Dialog it holds.
+  tableContainer: 'plus-table-template',
+  // components/containers/Modal: the Blanket, its docs stand-in, and the Dialog it holds.
   blanket: 'plus-modal-blanket',
   blanketInline: 'plus-modal-blanket-inline',
   modal: 'plus-modal',
@@ -31,12 +31,12 @@ export const PART_CLASSES = {
   listbox: 'plus-listbox',
   // components/messaging/Flag/Flag.scss: the container carries the layer.
   flagContainer: 'plus-flag-container',
-  // The floating Sidebar and Panels (templates/Frame/Frame.scss, templates/Panel/Panel.scss).
+  // The floating Sidebar and Panels (components/containers/Frame/Frame.scss, components/containers/Panel/Panel.scss).
   sidebarRaised: 'plus-frame__sidebar--raised',
   panelOverlay: 'plus-frame__panel--overlay',
   panelPeek: 'plus-frame__panel--peek',
   panelLayer: 'plus-panel-overlay',
-  // A Card on the raised surface or being dragged: the floating cards (templates/Card/Card.jsx).
+  // A Card on the raised surface or being dragged: the floating cards (components/containers/Card/Card.jsx).
   cardRaised: 'plus-template-card--surface-raised',
   cardDragging: 'plus-template-card--dragging',
   // components/messaging/SectionMessage/SectionMessage.jsx: the column that stacks its title, text and actions.
@@ -73,14 +73,14 @@ export const PART_CLASSES = {
   checkboxRow: 'plus-form-checkbox-row',
   radioWrapper: 'plus-form-radio-wrapper',
   radioRow: 'plus-form-radio-row',
-  // templates/Section: the filter row of a Section header.
+  // components/containers/Section: the filter row of a Section header.
   sectionFilterRow: 'plus-section-row--filters',
   // components/ai/Suggestion/Suggestion.jsx.
   suggestion: 'plus-suggestion',
   // components/forms-and-inputs/FileItem/FileItem.jsx.
   fileItem: 'plus-file-item',
   fileItemName: 'plus-file-item__name',
-  // templates/Card/Card.jsx.
+  // components/containers/Card/Card.jsx.
   cardTitle: 'plus-template-card-title',
 };
 

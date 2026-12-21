@@ -5,7 +5,7 @@
  * name such as `Button.scss`). A name is looked up across the tracked style
  * files in the library, so moving a component's stylesheet to another folder
  * needs no edit in the kit. Two stylesheets can share a name (`Table.scss` is
- * both the component and the template); a source then carries the folder it sits
+ * both the component and the container); a source then carries the folder it sits
  * in by its top-level area (`components`, two stars, `Table.scss`, which survives a move
  * between groups inside `components`), and a name that still matches several,
  * or none, is an error naming the matches.

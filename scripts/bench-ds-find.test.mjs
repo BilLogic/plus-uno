@@ -180,7 +180,7 @@ test('the kit Token roles line names each role and its ds_tokens call, with no a
   }
 });
 
-// A form has no template of its own: its host is the template, and the Forms page picks the host by the task.
+// A form has no container of its own: its host is the container, and the Forms page picks the host by the task.
 const FORM_HOST_BRIEFS = [
   ['form with select, time fields, radio, textarea with character count, save button, success message', 'Frame', true],
   ['form with day select, start and end time, save button', 'Frame', true],

@@ -175,7 +175,7 @@ test('serialized manifests carry the generated header and end in a newline', () 
   assert.equal(Object.keys(parsed)[0], '$generated');
 });
 
-test('a template with no parsed source is still listed, with props unknown', () => {
-  const m = buildComponentsManifest({ exports: [], templates: [{ name: 'Frame', from: '@/components' }], components: [], version: '0' });
-  assert.deepEqual(m.components.map((c) => [c.name, c.kind, c.props]), [['Frame', 'template', null]]);
+test('a container with no parsed source is still listed, with props unknown', () => {
+  const m = buildComponentsManifest({ exports: [], containers: [{ name: 'Frame', from: '@/components' }], components: [], version: '0' });
+  assert.deepEqual(m.components.map((c) => [c.name, c.kind, c.props]), [['Frame', 'container', null]]);
 });

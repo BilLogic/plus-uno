@@ -252,7 +252,7 @@ test('run: the committed Modal page passes every rule, strict', () => {
   assert.deepEqual(modal, []);
 });
 
-test('run: the committed Section template page passes every rule, strict', () => {
+test('run: the committed Section container page passes every rule, strict', () => {
   const section = run({ enforceStrict: true }).filter((f) => /\/Section\/Section\.(mdx|stories\.jsx)$/.test(f.file ?? ''));
   assert.deepEqual(section, []);
 });

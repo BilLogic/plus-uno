@@ -110,7 +110,7 @@ test("the precedence index is the components with a generated doc, by name, with
   const button = index.find((e) => e.name === "Button");
   assert.ok(button, "Button is indexed");
   assert.match(button.docPath, /^design-system\/src\/components\/[^/]+\/Button\/index\.md$/);
-  // Templates are not in the index, and Logo is implemented outside src/components.
+  // Containers are not in the index, and Logo is implemented outside src/components.
   assert.equal(index.some((e) => e.name === "Card" || e.name === "Logo"), false);
   assert.ok(index.length > 50, `${index.length} entries`);
 });

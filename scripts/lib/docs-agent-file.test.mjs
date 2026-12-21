@@ -139,12 +139,12 @@ test('the check fails when a page changes under its file, and when a file loses 
   assert.deepEqual(syncDocsAgentFiles(root, { check: true }).stale, [agentFilePath(PAGE_PATH, 'Patterns')]);
 });
 
-test('a page outside Templates, Patterns and Foundations gets no file', () => {
+test('a page outside Containers, Patterns and Foundations gets no file', () => {
   const root = fixture({ 'design-system/src/storybook-docs/x/Other.mdx': PAGE.replace('Patterns/Disabled', 'Components/Other') });
   assert.equal(syncDocsAgentFiles(root, { check: true }).count, 0);
 });
 
-test('a template or pattern page without the manifest tag is named, since the MCP would not serve it', () => {
+test('a container or pattern page without the manifest tag is named, since the MCP would not serve it', () => {
   const root = fixture({ [PAGE_PATH]: PAGE.replace(", 'manifest'", ''), 'design-system/src/storybook-docs/patterns/Ok.mdx': PAGE });
   assert.deepEqual(pagesMissingManifestTag(root), [PAGE_PATH]);
 });
@@ -225,12 +225,12 @@ test('a Best practices section that opens straight on its first rule prints that
   assert.match(best, /^## Best practices\n\n### Give every disabled control/);
 });
 
-test('the template index owned by component generation survives docs-page regeneration', () => {
+test('the container index owned by component generation survives docs-page regeneration', () => {
   const root = fixture({
     [PAGE_PATH]: PAGE,
-    'design-system/agent-views/templates/index.md': '# Templates\n',
+    'design-system/agent-views/containers/index.md': '# Containers\n',
   });
   syncDocsAgentFiles(root);
-  assert.equal(fs.readFileSync(path.join(root, 'design-system/agent-views/templates/index.md'), 'utf8'), '# Templates\n');
+  assert.equal(fs.readFileSync(path.join(root, 'design-system/agent-views/containers/index.md'), 'utf8'), '# Containers\n');
   assert.deepEqual(syncDocsAgentFiles(root, { check: true }).stale, []);
 });

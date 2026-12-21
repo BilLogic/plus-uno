@@ -296,7 +296,7 @@ const TABLE_DOC = 'design-system/src/components/text-and-data-display/Table/inde
  */
 const NAMED_BY_WORD = ['Card'];
 const CONTAINER_COMPONENTS = ['Frame', 'Page', 'Section', 'Card', 'Table', 'Modal', 'Panel', 'Popup'];
-/** The name whose record owns a name's page and rendered text: a template its own, an alias what it aliases. */
+/** The name whose record owns a name's page and rendered text: a container its own, an alias what it aliases. */
 function homeNameOf(a) {
   return (a.kind === 'container' || a.kind === 'template') ? a.name : a.aliasOf ?? a.name;
 }

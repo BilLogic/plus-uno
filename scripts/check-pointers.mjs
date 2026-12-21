@@ -22,8 +22,8 @@
  *      word that carries the branch.
  *
  * Third, the docs pages' CROSS-LINKS: a pattern page that points at the exact
- * rule a template page owns (`?path=/docs/<id>--docs#<rule>`) dies silently when
- * the page moves or the rule is renamed. Every link into the Templates and
+ * rule a container page owns (`?path=/docs/<id>--docs#<rule>`) dies silently when
+ * the page moves or the rule is renamed. Every link into the Containers and
  * Patterns roots is resolved, page and heading, from the MDX alone.
  *
  * SUBJECTS are the always-loaded router and the agent files it routes into;
@@ -213,7 +213,7 @@ export function sweep(root = REPO_ROOT, subjects = SUBJECTS) {
       }
     }
   }
-  // 3. The docs pages' cross-links: a link into a template or pattern page, and
+  // 3. The docs pages' cross-links: a link into a container or pattern page, and
   //    the rule heading it names, both still exist (scripts/lib/docs-cross-links.mjs).
   const cross = deadCrossLinks(root);
   failures.push(...cross.failures);
@@ -231,7 +231,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
 /** The green line, which carries how much of the router was actually swept. */
 export function summary({ repoRoot = REPO_ROOT } = {}) {
   const { pointers, triggers, crossLinks } = swept(repoRoot);
-  return `${pointers} pointers resolve, ${triggers} triggers lead with their word (${SUBJECTS.join(', ')}); ${crossLinks} docs cross-links into Templates and Patterns land`;
+  return `${pointers} pointers resolve, ${triggers} triggers lead with their word (${SUBJECTS.join(', ')}); ${crossLinks} docs cross-links into Containers and Patterns land`;
 }
 
 main(import.meta.url, 'check:pointers', { run, summary, remedy: REMEDY });

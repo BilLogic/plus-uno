@@ -44,7 +44,7 @@ export function deprecationOf(description) {
  *   components: ParsedComponent[],
  *   containers?: {name: string, from: string}[],
  *   parsedContainers?: ParsedComponent[],
- *   templates?: {name: string, from: string}[],
+ *   containers?: {name: string, from: string}[],
  *   parsedTemplates?: ParsedComponent[],
  *   version: string,
  * }} input
