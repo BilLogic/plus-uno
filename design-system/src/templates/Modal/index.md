@@ -368,8 +368,7 @@ The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 | `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing` and `icon`. |
 | `dividers` | bool | `false` | A rule under the header and over the footer. |
 | `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |
-| `open` | bool | — | Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. |
-| `show` | bool | — | Deprecated alias for `open`. |
+| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. |
 | `blanket` | enum | `true` | `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. |
 | `keyboard` | bool | `true` | Escape closes by default. `false` for a dialog that has to be answered. |
 | `inline` | bool | `false` | Renders Blanket and Dialog inline in flow for docs previews and mockups, without portal, focus trap, Escape or scroll lock. |
@@ -393,7 +392,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `react/dialog`. Composes: `Dialog`.
-States: `loading`, `open`, `show`.
+States: `loading`, `open`.
 Events: `onTabChange`, `onClose`, `onOpenChange`.
 
 ## Tokens touched

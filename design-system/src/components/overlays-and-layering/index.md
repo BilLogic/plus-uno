@@ -11,7 +11,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Popup](Popup/index.md) | 20 | ✅ | ✅ | ✅ |
+| [Popup](Popup/index.md) | 17 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 1/1 (100%) · Correct/incorrect 1/1 (100%) · Accessibility 1/1 (100%)
 
