@@ -67,6 +67,13 @@ export const CallOffsToDecide = {
         await expect(namesIn(canvas)).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']);
         await expect(canvas.getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument();
         await expect(canvas.getByText('1–3 of 3')).toBeInTheDocument();
+        const table = within(canvas.getByRole('table', { name: 'Call-offs to decide' }));
+        await expect(table.getByText('Fridays 1:40 PM')).toBeInTheDocument();
+        await expect(table.getByText('From Nov 27')).toBeInTheDocument();
+        await expect(table.getAllByText('6 h before')).toHaveLength(2);
+        await expect(table.getByText('No lead')).toBeInTheDocument();
+        await expect(table.getByText('1 short')).toBeInTheDocument();
+        await expect(table.getByText('Covered')).toBeInTheDocument();
     },
 };
 
@@ -283,7 +290,7 @@ export const TestScopeAndSearch = {
         await userEvent.click(await body.findByRole('option', { name: /All tutors/ }));
         await waitFor(() => expect(namesIn(canvas)).toHaveLength(6));
         await userEvent.type(canvas.getByRole('searchbox', { name: 'Search requests' }), 'exam');
-        await waitFor(() => expect(namesIn(canvas)).toEqual(['Sara Novak', 'Amelia Blue']));
+        await waitFor(() => expect(namesIn(canvas)).toEqual(['Amelia Blue', 'Sara Novak']));
         await userEvent.click(canvas.getByRole('button', { name: 'School: All schools' }));
         await userEvent.click(await body.findByRole('option', { name: 'Garfield Middle' }));
         await waitFor(() => expect(namesIn(canvas)).toEqual(['Amelia Blue']));

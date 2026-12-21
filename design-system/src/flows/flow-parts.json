@@ -11,6 +11,7 @@
         "components": [
           "Avatar",
           "Button",
+          "DateTag",
           "DynamicTable",
           "EmptyState",
           "FilterButton",
