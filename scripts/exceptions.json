@@ -489,7 +489,7 @@
         },
         {
           "at": "Dialog",
-          "reason": "draws Button and Close button, which have the agent layer; the check reads only its own files"
+          "reason": "draws Button, Close button, Tabs and Footer actions, which have the agent layer; the check reads only its own files"
         },
         {
           "at": "FilterButton",

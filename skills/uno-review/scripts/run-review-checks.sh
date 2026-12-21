@@ -35,7 +35,7 @@ echo "==="
 #    unknown components, props and tokens, primitive reads, Font Awesome Pro and
 #    retired names. One checker owns the
 #    definition (ADR-039); rules: docs/engineering/ds-usage-rules.md.
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
 if ESCAPES=$(node "$REPO_ROOT/scripts/check-ds-usage.mjs" "$(cd "$TARGET" && pwd)" 2>&1); then
     pass "No escapes from the design system (check:ds-usage)"
     if grep -q "(warning)" <<< "$ESCAPES"; then
@@ -53,7 +53,7 @@ fi
 #    (rules: docs/engineering/ds-usage-rules.md; prototypes are held to
 #    ds/no-raw-control above). The check reads the whole design system, so a
 #    failure may name a component outside the target.
-case "$(cd "$TARGET" && pwd)/" in
+case "$(cd "$TARGET" && pwd -P)/" in
     "$REPO_ROOT"/design-system/*)
         if LAYER=$(node "$REPO_ROOT/scripts/check-agent-layer.mjs" 2>&1); then
             pass "Every interactive component has an agent layer (check:agent-layer)"

@@ -122,7 +122,7 @@ A component names a before or after slot by what the slot accepts, so the right 
 
 ## Prop names
 
-Boolean state props use ui-sdk's bare names (`disabled`, `readOnly`, `required`, `open`, `checked`, `invalid`), and a component's look or kind is `appearance` or `type`; `variant` and `tone` are retired. Old `is…` names stay only as aliases beside the bare name; `isLoading` and `isSelected` stay for now, because ui-sdk takes no such prop. `npm run check:prop-names` reads the generated component facts and fails on an `is…` name without its bare name; the rules are in `scripts/lib/prop-names.mjs`. For the shared `ui-sdk` helpers (agent layer, bridge, legacy prop fallback, and announcer), see `design-system/src/storybook-docs/tech-stack/UiSdk.mdx`.
+Boolean state props use ui-sdk's bare names (`disabled`, `readOnly`, `required`, `open`, `checked`, `invalid`), and a component's look or kind is `appearance` or `type`; `variant` and `tone` are retired. Old `is…` names are gone; `isLoading` and `isSelected` stay because ui-sdk takes no such prop. `npm run check:prop-names` reads the generated component facts and fails on any old `is…` name; the rules are in `scripts/lib/prop-names.mjs`. For the shared `ui-sdk` helpers (agent layer, bridge, floating layers and announcer), see `design-system/src/storybook-docs/tech-stack/UiSdk.mdx`.
 
 ## Token usage
 
