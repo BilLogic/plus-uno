@@ -19,7 +19,7 @@ the date it was created, when the reader only needs to read them.
 
 ## Alternatives
 
-- For a value the reader can select and copy from a field, use `TextField` with `isReadOnly`.
+- For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
 - For facts about many things in rows, use `Table`.
 
 ## Best practices
@@ -30,7 +30,7 @@ the date it was created, when the reader only needs to read them.
 
 ### Keep a `Facts` list free of controls. {#keep-a-facts-list-free-of-controls}
 
-A `Facts` list is plain text and takes no focus. For a value the reader edits or copies from a field, use `TextField` with `isReadOnly`.
+A `Facts` list is plain text and takes no focus. For a value the reader edits or copies from a field, use `TextField` with `readOnly`.
 
 ## Accessibility
 
@@ -39,7 +39,7 @@ A `Facts` list is plain text and takes no focus. For a value the reader edits or
 
 ## Related
 
-- `TextField`: use when the reader needs to select and copy the value from a field, with `isReadOnly`.
+- `TextField`: use when the reader needs to select and copy the value from a field, with `readOnly`.
 - `Table`: use when the facts describe many things, one per row.
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`

@@ -76,7 +76,7 @@ export const MenuRows = () => (
 
 /** Menu: actions from a More button at the end of a bar, applied on pick. */
 export const Menu = ({ mount, rows, ...props }) => (
-    <DropdownMenu isOpen onOpenChange={noop} container={mount} placement="bottom-end" trigger={<IconButton icon="ellipsis" label="More" />} {...props}>
+    <DropdownMenu open onOpenChange={noop} container={mount} placement="bottom-end" trigger={<IconButton icon="ellipsis" label="More" />} {...props}>
         {rows ?? <MenuRows />}
     </DropdownMenu>
 );
@@ -109,13 +109,13 @@ export const STACKED = [
 
 /** Filter menu: categories held until Apply, off the Filter icon at the end of the bar. */
 export const FilterMenuLayer = ({ mount, categories = SIDE_BY_SIDE, defaultValue, ...props }) => (
-    <FilterMenu isOpen onOpenChange={noop} container={mount} categories={categories} defaultValue={defaultValue} {...props} />
+    <FilterMenu open onOpenChange={noop} container={mount} categories={categories} defaultValue={defaultValue} {...props} />
 );
 
 /** Profile menu: who is signed in, then links and Log out. */
 export const ProfileMenu = ({ mount, ...props }) => (
     <DropdownMenu
-        isOpen
+        open
         onOpenChange={noop}
         container={mount}
         placement="bottom-start"

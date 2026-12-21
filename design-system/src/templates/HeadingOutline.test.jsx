@@ -115,7 +115,7 @@ describe('a dialog', () => {
 describe('group labels', () => {
     it('name a menu group and are not headings', () => {
         render(
-            <DropdownMenu isOpen trigger={<button type="button">Sort</button>}>
+            <DropdownMenu open trigger={<button type="button">Sort</button>}>
                 <MenuSection title="Order">
                     <ButtonItem onClick={() => {}}>Newest</ButtonItem>
                     <ButtonItem onClick={() => {}}>Oldest</ButtonItem>

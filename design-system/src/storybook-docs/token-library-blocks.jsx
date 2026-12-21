@@ -110,7 +110,7 @@ export const TokenLibrary = () => {
                 <div style={{ flex: '1 1 var(--card-min-width-md)' }}>
                     <SearchField placeholder="Search tokens" label="Search tokens" value={query} onValueChange={setQuery} />
                 </div>
-                <Toggle label="Exact match" isChecked={exact} onChange={(e) => setExact(e.target.checked)} />
+                <Toggle label="Exact match" checked={exact} onChange={(e) => setExact(e.target.checked)} />
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-lg)' }}>
                 <Select label="Collection" isSearchable={false} clearable={false} options={COLLECTION_OPTIONS} value={collection} onChange={setCollection} />

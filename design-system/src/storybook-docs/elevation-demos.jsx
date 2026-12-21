@@ -734,7 +734,7 @@ export const ShadowComposer = () => {
                             <div key={l.slot} data-slot={l.slot} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                                 <Toggle
                                     label={l.slot[0].toUpperCase() + l.slot.slice(1)}
-                                    isChecked={enabled[l.slot] !== false}
+                                    checked={enabled[l.slot] !== false}
                                     onChange={() => setEnabled((e) => ({ ...e, [l.slot]: e[l.slot] === false }))}
                                 />
                                 <SlotValues layer={l} />
@@ -1110,7 +1110,7 @@ export const ContrastDemo = () => {
     return (
         <div style={stack} data-testid="contrast-demo">
             <div style={{ ...row, justifyContent: 'space-between' }}>
-                <Toggle label="Increased contrast" isChecked={more} onChange={() => setMore((m) => !m)} />
+                <Toggle label="Increased contrast" checked={more} onChange={() => setMore((m) => !m)} />
                 <Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
             </div>
             <div

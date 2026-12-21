@@ -39,7 +39,7 @@ describe('DocsOverlayBoundary', () => {
                 </DocsOverlayBoundary>
 
                 <DocsOverlayBoundary>
-                    <DropdownMenu trigger={<Button text="Actions" />} placement="bottom-start" isOpen onOpenChange={() => {}}>
+                    <DropdownMenu trigger={<Button text="Actions" />} placement="bottom-start" open onOpenChange={() => {}}>
                         <ButtonItem onClick={() => {}}>Rename</ButtonItem>
                     </DropdownMenu>
                 </DocsOverlayBoundary>
