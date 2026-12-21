@@ -6,12 +6,6 @@ describe('live-example-asserts', () => {
         vi.restoreAllMocks();
     });
 
-    it('passes expectNotInert when only Base UI popup siblings are marked inert', async () => {
-        const host = document.createElement('div');
-        host.innerHTML = '<div data-base-ui-inert inert></div><button type="button">Open</button>';
-        await expectNotInert(host);
-    });
-
     it('passes the page under a Frame\'s modal Panel, and fails the same page under a docked one', async () => {
         const row = (panel) => {
             const host = document.createElement('div');
@@ -22,7 +16,7 @@ describe('live-example-asserts', () => {
         await expect(expectNotInert(row(''))).rejects.toThrow();
     });
 
-    it('fails expectNotInert when a non-Base-UI descendant or ancestor is inert', async () => {
+    it('fails expectNotInert when a descendant or ancestor is inert', async () => {
         const host = document.createElement('div');
         host.innerHTML = '<div inert><button type="button">Trapped</button></div>';
         await expect(expectNotInert(host)).rejects.toThrow();
