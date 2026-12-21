@@ -156,6 +156,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/color-picker`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
+Agent layer `color-field`: state `field`, `value`, `color`, `presets`, `open`, `disabled`, `invalid`.
+States: `invalid`, `disabled`, `open`, `defaultOpen`.
+Events: `onValueChange`, `onValueCommit`, `onOpenChange`.
+
 ## Tokens touched
 
 `--anchor-width` · `--available-height` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--picked-color` · `--picked-edge` · `--picked-hue` · `--picker-area-height` · `--picker-chip-radius` · `--picker-thumb-size` · `--picker-track-height` · `--popup-gap-screen` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-lg` · `--thumb-edge`

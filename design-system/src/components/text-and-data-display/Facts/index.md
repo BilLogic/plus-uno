@@ -82,6 +82,10 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `items` | arrayOf | `[]` | The facts, in reading order. Each label is unique within the list. |
 | `className` | string | `''` | Extra classes for placement, such as spacing. |
 
+## Behavior
+
+No ui-sdk part.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--ds-text` · `--ds-text-subtle` · `--inline-lg` · `--stack-sm`

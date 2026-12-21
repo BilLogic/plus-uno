@@ -144,6 +144,11 @@ A comment has no hover, pressed, focus or disabled state of its own. The actions
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part.
+States: `isSaving`, `isHighlighted`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-radius` · `--comment-gap` · `--comment-pad` · `--comment-replies-indent` · `--comment-replies-stack` · `--ds-background-selected` · `--ds-border` · `--ds-text-subtle` · `--inline-lg` · `--stack-md` · `--stack-sm` · `--type-weight-medium`

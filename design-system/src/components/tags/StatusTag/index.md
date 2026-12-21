@@ -222,6 +222,12 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `CountTag`, `DropdownMenu`, `Icon`, `Spinner`.
+States: `open`, `defaultOpen`, `isLoading`, `disabled`.
+Events: `onOpenChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-hovered` · `--ds-background-danger-pressed` · `--ds-background-disabled` · `--ds-background-discovery` · `--ds-background-discovery-hovered` · `--ds-background-discovery-pressed` · `--ds-background-information` · `--ds-background-information-hovered` · `--ds-background-information-pressed` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-hovered` · `--ds-background-success-pressed` · `--ds-background-warning` · `--ds-background-warning-hovered` · `--ds-background-warning-pressed` · `--ds-text` · `--ds-text-danger` · `--ds-text-danger-bolder` · `--ds-text-disabled` · `--ds-text-discovery` · `--ds-text-discovery-bolder` · `--ds-text-information` · `--ds-text-information-bolder` · `--ds-text-success` · `--ds-text-success-bolder` · `--ds-text-warning` · `--ds-text-warning-bolder` · `--icon-md` · `--icon-sm` · `--image-xs` · `--pad-x-md` · `--pad-x-xs` · `--plus-status-edge` · `--plus-status-height` · `--plus-status-hovered` · `--plus-status-icon-box` · `--plus-status-max` · `--plus-status-pressed-text` · `--radius-control-md` · `--radius-md` · `--stack-sm` · `--tag-gap` · `--tag-gap-compact` · `--tag-pad-x-end` · `--tag-pad-x-end-compact`

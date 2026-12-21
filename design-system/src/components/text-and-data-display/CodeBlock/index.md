@@ -112,6 +112,10 @@ Same group: `Accordion` · `Carousel` · `Code` · `DynamicTable` · `Facts` · 
 | `label` | string | `'Code snippet'` | The name of the scrolling region a screen reader announces. Unused when `wrap` is on. |
 | `className` | string | `''` | Extra classes for placement, such as spacing. |
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `VisuallyHidden`.
+
 ## Tokens touched
 
 `--body-default` · `--border-width-default` · `--card-radius` · `--ds-background-code-default` · `--ds-background-code-gutter` · `--ds-background-code-highlight` · `--ds-border` · `--ds-border-focused` · `--ds-text-code-default` · `--ds-text-code-gutter` · `--focus-ring-width` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-lg` · `--plus-code-block-digits` · `--plus-code-block-gutter` · `--type-family-code`

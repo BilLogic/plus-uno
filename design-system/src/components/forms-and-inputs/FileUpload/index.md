@@ -176,6 +176,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Button`, `Icon`.
+Agent layer `file-upload`: state `files`, `accept`, `multiple`, `required`, `invalid`, `message`, `disabled`, `readOnly`; actions `open`, `addFiles`.
+States: `required`, `disabled`, `readOnly`.
+Events: `onChange`, `onDrop`, `onFocus`, `onBlur`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--control-sm` · `--ds-background-brand-subtlest` · `--ds-background-danger-subtler` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-success-subtler` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-focused` · `--ds-border-success` · `--ds-icon-danger` · `--ds-icon-success` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-brand` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-success` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--stack-md` · `--stack-sm` · `--type-weight-medium`

@@ -171,6 +171,11 @@ Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skele
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/meter`, `react/progress`.
+States: `isIndeterminate`.
+
 ## Tokens touched
 
 `--ds-background-brand-bold` · `--ds-background-inverse-subtle` · `--ds-background-inverse-subtle-pressed` · `--ds-background-neutral` · `--ds-background-success-bold` · `--ds-motion-linear` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast-duration` · `--plus-progressbar-fill-color` · `--progress-bar-height` · `--radius-full`

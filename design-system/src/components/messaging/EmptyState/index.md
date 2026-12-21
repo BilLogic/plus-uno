@@ -165,6 +165,10 @@ Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationIt
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Tile`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--ds-text` · `--ds-text-subtle` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--inline-md` · `--pad-x-lg` · `--screen-pad-x` · `--section-min-width-main` · `--stack-2xl` · `--stack-3xl` · `--stack-md` · `--stack-sm` · `--stack-xl`

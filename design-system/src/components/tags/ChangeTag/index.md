@@ -143,6 +143,10 @@ Same group: `CompetencyTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` �
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Icon`, `VisuallyHidden`.
+
 ## Tokens touched
 
 `--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-pressed` · `--ds-background-neutral` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-pressed` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-text` · `--ds-text-danger` · `--ds-text-subtle` · `--ds-text-success` · `--icon-sm` · `--inline-sm` · `--pad-x-xs` · `--plus-change-tag-edge` · `--plus-change-tag-fill` · `--plus-change-tag-height` · `--plus-change-tag-ink` · `--radius-md` · `--tag-gap-compact`

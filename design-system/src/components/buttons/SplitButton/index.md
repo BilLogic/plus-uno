@@ -139,6 +139,10 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | `className` | string | — | — |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 
+## Behavior
+
+No ui-sdk part.
+
 ## Tokens touched
 
 `--border-width-default` · `--ds-border` · `--ds-border-inverse`

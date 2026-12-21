@@ -216,6 +216,12 @@ When columns set a `width`, the table is never narrower than its columns add up 
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/primitive`. Composes: `Checkbox`, `EmptyState`, `Pagination`, `Select`, `Spinner`, `VisuallyHidden`.
+States: `isLoading`.
+Events: `onRowsPerPageChange`, `onSetPage`, `onSort`, `onSelectionChange`, `onColumnWidthsChange`.
+
 ## Figma
 
 - "Dynamic table" node 20095:14282 in file PHmUnivNcuL93FFbW41iQO

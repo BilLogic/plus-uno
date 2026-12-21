@@ -198,6 +198,10 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 | `style` | object | — | — |
 | `children` | node | — | Content slot |
 
+## Behavior
+
+No ui-sdk part.
+
 ## Tokens touched
 
 `--ds-surface` · `--ds-text` · `--frame-head-band` · `--heading-xxl` · `--heading-xxl-tracking` · `--page-pad` · `--page-stack-md`

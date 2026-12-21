@@ -143,6 +143,13 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `className` | string | `''` | Additional class name on the tree element. |
 | `ref` | func or object | — | Ref forwarded to the root tree element. |
 
+## Behavior
+
+ui-sdk: `react/tree`.
+Agent layer `tree-items`: state `items`, `checkable`, `disabled`, `loading`, `failed`.
+States: `disabled`.
+Events: `onValueChange`, `onExpandedChange`, `onCheckedChange`.
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

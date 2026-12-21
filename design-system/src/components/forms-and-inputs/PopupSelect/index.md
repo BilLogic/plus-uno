@@ -154,6 +154,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/combobox`, `react/listbox`. Composes: `FilterButton`, `Icon`, `Popup`.
+States: `open`, `defaultOpen`.
+Events: `onValueChange`, `onChange`, `onOpenChange`.
+
 ## Tokens touched
 
 `--dropdown-menu-max-height` · `--dropdown-menu-pad`

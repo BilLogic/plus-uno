@@ -171,6 +171,12 @@ The edit view takes the field's own tokens: see Text field.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `IconButton`.
+Agent layer `inline-edit`: state `label`, `value`, `draft`, `editing`, `saving`, `error`; actions `edit`, `change`, `confirm`, `cancel`.
+Events: `onConfirm`, `onCancel`, `onEdit`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-lg` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtlest` · `--pad-x-md` · `--radius-control-lg` · `--radius-md` · `--stack-sm`

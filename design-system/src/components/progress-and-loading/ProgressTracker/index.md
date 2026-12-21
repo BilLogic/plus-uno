@@ -166,6 +166,11 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/stepper`. Composes: `Icon`.
+Events: `onValueChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--ds-background-brand-bold` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-border` · `--ds-border-brand` · `--ds-border-focused` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-sm` · `--pad-x-md` · `--progress-tracker-connector-width` · `--progress-tracker-dot-size` · `--radius-control-md` · `--radius-full` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--type-weight-medium`

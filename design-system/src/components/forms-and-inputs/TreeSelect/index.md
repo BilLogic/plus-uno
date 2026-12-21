@@ -175,6 +175,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/tree`. Composes: `Icon`.
+Agent layer `tree-select`: state `value`, `options`, `open`, `multiple`, `disabled`, `invalid`, `required`; actions `setOpen`, `setValue`.
+States: `disabled`, `required`, `invalid`.
+Events: `onChange`, `onValueChange`.
+
 ## Tokens touched
 
 `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration`

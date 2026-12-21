@@ -55,6 +55,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `InlineEdit`, `TextField`.
+States: `required`.
+Events: `onConfirm`, `onCancel`, `onEdit`.
+
 <!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
 
 > No authored guidance yet: when to use, correct/incorrect, and accessibility

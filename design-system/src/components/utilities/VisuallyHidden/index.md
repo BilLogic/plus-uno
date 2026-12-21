@@ -142,6 +142,10 @@ Same group: `ScrollBar` · `Separator`
 | `id` | string | — | An id other elements can point at with `aria-labelledby` or `aria-describedby`. |
 | `role` | string | — | An ARIA role for the span, such as `status` for a live region. |
 
+## Behavior
+
+No ui-sdk part.
+
 ## Figma
 
 - "Visually hidden" node 20685:98 in file PHmUnivNcuL93FFbW41iQO

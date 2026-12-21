@@ -119,6 +119,12 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `AiSourc
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `AiIcon`, `Button`, `GenerativeBorder`, `Icon`, `Popup`, `TextArea`.
+Agent layer `ai-note-cleanup`: state `label`, `status`, `value`, `left`, `changes`.
+Events: `onChange`, `onTidy`, `onResolve`.
+
 ## Tokens touched
 
 `--ai-note-cleanup-dot-size` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--ds-background-discovery-bold` · `--ds-background-discovery-subtler` · `--ds-background-discovery-subtler-hovered` · `--ds-background-input` · `--ds-background-neutral` · `--ds-border-input` · `--ds-icon-discovery` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-linear` · `--ds-motion-loop-duration` · `--ds-text` · `--ds-text-subtle` · `--field-min-height-sm` · `--icon-md` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--pad-x-md` · `--pad-y-md` · `--pad-y-sm` · `--radius-control-lg` · `--radius-control-sm` · `--radius-full` · `--stack-md`

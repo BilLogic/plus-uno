@@ -115,6 +115,10 @@ Same group: `Button` · `CloseButton` · `DropdownMenu` · `FilterButton` · `Fo
 | `className` | string | — | Additional CSS classes. |
 | `id` | string | — | HTML ID attribute. |
 
+## Behavior
+
+No ui-sdk part.
+
 ## Tokens touched
 
 `--inline-md`

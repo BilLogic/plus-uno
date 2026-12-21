@@ -182,6 +182,12 @@ Same group: `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part.
+States: `disabled`, `readOnly`.
+Events: `onValueChange`, `onMonthChange`, `onViewDateChange`, `onPick`.
+
 ## Figma
 
 - "Calendar" node 20009:73360 in file PHmUnivNcuL93FFbW41iQO

@@ -122,6 +122,10 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `DropdownMenu`.
+
 ## Figma
 
 - "Avatar group" node 20557:1716 in file PHmUnivNcuL93FFbW41iQO

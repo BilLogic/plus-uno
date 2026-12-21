@@ -192,6 +192,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `DatePicker`, `TimePicker`.
+States: `required`, `disabled`, `readOnly`, `invalid`, `isValid`.
+Events: `onValueChange`, `onChange`, `onFocus`, `onBlur`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-text` · `--ds-text-subtle` · `--stack-md` · `--stack-sm` · `--stack-xl` · `--type-weight-medium`

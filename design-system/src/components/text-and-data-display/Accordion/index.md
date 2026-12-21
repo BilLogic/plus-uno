@@ -207,6 +207,11 @@ Implemented as `AccordionItem`.
 | `disabled` | bool | — | Disable this item |
 | `className` | string | — | Additional CSS classes |
 
+## Behavior
+
+ui-sdk: `react/accordion`. Composes: `Icon`.
+Events: `onValueChange`, `onSelect`.
+
 ## Tokens touched
 
 `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-opacity-disabled` · `--ds-surface` · `--ds-text` · `--ds-text-subtle` · `--heading-sm` · `--heading-sm-tracking` · `--image-md` · `--inline-md` · `--stack-sm`

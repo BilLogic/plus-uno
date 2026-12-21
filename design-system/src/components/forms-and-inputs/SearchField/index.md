@@ -178,6 +178,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `core/text-match`, `react/autocomplete`, `react/input`. Composes: `Icon`, `IconButton`, `Select`.
+Agent layer `search-panel`: state `open`, `rows`; actions `choose`.
+States: `isLoading`, `defaultOpen`, `disabled`.
+Events: `onValueChange`, `onResults`, `onSearch`, `onSelect`, `onScopeChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-border-input` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-subtle` · `--field-width-md` · `--inline-sm` · `--layer-popup` · `--pad-x-md` · `--pad-y-md` · `--radius-control-md`

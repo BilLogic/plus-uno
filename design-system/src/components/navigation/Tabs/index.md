@@ -247,6 +247,11 @@ Implemented as `Panel`.
 | `children` | node | — | The content shown while the matching tab is selected. |
 | `className` | string | — | Extra class on the panel, beside `plus-tabs-panel`. |
 
+## Behavior
+
+ui-sdk: `react/tabs`. Composes: `CountTag`, `DropdownMenu`, `Icon`.
+Events: `onValueChange`, `onSelect`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-md` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-border` · `--ds-border-focused` · `--ds-border-selected` · `--ds-icon-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-3xl` · `--inline-lg` · `--label-max-width` · `--pad-x-lg` · `--radius-control-md` · `--radius-full` · `--section-stack-sm` · `--stack-md` · `--tab-radius` · `--tabs-edge-fade` · `--type-weight-medium`

@@ -144,6 +144,13 @@ Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sideb
 | `placeholder` | string | — | Placeholder text and accessible name for the search field. |
 | `className` | string | — | Extra class name added to the modal surface. |
 
+## Behavior
+
+ui-sdk: `react/command`, `react/shortcuts`. Composes: `Icon`, `Modal`, `Spinner`.
+Agent layer `command-menu`.
+States: `open`, `loading`.
+Events: `onOpenChange`, `onAction`, `onQueryChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-border` · `--ds-text-subtle` · `--inline-2xl` · `--inline-sm` · `--pad-x-lg` · `--pad-x-sm` · `--pad-y-lg` · `--type-weight-semibold`
