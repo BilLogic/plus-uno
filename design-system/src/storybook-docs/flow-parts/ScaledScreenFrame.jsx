@@ -63,7 +63,7 @@ export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
             data-scaled-screen-frame
             data-story-id={storyId}
             className="docs-story not-prose sb-unstyled"
-            inert={href ? '' : undefined}
+            inert={href ? true : undefined}
             aria-hidden={href ? 'true' : undefined}
             style={{
                 inlineSize: '100%',
