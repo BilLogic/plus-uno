@@ -8,13 +8,13 @@ import { Checkbox } from '@/components';
  * and the step in words, and an optional second line under it. One click
  * anywhere on the row checks it; another unchecks it.
  */
-const ChecklistRow = ({ id, text, sub, isChecked = false, onChange }) => (
+const ChecklistRow = ({ id, text, sub, checked = false, onChange }) => (
     <Checkbox
         id={id}
         appearance="card"
         label={text}
         description={sub || undefined}
-        isChecked={isChecked}
+        checked={checked}
         onChange={(event) => onChange?.(event.target.checked)}
     />
 );
@@ -27,7 +27,7 @@ ChecklistRow.propTypes = {
     /** Optional: a second line that says more about the step. */
     sub: PropTypes.string,
     /** Whether the step is done. */
-    isChecked: PropTypes.bool,
+    checked: PropTypes.bool,
     /** Called with the new checked value when the tutor checks or unchecks the step. */
     onChange: PropTypes.func,
 };

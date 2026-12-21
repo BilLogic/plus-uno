@@ -96,7 +96,7 @@ const WholeSessionSection = ({
     onAnswersChange,
     supervisor = 'Sam R.',
     showErrors = false,
-    isOpen = true,
+    open = true,
     inAccordion = false,
     eventKey = 'wrap-up-session',
     summary: summaryProp,
@@ -133,7 +133,7 @@ const WholeSessionSection = ({
             rows={1}
             value={value}
             onChange={(event) => change({ [key]: event.target.value })}
-            isInvalid={showErrors && blank(value)}
+            invalid={showErrors && blank(value)}
             errorMessage="Add a short note"
         />
     );
@@ -184,9 +184,9 @@ const WholeSessionSection = ({
 
     let sessionSummary = summaryProp;
     if (sessionSummary === undefined) {
-        if (showErrors && left && !isOpen) {
+        if (showErrors && left && !open) {
             sessionSummary = <SectionSummary isError text={`${left} left`} />;
-        } else if (isOpen || left === 3) {
+        } else if (open || left === 3) {
             sessionSummary = plural(3, 'question');
         } else if (left) {
             sessionSummary = `${left} left`;
@@ -244,7 +244,7 @@ const WholeSessionSection = ({
                             value={a.concern.description}
                             onChange={(event) => change({ concern: { ...a.concern, description: event.target.value } })}
                             caption={`Goes to ${supervisor} when you submit.`}
-                            isInvalid={showErrors && blank(a.concern.description)}
+                            invalid={showErrors && blank(a.concern.description)}
                             errorMessage={`Say what happened so ${supervisor} can follow up.`}
                         />
                     ) : null}
@@ -256,7 +256,7 @@ const WholeSessionSection = ({
     if (inAccordion) return item;
 
     return (
-        <Accordion activeKey={isOpen ? [eventKey] : []} onSelect={onToggle}>
+        <Accordion activeKey={open ? [eventKey] : []} onSelect={onToggle}>
             {item}
         </Accordion>
     );
@@ -267,7 +267,7 @@ WholeSessionSection.propTypes = {
     onAnswersChange: PropTypes.func,
     supervisor: PropTypes.string,
     showErrors: PropTypes.bool,
-    isOpen: PropTypes.bool,
+    open: PropTypes.bool,
     inAccordion: PropTypes.bool,
     eventKey: PropTypes.string,
     summary: PropTypes.node,

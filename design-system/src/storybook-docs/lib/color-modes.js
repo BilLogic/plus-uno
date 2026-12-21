@@ -90,3 +90,58 @@ export const inEveryColorModeOf = async (host, check) => {
         still.remove();
     }
 };
+
+const MODE_ATTRIBUTES = ['data-color-mode', 'data-contrast-mode'];
+
+/**
+ * A story embedded in a docs page (a Screen's live frame) takes the docs
+ * page's modes rather than its own toolbar globals, which an embedded preview
+ * never receives and which stay light: it copies the attributes from the page
+ * above now and whenever the toolbar changes them. Returns the function that
+ * stops following, or null when there is no readable page above to follow.
+ *
+ * @param {Window} win  the embedded story's window
+ * @returns {(() => void) | null}
+ */
+export const followHostColorModes = (win = window) => {
+    let host;
+    try {
+        host = win.parent !== win ? win.parent.document?.documentElement : null;
+    } catch {
+        return null; // a page on another origin cannot be read
+    }
+    if (!host) return null;
+    const root = win.document.documentElement;
+    const copy = () => MODE_ATTRIBUTES.forEach((name) => {
+        const value = host.getAttribute(name);
+        if (value === null) root.removeAttribute(name);
+        else root.setAttribute(name, value);
+    });
+    copy();
+    const observer = new win.parent.MutationObserver(copy);
+    observer.observe(host, { attributes: true, attributeFilter: MODE_ATTRIBUTES });
+    const stop = () => observer.disconnect();
+    win.addEventListener('pagehide', stop);
+    return stop;
+};
+
+/**
+ * The channel listener that puts the toolbar's modes on <html> from the
+ * globals events, taking only the events this preview's own channel sent.
+ * A docs page that embeds a story frame (a Screen's or Flow step's live
+ * screen) also hears that frame's globals events: the frame is a preview of
+ * its own, never hears the toolbar, and announces light. Applying those would
+ * switch the docs page back from dark. Storybook calls a listener with the
+ * event as `this`, and `from` names the channel that sent it.
+ *
+ * @param {{ sender: string }} channel  this preview's channel
+ * @param {(colorMode: string, contrastMode: string) => void} [apply]
+ * @returns {(payload: object) => void}
+ */
+export const ownGlobalsHandler = (channel, apply = applyColorModes) =>
+    function fromOwnChannel(payload) {
+        if (this?.from !== undefined && this.from !== channel.sender) return;
+        const globals = payload?.globals ?? payload?.userGlobals;
+        if (!globals) return;
+        apply(globals.plusColorMode || 'light', globals.plusContrastMode || 'no-preference');
+    };

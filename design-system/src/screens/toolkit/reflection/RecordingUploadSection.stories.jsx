@@ -29,7 +29,7 @@ const defaultProps = {
     files: RECORDING_FILES,
     recording: { state: 'uploaded', percent: 100 },
     onChange: fn(),
-    children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+    children: <Toggle label="I did not record this session" checked={false} onChange={fn()} />,
 };
 
 const renderPage = () => (
@@ -77,7 +77,7 @@ export const Empty = {
         files: RECORDING_FILES,
         recording: { state: 'none', percent: 0 },
         onChange: fn(),
-        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+        children: <Toggle label="I did not record this session" checked={false} onChange={fn()} />,
     },
     render: (args) => <RecordingUploadSection {...args} />,
 };
@@ -90,7 +90,7 @@ export const Uploading = {
         files: RECORDING_FILES,
         recording: { state: 'uploading', percent: 50 },
         onChange: fn(),
-        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+        children: <Toggle label="I did not record this session" checked={false} onChange={fn()} />,
     },
     render: (args) => <RecordingUploadSection {...args} />,
 };
@@ -103,7 +103,7 @@ export const Failed = {
         files: RECORDING_FILES,
         recording: { state: 'failed', percent: 40 },
         onChange: fn(),
-        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+        children: <Toggle label="I did not record this session" checked={false} onChange={fn()} />,
     },
     render: (args) => <RecordingUploadSection {...args} />,
 };
@@ -116,7 +116,7 @@ export const Uploaded = {
         files: RECORDING_FILES,
         recording: { state: 'uploaded', percent: 100 },
         onChange: fn(),
-        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+        children: <Toggle label="I did not record this session" checked={false} onChange={fn()} />,
     },
     render: (args) => <RecordingUploadSection {...args} />,
 };
@@ -131,7 +131,7 @@ export const MissingOnNext = {
         validation: 'invalid',
         validationMessage: 'Add the Zoom folder, or say you did not record.',
         onChange: fn(),
-        children: <Toggle label="I did not record this session" isChecked={false} onChange={fn()} />,
+        children: <Toggle label="I did not record this session" checked={false} onChange={fn()} />,
     },
     render: (args) => <RecordingUploadSection {...args} />,
 };
@@ -143,9 +143,9 @@ export const DidNotRecord = {
         id: 'recording-upload-did-not-record',
         files: RECORDING_FILES,
         recording: { state: 'not-recorded', percent: 0 },
-        isDisabled: true,
+        disabled: true,
         onChange: fn(),
-        children: <Toggle label="I did not record this session" isChecked onChange={fn()} />,
+        children: <Toggle label="I did not record this session" checked onChange={fn()} />,
     },
     render: (args) => <RecordingUploadSection {...args} />,
 };

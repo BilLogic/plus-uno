@@ -32,7 +32,7 @@ export const RULES = [
 const defaultProps = {
     student: iris,
     index: 0,
-    isOpen: true,
+    open: true,
     isComplete: false,
     recorded: { attendance: 'Present', engagement: 'Partially engaged' },
     note: iris.note.text,
@@ -96,7 +96,7 @@ export const Collapsed = {
     args: {
         student: iris,
         index: 0,
-        isOpen: false,
+        open: false,
         isComplete: false,
         inAccordion: false,
     },
@@ -109,7 +109,7 @@ export const Open = {
     args: {
         student: iris,
         index: 0,
-        isOpen: true,
+        open: true,
         isComplete: false,
         recorded: { attendance: 'Present', engagement: 'Partially engaged' },
         note: iris.note.text,
@@ -124,7 +124,7 @@ export const OpenWithAnswers = {
     args: {
         student: iris,
         index: 0,
-        isOpen: true,
+        open: true,
         isComplete: false,
         recorded: { attendance: 'Present', engagement: 'Partially engaged' },
         note: iris.note.text,
@@ -144,7 +144,7 @@ export const OpenWithError = {
     args: {
         student: iris,
         index: 0,
-        isOpen: true,
+        open: true,
         isComplete: false,
         recorded: { attendance: 'Present', engagement: 'Partially engaged' },
         note: iris.note.text,
@@ -160,7 +160,7 @@ export const Done = {
     args: {
         student: iris,
         index: 0,
-        isOpen: false,
+        open: false,
         isComplete: true,
         recorded: { attendance: 'Present', engagement: 'Partially engaged' },
         progress: { choice: 'Needs support' },
@@ -177,7 +177,7 @@ export const ReadOnly = {
     args: {
         student: iris,
         index: 0,
-        isOpen: true,
+        open: true,
         readOnly: true,
         recorded: { attendance: 'Present', engagement: 'Partially engaged' },
         note: iris.note.text,
@@ -195,7 +195,7 @@ export const ConcernChosen = {
     args: {
         student: iris,
         index: 0,
-        isOpen: true,
+        open: true,
         isComplete: false,
         recorded: { attendance: 'Present', engagement: 'Partially engaged' },
         note: iris.note.text,
@@ -216,7 +216,7 @@ export const CollapsedWithError = {
     args: {
         student: iris,
         index: 0,
-        isOpen: false,
+        open: false,
         isComplete: false,
         summary: '3 left',
         showErrors: true,

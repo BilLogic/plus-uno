@@ -154,7 +154,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
             rows={1}
             value={value}
             onChange={(event) => change({ [key]: event.target.value })}
-            isInvalid={showErrors && blank(value)}
+            invalid={showErrors && blank(value)}
             errorMessage="Add a short note"
         />
     );
@@ -187,7 +187,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                     onFinish={() => setOpen(SECTION_IDS.you)}
                     supervisor={supervisor}
                     showErrors={showErrors}
-                    isOpen={open === SECTION_IDS.session}
+                    open={open === SECTION_IDS.session}
                     inAccordion
                 />
                 {rosterChanges.length ? (
@@ -196,7 +196,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                         eventKey={SECTION_IDS.roster}
                         rosterChanges={rosterChanges}
                         supervisor={supervisor}
-                        isOpen={open === SECTION_IDS.roster}
+                        open={open === SECTION_IDS.roster}
                         inAccordion
                     />
                 ) : null}
@@ -229,7 +229,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                             {blank(a.support) ? null : (
                                 <Toggle
                                     label="Escalate this request to tutor supervisors for immediate attention."
-                                    isChecked={a.escalateSupport}
+                                    checked={a.escalateSupport}
                                     onChange={(event) => change({ escalateSupport: event.target.checked })}
                                 />
                             )}
