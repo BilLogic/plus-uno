@@ -555,7 +555,9 @@ const ApprovalsTable = ({
         .find((b) => b.textContent.startsWith('Unexcused')) ?? null;
 
     // A row that comes back is drawn again once the table's entry motion settles, so focus is held on it
-    // for a short while: put back whenever it falls to the page, until it lands somewhere else.
+    // for a short while: put back whenever it falls to the page, until it lands somewhere else. Until the
+    // target has had focus once, a place the table chose doesn't count as somewhere else: it gives a
+    // removed row's focus to the next name or the empty state, and may do so while the Modal still covers the target.
     const holding = useRef(null);
     useEffect(() => () => clearTimeout(holding.current), []);
     useEffect(() => {
@@ -565,10 +567,13 @@ const ApprovalsTable = ({
         clearTimeout(holding.current);
         const doc = host?.ownerDocument ?? document;
         let tries = 0;
+        let landed = false;
         const hold = () => {
             const el = target();
             const active = doc.activeElement;
-            const lost = !active || active === doc.body || !active.isConnected;
+            landed = landed || (Boolean(el) && active === el);
+            const isHandedOver = !landed && active?.tabIndex < 0 && host?.contains(active);
+            const lost = !active || active === doc.body || !active.isConnected || isHandedOver;
             if (el && active !== el && (tries === 0 || lost)) el.focus();
             else if (tries > 0 && !lost && active !== el) return;
             tries += 1;
