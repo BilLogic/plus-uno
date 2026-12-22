@@ -13,7 +13,10 @@ behind both.
 
 ## Pick the path
 
-Take the first that fits:
+Everything a person sees is PLUS: its look, tokens, names and wording. ui-sdk is
+the foundation underneath wherever it has the behavior. That holds for a
+component, a pattern, a Part, a Screen, a Flow and a prototype. Take the first
+that fits:
 
 1. **PLUS has the component.** `docs/engineering/ui-sdk-parts.md` maps each need
    and each ui-sdk part to it, and `npm run ds -- find "<need>"` finds it by
@@ -25,6 +28,14 @@ Take the first that fits:
 3. **Neither has it.** Build a primitive from `@ui-sdk/core` behaviors,
    following the skill's `references/create-component.md`. Name the gap in the
    PR or the artifact manifest.
+
+A piece built on path 2 or 3 stays beside its first user. On its second use,
+propose it for the design system; Bill approves the move
+(`docs/engineering/local-components.md`, rung 4).
+
+When ui-sdk's version is worse than what PLUS has, keep PLUS's for that piece,
+record the reason in the PR and carry on. Worse means a person loses something
+they can do today, or meets a bug with no workaround.
 
 ## The interaction note
 

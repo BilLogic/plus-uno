@@ -56,7 +56,7 @@ The repo carries ui-sdk's own agent skill, copied unedited from the installed pa
 
 <FoundationSection title="What not to do">
 
-- Do not import `@ui-sdk/react` or `@ui-sdk/core` in product code. Use the PLUS component, or propose one. A prototype may build a local component on them where PLUS has a gap.
+- Do not show a bare ui-sdk part. Everything a person sees is PLUS-branded, with ui-sdk underneath. Use the PLUS component; where there is none, build a PLUS-styled piece on ui-sdk, which joins the design system on its second use.
 - Do not hand-write open state, focus trapping, arrow-key handling or drag. Build new interactive components and drag on ui-sdk.
 - Do not style a part with literal values. Use <DocsLink id="foundations-tokens-color">tokens</DocsLink>.
 
