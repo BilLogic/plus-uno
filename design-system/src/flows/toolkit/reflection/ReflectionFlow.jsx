@@ -229,6 +229,7 @@ export const ReflectionFlowBody = ({
                     appearance="primary"
                     spacing="default"
                     onClick={goOn}
+                    data-agent-confirm={isLast ? 'Submits the reflection to your supervisor' : undefined}
                 />,
             ]}
             overlay={submitted ? (

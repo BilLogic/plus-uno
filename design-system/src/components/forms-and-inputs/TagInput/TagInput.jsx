@@ -138,6 +138,7 @@ const TagInput = ({
     onReorder,
     className = '',
     style,
+    'data-agent-confirm': agentConfirm,
     ...props
 }) => {
 
@@ -852,6 +853,7 @@ const TagInput = ({
             id={`${fieldId}-container`}
             role="group"
             aria-label={labelText}
+            data-agent-confirm={agentConfirm}
             className="plus-tag-input__anchor"
             onFocus={handleFocus}
             onBlur={handleBlur}
@@ -950,7 +952,7 @@ const TagInput = ({
                 container={layer.container}
             >
                 {agentAnchor}
-                <OptionListSurface Content={comboboxParts.Content} layer={layer} open={listOpen}>
+                <OptionListSurface Content={comboboxParts.Content} layer={layer} open={listOpen} data-agent-confirm={agentConfirm}>
                     <OptionList
                         parts={comboboxParts}
                         id={listId}
@@ -988,6 +990,7 @@ const TagInput = ({
                     surfaceRef={menuSurfaceRef}
                     preserveFieldFocus
                     className="plus-tag-input__menu"
+                    data-agent-confirm={agentConfirm}
                     onClose={(reason) => {
                         if (reason !== 'select') closeMenu(reason === 'outside' ? null : 'more');
                     }}
@@ -1140,6 +1143,8 @@ TagInput.propTypes = {
     onReorder: PropTypes.func,
     className: PropTypes.string,
     style: PropTypes.object,
+    /** What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. */
+    'data-agent-confirm': PropTypes.string,
 };
 
 export default TagInput;

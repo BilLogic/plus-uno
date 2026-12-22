@@ -270,6 +270,8 @@ const FileItem = ({
                                 appearance="danger"
                                 spacing="compact"
                                 onClick={handleConfirmDelete}
+                                // The popup is drawn outside the row, so the row's own mark is repeated here.
+                                data-agent-confirm={props['data-agent-confirm'] ?? `Permanently deletes ${name}`}
                             >
                                 Delete
                             </Button>

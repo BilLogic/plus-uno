@@ -258,6 +258,7 @@ function SortableList({
             data-held={heldMode}
             data-drop={dropEdge}
             data-disabled={rowDisabled ? '' : undefined}
+            data-agent-confirm={item['data-agent-confirm']}
             aria-disabled={rowDisabled || undefined}
           >
             <button
@@ -307,12 +308,13 @@ function SortableList({
 }
 
 SortableList.propTypes = {
-  /** Items shown in the list. */
+  /** Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. */
   items: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.string.isRequired,
       label: PropTypes.string.isRequired,
       disabled: PropTypes.bool,
+      'data-agent-confirm': PropTypes.string,
     }),
   ).isRequired,
   /** Controlled order of item ids. */

@@ -403,6 +403,7 @@ export const SessionFlowBody = ({
                     focusRowAction(studentId);
                     dismiss();
                 },
+                'data-agent-confirm': `Changes the name every tutor sees for ${legalFirst}`,
             }],
             // Undo with a timer: the countdown shows how long Undo stays, and the name holds when it ends.
             timer: true,

@@ -84,6 +84,11 @@ const SectionMessage = ({
     // solid name, as Button and Status take it; a node renders as given.
     const visual = icon === true ? (SECTION_MESSAGE_ICONS[sectionMessageAppearance] ?? SECTION_MESSAGE_ICONS.primary) : icon;
 
+    const actionElement = (text) => {
+        const index = (actions ?? []).findIndex((action) => action.text === text);
+        return actionsRef.current?.querySelectorAll('.plus-section-message-action')[index];
+    };
+
     const alertElement = useAgentLayer(
         {
             name: 'section-message',
@@ -94,15 +99,13 @@ const SectionMessage = ({
                 dismissible,
             },
             actions: {
-                choose(text) {
-                    const index = (actions ?? []).findIndex((a) => a.text === text);
-                    if (index < 0) return;
-                    actionsRef.current?.querySelectorAll('.plus-section-message-action')[index]?.click();
-                },
+                choose: (text) => actionElement(text)?.click(),
                 dismiss: () => {
                     if (dismissible) handleClose();
                 },
             },
+            // `choose` presses the action it names, so that action's mark covers it.
+            elementOf: actionElement,
         },
         <div
             id={id}
@@ -135,6 +138,7 @@ const SectionMessage = ({
                                         href={action.href}
                                         target={action.target}
                                         onClick={action.onClick}
+                                        data-agent-confirm={action['data-agent-confirm']}
                                     >
                                         {action.text}
                                     </ActionTag>
@@ -181,12 +185,13 @@ SectionMessage.propTypes = {
     children: PropTypes.node.isRequired,
     /** Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. */
     icon: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.node]),
-    /** Link-button actions after the body, in the order given. Avoid more than two. */
+    /** Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({
         text: PropTypes.string.isRequired,
         href: PropTypes.string,
         target: PropTypes.string,
         onClick: PropTypes.func,
+        'data-agent-confirm': PropTypes.string,
     })),
     /** Whether the message can be dismissed */
     dismissible: PropTypes.bool,

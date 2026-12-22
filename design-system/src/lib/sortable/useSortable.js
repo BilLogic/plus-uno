@@ -37,8 +37,20 @@ const makePrimitive = (name) =>
         disabled: ({ key }) => context.store.get().disabled || Boolean(itemOf(key)?.disabled),
         label: (key) => itemOf(key)?.label,
       });
+      const elements = new Map();
       return {
         reorder,
+        /** Joins a row's element to the list, and remembers it so an agent's action reads the row's marks. */
+        bindItem(el, key) {
+          elements.set(key, el);
+          const unbind = reorder.bind(el, { key, props: {} });
+          return () => {
+            elements.delete(key);
+            unbind?.();
+          };
+        },
+        // Where ui-sdk looks up an item's element.
+        internal: { elementOf: (key) => elements.get(key) },
         /** What an agent may name in `move` and `remove`, by id or label. */
         items: () => context.store.get().items,
         move(value, position) {
@@ -123,7 +135,7 @@ export function useSortable({ name, value, items, onValueChange, disabled, expos
     if (!callback) {
       callback = (node) => {
         if (!node) return undefined;
-        return handleRef.current.api.reorder.bind(node, { key, props: {} });
+        return handleRef.current.api.bindItem(node, key);
       };
       refsMap.current.set(key, callback);
     }

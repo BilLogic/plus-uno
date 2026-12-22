@@ -144,12 +144,17 @@ export const describeRequest = (request, leadMade = false) => {
         history: request.history ?? NO_HISTORY,
         noButton: weekly ? 'Decline' : 'Unexcused',
         yesButton: weekly ? 'Approve and next' : 'Excuse, next',
+        noConfirm: weekly ? `Declines ${request.name}’s weekly change` : `Marks ${request.name}’s call-off Unexcused`,
+        yesConfirm: weekly ? `Approves ${request.name}’s weekly change` : `Excuses ${request.name}’s call-off`,
         noTip,
         yesTip: weekly
             ? `${first} leaves ${request.schoolShort} ${weekdaysOf(request)} from ${request.startsFrom}.`
             : 'Excused. Does not count this term.',
     };
 };
+
+/** What making the fill-in lead does, for an agent to be refused with. */
+const makeLeadConfirm = (request) => `Makes ${request.fillIn} the lead and messages them on Slack`;
 
 /** The two-line flag after a call-off is excused. */
 export const excusedFlag = (request, leadMade) => {
@@ -249,7 +254,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                                 <div style={{ ...columnStyle, alignItems: 'flex-start' }}>
                                     <span>{`${request.fillIn} is signed up and has led before.`}</span>
                                     <Tooltip text={`${firstNameOf(request.fillIn)} gets a Slack message and the lead view`}>
-                                        <Button appearance="default" text={`Make ${firstNameOf(request.fillIn)} lead`} onClick={onMakeLead} />
+                                        <Button appearance="default" text={`Make ${firstNameOf(request.fillIn)} lead`} onClick={onMakeLead} data-agent-confirm={makeLeadConfirm(request)} />
                                     </Tooltip>
                                 </div>
                             </SectionMessage>
@@ -307,8 +312,8 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                             <li id={yesId}>{d.yesTip}</li>
                         </ul>
                         <div style={{ ...rowStyle, justifyContent: 'flex-end' }}>
-                            <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} />
-                            <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} />
+                            <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} data-agent-confirm={d.noConfirm} />
+                            <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} data-agent-confirm={d.yesConfirm} />
                         </div>
                     </div>
                 </PanelFooter>
@@ -403,7 +408,12 @@ export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
         width="6-col"
         title={unexcusedTitle(requests.length)}
         onClose={onCancel}
-        primaryButton={{ text: `Unexcused, ${requests.length}`, appearance: 'warning', onClick: onConfirm }}
+        primaryButton={{
+            text: `Unexcused, ${requests.length}`,
+            appearance: 'warning',
+            onClick: onConfirm,
+            'data-agent-confirm': 'Marks each call-off listed Unexcused and tells the tutors',
+        }}
         secondaryButton={{ text: 'Not now', onClick: onCancel }}
     >
         <UnexcusedList requests={requests} />
@@ -735,9 +745,9 @@ const ApprovalsTable = ({
             children: text.body,
             actions: [
                 ...(request.noLead && !leadMade
-                    ? [{ text: `Make ${firstNameOf(request.fillIn)} lead`, onClick: () => makeLead(request) }]
+                    ? [{ text: `Make ${firstNameOf(request.fillIn)} lead`, onClick: () => makeLead(request), 'data-agent-confirm': makeLeadConfirm(request) }]
                     : []),
-                { text: 'Undo', onClick: () => undo(flag.id) },
+                { text: 'Undo', onClick: () => undo(flag.id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s call-off` },
             ],
             // Undo with a countdown: the excuse is reported when it ends or the Flag is dismissed.
             timer: true,
@@ -1009,7 +1019,7 @@ const ApprovalsTable = ({
     );
 
     const bulkActions = selectedCallOffs.length > 0 ? [
-        { label: `Excused, ${selectedCallOffs.length}`, onClick: excuseSelected },
+        { label: `Excused, ${selectedCallOffs.length}`, onClick: excuseSelected, 'data-agent-confirm': 'Excuses each selected call-off' },
         { label: `Unexcused, ${selectedCallOffs.length}`, onClick: askUnexcused },
     ] : [];
 
