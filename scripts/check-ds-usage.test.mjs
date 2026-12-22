@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { REPO_ROOT, contextOf, escapes, expandPaths, fixFiles, inScope, judge, scopeFiles, tally, unusedKept } from './check-ds-usage.mjs';
-import { KEPT_COLORS } from './lib/kept-colors.mjs';
+import { loadExceptions } from './lib/exceptions.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import { RULES, escapesIn } from './lib/ds-usage.mjs';
@@ -194,20 +194,20 @@ test('a kept color passes with its reason, and an entry nothing uses fails the s
   const check = () => judge(REPO_ROOT, escapes(root, [rel], REPO_ROOT), { held: true }).blocking;
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    for (const entry of KEPT_COLORS) assert.ok(entry.why.length > 20, `${entry.file}: say why the color is kept`);
     fs.writeFileSync(file, `${hue}\n${area}`);
     assert.deepEqual(check(), []);
     fs.writeFileSync(file, `${hue}\n.area { background: var(--ds-surface); }`);
     const [stale] = check();
     assert.equal(stale.rule, 'ds/no-raw-literal');
     assert.match(stale.message, /kept color .* is no longer in this file/);
-    assert.match(stale.fix, /scripts\/lib\/kept-colors\.mjs/);
+    assert.match(stale.fix, /kept-colors in scripts\/exceptions\.json/);
     fs.writeFileSync(file, `${hue}\n${area}\n.other { background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); color: red; }`);
     assert.deepEqual(check().map((f) => f.message), ['`color: red` is a raw color']);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
-  const gone = [{ file: 'design-system/src/components/Gone/Gone.scss', property: 'color', value: 'red', why: 'a file that was deleted' }];
+  assert.equal(loadExceptions('check:ds-usage', 'kept-colors').length, 2, 'the kept list reads');
+  const gone = [{ at: 'design-system/src/components/Gone/Gone.scss', property: 'color', value: 'red', reason: 'a file that was deleted' }];
   assert.equal(unusedKept(REPO_ROOT, [], [], true, gone).length, 1, 'the whole scope fails an entry whose file is gone');
   assert.equal(unusedKept(REPO_ROOT, [], [], false, gone).length, 0, 'a change that does not check the file is not blamed');
 });

@@ -56,7 +56,7 @@ import { contextFrom, docLink, escapesIn, isDsStyle, pagesOf } from './lib/ds-us
 import { readIconLists } from './lib/icon-lists.mjs';
 import { byRoot, isEntry } from './lib/findings.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
-import { KEPT_COLORS } from './lib/kept-colors.mjs';
+import { EXCEPTIONS, loadExceptions } from './lib/exceptions.mjs';
 import { inCheckout, trackedFiles } from './lib/tracked-sources.mjs';
 import { TOKEN_LADDER } from './lib/tokens/plan.mjs';
 import { definitions } from './undefined-tokens.mjs';
@@ -66,7 +66,6 @@ import { importsOf, jsxElementsOf } from './lib/jsx-scan.mjs';
 export { REPO_ROOT };
 
 export const BASELINE = 'scripts/baselines/ds-usage.json';
-export const KEPT_LIST = 'scripts/lib/kept-colors.mjs';
 export const SCOPE = [...CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT, 'design-system/src/components', 'design-system/src/pages', ...SHARED_UI_ROOTS, 'design-system/src/storybook-docs', 'design-system/src/styles'];
 export const SEARCHED = /\.(jsx|js|mjs|tsx|ts|scss|css|html|mdx)$/;
 const SKIPPED = /(?:^|\/)(?:node_modules|dist|build)\/|\.(?:test|spec|stories)\.[cm]?[jt]sx?$|\.d\.ts$/;
@@ -101,6 +100,13 @@ function readTwins(repoRoot) {
   return twinsFrom(page(TWIN_TABLE), page(PARTS_TABLE));
 }
 
+/**
+ * The colors a design-system stylesheet keeps on purpose, from the harness's
+ * own exception file. The packaged `ds check` ships without that file and
+ * checks no design-system stylesheet, so it reads none.
+ */
+const keptColors = () => (fs.existsSync(path.join(REPO_ROOT, EXCEPTIONS)) ? loadExceptions('check:ds-usage', 'kept-colors') : []);
+
 /** The design-system facts and every declared custom property, read once per repo root. */
 export const contextOf = byRoot((repoRoot) => {
   const facts = loadFacts(repoRoot);
@@ -118,6 +124,7 @@ export const contextOf = byRoot((repoRoot) => {
     barrels: facts.barrels,
     placements: facts.placements,
     twins: readTwins(repoRoot),
+    keptColors: keptColors(),
     inventions: facts.notHere().filter((r) => r.kind === 'component').map((r) => ({ ...r, not: r.not.replace(/\s*\(.*$/, '') })),
   });
 });
@@ -216,23 +223,24 @@ export function escapes(repoRoot, files, factsRoot = repoRoot, { whole = false }
 }
 
 /**
- * Entries in `KEPT_COLORS` that keep nothing: one whose file was checked and
- * held no color it matches, or, on the whole scope, one whose file is gone.
+ * Kept-colors entries that keep nothing: one whose file was checked and held
+ * no color it matches, or, on the whole scope, one whose file is gone.
  */
-export function unusedKept(repoRoot, files, found, whole = false, kept = KEPT_COLORS) {
+export function unusedKept(repoRoot, files, found, whole = false, kept = keptColors()) {
   const checked = new Set(files);
-  const used = new Set(found.map((f) => f.kept).filter(Boolean));
+  const keyOfEntry = (entry) => `${entry.at}\n${entry.property}\n${entry.value}`;
+  const used = new Set(found.filter((f) => f.kept).map((f) => keyOfEntry(f.kept)));
   return kept
-    .filter((entry) => !used.has(entry))
-    .filter((entry) => checked.has(entry.file) || (whole && !fs.existsSync(path.join(repoRoot, entry.file))))
+    .filter((entry) => !used.has(keyOfEntry(entry)))
+    .filter((entry) => checked.has(entry.at) || (whole && !fs.existsSync(path.join(repoRoot, entry.at))))
     .map((entry) => ({
       rule: 'ds/no-raw-literal',
       level: 'fail',
-      file: entry.file,
+      file: entry.at,
       line: 1,
       col: 1,
       message: `the kept color \`${entry.property}: ${entry.value}\` is no longer in this file`,
-      fix: `remove its entry from ${KEPT_LIST}`,
+      fix: `remove its entry from check:ds-usage kept-colors in ${EXCEPTIONS}`,
     }));
 }
 

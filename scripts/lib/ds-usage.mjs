@@ -15,7 +15,6 @@
 import slotMetadata from '../../design-system/agent-views/_slots.json' with { type: 'json' };
 import { placementsFromSlots } from './ds-placements.mjs';
 import { SHARED_UI_ROOTS } from './ds-facts.mjs';
-import { keptColor } from './kept-colors.mjs';
 import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tokens.mjs';
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
 import { handMadeEscapes, twinEscapes } from './ds-twins.mjs';
@@ -138,6 +137,7 @@ export function contextFrom({
   placements = placementsFromSlots(slotMetadata),
   inventions = [],
   twins = new Map(),
+  keptColors = [],
 }) {
   const byName = new Map(components.components.map((c) => [c.name, c]));
   const tokenByName = new Map(
@@ -170,6 +170,7 @@ export function contextFrom({
   const ranked = (map) =>
     new Map([...map].map(([k, v]) => [k, v.sort((a, b) => a.hops - b.hops || a.name.length - b.name.length).map((x) => x.name)]));
   return {
+    keptColors,
     components: byName,
     componentNames: [...byName.keys()],
     tokens: tokenByName,
@@ -872,11 +873,19 @@ function styleEscapes(path, text, ctx, add) {
 const flat = (value) => value.trim().replace(/\s+/g, ' ');
 
 /**
- * A fixed color in a stylesheet. One `KEPT_COLORS` keeps is recorded at level
+ * The kept-colors entry (`check:ds-usage` in `scripts/exceptions.json`) for a
+ * color at this file and declaration: same file and property, and a value
+ * that holds the entry's.
+ */
+const keptColor = (file, property, value, kept = []) =>
+  kept.find((entry) => entry.at === file && entry.property === property && flat(value).includes(entry.value));
+
+/**
+ * A fixed color in a stylesheet. One the kept list holds is recorded at level
  * `kept`, which never blocks, so the caller can tell which entries are in use.
  */
 function colorEscape(path, index, property, value, ctx, add) {
-  const kept = keptColor(path, property, value);
+  const kept = keptColor(path, property, value, ctx.keptColors);
   add('ds/no-raw-literal', index, `\`${property}: ${flat(value)}\` is a raw color`, rawFix('color', property, value, ctx),
     kept ? 'kept' : undefined, kept ? { kept } : {});
 }
