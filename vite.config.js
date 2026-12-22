@@ -171,6 +171,7 @@ export default defineConfig({
             '@ui-sdk/react/image',
             '@ui-sdk/react/image-cropper',
             '@ui-sdk/react/input',
+            '@ui-sdk/react/label',
             '@ui-sdk/react/listbox',
             '@ui-sdk/react/menu',
             '@ui-sdk/react/menubar',
