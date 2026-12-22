@@ -70,7 +70,10 @@ function staleRows({ name, source, props = [] }) {
 export function run({ repoRoot = REPO_ROOT, facts } = {}) {
   if (facts) return findingsOf(facts);
   const files = trackedSources(repoRoot, SCOPE, /\.(?:[cm]?[jt]sx?|mdx?)$/).filter((file) => !HISTORY.test(file.path));
-  return [...findingsOf(JSON.parse(fs.readFileSync(path.join(repoRoot, FACTS), 'utf8'))), ...files.flatMap(renamedUses)];
+  const texts = new Map(files.map((file) => [file.path, file.text]));
+  // Two files that import one object both report it: say it once.
+  const uses = new Map(files.flatMap((file) => renamedUses(file, (at) => texts.get(at) ?? null)).map((f) => [`${f.file}:${f.line}:${f.message}`, f]));
+  return [...findingsOf(JSON.parse(fs.readFileSync(path.join(repoRoot, FACTS), 'utf8'))), ...uses.values()];
 }
 
 export const REMEDY =

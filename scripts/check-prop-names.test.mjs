@@ -109,7 +109,7 @@ const uses = (path, text) => renamedUses({ path, text }).map((f) => `${f.line} $
 const select = '`Select` no longer takes `onChange`: name it `onValueChange`';
 
 test('a component that declares a renamed prop again is a finding, and the same name on another component is not', () => {
-  const clean = comp('Select', ['onValueChange', 'func'], ['defaultQuery', 'string']);
+  const clean = comp('Select', ['onValueChange', 'func'], ['defaultQuery', 'string'], ['multiple', 'bool']);
   const text = comp('TextField', ['onChange', 'func']);
   assert.deepEqual(findingsOf(facts(clean, text)), []);
   assert.deepEqual(
@@ -168,6 +168,22 @@ test('a lowercase helper is followed to what each call passes', () => {
   const helper = "import { Select } from '@/components';\nconst setup = (props) => render(<Select {...props} />);\n";
   assert.deepEqual(uses('prototypes/a/src/App.jsx', `${helper}setup({ onChange: pick });`), [`3 ${select}`]);
   assert.deepEqual(uses('prototypes/a/src/App.jsx', `${helper}setup({ label: 'A' });\nother({ onChange: pick });`), []);
+});
+
+test('an object imported from another file is read there, and named there once', () => {
+  const files = {
+    'prototypes/a/shared.js': "// const base = { onChange: old }\nexport const base = {\n  label: 'Day',\n  onChange: save,\n};\nconst both = { onChange: save };\nexport default both;\nexport { both as picked };\n",
+    'design-system/src/lib/fields/index.js': 'export const field = { onChange: save };\n',
+  };
+  const uses = (body) => renamedUses({ path: 'prototypes/a/App.jsx', text: body }, (file) => files[file] ?? null).map((f) => [f.file, f.line]);
+  const select = "import { Select, TextField } from '@/components';\n";
+  assert.deepEqual(uses(`${select}import { base } from './shared';\nexport default () => <><Select {...base} /><Select {...base} /></>;`), [['prototypes/a/shared.js', 4]]);
+  assert.deepEqual(uses(`${select}import { base as b } from './shared.js';\nexport default () => <Select {...b} />;`), [['prototypes/a/shared.js', 4]]);
+  assert.deepEqual(uses(`${select}import both from './shared';\nexport default () => <Select {...both} />;`), [['prototypes/a/shared.js', 6]]);
+  assert.deepEqual(uses(`${select}import { picked } from './shared';\nexport default () => <Select {...picked} />;`), [['prototypes/a/shared.js', 6]]);
+  assert.deepEqual(uses(`${select}import { field } from '@/lib/fields';\nexport default () => <Select {...field} />;`), [['design-system/src/lib/fields/index.js', 1]]);
+  assert.deepEqual(uses(`${select}import { base } from './shared';\nexport default () => <TextField {...base} />;`), []);
+  assert.deepEqual(uses(`${select}import { base } from './gone';\nimport { other } from 'other';\nexport default () => <Select {...base} {...other} />;`), []);
 });
 
 test('a name only one prop ever had fails as any object key', () => {

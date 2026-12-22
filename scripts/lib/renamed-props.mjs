@@ -20,12 +20,16 @@ export { newNameOf, RENAMED_PROPS };
 
 const COMPONENTS = 'design-system/src/components';
 
+/** Where an import of this repo's own points, without its extension when it leaves that out, or null for a package. */
+function placeOf(from, source) {
+  if (!/^(@\/|\.)/.test(source)) return null;
+  return source.startsWith('@/') ? `design-system/src/${source.slice(2)}` : path.posix.join(path.posix.dirname(from), source);
+}
+
 /** The PLUS component an import brings in, or null for anyone else's. */
 function plusName(from, imp, imported) {
-  if (!/^(@\/|\.)/.test(imp.source)) return null;
-  const at = imp.source.startsWith('@/')
-    ? `design-system/src/${imp.source.slice(2)}`
-    : path.posix.join(path.posix.dirname(from), imp.source);
+  const at = placeOf(from, imp.source);
+  if (!at) return null;
   if (at !== COMPONENTS && !at.startsWith(`${COMPONENTS}/`)) return null;
   if (imported !== 'default') return imported;
   const [last, folder] = at.replace(/\.[cm]?[jt]sx?$/, '').split('/').reverse();
@@ -51,10 +55,13 @@ function namesIn(from, text) {
   };
 }
 
+const messageFor = (component, prop, use) => `\`${component}\` no longer takes \`${prop}\`: name it \`${use}\``;
+
 /** Old names no other component or library here uses. */
 const ONLY_ONE = new Map([
   ['defaultTags', 'TagInput'], ['expandedIds', 'TreeTable'], ['defaultExpandedIds', 'TreeTable'],
   ['onSetPage', 'DynamicTable'], ['defaultSearchTerm', 'Select'], ['onViewDateChange', 'Calendar'], ['onSlideChange', 'Carousel'],
+  ['isMulti', 'Select'], ['alwaysOpen', 'Accordion'],
 ]);
 
 /** This file's own functions, by name, that spread a parameter onto a renamed component. */
@@ -104,28 +111,56 @@ function keysAt(text, open) {
   });
 }
 
+/** The object literal behind a name this file imports: its file, that file's text and the brace. */
+function importedObject(from, text, name, read) {
+  for (const imp of importsOf(text)) {
+    const imported = imp.default === name ? 'default' : imp.named.find((n) => n.local === name)?.imported;
+    const at = imported && placeOf(from, imp.source);
+    if (!at) continue;
+    for (const end of ['', '.js', '.jsx', '.mjs', '.ts', '.tsx', '/index.js', '/index.jsx', '/index.ts']) {
+      const raw = read(at + end);
+      if (typeof raw !== 'string') continue;
+      const there = blankComments(raw);
+      const local = imported === 'default'
+        ? there.match(/\bexport\s+default\s+([\w$]+)/)?.[1]
+        : there.match(new RegExp(`\\bexport\\s*\\{[^}]*?([\\w$]+)\\s+as\\s+${imported}\\b`))?.[1] ?? imported;
+      const m = there.match(new RegExp(`\\b(?:const|let|var)\\s+${local}\\s*=\\s*\\{`));
+      return m && { file: at + end, text: there, open: m.index + m[0].length - 1 };
+    }
+  }
+  return null;
+}
+
 /**
  * Every use of a renamed prop in one file: on a tag, on a helper that hands its props on, in an object spread onto
- * one, in `createElement`, and in a story's `args` and `argTypes`. A spread
- * whose object is built in another file cannot be read here.
+ * one, in `createElement`, and in a story's `args` and `argTypes`. An object
+ * literal imported from another file is read there. One that a function or a
+ * hook returns, or that is imported and then picked from, is out of reach.
  * @param {{path: string, text: string}} file
+ * @param {(path: string) => string|null} [read] another file's text
  * @returns {import('./findings.mjs').Finding[]}
  */
-export function renamedUses({ path: file, text: raw }) {
-  if (/\.mdx?$/.test(file)) return pageUses(file, raw);
+export function renamedUses({ path: file, text: raw }, read = () => null) {
+  if (/\.mdx?$/.test(file)) return pageUses(file, raw, read);
   const text = blankComments(raw);
   const bound = namesIn(file, text);
   const wrappers = wrappersIn(text, bound);
   const nameOf = (tag, prop) => bound(tag) ?? (wrappers.get(tag)?.own.has(prop) ? null : wrappers.get(tag)?.component ?? null);
   const found = new Map();
+  const away = new Map();
   const add = (component, prop, index) => {
     const use = newNameOf(component, prop);
-    if (use) found.set(index, { file, line: positionAt(text, index).line, message: `\`${component}\` no longer takes \`${prop}\`: name it \`${use}\`` });
+    if (use) found.set(index, { file, line: positionAt(text, index).line, message: messageFor(component, prop, use) });
   };
   const addKeys = (component, open) => { for (const key of keysAt(text, open)) add(component, key.name, key.index); };
   /** The objects a local name is set to. */
   const addObject = (component, name) => {
     for (const m of text.matchAll(new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*\\{`, 'g'))) addKeys(component, m.index + m[0].length - 1);
+    const other = importedObject(file, text, name, read);
+    for (const key of other ? keysAt(other.text, other.open) : []) {
+      const use = newNameOf(component, key.name);
+      if (use) away.set(`${other.file}:${key.index}`, { file: other.file, line: positionAt(other.text, key.index).line, message: messageFor(component, key.name, use) });
+    }
   };
 
   const storied = new Set();
@@ -168,10 +203,10 @@ export function renamedUses({ path: file, text: raw }) {
     for (const m of text.matchAll(/\bcomponent\s*:\s*([\w$.]+)/g)) if (nameOf(m[1]) in RENAMED_PROPS) storied.add(nameOf(m[1]));
     for (const m of text.matchAll(/\b(?:args|argTypes)\s*[:=]\s*\{/g)) for (const component of storied) addKeys(component, m.index + m[0].length - 1);
   }
-  return [...found].sort(([a], [b]) => a - b).map(([, finding]) => finding);
+  return [...[...found].sort(([a], [b]) => a - b).map(([, finding]) => finding), ...away.values()];
 }
 
-function pageUses(file, text) {
+function pageUses(file, text, read) {
   const fences = exampleFences(text);
   const found = fences.flatMap((fence) => (!/^(jsx?|tsx?|javascript|typescript|react)$/.test(fence.lang) ? [] :
     renamedUses({ path: `${file}.jsx`, text: fence.code }).map((f) => ({ ...f, file, line: fence.startLine + f.line - 1 }))));
@@ -179,6 +214,6 @@ function pageUses(file, text) {
   const lines = text.split('\n');
   for (const fence of fences) for (let i = 0; i < fence.code.split('\n').length; i += 1) lines[fence.startLine - 1 + i] = '';
   const page = lines.join('\n').replace(/`[^`\n]*`/g, (code) => ' '.repeat(code.length));
-  return [...found, ...renamedUses({ path: file.replace(/\.mdx$/, '.jsx'), text: page }).map((f) => ({ ...f, file }))]
+  return [...found, ...renamedUses({ path: file.replace(/\.mdx$/, '.jsx'), text: page }, read).map((f) => (f.file === file.replace(/\.mdx$/, '.jsx') ? { ...f, file } : f))]
     .sort((a, b) => a.line - b.line);
 }

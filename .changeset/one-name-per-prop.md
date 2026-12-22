@@ -14,6 +14,8 @@
 | `DynamicTable` | `onSetPage` | `onPageChange` |
 | `TreeTable` | `expandedIds`, `defaultExpandedIds` | `expanded`, `defaultExpanded` |
 | `Select` | `defaultSearchTerm` | `defaultQuery` |
+| `Select`, `TreeSelect` | `isMulti` | `multiple` |
+| `Accordion` | `alwaysOpen` | `multiple` |
 
 Most of these callbacks now get `details` as an extra last argument. A handler with an optional second parameter of its own would read it: wrap it, `onValueChange={(value) => save(value)}`.
 
@@ -25,6 +27,7 @@ Most of these callbacks now get `details` as an extra last argument. A handler w
 | `Radio` | `onChange({ target })`, only when chosen | `onCheckedChange(checked, details)`, also `false` when a form reset clears it |
 | `Range` | `onChange(value, event)` | `onValueChange(value, details)`; the event is `details.event` |
 | `Rating` | `onChange(value)`, `0` when cleared | `onValueChange(value, details)`, `null` when cleared |
+| `PromptInput` | `onChange(event)` | `onValueChange(text, details)`; the event is `details.event` |
 | `ChoiceGrid` | `onChange(rowId, columnId)` for radio, `onChange(values)` for checkbox | `onValueChange(values, details)` for both |
 | `Calendar` | `viewDate` (`Date`), `onViewDateChange(date)` | `month` (`"YYYY-MM"`), `onMonthChange(month, details)` |
 | `Calendar` | `selected`; `rangeStart` and `rangeEnd` | `value`; `mode="range"` with `value={[start, end]}` |

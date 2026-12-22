@@ -1,5 +1,6 @@
 /** Component -> old prop -> the name to use now. Data only, so `ds check` can ship it. */
 export const RENAMED_PROPS = {
+  Accordion: { alwaysOpen: 'multiple' },
   AiNoteCleanup: { onChange: 'onValueChange' },
   Calendar: { viewDate: 'month', onViewDateChange: 'onMonthChange', selected: 'value', rangeStart: 'value', rangeEnd: 'value', minDate: 'min', maxDate: 'max', onPick: 'onValueChange' },
   Carousel: { defaultIndex: 'defaultPage', onSlideChange: 'onPageChange' },
@@ -11,16 +12,17 @@ export const RENAMED_PROPS = {
   DateTimePicker: { onChange: 'onValueChange' },
   DynamicTable: { onSetPage: 'onPageChange' },
   PopupSelect: { onChange: 'onValueChange' },
+  PromptInput: { onChange: 'onValueChange' },
   Radio: { onChange: 'onCheckedChange' },
   RadioGroup: { onChange: 'onValueChange' },
   Range: { onChange: 'onValueChange' },
   Rating: { onChange: 'onValueChange' },
   RichTextEditor: { onChange: 'onValueChange' },
   SegmentedControl: { onChange: 'onValueChange' },
-  Select: { onChange: 'onValueChange', defaultSearchTerm: 'defaultQuery' },
+  Select: { onChange: 'onValueChange', defaultSearchTerm: 'defaultQuery', isMulti: 'multiple' },
   TagInput: { tags: 'value', defaultTags: 'defaultValue', onChange: 'onValueChange' },
   Toggle: { onChange: 'onCheckedChange' },
-  TreeSelect: { onChange: 'onValueChange' },
+  TreeSelect: { onChange: 'onValueChange', isMulti: 'multiple' },
   TreeTable: { expandedIds: 'expanded', defaultExpandedIds: 'defaultExpanded' },
 };
 
