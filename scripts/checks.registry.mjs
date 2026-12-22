@@ -691,7 +691,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-no-primitive-reads.mjs',
-    guards: 'components, templates, stories and docs reading a primitive (a numbered scale step or a palette color) instead of a tier token; held at zero, with no baseline.',
+    guards: 'components, stories and docs reading a primitive (a numbered scale step or a palette color) instead of a tier token; held at zero, with no baseline.',
   },
   {
     name: 'check:no-templates-import',

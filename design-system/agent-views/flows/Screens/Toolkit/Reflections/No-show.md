@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › No-show: the short form a tutor who was not marked present sends Sam R. in place of a reflection, then the sent confirmation.
 
-**Summary:** main template `Frame`; 6 states; 1 part.
+**Summary:** main container `Frame`; 6 states; 1 part.
 
 **Source:** `design-system/src/flows/toolkit/no-show/`
 
@@ -28,5 +28,5 @@ WholeFlow, Default, ReasonOpen, Other, SubmitWithoutReason, Sent
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`
+- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`
 - **Components:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `Select`, `Sidebar`, `TextArea`

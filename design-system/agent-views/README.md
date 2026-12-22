@@ -7,7 +7,7 @@ Nothing here is authored, and nothing here explains a component.
 |------|----------------|---------|
 | `components/index.md` | `src/components/index.js` exports | Does this component exist? |
 | `tokens/tokens.md` | `src/tokens/*.scss` | What is this token called? |
-| `containers/<Name>.md` | `src/components/containers/<Name>/<Name>.mdx` and `src/storybook-docs/templates/TemplatesOverview.mdx` | Docs-only container agent copies |
+| `containers/<Name>.md` | `src/components/containers/<Name>/<Name>.mdx` and `src/storybook-docs/containers/ContainersOverview.mdx` | Docs-only container agent copies |
 | `patterns/<Name>.md` | `src/storybook-docs/patterns/**/*.mdx` | Pattern agent copies |
 | `foundations/<Name>.md` | `src/styles/*.mdx` | Foundation agent copies |
 | `flows/<Phase>/<Flow>.md`, `flows/Screens/<Area>/<Page>.md` (`<Area>/<Tab>/<Page>.md` for a tab), the Parts beside them | the Flows under `src/flows/`, the Screens and their Parts under `src/screens/` | A Flow's steps, Screens, states and Parts; a Screen's states, patterns and Parts; what a Part is built from. `flows/index.md` is the existence list of all three; `npm run generate:flow-views` writes them |

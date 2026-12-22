@@ -23,7 +23,7 @@ import {
 } from '@/components';
 import { DemoPageHeader } from '../../components/containers/Page/pageDemo.jsx';
 import { WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 
 /**
  * The Inbox picture the Notifications pattern and the Panel container both show:

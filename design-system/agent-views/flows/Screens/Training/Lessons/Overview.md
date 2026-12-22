@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Lessons: the tutor's training catalog on one page. Continue resumes the unfinished lesson, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.
 
-**Summary:** main template `Frame`; 9 states; 0 parts.
+**Summary:** main container `Frame`; 9 states; 0 parts.
 
 **Source:** `design-system/src/flows/training/lessons/`
 
@@ -31,5 +31,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
+- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`
 - **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`

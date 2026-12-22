@@ -16,7 +16,7 @@
  *
  * A layer includes this and sets `--plus-overlay-span` from its width step:
  * Modal's `6-col` · `8-col` · `10-col`, Popup's `3-col` · `4-col`, and the
- * Blanket templates' sm · md · lg (6 · 8 · 10) through `screen-grid-width-steps`.
+ * Blanket's sm · md · lg (6 · 8 · 10) through `screen-grid-width-steps`.
  *
  * @param $pad the layer's own pad, added on each side of the columns
  */

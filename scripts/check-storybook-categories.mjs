@@ -468,7 +468,7 @@ const unitKey = (name) => name.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
  * story) is listed in `componentGroups` under that category, and every listed name has a story:
  * a page titled `Components/<category>/<name>`, or a story file or folder named for it
  * under the category's folder (a part such as Sidebar tab sits in its parent's folder).
- * Containers' pages sit in the templates source until their folder moves, so a title is enough there.
+ * Containers' pages sit beside their components and in the Containers overview, so a title is enough there.
  *
  * @returns {string[]}
  */

@@ -8,7 +8,7 @@ A Screen in Login: what one page in the app shows across all its states.
 
 Login › Before you start: the agreement step a tutor sees at first login. Covers the one required box, its validation, and the saving states.
 
-**Summary:** main template `Card`; 4 states; 0 parts.
+**Summary:** main container `Card`; 4 states; 0 parts.
 
 **Source:** `design-system/src/flows/login/`
 
@@ -30,5 +30,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Page`
+- **Container:** `Card`, `Page`
 - **Components:** `Button`, `Checkbox`, `Fieldset`, `Heading`, `Link`, `Logo`, `SectionMessage`, `VisuallyHidden`

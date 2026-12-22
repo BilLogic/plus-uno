@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Clips: the view-only library of session clips, grouped by the eight tutoring competencies. A tutor browses by competency, opens one competency with See all, searches and filters into one grid, and keeps the clips they saved under Saved.
 
-**Summary:** main template `Frame`; 8 states; 1 part.
+**Summary:** main container `Frame`; 8 states; 1 part.
 
 **Source:** `design-system/src/flows/training/clips/`
 
@@ -29,5 +29,5 @@ Library, SeeAll, Filtered, Saved, SavedEmpty, FirstVisit, Loading, LoadError
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `Page`, `Section`
+- **Container:** `Card`, `Frame`, `Page`, `Section`
 - **Components:** `Button`, `CompetencyTag`, `EmptyState`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `Skeleton`, `Tabs`, `Tile`, `VisuallyHidden`

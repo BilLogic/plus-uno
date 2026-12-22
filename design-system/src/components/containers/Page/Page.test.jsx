@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';
+import { TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { CODE as POPUP_CODE } from '../Popup/PopupCases.jsx';
 import { CODE as FORMS_CODE } from '@/storybook-docs/patterns/Forms/FormsCases.jsx';

@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 
 import { Button, FooterActions, LinkButton, Sidebar, Skeleton, Frame } from '@/components';
 import { StepStage } from '@/lib/navigationMotion';
-import { BrowserWindow } from './template-page.jsx';
+import { BrowserWindow } from './docs-page-parts.jsx';
 import { ScreenStage } from './fit-stage.jsx';
 import { typeStyle } from './type-style.js';
-import { ACCOUNT } from './template-demo.jsx';
+import { ACCOUNT } from './docs-demo-parts.jsx';
 
 /**
  * The multi-step task, shared by the Frame, Form and Common actions pages: one

@@ -394,7 +394,7 @@ The Size and Border scales (spacing / foundations): heights, widths, and the Ico
 ```
 
 ## Frame and Layer Tokens
-The templates on the page frame, per breakpoint: page, section, card, table, overlay, modal, popup.
+The containers on the page frame, per breakpoint: page, section, card, table, overlay, modal, popup.
 
 ```css
 --card-inline-lg  /* Horizontal gap between columns inside a Card. */

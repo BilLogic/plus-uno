@@ -16520,7 +16520,7 @@
       "SHAPE_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "The ground of a floating Sidebar, a floating Panel and the Modal. Transparency only, no blur; solid under reduced transparency and increased contrast. PLUS: PLUS addition: floating material, named for the layer it paints (Panel is a template). Increased contrast and reduced transparency fall back to the solid surface.overlay.",
+     "description": "The ground of a floating Sidebar, a floating Panel and the Modal. Transparency only, no blur; solid under reduced transparency and increased contrast. PLUS: PLUS addition: floating material, named for the layer it paints (Panel is a container). Increased contrast and reduced transparency fall back to the solid surface.overlay.",
      "values": {
       "Light": {
        "alias": "color / primitives",

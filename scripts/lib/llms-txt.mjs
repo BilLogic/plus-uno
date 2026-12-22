@@ -16,7 +16,7 @@ export const HOSTED_LOOKUP = 'https://plus-uno.netlify.app/mcp/ds';
 /** Bytes: the index is read whole by an agent, a twin is read on demand. */
 export const CEILINGS = { index: 60_000, twin: 100_000 };
 
-const KIND_DIR = { component: 'components', template: 'templates', export: 'exports' };
+const KIND_DIR = { component: 'components', container: 'containers', export: 'exports' };
 const BANNER = /^<!--.*?-->\s*/s;
 
 /** Roles in name order: the first word after `--` of every token a consumer may read. */
@@ -85,7 +85,7 @@ function indexFile(sections) {
 /** @returns {Map<string, string>} */
 export function buildSite(facts, patterns) {
   const files = new Map();
-  const sections = { components: [], templates: [], exports: [], patterns: [], tokens: [] };
+  const sections = { components: [], containers: [], exports: [], patterns: [], tokens: [] };
   const names = [...new Set(Object.values(facts.barrels).flatMap((s) => [...s]))].sort();
   for (const name of names) {
     const a = facts.lookup(name);
@@ -105,7 +105,7 @@ export function buildSite(facts, patterns) {
     files.set(path, tokenTwin(role, tokens));
     sections.tokens.push([`--${role}`, path]);
   }
-  files.set('llms.txt', indexFile([['Components', sections.components], ['Containers', sections.templates], ['Patterns', sections.patterns], ['Token roles', sections.tokens], ['Other exports', sections.exports]]));
+  files.set('llms.txt', indexFile([['Components', sections.components], ['Containers', sections.containers], ['Patterns', sections.patterns], ['Token roles', sections.tokens], ['Other exports', sections.exports]]));
   return files;
 }
 

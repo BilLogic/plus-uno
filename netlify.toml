@@ -1175,6 +1175,21 @@
   status = 301
   force = true
 
+# The Elevation and Radius container stories dropped the old layer word from their names.
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/foundations-visual-elevation-demos--by-template" }
+  to = "/storybook/?path=/story/foundations-visual-elevation-demos--by-container"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/foundations-visual-radius--templates" }
+  to = "/storybook/?path=/story/foundations-visual-radius--containers"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/flows-toolkit-parts-sessions-list--docs" }

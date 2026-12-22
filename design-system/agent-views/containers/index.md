@@ -9,4 +9,4 @@
 - [Panel](../../src/components/containers/Panel/index.md)
 - [Popup](../../src/components/containers/Popup/index.md)
 - [Section](../../src/components/containers/Section/index.md)
-- [Overview](TemplatesOverview.md)
+- [Overview](ContainersOverview.md)

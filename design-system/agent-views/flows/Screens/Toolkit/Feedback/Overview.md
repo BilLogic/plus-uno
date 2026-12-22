@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Feedback: the tutor's two-week wrap.
 
-**Summary:** main template `Frame`; 6 states; 2 parts.
+**Summary:** main container `Frame`; 6 states; 2 parts.
 
 **Source:** `design-system/src/flows/toolkit/feedback/`
 
@@ -32,5 +32,5 @@ Current, Earlier, NewTutor, NoRecordings, Loading, LoadError
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `Page`, `Section`
+- **Container:** `Frame`, `Page`, `Section`
 - **Components:** `Accordion`, `AiIcon`, `Avatar`, `Button`, `Comment`, `EmptyState`, `EvidenceBlock`, `FeedbackRating`, `FilterButton`, `Heading`, `Icon`, `Illustration`, `PageHeader`, `PopupSelect`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `VisuallyHidden`

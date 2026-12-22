@@ -44,8 +44,6 @@ export function deprecationOf(description) {
  *   components: ParsedComponent[],
  *   containers?: {name: string, from: string}[],
  *   parsedContainers?: ParsedComponent[],
- *   containers?: {name: string, from: string}[],
- *   parsedTemplates?: ParsedComponent[],
  *   version: string,
  * }} input
  *
@@ -54,9 +52,9 @@ export function deprecationOf(description) {
  *   defaults?: Record<string,string>, descriptions?: Record<string,string>,
  *   doc?: {implementedAs?: string, stories?: string[], tokens?: string[], subComponents?: object[], behavior?: object}}} ParsedComponent
  */
-export function buildComponentsManifest({ exports, components, containers, parsedContainers, templates = [], parsedTemplates = [], version }) {
-  const extraContainers = containers ?? templates;
-  const parsedExtra = parsedContainers ?? parsedTemplates;
+export function buildComponentsManifest({ exports, components, containers, parsedContainers, version }) {
+  const extraContainers = containers ?? [];
+  const parsedExtra = parsedContainers ?? [];
   const componentNames = new Set(exports);
   for (const { name, from } of extraContainers) {
     if (componentNames.has(name)) throw new Error(`${name} is exported from both @/components and ${from}: one name, one record`);

@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot.
 
-**Summary:** main template `Frame`; 20 states; 5 parts.
+**Summary:** main container `Frame`; 20 states; 5 parts.
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 
@@ -42,5 +42,5 @@ OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneSte
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Table`
+- **Container:** `Card`, `Frame`, `Modal`, `Page`, `Table`
 - **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `Icon`, `IconButton`, `Illustration`, `Image`, `Link`, `PageHeader`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`, `VisuallyHidden`

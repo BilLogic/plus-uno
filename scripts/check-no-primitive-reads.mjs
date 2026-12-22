@@ -1,7 +1,7 @@
 /**
  * `npm run check:no-primitive-reads` — components, patterns, stories and docs
  * reading a primitive (ADR-038): a component or pattern reads a tier
- * token (components, templates, semantics), never `--space-*`, `--radius-<n>`,
+ * token (components, semantics), never `--space-*`, `--radius-<n>`,
  * `--size-<n>` or `--stroke-<n>` directly.
  *
  * STORIES AND DOCS. Stories feed Show code, and the docs figures and styles
@@ -86,7 +86,7 @@ export function measure(sources) {
 }
 
 export const REMEDY =
-  '  -> read the tier token: a component token if the component has one, else the template token, else a\n' +
+  '  -> read the tier token: a component token if the component has one, else a\n' +
   '     semantics step. When none holds the value, add a row to scripts/lib/tokens/plan.mjs and regenerate\n' +
   '     (design-system/src/styles/Spacing.mdx § Fallback rule, ADR-038). A demo-only frame in a story stays a\n' +
   '     literal with a `/* demo frame */` note (design-system/guidelines/foundations/overview.md).';

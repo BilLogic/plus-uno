@@ -11,8 +11,8 @@ import {
     Page,
     Section,
 } from '@/components';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
-import { InAppFrame, RECORD_CRUMBS } from '@/storybook-docs/lib/template-demo.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { InAppFrame, RECORD_CRUMBS } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { typeStyle } from '../../lib/type-style.js';
 
 /**

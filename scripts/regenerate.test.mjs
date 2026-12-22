@@ -15,3 +15,23 @@ test('regenerate runs flow parts before flow views and ds-index', () => {
   assert.ok(partsAt < viewsAt, 'flow-parts must run before flow-views');
   assert.ok(viewsAt < indexAt, 'flow-views must run before ds-index');
 });
+
+test('regenerate runs every generator a check reads, each after the inputs it builds from', () => {
+  const file = fs.readFileSync(path.join(process.cwd(), 'scripts/regenerate.mjs'), 'utf8');
+  const at = (step) => file.indexOf(`'${step}'`);
+  const order = [
+    'npm run generate:tokens',
+    'node scripts/export-kit-art.mjs',
+    'npm run generate:ds-stylesheet',
+    'npm run generate:agent-views',
+    'npm run generate:docs-agent-files',
+    'npm run generate:index',
+    'node scripts/generate-ds-index.mjs',
+    'npm run generate:check-registry',
+  ];
+  for (const step of order) assert.ok(at(step) >= 0, `${step} is a step`);
+  for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) < at(order[i]), `${order[i - 1]} runs before ${order[i]}`);
+  for (const tokens of ['generate:color-tokens', 'generate:design-tokens', 'generate:tokens', 'generate:token-registry']) {
+    assert.ok(at(`npm run ${tokens}`) < at('node scripts/export-kit-art.mjs'), `${tokens} runs before the kit art that reads its output`);
+  }
+});

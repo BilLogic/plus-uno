@@ -8,7 +8,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes.
 
-**Summary:** main template `Frame`; 7 states; 1 part.
+**Summary:** main container `Frame`; 7 states; 1 part.
 
 **Source:** `design-system/src/flows/admin/sessions/`
 
@@ -30,5 +30,5 @@ CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralA
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
+- **Container:** `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
 - **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`, `VisuallyHidden`
