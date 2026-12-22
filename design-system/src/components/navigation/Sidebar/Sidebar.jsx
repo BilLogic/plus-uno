@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef,
 import PropTypes from 'prop-types';
 import { animate } from 'motion/react';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
@@ -59,6 +60,37 @@ const writeCollapsed = (key, value) => {
 
 /** A row's agent layer. The rest is what a Tooltip adds. */
 const RowAgent = ({ name, state, children, ...props }) => useAgentLayer({ name, state }, children, props);
+
+const rowOf = (el) => el.querySelector('.plus-container-sidebar__row');
+
+/**
+ * One item of the Sidebar with its open tabs. It stays mounted as tabs come
+ * and go, so when a tab with focus closes, focus moves to the next tab, else
+ * the one before it, else the item's own row.
+ */
+const ItemWithTabs = ({ parent = false, children }) => {
+    const ref = useRef(null);
+    useFocusRecovery(ref, {
+        items: '.plus-container-sidebar__tab:not(.plus-container-sidebar__tab--more)',
+        // The tab, not its Close: Close is hidden until its tab has the pointer or focus, and a second Enter must not close another.
+        onto: rowOf,
+        empty: rowOf,
+    });
+    return (
+        <li
+            ref={ref}
+            className={['plus-container-sidebar__item', parent && 'plus-container-sidebar__item--parent'].filter(Boolean).join(' ')}
+        >
+            {children}
+        </li>
+    );
+};
+
+ItemWithTabs.propTypes = {
+    /** The item has open tabs. */
+    parent: PropTypes.bool,
+    children: PropTypes.node,
+};
 
 /**
  * The PLUS sidebar: the app's navigation, 240 wide, padded 12, on the
@@ -554,21 +586,12 @@ const Sidebar = ({
     const tabRow = (item, tab, last) => {
         const selected = resolvedActiveId === tab.id;
         const close = () => handleCloseTab(tab, item);
-        // Delete and Backspace close the focused tab; focus moves to the next
-        // tab, else the one before it, else the tab's row.
+        // Delete and Backspace close the focused tab; `ItemWithTabs` moves the focus.
         const onKeyDown = (event) => {
             if (event.key !== 'Delete' && event.key !== 'Backspace') return;
             if (event.target.closest('.plus-container-sidebar__tab-close')) return;
             event.preventDefault();
-            const li = event.currentTarget;
-            const rowIn = (el) => (el?.matches('.plus-container-sidebar__tab') ? el.querySelector('.plus-container-sidebar__row') : null);
-            const sibling = rowIn(li.nextElementSibling) ?? rowIn(li.previousElementSibling);
-            const parent = li.closest('.plus-container-sidebar__item');
             close();
-            requestAnimationFrame(() => {
-                const target = sibling?.isConnected ? sibling : parent?.querySelector('.plus-container-sidebar__row');
-                target?.focus();
-            });
         };
         // The row is already a link or a button, so it carries the tooltip and
         // adds no tab stop. A clipped label shows its full text, with the longer
@@ -638,14 +661,14 @@ const Sidebar = ({
 
         if (!own.length) {
             return (
-                <li key={item.id} className="plus-container-sidebar__item">
+                <ItemWithTabs key={item.id}>
                     {renderRow({
                         item,
                         rowClass: ['plus-container-sidebar__row', rowSelected && 'plus-container-sidebar__row--selected'].filter(Boolean).join(' '),
                         current: rowSelected,
                         onPress: select,
                     })}
-                </li>
+                </ItemWithTabs>
             );
         }
 
@@ -667,7 +690,7 @@ const Sidebar = ({
         ].filter(Boolean).join(' ');
 
         return (
-            <li key={item.id} className="plus-container-sidebar__item plus-container-sidebar__item--parent">
+            <ItemWithTabs key={item.id} parent>
                 {/* Draws no element of its own: the row and its tabs are two blocks of this `li`, and a box around both reads as one tall row. */}
                 <Collapsible render={({ children }) => children} open={!shut} onOpenChange={() => flip(setShutRows, item.id)}>
                     {/*
@@ -735,7 +758,7 @@ const Sidebar = ({
                         ) : null}
                     </CollapsiblePanel>
                 </Collapsible>
-            </li>
+            </ItemWithTabs>
         );
     };
 

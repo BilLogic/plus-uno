@@ -1,7 +1,8 @@
-import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { usePart } from '@ui-sdk/react/primitive';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import { SortableRow, dropLine, useSortable } from '@/lib/sortable';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '@/components/buttons/IconButton';
@@ -51,7 +52,6 @@ function SortableList({
   const [internalValue, setInternalValue] = useState(() =>
     normalizeOrder(defaultValue ?? items.map((item) => item.id), items),
   );
-  const [listFocusable, setListFocusable] = useState(false);
 
   const currentOrder = useMemo(
     () => normalizeOrder(isControlled ? value : internalValue, items),
@@ -106,25 +106,8 @@ function SortableList({
   const drop = sortable.byPointer ? dropLine(currentOrder, sortable.draft) : null;
 
   const listRef = useRef(null);
-  const removeButtonRefs = useRef(new Map());
-  const removeRefCallbacks = useRef(new Map());
-  const focusedRemoveRef = useRef(null);
-  const prevOrderRef = useRef(currentOrder);
-
-  const setRemoveButtonRef = (id) => {
-    let cb = removeRefCallbacks.current.get(id);
-    if (!cb) {
-      cb = (node) => {
-        if (node) {
-          removeButtonRefs.current.set(id, node);
-        } else {
-          removeButtonRefs.current.delete(id);
-        }
-      };
-      removeRefCallbacks.current.set(id, cb);
-    }
-    return cb;
-  };
+  // A removed row hands focus to the next row's remove button, else the one before, else the list.
+  useFocusRecovery(listRef, { items: '.plus-sortable-list__row' });
 
   const setListRef = useCallback(
     (node) => {
@@ -145,89 +128,6 @@ function SortableList({
     [ref],
   );
 
-  // Move focus to a neighbor's remove button (or the list itself) when the focused row is removed.
-  useLayoutEffect(() => {
-    const prevOrder = prevOrderRef.current;
-    prevOrderRef.current = currentOrder;
-
-    const removedId = focusedRemoveRef.current;
-    if (!removedId) return;
-
-    if (itemById.has(removedId)) return;
-
-    focusedRemoveRef.current = null;
-
-    if (
-      document.activeElement &&
-      document.activeElement !== document.body &&
-      document.activeElement !== document.documentElement
-    ) {
-      return;
-    }
-
-    const removedIndex = prevOrder.indexOf(removedId);
-    if (removedIndex === -1) return;
-
-    let targetId = null;
-    if (currentOrder.length > 0) {
-      const targetIndex = Math.min(removedIndex, currentOrder.length - 1);
-      for (let offset = 0; offset < currentOrder.length; offset += 1) {
-        const nextIdx = targetIndex + offset;
-        if (nextIdx < currentOrder.length) {
-          const candidate = itemById.get(currentOrder[nextIdx]);
-          if (candidate && !disabled && !candidate.disabled) {
-            targetId = candidate.id;
-            break;
-          }
-        }
-        if (offset > 0) {
-          const prevIdx = targetIndex - offset;
-          if (prevIdx >= 0) {
-            const candidate = itemById.get(currentOrder[prevIdx]);
-            if (candidate && !disabled && !candidate.disabled) {
-              targetId = candidate.id;
-              break;
-            }
-          }
-        }
-      }
-    }
-
-    if (targetId) {
-      const btn = removeButtonRefs.current.get(targetId);
-      if (btn) {
-        btn.focus();
-        return;
-      }
-    }
-
-    if (listRef.current) {
-      listRef.current.tabIndex = -1;
-      setListFocusable(true);
-      listRef.current.focus();
-    }
-  }, [currentOrder, disabled, itemById]);
-
-  const handleFocusCapture = (event) => {
-    for (const [id, node] of removeButtonRefs.current.entries()) {
-      if (node === event.target) {
-        focusedRemoveRef.current = id;
-        return;
-      }
-    }
-    focusedRemoveRef.current = null;
-  };
-
-  const handleBlurCapture = (event) => {
-    if (event.target === listRef.current && listFocusable) {
-      setListFocusable(false);
-    }
-    if (!event.target.isConnected) return;
-    if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget)) {
-      focusedRemoveRef.current = null;
-    }
-  };
-
   const rootClassName = className ? `plus-sortable-list ${className}` : 'plus-sortable-list';
 
   const list = usePart(
@@ -239,9 +139,6 @@ function SortableList({
       ref: setListRef,
       className: rootClassName,
       'aria-label': label,
-      tabIndex: listFocusable ? -1 : rest.tabIndex,
-      onFocusCapture: handleFocusCapture,
-      onBlurCapture: handleBlurCapture,
       children: renderedOrder.map((id, index) => {
         const item = itemById.get(id);
         if (!item) return null;
@@ -281,7 +178,6 @@ function SortableList({
             <span className="plus-sortable-list__label">{item.label}</span>
             {handleRemove && (
               <IconButton
-                ref={setRemoveButtonRef(item.id)}
                 className="plus-sortable-list__remove"
                 icon="xmark"
                 label={`Remove ${item.label}`}
