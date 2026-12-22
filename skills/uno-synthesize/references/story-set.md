@@ -59,6 +59,10 @@ main story × lens holds one or the other.
 6. **Return.** Leaving midway and coming back, undoing, editing something from
    the past, the first visit against the tenth.
 
+**Interactions.** Where a main story has the person drag, draw, resize, reorder
+or connect things, write one more edge story: what they do, and how someone does
+the same without a pointer. The build works out keys and focus later.
+
 ## The designer's check
 
 Present the set as one table, main stories first, edge stories grouped by the

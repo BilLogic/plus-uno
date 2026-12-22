@@ -34,7 +34,7 @@ const KIND_COMPONENTS = {
  * are not drawn around the other two.
  *
  * Every other prop goes to the Section (`title`, `description`, `actions`,
- * `views`, `search`, `filters`).
+ * `views`, `search`, `filters`, `filterMenu`).
  */
 const Table = ({
     kind,
@@ -133,6 +133,11 @@ Table.propTypes = {
         onClick: PropTypes.func,
         menu: PropTypes.func,
     })),
+    /** One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section
+     * @ds-context Used in: Table.filterMenu (ds guide table)
+     * @ds-context Governed by: Filtering (ds guide filtering)
+     */
+    filterMenu: PropTypes.node,
     /** How many rows match, such as "12 sessions" or "3 of 12": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section
      * @ds-context Used in: Table.count (ds guide table)
      * @ds-context Governed by: Filtering (ds guide filtering); Search (ds guide search)

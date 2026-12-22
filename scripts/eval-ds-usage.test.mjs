@@ -2460,7 +2460,9 @@ test('current: the copy is the commit less the Flows and the eval, as before: th
   try {
     const { root } = prepare({ ref: 'HEAD', arm: 'current', task: 'form-states', into });
     const evalFiles = new Set(['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']);
-    const tracked = spawnSync('git', ['-C', REPO_ROOT, 'ls-tree', '-r', '--name-only', 'HEAD'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+    const tracked = spawnSync('git', ['-C', REPO_ROOT, 'ls-tree', '-r', 'HEAD'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean)
+      // Mode 120000 is a link, which listCopy skips.
+      .filter((line) => !line.startsWith('120000')).map((line) => line.split('\t')[1]);
     const expected = tracked.filter((f) => !FLOW_FILES.test(f) && !evalFiles.has(f) && !f.startsWith('docs/evals/'));
     const task = listCopy(path.join(REPO_ROOT, SCENARIOS, '_template')).concat(listCopy(path.join(REPO_ROOT, SCENARIOS, 'form-states'))).filter((f) => !['expected.json', 'reference.png'].includes(f)).map((f) => `prototypes/eval-form-states/${f}`);
     assert.deepEqual(listCopy(root), [...new Set([...expected, ...task])].sort(), 'the same files as before');
