@@ -440,6 +440,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/dialog",
           "react/scroll-area"
         ],
@@ -3088,6 +3089,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/listbox",
           "react/popover"
@@ -6607,6 +6609,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/menu"
         ],
         "uses": [
@@ -9302,6 +9305,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/dialog"
         ],
         "uses": [
@@ -11872,6 +11876,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/dialog"
         ],
         "uses": [
@@ -12056,6 +12061,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/collapsible",
           "react/navigation-menu"
         ],
@@ -13226,6 +13232,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/dialog"
         ],
         "uses": [
@@ -13457,6 +13464,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/hover-card",
           "react/popover"
         ],
@@ -13678,6 +13686,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "core/text-match",
           "react/combobox",
           "react/field",
@@ -16865,6 +16874,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/collapsible"
         ],
         "uses": [
@@ -19092,6 +19102,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/popover"
         ],
         "uses": [
@@ -22856,6 +22867,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/tooltip"
         ],
         "uses": [],
@@ -23279,6 +23291,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "core/tree",
           "react/field",
           "react/popover",
