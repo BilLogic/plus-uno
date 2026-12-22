@@ -272,7 +272,6 @@ style,
         if (!interactive || !next) return;
         commit(next);
         setOpen(false);
-        inputRef.current?.focus();
     };
 
     // With presets, a pick waits in the draft for Apply.
@@ -334,7 +333,6 @@ style,
         if (!interactive || !canApply || isRangeOutOfBounds(draft, minDate, effectiveMaxDate)) return;
         commit(draft);
         setOpen(false);
-        inputRef.current?.focus();
     };
 
     const handleKeyDown = (event) => {
@@ -580,16 +578,10 @@ style,
                 anchorRef={fieldRef}
                 align={calendarAlign}
                 onClose={close}
+                controlRef={inputRef}
                 preserveFieldFocus
                 hugContent
                 id={popupId}
-                // ui-sdk prevents the Escape that drops a lone first day; any other closes.
-                onKeyDown={(event) => {
-                    if (event.key !== 'Escape' || event.defaultPrevented) return;
-                    event.preventDefault();
-                    close();
-                    inputRef.current?.focus();
-                }}
                 role="dialog"
                 aria-label={effectiveRange ? 'Choose dates' : 'Choose a date'}
                 className={resolvedPresets.length ? 'plus-date-popup plus-date-range-popup' : 'plus-date-popup'}
@@ -625,7 +617,6 @@ style,
                                         onClick={() => {
                                             clear();
                                             setOpen(false);
-                                            inputRef.current?.focus();
                                         }}
                                     >
                                         Clear

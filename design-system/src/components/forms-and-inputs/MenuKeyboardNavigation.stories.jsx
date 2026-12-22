@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import Cascader from './Cascader';
+import DatePicker from './DatePicker';
 import TreeSelect from './TreeSelect';
 
 /**
@@ -318,4 +319,79 @@ CascaderGoesBackAndCloses.play = async ({ canvasElement }) => {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(popup.queryByRole('listbox')).toBeNull());
     await expect(document.activeElement).toBe(trigger);
+};
+
+/* ---------------------------------------------------------------------------
+ * The focus every field popup shares (`AnchoredListboxSurface`). The popup is
+ * drawn at the end of the page, so the page's own Tab order would skip it.
+ * ------------------------------------------------------------------------- */
+
+/** Tab goes from the field into its open popup, then on to whatever follows the field. */
+export const TabGoesThroughThePopup = () => {
+    const [site, setSite] = useState(undefined);
+    const [region, setRegion] = useState([]);
+    const [date, setDate] = useState('2026-10-14');
+    return (
+        <div style={stack}>
+            <TreeSelect label="Site" options={SITES} value={site} onValueChange={setSite} />
+            <button type="button">After site</button>
+            <Cascader label="Region" options={REGIONS} value={region} onValueChange={setRegion} />
+            <button type="button">After region</button>
+            <DatePicker aria-label="Date" value={date} onValueChange={setDate} />
+            <button type="button">After date</button>
+        </div>
+    );
+};
+
+TabGoesThroughThePopup.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const doc = canvasElement.ownerDocument;
+    const inPopup = () => Boolean(doc.activeElement.closest('.plus-listbox'));
+
+    for (const [name, after] of [['Site', 'After site'], ['Region', 'After region'], ['Date', 'After date']]) {
+        const field = canvas.getByRole('combobox', { name });
+        field.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await waitFor(() => expect(doc.querySelector('.plus-listbox'), name).not.toBeNull());
+        // A list takes focus as it opens; a calendar leaves it in the field. Tab goes in from either.
+        await waitFor(() => expect(inPopup() || name === 'Date').toBe(true));
+        field.focus();
+        await userEvent.tab();
+        await expect(inPopup(), `${name}: Tab enters the popup`).toBe(true);
+        await expect(field).toHaveAttribute('aria-expanded', 'true');
+
+        for (let presses = 0; inPopup() && presses < 8; presses += 1) await userEvent.tab();
+        await expect(canvas.getByRole('button', { name: after })).toHaveFocus();
+        await waitFor(() => expect(field).toHaveAttribute('aria-expanded', 'false'));
+        await waitFor(() => expect(doc.querySelector('.plus-listbox')).toBeNull());
+    }
+};
+
+const MANY = Array.from({ length: 40 }, (_, i) => ({ label: `School ${i + 1}`, value: `school-${i + 1}` }));
+
+/** A long list opens on its chosen row, scrolled into view, and the page stays where it is. */
+export const OpensAtTheChosenRow = () => (
+    <div style={{ ...stack, paddingBlockEnd: '150vh' }}>
+        <TreeSelect label="Site" options={MANY} value="school-35" onValueChange={() => {}} />
+        <Cascader label="School" options={MANY} value={['school-35']} onValueChange={() => {}} />
+    </div>
+);
+
+OpensAtTheChosenRow.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const doc = canvasElement.ownerDocument;
+    for (const name of ['Site', 'School']) {
+        const field = canvas.getByRole('combobox', { name });
+        const top = field.getBoundingClientRect().top;
+        await userEvent.click(field);
+        await waitFor(() => expect(doc.activeElement.textContent).toBe('School 35'));
+        const popup = doc.querySelector('.plus-listbox').getBoundingClientRect();
+        const row = doc.activeElement.getBoundingClientRect();
+        await expect(row.top, `${name}: the row is inside its popup`).toBeGreaterThanOrEqual(popup.top);
+        await expect(row.bottom, `${name}: the row is inside its popup`).toBeLessThanOrEqual(popup.bottom);
+        await expect(field.getBoundingClientRect().top, `${name}: the page did not scroll`).toBe(top);
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(field).toHaveFocus());
+        await waitFor(() => expect(doc.querySelector('.plus-listbox')).toBeNull());
+    }
 };

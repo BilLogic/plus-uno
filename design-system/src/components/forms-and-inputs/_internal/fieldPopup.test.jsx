@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Cascader, DatePicker, Select, TreeSelect, Modal } from '@/components';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
@@ -117,5 +118,89 @@ describe('a popup that is a list', () => {
         const surface = document.querySelector('.plus-listbox');
         expect(surface).not.toHaveAttribute('role');
         expect(surface).not.toHaveAttribute('aria-labelledby');
+    });
+});
+
+/**
+ * Popups with controls of their own, so focus goes into them and has to come back. Tab out past
+ * the last control needs real layout: `TabGoesThroughThePopup` in the keyboard stories covers it.
+ */
+const TREE = [{ value: 'a', label: 'A', children: [{ value: 'a1', label: 'A1' }] }, { value: 'b', label: 'B' }];
+const focusFields = [
+    ['DatePicker', () => <DatePicker aria-label="Field" />],
+    ['DatePicker range with presets', () => <DatePicker presets aria-label="Field" />],
+    ['TreeSelect', () => <TreeSelect label="Field" options={TREE} />],
+    ['Cascader', () => <Cascader label="Field" options={TREE} />],
+];
+
+describe.each(focusFields)('%s popup focus', (_name, field) => {
+    const setup = async () => {
+        const user = userEvent.setup();
+        render(<><button type="button">Before</button>{field()}<button type="button">After</button><p>Page</p></>);
+        const trigger = screen.getByRole('combobox', { name: 'Field' });
+        await user.click(trigger);
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+        const inside = () => Boolean(document.activeElement.closest('.plus-listbox'));
+        /** Puts focus in the popup by Tab from the field, wherever opening left it. */
+        const enter = async () => {
+            act(() => trigger.focus());
+            await user.tab();
+            expect(inside()).toBe(true);
+        };
+        return { user, trigger, inside, enter };
+    };
+
+    it('takes Tab from the field into the open popup', async () => {
+        const { trigger, enter } = await setup();
+        await enter();
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('takes Shift+Tab from the first control back to the field, then closes as focus leaves', async () => {
+        const { user, trigger, enter } = await setup();
+        await enter();
+        await user.tab({ shift: true });
+        expect(trigger).toHaveFocus();
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        await user.tab({ shift: true });
+        expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+    });
+
+    it('gives focus back to the field on Escape and on a press on the empty page', async () => {
+        const { user, trigger, enter } = await setup();
+        await enter();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(trigger).toHaveFocus());
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(trigger);
+        await enter();
+        await user.click(screen.getByText('Page'));
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it('closes only itself on an Escape pressed inside it, in a Modal', async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        render(<Modal open title="Edit" onClose={onClose}>{field()}</Modal>);
+        const trigger = await screen.findByRole('combobox', { name: 'Field' });
+        await user.click(trigger);
+        act(() => trigger.focus());
+        await user.tab();
+        expect(document.activeElement.closest('.plus-listbox')).not.toBeNull();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(trigger).toHaveFocus());
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('leaves focus on another control that was pressed', async () => {
+        const { user, trigger, enter } = await setup();
+        await enter();
+        await user.click(screen.getByRole('button', { name: 'After' }));
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+        expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
     });
 });
