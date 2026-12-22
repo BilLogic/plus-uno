@@ -1,6 +1,13 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
+import {
+    createFileInputController,
+    FileInput,
+    FileInputDropzone,
+    FileInputTrigger,
+} from '@ui-sdk/react/file-input';
+import { acceptedTypes, announceFiles, describeRejection } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
@@ -23,51 +30,58 @@ function collectFileItemStatuses(children, out = []) {
     return out;
 }
 
-/** FileUpload: a form field that opens the platform file or folder picker, accepts drops, and displays chosen FileItem rows below the drop zone. */
+/** FileUpload: a form field that opens the platform file or folder picker, takes drops and pastes, turns away files that break its rules, and displays chosen FileItem rows below the drop zone. */
 const FileUpload = ({
     id,
-    name,
     label,
     labelMarker,
     required = false,
     description,
-    acceptedFormats,
+    accept,
+    multiple = false,
     allowFolders = false,
+    maxFiles,
+    maxSize,
+    minSize,
     disabled = false,
     readOnly = false,
     validation = 'none',
     validationMessage,
     buttonText = 'Choose a file',
     className = '',
-    style,
-    onChange,
-    onDrop,
+    onValueChange,
+    onReject,
+    controller,
     onFocus,
     onBlur,
     children,
+    'aria-label': ariaLabel,
+    'aria-describedby': describedBy,
     ...props
 }) => {
     const [isFocused, setIsFocused] = useState(false);
-    const [isDragOver, setIsDragOver] = useState(false);
-    const dragDepthRef = useRef(0);
-    const fileInputRef = useRef(null);
-    const folderInputRef = useRef(null);
-    /** One id for the label and the file input — see `useFieldId` (#206). */
+    const [refusal, setRefusal] = useState(null);
+    const [ownController] = useState(createFileInputController);
+    const files = controller ?? ownController;
+    /** One id for the label and the button it opens: see `useFieldId` (#206). */
     const fieldId = useFieldId(id);
-    const state = validation;
 
-    const descriptionId = `${fieldId}-description`;
-    const validationId = state !== 'none' && validationMessage
-        ? `${fieldId}-validation`
-        : undefined;
+    const takesMany = Boolean(multiple || allowFolders);
+    const rules = { accept, maxFiles, maxSize, minSize, multiple: takesMany };
 
-    const setFolderInputNode = (node) => {
-        folderInputRef.current = node;
-        if (node) {
-            node.setAttribute('webkitdirectory', '');
-            node.setAttribute('directory', '');
-        }
-    };
+    // A file the field turned away is the newest thing that happened, so it shows until the next files are taken.
+    const state = refusal ? 'invalid' : validation;
+    const message = refusal ?? (validation !== 'none' && validationMessage ? validationMessage : null);
+
+    const types = acceptedTypes(accept);
+    const descriptionText = description || (types.length ? `Accepted formats are ${types.join(', ')}` : null);
+
+    const labelId = `${fieldId}-label`;
+    const actionId = `${fieldId}-action`;
+    const descriptionId = descriptionText ? `${fieldId}-description` : undefined;
+    const requiredId = required ? `${fieldId}-required` : undefined;
+    const validationId = message ? `${fieldId}-validation` : undefined;
+    const descriptions = [describedBy, requiredId, descriptionId, validationId].filter(Boolean).join(' ') || undefined;
 
     const fileItems = useMemo(() => collectFileItemStatuses(children), [children]);
 
@@ -86,76 +100,22 @@ const FileUpload = ({
 
     const handleFocus = (e) => {
         setIsFocused(true);
-        if (onFocus) onFocus(e);
+        onFocus?.(e);
     };
 
     const handleBlur = (e) => {
         setIsFocused(false);
-        if (onBlur) onBlur(e);
+        onBlur?.(e);
     };
 
-    const handleButtonClick = (e) => {
-        e.preventDefault();
-        if (!disabled && !readOnly && fileInputRef.current) {
-            fileInputRef.current.click();
-        }
+    const handleValueChange = (value, details) => {
+        setRefusal(null);
+        onValueChange?.(value, details);
     };
 
-    const handleFolderClick = (e) => {
-        e.preventDefault();
-        if (!disabled && !readOnly && folderInputRef.current) {
-            folderInputRef.current.click();
-        }
-    };
-
-    const handleFileChange = (e) => {
-        if (disabled || readOnly) return;
-        if (onChange) {
-            onChange(e);
-        }
-    };
-
-    const handleDragEnter = (e) => {
-        if (disabled || readOnly) return;
-        e.preventDefault();
-        dragDepthRef.current += 1;
-        setIsDragOver(true);
-    };
-
-    const handleDragOver = (e) => {
-        if (disabled || readOnly) return;
-        e.preventDefault();
-        if (!isDragOver) setIsDragOver(true);
-    };
-
-    const handleDragLeave = (e) => {
-        if (disabled || readOnly) return;
-        e.preventDefault();
-        dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
-        if (dragDepthRef.current === 0) {
-            setIsDragOver(false);
-        }
-    };
-
-    const handleDrop = (e) => {
-        dragDepthRef.current = 0;
-        setIsDragOver(false);
-        if (disabled || readOnly) {
-            e.preventDefault();
-            return;
-        }
-        e.preventDefault();
-        if (onDrop) {
-            onDrop(e);
-            return;
-        }
-        if (onChange && (e.dataTransfer?.files?.length || e.dataTransfer?.items?.length)) {
-            onChange({
-                ...e,
-                dataTransfer: e.dataTransfer,
-                target: { ...e.target, files: e.dataTransfer?.files ?? [] },
-            });
-        }
+    const handleReject = (rejected, details) => {
+        setRefusal(describeRejection(rejected, rules));
+        onReject?.(rejected, details);
     };
 
     const validationIcon = state === 'invalid' ? (
@@ -164,85 +124,131 @@ const FileUpload = ({
         <Icon name="circle-check" />
     ) : null;
 
-    // Build description text
-    const descriptionText = description || (acceptedFormats && acceptedFormats.length > 0
-        ? `Accepted formats are ${acceptedFormats.join(', ')}`
-        : null);
+    // The button is the field's control: the label names it together with its own words, and opens it when pressed.
+    const control = {
+        id: fieldId,
+        'aria-label': ariaLabel,
+        'aria-labelledby': label && !ariaLabel ? `${labelId} ${actionId}` : undefined,
+        'aria-describedby': descriptions,
+        'aria-invalid': state === 'invalid' || undefined,
+    };
 
-    // Build accept attribute for file input (.zip works as an ordinary file when listed)
-    const acceptAttribute = acceptedFormats && acceptedFormats.length > 0
-        ? acceptedFormats.join(',')
-        : undefined;
+    // A read-only field has no button, so the drop zone itself is the named stop for a keyboard and a screen reader.
+    const readOnlyZone = readOnly ? {
+        role: 'group',
+        tabIndex: 0,
+        id: fieldId,
+        'aria-label': ariaLabel ?? (label ? undefined : 'File upload'),
+        'aria-labelledby': label && !ariaLabel ? labelId : undefined,
+        'aria-describedby': descriptions,
+    } : {};
 
-    const multiple = Boolean(allowFolders || props.multiple);
-    const shownMessage = state !== 'none' && validationMessage ? validationMessage : null;
+    const Label = readOnly ? 'span' : 'label';
 
-    const fileInput = useAgentLayer(
+    /*
+     * The frame holds the description and the picker control, like the shared
+     * field box: focus, drag-over and validation outline this whole drop zone,
+     * never the button alone. The label row sits above it; the FileItem list and
+     * the validation message sit below it.
+     *
+     * ui-sdk's file input gives an agent the files and the actions. What the
+     * field asks for, and why it turned a file away, is PLUS's own state.
+     */
+    const dropzone = useAgentLayer(
         {
             name: 'file-upload',
             state: {
-                files: fileItems,
-                accept: acceptAttribute ?? null,
-                multiple,
+                label: typeof label === 'string' ? label : ariaLabel ?? null,
+                accept: types.length ? types.join(', ') : null,
                 required,
                 invalid: state === 'invalid',
-                message: shownMessage,
+                message,
                 disabled,
                 readOnly,
             },
-            actions: {
-                open: () => fileInputRef.current?.click(),
-                addFiles: (files) => {
-                    const list = Array.from(files ?? []);
-                    const nextFiles = multiple ? list : list.slice(0, 1);
-                    if (onChange) {
-                        const target = { files: nextFiles, name, id: fieldId };
-                        onChange({ target, currentTarget: target });
-                    } else {
-                        onDrop?.({ dataTransfer: { files: nextFiles }, preventDefault() {} });
-                    }
-                },
-            },
         },
-        <input
-            ref={fileInputRef}
-            type="file"
-            id={fieldId}
-            name={name}
-            accept={acceptAttribute}
-            multiple={multiple}
-            disabled={disabled}
-            onChange={handleFileChange}
+        <FileInputDropzone
+            {...readOnlyZone}
             onFocus={handleFocus}
             onBlur={handleBlur}
-            onClick={readOnly ? (event) => event.preventDefault() : undefined}
-            onKeyDown={readOnly ? (event) => { if (event.key === 'Enter' || event.key === ' ') event.preventDefault(); } : undefined}
-            className="plus-file-upload-input"
-            aria-label={label ? undefined : 'File upload'}
-            {...props}
-            aria-describedby={[
-                props['aria-describedby'],
-                descriptionText ? descriptionId : undefined,
-                validationId,
-            ].filter(Boolean).join(' ') || undefined}
-            aria-required={required || undefined}
-            aria-invalid={state === 'invalid' || undefined}
-            aria-readonly={readOnly || undefined}
-        />
+            className={[
+                'plus-file-upload-container',
+                disabled ? 'plus-file-upload-disabled' : '',
+                readOnly ? 'plus-file-upload-readonly' : '',
+                state !== 'none' ? `plus-file-upload-${state}` : '',
+                isFocused ? 'plus-file-upload-focused' : '',
+            ].filter(Boolean).join(' ')}
+        >
+            {descriptionText && (
+                <p id={descriptionId} className="plus-file-upload-description">
+                    {descriptionText}
+                </p>
+            )}
+            {/* `aria-required` isn't allowed on a button, so the field says it in its description. */}
+            {required && <span id={requiredId} hidden>Required.</span>}
+
+            {!readOnly && (allowFolders ? (
+                <p className="plus-file-upload-drop-line">
+                    <FileInputTrigger
+                        {...control}
+                        render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action" />}
+                    >
+                        <span id={actionId}>Choose files</span>
+                    </FileInputTrigger>
+                    {' or '}
+                    {/* A browser's picker opens files or folders, never both, so the folder has its own; the field still checks what it finds. */}
+                    <FileInput
+                        directory
+                        disabled={disabled}
+                        render={<span />}
+                        announcement={() => null}
+                        onValueChange={(found, details) => {
+                            details.cancel();
+                            files.addFiles(found, { reason: details.reason, event: details.event });
+                        }}
+                    >
+                        <FileInputTrigger
+                            render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action" />}
+                        >
+                            a folder
+                        </FileInputTrigger>
+                    </FileInput>
+                    , or drop them here
+                </p>
+            ) : (
+                <FileInputTrigger {...control} render={<Button appearance="primary" className="plus-file-upload-button" />}>
+                    <span id={actionId}>{buttonText}</span>
+                </FileInputTrigger>
+            ))}
+        </FileInputDropzone>
     );
 
     return (
         <FileUploadContext.Provider value={contextValue}>
-            <div
-                className={`plus-file-upload-wrapper ${className}`}
-                style={style}
+            <FileInput
+                accept={accept}
+                multiple={takesMany}
+                maxFiles={maxFiles}
+                maxSize={maxSize}
+                minSize={minSize}
+                disabled={disabled || readOnly}
+                controller={files}
+                onValueChange={handleValueChange}
+                onReject={handleReject}
+                announcement={(change) => announceFiles(change, rules)}
+                {...props}
+                className={`plus-file-upload-wrapper ${className}`.trim()}
             >
                 {(label || batchStatus) && (
                     <div className="plus-file-upload-label-row">
                         {label && (
-                            <label htmlFor={fieldId} className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}>
+                            <Label
+                                id={labelId}
+                                htmlFor={readOnly ? undefined : fieldId}
+                                className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}
+                            >
                                 {label}<LabelMarker marker={labelMarker} required={required} />
-                            </label>
+                            </Label>
                         )}
                         {batchStatus && (
                             <span className="plus-file-upload-batch-status" role="status" aria-live="polite">
@@ -252,87 +258,7 @@ const FileUpload = ({
                     </div>
                 )}
 
-                {/*
-                 * The frame holds the description and the picker control, like the
-                 * shared field box: focus, drag-over and validation outline this whole
-                 * drop zone, never the button alone. The label row sits above it; the
-                 * FileItem list and the validation message sit below it.
-                 */}
-                <div
-                    onDragEnter={handleDragEnter}
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    className={[
-                        'plus-file-upload-container',
-                        disabled ? 'plus-file-upload-disabled' : '',
-                        readOnly ? 'plus-file-upload-readonly' : '',
-                        state !== 'none' ? `plus-file-upload-${state}` : '',
-                        isFocused ? 'plus-file-upload-focused' : '',
-                        isDragOver ? 'plus-file-upload-drag-over' : '',
-                    ].filter(Boolean).join(' ')}
-                >
-                    {descriptionText && (
-                        <p id={descriptionId} className="plus-file-upload-description">
-                            {descriptionText}
-                        </p>
-                    )}
-
-                    <div className="plus-file-upload-button-container">
-                        {fileInput}
-                        {allowFolders && (
-                            <input
-                                ref={setFolderInputNode}
-                                type="file"
-                                multiple
-                                tabIndex={-1}
-                                aria-hidden="true"
-                                disabled={disabled}
-                                onChange={handleFileChange}
-                                className="plus-file-upload-input"
-                            />
-                        )}
-                        {!readOnly && (
-                            allowFolders ? (
-                                <p className="plus-file-upload-drop-line">
-                                    <Button
-                                        appearance="subtle"
-                                        spacing="compact"
-                                        className="plus-file-upload-inline-action"
-                                        disabled={disabled}
-                                        onClick={handleButtonClick}
-                                        onFocus={handleFocus}
-                                        onBlur={handleBlur}
-                                    >
-                                        Choose files
-                                    </Button>
-                                    {' or '}
-                                    <Button
-                                        appearance="subtle"
-                                        spacing="compact"
-                                        className="plus-file-upload-inline-action"
-                                        disabled={disabled}
-                                        onClick={handleFolderClick}
-                                        onFocus={handleFocus}
-                                        onBlur={handleBlur}
-                                    >
-                                        a folder
-                                    </Button>
-                                    , or drop them here
-                                </p>
-                            ) : (
-                                <Button
-                                    text={buttonText}
-                                    appearance="primary"
-                                    disabled={disabled}
-                                    onClick={handleButtonClick}
-                                    onFocus={handleFocus}
-                                    onBlur={handleBlur}
-                                />
-                            )
-                        )}
-                    </div>
-                </div>
+                {dropzone}
 
                 {children && (
                     <div className="plus-file-upload-files">
@@ -340,34 +266,50 @@ const FileUpload = ({
                     </div>
                 )}
 
-                {state !== 'none' && validationMessage && (
+                {message && (
                     <div
                         id={validationId}
                         className={`plus-file-upload-validation plus-file-upload-validation-${state}`}
                     >
                         {validationIcon}
-                        <span className="plus-file-upload-validation-message">{validationMessage}</span>
+                        <span className="plus-file-upload-validation-message">{message}</span>
                     </div>
                 )}
-            </div>
+            </FileInput>
         </FileUploadContext.Provider>
     );
 };
 
 FileUpload.propTypes = {
     id: PropTypes.string,
+    /** Submits the files with a form under this name. Pass `value` too when a person can remove a file. */
     name: PropTypes.string,
-    /** The visible label above the field. Without one, the file input is named "File upload". */
+    /** The visible label above the field. Pressing it opens the picker. Without one, the button is named by its own words. */
     label: PropTypes.node,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
-    /** Sets `aria-required` on the file input. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    /** Tells a screen reader the field is required. It does not block the form. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** Help text inside the field, such as size limits. When omitted, it is built from `acceptedFormats`. */
+    /** Help text inside the field, such as size limits. When omitted, it is built from `accept`. */
     description: PropTypes.string,
-    acceptedFormats: PropTypes.arrayOf(PropTypes.string),
-    /** Shows the `"Choose files or a folder, or drop them here"` line and enables picking or dropping a folder. */
+    /** File types to take, such as `['.csv']`, `'image/*'` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so. */
+    accept: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)]),
+    /** Takes more than one file. New files join the ones already there. */
+    multiple: PropTypes.bool,
+    /** Shows the `"Choose files or a folder, or drop them here"` line and adds a second picker for a folder. Turns on `multiple`. */
     allowFolders: PropTypes.bool,
+    /** The most files the field takes in all. */
+    maxFiles: PropTypes.number,
+    /** The largest file taken, in bytes. */
+    maxSize: PropTypes.number,
+    /** The smallest file taken, in bytes. */
+    minSize: PropTypes.number,
+    /** Your own check on each file. Return a full sentence saying what to do and the file is turned away with it. */
+    validate: PropTypes.func,
+    /** The files, when you hold them. */
+    value: PropTypes.array,
+    /** The files at first. A form reset returns to them. */
+    defaultValue: PropTypes.array,
     /** Disables the picker controls and file input and dims the field and its FileItem rows. */
     disabled: PropTypes.bool,
     /** Shows the field and its files without a way to choose or remove files. */
@@ -380,9 +322,12 @@ FileUpload.propTypes = {
     buttonText: PropTypes.string,
     className: PropTypes.string,
     style: PropTypes.object,
-    onChange: PropTypes.func,
-    /** Called with the drop event when files or folders are dropped onto the drop zone. */
-    onDrop: PropTypes.func,
+    /** Called with every file the field holds, and what changed: `details.added`, `details.removed` and `details.reason`. */
+    onValueChange: PropTypes.func,
+    /** Called with the files that were turned away, each with its `reasons`. The field already shows the message. */
+    onReject: PropTypes.func,
+    /** Opens the picker or adds files from elsewhere, from ui-sdk's `createFileInputController()`. */
+    controller: PropTypes.object,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func,
     /** The uploaded-file list (`FileItem` rows), shown below the drop zone and outside the frame. */

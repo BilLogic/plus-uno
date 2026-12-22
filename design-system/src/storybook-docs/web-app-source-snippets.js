@@ -266,7 +266,7 @@ export const webAppSourceSnippets = {
         '<FileUpload',
         '  id="file-upload-overview"',
         '  label="Upload files"',
-        '  acceptedFormats={formats}',
+        '  accept={formats}',
         '  buttonText="Choose a file"',
         '/>'
     ]),

@@ -329,52 +329,45 @@ describe('agent layer across PLUS components', () => {
         expect(bareDisabled.actions).toEqual([]);
     });
 
-    it('FileUpload exposes file state, open/addFiles actions, and disabled', async () => {
+    it('FileUpload exposes its rules, takes files, and says why one was turned away', async () => {
         const agent = createAgent();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
         const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
+        const find = (component) => agent.snapshot().find((item) => item.component === component);
 
         const { rerender } = render(
-            <FileUpload
-                label="Attachments"
-                acceptedFormats={['.pdf']}
-                multiple
-                required
-                validation="invalid"
-                validationMessage="Upload failed"
-                onChange={onChange}
-            >
-                <FileItem name="notes.pdf" status="done" />
-            </FileUpload>
+            <FileUpload label="Attachments" accept={['.pdf']} multiple required onValueChange={onValueChange} />
         );
 
-        const entry = agent.snapshot().find((item) => item.component === 'file-upload');
-        expect(entry).toMatchObject({
-            component: 'file-upload',
+        expect(find('file-upload')).toMatchObject({
             label: 'Attachments',
-            files: [{ name: 'notes.pdf', status: 'done' }],
             accept: '.pdf',
-            multiple: true,
             required: true,
-            invalid: true,
-            message: 'Upload failed',
+            invalid: false,
+            message: null,
             disabled: false,
             readOnly: false,
-            actions: ['open', 'addFiles'],
         });
+        const { ref } = find('file-input');
 
-        await agent.act({ steps: [{ ref: entry.ref, action: 'open', args: [] }] });
+        await agent.act({ steps: [{ ref: find('button').ref, action: 'press' }] });
         expect(clickSpy).toHaveBeenCalledTimes(1);
 
         const file = new File(['hello'], 'hello.pdf', { type: 'application/pdf' });
-        await agent.act({ steps: [{ ref: entry.ref, action: 'addFiles', args: [[file]] }] });
-        expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange.mock.calls[0][0].target.files).toEqual([file]);
+        await agent.act({ steps: [{ ref, action: 'addFiles', args: [[file]] }] });
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange.mock.calls[0][0]).toEqual([file]);
+
+        await agent.act({ steps: [{ ref, action: 'addFiles', args: [[new File(['x'], 'virus.exe')]] }] });
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(find('file-upload')).toMatchObject({
+            invalid: true,
+            message: "virus.exe wasn't added. Choose a .pdf file.",
+        });
 
         rerender(<FileUpload label="Attachments" disabled />);
-        const disabledEntry = agent.snapshot().find((item) => item.component === 'file-upload');
-        expect(disabledEntry.disabled).toBe(true);
-        expect(disabledEntry.actions).toEqual([]);
+        expect(find('file-upload').disabled).toBe(true);
+        expect(find('file-input').actions).toEqual([]);
     });
 
     it('InlineEdit exposes state and drives edit, change, confirm, and cancel', async () => {

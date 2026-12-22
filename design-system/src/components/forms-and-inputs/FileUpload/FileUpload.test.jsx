@@ -15,7 +15,7 @@ describe('FileUpload', () => {
         );
         const files = container.querySelector('.plus-file-upload-files');
         expect(files).toContainElement(screen.getByText('zoom_0.mp4'));
-        const button = screen.getByRole('button', { name: 'Choose a file' });
+        const button = screen.getByRole('button', { name: /Choose a file$/ });
         expect(button.compareDocumentPosition(files) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
@@ -38,7 +38,7 @@ describe('FileUpload', () => {
         const field = container.querySelector('.plus-file-upload-container');
         expect(field).toHaveClass('plus-file-upload-invalid');
         expect(field).toContainElement(screen.getByText('PDF, up to 10 MB'));
-        expect(field).toContainElement(screen.getByRole('button', { name: 'Choose a file' }));
+        expect(field).toContainElement(screen.getByRole('button', { name: /Choose a file$/ }));
         expect(field).not.toContainElement(screen.getByText('Recording'));
         expect(field).not.toContainElement(screen.getByText('big.pdf'));
         expect(field).not.toContainElement(screen.getByText('Too large'));
@@ -55,37 +55,43 @@ describe('FileUpload', () => {
         );
         expect(container.querySelector('.plus-file-upload-container')).toHaveClass('plus-file-upload-valid');
         expect(screen.getByText('Looks good').parentElement).toHaveClass('plus-file-upload-validation-valid');
-        expect(screen.getByRole('button', { name: 'Choose a file' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: /Choose a file$/ })).toBeEnabled();
     });
 
     it('shows the files but offers no way to choose one when read-only', () => {
-        const onChange = vi.fn();
         const { container } = render(
-            <FileUpload label="Recording" readOnly onChange={onChange}>
+            <FileUpload label="Recording" readOnly>
                 <span>zoom_0.mp4</span>
             </FileUpload>
         );
-        expect(screen.queryByRole('button', { name: 'Choose a file' })).toBeNull();
+        expect(screen.queryByRole('button', { name: /Choose a file$/ })).toBeNull();
         expect(container.querySelector('.plus-file-upload-container')).toHaveClass('plus-file-upload-readonly');
-        expect(container.querySelector('input[type="file"]')).toHaveAttribute('aria-readonly', 'true');
         expect(screen.getByText('zoom_0.mp4')).toBeInTheDocument();
     });
 
-    it('keeps a read-only field in the tab order and does not open the picker', () => {
-        const { container } = render(<FileUpload label="Recording" readOnly />);
-        const input = container.querySelector('input[type="file"]');
-        expect(input.tabIndex).toBeGreaterThanOrEqual(0);
-        expect(input).not.toBeDisabled();
-        const pressed = fireEvent.keyDown(input, { key: 'Enter' });
-        expect(pressed).toBe(false);
+    it('keeps a read-only field in the tab order, named and described, and takes no files', () => {
+        const onValueChange = vi.fn();
+        const { container } = render(
+            <FileUpload label="Recording" description="Uploaded after the session." readOnly onValueChange={onValueChange} />
+        );
+        const zone = screen.getByRole('group', { name: 'Recording' });
+        expect(zone.tabIndex).toBe(0);
+        expect(zone).toHaveAccessibleDescription('Uploaded after the session.');
+        fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [new File(['x'], 'a.mp4')] } });
+        expect(onValueChange).not.toHaveBeenCalled();
     });
 
-    it('labels the file input with a plain label element', () => {
-        render(<FileUpload id="rec" label="Recording" />);
+    it('names the button with the label and its own words, and opens the picker from the label', () => {
+        const { container } = render(<FileUpload id="rec" label="Recording" required description="MP4, up to 1 GB." />);
         const label = screen.getByText('Recording');
         expect(label.tagName).toBe('LABEL');
         expect(label).toHaveAttribute('for', 'rec');
-        expect(label).not.toHaveClass('form-label');
+        const button = screen.getByRole('button', { name: 'Recording Choose a file' });
+        expect(button).toHaveAttribute('id', 'rec');
+        expect(button).toHaveAccessibleDescription('Required. MP4, up to 1 GB.');
+        const open = vi.spyOn(container.querySelector('input[type="file"]'), 'click');
+        fireEvent.click(label);
+        expect(open).toHaveBeenCalledTimes(1);
     });
 
     it('renders the folder picker control and drop line when allowFolders is true', () => {
@@ -101,7 +107,7 @@ describe('FileUpload', () => {
         expect(folderInput).toBeTruthy();
 
         const folderSpy = vi.spyOn(folderInput, 'click');
-        fireEvent.click(screen.getByRole('button', { name: /folder/i }));
+        fireEvent.click(screen.getByRole('button', { name: 'a folder' }));
         expect(folderSpy).toHaveBeenCalledTimes(1);
 
         const fileInput = Array.from(inputs).find((el) => !el.hasAttribute('webkitdirectory'));
@@ -134,9 +140,9 @@ describe('FileUpload', () => {
         expect(screen.queryByText(/Uploading \d+ of \d+/)).toBeNull();
     });
 
-    it('accepts .zip as an ordinary file when included in acceptedFormats', () => {
+    it('accepts .zip as an ordinary file when included in accept', () => {
         const { container } = render(
-            <FileUpload label="Export" acceptedFormats={['.zip', '.mp4']} />
+            <FileUpload label="Export" accept={['.zip', '.mp4']} />
         );
         expect(container.querySelector('input[type="file"]')).toHaveAttribute('accept', '.zip,.mp4');
     });
@@ -157,14 +163,78 @@ describe('FileUpload', () => {
         expect(screen.queryByRole('button', { name: /remove/i })).toBeNull();
     });
 
-    it('highlights the drop zone during drag-over and clears on drag-leave', () => {
-        const { container } = render(<FileUpload label="Session recordings" allowFolders />);
-        const zone = container.querySelector('.plus-file-upload-container');
+    describe('the files it takes', () => {
+        const file = (name, type = '') => new File(['x'], name, { type });
+        const drag = (...files) => ({
+            dataTransfer: {
+                types: ['Files'],
+                files,
+                items: files.map((f) => ({ kind: 'file', type: f.type, getAsFile: () => f, webkitGetAsEntry: () => null })),
+            },
+        });
+        const zoneOf = (container) => container.querySelector('.plus-file-upload-container');
 
-        fireEvent.dragEnter(zone);
-        expect(zone).toHaveClass('plus-file-upload-drag-over');
+        it('shows what a drop would do, and clears when the drag leaves', () => {
+            const { container } = render(<FileUpload label="Roster" accept=".csv" />);
+            const zone = zoneOf(container);
 
-        fireEvent.dragLeave(zone);
-        expect(zone).not.toHaveClass('plus-file-upload-drag-over');
+            fireEvent.dragEnter(zone, drag(file('a.csv', 'text/csv')));
+            expect(zone).toHaveAttribute('data-dragging');
+            expect(zone).not.toHaveAttribute('data-drag-reject');
+            fireEvent.dragLeave(zone, drag());
+            expect(zone).not.toHaveAttribute('data-dragging');
+
+            fireEvent.dragEnter(zone, drag(file('a.pdf', 'application/pdf')));
+            expect(zone).toHaveAttribute('data-drag-reject');
+        });
+
+        it('turns away a dropped file of another type and says so, until a good one arrives', () => {
+            const onValueChange = vi.fn();
+            const onReject = vi.fn();
+            const { container } = render(
+                <FileUpload label="Roster" accept=".csv" onValueChange={onValueChange} onReject={onReject} />
+            );
+            const zone = zoneOf(container);
+
+            fireEvent.drop(zone, drag(file('roster.pdf', 'application/pdf')));
+            expect(onValueChange).not.toHaveBeenCalled();
+            expect(onReject.mock.calls[0][0]).toMatchObject([{ reasons: ['file-type'] }]);
+            expect(screen.getByText("roster.pdf wasn't added. Choose a .csv file.")).toBeInTheDocument();
+            const button = screen.getByRole('button', { name: /Choose a file$/ });
+            expect(button).toHaveAttribute('aria-invalid', 'true');
+            expect(button).toHaveAccessibleDescription(/roster\.pdf wasn't added/);
+
+            const good = file('roster.csv', 'text/csv');
+            fireEvent.drop(zone, drag(good));
+            expect(onValueChange.mock.calls[0][0]).toEqual([good]);
+            expect(screen.queryByText(/wasn't added/)).toBeNull();
+        });
+
+        it('checks files from the picker too, where a person can override the filter', () => {
+            const onValueChange = vi.fn();
+            const { container } = render(<FileUpload label="Roster" accept=".csv" onValueChange={onValueChange} />);
+            fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [file('roster.pdf')] } });
+            expect(onValueChange).not.toHaveBeenCalled();
+            expect(screen.getByText(/roster\.pdf wasn't added/)).toBeInTheDocument();
+        });
+
+        it("holds a folder's files to the same rules as the rest", () => {
+            const onValueChange = vi.fn();
+            const { container } = render(
+                <FileUpload label="Recordings" accept=".mp4" allowFolders onValueChange={onValueChange} />
+            );
+            const good = file('zoom_0.mp4');
+            fireEvent.change(container.querySelector('input[webkitdirectory]'), { target: { files: [good, file('recording.conf')] } });
+            expect(onValueChange).toHaveBeenCalledTimes(1);
+            expect(onValueChange.mock.calls[0][0]).toEqual([good]);
+            expect(screen.getByText("recording.conf wasn't added. Choose a .mp4 file.")).toBeInTheDocument();
+        });
+
+        it('takes nothing while disabled', () => {
+            const onValueChange = vi.fn();
+            const { container } = render(<FileUpload label="Roster" disabled onValueChange={onValueChange} />);
+            fireEvent.drop(zoneOf(container), drag(file('a.csv')));
+            expect(onValueChange).not.toHaveBeenCalled();
+        });
     });
 });

@@ -6,7 +6,9 @@
  * using PLUS Design System tokens.
  */
 
+// ui-sdk's own hidden file input sits inside, out of the flow.
 .plus-file-upload-wrapper {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--stack-sm);
@@ -51,9 +53,15 @@
         box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-background-success-subtler);
     }
 
-    &.plus-file-upload-drag-over {
+    &[data-dragging] {
         background-color: var(--ds-background-brand-subtlest);
         border-color: var(--ds-border-brand);
+    }
+
+    // A file of a type this field doesn't take is over it.
+    &[data-drag-reject] {
+        background-color: var(--ds-background-danger-subtler);
+        border-color: var(--ds-border-danger);
     }
 
     // Focus comes last so the ring stays visible on an invalid or valid field;
@@ -101,10 +109,8 @@
     color: var(--ds-text-subtle);
 }
 
-.plus-file-upload-button-container {
-    position: relative;
-    display: inline-flex;
-    width: fit-content;
+.plus-file-upload-button {
+    align-self: flex-start;
 }
 
 .plus-file-upload-drop-line {
@@ -145,15 +151,6 @@
         background-color: transparent;
         color: var(--ds-text-disabled);
     }
-}
-
-.plus-file-upload-input {
-    position: absolute;
-    width: 0;
-    height: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
 }
 
 // Uploaded-file list, below the framed drop zone

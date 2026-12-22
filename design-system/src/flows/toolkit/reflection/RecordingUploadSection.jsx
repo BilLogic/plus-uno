@@ -61,10 +61,7 @@ const RecordingUploadSection = ({
         return () => clearTimeout(timer);
     }, [state, percent]);
 
-    const pick = (event) => {
-        if (!event?.target?.files?.length) return;
-        onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
-    };
+    const pick = () => onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
     const remove = () => onChange({ state: 'none', percent: 0 });
     const hasFiles = ['uploading', 'failed', 'uploaded'].includes(state);
 
@@ -78,7 +75,7 @@ const RecordingUploadSection = ({
                 disabled={disabled}
                 validation={validation}
                 validationMessage={validationMessage}
-                onChange={pick}
+                onValueChange={pick}
             />
             {children}
             {hasFiles ? (

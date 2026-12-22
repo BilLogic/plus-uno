@@ -13078,6 +13078,7 @@
    * using PLUS Design System tokens.
    */
   .plus-file-upload-wrapper {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--stack-sm);
@@ -13113,9 +13114,13 @@
     border-color: var(--ds-border-success);
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-background-success-subtler);
   }
-  .plus-file-upload-container.plus-file-upload-drag-over {
+  .plus-file-upload-container[data-dragging] {
     background-color: var(--ds-background-brand-subtlest);
     border-color: var(--ds-border-brand);
+  }
+  .plus-file-upload-container[data-drag-reject] {
+    background-color: var(--ds-background-danger-subtler);
+    border-color: var(--ds-border-danger);
   }
   .plus-file-upload-container.plus-file-upload-focused {
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
@@ -13150,10 +13155,8 @@
   .plus-file-upload-disabled .plus-file-upload-description {
     color: var(--ds-text-subtle);
   }
-  .plus-file-upload-button-container {
-    position: relative;
-    display: inline-flex;
-    width: fit-content;
+  .plus-file-upload-button {
+    align-self: flex-start;
   }
   .plus-file-upload-drop-line {
     margin: 0;
@@ -13190,14 +13193,6 @@
   .plus-file-upload-inline-action.plus-btn:disabled {
     background-color: transparent;
     color: var(--ds-text-disabled);
-  }
-  .plus-file-upload-input {
-    position: absolute;
-    width: 0;
-    height: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
   }
   .plus-file-upload-files {
     display: flex;
