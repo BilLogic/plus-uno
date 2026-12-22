@@ -17,7 +17,7 @@ How it runs:
 - `npm run check:ds-usage -- <paths…>`: those files or directories, each held to zero.
 - `npm run check:ds-usage -- --all`: everything, against `scripts/baselines/ds-usage.json`. A `<rule> <path>` count may only fall; `-- --update` records a fall.
 - `--json` prints the same findings as data.
-- `--fix`, with any of these, first swaps each ui-sdk import that has one clear PLUS twin (`ds/use-plus-twin`), then checks.
+- `--fix`, with any of these, first swaps each ui-sdk import it can prove a swap for (`ds/use-plus-twin`), then checks.
 
 Rules at level **fail** block; rules at level **warn** print and let the run pass.
 
@@ -128,13 +128,24 @@ Pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings th
 
 Use the PLUS component the fix names. Where the fix names several, choose by what the person needs.
 
-`npm run check:ds-usage -- --fix` makes the swap when there is one twin and both sides are one element (`button`, `toggle`, `separator`): it rewrites the import and the tags, and renames each prop whose PLUS name is known. A prop with no PLUS name stays as written under its ui-sdk name, and `ds/no-unknown-prop` fails on it until a person replaces it. Every other import is left alone: a ui-sdk component built from pieces, one read as a value or given a spread or a function as `className`, `style` or `children`, and a Toggle with no `pressed`.
+An `export … from '@ui-sdk/react/…'` and an `import()` of one count too.
+
+`npm run check:ds-usage -- --fix` swaps only what it can prove safe, for the ui-sdk components that are one element on both sides (`button`, `toggle`, `separator`). It rewrites the import and the tags, and renames each prop whose PLUS name is known. A prop with no PLUS name stays as written under its ui-sdk name, and `ds/no-unknown-prop` fails on it until a person replaces it.
+
+It leaves the rest in place, and the finding says what to change by hand:
+
+- the ui-sdk name appears anywhere but a tag it can read, or the PLUS name is already a word in the file;
+- a spread, a regex in a prop, a `className` that isn't a string, a `style` that isn't an object, or children that are one `{value}`: any of these may hide a function;
+- a prop that means something else on the PLUS component, such as `href`;
+- a `title` beside `disabled`, which the PLUS button drops;
+- a Separator with children;
+- a Toggle with a `role`, or whose `pressed` may be something other than `true` or `false`.
 
 ## ds/no-hand-made-behavior
 
 **fail.** Behavior ui-sdk ships, built from raw elements:
 
-- `role="listbox"` typed on an element;
-- the browser's own drag attributes on a raw element: `draggable`, `onDragStart`, `onDrag`, `onDragEnd`, `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop`. `draggable={false}` passes.
+- `role="listbox"` typed on a raw element, in a file that doesn't build on ui-sdk;
+- the browser's own drag attributes on a raw element: `draggable`, `onDragStart`, `onDrag`, `onDragEnd`, `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop`. Turning a drag off passes (`draggable={false}`, or an `onDragStart` that only prevents the default), as does `draggable` on a link or a picture, which the browser drags anyway.
 
 Use `Select`, `PopupSelect` or `SearchField` for a list of options, `SortableList` to put a list in order, and `FileUpload` to take files. For anything else, build on ui-sdk by `docs/engineering/ui-sdk.md`: `listbox` for a list that stays open, `bindDrag` for a drag. A native drag has no keyboard way to do it, and a typed `listbox` role promises arrow keys nobody wrote.

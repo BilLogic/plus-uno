@@ -20,6 +20,7 @@ import {
     toDate,
 } from './fixtures.js';
 import { formatHour } from '../shared/sessionTimes.js';
+import './TodayCard.scss';
 
 /** Hours on the day timeline track: 8 AM to 5 PM. */
 const TIMELINE_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
@@ -566,6 +567,7 @@ const TodayCard = ({
                                             return (
                                                 <Tooltip key={sess.id} text={`${sess.teacher}: ${sess.time}`}>
                                                     <Button
+                                                        className="plus-today-session"
                                                         data-testid={`session-bar-${sess.id}`}
                                                         text={pillName}
                                                         spacing="compact"

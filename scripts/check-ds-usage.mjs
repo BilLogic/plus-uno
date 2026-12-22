@@ -240,6 +240,9 @@ export function fixFiles(repoRoot, files, factsRoot = repoRoot) {
   });
 }
 
+/** A finding's fix, with the command that makes it. `ds check` and `ds_check` run where that command may not be. */
+export const fixOf = (f) => `${f.fix}${f.fixable ? ' (`npm run check:ds-usage -- --fix` makes the swap)' : ''}`;
+
 const keyOf = (f) => `${f.rule} ${f.file}`;
 
 /** `<rule> <path>` -> count of fail-level escapes. */
@@ -282,7 +285,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   const findings = verdict.blocking.map((f) => ({
     file: f.file,
     line: f.line,
-    message: `${f.rule}  ${f.message} -> ${f.fix} (${docLink(f.rule)})`,
+    message: `${f.rule}  ${f.message} -> ${fixOf(f)} (${docLink(f.rule)})`,
   }));
   if (verdict.absent) findings.push({ message: verdict.absent });
   for (const { key, recorded } of verdict.stale) {
@@ -323,7 +326,7 @@ function record(repoRoot) {
 }
 
 const print = (f) =>
-  `${f.file}:${f.line}:${f.col}  ${f.rule}  ${f.message}\n    -> ${f.fix}\n    see ${docLink(f.rule)}`;
+  `${f.file}:${f.line}:${f.col}  ${f.rule}  ${f.message}\n    -> ${fixOf(f)}\n    see ${docLink(f.rule)}`;
 
 function cli(argv) {
   const given = argv.filter((a) => !a.startsWith('--'));

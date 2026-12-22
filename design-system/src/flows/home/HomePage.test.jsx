@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import HomePage, { HomePageBody } from './HomePage.jsx';
@@ -205,6 +206,17 @@ describe('HomePageBody', () => {
             // Card details now follow Alvarez
             expect(screen.getByText('Lincoln Middle, Alvarez')).toBeInTheDocument();
             expect(screen.getByText('1:40–2:40 PM')).toBeInTheDocument();
+        });
+
+        it('lets an agent select a session', async () => {
+            const agent = createAgent();
+            const onSelect = vi.fn();
+            render(<TodayCard now={DEFAULT_NOW} session={HOME_SESSION_TWO_SESSIONS} onSelectSession={onSelect} />);
+
+            expect(await agent.act({ steps: [{ ref: 'Alvarez', action: 'setPressed', args: [true] }] })).toMatchObject({ ok: true });
+            expect(onSelect).toHaveBeenCalledExactlyOnceWith('alvarez', expect.objectContaining({ id: 'alvarez' }));
+            expect(screen.getByRole('button', { name: 'Alvarez', pressed: true })).toBeInTheDocument();
+            expect(screen.getByText('Lincoln Middle, Alvarez')).toBeInTheDocument();
         });
 
         it('respects controlled selectedSessionId prop', async () => {

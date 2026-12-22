@@ -235,7 +235,8 @@ const didYouMean = (name, candidates, otherwise) => {
  * Every escape in one file.
  * @param {{path: string, text: string}} file
  * @param {ReturnType<typeof contextFrom>} ctx
- * @returns {{rule: string, level: 'fail'|'warn', file: string, line: number, col: number, message: string, fix: string}[]}
+ * @returns {{rule: string, level: 'fail'|'warn', file: string, line: number, col: number, message: string, fix: string, fixable?: true}[]}
+ *   `fixable`: `check:ds-usage -- --fix` makes this one's swap.
  */
 export function escapesIn({ path, text: raw, page = isPageModule(path), fragment = false }, ctx) {
   if (path.endsWith('.mdx')) {
@@ -256,9 +257,9 @@ export function escapesIn({ path, text: raw, page = isPageModule(path), fragment
   }
   const text = blankComments(raw);
   const found = [];
-  const add = (rule, index, message, fix, level = RULES[rule].level) => {
+  const add = (rule, index, message, fix, level = RULES[rule].level, more = {}) => {
     const { line, col } = positionAt(text, index);
-    found.push({ rule, level, file: path, line, col, message, fix });
+    found.push({ rule, level, file: path, line, col, message, fix, ...more });
   };
 
   // DS implementation styles own their dimensions and colors. Only motion is
@@ -428,7 +429,7 @@ function scriptEscapes(text, ctx, add, fragment, path) {
   tableHeadEscapes(text, elements, importedNames, namespaces, declared, add);
   frameSidebarEscapes(elements, importedNames, namespaces, declared, add);
   twinEscapes(text, path, imports, elements, ctx, add);
-  handMadeEscapes(path, elements, add);
+  handMadeEscapes(text, path, elements, imports.some(buildsOnUiSdk), add);
 
   for (const obj of styleObjectsOf(text)) {
     for (const { key, value, index } of obj.properties) {

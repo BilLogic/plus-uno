@@ -3827,7 +3827,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles.",
+					"description": "Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles.",
 					"deprecated": null
 				},
 				{
@@ -4128,7 +4128,7 @@
 					"| `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers. |\n",
 					"| `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |\n",
 					"| `className` | string | — | Extra class names added to the button element beside the component's own. |\n",
-					"| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |\n",
+					"| `onClick` | func | — | Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |\n",
 					"| `disabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |\n",
 					"| `focusableWhenDisabled` | bool | — | Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. |\n",
 					"| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |\n",
@@ -92631,8 +92631,8 @@
 				"\n",
 				"**fail.** Behavior ui-sdk ships, built from raw elements:\n",
 				"\n",
-				"- `role=\"listbox\"` typed on an element;\n",
-				"- the browser's own drag attributes on a raw element: `draggable`, `onDragStart`, `onDrag`, `onDragEnd`, `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop`. `draggable={false}` passes.\n",
+				"- `role=\"listbox\"` typed on a raw element, in a file that doesn't build on ui-sdk;\n",
+				"- the browser's own drag attributes on a raw element: `draggable`, `onDragStart`, `onDrag`, `onDragEnd`, `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop`. Turning a drag off passes (`draggable={false}`, or an `onDragStart` that only prevents the default), as does `draggable` on a link or a picture, which the browser drags anyway.\n",
 				"\n",
 				"Use `Select`, `PopupSelect` or `SearchField` for a list of options, `SortableList` to put a list in order, and `FileUpload` to take files. For anything else, build on ui-sdk by `docs/engineering/ui-sdk.md`: `listbox` for a list that stays open, `bindDrag` for a drag. A native drag has no keyboard way to do it, and a typed `listbox` role promises arrow keys nobody wrote."
 			]
@@ -92757,7 +92757,18 @@
 				"\n",
 				"Use the PLUS component the fix names. Where the fix names several, choose by what the person needs.\n",
 				"\n",
-				"`npm run check:ds-usage -- --fix` makes the swap when there is one twin and both sides are one element (`button`, `toggle`, `separator`): it rewrites the import and the tags, and renames each prop whose PLUS name is known. A prop with no PLUS name stays as written under its ui-sdk name, and `ds/no-unknown-prop` fails on it until a person replaces it. Every other import is left alone: a ui-sdk component built from pieces, one read as a value or given a spread or a function as `className`, `style` or `children`, and a Toggle with no `pressed`."
+				"An `export … from '@ui-sdk/react/…'` and an `import()` of one count too.\n",
+				"\n",
+				"`npm run check:ds-usage -- --fix` swaps only what it can prove safe, for the ui-sdk components that are one element on both sides (`button`, `toggle`, `separator`). It rewrites the import and the tags, and renames each prop whose PLUS name is known. A prop with no PLUS name stays as written under its ui-sdk name, and `ds/no-unknown-prop` fails on it until a person replaces it.\n",
+				"\n",
+				"It leaves the rest in place, and the finding says what to change by hand:\n",
+				"\n",
+				"- the ui-sdk name appears anywhere but a tag it can read, or the PLUS name is already a word in the file;\n",
+				"- a spread, a regex in a prop, a `className` that isn't a string, a `style` that isn't an object, or children that are one `{value}`: any of these may hide a function;\n",
+				"- a prop that means something else on the PLUS component, such as `href`;\n",
+				"- a `title` beside `disabled`, which the PLUS button drops;\n",
+				"- a Separator with children;\n",
+				"- a Toggle with a `role`, or whose `pressed` may be something other than `true` or `false`."
 			]
 		}
 	}

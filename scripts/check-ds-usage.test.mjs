@@ -55,7 +55,7 @@ test('--fix rewrites a ui-sdk import to its PLUS twin in the file, and what it c
     assert.deepEqual(fixFiles(dir, ['Bar.jsx', 'Mute.jsx'], ROOT), [{ file: 'Mute.jsx', sdk: 'toggle', name: 'Button', left: ['onPressedChange'] }]);
     const text = fs.readFileSync(path.join(dir, 'Mute.jsx'), 'utf8');
     assert.match(text, /^import \{ Button \} from '@\/components';$/m);
-    assert.match(text, /<Button isSelected=\{isMuted\} onPressedChange=\{onMute\}>Mute<\/Button>/);
+    assert.match(text, /<Button isSelected=\{!isSoundOn\} onPressedChange=\{onMute\}>Mute<\/Button>/);
     assert.deepEqual(escapes(dir, ['Bar.jsx', 'Mute.jsx'], ROOT).map((f) => f.message), ['`Button` has no prop `onPressedChange`']);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
