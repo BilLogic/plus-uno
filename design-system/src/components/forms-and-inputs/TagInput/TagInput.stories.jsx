@@ -4,6 +4,7 @@ import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid } from '../_internal/fieldStatePlays';
+import { heard } from '@/lib/heard';
 import TagInput from './TagInput';
 import { MANY_TAGS, expectNoSilentClip, expectInsideWell, expectNoBlankLine } from '../../_internal/overflowPlays';
 
@@ -37,7 +38,6 @@ const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)'
 const bodyOf = (canvasElement) => within(canvasElement.ownerDocument.body);
 const tagsIn = (canvas, label) => within(canvas.getByRole('list', { name: `Selected: ${label}` }));
 /** The field's own live region. Each Tag carries one too, for its saving state. */
-const announcer = (canvasElement) => canvasElement.querySelector('.plus-tag-input__announcer');
 
 /** Typing filters the list and highlights the first match; Enter picks it. */
 export const TypingFilters = () => (
@@ -66,7 +66,7 @@ TypingFilters.play = async ({ canvasElement }) => {
     await userEvent.keyboard('{Enter}');
     await expect(tagsIn(canvas, 'Topics').getByText('Decision recall')).toBeInTheDocument();
     await expect(input).toHaveValue('');
-    await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('Decision recall added'));
+    await waitFor(() => expect(heard()).toBe('Decision recall added'));
 };
 
 /**
@@ -190,7 +190,7 @@ BackspaceRemovesTheLastTag.play = async ({ canvasElement }) => {
     await userEvent.keyboard('{Backspace}');
     await expect(tagsIn(canvas, 'Topics').queryByText('Tutor coaching')).not.toBeInTheDocument();
     await expect(tagsIn(canvas, 'Topics').getByText('Session prep')).toBeInTheDocument();
-    await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('Tutor coaching removed'));
+    await waitFor(() => expect(heard()).toBe('Tutor coaching removed'));
 };
 
 /** Esc closes the list and clears only the typed text; the tags stay. */
@@ -577,7 +577,7 @@ export const OptionMenuRenames = {
         await expect(args.onRenameSpy).toHaveBeenCalledWith('decision-recall', 'Recall');
         await expect(body.getByRole('option', { name: 'Recall' })).toBeInTheDocument();
         await waitFor(() => expect(body.getByRole('button', { name: 'Options for Recall' })).toHaveFocus());
-        await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('Decision recall renamed to Recall'));
+        await waitFor(() => expect(heard()).toBe('Decision recall renamed to Recall'));
     },
 };
 
@@ -595,7 +595,7 @@ export const OptionMenuDeletes = {
         await expect(args.onDeleteSpy).toHaveBeenCalledWith('decision-recall');
         await expect(body.queryByRole('option', { name: 'Decision recall' })).not.toBeInTheDocument();
         await expect(canvas.queryByRole('list', { name: 'Selected: Topics' })).not.toBeInTheDocument();
-        await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('Decision recall deleted'));
+        await waitFor(() => expect(heard()).toBe('Decision recall deleted'));
     },
 };
 

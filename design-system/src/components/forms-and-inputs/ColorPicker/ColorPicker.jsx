@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce, isComposing } from '@ui-sdk/core';
 import * as Sdk from '@ui-sdk/react/color-picker';
 import {
     FieldBox,
@@ -62,7 +63,6 @@ function ColorPicker({
     const isOpen = open !== undefined ? open : uncontrolledOpen;
 
     const [isCustom, setIsCustom] = useState(false);
-    const [notice, setNotice] = useState('');
     const [rememberedValue, setRememberedValue] = useState(defaultValue ?? '#000000');
 
     const tone = invalid ? 'invalid' : 'help';
@@ -86,7 +86,6 @@ function ColorPicker({
         onValueChange?.(next, details);
         if (details?.canceled) return;
         setRememberedValue(next);
-        setNotice('');
     };
 
     const handleOpenChange = (next, details) => {
@@ -94,7 +93,6 @@ function ColorPicker({
         if (details?.canceled) return;
         if (next) {
             setIsCustom(false);
-            setNotice('');
         }
         if (open === undefined) {
             setUncontrolledOpen(next);
@@ -142,7 +140,7 @@ function ColorPicker({
 
                 const announceInvalidText = (text) => {
                     if (!isSolidColor(text)) {
-                        setNotice(`${text ? `“${text}”` : 'Empty text'} is not a color. The color is still ${spokenName}, ${state.value}.`);
+                        announce(`${text ? `“${text}”` : 'Empty text'} is not a color. The color is still ${spokenName}, ${state.value}.`);
                     }
                 };
 
@@ -265,23 +263,22 @@ function ColorPicker({
                                             id={`${fieldId}-hex`}
                                             className="plus-field__control plus-color-picker__hex"
                                             onKeyDownCapture={(event) => {
-                                                if (event.key === 'Enter') {
+                                                if (event.key !== 'Enter') return;
+                                                // ui-sdk would read a word its input method has not finished.
+                                                if (isComposing(event)) {
+                                                    event.stopPropagation();
+                                                } else {
                                                     announceInvalidText(event.currentTarget.value);
                                                 }
                                             }}
                                             onBlurCapture={(event) => {
                                                 announceInvalidText(event.currentTarget.value);
                                             }}
-                                            onInput={() => setNotice('')}
                                         />
                                     </FieldBox>
                                 </FieldFrame>
                             </>
                         )}
-
-                        <div role="status" className="visually-hidden">
-                            {notice}
-                        </div>
                     </div>
                 );
 

@@ -1,7 +1,8 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
+import { heard } from '@/lib/heard';
 import FeedbackRating, { FEEDBACK_RATINGS } from '.';
 
 const button = (name) => screen.getByRole('button', { name });
@@ -86,11 +87,11 @@ describe('FeedbackRating', () => {
         expect(screen.getByRole('textbox', { name: /What is inaccurate/ })).toBeInTheDocument();
     });
 
-    it('announces the rating politely', () => {
-        render(<FeedbackRating onFeedback={() => {}} />);
-        expect(screen.getByRole('status')).toHaveTextContent('');
+    it('announces the rating politely', async () => {
+        const { container } = render(<FeedbackRating onFeedback={() => {}} />);
         fireEvent.click(button('Helpful'));
-        expect(screen.getByRole('status')).toHaveTextContent('Marked as helpful.');
+        await waitFor(() => expect(heard()).toBe('Marked as helpful.'));
+        expect(container.querySelector('[role="status"]')).toBeNull();
     });
 
     it('exports its ratings', () => {

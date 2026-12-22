@@ -1,11 +1,11 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 import EmptyState from '@/components/messaging/EmptyState';
 import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
-import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
@@ -265,7 +265,9 @@ const DynamicTable = ({
     const onSelectedChange = (keys, details) => {
         const next = keys.map(originalKey);
         if (onSelectionChange) onSelectionChange(next, details);
-        if (!selectionControlled && !details.canceled) setOwnSelection(next);
+        if (details.canceled) return;
+        if (!selectionControlled) setOwnSelection(next);
+        if (next.length > 0) announce(`${next.length} selected`);
     };
     const onSortChange = ({ key, order }, details) => {
         const next = { key: headCellKey(key), sortOrder: order };
@@ -588,10 +590,6 @@ const DynamicTable = ({
             {...props}
         >
             {table}
-            {isSelectable && (
-                // Mounted from the start, so the first selection is announced too.
-                <VisuallyHidden role="status">{selected.length > 0 ? `${selected.length} selected` : ''}</VisuallyHidden>
-            )}
             {bodyState === 'refreshing' && (
                 <div className="plus-dynamic-table-overlay">
                     <Spinner size={24} label="Refreshing rows" />

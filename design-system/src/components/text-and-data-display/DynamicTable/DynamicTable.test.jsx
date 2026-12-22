@@ -1,9 +1,10 @@
 import React from 'react';
-import { render, screen, within, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DynamicTable, EmptyState } from '@/components';
+import { heard } from '@/lib/heard';
 
 const head = {
     cells: [
@@ -452,12 +453,19 @@ describe('DynamicTable sticky header and frozen column', () => {
 });
 
 describe('DynamicTable announcements and highlights', () => {
-    it('keeps a status mounted, so the first selection is announced', () => {
-        render(<DynamicTable head={head} rows={rows} isSelectable />);
-        const status = screen.getByRole('status');
-        expect(status).toHaveTextContent('');
+    it('announces the first selection, and nothing the page cancels', async () => {
+        const { unmount } = render(<DynamicTable head={head} rows={rows} isSelectable />);
         fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
-        expect(status).toHaveTextContent('1 selected');
+        await waitFor(() => expect(heard()).toBe('1 selected'));
+        unmount();
+        render(<DynamicTable head={head} rows={rows} isSelectable onSelectionChange={(_, details) => details.cancel()} />);
+        const said = vi.fn();
+        const watch = new MutationObserver(said);
+        watch.observe(document.querySelector('[data-ui-sdk-announcer][aria-live="polite"]'), { childList: true });
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
+        await new Promise((resolve) => { setTimeout(resolve, 150); });
+        expect(said).not.toHaveBeenCalled();
+        watch.disconnect();
     });
 
     it('highlights a list of rows', () => {
@@ -604,10 +612,10 @@ describe('DynamicTable keyboard and selection', () => {
         await user.click(rowBox(1));
         await user.keyboard('{Shift>}');
         await user.click(rowBox(4));
-        expect(screen.getByRole('status')).toHaveTextContent('4 selected');
+        await waitFor(() => expect(heard()).toBe('4 selected'));
         await user.click(rowBox(2));
         await user.keyboard('{/Shift}');
-        expect(screen.getByRole('status')).toHaveTextContent('2 selected');
+        await waitFor(() => expect(heard()).toBe('2 selected'));
         expect(rowBox(1)).toBeChecked();
         expect(rowBox(2)).toBeChecked();
     });
@@ -618,9 +626,9 @@ describe('DynamicTable keyboard and selection', () => {
         rowBox(1).focus();
         await user.keyboard('{Control>}a{/Control}');
         expect(selectAll()).toBeChecked();
-        expect(screen.getByRole('status')).toHaveTextContent('3 selected');
+        await waitFor(() => expect(heard()).toBe('3 selected'));
         await user.keyboard('{Control>}a{/Control}');
-        expect(screen.getByRole('status')).toHaveTextContent('3 selected');
+        await waitFor(() => expect(heard()).toBe('3 selected'));
     });
 
     it('tells the page a press from an agent', async () => {

@@ -11,6 +11,7 @@ import {
     AutocompleteItem,
     AutocompleteList,
 } from '@ui-sdk/react/autocomplete';
+import { isComposing } from '@ui-sdk/core';
 import { matchRanges } from '@ui-sdk/core/text-match';
 import Select from '../Select/Select';
 import { IconButton } from '../../buttons/IconButton/IconButton';
@@ -242,6 +243,7 @@ const SearchField = ({
     };
 
     const handleKeyDown = (event) => {
+        if (isComposing(event)) return;
         if (mode === 'basic' && event.key === 'Enter' && !suggestionsPanelShown) {
             event.preventDefault();
             onSearch?.(value);
@@ -502,7 +504,6 @@ const SearchField = ({
                 sideOffset={POPUP_OFFSET}
                 className="plus-popup plus-search-field__popup"
                 onPointerDown={(event) => event.stopPropagation()}
-                onMouseDown={(event) => event.preventDefault()}
             >
                 <PanelAgent
                     rows={panelRowsForAgent}
