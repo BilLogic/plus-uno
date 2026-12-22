@@ -29,16 +29,16 @@ test('TextField: three input parts of its own, and core and react/field through 
   assert.deepEqual(behavior('components/forms-and-inputs/TextField/TextField.jsx').parts, ['core', 'react/field', 'react/input', 'react/number-input', 'react/password-input']);
 });
 
-test('StaticTable: no ui-sdk part, because TableParts, the helper it takes, imports none', () => {
-  // StaticTable.jsx imports TableBase from ../Table/TableParts; TableParts.jsx imports only react, motion and lib helpers with no ui-sdk. tableBehavior.js is not imported by it.
+test('StaticTable: react/scroll-area through TableParts and the scroll region it takes', () => {
+  // StaticTable.jsx imports TableBase from ../Table/TableParts; TableParts.jsx imports ScrollRegion from @/lib, which imports react/scroll-area. tableBehavior.js is not imported by it.
   const b = behavior('components/text-and-data-display/StaticTable/StaticTable.jsx');
-  assert.deepEqual(b.parts, []);
+  assert.deepEqual(b.parts, ['react/scroll-area']);
   assert.deepEqual(b.agent, []);
 });
 
-test('DynamicTable: core through ../Table/tableBehavior, react/menu through TableBulkActions, and the primitive it imports for usePart', () => {
+test('DynamicTable: core through ../Table/tableBehavior, react/menu through TableBulkActions, react/scroll-area through TableParts, and the primitive it imports for usePart', () => {
   // DynamicTable.jsx imports usePart, usePrimitive from react/primitive and dynamicTable from ../Table/tableBehavior, which imports @ui-sdk/core. It also imports ../Table/TableBulkActions, which takes ButtonItem from @/lib/menu, whose MenuGroup.jsx imports react/menu (and only mergeProps from react/primitive).
-  assert.deepEqual(behavior('components/text-and-data-display/DynamicTable/DynamicTable.jsx').parts, ['core', 'react/menu', 'react/primitive']);
+  assert.deepEqual(behavior('components/text-and-data-display/DynamicTable/DynamicTable.jsx').parts, ['core', 'react/menu', 'react/primitive', 'react/scroll-area']);
 });
 
 test('Tree: react/tree and core/tree through lib/menu/TreeRows, and the tree-items agent layer', () => {
