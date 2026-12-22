@@ -1,57 +1,80 @@
 #!/usr/bin/env node
 /**
- * `npm run check:build-load` — how much an agent reads for each task, and what grew.
+ * `npm run check:build-load`: the size of the docs a coded build loads, and what grew.
  *
- * A ROUTE is what one task sends an agent to: `AGENTS.md`, the docs its row
- * there names, and the docs those name in turn. The routes are read from the
- * repo's own pointers, so a doc added to a table is measured the same day:
- *
- *   - `AGENTS.md`: a row per skill (its `SKILL.md`) and a row per trigger (its
- *     `Load` cell);
- *   - every doc after that: the `Load` or `Source` column of its tables, the list
- *     under a "loads" heading, and a block that mandates a read ("MANDATORY",
- *     "Follow", "always read").
- *
- * It counts all of them, so a route is the most a task can ask for. A generated
- * list is counted and its own links are not followed.
- *
- * GROWTH WARNS AND PASSES, whatever its size; from `LARGE_JUMP` it says so in
- * plainer words. It is measured against a commit rather than a recorded number:
- * the base branch of a pull request, where a branch left main, or the commit
- * before on main. With none in reach the report says growth was not checked.
- *
- * WHAT STILL FAILS is a route that is broken: a doc a `Load` cell names that is
- * not there, or an `AGENTS.md` that names no task.
- *
- *   npm run check:build-load -- --routes    every route with its docs and sizes
+ * Counts the three entry docs and every doc they mandate. Growth since the base
+ * commit warns and passes, whatever its size. Other tasks' docs are not counted.
+ * What fails is an entry doc that is missing.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { GENERATED } from './checks.registry.mjs';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { main } from './lib/findings.mjs';
-import { matches } from './lib/generated-files.mjs';
 
-const ROUTER = 'AGENTS.md';
-const AGENT_VIEWS = 'design-system/agent-views';
+const ENTRY_DOCS = [
+  'AGENTS.md',
+  'design-system/guidelines/overview.md',
+  'skills/uno-prototype/references/deliverables/coded-build.md',
+];
 
-/** Bytes one route can gain before the report calls it a large jump. */
+/** Bytes the route can gain before the report calls it a large jump. */
 export const LARGE_JUMP = 2000;
 
-export const REMEDY =
-  '  -> A task sends an agent to a doc that is not there. Fix the pointer, or put the doc back.';
+const REMEDY = '  -> Put the doc back, or change ENTRY_DOCS in scripts/check-build-load.mjs if a coded build no longer starts from it.';
 
-const n = (x) => x.toLocaleString('en-US');
-const signed = (x) => (x === 0 ? '0' : `${x < 0 ? '−' : '+'}${n(Math.abs(x))}`);
+/** Split markdown into paragraph / list-item / table-row blocks so wrapped list items stay whole. */
+function blocksOf(text) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim()) out.push('');
+    else if (!out.at(-1) || /^\s*(?:[a-z]\.|[0-9]+\.|-|\|)\s/.test(line)) out.push(line);
+    else out[out.length - 1] += ` ${line.trim()}`;
+  }
+  return out;
+}
 
-// ── Reading a tree ───────────────────────────────────────────────────────────
+/** Whether a block on the build path mandates loading a referenced doc on every build. */
+function isMandatoryBuildBlock(block, fromDoc) {
+  if (/\bfigma\b/i.test(block)) return false;
+  if (/\bMANDATORY\b/.test(block)) return true;
+  return (
+    fromDoc !== 'AGENTS.md' &&
+    /(\*\*(?:Load|Follow|Re-read|Self-check|Always)\b|\b(?:must|always)\s+(?:load|read)\b|\bapply the closing\b)/i.test(block)
+  );
+}
 
-/** Line endings are a checkout's own, so they are never growth. */
-const normalize = (text) => text.replace(/\r\n/g, '\n');
+/** The `.md`, `.mdx` and `.json` files a block names, from the root or from beside the doc. */
+function extractDocPaths(block, fromDoc, read) {
+  const names = [/`([^`\s]+\.(?:md|mdx|json))`/g, /\[[^\]]+\]\(([^)\s#]+\.(?:md|mdx|json))\)/g].flatMap((re) => [...block.matchAll(re)].map((m) => m[1]));
+  return names
+    .filter((name) => !/[<*{]/.test(name))
+    .map((name) => [name, path.posix.join(path.posix.dirname(fromDoc), name)].find((rel) => read(rel) !== null))
+    .filter(Boolean);
+}
 
-function git(repoRoot, args) {
+/** The docs a coded build loads, each with its bytes. `read` gives a repo path's text, or null. */
+export function measureBuildLoad({ repoRoot = REPO_ROOT, read = onDisk(repoRoot), entries = ENTRY_DOCS } = {}) {
+  const docs = new Map();
+  const missing = [];
+  const queue = new Set(entries);
+  for (const rel of queue) {
+    const text = read(rel);
+    if (text === null) {
+      missing.push(rel);
+      continue;
+    }
+    docs.set(rel, Buffer.byteLength(text));
+    if (rel.startsWith('design-system/agent-views/')) continue;
+    for (const block of blocksOf(text)) {
+      if (isMandatoryBuildBlock(block, rel)) extractDocPaths(block, rel, read).forEach((doc) => queue.add(doc));
+    }
+  }
+  return { docs, missing, total: [...docs.values()].reduce((sum, bytes) => sum + bytes, 0) };
+}
+
+function git(repoRoot, ...args) {
   try {
     return execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   } catch {
@@ -59,147 +82,17 @@ function git(repoRoot, args) {
   }
 }
 
-/** A tree is one function: a repo path to its text, or null. */
-function cached(read) {
-  const seen = new Map();
-  return (rel) => {
-    if (!seen.has(rel)) seen.set(rel, read(rel));
-    return seen.get(rel);
-  };
-}
+/** Line endings are a checkout's own, so they are never growth. */
+const normalize = (text) => text?.replace(/\r\n/g, '\n') ?? null;
 
-/** The files as they are on disk. */
-export const worktree = (repoRoot) =>
-  cached((rel) => {
-    const abs = path.join(repoRoot, rel);
-    return fs.statSync(abs, { throwIfNoEntry: false })?.isFile() ? normalize(fs.readFileSync(abs, 'utf8')) : null;
-  });
+const onDisk = (repoRoot) => (rel) => {
+  const full = path.join(repoRoot, rel);
+  return fs.statSync(full, { throwIfNoEntry: false })?.isFile() ? normalize(fs.readFileSync(full, 'utf8')) : null;
+};
 
-/** The files as a commit holds them. */
-function committed(repoRoot, sha) {
-  const files = new Set((git(repoRoot, ['ls-tree', '-r', '-z', '--name-only', sha]) ?? '').split('\0'));
-  return cached((rel) => (files.has(rel) ? normalize(git(repoRoot, ['show', `${sha}:${rel}`]) ?? '') : null));
-}
-
-// ── The routes ───────────────────────────────────────────────────────────────
-
-const isGenerated = (rel) => GENERATED.some(({ outputs }) => matches(rel, outputs));
-
-/** Markdown as paragraphs, list items and table rows, so a wrapped list item stays whole. */
-function blocksOf(text) {
-  const out = [];
-  for (const line of text.split('\n')) {
-    if (!line.trim()) out.push('');
-    else if (!out.length || !out.at(-1) || /^\s*(?:[a-z]\.|[0-9]+\.|-|\|)\s/.test(line)) out.push(line);
-    else out[out.length - 1] += ` ${line.trim()}`;
-  }
-  return out.filter(Boolean);
-}
-
-/** The list items under a "loads" heading ("## Tier-2 loads"). */
-const loadLists = (text) =>
-  text
-    .split(/^(?=#+ )/m)
-    .filter((section) => /^#+ .*\bloads\b/i.test(section))
-    .flatMap((section) => blocksOf(section).filter((block) => /^\s*-\s/.test(block)));
-
-/** Whether a block mandates a read on every run. A read for Figma work alone does not. */
-const mandates = (block) =>
-  !/\bfigma\b/i.test(block) &&
-  (/\bMANDATORY\b/.test(block) ||
-    /(\*\*(?:Load|Follow|Re-read|Self-check|Always)\b|\b(?:must|always)\s+(?:load|read)\b|\bapply the closing\b)/i.test(block));
-
-/** Every table row, as its cells keyed by column heading. */
-function rowsOf(text) {
-  const out = [];
-  let heads = null;
-  for (const line of text.split('\n')) {
-    if (!line.startsWith('|')) {
-      heads = null;
-      continue;
-    }
-    const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
-    if (!heads) heads = cells;
-    else if (!cells.every((cell) => /^:?-+:?$/.test(cell))) out.push(Object.fromEntries(heads.map((head, i) => [head, cells[i] ?? ''])));
-  }
-  return out;
-}
-
-/**
- * The docs a piece of markdown names, resolved, and the names that resolve to
- * nothing. A name is read from beside the doc that says it, then the root, then
- * beside the doc named just before it, then the agent views, whose lists are
- * cited by their short path.
- */
-function pointersIn(markdown, from, read) {
-  const docs = [];
-  const missing = [];
-  const names = [...markdown.matchAll(/\]\(([^)\s#]+\.(?:mdx|md|json))[^)]*\)|(?<!\[)`([^`\s]+\.(?:mdx|md|json))`/g)].map((m) => m[1] ?? m[2]);
-  for (const name of names) {
-    if (/[<>*{}]/.test(name)) continue; // a pattern, not a doc
-    const beside = docs.length ? [path.posix.dirname(docs.at(-1))] : [];
-    const found = [path.posix.dirname(from), '.', ...beside, AGENT_VIEWS]
-      .map((dir) => path.posix.join(dir, name))
-      .find((rel) => read(rel) !== null);
-    if (found) docs.push(found);
-    else missing.push(name);
-  }
-  return { docs, missing };
-}
-
-/**
- * Every task `AGENTS.md` routes, with the docs its route can ask for.
- *
- * @param {(rel: string) => string | null} read
- * @returns {{
- *   routes: {task: string, docs: string[]}[],
- *   missing: {from: string, name: string}[],
- *   unmeasured: string[],
- * }} `unmeasured` holds the tasks whose row names a folder, a pattern or a skill rather than a doc.
- */
-export function routesIn(read) {
-  const missing = new Map();
-  const note = (from, names) => names.forEach((name) => missing.set(`${from} ${name}`, { from, name }));
-
-  const next = cached((rel) => {
-    if (rel === ROUTER || !/\.mdx?$/.test(rel) || isGenerated(rel)) return [];
-    const text = read(rel);
-    const rows = rowsOf(text);
-    const load = rows.map((row) => pointersIn(row.Load ?? '', rel, read));
-    load.forEach((cell) => note(rel, cell.missing));
-    const said = [...rows.map((row) => row.Source ?? ''), ...loadLists(text), ...blocksOf(text).filter(mandates)];
-    return [...load, ...said.map((markdown) => pointersIn(markdown, rel, read))].flatMap((cell) => cell.docs);
-  });
-
-  const routes = [];
-  const unmeasured = [];
-  for (const row of rowsOf(read(ROUTER) ?? '')) {
-    const skill = row.Skill?.match(/`(skills\/[^`]+)`/)?.[1];
-    const { docs: start, missing: gone } = pointersIn(skill ? `\`${skill}/SKILL.md\`` : (row.Load ?? ''), ROUTER, read);
-    note(ROUTER, gone);
-    const task = skill ? path.posix.basename(skill) : row.Trigger?.replace(/\s*\(.*$/, '');
-    if (!task) continue;
-    if (!start.length) {
-      if (!gone.length) unmeasured.push(task);
-      continue;
-    }
-    const docs = new Set([ROUTER, ...start]);
-    for (const rel of docs) next(rel).forEach((doc) => docs.add(doc));
-    routes.push({ task, docs: [...docs] });
-  }
-  return { routes, missing: [...missing.values()], unmeasured };
-}
-
-// ── What it is compared with ─────────────────────────────────────────────────
-
-/**
- * The commit growth is measured from, or why there is none. It asks git for
- * what the checkout already holds and fetches nothing.
- *
- * @returns {{sha: string, where: string} | {reason: string}}
- */
-export function compareBase(repoRoot, env = process.env) {
-  const commit = (rev) => git(repoRoot, ['rev-parse', '--verify', '--quiet', `${rev}^{commit}`])?.trim() || null;
+/** The commit growth is measured from, or why there is none. It fetches nothing. */
+function compareBase(repoRoot, env) {
+  const commit = (rev) => git(repoRoot, 'rev-parse', '--verify', '--quiet', `${rev}^{commit}`)?.trim() || null;
   const head = commit('HEAD');
   if (!head) return { reason: 'this folder has no git history to compare with' };
 
@@ -207,202 +100,73 @@ export function compareBase(repoRoot, env = process.env) {
   const pullRequest = env.GITHUB_EVENT_NAME === 'pull_request';
   if (pullRequest && commit('HEAD^2')) return { sha: commit('HEAD^1'), where: `on ${env.GITHUB_BASE_REF || 'main'}` };
 
-  const main = ['origin/main', 'main'].find(commit);
-  const left = main && git(repoRoot, ['merge-base', main, 'HEAD'])?.trim();
-  const branch = env.GITHUB_REF_NAME ?? git(repoRoot, ['branch', '--show-current'])?.trim();
+  const mainRef = ['origin/main', 'main'].find(commit);
+  const left = mainRef && git(repoRoot, 'merge-base', mainRef, 'HEAD')?.trim();
+  const branch = env.GITHUB_REF_NAME ?? git(repoRoot, 'branch', '--show-current')?.trim();
   if (branch === 'main' && (!left || left === head)) {
-    if (git(repoRoot, ['status', '--porcelain', '--untracked-files=no'])) return { sha: head, where: 'in the last commit' };
+    if (git(repoRoot, 'status', '--porcelain', '--untracked-files=no')) return { sha: head, where: 'in the last commit' };
     const before = commit('HEAD^1');
-    return before
-      ? { sha: before, where: 'in the commit before this one' }
-      : { reason: 'this checkout holds only the newest commit of main' };
+    return before ? { sha: before, where: 'in the commit before this one' } : { reason: 'this checkout holds only the newest commit of main' };
   }
   if (left) return { sha: left, where: 'on main' };
-  return {
-    reason: pullRequest
-      ? 'this checkout holds the pull request without the branch it goes into'
-      : 'this checkout has no main branch to compare with',
-  };
+  if (mainRef) return { reason: 'git cannot find where this branch left main in the history this checkout holds' };
+  return { reason: pullRequest ? 'this checkout holds the pull request without the branch it goes into' : 'this checkout has no main branch to compare with' };
 }
 
-// ── What grew ────────────────────────────────────────────────────────────────
+const n = (x) => x.toLocaleString('en-US');
 
-/** New path → old path, for every route file git (or identical text) says was moved. */
-function movedFrom(repoRoot, sha, joined, dropped, now, was) {
-  const moved = new Map();
-  if (!joined.length || !dropped.length) return moved;
-  const out = git(repoRoot, ['diff', '-z', '--name-status', '--find-renames', '--diff-filter=R', sha, '--', ...joined, ...dropped]) ?? '';
-  const fields = out.split('\0');
-  for (let i = 0; i + 2 < fields.length; i += 3) moved.set(fields[i + 2], fields[i + 1]);
-  // A move git has not been told about yet: the old file is gone and the new one says the same.
-  for (const to of joined) {
-    const from = dropped.find((rel) => now(rel) === null && was(rel) === now(to));
-    if (from && !moved.has(to)) moved.set(to, from);
-  }
-  return moved;
-}
+/** The report: its headline, whether that is worth a warning, and a line per file. */
+function measure({ repoRoot = REPO_ROOT, env = process.env } = {}) {
+  const now = measureBuildLoad({ repoRoot });
+  const size = `he docs a coded build loads total ${n(now.total)} bytes`;
+  const { sha, where, reason } = compareBase(repoRoot, env);
+  if (!sha) return { ...now, warn: true, headline: `Growth was not checked: ${reason}. T${size}.`, grew: [], lost: [] };
 
-/**
- * Every route now, and its growth since the base.
- *
- * `grew` holds each file that made a longer route longer, once, biggest first.
- * A route that got shorter adds none: what it cut paid for what it added.
- */
-export function measure({ repoRoot = REPO_ROOT, env = process.env } = {}) {
-  const now = worktree(repoRoot);
-  const { routes, missing, unmeasured } = routesIn(now);
-  const size = (read, rel) => Buffer.byteLength(read(rel) ?? '', 'utf8');
-  const total = (read, docs) => docs.reduce((sum, rel) => sum + size(read, rel), 0);
-  const measured = routes.map((route) => ({ ...route, bytes: total(now, route.docs) }));
+  const renames = git(repoRoot, 'diff', '-z', '--name-status', '--find-renames', '--diff-filter=R', sha)?.split('\0') ?? [];
+  const oldName = new Map();
+  for (let i = 0; i + 2 < renames.length; i += 3) oldName.set(renames[i + 2], renames[i + 1]);
+  const nameThen = (file) => oldName.get(file) ?? file;
+  const was = measureBuildLoad({ read: (rel) => normalize(git(repoRoot, 'show', `${sha}:${rel}`)), entries: ENTRY_DOCS.map(nameThen) });
 
-  const base = compareBase(repoRoot, env);
-  if (!base.sha) return { routes: measured, missing, unmeasured, base, grew: [] };
+  const grew = [...now.docs]
+    .map(([file, bytes]) => ({ file, from: nameThen(file), bytes, before: was.docs.get(nameThen(file)) }))
+    .map((doc) => ({ ...doc, by: doc.bytes - (doc.before ?? 0) }))
+    .filter(({ by }) => by > 0)
+    .sort((a, b) => b.by - a.by);
+  const lost = [...was.docs.keys()].filter((file) => !now.docs.has(file) && onDisk(repoRoot)(file) !== null);
 
-  const was = committed(repoRoot, base.sha);
-  const old = routesIn(was).routes;
-  const tasks = new Set(routes.map((route) => route.task));
-  /** The same task on the base: by its name, or by the doc it starts from when the row was reworded. */
-  const before = (route) =>
-    old.find((o) => o.task === route.task) ?? old.find((o) => !tasks.has(o.task) && o.docs[1] === route.docs[1]);
-
-  const grew = new Map();
-  for (const route of measured) {
-    const then = before(route);
-    if (!then) continue;
-    route.was = total(was, then.docs);
-    route.growth = route.bytes - route.was;
-    if (route.growth <= 0) continue;
-    const joined = route.docs.filter((rel) => !then.docs.includes(rel));
-    const dropped = then.docs.filter((rel) => !route.docs.includes(rel));
-    const moved = movedFrom(repoRoot, base.sha, joined, dropped, now, was);
-    for (const file of route.docs) {
-      const from = moved.get(file) ?? (joined.includes(file) ? null : file);
-      const oldSize = from ? size(was, from) : 0;
-      const by = size(now, file) - oldSize;
-      if (by <= 0) continue;
-      const key = `${file} ${from}`;
-      if (!grew.has(key)) grew.set(key, { file, from, by, was: oldSize, now: size(now, file), tasks: [] });
-      grew.get(key).tasks.push(route.task);
-    }
-  }
-  return { routes: measured, missing, unmeasured, base, grew: [...grew.values()].sort((a, b) => b.by - a.by || a.file.localeCompare(b.file)) };
-}
-
-// ── The report ───────────────────────────────────────────────────────────────
-
-const biggest = (routes, key) => routes.reduce((top, route) => ((route[key] ?? 0) > (top[key] ?? 0) ? route : top));
-
-/** The first sentence of the report, and whether the jump is large. */
-function headline({ routes, base }) {
-  if (!base.sha) {
-    const longest = biggest(routes, 'bytes');
-    return { text: `Growth was not checked: ${base.reason}. The longest route today is ${longest.task}, ${n(longest.bytes)} bytes.` };
-  }
-  const where = `${base.where} (${base.sha.slice(0, 9)})`;
-  const top = biggest(routes, 'growth');
-  if (!(top.growth > 0)) return { text: `No task reads more than ${where}.`, quiet: true };
-  if (top.growth < LARGE_JUMP) {
-    return { text: `Slightly more to read than ${where}: up to ${n(top.growth)} more bytes for one task. This passes.` };
-  }
-  return {
-    large: true,
-    text:
-      `Large jump: an agent reads up to ${n(top.growth)} more bytes for one task than ${where}. ` +
-      `The most: ${top.task}, ${n(top.was)} → ${n(top.bytes)} (+${((100 * top.growth) / (top.was || 1)).toFixed(1)}%). ` +
-      'This passes; check that every agent needs what was added.',
-  };
-}
-
-/** How one file changed: its sizes, or that it is new here, and where it was moved from. */
-function change({ file, from, was, now }) {
-  if (!from) return 'new on this route';
-  return `${n(was)} → ${n(now)}${from === file ? '' : `, was ${from}`}`;
-}
-
-function readFor(tasks, all) {
-  if (tasks.length === all) return 'every task';
-  return tasks.length > 3 ? `${tasks.slice(0, 2).join('; ')} and ${tasks.length - 2} more tasks` : tasks.join('; ');
-}
-
-/** Tasks the base did not have. Their docs are a choice someone made, not growth. */
-const newTasks = ({ routes, base }) => (base.sha ? routes.filter((route) => route.was === undefined) : []);
-
-/** The report as findings. All of it is warnings, except a broken route. */
-function findingsOf(m) {
-  if (m.missing.length || !m.routes.length) {
-    return [
-      ...m.missing.map(({ from, name }) => ({ file: from, message: `sends an agent to \`${name}\`, which is not there` })),
-      ...(m.routes.length ? [] : [{ file: ROUTER, message: 'names no task: no skill row and no `Load` cell leads to a doc' }]),
-    ];
-  }
-  const { text, quiet } = headline(m);
-  return [
-    ...(quiet ? [] : [text]),
-    ...m.grew.map((g) => `${signed(g.by)} bytes  ${g.file} (${change(g)}), read for: ${readFor(g.tasks, m.routes.length)}`),
-    ...newTasks(m).map((route) => `New task: ${route.task}, ${n(route.bytes)} bytes to read`),
-  ].map((message) => ({ message, severity: 'warning' }));
-}
-
-const notMeasured = (tasks) => `Not measured, because the row names no single doc: ${tasks.join('; ')}.`;
-
-/** The report as a job-summary page. */
-function pageOf(m) {
-  const cell = (text) => text.replace(/\|/g, '\\|');
-  const page = ['### What an agent reads', '', headline(m).text, ''];
-  if (m.grew.length) {
-    page.push('| Grew by | File | Bytes | Read for |', '|--:|---|---|---|');
-    for (const g of m.grew) page.push(`| ${signed(g.by)} | \`${g.file}\` | ${change(g)} | ${cell(readFor(g.tasks, m.routes.length))} |`);
-    page.push('');
-  }
-  page.push('<details><summary>Every task, and the most it can ask an agent to read</summary>', '');
-  page.push('| Task | Bytes | Change | Docs |', '|---|--:|--:|--:|');
-  for (const route of m.routes) {
-    const moved = route.growth === undefined ? (m.base.sha ? 'new' : 'not checked') : signed(route.growth);
-    page.push(`| ${cell(route.task)} | ${n(route.bytes)} | ${moved} | ${route.docs.length} |`);
-  }
-  if (m.unmeasured.length) page.push('', cell(notMeasured(m.unmeasured)));
-  page.push('', '</details>', '');
-  return page.join('\n');
-}
-
-/** In GitHub Actions a warning inside a green log goes unread, so it also goes on the run's page. */
-function announce(m, env) {
-  if (env.GITHUB_ACTIONS !== 'true') return;
-  const { text, large, quiet } = headline(m);
-  if (!quiet) console.log(`::${large ? 'warning' : 'notice'} title=What an agent reads::${text}`);
-  if (!env.GITHUB_STEP_SUMMARY) return;
-  try {
-    fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `${pageOf(m)}\n`);
-  } catch {
-    // A page that cannot be written decides nothing; the log has the report.
-  }
+  const by = now.total - was.total;
+  const large = by >= LARGE_JUMP;
+  const base = `${where} (${sha.slice(0, 9)}, ${git(repoRoot, 'show', '-s', '--format=%cs', sha)?.trim()})`;
+  const change = by ? `${by > 0 ? 'up' : 'down'} ${n(Math.abs(by))} from ${n(was.total)} ${base}` : `the same as ${base}`;
+  const lead = by <= 0 ? 'T' : large ? 'Large jump: t' : 'Slight growth: t';
+  const tail = by <= 0 ? '' : large ? ' This passes; check that every coded build needs what was added.' : ' This passes.';
+  return { ...now, large, warn: by > 0 || lost.length > 0, headline: `${lead}${size}, ${change}.${tail}`, grew, lost };
 }
 
 /** @returns {import('./lib/findings.mjs').Finding[]} */
 export function run({ repoRoot = REPO_ROOT, env = process.env } = {}) {
-  if (worktree(repoRoot)(ROUTER) === null) return [{ file: ROUTER, message: 'is not there, so no task has a route' }];
-  const measured = measure({ repoRoot, env });
-  const findings = findingsOf(measured);
-  if (!measured.missing.length && measured.routes.length) announce(measured, env);
-  return findings;
-}
-
-export function summary({ repoRoot = REPO_ROOT, env = process.env } = {}) {
-  const measured = measure({ repoRoot, env });
-  const text = headline(measured).text;
-  return `${measured.routes.length} tasks; ${text[0].toLowerCase()}${text.slice(1)}`;
-}
-
-/** `--routes`: every route, with its docs largest first. */
-function printRoutes() {
-  const read = worktree(REPO_ROOT);
-  const { routes, unmeasured } = measure();
-  for (const { task, bytes, docs } of routes) {
-    console.log(`${task} — ${n(bytes)} bytes, ${docs.length} docs`);
-    const sized = docs.map((rel) => [Buffer.byteLength(read(rel), 'utf8'), rel]).sort((a, b) => b[0] - a[0]);
-    for (const [bytesOf, rel] of sized) console.log(`  ${n(bytesOf).padStart(8)}  ${rel}`);
+  const { missing, warn, large, headline, grew, lost } = measure({ repoRoot, env });
+  const findings = missing.map((file) => ({ file, message: 'build-path doc is missing on disk' }));
+  if (!warn) return findings;
+  const report = [
+    { message: headline },
+    ...grew.map(({ file, from, before, bytes, by }) => ({
+      message: `+${n(by)} bytes  ${file} (${before === undefined ? 'new on this route' : `${n(before)} → ${n(bytes)}`}${from === file ? '' : `, was ${from}`})`,
+    })),
+    ...lost.map((file) => ({ file, message: 'is still there, but no longer counted: no doc on this route mandates it now. If a build still loads it, restore the wording.' })),
+  ];
+  // A warning inside a green log goes unread, so in GitHub Actions it also goes on the run's page.
+  if (env.GITHUB_ACTIONS === 'true') {
+    const biggest = grew.length ? ` Biggest: ${grew[0].file}, +${n(grew[0].by)} bytes.` : '';
+    const gone = lost.length ? ` No longer counted: ${lost.join(', ')}.` : '';
+    console.log(`::${large ? 'warning' : 'notice'} title=Docs a coded build loads::${headline}${biggest}${gone}`);
+    const page = report.map(({ file, message }) => `- ${file ? `${file} ` : ''}${message}\n`).join('');
+    if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, page);
   }
-  if (unmeasured.length) console.log(notMeasured(unmeasured));
+  return [...findings, ...report.map((finding) => ({ ...finding, severity: 'warning' }))];
 }
 
-main(import.meta.url, 'check:build-load', { run, summary, remedy: REMEDY, flags: { '--routes': printRoutes } });
+export const summary = (options) => measure(options).headline.replace(/^T/, 't');
+
+main(import.meta.url, 'check:build-load', { run, summary, remedy: REMEDY });

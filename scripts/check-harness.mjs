@@ -102,7 +102,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CHECKS, CI_FLAG, EXCLUDED, triggersOf } from './checks.registry.mjs';
-import { ORPHAN_REMEDY, compositionFor, exitDrained, orphansInRepo, runAll, warnedNote } from './harness-runner.mjs';
+import { ORPHAN_REMEDY, compositionFor, exitDrained, orphansInRepo, runAll } from './harness-runner.mjs';
 import { REFRESH, recordsBehind } from './lib/generated-files.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -157,8 +157,8 @@ if (failures.length) {
   console.error(`\n✗ ${failures.length} of ${total} FAILED: ${failures.map((f) => f.name).join(', ')}`);
 }
 
-// A passing check's warnings — the constitution's soft budget and the reading
-// that grew (`check:build-load`) among them — are printed whether or not anything failed: they do not block, and they are the
+// A passing check's warnings — the constitution's soft budget among them — are
+// printed whether or not anything failed: they do not block, and they are the
 // only place the overrun is said.
 for (const check of warned) {
   console.warn(`\n${'─'.repeat(72)}\n⚠ ${check.name}   (${check.invocation})\n`);
@@ -166,7 +166,7 @@ for (const check of warned) {
 }
 
 if (!failures.length) {
-  console.log(`\n✓ check:harness — ${total}/${total} sub-checks passed in ${elapsed}s${warnedNote(warned)}`);
+  console.log(`\n✓ check:harness — ${total}/${total} sub-checks passed in ${elapsed}s`);
   await exitDrained(0);
 }
 
@@ -182,7 +182,6 @@ console.error(
   `\n${'─'.repeat(72)}\n` +
     `✗ check:harness — ${failures.length} of ${total} sub-checks FAILED in ${elapsed}s: ` +
     failures.map((f) => f.name).join(', ') +
-    warnedNote(warned) +
     '\n\n  -> Fix each one above, then re-run `npm run check:harness`. Every stale generated' +
     `\n     file has one fix: \`${REFRESH}\`, then commit what it wrote.`,
 );

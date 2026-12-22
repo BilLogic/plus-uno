@@ -42,7 +42,6 @@ import {
   runAll,
   runCheck,
   unboundCheckFiles,
-  warnedNote,
 } from './harness-runner.mjs';
 import { exitCodeFor, renderFindings } from './lib/findings.mjs';
 
@@ -189,8 +188,6 @@ test('a passing check that warns is carried to the composite, and does not fail 
   assert.equal(failures.length, 0);
   assert.deepEqual(warned.map((w) => w.name), ['check:fake-warn']);
   assert.match(warned[0].output, /\(warning\) AGENTS\.md {2}over by 500/);
-  assert.equal(warnedNote(warned), '; warnings above from check:fake-warn');
-  assert.equal(warnedNote([]), '');
 });
 
 test('the composite reports every failure, not the first', async () => {
