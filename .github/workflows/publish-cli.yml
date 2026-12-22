@@ -38,9 +38,12 @@ permissions:
 
 # One publish at a time: a release event and the deploy's dispatch can both fire for one tag;
 # the second waits, finds the version on the registry and skips.
+# A pull request's dry run queues by its own ref. GitHub keeps one pending run per group, so in
+# a shared one each push would cancel another pull request's waiting run, or a waiting publish.
+# A newer push to the same pull request replaces the older run.
 concurrency:
-  group: publish-cli
-  cancel-in-progress: false
+  group: publish-cli${{ github.event_name == 'pull_request' && format('-{0}', github.ref) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dry-run:
