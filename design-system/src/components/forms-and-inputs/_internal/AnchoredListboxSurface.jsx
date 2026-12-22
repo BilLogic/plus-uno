@@ -222,7 +222,8 @@ function AnchoredPopover({
     // An agent can open the popup while the person is on another control: they stay there.
     // 'none', since handing ui-sdk their own field would focus it again and select its text.
     const focused = document.activeElement;
-    const elsewhere = Boolean(focused && focused !== document.body && !anchor?.contains(focused) && !surface?.contains(focused));
+    // The page, or the Modal or Panel around the field, is no other control.
+    const elsewhere = Boolean(focused && focused !== document.body && !focused.contains(anchor) && !anchor?.contains(focused) && !surface?.contains(focused));
 
     const startFocus = () => {
         const target = typeof initialFocus === 'function' ? initialFocus(surface) : surface?.querySelector(initialFocus);

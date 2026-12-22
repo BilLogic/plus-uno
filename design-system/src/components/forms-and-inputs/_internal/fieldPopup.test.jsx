@@ -301,6 +301,16 @@ describe('popup focus when an agent acts', () => {
         expect(name).toHaveValue('Maria De Lo');
     });
 
+    it.each([
+        ['Cascader', 'cascader', () => <Cascader label="Field" options={TREE} />],
+        ['TreeSelect', 'tree-select', () => <ControlledTree />],
+    ])('%s: focus on the box around the field, as in a Modal, still goes into the popup', async (_name, component, field) => {
+        const { run } = setup(<div tabIndex={-1} data-testid="box">{field()}</div>);
+        screen.getByTestId('box').focus();
+        await run(component, 'setOpen', true);
+        await waitFor(() => expect(document.querySelector('.plus-listbox')).toContainElement(document.activeElement));
+    });
+
     it('DatePicker: the calendar closes as the person moves to another control, so an agent has nothing left to pick or close', async () => {
         const { entry, trigger, enter, other } = setup(<DatePicker aria-label="Field" />);
         await enter();
