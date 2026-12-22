@@ -1,11 +1,11 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 import EmptyState from '@/components/messaging/EmptyState';
 import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
-import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
@@ -280,6 +280,15 @@ const DynamicTable = ({
         if (onColumnWidthsChange) onColumnWidthsChange(next, details);
         if (!widthsControlled && !details.canceled) setOwnWidths(next);
     };
+
+    // Said once the count has changed, so it is the count the page kept: a page can trim what was asked for, or select rows itself.
+    const selectedCount = isSelectable ? selected.length : 0;
+    const lastCount = useRef(selectedCount);
+    useEffect(() => {
+        if (lastCount.current === selectedCount) return;
+        lastCount.current = selectedCount;
+        if (selectedCount > 0) announce(`${selectedCount} selected`);
+    }, [selectedCount]);
 
     const bodyState = deriveState(state, isLoading, rows.length);
 
@@ -590,10 +599,6 @@ const DynamicTable = ({
             {...props}
         >
             {table}
-            {isSelectable && (
-                // Mounted from the start, so the first selection is announced too.
-                <VisuallyHidden role="status">{selected.length > 0 ? `${selected.length} selected` : ''}</VisuallyHidden>
-            )}
             {bodyState === 'refreshing' && (
                 <div className="plus-dynamic-table-overlay">
                     <Spinner size={24} label="Refreshing rows" />

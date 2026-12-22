@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fireEvent, fn, userEvent, within, waitFor } from 'storybook/test';
 import PromptInput from './PromptInput';
+import { heard } from '@/lib/heard';
 import { keys, type } from '@/lib/trustedInput';
 import { iconClass } from '../../../lib/icon';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -322,7 +323,6 @@ Skills.play = async ({ canvasElement }) => {
     // The list is on the document body, outside the canvas.
     const body = within(document.body);
     const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
-    const live = canvasElement.querySelector('.plus-prompt-input__live');
 
     // The list opens on typing the browser calls a person's, which `userEvent` is not.
     field.focus();
@@ -330,15 +330,16 @@ Skills.play = async ({ canvasElement }) => {
     // The text area keeps its role while the list is open.
     await expect(canvas.getByRole('textbox', { name: 'Message to AI chat' })).toHaveAttribute('aria-controls');
     await waitFor(() => expect(body.getAllByRole('option')).toHaveLength(1));
-    await keys('Enter');
+    // Not `keys`: while it runs, ui-sdk's test kit takes what is announced.
+    await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(canvas.getByText('Tidy a note')).toBeVisible());
     await expect(field).toHaveValue('');
     await expect(field).toHaveFocus();
-    await expect(live).toHaveTextContent('Skill added: Tidy a note');
+    await waitFor(() => expect(heard()).toBe('Skill added: Tidy a note'));
 
     await userEvent.keyboard('{Backspace}');
     await expect(canvas.queryByText('Tidy a note')).toBeNull();
-    await expect(live).toHaveTextContent('Skill removed: Tidy a note');
+    await waitFor(() => expect(heard()).toBe('Skill removed: Tidy a note'));
 
     // user-event keeps its own copy of the value, which the pick's own write
     // does not reach; clearing brings the two back together.

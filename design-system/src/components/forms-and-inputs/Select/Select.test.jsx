@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import Select from './Select';
@@ -596,5 +596,15 @@ describe('Select, invalid icon', () => {
         expect(icons[0]).toHaveClass('fa-circle-exclamation');
         expect(icons[0]).toHaveAttribute('aria-hidden', 'true');
         expect(icons[0].closest('.plus-field__trailing')).not.toBeNull();
+    });
+});
+
+describe('Select while an input method is composing', () => {
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('Enter does not open the list: %s', (_, init) => {
+        render(<Select label="School" options={SCHOOLS} />);
+        fireEvent.keyDown(field(), { key: 'Enter', ...init });
+        expect(options()).toHaveLength(0);
+        fireEvent.keyDown(field(), { key: 'Enter' });
+        expect(options()).toHaveLength(SCHOOLS.length);
     });
 });

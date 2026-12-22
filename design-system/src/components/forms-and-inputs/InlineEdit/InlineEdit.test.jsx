@@ -109,3 +109,23 @@ describe('InlineEdit keyboard', () => {
         expect(screen.getByRole('textbox')).toBeInTheDocument();
     });
 });
+
+describe('InlineEdit while an input method is composing', () => {
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('Enter finishes the word and does not confirm: %s', async (_, init) => {
+        const onConfirm = vi.fn();
+        render(
+            <InlineEdit
+                label="Display name"
+                defaultValue="Ada"
+                startWithEditViewOpen
+                readView={() => 'Ada'}
+                editView={({ id, value, onChange }) => <input id={id} value={value} onChange={onChange} />}
+                onConfirm={onConfirm}
+            />,
+        );
+        // Not prevented: the key belongs to the input method.
+        expect(fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter', ...init })).toBe(true);
+        await Promise.resolve();
+        expect(onConfirm).not.toHaveBeenCalled();
+    });
+});

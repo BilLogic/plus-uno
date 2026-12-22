@@ -18,6 +18,7 @@ import {
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
+import { heard } from '@/lib/heard';
 import { LONG_TUTOR, LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
 /**
@@ -661,10 +662,9 @@ export const Selection = {
         await expect(all).toHaveAttribute('aria-checked', 'mixed');
         const bar = headRow().querySelector('.plus-dynamic-table-bulk');
         await expect(bar, 'the head row is the bulk bar').toHaveTextContent('1 selected');
-        // The toolbar's result count is its own live region; the selection count is the one that says "selected".
-        const selectionLive = canvas.getAllByRole('status').filter((node) => /selected/.test(node.textContent));
-        await expect(selectionLive, 'one live region announces the selection').toHaveLength(1);
-        await expect(selectionLive[0], 'announced from the first selection').toHaveTextContent('1 selected');
+        await waitFor(() => expect(heard(), 'announced from the first selection').toBe('1 selected'));
+        // The toolbar's result count is its own live region; none of the table's says "selected" as well.
+        await expect(canvas.queryAllByRole('status').filter((node) => /selected/.test(node.textContent)), 'announced once').toHaveLength(0);
         await expect(bar.querySelector('.plus-table-bulk-actions__count')).not.toHaveAttribute('aria-live');
         await expect(headRow().getBoundingClientRect().height, 'the row keeps its height').toBe(restHeight);
         await expect(canvas.getByText('Marcus Lee').closest('tr')).toHaveAttribute('aria-selected', 'true');
@@ -1306,15 +1306,15 @@ export const RemoveRowsFromMenu = {
 };
 
 const BulkRemovable = () => {
-    const { names, setNames } = useRemovable();
+    const { names, setNames, removeButton } = useRemovable();
     const [chosen, setChosen] = React.useState([]);
     return (
         <DynamicTable
             label="Team members"
-            head={{ cells: [actionHead.cells[0]] }}
-            rows={names.map((name) => ({ key: name, cells: [{ content: name }] }))}
+            head={actionHead}
+            rows={names.map((name) => ({ key: name, cells: [{ content: name }, { content: removeButton(name) }] }))}
             isSelectable
-            selectedRowKeys={chosen}
+            selectedRowKeys={chosen.filter((name) => names.includes(name))}
             onSelectionChange={setChosen}
             bulkActions={[{
                 label: 'Remove selected',
@@ -1343,6 +1343,27 @@ export const RemoveSelectedRows = {
         canvas.getByRole('button', { name: 'Remove selected' }).focus();
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(emptyBox(canvas)).toHaveFocus());
+    }
+};
+
+/** Removing one selected row from its own button: focus goes to the next row's name, and the new count is announced once. */
+export const RemoveOneSelectedRow = {
+    render: () => <BulkRemovable />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all rows' }));
+        await waitFor(() => expect(heard()).toBe('4 selected'));
+        const said = [];
+        const listener = new MutationObserver(() => { if (heard()) said.push(heard()); });
+        listener.observe(document.querySelector('[data-ui-sdk-announcer][aria-live="polite"]'), { childList: true, characterData: true, subtree: true });
+        canvas.getByRole('button', { name: 'Remove Casey Rivera' }).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus());
+        await waitFor(() => expect(said).toEqual(['3 selected']));
+        await new Promise((done) => { setTimeout(done, 600); });
+        listener.disconnect();
+        await expect(said, 'announced once').toEqual(['3 selected']);
+        await expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus();
     }
 };
 

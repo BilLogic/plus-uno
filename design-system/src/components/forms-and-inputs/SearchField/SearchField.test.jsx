@@ -623,3 +623,27 @@ describe('ui-sdk agent layer', () => {
         expect(onSelect).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('SearchField while an input method is composing', () => {
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('Enter does not search and Escape does not clear: %s', async (_, init) => {
+        const onSearch = vi.fn();
+        render(<SearchField placeholder="Search students" mode="basic" onSearch={onSearch} />);
+        await userEvent.type(search(), '日本');
+        fireEvent.keyDown(search(), { key: 'Enter', ...init });
+        fireEvent.keyDown(search(), { key: 'Escape', ...init });
+        expect(onSearch).not.toHaveBeenCalled();
+        expect(search()).toHaveValue('日本');
+        fireEvent.keyDown(search(), { key: 'Enter' });
+        expect(onSearch).toHaveBeenCalledWith('日本');
+    });
+});
+
+describe('SearchField suggestions panel', () => {
+    it('keeps focus in the field when the panel is pressed', async () => {
+        render(<SearchField placeholder="Search students" suggestions={NAMES} />);
+        await userEvent.type(combo(), 'a');
+        await waitFor(() => expect(panel()).toBeInTheDocument());
+        expect(fireEvent.mouseDown(panel())).toBe(false);
+        expect(fireEvent.mouseDown(panel().closest('.plus-popup'))).toBe(false);
+    });
+});

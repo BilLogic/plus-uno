@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 import { useAgentLayer } from '@/lib/agentLayer';
 import Button from '../../buttons/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
-import VisuallyHidden from '../../utilities/VisuallyHidden';
 import './FeedbackRating.scss';
 
 export const FEEDBACK_RATINGS = ['helpful', 'not-helpful', 'inaccurate'];
@@ -60,6 +60,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
         setSent(false);
         setComment('');
         onFeedback?.({ rating: chosen });
+        if (chosen) announce(RATINGS[chosen].heard);
     };
 
     const send = () => {
@@ -117,7 +118,6 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
                     </div>
                 </div>
             )}
-            <VisuallyHidden role="status">{RATINGS[rating]?.heard ?? ''}</VisuallyHidden>
         </div>
     );
 };
