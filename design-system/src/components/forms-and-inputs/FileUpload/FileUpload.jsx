@@ -193,12 +193,7 @@ const FileUpload = ({
 
             {!readOnly && (allowFolders ? (
                 <p className="plus-file-upload-drop-line">
-                    <FileInputTrigger
-                        {...control}
-                        render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action" />}
-                    >
-                        <span id={actionId}>{action}</span>
-                    </FileInputTrigger>
+                    <FileInputTrigger {...control} render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action"><span id={actionId}>{action}</span></Button>} />
                     {' or '}
                     {/* A browser's picker opens files or folders, never both, so the folder has its own; the field still checks what it finds. */}
                     <FileInput
@@ -211,18 +206,12 @@ const FileUpload = ({
                             files.addFiles(found, { reason: details.reason, event: details.event });
                         }}
                     >
-                        <FileInputTrigger
-                            render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action" />}
-                        >
-                            a folder
-                        </FileInputTrigger>
+                        <FileInputTrigger render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action">a folder</Button>} />
                     </FileInput>
                     , or drop them here
                 </p>
             ) : (
-                <FileInputTrigger {...control} render={<Button appearance="primary" className="plus-file-upload-button" />}>
-                    <span id={actionId}>{action}</span>
-                </FileInputTrigger>
+                <FileInputTrigger {...control} render={<Button appearance="primary" className="plus-file-upload-button"><span id={actionId}>{action}</span></Button>} />
             ))}
         </FileInputDropzone>
     );
