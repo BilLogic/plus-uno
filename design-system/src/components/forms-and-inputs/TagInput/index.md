@@ -287,7 +287,7 @@ Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onChange`, `onRename`
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--stack-md`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--focus-ring-width` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--plus-tag-input-ring-room` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/TagInput/TagInput.scss`. Override these through the token layer, never with a literal.
 
