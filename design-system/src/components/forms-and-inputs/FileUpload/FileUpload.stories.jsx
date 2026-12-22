@@ -417,7 +417,9 @@ export const DragOver = {
         const zone = container(canvasElement);
         zone.style.transition = 'none';
         await waitFor(() => expect(zone).toHaveAttribute('data-drag-accept'));
-        await expect(getComputedStyle(zone).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-brand'));
+        await expect(getComputedStyle(zone).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expect(getComputedStyle(zone).boxShadow, 'the ring says to drop it here').not.toBe('none');
+        await expect(getComputedStyle(zone).backgroundColor, 'the resting fill, which is none').toBe('rgba(0, 0, 0, 0)');
     },
 };
 

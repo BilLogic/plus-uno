@@ -179,7 +179,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 <tr><td>Pressed</td><td>No step of its own on the field; the send button takes its own pressed fill.</td></tr>
 <tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box.</td></tr>
 <tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and nothing sends.</td></tr>
-<tr><td>Files held over it</td><td>A dashed <code>--ds-border-selected</code> edge. For files it doesn't take, the disabled colors on the field and everything in it, with no focus ring. The draft stays in view either way.</td></tr>
+<tr><td>Files held over it</td><td>The resting fill with the focus ring. For files it doesn't take, the disabled colors on the field and everything in it, with no focus ring. The draft stays in view either way.</td></tr>
 <tr><td>Loading</td><td>Send becomes Stop, and a GenerativeBorder rings the field and sets <code>aria-busy</code>. Stop is never held back by <code>disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -197,7 +197,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 <tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
 <tr><td>Attachments</td><td><code>--stack-sm</code> between files.</td></tr>
 <tr><td>Skill list</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--radius-control-lg</code>; the highlighted row <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
-<tr><td>Drop target</td><td><code>--ds-background-selected</code> with a dashed <code>--ds-border-selected</code> edge, or the field's own disabled tokens for files it doesn't take. The line below is <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Files held over it</td><td>The resting fill and the focus ring in <code>--ds-border-focused</code>, or the field's own disabled tokens for files it doesn't take. The line below is <code>--ds-text-subtle</code>.</td></tr>
 <tr><td>Actions and send</td><td><code>--stack-sm</code> between them.</td></tr>
 <tr><td>Loading ring</td><td>GenerativeBorder at <code>radius-control-lg</code>, the field's own radius.</td></tr>
 </tbody>

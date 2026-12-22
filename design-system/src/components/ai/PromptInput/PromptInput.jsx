@@ -292,8 +292,9 @@ const PromptInput = ({
         },
     };
 
-    // `off` is the disabled look while files it would turn away are held over it. Only a look: focus and the draft stay.
-    const composer = (off) => (
+    // While files are held over it: `on` draws the ring for files it takes, `off` the disabled look for files it would
+    // turn away. Only looks: focus and the draft stay.
+    const composer = ({ on = false, off = false } = {}) => (
         <>
             {hasLists && editor && (
                 <TriggerList
@@ -315,7 +316,7 @@ const PromptInput = ({
                         disabled={disabled}
                         // The field marks its whole box inactive this way when it is disabled, so its colors read as inactive.
                         aria-disabled={disabled || off || undefined}
-                        state={state === 'focus' ? 'focus' : undefined}
+                        state={on || state === 'focus' ? 'focus' : undefined}
                         className={`plus-prompt-input__field${off ? ' plus-field--disabled' : ''}`}
                     >
                         <div className="plus-prompt-input__composer">
@@ -385,13 +386,10 @@ const PromptInput = ({
         <Zone className="plus-prompt-input__zone" {...zoneProps}>
             {takesFiles ? ({ dragging, dragReject }) => (
                 <>
-                    <div className="plus-prompt-input__box">
-                        {composer(dragReject)}
-                        {dragging && !dragReject && <div className="plus-prompt-input__drop" aria-hidden="true" />}
-                    </div>
+                    {composer({ on: dragging && !dragReject, off: dragReject })}
                     {caption(dragging, dragReject)}
                 </>
-            ) : composer(false)}
+            ) : composer()}
         </Zone>,
     );
 

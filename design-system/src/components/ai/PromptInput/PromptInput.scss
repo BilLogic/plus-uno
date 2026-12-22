@@ -15,10 +15,6 @@
     min-width: 0;
 }
 
-.plus-prompt-input__box {
-    position: relative;
-}
-
 .plus-prompt-input__frame {
     display: block;
 }
@@ -87,16 +83,6 @@
 
 .plus-prompt-input__trailing-group {
     margin-inline-start: auto;
-}
-
-// While files it takes are held over it. The words are in the caption below.
-.plus-prompt-input__drop {
-    position: absolute;
-    inset: 0;
-    border: var(--border-width-default) dashed var(--ds-border-selected);
-    border-radius: var(--radius-control-lg);
-    background-color: var(--ds-background-selected);
-    pointer-events: none;
 }
 
 // While files it would turn away are held over it, it looks disabled: no ring, and every button in its disabled colors.

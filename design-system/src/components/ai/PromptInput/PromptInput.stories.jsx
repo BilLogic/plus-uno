@@ -313,6 +313,10 @@ AddsFiles.play = async ({ canvasElement }) => {
     drag('dragenter', area, transfer(file('a.pdf', 'application/pdf')));
     drag('dragover', area, transfer(file('a.pdf', 'application/pdf')));
     await expect(await canvas.findByText('Drop files to attach')).toBeVisible();
+    // The resting fill with the ring says to drop it here.
+    const box = canvasElement.querySelector('.plus-field');
+    await expect(getComputedStyle(box).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(box).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-input'));
     drag('drop', area, transfer(file('a.pdf', 'application/pdf')));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'drop');
     await waitFor(() => expect(canvas.queryByText('Drop files to attach')).toBeNull());
