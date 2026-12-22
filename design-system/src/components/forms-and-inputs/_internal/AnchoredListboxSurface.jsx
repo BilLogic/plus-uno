@@ -24,12 +24,13 @@ const plainTab = (event) => event.key === 'Tab' && !event.shiftKey && !event.alt
 
 /**
  * After a press outside closed the popup: gives focus back to `control` once the
- * press ends, unless it selected text or put focus on something else.
+ * press ends, unless it selected text or put focus on another control. A press on
+ * plain text focuses the page, or the Modal or Panel around the field.
  */
 const returnAfterPress = (event, control) => {
     const settle = () => setTimeout(() => {
         const focused = document.activeElement;
-        const lost = !focused || focused === document.body || focused.closest('.plus-listbox[inert]');
+        const lost = !focused || focused.contains(control()) || focused.closest('.plus-listbox[inert]');
         if (lost && document.getSelection()?.isCollapsed !== false) control()?.focus({ preventScroll: true });
     });
     if (event?.type !== 'pointerdown') {
@@ -218,10 +219,12 @@ function AnchoredPopover({
         stops[0]?.focus({ preventScroll: true });
     };
 
+    // An agent can open the popup while the person is on another control: they stay there.
+    // 'none', since handing ui-sdk their own field would focus it again and select its text.
+    const focused = document.activeElement;
+    const elsewhere = Boolean(focused && focused !== document.body && !anchor?.contains(focused) && !surface?.contains(focused));
+
     const startFocus = () => {
-        // An agent can open the popup while the person is on another control: they stay there.
-        const focused = document.activeElement;
-        if (focused && focused !== document.body && !anchor?.contains(focused) && !surface?.contains(focused)) return focused;
         const target = typeof initialFocus === 'function' ? initialFocus(surface) : surface?.querySelector(initialFocus);
         if (target) revealInside(surface, target);
         // Nothing to go to, as in an empty list: focus stays on the field.
@@ -239,7 +242,7 @@ function AnchoredPopover({
                 {...contentProps}
                 {...props}
                 ref={setRef}
-                initialFocus={controlRef && initialFocus ? startFocus : 'none'}
+                initialFocus={controlRef && initialFocus && !elsewhere ? startFocus : 'none'}
                 // A press outside returns focus itself, once it is known not to be selecting text.
                 finalFocus={controlRef && !pressedOutside.current ? () => controlRef.current : 'none'}
                 // ui-sdk allows only dialog-like roles here, named by a trigger this popup does not have.

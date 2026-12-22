@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { dragAndDrop } from '@/storybook-docs/lib/test-viewport.js';
 import Button from '../buttons/Button';
 import Modal from '../containers/Modal';
+import { PanelBody, PanelContainer, PanelHeader, PanelOverlay } from '../containers/Panel';
 import Cascader from './Cascader';
 import DatePicker from './DatePicker';
 import TreeSelect from './TreeSelect';
@@ -506,4 +507,103 @@ TabAfterTypingADateMovesOn.play = async ({ canvasElement }) => {
     await openAndEnter(doc, field);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(field).toHaveFocus());
+};
+
+const PressTargets = ({ place }) => (
+    <div style={PARAGRAPH}>
+        <span id={`mkn-${place}-from`}>{`Sessions in the ${place}`}</span>
+        <span id={`mkn-${place}-to`}>finish by six in the evening.</span>
+        <TreeSelect label="Site" options={SITES} onValueChange={() => {}} />
+        <Cascader label="Region" options={REGIONS} onValueChange={() => {}} />
+        <DatePicker aria-label="Date" />
+    </div>
+);
+
+/** A press on text inside a Modal or a Panel focuses its box, which is not a control: focus still goes back to the field. */
+export const PressInAModalOrPanel = () => {
+    const [place, setPlace] = useState('Modal');
+    const [host, setHost] = useState(null);
+    return (
+        <>
+            <Button onClick={() => setPlace('Panel')}>Show Panel</Button>
+            <Modal open={place === 'Modal'} title="In a Modal" showBottomButtons={false} onClose={() => {}}>
+                <PressTargets place="Modal" />
+            </Modal>
+            <div ref={setHost} style={{ position: 'relative', blockSize: '480px' }}>
+                <PanelOverlay open={place === 'Panel'} label="In a Panel" container={host} width="320px">
+                    <PanelContainer>
+                        <PanelHeader title="In a Panel" />
+                        <PanelBody><PressTargets place="Panel" /></PanelBody>
+                    </PanelContainer>
+                </PanelOverlay>
+            </div>
+        </>
+    );
+};
+
+PressInAModalOrPanel.play = async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const page = within(doc.body);
+    for (const [place, role] of [['Modal', 'dialog'], ['Panel', 'complementary']]) {
+        if (place === 'Panel') page.getByRole('button', { name: 'Show Panel', hidden: true }).click();
+        const box = within(await waitFor(() => page.getByRole(role, { name: `In a ${place}` })));
+        for (const name of ['Site', 'Region', 'Date']) {
+            const field = box.getByRole('combobox', { name });
+            await openAndEnter(doc, field);
+            await userEvent.click(box.getByText(`Sessions in the ${place}`));
+            await waitFor(() => expect(field, `${place}, ${name}: a plain press returns focus`).toHaveFocus());
+            await waitFor(() => expect(popupOf(doc)).toBeNull());
+
+            await openAndEnter(doc, field);
+            if (!(await dragAndDrop(`#mkn-${place}-from`, `#mkn-${place}-to`))) return;
+            await waitFor(() => expect(popupOf(doc)).toBeNull());
+            await expect(doc.getSelection().toString().trim(), `${place}, ${name}: the drag selects text`).not.toBe('');
+            await expect(field, `${place}, ${name}: focus does not jump back`).not.toHaveFocus();
+            doc.getSelection().removeAllRanges();
+        }
+    }
+};
+
+const TYPED = {
+    Day: { props: {}, text: '10/15/2026', value: '2026-10-15' },
+    Range: { props: { range: true }, text: '10/12/2026 - 10/15/2026', value: ['2026-10-12', '2026-10-15'] },
+    Presets: { props: { presets: true, maxDate: '2026-12-31' }, text: '10/12/2026 - 10/15/2026', value: ['2026-10-12', '2026-10-15'] },
+};
+
+/** One Tab after typing reports the date once, on the page and as the last field of a Modal. */
+export const TypedDateIsReportedOnce = ({ onValueChange }) => {
+    const [shown, setShown] = useState('Day page');
+    const [kind, place] = shown.split(' ');
+    const field = <DatePicker key={shown} aria-label={shown} {...TYPED[kind].props} onValueChange={onValueChange} />;
+    return (
+        <>
+            {Object.keys(TYPED).flatMap((name) => [`${name} page`, `${name} Modal`]).map((name) => (
+                <Button key={name} onClick={() => setShown(name)}>{`Show ${name}`}</Button>
+            ))}
+            {place === 'page' && field}
+            <Button>After date</Button>
+            {place === 'Modal' && <Modal key={shown} open title={shown} showBottomButtons={false} onClose={() => {}}>{field}</Modal>}
+        </>
+    );
+};
+TypedDateIsReportedOnce.args = { onValueChange: fn() };
+
+TypedDateIsReportedOnce.play = async ({ args, canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const page = within(doc.body);
+    for (const place of ['page', 'Modal']) {
+        for (const [kind, { text, value }] of Object.entries(TYPED)) {
+            const name = `${kind} ${place}`;
+            page.getByRole('button', { name: `Show ${name}`, hidden: true }).click();
+            const field = await waitFor(() => page.getByRole('combobox', { name }));
+            args.onValueChange.mockClear();
+            await userEvent.click(field);
+            await waitFor(() => expect(popupOf(doc)).not.toBeNull());
+            await userEvent.type(field, text, { skipClick: true });
+            await userEvent.tab();
+            await waitFor(() => expect(popupOf(doc)).toBeNull());
+            await expect(field, name).not.toHaveFocus();
+            await expect(args.onValueChange.mock.calls, `${name}: one report per Tab`).toEqual([[value]]);
+        }
+    }
 };

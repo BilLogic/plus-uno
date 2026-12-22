@@ -343,9 +343,6 @@ style,
             event.preventDefault();
             if (interactive) commitText();
             setOpen(false);
-        } else if (event.key === 'Tab') {
-            // Tab finishes a typed date, as Enter does, wherever focus goes next.
-            commitText();
         } else if (event.key === 'Escape') {
             if (open) event.preventDefault();
             setOpen(false);

@@ -214,7 +214,7 @@ describe('popup focus when an agent acts', () => {
 
     const setup = (field) => {
         const agent = createAgent();
-        render(<>{field}<button type="button">Other</button></>);
+        render(<>{field}<button type="button">Other</button><input aria-label="Name" /></>);
         const entry = (component) => agent.snapshot().find((item) => item.component === component);
         const run = async (component, action, ...args) => {
             let result;
@@ -282,6 +282,23 @@ describe('popup focus when an agent acts', () => {
         expect(other).toHaveFocus();
         await run(component, 'setOpen', false);
         expect(other).toHaveFocus();
+    });
+
+    it.each([
+        ['Cascader', 'setOpen', 'cascader', () => <Cascader label="Field" options={TREE} />, true],
+        ['Cascader', 'setValue', 'cascader', () => <Cascader label="Field" options={TREE} />, ['b']],
+        ['TreeSelect', 'setOpen', 'tree-select', () => <ControlledTree />, true],
+        ['TreeSelect', 'setValue', 'tree-select', () => <ControlledTree />, 'b'],
+    ])('%s: a person typing elsewhere keeps their text and caret on %s', async (_name, action, component, field, value) => {
+        const { run } = setup(field());
+        const name = screen.getByRole('textbox', { name: 'Name' });
+        const user = userEvent.setup();
+        await user.type(name, 'Maria Lo{ArrowLeft}{ArrowLeft}');
+        await run(component, action, value);
+        expect(name).toHaveFocus();
+        expect([name.selectionStart, name.selectionEnd]).toEqual([6, 6]);
+        await user.keyboard('De ');
+        expect(name).toHaveValue('Maria De Lo');
     });
 
     it('DatePicker: the calendar closes as the person moves to another control, so an agent has nothing left to pick or close', async () => {
