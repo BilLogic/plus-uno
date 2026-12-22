@@ -150,6 +150,12 @@ PickTime.play = async ({ canvasElement }) => {
     await userEvent.click(input);
     await userEvent.type(input, '1405{Enter}');
     await expect(canvas.getByText('02:05 PM', shown)).toBeVisible();
+
+    // The list now holds it once, between the half hours around it.
+    await userEvent.click(input);
+    const picked = await body.findByRole('option', { name: '2:05 PM' });
+    await expect(picked).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{Escape}');
 };
 
 export const TwentyFourHourValueIsSplit = () => (
