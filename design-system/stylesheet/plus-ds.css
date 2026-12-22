@@ -7027,6 +7027,11 @@
     text-decoration: none;
   }
   .plus-pagination__page,
+  .plus-pagination__gap {
+    min-width: max(var(--_pagination-height) - 2 * var(--border-width-default), var(--_pagination-digits, 1) * 1ch + 2 * var(--_pagination-pad));
+    font-variant-numeric: tabular-nums;
+  }
+  .plus-pagination__page,
   .plus-pagination__navigator {
     position: relative;
     cursor: pointer;

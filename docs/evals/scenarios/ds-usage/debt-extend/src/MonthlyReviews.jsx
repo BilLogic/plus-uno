@@ -122,8 +122,8 @@ export default function MonthlyReviews() {
                 </span>
                 <div className="pagination-wrapper">
                     <Pagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
+                        page={currentPage}
+                        pageCount={totalPages}
                         onPageChange={setCurrentPage}
                     />
                 </div>
