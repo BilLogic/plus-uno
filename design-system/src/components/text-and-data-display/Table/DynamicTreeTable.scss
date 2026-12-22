@@ -38,9 +38,9 @@
         padding-block: var(--table-pad-y-cell);
     }
 
-    // So does a head label that wraps. A sortable one pads its button instead.
-    thead th.plus-table-head-cell--wrap {
-        padding-block: var(--table-pad-y-cell);
+    // The bulk bar is not a header label: its content sets its own lines.
+    thead th.plus-dynamic-table-bulk {
+        white-space: normal;
     }
 
     // A row's fill is the pattern's layer alone, so a frozen cell keeps it.

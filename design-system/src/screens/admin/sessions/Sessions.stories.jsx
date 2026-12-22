@@ -317,19 +317,17 @@ const linesOf = (el) => {
 /** Free text (a reason or a note) runs to this many lines at most in every table. */
 const FREE_TEXT_LINES = 2;
 
-/** What the table at hand gets wrong: clipped body cells, headers past their allowed lines, free text (a reason or a note) past its lines. */
+/** What the table at hand gets wrong: clipped body cells, headers off one line, free text (a reason or a note) past its lines. */
 const tableFaults = (table) => {
-    const isToDecide = table.getAttribute('aria-label') === 'Call-offs to decide';
     // Visually hidden text (the Decide buttons' names) is meant to be one pixel wide.
     const clipped = [...table.querySelectorAll('tbody td, tbody td *')]
         .filter((el) => !el.closest('.visually-hidden'))
         .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
         .map((el) => `clipped: ${el.textContent.trim()}`);
     // The bulk bar mixes a count and buttons, whose text sits at different heights: it is held to one row below.
-    // "Unexcused this term" in To decide may wrap to two lines; every other header stays on one line.
-    const maxHeaderLines = (th) => (isToDecide && th.textContent.trim().startsWith('Unexcused this term') ? 2 : 1);
+    // Every header stays on one line.
     const headers = [...table.querySelectorAll('thead th:not(.plus-dynamic-table-bulk)')]
-        .filter((th) => linesOf(th) > maxHeaderLines(th))
+        .filter((th) => linesOf(th) > 1)
         .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
     const freeText = [...table.querySelectorAll('thead th')].findIndex((th) => ['Reason', 'Note'].includes(th.textContent.trim()));
     const long = freeText < 0 ? [] : [...table.querySelectorAll('tbody tr')]
@@ -350,8 +348,7 @@ const tableFaults = (table) => {
 
 /**
  * On a 1280 screen with the Panel closed, in every view and under both Scopes: every body cell shows its
- * whole text, every header reads on one line (except "Unexcused this term" in To decide, which may wrap to
- * two), and a reason or note runs to two lines at most. The queue is measured with its selection column
+ * whole text, every header reads on one line, and a reason or note runs to two lines at most. The queue is measured with its selection column
  * under both Scopes, and with the bulk bar in place of its head row.
  */
 export const TestNoClippedCellsAt1280 = {

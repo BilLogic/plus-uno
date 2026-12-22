@@ -16,6 +16,30 @@ const widthsOf = (boxes) => Object.fromEntries(
     Object.entries(boxes).map(([key, box]) => [key, Math.round(box.width)])
 );
 
+/** The least width a column can take: what was read from the page, never under the shared minimum. */
+const floorOf = (state, key) => {
+    const floor = state.floors?.[key];
+    return Number.isFinite(floor) ? Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, Math.ceil(floor))) : MIN_COLUMN_WIDTH;
+};
+
+/**
+ * The least width that shows a head cell's type icon, label and sort icon on
+ * one line. Its content box is set to `max-content` for the read, then restored.
+ * Without layout (jsdom) it reads 0 and the shared minimum stands.
+ */
+const readFloor = (th) => {
+    const box = th.querySelector('.plus-table-head-cell-inner, .plus-table-head-cell-button');
+    if (!box) return MIN_COLUMN_WIDTH;
+    const previous = box.style.width;
+    box.style.width = 'max-content';
+    const content = box.getBoundingClientRect().width;
+    box.style.width = previous;
+    const style = window.getComputedStyle(th);
+    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    const floor = content + padding;
+    return Number.isFinite(floor) && floor > 0 ? Math.max(MIN_COLUMN_WIDTH, Math.ceil(floor)) : MIN_COLUMN_WIDTH;
+};
+
 /** The options as state, for the first render and every sync. */
 const fromOptions = (options) => ({
     selected: options.selected ?? [],
@@ -41,7 +65,7 @@ export const dynamicTable = definePrimitive({
         'pages', 'rowKeys', 'sortableKeys', 'bodyState', 'selectable',
     ],
     live: ['draft'],
-    state: (options) => ({ ...fromOptions(options), focused: null, draft: null, measured: null }),
+    state: (options) => ({ ...fromOptions(options), focused: null, draft: null, measured: null, floors: {} }),
     sync: fromOptions,
     api: (context) => {
         const change = createChange(context);
@@ -73,7 +97,7 @@ export const dynamicTable = definePrimitive({
             ),
             draft: 'draft',
             set: (boxes, details) => change('columnWidths', widthsOf(boxes), details),
-            min: () => ({ width: MIN_COLUMN_WIDTH, height: 1 }),
+            min: (key) => ({ width: floorOf(context.store.get(), key), height: 1 }),
             max: () => ({ width: MAX_COLUMN_WIDTH, height: Number.MAX_SAFE_INTEGER }),
             step: () => COLUMN_STEP,
             largeStep: () => COLUMN_LARGE_STEP,
@@ -86,12 +110,14 @@ export const dynamicTable = definePrimitive({
             if (!tableEl) return;
             const cells = Array.from(tableEl.querySelectorAll('thead th[data-column-key]'));
             const measured = {};
+            const floors = {};
             sizedColumns(columns()).forEach(({ key }) => {
                 const cell = cells.find((th) => th.dataset.columnKey === key);
                 const width = cell ? Math.round(cell.getBoundingClientRect().width) : 0;
                 if (width > 0) measured[key] = width;
+                floors[key] = cell ? readFloor(cell) : MIN_COLUMN_WIDTH;
             });
-            context.store.set({ measured });
+            context.store.set({ measured, floors });
         };
 
         const toggleAll = ({ event } = {}) => selection.toggleAll({ reason: 'item-press', event });
@@ -105,6 +131,8 @@ export const dynamicTable = definePrimitive({
             widthOf: (state, key) => (key in baseWidths(state) ? Math.round(resize.box(state, key).width) : undefined),
             setTable: (el) => { tableEl = el; },
             measure,
+            /** The least width a column can be dragged to: its label and icons on one line. */
+            floorOf: (state, key) => floorOf(state, key),
 
             toggleRow(key, { event } = {}) {
                 // A Shift press runs the range from the row last toggled or moved to.
@@ -154,7 +182,7 @@ export const dynamicTable = definePrimitive({
                 const column = sizedColumns(columns()).find((item) => item.key === key);
                 if (!column?.resizable || !Number.isFinite(px)) return false;
                 measure();
-                const widths = { ...baseWidths(context.store.get()), [key]: clamp(px) };
+                const widths = { ...baseWidths(context.store.get()), [key]: Math.max(clamp(px), floorOf(context.store.get(), key)) };
                 return change('columnWidths', widths, { reason: 'imperative' });
             },
         };
@@ -178,9 +206,11 @@ export const dynamicTable = definePrimitive({
             attrs: (state, part) => ({
                 ...part.api.resize.handleAttrs('e'),
                 'aria-valuenow': part.api.widthOf(state, part.key),
+                'aria-valuemin': part.api.floorOf(state, part.key),
             }),
             live: live((state, part) => ({
                 'aria-valuenow': part.api.widthOf(state, part.key),
+                'aria-valuemin': part.api.floorOf(state, part.key),
                 'data-dragging': part.api.resize.dragging(state, part.key) ? '' : undefined,
             })),
             on: {

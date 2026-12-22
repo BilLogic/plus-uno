@@ -537,6 +537,9 @@ export const TableBase = ({
 
     const columnCount = headers.length || (rows[0] ? rows[0].length : 1);
     const showEmpty = rows.length === 0 && emptyState != null && emptyState !== false;
+    // A header keeps its column wide, so the table may scroll sideways: then the region takes a tab stop.
+    const scrollRef = useRef(null);
+    const overflows = useOverflows(scrollRef, false, []);
 
     return (
         <div
@@ -545,7 +548,7 @@ export const TableBase = ({
             style={style}
             {...props}
         >
-            <div className="plus-table-scroll" onFocus={revealFocused}>
+            <div ref={scrollRef} className="plus-table-scroll" tabIndex={overflows ? 0 : undefined} onFocus={revealFocused}>
                 <table id={id} className={tableClasses}>
                     {headers && headers.length > 0 && (
                         <thead>

@@ -18,7 +18,7 @@ export const ANATOMY = [
     { label: 'Rule note', selector: `${Q} .plus-container-section-description`, component: 'Page-specific', description: '"Under 12 h you decide. 12 h or more is approved automatically."', side: 'top', at: 'middle' },
     { label: 'Search', selector: `${Q} .plus-search-field`, component: 'SearchField, compact', description: 'Searches requests by tutor, school, or reason', side: 'start', at: 'middle' },
     { label: 'Filters', selector: `${Q} button:has(.plus-filter-btn__label)`, component: 'FilterButton, PopupSelect', description: 'View (To decide, Decided, Automated), Scope, School, Type, right after Search', side: 'top', at: 'end' },
-    { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable, Checkbox', description: 'Select-all checkbox and sortable columns: Tutor, Session, Notice, Unexcused this term, Coverage, Reason', side: 'end', at: 'start' },
+    { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable, Checkbox', description: 'Select-all checkbox and sortable columns: Tutor, Session, Notice, Unexcused, Coverage, Reason', side: 'end', at: 'start' },
     { label: 'Row', selector: FIRST_ROW, component: 'DynamicTable, Checkbox, Avatar', description: 'One request: select box, tutor, session, notice, unexcused this term, coverage, reason', side: 'start', at: 'middle' },
     { label: 'Notice', selector: `${ROWS} .plus-date-tag`, component: 'DateTag', description: 'How long before the session the tutor asked, or the date a weekly change starts', side: 'top', at: 'middle' },
     { label: 'Coverage', selector: `${ROWS} .plus-status`, component: 'StatusTag or Page-specific', description: '"No lead" or "1 short" in a tag, or a quiet "Covered"', side: 'end', at: 'middle' },
