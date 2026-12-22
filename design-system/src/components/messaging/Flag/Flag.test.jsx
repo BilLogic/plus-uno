@@ -108,6 +108,61 @@ describe('Flag actions and dismiss', () => {
         expect(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('href', '/details');
     });
 
+    it('leaves the flag up after an action, so an undone change is never committed', () => {
+        const onDismiss = vi.fn();
+        const onClick = vi.fn();
+        render(<Flag title="Archived" timer onDismiss={onDismiss} actions={[{ text: 'Undo', onClick }]} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+        expect(onClick.mock.calls[0][0].type).toBe('click');
+        expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    it.each(['normal', 'success'])('runs an action once while it is still working, on a %s flag', async (appearance) => {
+        vi.useFakeTimers();
+        try {
+            let finish;
+            const onClick = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+            const onDismiss = vi.fn();
+            render(<Flag appearance={appearance} defaultExpanded title="Archived" delay={1000} onDismiss={onDismiss} actions={[{ text: 'Undo', onClick }]} />);
+            const undo = screen.getByRole('button', { name: 'Undo' });
+            fireEvent.click(undo);
+            fireEvent.click(undo);
+            expect(onClick).toHaveBeenCalledTimes(1);
+            expect(undo).toHaveAttribute('aria-busy', 'true');
+            act(() => { vi.advanceTimersByTime(3000); });
+            expect(onDismiss).not.toHaveBeenCalled();
+            await act(async () => { finish(); });
+            expect(undo).not.toHaveAttribute('aria-busy');
+            fireEvent.click(undo);
+            expect(onClick).toHaveBeenCalledTimes(2);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('shows a bold action working with the Button spinner', async () => {
+        let finish;
+        render(<Flag appearance="success" defaultExpanded title="Archived" actions={[{ text: 'Undo', onClick: () => new Promise((resolve) => { finish = resolve; }) }]} />);
+        const undo = screen.getByRole('button', { name: 'Undo' });
+        fireEvent.click(undo);
+        expect(undo).toHaveClass('plus-btn--loading');
+        expect(undo).toBeEnabled();
+        await act(async () => { finish(); });
+        expect(undo).not.toHaveClass('plus-btn--loading');
+    });
+
+    it.each(['normal', 'success'])('tells the page when an action fails, on a %s flag', async (appearance) => {
+        const report = vi.spyOn(globalThis, 'reportError').mockImplementation(() => {});
+        try {
+            const failure = new Error('offline');
+            render(<Flag appearance={appearance} defaultExpanded title="Archived" actions={[{ text: 'Undo', onClick: () => Promise.reject(failure) }]} />);
+            await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Undo' })); });
+            expect(report).toHaveBeenCalledWith(failure);
+        } finally {
+            report.mockRestore();
+        }
+    });
+
     it('labels the dismiss control "Dismiss" and calls onDismiss', () => {
         const onDismiss = vi.fn();
         render(<Flag title="T" autohide={false} onDismiss={onDismiss} />);
@@ -308,6 +363,24 @@ describe('Flag timer', () => {
         render(<Flag title="Archived" timer delay={1000} onDismiss={onDismiss} actions={[{ text: 'Undo' }]} />);
         act(() => { vi.advanceTimersByTime(5000); });
         expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts the bar over when the caller keeps a flag whose time ran out', () => {
+        vi.useFakeTimers();
+        const countdown = { animationName: 'plus-flag-countdown', currentTime: 0 };
+        const original = Element.prototype.getAnimations;
+        Element.prototype.getAnimations = function getAnimations() {
+            return this.matches('.plus-flag-timer') ? [countdown] : [];
+        };
+        try {
+            render(<Flag title="Archived" timer delay={1000} onDismiss={() => {}} />);
+            act(() => { vi.advanceTimersByTime(999); });
+            countdown.currentTime = 999;
+            act(() => { vi.advanceTimersByTime(1); });
+            expect(countdown.currentTime).toBe(0);
+        } finally {
+            Element.prototype.getAnimations = original;
+        }
     });
 
     it('keeps the countdown under reduced motion', () => {
