@@ -77,8 +77,9 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   Left goes back; Enter or Space picks; Tab moves between columns; Escape
   closes.
 - **Focus comes back to the field** after a pick, Escape or a press on the
-  empty page. Tab from the field goes into the open columns, and past the last
-  one to whatever follows the field.
+  empty page; dragging across the page selects its text instead. Tab from the
+  field goes into the open columns, and past the last one to whatever follows
+  the field, or in a Modal back to its first control.
 - **Disabled nodes are skipped, not just dimmed** — they take no focus and
   can't be chosen at any column.
 - **Leaving halfway restores the previous choice:** closing by Escape, a press
