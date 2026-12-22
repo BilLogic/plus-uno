@@ -63,6 +63,11 @@ test('the packaged lookup answers a Screen guide with its text, though the packa
     const step = packed.flows.flatMap((record) => record.screens ?? []).find((screen) => screen.id === 'Toolkit/Sessions/Detail');
     assert.equal(step.name, 'Session view', 'a repeated shelf id is stored once, and the step keeps the app label');
     assert.equal(step.id, 'Toolkit/Sessions/Detail');
+    const sdk = lookup.guide('ui-sdk');
+    assert.match(sdk.version, /^\d/);
+    assert.match(sdk.text, /## What PLUS does differently[\s\S]*# ui-sdk's own skill/);
+    assert.match(lookup.guide('ui-sdk testing').text, /^# /m);
+    assert.ok(fs.existsSync(path.join(dist, 'ui-sdk-core/LICENSE')), "ui-sdk's license travels with its text");
   } finally {
     fs.rmSync(dist, { recursive: true, force: true });
   }
@@ -92,6 +97,7 @@ test('npm pack, install in a scratch project, `npx ds find Button` answers from 
     assert.match(sh('npx', ['--no-install', 'ds', 'get', 'Button'], project), /Button/);
     assert.ok(sh('npx', ['--no-install', 'ds', 'tokens', 'color'], project).length > 0);
     assert.ok(sh('npx', ['--no-install', 'ds', 'guide'], project).length > 0);
+    assert.match(sh('npx', ['--no-install', 'ds', 'guide', 'ui-sdk'], project), /## What PLUS does differently[\s\S]*# ui-sdk's own skill/, "the tarball carries ui-sdk's skill");
 
     // `ds check` reads the project's own files against the baked facts, with CI-suitable exit codes.
     fs.mkdirSync(path.join(project, 'src'));

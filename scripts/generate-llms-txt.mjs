@@ -38,17 +38,15 @@ function readTree(dir) {
 }
 
 /** check:llms-txt: one finding per reason the files cannot ship; `dir` reads a written folder instead of generating. */
-export function run({ repoRoot = REPO_ROOT, dir } = {}) {
-  const facts = loadFacts(repoRoot);
-  const patterns = readPatterns(repoRoot);
+export function run({ repoRoot = REPO_ROOT, dir, facts = loadFacts(repoRoot), patterns = readPatterns(repoRoot) } = {}) {
   const files = dir ? readTree(dir) : buildSite(facts, patterns);
   return verifySite(files, facts, patterns).map((message) => ({ message }));
 }
 
 /** Write the index at the site root and beside the Storybook, and the twins under the Storybook. */
-export function write(root = REPO_ROOT, dist = path.join(root, 'dist')) {
-  const files = buildSite(loadFacts(root), readPatterns(root));
-  const problems = verifySite(files, loadFacts(root), readPatterns(root));
+export function write(root = REPO_ROOT, dist = path.join(root, 'dist'), { facts = loadFacts(root), patterns = readPatterns(root) } = {}) {
+  const files = buildSite(facts, patterns);
+  const problems = verifySite(files, facts, patterns);
   if (problems.length) throw new Error(`llms.txt cannot ship:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
   for (const [rel, content] of files) {
     const target = path.join(dist, 'storybook', rel);

@@ -121,8 +121,3 @@ test('a missing folder is a legitimate state, not a finding', () => {
     r.done();
   }
 });
-
-test('the committed folder is dispositioned', () => {
-  const found = run().map((finding) => finding.message);
-  assert.deepEqual(found, [], found.join('\n'));
-});

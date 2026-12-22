@@ -124,7 +124,3 @@ test('run() names a root that holds fewer files than its floor', () => {
     assert.match(found[0].message, /under \.storybook, fewer than the 8/);
   });
 });
-
-test('run() over this checkout passes', () => {
-  assert.deepEqual(run(), []);
-});

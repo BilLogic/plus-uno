@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { findingsIn, sweep, REPO_ROOT } from './check-retired-spelling.mjs';
+import { REPO_ROOT, findingsIn, run, sweep } from './check-retired-spelling.mjs';
 import { loadRetirement } from './lib/retirement.mjs';
 
 test('the loading tiers pass untouched', () => {
@@ -140,10 +140,24 @@ test('every shape is anchored on a maintenance noun, so a bare "Tier 1" passes',
   assert.deepEqual(findingsIn('A lane is the blueprint\'s actor row.', 'docs/x.md'), []);
 });
 
-test('the live repo carries no retired spelling', () => {
-  const { files, findings } = sweep();
+test('the live sweep reaches the harness docs', () => {
+  const { files } = sweep();
   assert.ok(files > 100, `swept ${files} files`);
-  assert.deepEqual(findings.map((f) => `${f.file}:${f.line} ${f.text}`), []);
+});
+
+test('run passes a tree with no retired spelling and names the line of one that comes back', () => {
+  const verdict = (line) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retired-run-'));
+    try {
+      fs.mkdirSync(path.join(root, 'docs'));
+      fs.writeFileSync(path.join(root, 'docs/a.md'), `# a\n${line}\n`);
+      return run({ repoRoot: root }).map((f) => `${f.file}:${f.line}`);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  };
+  assert.deepEqual(verdict('A direct fix ships at once.'), []);
+  assert.deepEqual(verdict('A Tier 1 fix ships at once.'), ['docs/a.md:2']);
 });
 
 // ── the walk sees the whole tree, or says so ────────────────────────────────

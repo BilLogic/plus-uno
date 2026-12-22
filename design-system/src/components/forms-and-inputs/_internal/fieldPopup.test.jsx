@@ -254,7 +254,7 @@ describe('popup focus when an agent acts', () => {
 
     it.each([
         ['Cascader', 'cascader', () => <Cascader label="Field" options={TREE} />, ['b']],
-        ['DatePicker', 'calendar', () => <DatePicker aria-label="Field" />, '2026-10-15'],
+        ['DatePicker', 'date-picker', () => <DatePicker aria-label="Field" />, '2026-10-15'],
     ])('%s: picking with focus inside closes it and gives focus back to the field', async (_name, component, field, value) => {
         const { run, enter, closedOnField } = setup(field());
         await enter();

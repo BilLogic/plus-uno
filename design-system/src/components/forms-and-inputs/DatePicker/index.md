@@ -2,7 +2,7 @@
 
 # DatePicker
 
-DatePicker — a date field that opens a month calendar (Figma `DatePicker`). Built from the shared parts: the field is `FieldBox` with the calendar icon in Trailing, and the calendar is the shared `Calendar` on the `_Listbox` surface, which DateTimePicker opens too. - **Typing:** the field takes MM/DD/YYYY (and, with `range`, two dates joined by a dash). It is checked when you press Enter or leave the field: a real day inside `minDate`…`maxDate` is picked, anything else is kept as typed and marked invalid, and `onChange` is not called. - **Form value:** the field shows the text as typed, but `name` belongs to a hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), empty until a day is accepted. - **Range:** the first click sets the first day, the second the last; a click before the first day ends the range with the two days in order. `onChange` receives `[start, end]` once both are picked; Escape drops a lone first day. - **Clearing:** when a value or typed text is in a live field, a subtle `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a subtle "Clear" button (in the tab order) sits in the calendar footer. Both empty the field, call `onChange` with `''` (or `[null, null]` with `range`) when a pick was set, and keep focus in the input. - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned (or as `calendarAlign` asks), and flips above with the same gap when there is no room below. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the input, which is the control a screen reader lands on. `label` does not name the plain field: it is the filter trigger's text and turns DatePicker into the filter popup. Name a plain field with `aria-label`, or a visible label tied to it with `htmlFor` and the field's `id`.
+DatePicker — a date field that opens a month calendar (Figma `DatePicker`). Built from the shared parts: the field is `FieldBox` with the calendar icon in Trailing, and the calendar is the shared month grid on the `_Listbox` surface, which DateTimePicker opens too. ui-sdk's date picker holds the value, the bounds and the month. - **Typing:** the field takes a date with its full year, month first: 10/21/2026, 10-21-2026, 10212026, 2026-10-21 or Oct 21, 2026 (and, with `range`, two dates joined by a dash), and shows MM/DD/YYYY. It is checked when you press Enter or leave the field: a real day inside `minDate`…`maxDate` is picked, anything else is kept as typed and marked invalid, and `onChange` is not called. - **Form value:** the field shows the text as typed, but `name` belongs to a hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), empty until a day is accepted. - **Range:** the first click sets the first day, the second the last; a click before the first day ends the range with the two days in order. `onChange` receives `[start, end]` once both are picked; Escape drops a lone first day. - **Clearing:** when a value or typed text is in a live field, a subtle `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a subtle "Clear" button (in the tab order) sits in the calendar footer. Both empty the field, call `onChange` with `''` (or `[null, null]` with `range`) when a pick was set, and keep focus in the input. - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned (or as `calendarAlign` asks), and flips above with the same gap when there is no room below. - **Agents:** the field, or the filter trigger, is one entry under its own name, whose value is ISO. An agent sets, clears and opens it, and is refused while the person is typing a date. The presets popup's draft is the person's. While the field shows one end of a range, or text that is no date, the agent gets the field's Clear button instead. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the input, which is the control a screen reader lands on. `label` does not name the plain field: it is the filter trigger's text and turns DatePicker into the filter popup. Name a plain field with `aria-label`, or a visible label tied to it with `htmlFor` and the field's `id`. A filter takes only the `data-*` ones, on its trigger.
 
 Also asked as: calendar input, date field, date input, date selector.
 
@@ -42,7 +42,7 @@ DatePicker reads these motion tokens and no literal duration or curve.
 
 ### Let the field check what people type. {#let-the-field-check-what-people-type}
 
-A real day inside `minDate` to `maxDate` is picked; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
+People can type the date in five ways: 10/21/2026, 10-21-2026, 10212026, 2026-10-21 or Oct 21, 2026, with the year in four digits. A date with dots is refused, because people who write dots put the day first. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
 
 ```jsx
 <DatePicker
@@ -70,7 +70,7 @@ Don't: No format given.
 
 ### Write the date in full in a message. {#write-the-date-in-full-in-a-message}
 
-The field takes MM/DD/YYYY. In text, write the month out, so the date reads the same in every locale.
+The field shows MM/DD/YYYY. In text, write the month out, so the date reads the same in every locale.
 
 Do: The date is written in full in the message.
 Don't: An all-numeric date in the message reads differently by locale.
@@ -95,7 +95,7 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **An agent can use it.** It can read the popup and its calendar and pick a day; ui-sdk provides these on the popup.
+- **An agent can use it.** It reads and sets the value under the field's name, or the filter trigger's, as `YYYY-MM-DD` (two of them for a range), and can clear it or open the calendar; ui-sdk provides these. While the person is part way through typing a date, the agent is refused and their text stays. While the field shows one end of a range, or text that is no date, the agent gets the field's Clear button instead. The presets popup, with its Apply, is left to the person. Put `data-agent-confirm` on the DatePicker to stop an agent changing the date.
 - **The input is the named control.** `aria-label`, `aria-labelledby` and `aria-describedby` are forwarded to the text input (`role="combobox"`), which tracks the popup with `aria-expanded` and `aria-haspopup`.
 - **Name a plain field with `aria-label` or a tied label.** `label` is the filter trigger's text, not the plain field's name: it turns `DatePicker` into the filter popup. Give a plain field `aria-label`, or a visible label tied to its `id` with `htmlFor`.
 - **The calendar moves like a date grid.** One day is in the tab order; the arrow keys move by day and week, Home and End go to the start and end of the week, and Page Up and Page Down change month (with Shift, year). `Enter` picks the focused day.
@@ -166,7 +166,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `label` | string | — | Filter trigger label for the preset range popup |
 | `trigger` | node or func | — | Custom trigger element or `({ open, value, summary }) => node` for the filter popup. |
 | `placement` | enum | `'bottom-start'` | Popup placement relative to a filter trigger. |
-| `today` | string or instanceOf | — | Reference date used for relative presets and `lookBack`; defaults to today. |
+| `today` | string or instanceOf | — | The day that counts as today, for presets and `lookBack`. The calendar marks it, and Tab lands on it in the days until a day is picked. Defaults to the computer's own date. |
 | `lookBack` | bool | — | Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
 | `disabled` | bool | `false` | Disable the picker |
@@ -195,7 +195,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/calendar`, `react/field`, `react/popover`, `react/radio`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
+ui-sdk: `core`, `react/calendar`, `react/date`, `react/date-picker`, `react/field`, `react/popover`, `react/radio`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
 States: `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onChange`, `onFocus`, `onBlur`.
 

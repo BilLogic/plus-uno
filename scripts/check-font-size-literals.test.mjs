@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { isLiteral, literalSizes, run } from './check-font-size-literals.mjs';
+import { messagesOf, policyTree } from './lib/policy-tree.mjs';
 
 const at = (text, file = 'design-system/src/components/x/X.scss') => literalSizes([{ path: file, text }]);
 
@@ -51,9 +52,23 @@ test('comments are not declarations', () => {
   assert.deepEqual(at('/* font-size: 16px; */\n.a { font: var(--body-sm); } // font-size: 12px'), []);
 });
 
-test('the components and patterns hold no literal font size', () => {
-  const findings = run();
-  assert.deepEqual(findings.map((f) => f.message), []);
+test('run passes a tree whose sizes are tokens, names a literal, and fails a tree too small to vouch for', () => {
+  const dir = 'design-system/src/components/x';
+  const tree = (extra = {}, count = 200) => ({
+    ...Object.fromEntries(Array.from({ length: count }, (_, i) => [`${dir}/X${i}.scss`, '.x { font: var(--body-default); }\n'])),
+    ...extra,
+  });
+  const verdict = (files) => {
+    const { root, done } = policyTree(files);
+    try {
+      return messagesOf(run, root);
+    } finally {
+      done();
+    }
+  };
+  assert.deepEqual(verdict(tree()), []);
+  assert.deepEqual(verdict(tree({ [`${dir}/Raw.scss`]: '.x { font-size: 13px; }\n' })), [`${dir}/Raw.scss:1 sets a literal font size: 13px`]);
+  assert.match(verdict(tree({}, 1))[0], /fewer than the 200/);
 });
 
 test('a calc() that adds a length to a token still writes a size', () => {

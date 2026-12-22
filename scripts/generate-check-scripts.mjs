@@ -733,6 +733,7 @@ export function deployChainFindings(script, { rows = ALL, chain = DEPLOY_CHAIN }
       }
       continue;
     }
+    if (gates.has(entry.runs)) found.push({ message: `the deploy chain runs ${entry.runs} twice. Remove one.` });
     gates.add(entry.runs);
     const invocations = [`npm run ${entry.runs}`, `npm ${entry.runs}`];
     if (!invocations.includes(entry.step)) {
