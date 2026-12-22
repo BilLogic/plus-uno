@@ -435,12 +435,15 @@ export function changedComponents(before = {}, after = {}) {
 }
 
 export const MAX_PR_BODY_CHARS = 45_000;
-export const DEFAULT_REPORT_PATH = 'scripts/figma-snapshot-changes.md';
+/** The most names a trimmed PR description lists. */
+export const MAX_TRIMMED_NAMES = 200;
 
 /**
  * Build the refresh PR description and, when the full changed-component list
- * exceeds `maxChars`, a committed markdown report holding every changed name
- * without truncation.
+ * exceeds `maxChars`, a markdown `report` holding every changed name. The
+ * description then names the first ones and says the report is the
+ * `figma-snapshot-changes` artifact of the run at `runUrl`; the report is never
+ * committed (#3975).
  */
 export function buildRefreshPrOutput({
   before,
@@ -450,8 +453,6 @@ export function buildRefreshPrOutput({
   snapshotPath = SNAPSHOT,
   runUrl = '',
   maxChars = MAX_PR_BODY_CHARS,
-  reportPath = DEFAULT_REPORT_PATH,
-  reportUrl = '',
 }) {
   const changes = changedComponents(before, after);
 
@@ -474,7 +475,7 @@ export function buildRefreshPrOutput({
     lines.push(
       '## Before merging',
       '',
-      'This PR was opened by the workflow\'s `GITHUB_TOKEN`, and GitHub starts no other workflow from that token\'s events, so **the pull_request checks have not run**. To run them, close this PR and reopen it. Mark it ready for review once they pass.',
+      'This PR was opened by the workflow\'s `GITHUB_TOKEN`, and GitHub starts no other workflow from that token\'s events, so **the pull_request checks have not run**, and the checks listed here do not include them. To run them, close this PR and reopen it. Mark it ready for review once they pass.',
       '',
       `Each later run force-pushes \`${branch}\` and rewrites this description, and its checks need another close and reopen. A later run that finds no change closes this PR.`,
     );
@@ -495,10 +496,13 @@ export function buildRefreshPrOutput({
     return { body: fullBody, report: null };
   }
 
-  const target = reportUrl || reportPath;
-  const linkedLines = [
-    `${changes.names.length} changed component(s) exceed the PR description limit; see the [full changed-component report](${target}).`,
-  ];
+  const trimmedBody = (count) => assembleBody([
+    `The first ${count} of ${changes.names.length} changed components. The full list is the \`figma-snapshot-changes\` artifact of ${runUrl ? `[this run](${runUrl})` : 'the refresh run'}, kept 90 days.`,
+    '',
+    ...inlineLines.slice(0, count),
+  ]);
+  let shown = Math.min(MAX_TRIMMED_NAMES, changes.names.length);
+  while (shown > 0 && trimmedBody(shown).length > maxChars) shown -= 1;
   const reportContent = [
     '# Figma Component Snapshot — Changed Components',
     '',
@@ -509,8 +513,8 @@ export function buildRefreshPrOutput({
   ].join('\n');
 
   return {
-    body: assembleBody(linkedLines),
-    report: { path: reportPath, content: reportContent },
+    body: trimmedBody(shown),
+    report: reportContent,
   };
 }
 

@@ -929,15 +929,17 @@ test('no PR is opened when nothing changed, and the PR body names the changed co
   assert.doesNotMatch(body, /Tag \/ tone=neutral, size=sm/);
   assert.doesNotMatch(body, /\b1 hash(es)? changed\b/i);
 
-  // Workflow check: unchanged verdict gates out PR creation, and Compare passes --pr-body and --report-file
+  // Workflow check: unchanged verdict gates out PR creation, and the run commits the snapshot only
   const workflow = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/figma-snapshot-refresh.yml'), 'utf8');
   assert.match(workflow, /--pr-body/);
-  assert.match(workflow, /--report-file/);
+  assert.match(workflow, /--report-file "\$RUNNER_TEMP\/figma-snapshot-changes\.md"/);
+  assert.match(workflow, /path: \$\{\{ runner\.temp \}\}\/figma-snapshot-changes\.md/);
+  assert.deepEqual(workflow.match(/git add .*/g), ['git add "$SNAPSHOT"']);
   assert.match(workflow, /if:\s*steps\.compare\.outputs\.verdict\s*!=\s*'unchanged'/);
   assert.doesNotMatch(workflow, /date-only/);
 });
 
-test('when changed components exceed the PR body limit, a linked committed report holds every name without truncation', () => {
+test('when changed components exceed the PR body limit, the body names the first ones and the report holds every name', () => {
   const manyRows = Array.from({ length: 40 }, (_, i) => ({
     key: `k${String(i).padStart(3, '0')}`,
     name: `variant=${String(i).padStart(3, '0')}`,
@@ -954,18 +956,18 @@ test('when changed components exceed the PR body limit, a linked committed repor
     before,
     after,
     verdict: 'changed',
-    maxChars: 900,
-    reportPath: 'scripts/figma-snapshot-changes.md',
-    reportUrl: 'https://github.com/BilLogic/plus-uno/blob/chore/figma-snapshot-refresh/scripts/figma-snapshot-changes.md',
+    maxChars: 1500,
+    runUrl: 'https://github.com/BilLogic/plus-uno/actions/runs/1',
   });
 
-  assert.ok(report, 'overflow produces a report file');
-  assert.equal(report.path, 'scripts/figma-snapshot-changes.md');
-  assert.ok(body.length <= 900, `PR body (${body.length}) fits within limit`);
-  assert.match(body, /https:\/\/github\.com\/BilLogic\/plus-uno\/blob\/chore\/figma-snapshot-refresh\/scripts\/figma-snapshot-changes\.md/);
-  assert.doesNotMatch(body, /and \d+ more/i);
+  assert.ok(report, 'overflow produces a report');
+  assert.ok(body.length <= 1500, `PR body (${body.length}) fits within limit`);
+  const listed = body.match(/^- `LargeSet \/ /gm).length;
+  assert.ok(listed > 0 && listed < manyRows.length, `the body lists some names, not all (${listed})`);
+  assert.ok(body.includes(`The first ${listed} of 40 changed components.`));
+  assert.match(body, /`figma-snapshot-changes` artifact of \[this run\]\(https:\/\/github\.com\/BilLogic\/plus-uno\/actions\/runs\/1\)/);
   for (const row of manyRows) {
-    assert.ok(report.content.includes(`LargeSet / ${row.name}`), `report includes ${row.name}`);
+    assert.ok(report.includes(`LargeSet / ${row.name}`), `report includes ${row.name}`);
   }
 });
 
@@ -994,7 +996,7 @@ test('the verdict CLI writes a PR body naming changed components, writes a repor
   assert.equal(fs.existsSync(prBodyPath), false, 'no PR body written when unchanged');
   assert.equal(fs.existsSync(reportPath), false, 'no report written when unchanged');
 
-  // Overflow run writes both PR body (linked) and full report
+  // Overflow run writes both PR body (trimmed) and full report
   const manyRows = Array.from({ length: 30 }, (_, i) => ({
     key: `k${String(i).padStart(3, '0')}`,
     name: `variant=${String(i).padStart(3, '0')}`,
