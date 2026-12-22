@@ -1,12 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { bindDrag } from '@ui-sdk/core';
 import { dampedStretch, springBack } from '@/lib/damping';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useSurfaceLayer } from '@/lib/overlay';
 import { clamp } from './frameLayout';
 
 /** Keyboard steps, in pixels: an arrow moves 16, Shift with an arrow 64. */
 export const SPLITTER_STEP = 16;
 export const SPLITTER_STEP_LARGE = 64;
+
+const RESIZE_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 
 const prefersReducedMotion = () => typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
@@ -30,14 +34,31 @@ const dampedWidth = (raw, min, max) => {
  * Arrows step 16 (Shift 64): the left arrow widens the Panel, the right
  * narrows it. Home goes to the minimum, End to the maximum.
  *
- * ui-sdk's Resizable shares one group's space between two panels, in percent,
- * and stops dead at a limit. This handle also resizes a Panel that floats over
- * the page, steps in pixels, and resists past its limits, so its own code stays.
+ * Escape cancels a resize still under way, a drag or a held key, and leaves the
+ * Panel open. Letting go completes the resize: the width stays, and Escape
+ * closes the Panel as it does from anywhere inside it.
+ *
+ * ui-sdk's `bindDrag` follows the pointer and cancels on Escape. Its Resizable
+ * does not fit: it reports percent of a shared group where people hear pixels,
+ * points `aria-controls` at its own box instead of the Panel, stops dead at a
+ * limit, and shares one space between two panels, which a Panel that floats over
+ * the Page does not have.
  */
 const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
-    const drag = useRef(null);
+    const [handle, setHandle] = useState(null);
+    // The width before a held key changed it, while Escape can still bring it back.
+    const [keysFrom, setKeysFrom] = useState(null);
+    const stopDrag = useRef(null);
     const cancelSpring = useRef(() => {});
-    useEffect(() => () => cancelSpring.current(), []);
+    // What a drag reads and calls: the values of the latest render, not of the press.
+    const latest = useRef(null);
+    latest.current = { min, max, onCommit, onPreview };
+    useEffect(() => () => {
+        cancelSpring.current();
+        stopDrag.current?.();
+        // Leaving mid-drag or mid-spring: the Panel must not reopen at a width that was only being drawn.
+        latest.current.onPreview(null);
+    }, []);
 
     const onKeyDown = (e) => {
         const step = e.shiftKey ? SPLITTER_STEP_LARGE : SPLITTER_STEP;
@@ -48,42 +69,60 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
         else if (e.key === 'End') next = max;
         else return;
         e.preventDefault();
+        if (stopDrag.current) return;
+        if (keysFrom === null) setKeysFrom(width);
         onCommit(clamp(next, min, max));
+    };
+
+    // The Panel hands an Escape to the innermost layer inside it, so a resize by a held key is one until the key is up.
+    useSurfaceLayer({
+        open: keysFrom !== null && keysFrom !== width,
+        owner: handle,
+        surface: handle,
+        onEscape: () => {
+            setKeysFrom(null);
+            onCommit(clamp(keysFrom, min, max));
+        },
+    });
+
+    /** Settles on `to`, and springs the drawn edge back to it from `shown`. */
+    const settle = (shown, to) => {
+        const sign = shown >= to ? 1 : -1;
+        cancelSpring.current = springBack(Math.abs(shown - to), {
+            reducedMotion: prefersReducedMotion(),
+            onUpdate: (stretch) => latest.current.onPreview(to + sign * stretch),
+            onDone: () => latest.current.onPreview(null),
+        });
     };
 
     const onPointerDown = (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
+        if (stopDrag.current) return;
         cancelSpring.current();
-        try {
-            e.currentTarget.setPointerCapture?.(e.pointerId);
-        } catch {
-            // A pointer the browser no longer tracks: the drag still works on the handle itself.
-        }
-        drag.current = { x: e.clientX, width };
+        setKeysFrom(null);
         e.currentTarget.focus();
-    };
-
-    const onPointerMove = (e) => {
-        if (!drag.current) return;
-        const raw = drag.current.width + (drag.current.x - e.clientX);
-        drag.current.raw = raw;
-        onPreview(dampedWidth(raw, min, max));
-    };
-
-    const onPointerEnd = (e) => {
-        if (!drag.current) return;
-        const raw = drag.current.raw ?? drag.current.width;
-        drag.current = null;
-        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-        const committed = clamp(raw, min, max);
-        const shown = dampedWidth(raw, min, max);
-        onCommit(committed);
-        const sign = shown >= committed ? 1 : -1;
-        cancelSpring.current = springBack(Math.abs(shown - committed), {
-            reducedMotion: prefersReducedMotion(),
-            onUpdate: (stretch) => onPreview(committed + sign * stretch),
-            onDone: () => onPreview(null),
+        const startX = e.clientX;
+        let raw = width;
+        stopDrag.current = bindDrag(e.currentTarget, e.nativeEvent, {
+            cancelOnEscape: true,
+            onMove: ({ x }) => {
+                raw = width + (startX - x);
+                latest.current.onPreview(dampedWidth(raw, latest.current.min, latest.current.max));
+            },
+            onEnd: (event, canceled) => {
+                stopDrag.current = null;
+                const { min: lo, max: hi } = latest.current;
+                const shown = dampedWidth(raw, lo, hi);
+                // A pointer the browser takes away keeps the width it reached; only Escape gives it up.
+                if (canceled && event.type !== 'pointercancel') {
+                    settle(shown, width);
+                    return;
+                }
+                const committed = clamp(raw, lo, hi);
+                latest.current.onCommit(committed);
+                settle(shown, committed);
+            },
         });
     };
 
@@ -92,11 +131,14 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
         state: { width, min, max },
         actions: {
             setWidth: (next) => {
-                if (typeof next === 'number' && Number.isFinite(next)) onCommit(clamp(next, min, max));
+                if (typeof next !== 'number' || !Number.isFinite(next)) return;
+                setKeysFrom(null);
+                onCommit(clamp(next, min, max));
             },
         },
     }, (
         <div
+            ref={setHandle}
             className="plus-frame__splitter"
             role="separator"
             aria-orientation="vertical"
@@ -108,10 +150,9 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
             aria-valuetext={`${width} pixels`}
             tabIndex={0}
             onKeyDown={onKeyDown}
+            onKeyUp={(e) => { if (RESIZE_KEYS.includes(e.key)) setKeysFrom(null); }}
+            onBlur={() => setKeysFrom(null)}
             onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerEnd}
-            onPointerCancel={onPointerEnd}
         />
     ));
 };

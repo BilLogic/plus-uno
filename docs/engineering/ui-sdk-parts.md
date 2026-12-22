@@ -1,6 +1,6 @@
 ---
 embodiment: ide
-summary: The PLUS component to use for each thing a person needs to do and each ui-sdk part, including the parts PLUS has not wrapped.
+summary: The PLUS component to use for each thing a person needs to do and each ui-sdk component, including those PLUS has no version of.
 ---
 
 # What a person needs to do → the PLUS component
@@ -9,10 +9,10 @@ PLUS's version of the component table in the `ui-sdk` skill's
 `references/build-interface.md`. Use the PLUS component wherever one is named;
 read its page with `npm run ds -- get <Name>`. A row marked **not wrapped** is a
 gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. The last column
-is the closest match, so a part can be found by its ui-sdk name;
+is the closest match, so a component can be found by its ui-sdk name;
 `npm run ds -- get <Name> --section behavior` says what a component runs on.
 
-| The person needs to | PLUS component | Nearest ui-sdk part |
+| The person needs to | PLUS component | Nearest ui-sdk component |
 |---|---|---|
 | Run an action, or keep a button pressed | `Button`, `IconButton` | `button`, `toggle` |
 | Choose an action from a button | `DropdownMenu`, `SplitButton` | `menu` |
@@ -65,4 +65,4 @@ is the closest match, so a part can be found by its ui-sdk name;
 | Drag on a canvas, connect, draw or select an area | **not wrapped** | `@ui-sdk/core` (`bindDrag`, `createConnect`, `createLasso`, `createArea`) |
 
 `scripts/ui-sdk-parts.test.mjs` fails when a name here is not a PLUS component,
-or when the installed ui-sdk ships a part this table does not place.
+or when the installed ui-sdk ships a component this table does not place.
