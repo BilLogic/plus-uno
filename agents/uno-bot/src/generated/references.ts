@@ -1309,7 +1309,7 @@ underneath wherever it has the behavior. Take the first that fits:
    names it, and \`npm run ds -- find "<need>"\` finds it by words. From a ui-sdk
    component, § Use ours instead names it. Use it through its props.
    \`npm run ds -- get <Name> --section behavior\` says what it runs on; a few,
-   like \`Pagination\`, are written by hand.
+   like \`ProgressRing\`, are written by hand.
 2. **\`@ui-sdk/react\` has the component and PLUS doesn't.** Import it
    directly and build a local component on it (\`docs/engineering/local-components.md\`, rung 3),
    following the skill's \`references/build-interface.md\`.
@@ -1356,7 +1356,7 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`date-picker\` | \`DatePicker\` | |
 | \`dialog\` | \`AiChat\`, \`Frame\`, \`Modal\`, \`Panel\` | |
 | \`field\` | \`Fieldset\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DatePicker\`, \`DateTimePicker\`, \`FileUpload\`, \`InlineEdit\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`SearchField\`, \`Select\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\` |
-| \`file-input\` | \`FileUpload\` | |
+| \`file-input\` | \`FileUpload\`, \`PromptInput\` | |
 | \`hover-card\` | \`Popup\` | |
 | \`image-cropper\` | \`ImageCropper\` | |
 | \`input\` | \`SearchField\`, \`TextField\` | |
@@ -1367,6 +1367,7 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`navigation-menu\` | \`NavigationMenu\` | |
 | \`number-input\` | \`TextField\` | |
 | \`otp-input\` | \`OneTimeCode\` | |
+| \`pagination\` | \`Pagination\` | |
 | \`password-input\` | \`TextField\` | |
 | \`popover\` | \`Popup\`, \`Spotlight\` | \`Cascader\`, \`DatePicker\`, \`TagInput\`, \`TreeSelect\` |
 | \`progress\` | \`ProgressBar\` | |
@@ -1457,7 +1458,15 @@ and \`tableBehavior.js\`, beside their components.
   action asks the person in a Modal, and is refused with nobody there.
 - You pressed through it in a real browser.
 - \`npm run check:ds-usage\` has zero failing findings and, for a design-system
-  component, so does \`npm run check:agent-layer\`.
+  component, so does \`npm run check:agent-layer\`. That check also needs an
+  agent test for every interactive component: a test under
+  \`design-system/src\` that renders it, creates an agent with \`createAgent\`
+  from \`@ui-sdk/react/agent\`, finds each control by name in \`snapshot()\` and
+  drives one with \`act\`. A component that only displays gets a
+  \`check:agent-layer\` \`untested\` entry in \`scripts/exceptions.json\` with its
+  reason.
+- \`npm run check:storybook\` reports how many stories list a control with no
+  name for an agent. The count is a report, not a gate, until it reaches zero.
 - The report says what you could not check.
 
 ## Updating ui-sdk

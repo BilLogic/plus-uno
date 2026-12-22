@@ -6,11 +6,11 @@
  * default IconButtons (32, radius 6), 4 from the box's edge.
  */
 @use '../../../styles/reduced-motion' as *;
+@use '../../../styles/state' as *;
 
 .plus-prompt-input {
     --plus-prompt-input-max-height: calc(var(--prompt-input-line) * 5 + var(--pad-y-md) * 2);
 
-    position: relative;
     display: block;
     min-width: 0;
 }
@@ -85,18 +85,28 @@
     margin-inline-start: auto;
 }
 
-// While files are dragged over it.
-.plus-prompt-input__drop {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    border: var(--border-width-default) dashed var(--ds-border-selected);
-    border-radius: var(--radius-control-lg);
-    background-color: var(--ds-background-selected);
-    color: var(--ds-text);
-    font: var(--body-default);
-    pointer-events: none;
+// While files it would turn away are held over it, it looks disabled: no ring, and every button in its disabled colors.
+.plus-prompt-input__zone[data-drag-reject] {
+    .plus-field,
+    .plus-field :focus-visible {
+        @include plus-ring-reset;
+    }
+
+    .plus-btn {
+        --_button-fg: var(--ds-text-disabled);
+        --_button-icon: var(--ds-icon-disabled);
+
+        border-color: transparent;
+        color: var(--ds-text-disabled);
+
+        &:not(.plus-btn--subtle) {
+            background-color: var(--ds-background-disabled);
+        }
+    }
+
+    .plus-tag__remove {
+        color: var(--ds-icon-disabled);
+    }
 }
 
 .plus-prompt-input__refusal {

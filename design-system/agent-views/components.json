@@ -8203,13 +8203,11 @@
         "--card-pad",
         "--card-radius",
         "--control-sm",
-        "--ds-background-brand-subtlest",
         "--ds-background-danger-subtler",
         "--ds-background-disabled",
         "--ds-background-neutral",
         "--ds-background-success-subtler",
         "--ds-border",
-        "--ds-border-brand",
         "--ds-border-danger",
         "--ds-border-disabled",
         "--ds-border-focused",
@@ -12989,24 +12987,33 @@
       "import": "import { Pagination } from '@/components';",
       "group": "navigation",
       "source": "design-system/src/components/navigation/Pagination/Pagination.jsx",
-      "summary": "A numbered page trail with Previous and Next controls. It shows a window of pages around the current one and always keeps the first and last reachable.",
+      "summary": "A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last.",
       "props": [
         {
-          "name": "currentPage",
+          "name": "page",
           "type": "number",
-          "required": true,
+          "required": false,
           "default": null,
           "values": null,
-          "description": "Current active page",
+          "description": "The current page, from 1",
           "deprecated": null
         },
         {
-          "name": "totalPages",
+          "name": "defaultPage",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The page it starts on when `page` is not passed",
+          "deprecated": null
+        },
+        {
+          "name": "pageCount",
           "type": "number",
           "required": true,
           "default": null,
           "values": null,
-          "description": "Total number of pages",
+          "description": "How many pages there are",
           "deprecated": null
         },
         {
@@ -13015,7 +13022,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the page number to move to.",
+          "description": "Called with the page to move to and ui-sdk's `details`; `details.cancel()` keeps the page.",
           "deprecated": null
         },
         {
@@ -13040,15 +13047,6 @@
             "compact"
           ],
           "description": "Row height: default is 32, compact is 24",
-          "deprecated": null
-        },
-        {
-          "name": "max",
-          "type": "number",
-          "required": false,
-          "default": "5",
-          "values": null,
-          "description": "Maximum number of visible page numbers",
           "deprecated": null
         },
         {
@@ -13110,7 +13108,8 @@
         "Focused",
         "Current",
         "Disabled",
-        "OuterHeight"
+        "OuterHeight",
+        "StepsInPlace"
       ],
       "tokens": [
         "--body-default",
@@ -13139,104 +13138,14 @@
         "--radius-full",
         "--type-weight-medium"
       ],
-      "subComponents": [
-        {
-          "name": "Page",
-          "impl": "PaginationPage",
-          "deprecated": false,
-          "props": [
-            {
-              "name": "page",
-              "type": "number",
-              "required": true,
-              "default": null,
-              "description": "The page number, shown as the button text and passed to `onSelect`."
-            },
-            {
-              "name": "isCurrent",
-              "type": "bool",
-              "required": false,
-              "default": null,
-              "description": "Marks the current page: sets `aria-current=\"page\"` and the current styling."
-            },
-            {
-              "name": "onSelect",
-              "type": "func",
-              "required": false,
-              "default": null,
-              "description": "Called with the page number when the button is pressed."
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "required": false,
-              "default": null,
-              "description": "Accessible name; the number alone when omitted."
-            }
-          ]
-        },
-        {
-          "name": "Navigator",
-          "impl": "PaginationNavigator",
-          "deprecated": false,
-          "props": [
-            {
-              "name": "direction",
-              "type": "enum",
-              "required": true,
-              "default": null,
-              "description": "`previous` draws a left caret and `next` a right caret."
-            },
-            {
-              "name": "navigator",
-              "type": "enum",
-              "required": false,
-              "default": null,
-              "description": "`icon` shows a caret named by `label`; `text` shows `label` as visible text."
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "required": true,
-              "default": null,
-              "description": "The control's name: its accessible name with `icon`, its visible text with `text`."
-            },
-            {
-              "name": "disabled",
-              "type": "bool",
-              "required": false,
-              "default": null,
-              "description": "Keeps the control in the tab order with `aria-disabled`, and pressing it does nothing."
-            },
-            {
-              "name": "onSelect",
-              "type": "func",
-              "required": false,
-              "default": null,
-              "description": "Called with no arguments when the control is pressed and not disabled."
-            }
-          ]
-        }
-      ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/pagination"
+        ],
         "uses": [
           "Icon"
         ],
-        "agent": [
-          {
-            "name": "pagination",
-            "state": [
-              "page",
-              "pageCount"
-            ],
-            "actions": [
-              "setPage",
-              "next",
-              "previous"
-            ]
-          }
-        ],
+        "agent": [],
         "states": [],
         "events": [
           "onPageChange"
@@ -14360,7 +14269,7 @@
       "import": "import { PromptInput } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/PromptInput/PromptInput.jsx",
-      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
+      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
       "props": [
         {
           "name": "id",
@@ -14481,11 +14390,11 @@
         },
         {
           "name": "accept",
-          "type": "string",
+          "type": "string or arrayOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Accepted file types, as a file input's `accept`.",
+          "description": "File types to take, such as `['.pdf']` or `'image/ '`. A file of another type is turned away, however it arrives, and named under the field.",
           "deprecated": null
         },
         {
@@ -14494,7 +14403,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The most files a message takes.",
+          "description": "The most files a message takes, counting `attachments`.",
           "deprecated": null
         },
         {
@@ -14594,6 +14503,7 @@
         "WithSlots",
         "SendsAttachment",
         "UploadingHoldsSend",
+        "DragRejected",
         "AddsFiles",
         "Skills",
         "Mentions",
@@ -14605,31 +14515,30 @@
         "Overflow"
       ],
       "tokens": [
-        "--body-default",
         "--body-sm",
         "--border-width-default",
         "--control-md",
-        "--ds-background-selected",
-        "--ds-border-selected",
+        "--ds-background-disabled",
+        "--ds-icon-disabled",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-motion-spatial-fast",
         "--ds-motion-spatial-fast-duration",
-        "--ds-text",
         "--ds-text-danger",
+        "--ds-text-disabled",
         "--inline-sm",
         "--pad-x-xs",
         "--pad-y-md",
         "--plus-prompt-input-max-height",
         "--prompt-input-line",
         "--prompt-input-min-height",
-        "--radius-control-lg",
         "--stack-sm"
       ],
       "behavior": {
         "parts": [
           "core",
           "react/field",
+          "react/file-input",
           "react/trigger-menu"
         ],
         "uses": [

@@ -109,7 +109,7 @@ export const HeaderOverNothing = () => (
             headers={['Name', 'Grade', 'Last session']}
             rows={[]}
             emptyState="No results"
-            footer={<Pagination currentPage={1} totalPages={1} onPageChange={() => {}} />}
+            footer={<Pagination page={1} pageCount={1} onPageChange={() => {}} />}
         />
     </Section>
 );

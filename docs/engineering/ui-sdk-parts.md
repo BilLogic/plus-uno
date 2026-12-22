@@ -82,7 +82,6 @@ differs from the rest of its component's.
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
 | `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
-| `pagination` | `Pagination`, written by hand |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |

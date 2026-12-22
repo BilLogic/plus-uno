@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { findingsOf } from './check-agent-layer.mjs';
+import { findingsOf, untestedOf } from './check-agent-layer.mjs';
 
 const makeFixture = (files) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-layer-'));
@@ -115,4 +115,50 @@ test('a link is interactive', () => {
   });
   const facts = { components: [{ name: 'Go', kind: 'component', source: 'design-system/src/components/navigation/Go/Go.jsx' }] };
   assert.equal(findingsOf(facts, [], root).length, 1);
+});
+
+const widget = 'export const Widget = ({ onClick }) => <button onClick={onClick}>Go</button>;\n';
+const widgetFacts = { components: [{ name: 'Widget', kind: 'component', source: 'design-system/src/components/inputs/Widget/Widget.jsx' }] };
+const agentTest = (body) =>
+  `import { createAgent } from '@ui-sdk/react/agent';\nimport { Widget } from '@/components';\nconst agent = createAgent();\n${body}\n`;
+
+test('an interactive component with no agent test fails, naming what the test must do', () => {
+  const root = makeFixture({ 'design-system/src/components/inputs/Widget/Widget.jsx': widget });
+  const found = untestedOf(widgetFacts, [], root);
+  assert.equal(found.length, 1);
+  assert.match(found[0].message, /Widget is interactive and has no agent test/);
+  assert.match(found[0].message, /creates a ui-sdk agent/);
+});
+
+test('a test anywhere under design-system/src that renders the component and creates an agent counts', () => {
+  const root = makeFixture({
+    'design-system/src/components/inputs/Widget/Widget.jsx': widget,
+    'design-system/src/flows/home/Home.test.jsx': agentTest("render(<Widget onClick={() => {}} />);"),
+  });
+  assert.deepEqual(untestedOf(widgetFacts, [], root), []);
+});
+
+test('a test that renders the component without an agent, or names it only in a comment, does not count', () => {
+  for (const test of [
+    "import { Widget } from '@/components';\nrender(<Widget />);\n",
+    agentTest('// render(<Widget />) once the agent sees it'),
+    agentTest('render(<WidgetGroup />);'),
+  ]) {
+    const root = makeFixture({ 'design-system/src/components/inputs/Widget/Widget.jsx': widget, 'design-system/src/components/inputs/Widget/Widget.test.jsx': test });
+    assert.equal(untestedOf(widgetFacts, [], root).length, 1, test);
+  }
+});
+
+test('a display-only component needs no agent test', () => {
+  const root = makeFixture({ 'design-system/src/components/display/Badge/Badge.jsx': 'export const Badge = ({ label }) => <span>{label}</span>;\n' });
+  assert.deepEqual(untestedOf({ components: [{ name: 'Badge', source: 'design-system/src/components/display/Badge/Badge.jsx' }] }, [], root), []);
+});
+
+test('an untested exception passes while needed and fails as stale once the component has an agent test', () => {
+  const untested = [{ at: 'Widget', reason: 'a fixture reason that is long enough' }];
+  const root = makeFixture({ 'design-system/src/components/inputs/Widget/Widget.jsx': widget });
+  assert.deepEqual(untestedOf(widgetFacts, untested, root), []);
+  fs.writeFileSync(path.join(root, 'design-system/src/components/inputs/Widget/Widget.agent.test.jsx'), agentTest('render(<Widget />);'));
+  const [stale] = untestedOf(widgetFacts, untested, root);
+  assert.match(stale.message, /stale exception: Widget/);
 });

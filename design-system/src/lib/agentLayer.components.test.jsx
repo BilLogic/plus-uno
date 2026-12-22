@@ -89,7 +89,7 @@ describe('agent layer across PLUS components', () => {
         expect(onCohorts).toHaveBeenCalledTimes(1);
     });
 
-    it('Pagination exposes page and pageCount and navigates through goTo', async () => {
+    it('Pagination exposes its page and moves an agent to another', async () => {
         const agent = createAgent();
         const onPageChange = vi.fn();
         // ui-sdk reports `setPage` as done only when the page really changes.
@@ -98,9 +98,9 @@ describe('agent layer across PLUS components', () => {
             return (
                 <Pagination
                     label="Sessions pages"
-                    currentPage={page}
-                    totalPages={5}
-                    onPageChange={(next) => { onPageChange(next); setPage(next); }}
+                    page={page}
+                    pageCount={5}
+                    onPageChange={(next, details) => { onPageChange(next, details); setPage(next); }}
                 />
             );
         };
@@ -111,17 +111,16 @@ describe('agent layer across PLUS components', () => {
             component: 'pagination',
             label: 'Sessions pages',
             page: 2,
-            pageCount: 5,
-            actions: ['setPage', 'next', 'previous'],
+            actions: ['setPage', 'next', 'previous', 'first', 'last'],
         });
 
         const r1 = await agent.act({ steps: [{ ref: entry.ref, action: 'setPage', args: [4] }] });
         const r2 = await agent.act({ steps: [{ ref: entry.ref, action: 'next', args: [] }] });
         const r3 = await agent.act({ steps: [{ ref: entry.ref, action: 'previous', args: [] }] });
         expect(r1.ok && r2.ok && r3.ok).toBe(true);
-        expect(onPageChange).toHaveBeenNthCalledWith(1, 4);
-        expect(onPageChange).toHaveBeenNthCalledWith(2, 5);
-        expect(onPageChange).toHaveBeenNthCalledWith(3, 4);
+        expect(onPageChange).toHaveBeenNthCalledWith(1, 4, expect.anything());
+        expect(onPageChange).toHaveBeenNthCalledWith(2, 5, expect.anything());
+        expect(onPageChange).toHaveBeenNthCalledWith(3, 4, expect.anything());
     });
 
     it('NotificationItem exposes unread and href and marks read when actionable', async () => {
