@@ -87,7 +87,7 @@ describe('reduced motion', () => {
     });
 
     const TRAVELERS = [
-        'components/forms-and-inputs/Toggle/Toggle.scss',
+        'components/forms-and-inputs/Switch/Switch.scss',
         'components/forms-and-inputs/Cascader/Cascader.scss',
         'components/forms-and-inputs/TreeSelect/TreeSelect.scss',
         'components/text-and-data-display/Accordion/Accordion.scss',

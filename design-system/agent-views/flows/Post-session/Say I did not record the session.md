@@ -16,7 +16,7 @@ As a tutor, I want to mark that I did not record the session on Session informat
    - **State:** `SessionInformationNextWithoutRecording`
    - **Parts:** Recording upload section
 
-2. Toggle on "I did not record this session" (which disables the file upload field) so Next: Students advances to Students.
+2. Turn on "I did not record this session" (which disables the file upload field) so Next: Students advances to Students.
    - **Screen:** Toolkit/Reflections/Detail
    - **State:** `SessionInformationDidNotRecord`
    - **Parts:** Recording upload section

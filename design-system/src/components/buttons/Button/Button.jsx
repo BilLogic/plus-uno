@@ -5,40 +5,12 @@ import { Button as SdkButton } from '@ui-sdk/react/button';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { Toggle as SdkToggle } from '@ui-sdk/react/toggle';
 import AiIcon from '../../ai/AiIcon';
-import Icon from '../../images-and-icons/Icon';
 import Spinner from '../../progress-and-loading/Spinner/Spinner';
+import ButtonContent, { buttonClasses } from './ButtonContent';
 import './Button.scss';
 
 export const BUTTON_APPEARANCES = ['default', 'primary', 'subtle', 'warning', 'danger', 'discovery', 'ai', 'link', 'danger-link'];
 export const BUTTON_SPACINGS = ['default', 'compact', 'spacious'];
-
-/** The icon slots and the label, in order. */
-const ButtonContent = ({ children, text, iconBefore, iconAfter }) => {
-    const content = text || children;
-
-    const renderIcon = (icon, position) => {
-        if (!icon) return null;
-        const glyph = typeof icon === 'string'
-            ? <Icon name={icon} />
-            : icon;
-        return <span className={`plus-btn-visual plus-btn-visual--${position}`}>{glyph}</span>;
-    };
-
-    return (
-        <>
-            {renderIcon(iconBefore, 'before')}
-            {content && <span className="plus-btn-text">{content}</span>}
-            {renderIcon(iconAfter, 'after')}
-        </>
-    );
-};
-
-ButtonContent.propTypes = {
-    children: PropTypes.node,
-    text: PropTypes.string,
-    iconBefore: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
-    iconAfter: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
-};
 
 /**
  * Button: triggers an action.
@@ -145,17 +117,9 @@ export const Button = ({
             {...props}
             {...mergeProps({ ref: element }, { ref })}
             className={(sdkState) => clsx(
-                'plus-btn',
-                `plus-btn--${appearance}`,
-                {
-                    'plus-btn--compact': spacing === 'compact',
-                    'plus-btn--spacious': spacing === 'spacious',
-                    'plus-btn--fit-container': shouldFitContainer,
-                    'plus-btn--loading': isLoading || sdkState.pending,
-                    'plus-btn--selected': isSelected,
-                    'plus-btn--icon-only': iconOnly,
-                },
-                className
+                buttonClasses({ appearance, spacing, shouldFitContainer, selected: isSelected, iconOnly }),
+                (isLoading || sdkState.pending) && 'plus-btn--loading',
+                className,
             )}
         >
             {(sdkState) => (

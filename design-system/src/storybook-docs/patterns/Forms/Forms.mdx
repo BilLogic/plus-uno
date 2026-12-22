@@ -51,7 +51,7 @@ There is no Form component or container. A form is a `Fieldset` of fields inside
 
 <ComponentExample of={FormsStories.KindSettingsPage} title="Settings" description={<>Hosted by the <DocsLink id="components-containers-section">Section</DocsLink> page header: its title is the page's h1, and a settings page saved by one submit puts its groups in subsections.</>} />
 
-<ComponentExample of={FormsStories.KindInstantSettings} title="Instant settings" description="Settings that apply at once sit in grouped SettingRows under section headings on the page, dividing rows with `--border-width-default` and no card per row: Toggle (with no own label), compact Select, and connection rows with StatusTag beside the label and Button at the end. Flipping a Toggle saves immediately and confirms with a Flag." />
+<ComponentExample of={FormsStories.KindInstantSettings} title="Instant settings" description="Settings that apply at once sit in grouped SettingRows under section headings on the page, dividing rows with `--border-width-default` and no card per row: Switch (with no own label), compact Select, and connection rows with StatusTag beside the label and Button at the end. Flipping a Switch saves immediately and confirms with a Flag." />
 
 <ComponentExample of={FormsStories.KindCreate} title="Create" description={<>Hosted by a <DocsLink id="components-containers-modal">Modal</DocsLink>, which owns its footer. A confirm on the way out stays in the same Modal.</>} />
 
@@ -145,7 +145,7 @@ Where the buttons sit and in which look is each host's footer, and <DocsLink id=
 ## Alternatives
 
 - For one value on a record page, use `InlineEdit`; it saves on its own.
-- For settings that apply at once, group `SettingRow` items under section headings on the page; a `Toggle` never waits for Save.
+- For settings that apply at once, group `SettingRow` items under section headings on the page; a `Switch` never waits for Save.
 - For a filter, follow <a target="_top" href="./?path=/docs/patterns-filtering--docs">Filtering</a>: filters are not a form.
 - For a decision with no fields, use <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a> · Active.
 
@@ -224,7 +224,7 @@ Close, Discard, Cancel (on a page form) and navigating away raise a 4-col Modal:
 
 <RuleTag kind="review" />
 
-Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `Select`. A date: `DatePicker`. A number: min and max. A radio group starts unanswered and never falls back to its first option. A `Toggle` applies at once, so anything that waits for Save is a `Checkbox`.
+Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `Select`. A date: `DatePicker`. A number: min and max. A radio group starts unanswered and never falls back to its first option. A `Switch` applies at once, so anything that waits for Save is a `Checkbox`.
 
 ### Give the form a title from its host and a legend for each group.
 
@@ -330,7 +330,7 @@ Editing a row opens a Panel so the person keeps the page in view. A Modal is for
 <tr><td>Fields</td><td>`Fieldset`</td><td>There is no Form component: a Fieldset groups the fields inside a host.</td></tr>
 <tr><td>Rejection at the top</td><td>`SectionMessage`</td><td>A danger message; scrolling it into view is Planned <PlannedTag />.</td></tr>
 <tr><td>Choices</td><td>`RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker`</td><td>A control that cannot be wrong; pictured tiles for one big question per step.</td></tr>
-<tr><td>Settings rows</td><td>`SettingRow`, `Toggle`, `Select`, `StatusTag`, `Flag`</td><td>Divided rows under section headings with no card per row; flipping a toggle confirms via Flag.</td></tr>
+<tr><td>Settings rows</td><td>`SettingRow`, `Switch`, `Select`, `StatusTag`, `Flag`</td><td>Divided rows under section headings with no card per row; flipping a switch confirms via Flag.</td></tr>
 <tr><td>Hosts</td><td><a target="_top" href="./?path=/docs/components-containers-section--docs">Section</a>, <a target="_top" href="./?path=/docs/components-containers-panel--docs">Panel</a>, <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a>, <a target="_top" href="./?path=/docs/components-containers-frame--docs">Frame</a></td><td>A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer.</td></tr>
 <tr><td>Confirm view</td><td>Modal</td><td>`type="confirm"`, with the title, body and footer swapped in place.</td></tr>
 </tbody>

@@ -17,7 +17,7 @@ authored half, counted rather than assumed.
   - For a flat list of options with no hierarchy, use `Select`.
 - **[Checkbox](Checkbox/index.md)** — Use `Checkbox` when a person needs to select one or more options from a list of related items, or when a setting needs an explicit confirmation before it applies. Checkboxes let a person choose many options, or none, from a short list they can see whole, and a parent checkbox shows the mixed (`isIndeterminate`) state while some of its children are selected.
   - For a question offering a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
-  - For a setting that takes effect immediately without submitting a form, use `Toggle`.
+  - For a setting that takes effect immediately without submitting a form, use `Switch`.
   - For mutually exclusive answers where only one may be chosen, use `RadioGroup` or `Radio`.
   - For a long list of multi-select options, use `Select` with `isMulti`.
   - For a rows-by-columns matrix of checkboxes, use `ChoiceGrid`.
@@ -73,7 +73,7 @@ authored half, counted rather than assumed.
   - For a standard radio question with a shared legend and error, use `RadioGroup`.
   - For a question where several options may be chosen, use `CheckboxGroup` or `Checkbox`.
   - For a list of six or more options, use `Select`.
-  - For a setting that turns on or off immediately, use `Toggle`.
+  - For a setting that turns on or off immediately, use `Switch`.
 - **[RadioGroup](RadioGroup/index.md)** — Use `RadioGroup` for one question with mutually exclusive answers visible all at once: a handful of options someone picks by scanning, not searching. The group owns the `legend`, the `value` and a single group `error` on `Fieldset`.
   - For a question where several answers may be chosen, use `CheckboxGroup`.
   - For a list of six or more options, use `Select`.
@@ -110,8 +110,12 @@ authored half, counted rather than assumed.
   - For a menu of actions, use `DropdownMenu`.
 - **[SettingRow](SettingRow/index.md)** — Use `SettingRow` on settings and preference pages where each row adjusts one independent setting or external connection that takes effect immediately. Stack related rows directly under a section heading: adjacent `SettingRow` elements divide with a `1px` border at `--setting-row-pad-y` (`12px`) vertical padding, with no card per row.
   - For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see Forms).
-  - For an option inside a submitted form, use `Checkbox` rather than `Toggle` or `SettingRow`.
+  - For an option inside a submitted form, use `Checkbox` rather than `Switch` or `SettingRow`.
   - For one value on a record page read far more often than edited, use `InlineEdit`.
+- **[Switch](Switch/index.md)** — Use `Switch` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
+  - For an option in a form that waits for a Save or Submit button to apply, use `Checkbox`.
+  - For choosing one option from a short set of labeled choices, use `RadioGroup`.
+  - For choosing one option from a list of six or more, use `Select`.
 - **[TagInput](TagInput/index.md)** — Use `TagInput` when a field's value is a set of short labels the person picks from a list and may create, rename, recolor or reorder in place, such as the topics a session covered. The field holds the picked values as `Tag`s in a `TagGroup`, with a text entry after them, and focusing it opens the option list under it.
   - For one value from a list, use `Select`.
   - For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
@@ -129,10 +133,6 @@ authored half, counted rather than assumed.
 - **[TimePicker](TimePicker/index.md)** — Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
   - For a date or date range with no time, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
-- **[Toggle](Toggle/index.md)** — Use `Toggle` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
-  - For an option in a form that waits for a Save or Submit button to apply, use `Checkbox`.
-  - For choosing one option from a short set of labeled choices, use `RadioGroup`.
-  - For choosing one option from a list of six or more, use `Select`.
 - **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
   - For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
   - For a flat list of options with no hierarchy, use `Select`.
@@ -165,11 +165,11 @@ authored half, counted rather than assumed.
 | [SegmentedControl](SegmentedControl/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Select](Select/index.md) | 46 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
+| [Switch](Switch/index.md) | 20 | ✅ | ✅ | ✅ |
 | [TagInput](TagInput/index.md) | 30 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
-| [Toggle](Toggle/index.md) | 20 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)

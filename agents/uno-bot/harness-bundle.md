@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 183,990 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 184,185 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -53,10 +53,10 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/notion/page-writing` | [`docs/connectors/notion/page-writing.md`](../../docs/connectors/notion/page-writing.md) | 6,437 |
 | `docs/connectors/slack/shapes` | [`docs/connectors/slack/shapes.md`](../../docs/connectors/slack/shapes.md) | 26,854 |
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
-| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,484 |
+| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,540 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,227 |
-| `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,370 |
+| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,321 |
+| `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,415 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
 | `figma-comments` | [`agents/uno-bot/scheduled-actions/figma-comments/ACTION.md`](../../agents/uno-bot/scheduled-actions/figma-comments/ACTION.md) | 8,820 |
@@ -2197,9 +2197,13 @@ _Avoid_: "toast", "snackbar"
 A message that sits in the page flow inside a **Section** or form, colored by its meaning.
 _Avoid_: "alert", "callout"
 
+**Switch**:
+A track and thumb that turns one setting on or off and applies at once.
+_Avoid_: "toggle" for an on/off setting
+
 **Toggle**:
-An on/off control that applies at once.
-_Avoid_: "switch" as a name
+A button that stays pressed until it is pressed again.
+_Avoid_: "switch" for a pressed button
 
 **Status tag**:
 A label that shows the state of one thing, with a color for its meaning.
@@ -2408,8 +2412,7 @@ _Avoid_: "open" for a deeper level
 The transition that makes the Breadcrumb shorter: the detail returns to the place it came from, the reverse of **Drill in**.
 _Avoid_: "go back", "close"
 
-<!-- retired-names-ok: the Switch transition is a motion name; the retired Switch component is Toggle -->
-**Switch**:
+**Switch transition**:
 The transition between Tabs or views of one place, with the Breadcrumb unchanged.
 _Avoid_: "toggle" for a view change
 
@@ -2614,8 +2617,10 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `color-picker` | `ColorPicker` | |
 | `combobox` | `PopupSelect`, `Select`, `TagInput` | |
 | `command` | `CommandMenu` | |
+| `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `file-input` | `FileUpload` | |
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
@@ -2637,12 +2642,12 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `separator` | `Separator` | |
 | `slider` | `Range` | |
 | `stepper` | `ProgressTracker` | |
-| `switch` | `Toggle` | |
+| `switch` | `Switch` | |
 | `tabs` | `Tabs` | |
 | `textarea` | `TextArea` | |
 | `timeline` | `Timeline` | |
 | `toast` | `Flag` | |
-| `toggle` | `Button` | |
+| `toggle` | `Button`, `Toggle`, `ToggleGroup` | |
 | `toolbar` | `RichTextEditor` | |
 | `tooltip` | `Tooltip` | |
 | `tree` | `Tree`, `TreeSelect` | |
@@ -2758,11 +2763,12 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 
 | The person needs to | PLUS component |
 |---|---|
-| Run an action, or keep a button pressed | `Button`, `IconButton` |
+| Run an action | `Button`, `IconButton` |
 | Choose an action from a button | `DropdownMenu`, `SplitButton` |
 | Use an application menu bar | Menubar, on the `DropdownMenu` page |
 | Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
-| Turn a setting on or off | `Toggle` |
+| Turn a setting on or off | `Switch` |
+| Keep a button pressed, alone or in a row | `Toggle`, `ToggleGroup` |
 | Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` |
 | Choose one of a few options, all visible | `RadioGroup`, `ChoiceGrid`, `SegmentedControl` |
 | Choose from a list that opens | `Select`, `PopupSelect` |

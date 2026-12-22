@@ -428,7 +428,7 @@ export const ComponentsSetTheirOwnType = {
       { name: 'Select', props: { label: 'Grade', options: [{ value: '5', label: 'Grade 5' }], value: '5' }, selector: '.plus-field__control', rootSelector: '.plus-select-wrapper', expected: bodyDefault },
       { name: 'Checkbox', props: { label: 'Notify tutor' }, selector: '.plus-form-checkbox-label', rootSelector: '.plus-form-checkbox-wrapper', expected: bodyDefault },
       { name: 'Radio', props: { label: 'Weekly', value: 'weekly' }, selector: '.plus-form-radio-label', rootSelector: '.plus-form-radio-wrapper', expected: bodyDefault },
-      { name: 'Toggle', props: { label: 'Reminders' }, selector: '.plus-toggle-label', rootSelector: '.plus-toggle-wrapper', expected: bodyDefault },
+      { name: 'Switch', props: { label: 'Reminders' }, selector: '.plus-switch-label', rootSelector: '.plus-switch-wrapper', expected: bodyDefault },
     ];
 
     const byName = new Map(

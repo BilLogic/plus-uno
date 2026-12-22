@@ -23,7 +23,7 @@ The third case is Disabled: the value waits on something fixable on this screen.
 
 - **A Select and a date.** Select hides its angle and DatePicker its calendar button; the value reads as text on the neutral fill.
 
-- **Choices.** Checkbox, RadioGroup and Toggle keep their state at full contrast, ignore clicks, and report aria-readonly.
+- **Choices.** Checkbox, RadioGroup and Switch keep their state at full contrast, ignore clicks, and report aria-readonly.
 
 - **A whole form someone else owns.** A tutor reads a session the supervisor set: the title is the page's h1 and the fields sit straight on the Page, every one read-only, one caption on the group, no Save.
 
@@ -74,7 +74,7 @@ Use Read-only for a value someone could change but this person cannot right now:
 - `TimePicker`: use for a time that must stay readable.
 - `Checkbox`: use for an on/off option that must stay readable.
 - `RadioGroup`: use for a picked choice that must stay readable.
-- `Toggle`: use for a switch setting that must stay readable.
+- `Switch`: use for a switch setting that must stay readable.
 
 ## Motion
 
@@ -96,7 +96,7 @@ It can be reached, read, selected and copied. `readOnly` sets `aria-readonly` on
 
 **Checked:** Automatic
 
-`Select` hides its angle and `DatePicker` its calendar button. `Checkbox`, `RadioGroup` and `Toggle` keep their state and ignore clicks.
+`Select` hides its angle and `DatePicker` its calendar button. `Checkbox`, `RadioGroup` and `Switch` keep their state and ignore clicks.
 
 ### Say why in the caption. {#say-why-in-the-caption}
 

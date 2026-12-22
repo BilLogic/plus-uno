@@ -46,7 +46,7 @@ const FORMS_PART_3 = [
   'TagInput/TagInput',
   'TextArea/TextArea',
   'TextField/TextField',
-  'Toggle/Toggle',
+  'Switch/Switch',
 ].map((name) => `design-system/src/components/forms-and-inputs/${name}.mdx`);
 
 const LABELS = [

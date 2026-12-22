@@ -247,7 +247,7 @@ test('Tabs: neutral subtle hovered and pressed on every tab, focus a ring with n
   expectNoFill(TABS, '.plus-tab.pseudo-focus:not([data-disabled])');
 });
 
-/* ─── Checkbox, Radio, Toggle ────────────────────────────────────────────── */
+/* ─── Checkbox, Radio, Switch ────────────────────────────────────────────── */
 
 /*
  * Checkbox and Radio are on the new tokens: an unchecked control hovers to the
@@ -278,9 +278,9 @@ test('Radio: unchecked hover is the input hovered fill; a checked radio steps to
   assert.equal(checked['background-image'], undefined, 'a checked radio draws its dot with a separate indicator span, not background-image');
 });
 
-test('Toggle: hover steps the track, neutral bold off and selected bold on', () => {
-  const file = 'components/forms-and-inputs/Toggle/Toggle.scss';
-  const track = '.plus-toggle';
+test('Switch: hover steps the track, neutral bold off and selected bold on', () => {
+  const file = 'components/forms-and-inputs/Switch/Switch.scss';
+  const track = '.plus-switch';
   expectRule(file, `${track}:hover:not([data-disabled]):not([data-readonly]):not([data-checked])`, {
     'background-color': layer('--ds-background-neutral-bold-hovered'),
   });
@@ -290,7 +290,7 @@ test('Toggle: hover steps the track, neutral bold off and selected bold on', () 
 });
 
 /*
- * THE FOCUS GAP. Button, Checkbox, Radio and Toggle draw the same keyboard ring: 2px
+ * THE FOCUS GAP. Button, Checkbox, Radio and Switch draw the same keyboard ring: 2px
  * of the focus-ring role, 2px off the control's edge. The Radio's ring was an
  * inverse-primary halo touching its border, and on a checked radio the two
  * merged into one thick primary edge that did not read as focus. The ring is
@@ -299,7 +299,7 @@ test('Toggle: hover steps the track, neutral bold off and selected bold on', () 
 for (const [name, file, selector, ring] of [
   ['Checkbox', 'components/forms-and-inputs/Checkbox/Checkbox.scss', '.plus-form-checkbox:focus-visible', DS_RING_OUTSIDE],
   ['Radio', 'components/forms-and-inputs/Radio/Radio.scss', '.plus-form-radio:focus-visible', DS_RING_OUTSIDE],
-  ['Toggle', 'components/forms-and-inputs/Toggle/Toggle.scss', '.plus-toggle:focus-visible', DS_RING_OUTSIDE],
+  ['Switch', 'components/forms-and-inputs/Switch/Switch.scss', '.plus-switch:focus-visible', DS_RING_OUTSIDE],
 ]) {
   test(`${name}: keyboard focus is a 2px focus ring with a 2px gap`, () => {
     expectRule(file, selector, ring);

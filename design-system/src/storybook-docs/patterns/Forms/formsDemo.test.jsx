@@ -8,7 +8,7 @@ import { SettingsPage } from './formsDemo.jsx';
 vi.mock('@storybook/addon-docs/blocks', () => import('@/storybook-docs/lib/addon-docs-blocks-mock.jsx'));
 
 describe('SettingsPage (Forms › Settings page)', () => {
-    it('groups SettingRows under section headings with Toggle, compact Select, and Button + StatusTag controls', () => {
+    it('groups SettingRows under section headings with Switch, compact Select, and Button + StatusTag controls', () => {
         render(<SettingsPage />);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
@@ -25,7 +25,7 @@ describe('SettingsPage (Forms › Settings page)', () => {
         expect(screen.getByRole('button', { name: 'Disconnect Google Calendar' })).toBeInTheDocument();
     });
 
-    it('saves a Toggle immediately on flip and confirms with a Flag', async () => {
+    it('saves a Switch immediately on flip and confirms with a Flag', async () => {
         const user = userEvent.setup();
         render(<SettingsPage />);
 

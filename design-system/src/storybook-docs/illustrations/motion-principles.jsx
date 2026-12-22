@@ -23,7 +23,7 @@ const buildUnderstanding = {
   ),
 };
 
-// ---------- Always responsive: a Toggle ----------
+// ---------- Always responsive: a Switch ----------
 
 const TRACK = { x: 64, y: 44, w: 32, h: 16 };
 const THUMB_TRAVEL = 16;

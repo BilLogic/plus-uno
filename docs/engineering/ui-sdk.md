@@ -91,12 +91,12 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `separator` | `Separator` | |
 | `slider` | `Range` | |
 | `stepper` | `ProgressTracker` | |
-| `switch` | `Toggle` | |
+| `switch` | `Switch` | |
 | `tabs` | `Tabs` | |
 | `textarea` | `TextArea` | |
 | `timeline` | `Timeline` | |
 | `toast` | `Flag` | |
-| `toggle` | `Button` | |
+| `toggle` | `Button`, `Toggle`, `ToggleGroup` | |
 | `toolbar` | `RichTextEditor` | |
 | `tooltip` | `Tooltip` | |
 | `tree` | `Tree`, `TreeSelect` | |

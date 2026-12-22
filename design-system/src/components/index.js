@@ -27,6 +27,8 @@ export { default as IconButton, ICON_BUTTON_APPEARANCES, ICON_BUTTON_SHAPES } fr
 export { default as LinkButton } from '@/components/buttons/LinkButton';
 export { default as LinkIconButton } from '@/components/buttons/LinkIconButton';
 export { default as SplitButton } from '@/components/buttons/SplitButton';
+export { default as Toggle, TOGGLE_APPEARANCES, TOGGLE_SPACINGS } from '@/components/buttons/Toggle';
+export { default as ToggleGroup } from '@/components/buttons/ToggleGroup';
 
 export { default as Card } from '@/components/containers/Card';
 export { default as Frame, FRAME_LAYOUT, FrameToggle, PANEL_STORAGE_KEY, useOwnWidth, usePanelControl } from '@/components/containers/Frame';
@@ -63,11 +65,11 @@ export { default as SearchField, SEARCH_DEBOUNCE_MS, SEARCH_FIELD_MODES, SEARCH_
 export { default as SegmentedControl, SEGMENTED_CONTROL_SPACINGS } from '@/components/forms-and-inputs/SegmentedControl';
 export { default as Select, SEARCH_FIRST_ABOVE, SELECT_SPACINGS } from '@/components/forms-and-inputs/Select';
 export { default as SettingRow } from '@/components/forms-and-inputs/SettingRow';
+export { default as Switch } from '@/components/forms-and-inputs/Switch';
 export { default as TagInput } from '@/components/forms-and-inputs/TagInput';
 export { default as TextArea } from '@/components/forms-and-inputs/TextArea';
 export { default as TextField } from '@/components/forms-and-inputs/TextField';
 export { default as TimePicker, DEFAULT_TIMES, parseTime } from '@/components/forms-and-inputs/TimePicker';
-export { default as Toggle } from '@/components/forms-and-inputs/Toggle';
 export { default as TreeSelect, TREE_SELECT_SPACINGS } from '@/components/forms-and-inputs/TreeSelect';
 
 export { default as Avatar, AVATAR_COLORS, AVATAR_SHAPES, AVATAR_SIZES, AVATAR_STATUSES, initialsOf } from '@/components/images-and-icons/Avatar';

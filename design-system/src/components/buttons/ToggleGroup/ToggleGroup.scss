@@ -1,0 +1,12 @@
+/*
+ * Toggle group: a plain row of Toggle buttons. The group paints nothing; each
+ * toggle keeps its own look. The toggles are one set, so they sit closer than
+ * separate actions in a Button group.
+ */
+.plus-toggle-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inline-sm);
+    max-width: 100%;
+}

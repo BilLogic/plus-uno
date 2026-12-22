@@ -1,0 +1,217 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import { Switch, Toggle } from '@/components';
+import * as ToggleStories from './Toggle.stories.jsx';
+import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+<Meta of={ToggleStories} tags={['dev']} />
+
+<Title />
+A button that stays pressed until it is pressed again.
+
+<DocsTabs of={ToggleStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/Toggle"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Content
+
+<ComponentExample of={ToggleStories.Overview} title="Label" description="The label names what the button turns on, and stays the same while it is pressed." />
+
+<ComponentExample of={ToggleStories.IconOnly} title="Icon only" description="The accessible name comes from aria-label. Add a title so the name shows on hover." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={ToggleStories.Appearances} title="Appearances" description="Default has a fill at rest. Subtle has none, for toolbars. Both take the selected fill while pressed." />
+
+<ComponentExample of={ToggleStories.Spacing} title="Spacing" description="Default is 32 high. Compact is 24." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={ToggleStories.Disabled} title="Disabled" description="It keeps the state it had, pressed or not, and leaves the tab order." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Overflow
+
+<ComponentExample of={ToggleStories.Overflow} title="Truncate" description="A label longer than its container ends in an ellipsis." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="Toggle" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={ToggleStories.Interactive}
+    description="Use the table below to change props."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Toggle` for something a person turns on in place and can turn off with the same button, such as Bold in an editor or Pin on a note. The page keeps showing that it is on.
+
+```jsx
+<Toggle text="Pin" iconBefore="thumbtack" pressed={isPinned} onPressedChange={setPinned} />
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a setting that is on or off, such as email reminders, use `Switch`.
+- For a set of toggles that belong together, put them in a `ToggleGroup`.
+- For changing how the same content is shown, use `SegmentedControl`.
+- For an action that does not stay on, use `Button`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Container.** The Button's container. It takes the selected fill and edge while pressed.
+2. **Label.** Names what the button turns on.
+3. **Icon.** Optional, before or after the label, or on its own.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Pressed</td><td>The selected fill, a 1px <code>--ds-border-selected</code> edge, and the selected label and icon. Sets <code>aria-pressed="true"</code>.</td></tr>
+<tr><td>Hovered, held</td><td>The next step of the fill it has, pressed or not.</td></tr>
+<tr><td>Focused</td><td>A 2px ring outside the container, for keyboard focus only.</td></tr>
+<tr><td>Disabled</td><td>The disabled fill and ink. The button leaves the tab order.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Height</td><td>32: <code>--control-md</code>. Compact 24: <code>--control-sm</code>.</td></tr>
+<tr><td>Fill</td><td><code>--ds-background-neutral</code>, or <code>--ds-background-neutral-subtle</code> for subtle. Pressed: <code>--ds-background-selected</code>.</td></tr>
+<tr><td>Label and icon, pressed</td><td><code>--ds-text-selected</code> and <code>--ds-icon-selected</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Use Toggle for a button and Switch for a setting.
+
+<DoDontPair
+    doExample={<Switch label="Email reminders" defaultChecked />}
+    doCaption="Email reminders is a setting, so it is a Switch."
+    dontExample={<Toggle text="Email reminders" defaultPressed />}
+    dontCaption="A pressed button does not say whether the reminders are on."
+/>
+
+### Keep the label the same while it is pressed.
+
+The pressed look already says it is on. A label that changes says it twice, and a screen reader would announce "Unpin, pressed".
+
+<DoDontPair
+    doExample={<Toggle text="Pin" iconBefore="thumbtack" defaultPressed />}
+    doCaption="Pin, pressed."
+    dontExample={<Toggle text="Unpin" iconBefore="thumbtack" defaultPressed />}
+    dontCaption="Unpin reads as an action that has not happened yet."
+/>
+
+### Name an icon-only toggle.
+
+Pass `aria-label` with what it turns on, and `title` with the same words.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name the thing it turns on in one or two words: "Pin", "Bold".</td><td>A question or a sentence.</td></tr>
+<tr><td>Use the same words pressed and not pressed.</td><td>A pair such as "Pin" and "Unpin".</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A pressed button.** The element is a `button` with `aria-pressed`, so a screen reader says the name and whether it is pressed.
+- **Keyboard.** Enter or Space presses it.
+- **Not by color alone.** The pressed state adds an edge to the fill and sets `aria-pressed`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `ToggleGroup`: use for several toggles that share one value.
+- `Switch`: use for a setting that is on or off.
+- `Button`: use for an action that does not stay on.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

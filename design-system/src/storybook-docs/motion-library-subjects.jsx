@@ -71,7 +71,7 @@ import {
     TextArea,
     TextField,
     TimePicker,
-    Toggle,
+    Switch,
     Tooltip,
     TreeSelect,
     Tree,
@@ -801,7 +801,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <SettingRow
                 label="Email reminders"
                 description="Send 24 hours before each session."
-                control={<Toggle aria-label="Email reminders" checked={step === 'landing'} onChange={NOOP} />}
+                control={<Switch aria-label="Email reminders" checked={step === 'landing'} onChange={NOOP} />}
             />
         </div>
     ),
@@ -982,8 +982,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
-    Toggle: ({ step }) => (
-        <Toggle
+    Switch: ({ step }) => (
+        <Switch
             label="Record session"
             checked={step === 'landing'}
             onChange={NOOP}

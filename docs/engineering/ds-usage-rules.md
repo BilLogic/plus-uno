@@ -113,7 +113,7 @@ Use the component the container names and read the guide the fix points to.
 
 `<Card role="button" onClick={…}>` draws a native button, so it needs no `tabIndex` or `onKeyDown`. A `Card` or PLUS table row that holds other controls gets one real `Button` or `Link` inside it for its main action, and may keep its own `onClick` as a larger press area. A list or table may catch clicks from the links inside it. A `role` written as an expression is not judged, and neither is a handler that arrives through a spread.
 
-Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@ui-sdk/react` by `docs/engineering/ui-sdk.md`.
+Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Switch`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@ui-sdk/react` by `docs/engineering/ui-sdk.md`.
 
 ## ds/table-head-shape
 
@@ -139,7 +139,7 @@ Use the PLUS component the fix names. Where the fix names several, choose by wha
 
 An `export … from '@ui-sdk/react/…'` and an `import()` of one count too.
 
-`npm run check:ds-usage -- --fix` swaps only what it can prove safe, for the ui-sdk components that are one element on both sides (`button`, `toggle`, `separator`). It rewrites the import and the tags, and renames each prop whose PLUS name is known. A prop with no PLUS name stays as written under its ui-sdk name, and `ds/no-unknown-prop` fails on it until a person replaces it.
+`npm run check:ds-usage -- --fix` swaps only what it can prove safe, for the ui-sdk components that are one element on both sides (`button`, `toggle`, `separator`). It rewrites the import and the tags. A prop with no PLUS name stays as written under its ui-sdk name, and `ds/no-unknown-prop` fails on it until a person replaces it.
 
 It leaves the rest in place, and the finding says what to change by hand:
 
@@ -147,8 +147,7 @@ It leaves the rest in place, and the finding says what to change by hand:
 - a spread, a regex in a prop, a `className` that isn't a string, a `style` that isn't an object, or children that are one `{value}`: any of these may hide a function;
 - a prop that means something else on the PLUS component, such as `href`;
 - a `title` beside `disabled`, which the PLUS button drops;
-- a Separator with children;
-- a Toggle with a `role`, or whose `pressed` may be something other than `true` or `false`.
+- a Separator with children.
 
 ## ds/no-hand-made-behavior
 

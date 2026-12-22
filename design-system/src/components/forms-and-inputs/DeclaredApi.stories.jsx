@@ -5,7 +5,7 @@ import Button from '../buttons/Button';
 import { DropdownMenu } from '@/components';
 import { ButtonItem } from '@/lib/menu';
 import Select from './Select';
-import Toggle from './Toggle';
+import Switch from './Switch';
 
 /**
  * Props that were declared and did nothing.
@@ -15,7 +15,7 @@ import Toggle from './Toggle';
  * `required`, `onFocus` and `onBlur` and referenced none of them. `Dropdown`
  * had no `onToggle` at all, so a caller who passed `isOpen` owned the state
  * and had no way to set it back — the dropdown opened and stayed open.
- * `Toggle` rendered a checkbox with no `role`, so what looked like a switch
+ * `Switch` rendered a checkbox with no `role`, so what looked like a switch
  * announced itself as a checkbox.
  *
  * A dead prop is invisible to every guard the repo already had. `propTypes`
@@ -207,13 +207,13 @@ DropdownUncontrolled.play = async ({ canvasElement }) => {
     await waitFor(() => expect(toggle).toHaveAttribute('aria-expanded', 'false'));
 };
 
-/* ------------------------------------------------------------------ Toggle */
+/* ------------------------------------------------------------------ Switch */
 
 /**
- * `Toggle` presents as a switch.
+ * `Switch` presents as a switch.
  *
- * The decision and its reasoning are recorded in `Toggle.jsx` and in the
- * accessibility section of `Toggle.mdx`. What this asserts is only the part a
+ * The decision and its reasoning are recorded in `Switch.jsx` and in the
+ * accessibility section of `Switch.mdx`. What this asserts is only the part a
  * test can hold: the role is there by default, a `role` prop can still take it
  * away, and the hidden native checkbox beside it still submits — same `type`,
  * same `checked`, same `name`/`value` in a form.
@@ -223,13 +223,13 @@ export const ToggleRole = () => {
 
     return (
         <div style={stack}>
-            <Toggle
+            <Switch
                 id="dapi-wifi"
                 name="wifi"
                 label="Wi-Fi"
                 checked={checked}
                 onCheckedChange={setChecked}/>
-            <Toggle
+            <Switch
                 id="dapi-optout"
                 name="optout"
                 label="Announce me as a checkbox"
