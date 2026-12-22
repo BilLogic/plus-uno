@@ -13,10 +13,6 @@ function tree(tokens) {
   return root;
 }
 
-test('the real repo passes', () => {
-  assert.deepEqual(run(), []);
-});
-
 test('a planned token with no intent fails, by name', () => {
   const findings = run({ repoRoot: tree([{ name: '--stack-md', tier: 'semantic', group: 'Ladder Semantics', value: 'var(--space-050)' }]) });
   assert.equal(findings.length, 1);

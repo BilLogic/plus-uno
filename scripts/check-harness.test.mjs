@@ -21,7 +21,6 @@ import {
   ALL,
   CHECKS,
   CI_FLAG,
-  DEPLOY_CHAIN,
   EXCLUDED,
   WORKFLOW_STEPS,
   PROSE_CAP,
@@ -38,7 +37,6 @@ import {
   namedFiles,
   npmArgs,
   orphans,
-  orphansInRepo,
   runAll,
   runCheck,
   unboundCheckFiles,
@@ -251,10 +249,6 @@ test('the test beside a check is not itself a check', () => {
   assert.ok(files.includes('agents/uno-bot/scripts/check-secrets.mjs'));
 });
 
-test('this repo has no orphan checks, by name or by file', () => {
-  assert.deepEqual(orphansInRepo(REPO_ROOT), []);
-});
-
 test('every registry row carries the columns its readers need', () => {
   for (const row of ALL) {
     assert.ok(row.name, 'a row has no name');
@@ -286,14 +280,6 @@ test('a multi-line or over-long prose field is a fault', () => {
   assert.equal(proseFaults({ name: 'check:both', guards: long, spawnReason: 'a\nb' }).length, 2);
 });
 
-test('the generated blocks match the registry', () => {
-  const found = registryGenerator.run();
-  assert.deepEqual(
-    found.map((f) => `${f.file ?? ''} ${f.message}`),
-    [],
-  );
-});
-
 // ---------------------------------------------------------------------------
 // the `baseline` column (#602)
 //
@@ -301,21 +287,22 @@ test('the generated blocks match the registry', () => {
 // record opens, the check that declares it reaches it THROUGH ITS IMPORTS, and
 // the `--update` its row's `update` names is a flag the check really offers —
 // or, where the row has no `update`, that it offers none.
-// Each is watched failing below, because the live tree passes all three.
+// Each is watched failing below; that every live row passes is check:check-registry's to report.
 // ---------------------------------------------------------------------------
 
 const BASELINE_ROWS = ALL.filter((row) => row.baseline);
+/** A row wired right, written out here: the passing half of each case below must not move with an edit to the live table. */
+const wired = (name, record, update) => ({
+  name: `check:${name}`,
+  pkg: 'root',
+  script: `node scripts/check-${name}.mjs`,
+  baseline: `scripts/baselines/${record}.json`,
+  ...(update && { update }),
+});
 const rootScripts = () => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts;
 
-test('every baseline row reaches its record and offers exactly the flag its table names', () => {
+test('every baseline is still on its row', () => {
   assert.equal(BASELINE_ROWS.length, 22);
-  for (const row of BASELINE_ROWS) {
-    assert.deepEqual(
-      registryGenerator.baselineFindings(row, rootScripts()).map((f) => f.message),
-      [],
-      row.name,
-    );
-  }
 });
 
 test('a row pointing at a record its check never opens fails, however the check is named', () => {
@@ -333,7 +320,7 @@ test('the reach is the whole import closure: the fallback pair opens its record 
   // `openRatchet`, the read, the stale sweep and the write are all in
   // `scripts/lib/fallback-check.mjs`. So the assertion has to follow the hop —
   // and it must also not be satisfied by the entry's own filename alone.
-  const row = byName('check:color-fallbacks');
+  const row = wired('color-fallbacks', 'color-fallback-baseline', 'npm run check:color-fallbacks -- --update');
   const entry = fs.readFileSync(path.join(REPO_ROOT, 'scripts/check-color-fallbacks.mjs'), 'utf8');
   assert.ok(entry.includes(row.baseline), 'the fixture assumes the entry still names the record');
   assert.equal(entry.includes('openRatchet'), false, 'the entry is not where the record is opened');
@@ -341,14 +328,18 @@ test('the reach is the whole import closure: the fallback pair opens its record 
 });
 
 test('a hand-maintained record whose check offers --update fails, and the four that do not pass', () => {
-  for (const name of ['check:button-contrast', 'check:focus-ring', 'check:icon-button-name', 'check:intent-roles']) {
-    assert.deepEqual(registryGenerator.baselineFindings(byName(name), rootScripts()), [], name);
-  }
+  const handKept = [
+    wired('button-contrast', 'button-contrast-baseline'),
+    wired('focus-ring', 'focus-ring'),
+    wired('icon-button-name', 'icon-button-name'),
+    wired('intent-roles', 'intent-role-adoption'),
+  ];
+  for (const row of handKept) assert.deepEqual(registryGenerator.baselineFindings(row, rootScripts()), [], row.name);
   // `focus-ring.json` has no `update` on its row — the value of an entry in it
   // IS the argument for it. Read by a check that does offer the flag, that is a
   // finding: a `--update` on a record whose bar is zero is a way to make a new
   // failure quiet.
-  const row = { ...byName('check:focus-ring'), script: 'node scripts/check-glossary.mjs' };
+  const row = { ...wired('focus-ring', 'focus-ring'), script: 'node scripts/check-glossary.mjs' };
   const messages = registryGenerator.baselineFindings(row, rootScripts()).map((f) => f.message);
   assert.ok(messages.some((m) => /offers --update in its fallThrough slot/.test(m)), messages.join('\n'));
 });
@@ -359,7 +350,7 @@ test("glossary's --update is asserted in the slot it is IN, not in the terminal 
   // terminal slot here would move this one and quietly stop the check gating.
   const source = fs.readFileSync(path.join(REPO_ROOT, 'scripts/check-glossary.mjs'), 'utf8');
   assert.match(source, /fallThrough: \{ '--update'/);
-  assert.deepEqual(registryGenerator.baselineFindings(byName('check:glossary'), rootScripts()), []);
+  assert.deepEqual(registryGenerator.baselineFindings(wired('glossary', 'glossary-baseline', 'node scripts/check-glossary.mjs --update'), rootScripts()), []);
 });
 
 test('a record whose flag is advertised and offered nowhere fails', () => {
@@ -393,7 +384,7 @@ test('a record that will not read is reported, never read as empty', () => {
 });
 
 test('the a11y record is opened through the ratchet like every other, with no exemption', () => {
-  assert.deepEqual(registryGenerator.baselineFindings(byName('check:storybook'), rootScripts()), []);
+  assert.deepEqual(registryGenerator.baselineFindings(wired('storybook', 'a11y-baseline', 'npm run check:storybook -- --update'), rootScripts()), []);
 });
 
 // ---------------------------------------------------------------------------
@@ -437,12 +428,7 @@ test('a declared floor that disagrees with the number the check enforces is a fi
   );
 });
 
-test('every sentinel floor is on its registry row and matches what the check enforces', () => {
-  const found = ALL.flatMap((row) => registryGenerator.floorFindings(row));
-  assert.deepEqual(
-    found.map((f) => `${f.file ?? ''} ${f.message}`),
-    [],
-  );
+test('the floors column is in use', () => {
   assert.ok(
     ALL.some((row) => row.floors),
     'at least one row declares floors — an empty column is the defect this asserts',
@@ -450,21 +436,20 @@ test('every sentinel floor is on its registry row and matches what the check enf
 });
 
 test('drift in a generated block is visible: an edited package.json no longer renders itself', () => {
-  const text = fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8');
+  const text = registryGenerator.renderPackageJson(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
   const tampered = text.replace(
     '"check:glossary": "node scripts/check-glossary.mjs"',
     '"check:glossary": "node scripts/check-glossary.mjs --oops"',
   );
   assert.notEqual(tampered, text, 'the fixture edit found nothing to edit');
   assert.notEqual(registryGenerator.renderPackageJson(tampered), tampered);
-  // …and rendering restores exactly the committed bytes.
+  // …and rendering restores exactly the bytes it started from.
   assert.equal(registryGenerator.renderPackageJson(tampered), text);
 });
 
 test('the migrated example check answers the findings interface', async () => {
   assert.equal(typeof nodeFloor.run, 'function');
   assert.equal(byName('check:node-floor').module, 'scripts/check-node-floor.mjs');
-  assert.deepEqual(nodeFloor.run({ repoRoot: REPO_ROOT }), []);
 
   // An empty tree has no .nvmrc, which is a finding rather than a crash — and it
   // comes back as data, so the runner is what decides the exit code.
@@ -604,25 +589,10 @@ test('the harness job passes the flag, so no uno-bot suite runs twice', () => {
   );
 });
 
-test('this repo\'s pull-request workflows and the trigger column agree', () => {
-  assert.deepEqual(registryGenerator.pullRequestFindings(registryGenerator.pullRequestRuns()), []);
-});
-
-test('the deploy chain the manifest holds is the one the registry states', () => {
-  assert.deepEqual(registryGenerator.deployChainFindings(), []);
-  // …and every gate of it is a row carrying the trigger.
-  const gates = DEPLOY_CHAIN.filter((entry) => entry.runs).map((entry) => entry.runs);
-  assert.deepEqual(
-    gates.slice().sort(),
-    ALL.filter((row) => triggersOf(row).includes('deploy'))
-      .map((row) => row.name)
-      .sort(),
-  );
-});
-
 test('a deploy chain that has drifted from the registry fails', () => {
   const found = registryGenerator.deployChainFindings(
     'npm run typecheck && node scripts/deploy.mjs',
+    { rows: [], chain: [{ step: 'node scripts/deploy.mjs', notAGate: 'it is the deployment.' }] },
   );
   assert.equal(found.length, 1);
   assert.match(found[0].message, /deploy chain/);

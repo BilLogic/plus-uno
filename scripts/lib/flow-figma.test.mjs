@@ -1,6 +1,6 @@
 /**
  * Tests for the Figma node check (scripts/lib/flow-figma.mjs): fails a record with no node, stays quiet on a
- * complete set and on an exempt record, and holds the real repo to zero findings.
+ * complete set and on an exempt record.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,6 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { run, EXEMPT_FILE } from './flow-figma.mjs';
-import { REPO_ROOT } from './corpus.mjs';
 
 const fixture = ({ flowNode = "figmaNode: '1:2'," , screenNode = 'figmaNode="1:3"', partNode = 'figmaNode="1:4"', exempt = [] } = {}) => {
   const files = {
@@ -68,8 +67,4 @@ test('an exempt record with a reason is quiet; without a reason, or naming nothi
   assert.ok(messages(fixture({ partNode: '', exempt: [{ ...entry, reason: '' }] })).some((m) => /no reason/.test(m)));
   assert.ok(messages(fixture({ exempt: [{ ...entry, title: 'Screens/Nope' }] })).some((m) => /names no record/.test(m)));
   assert.ok(messages(fixture({ exempt: [entry] })).some((m) => /also exempt/.test(m)));
-});
-
-test('the real repo has every node', () => {
-  assert.deepEqual(run({ repoRoot: REPO_ROOT }), []);
 });
