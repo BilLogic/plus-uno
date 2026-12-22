@@ -64,7 +64,7 @@ and markup come from the component's source and docs
 | `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` `__buttons` |
 | `Fieldset` | `.plus-fieldset` |  | `-error` `-legend` |
 | `FileItem` | `.plus-file-item` | `--disabled` | `-list` `__body` `__confirm` `__confirm-actions` `__confirm-text` `__description` `__description--error` `__end` `__label` `__link` `__name` `__name-head` `__name-tail` `__name-visual` `__start` |
-| `FileUpload` | `.plus-file-upload-valid` |  |  |
+| `FileUpload` | `.plus-file-upload-held` |  |  |
 | `FilterButton` | `.plus-filter-btn` |  | `__label` `__metric` `__text` `__value` |
 | `FilterMenu` | `.plus-filter-menu` | `--side-by-side` `--stacked` | `__categories` `__category` `__footer` |
 | `Flag` | `.plus-flag` | `--bold` `--error` `--information` `--success` `--timer` `--warning` | `-action` `-actions` `-body` `-container` `-content` `-controls` `-expand` `-header` `-icon` `-interactive-demo` `-interactive-demo__trigger` `-list` `-lone` `-timer` `-timestamp` `-title` |

@@ -100,7 +100,7 @@ InvalidFieldsPointAtTheirMessage.play = async ({ canvasElement }) => {
     await expectDescriptionResolves(canvasElement, sessions, 'Ten sessions is the maximum.');
     await expect(sessions.getAttribute('aria-invalid')).toBe('true');
 
-    // The file input carries BOTH: the standing format rule and the result.
+    // The button that opens the picker carries BOTH: the standing format rule and the result.
     const report = canvasElement.querySelector('#va-report');
     await expectDescriptionResolves(canvasElement, report, 'PDF, up to 10 MB.');
     await expectDescriptionResolves(canvasElement, report, 'That file was larger than 10 MB.');

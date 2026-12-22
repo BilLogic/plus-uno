@@ -368,9 +368,8 @@ export default function AddTutorsModal({
                         <FileUpload
                             buttonText="Choose file"
                             description="CSV file, up to 200 rows"
-                            acceptedFormats={['.csv']}
-                            onChange={handleFileChosen}
-                            onDrop={handleFileChosen}
+                            accept=".csv"
+                            onValueChange={handleFileChosen}
                         />
                     </div>
                 </div>

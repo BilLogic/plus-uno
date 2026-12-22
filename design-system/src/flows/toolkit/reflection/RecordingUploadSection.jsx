@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { createFileInputController } from '@ui-sdk/react/file-input';
 
 import { FileItem, FileUpload } from '@/components';
 
@@ -61,11 +62,14 @@ const RecordingUploadSection = ({
         return () => clearTimeout(timer);
     }, [state, percent]);
 
-    const pick = (event) => {
-        if (!event?.target?.files?.length) return;
-        onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
+    const [field] = useState(createFileInputController);
+    const pick = (_, { added }) => {
+        if (added.length) onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
     };
-    const remove = () => onChange({ state: 'none', percent: 0 });
+    const remove = () => {
+        field.clear();
+        onChange({ state: 'none', percent: 0 });
+    };
     const hasFiles = ['uploading', 'failed', 'uploaded'].includes(state);
 
     return (
@@ -78,7 +82,8 @@ const RecordingUploadSection = ({
                 disabled={disabled}
                 validation={validation}
                 validationMessage={validationMessage}
-                onChange={pick}
+                controller={field}
+                onValueChange={pick}
             />
             {children}
             {hasFiles ? (
