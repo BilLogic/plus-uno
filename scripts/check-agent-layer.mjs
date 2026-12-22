@@ -126,22 +126,85 @@ export function findingsOf(facts, allowed = loadExceptions('check:agent-layer', 
   return findings;
 }
 
+/** A test file, and whether it drives ui-sdk's agent: `createAgent` from `@ui-sdk/react/agent`. */
+const TEST_FILE = /\.test\.[cm]?[jt]sx?$/;
+const DRIVES_AGENT = /\bcreateAgent\b[\s\S]*?from\s+['"]@ui-sdk\/react\/agent['"]|from\s+['"]@ui-sdk\/react\/agent['"][\s\S]*?\bcreateAgent\s*\(/;
+
+/**
+ * The agent tests under `design-system/src`: test files that create a ui-sdk
+ * agent, with comments stripped so a mention is not a render.
+ * @returns {{file: string, code: string}[]}
+ */
+function agentTests(repoRoot, files) {
+  return files
+    .filter((f) => TEST_FILE.test(f) && fs.existsSync(path.join(repoRoot, f)))
+    .map((file) => ({ file, code: stripComments(fs.readFileSync(path.join(repoRoot, file), 'utf8')) }))
+    .filter(({ code }) => DRIVES_AGENT.test(code));
+}
+
+/**
+ * Every interactive component needs an agent test: a test file under
+ * `design-system/src` that creates a ui-sdk agent and renders the component
+ * (`<Name`). Which file holds it doesn't matter, so a Flow's test that renders
+ * a Card counts for Card. A component listed under `check:agent-layer.untested`
+ * passes with its reason, and fails as stale once it has a test or stops
+ * being interactive.
+ *
+ * @param {{components: {name: string, kind?: string, source?: string}[]}} facts
+ * @param {{at: string, reason: string}[]} [untested]
+ * @param {string} [repoRoot]
+ * @returns {import('./lib/findings.mjs').Finding[]}
+ */
+export function untestedOf(facts, untested = loadExceptions('check:agent-layer', 'untested'), repoRoot = REPO_ROOT) {
+  const files = trackedFiles(repoRoot, ['design-system/src'], { untracked: true });
+  const tests = agentTests(repoRoot, files);
+  const excused = new Set(untested.map((e) => e.at));
+  const needed = new Set();
+  const findings = [];
+  for (const component of facts.components) {
+    if (!component.source) continue;
+    if (!isInteractive(readComponentCode(component.source, repoRoot, files).code)) continue;
+    const renders = new RegExp(`<${component.name}(?![\\w$])`);
+    if (tests.some(({ code }) => renders.test(code))) continue;
+    if (excused.has(component.name)) {
+      needed.add(component.name);
+      continue;
+    }
+    findings.push({
+      file: component.source,
+      message: `${component.name} is interactive and has no agent test: no test under design-system/src renders <${component.name}> and creates a ui-sdk agent`,
+    });
+  }
+  for (const entry of untested) {
+    if (!needed.has(entry.at)) {
+      findings.push({
+        file: 'scripts/exceptions.json',
+        message: `stale exception: ${entry.at} now has an agent test or is not interactive (remove it from check:agent-layer.untested)`,
+      });
+    }
+  }
+  return findings;
+}
+
 /** @returns {import('./lib/findings.mjs').Finding[]} */
 export function run({ repoRoot = REPO_ROOT, facts } = {}) {
-  return findingsOf(
-    facts ?? JSON.parse(fs.readFileSync(path.join(repoRoot, FACTS), 'utf8')),
-    loadExceptions('check:agent-layer', 'allowed'),
-    repoRoot,
-  );
+  const read = facts ?? JSON.parse(fs.readFileSync(path.join(repoRoot, FACTS), 'utf8'));
+  return [
+    ...findingsOf(read, loadExceptions('check:agent-layer', 'allowed'), repoRoot),
+    ...untestedOf(read, loadExceptions('check:agent-layer', 'untested'), repoRoot),
+  ];
 }
 
 export const REMEDY =
-  '  -> build interactive components on @ui-sdk/react/* parts or add useAgentLayer (@/lib/agentLayer).';
+  '  -> build interactive components on @ui-sdk/react/* parts or add useAgentLayer (@/lib/agentLayer),\n' +
+  '     and give each an agent test: render it, `createAgent()` from @ui-sdk/react/agent, assert every\n' +
+  '     snapshot entry has a label, then `act` on it (ui-sdk\'s skill: references/agent-ready.md).';
 
 export function summary({ repoRoot = REPO_ROOT, facts } = {}) {
   const found = run({ repoRoot, facts }).length;
   const allowed = loadExceptions('check:agent-layer', 'allowed').length;
-  return `${found} interactive components missing an agent layer (${allowed} excepted)`;
+  const untested = loadExceptions('check:agent-layer', 'untested').length;
+  return `${found} interactive components missing an agent layer or an agent test (${allowed} without a layer and ${untested} without a test excepted)`;
 }
 
 main(import.meta.url, 'check:agent-layer', { run, summary, remedy: REMEDY });
