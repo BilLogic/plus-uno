@@ -15,6 +15,7 @@
 import slotMetadata from '../../design-system/agent-views/_slots.json' with { type: 'json' };
 import { placementsFromSlots } from './ds-placements.mjs';
 import { SHARED_UI_ROOTS } from './ds-facts.mjs';
+import { keptColor } from './kept-colors.mjs';
 import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tokens.mjs';
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
 import { handMadeEscapes, twinEscapes } from './ds-twins.mjs';
@@ -77,6 +78,31 @@ const PX_KEYS =
   /^(?:width|height|(?:min|max)(?:Width|Height)|(?:padding|margin)(?:Top|Right|Bottom|Left|Inline|Block|InlineStart|InlineEnd|BlockStart|BlockEnd)?|gap|rowGap|columnGap|top|right|bottom|left|inset|borderRadius|border(?:Top|Right|Bottom|Left)?Width|borderWidth|fontSize|letterSpacing|outlineWidth|outlineOffset|flexBasis)$/;
 
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|hwb|lab|lch)\(/;
+/** CSS's named colors, as a whole word: not part of a name, a path or a function such as `tan()`. */
+const NAMED_COLOR = new RegExp(`(?<![\\w$.#/-])(?:${[
+  'aliceblue', 'antiquewhite', 'aqua', 'aquamarine', 'azure', 'beige', 'bisque', 'black', 'blanchedalmond', 'blue', 'blueviolet',
+  'brown', 'burlywood', 'cadetblue', 'chartreuse', 'chocolate', 'coral', 'cornflowerblue', 'cornsilk', 'crimson', 'cyan',
+  'darkblue', 'darkcyan', 'darkgoldenrod', 'darkgray', 'darkgreen', 'darkgrey', 'darkkhaki', 'darkmagenta', 'darkolivegreen',
+  'darkorange', 'darkorchid', 'darkred', 'darksalmon', 'darkseagreen', 'darkslateblue', 'darkslategray', 'darkslategrey',
+  'darkturquoise', 'darkviolet', 'deeppink', 'deepskyblue', 'dimgray', 'dimgrey', 'dodgerblue', 'firebrick', 'floralwhite',
+  'forestgreen', 'fuchsia', 'gainsboro', 'ghostwhite', 'gold', 'goldenrod', 'gray', 'green', 'greenyellow', 'grey', 'honeydew',
+  'hotpink', 'indianred', 'indigo', 'ivory', 'khaki', 'lavender', 'lavenderblush', 'lawngreen', 'lemonchiffon', 'lightblue',
+  'lightcoral', 'lightcyan', 'lightgoldenrodyellow', 'lightgray', 'lightgreen', 'lightgrey', 'lightpink', 'lightsalmon',
+  'lightseagreen', 'lightskyblue', 'lightslategray', 'lightslategrey', 'lightsteelblue', 'lightyellow', 'lime', 'limegreen',
+  'linen', 'magenta', 'maroon', 'mediumaquamarine', 'mediumblue', 'mediumorchid', 'mediumpurple', 'mediumseagreen',
+  'mediumslateblue', 'mediumspringgreen', 'mediumturquoise', 'mediumvioletred', 'midnightblue', 'mintcream', 'mistyrose',
+  'moccasin', 'navajowhite', 'navy', 'oldlace', 'olive', 'olivedrab', 'orange', 'orangered', 'orchid', 'palegoldenrod',
+  'palegreen', 'paleturquoise', 'palevioletred', 'papayawhip', 'peru', 'pink', 'plum', 'powderblue', 'purple', 'rebeccapurple',
+  'red', 'rosybrown', 'royalblue', 'saddlebrown', 'salmon', 'sandybrown', 'seagreen', 'seashell', 'sienna', 'silver', 'skyblue',
+  'slateblue', 'slategray', 'slategrey', 'snow', 'springgreen', 'steelblue', 'tan', 'teal', 'thistle', 'tomato', 'turquoise',
+  'violet', 'wheat', 'white', 'whitesmoke', 'yellow', 'yellowgreen',
+].join('|')})(?![\\w(./-])`, 'i');
+/**
+ * Properties whose value can paint a named color. Elsewhere a word such as
+ * `orange` is an animation, grid area or counter name, not a color.
+ */
+const PAINTS = /color|background|border|outline|shadow|^fill$|^stroke$|mask|decoration|emphasis|caret|column-rule|filter|^--|^\$/i;
+const MASK = /^(?:-webkit-)?mask(?:-image|-border(?:-source)?)?$/i;
 const SIZE = /(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em)\b/g;
 const FONT_FAMILY = /^font-?family$/i;
 const FONT_WEIGHT = /^font-?weight$/i;
@@ -262,11 +288,16 @@ export function escapesIn({ path, text: raw, page = isPageModule(path), fragment
     found.push({ rule, level, file: path, line, col, message, fix, ...more });
   };
 
-  // DS implementation styles own their dimensions and colors. Only motion is
-  // checked here; the other usage rules apply to consumers of the system.
+  // DS implementation styles own their dimensions: a component sets the size a
+  // token cannot. Their colors and motion are checked; the other usage rules
+  // apply to consumers of the system.
   if (isDsStyle(path)) {
     for (const m of blankAtRules(text).matchAll(DECLARATION)) {
       const [, lead, property, value] = m;
+      if (rawColor(property, value)) {
+        colorEscape(path, m.index + lead.length, property, value, ctx, add);
+        continue;
+      }
       // Stagger delays have their own documented cadence (Listbox: 20 ms,
       // capped at 500 ms); this rule guards duration and easing only.
       if (!/^(?:transition|animation)(?:-(?:duration|timing-function))?$/.test(property)) continue;
@@ -281,7 +312,7 @@ export function escapesIn({ path, text: raw, page = isPageModule(path), fragment
     tokenEscapes(text, ctx, add);
     if (page) pageEscapes(text, add, /\.stories\.[jt]sx$/.test(path));
   } else if (STYLE.test(path)) {
-    styleEscapes(text, ctx, add);
+    styleEscapes(path, text, ctx, add);
     tokenEscapes(text, ctx, add);
   } else if (MARKUP.test(path)) {
     iconEscapes(text, ctx, add);
@@ -764,12 +795,24 @@ function withoutVars(value) {
   return out;
 }
 
+/**
+ * Whether a CSS value types a fixed color: hex, a color function, or one of
+ * CSS's named colors where the property can paint one. `transparent` and
+ * `currentColor` follow something else, so they are not fixed.
+ */
+function rawColor(property, value) {
+  // A mask reads only opacity: its black or white never paints.
+  if (MASK.test(property)) return false;
+  const bare = withoutVars(value).replace(/(['"])(?:\\.|(?!\1).)*\1/g, '');
+  return COLOR.test(bare) || (PAINTS.test(property) && NAMED_COLOR.test(bare));
+}
+
 /** Why a CSS value is a raw literal ('color', 'size', 'font value'), or null. */
 function rawInCss(property, value) {
   const bare = withoutVars(value);
   if (FONT_FAMILY.test(property)) return /[A-Za-z]/.test(bare.replace(/\b(?:inherit|initial|unset)\b/g, '')) ? 'font value' : null;
   if (FONT_WEIGHT.test(property)) return /\b(?:[1-9]00|bold|bolder|lighter|normal)\b/.test(bare) ? 'font value' : null;
-  if (COLOR.test(bare)) return 'color';
+  if (rawColor(property, value)) return 'color';
   for (const m of bare.matchAll(SIZE)) if (Number.parseFloat(m[0]) !== 0) return 'size';
   return null;
 }
@@ -813,16 +856,29 @@ function rawFix(reason, property, literal, ctx) {
 /** At-rule preludes (`@media (...)`, `@include x(...)`) blanked: their values are not declarations. */
 const blankAtRules = (text) => text.replace(/@[a-z-]+[^{;]*/g, (m) => m.replace(/[^\n]/g, ' '));
 
-const DECLARATION = new RegExp(`(^|[;{\\s])(\\$[\\w-]+|${TOKEN_NAME}|[a-z][a-z-]*)\\s*:\\s*([^;{}]+?)\\s*(?=;|}|$)`, 'gm');
+const DECLARATION = new RegExp(`(^|[;{\\s])(\\$[\\w-]+|${TOKEN_NAME}|[a-z][a-z-]*)\\s*:\\s*([^;{}]+?)\\s*(?=;|})`, 'gm');
 
-function styleEscapes(text, ctx, add) {
+function styleEscapes(path, text, ctx, add) {
   const body = blankAtRules(text);
   for (const m of body.matchAll(DECLARATION)) {
     const [, lead, property, value] = m;
     const reason = rawInCss(property, value);
-    if (!reason) continue;
-    add('ds/no-raw-literal', m.index + lead.length, `\`${property}: ${value.trim()}\` is a raw ${reason}`, rawFix(reason, property, value, ctx));
+    if (reason === 'color') colorEscape(path, m.index + lead.length, property, value, ctx, add);
+    else if (reason) add('ds/no-raw-literal', m.index + lead.length, `\`${property}: ${flat(value)}\` is a raw ${reason}`, rawFix(reason, property, value, ctx));
   }
+}
+
+/** A declaration's value on one line, as a finding quotes it. */
+const flat = (value) => value.trim().replace(/\s+/g, ' ');
+
+/**
+ * A fixed color in a stylesheet. One `KEPT_COLORS` keeps is recorded at level
+ * `kept`, which never blocks, so the caller can tell which entries are in use.
+ */
+function colorEscape(path, index, property, value, ctx, add) {
+  const kept = keptColor(path, property, value);
+  add('ds/no-raw-literal', index, `\`${property}: ${flat(value)}\` is a raw color`, rawFix('color', property, value, ctx),
+    kept ? 'kept' : undefined, kept ? { kept } : {});
 }
 
 function tokenEscapes(text, ctx, add) {

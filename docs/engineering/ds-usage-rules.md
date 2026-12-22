@@ -7,7 +7,7 @@ summary: The escape rules `check:ds-usage` holds consumer code to — one sectio
 
 An **escape** is one place where code in `prototypes/`, `src/`, a coded Flow (`design-system/src/flows/`) or a coded Screen shelf page (`design-system/src/screens/`) leaves the design system. `npm run check:ds-usage` finds them from the generated manifests (`design-system/agent-views/components.json`, `tokens.json`), so a rule here is only as current as `npm run generate:agent` left those files.
 
-The motion rule also checks component and container styles under `design-system/src/`. Positive MDX code blocks and stories tagged `reference:<kind>` (or the older `reference-screen`) are held to every rule. Every other story file is held to one rule, `ds/frame-sidebar`.
+Component and container styles under `design-system/src/` are held to two rules: the color half of `ds/no-raw-literal`, and `ds/no-raw-motion`. Positive MDX code blocks and stories tagged `reference:<kind>` (or the older `reference-screen`) are held to every rule. Every other story file is held to one rule, `ds/frame-sidebar`.
 
 Each finding reads `file:line:col  rule-id  message`, then `->` with what to write instead, then a link to its section below. Fix the escape the line names; the suggestion is the nearest real name in the manifest, and where it lists several tokens that hold the same value, pick the one named for the role.
 
@@ -44,6 +44,10 @@ Use a prop from the record in `components.json` (or the component's generated do
 ## ds/no-raw-literal
 
 **fail.** A raw color (hex, `rgb()`, `hsl()`, `oklch()`…), a non-zero `px`/`rem`/`em` size, or a font family or weight, written as a value: in a JSX `style={{…}}` object (a bare number counts where React adds `px`), or in a SCSS or CSS declaration.
+
+A named color (`red`, `white`) counts where the property can paint it, including a custom property. `transparent` and `currentColor` follow another color, and a mask reads only opacity, so those pass. A value that spans lines is read whole.
+
+In component and container styles only the color half applies: a component sets its own sizes. A color no token could hold (the ColorPicker's color space) is listed in `scripts/lib/kept-colors.mjs` with its reason, and an entry nothing matches fails this rule.
 
 Read a token: `var(--ds-text)`, `var(--stack-md)`, a typography token. `0`, unitless numbers (`line-height`, `z-index`, `opacity`), percentages, and anything inside `var(…)`, including a fallback, are fine. At-rule preludes such as `@media (max-width: 768px)` are not declarations.
 

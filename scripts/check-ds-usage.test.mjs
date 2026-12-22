@@ -4,7 +4,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REPO_ROOT, contextOf, escapes, expandPaths, fixFiles, inScope, judge, scopeFiles, tally } from './check-ds-usage.mjs';
+import { REPO_ROOT, contextOf, escapes, expandPaths, fixFiles, inScope, judge, scopeFiles, tally, unusedKept } from './check-ds-usage.mjs';
+import { KEPT_COLORS } from './lib/kept-colors.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import { RULES, escapesIn } from './lib/ds-usage.mjs';
@@ -148,6 +149,67 @@ test('DS styles are in scope and raw motion fails while semantic motion passes',
     assert.deepEqual(escapesIn({ path: file, text: clean }, ctx), []);
     assert.deepEqual(escapesIn({ path: file, text: '.option { animation-delay: min(calc(var(--index) * 20ms), 500ms); }' }, ctx), []);
   }
+});
+
+test('a fixed color in a component or Flow stylesheet fails, naming the line and the token kind; sizes in a component stay its own', () => {
+  const ctx = contextOf(REPO_ROOT);
+  for (const file of ['design-system/src/components/tags/Example/Example.scss', 'design-system/src/lib/menu/example.scss', 'design-system/src/flows/example/Example.scss']) {
+    for (const declaration of [
+      'color: #ff0000',
+      'background: rgb(1 2 3)',
+      'border-color: hsla(0, 50%, 50%, 0.5)',
+      'outline: var(--focus-ring-width) solid red',
+      'box-shadow: 0 0 0 var(--focus-ring-width)\n    White',
+      '--example-tint: navy',
+    ]) {
+      const found = escapesIn({ path: file, text: `.example {\n  ${declaration};\n}` }, ctx);
+      assert.equal(found.length, 1, `${file}: ${declaration}`);
+      assert.equal(found[0].rule, 'ds/no-raw-literal');
+      assert.equal(found[0].level, 'fail');
+      assert.equal(found[0].line, 2);
+      assert.match(found[0].message, /is a raw color/);
+      assert.match(found[0].fix, /--ds-\* color token|var\(--/);
+    }
+    for (const fine of [
+      'color: var(--ds-text)',
+      'background: transparent',
+      'border-color: currentColor',
+      'animation-name: orange',
+      'grid-area: navy',
+      "content: 'red'",
+      'inline-size: tan(45deg)',
+      'background-image: url(icons/red.svg)',
+      'mask-image: linear-gradient(to right, black, transparent)',
+    ]) assert.deepEqual(escapesIn({ path: file, text: `.example { ${fine}; }` }, ctx), [], `${file}: ${fine}`);
+  }
+  assert.deepEqual(escapesIn({ path: 'design-system/src/components/tags/Example/Example.scss', text: '.example { padding: 3px; }' }, ctx), []);
+});
+
+test('a kept color passes with its reason, and an entry nothing uses fails the same rule', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-kept-'));
+  const rel = 'design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss';
+  const file = path.join(root, rel);
+  const hue = '.hue { background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }';
+  const area = '.area {\n  background:\n    linear-gradient(to top, black, transparent),\n    linear-gradient(to right, white, var(--picked-hue));\n}';
+  const check = () => judge(REPO_ROOT, escapes(root, [rel], REPO_ROOT), { held: true }).blocking;
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    for (const entry of KEPT_COLORS) assert.ok(entry.why.length > 20, `${entry.file}: say why the color is kept`);
+    fs.writeFileSync(file, `${hue}\n${area}`);
+    assert.deepEqual(check(), []);
+    fs.writeFileSync(file, `${hue}\n.area { background: var(--ds-surface); }`);
+    const [stale] = check();
+    assert.equal(stale.rule, 'ds/no-raw-literal');
+    assert.match(stale.message, /kept color .* is no longer in this file/);
+    assert.match(stale.fix, /scripts\/lib\/kept-colors\.mjs/);
+    fs.writeFileSync(file, `${hue}\n${area}\n.other { background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); color: red; }`);
+    assert.deepEqual(check().map((f) => f.message), ['`color: red` is a raw color']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  const gone = [{ file: 'design-system/src/components/Gone/Gone.scss', property: 'color', value: 'red', why: 'a file that was deleted' }];
+  assert.equal(unusedKept(REPO_ROOT, [], [], true, gone).length, 1, 'the whole scope fails an entry whose file is gone');
+  assert.equal(unusedKept(REPO_ROOT, [], [], false, gone).length, 0, 'a change that does not check the file is not blamed');
 });
 
 test('an injected stylesheet fixture blocks the usage gate, then passes after migration', () => {

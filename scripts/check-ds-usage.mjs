@@ -56,6 +56,7 @@ import { contextFrom, docLink, escapesIn, isDsStyle, pagesOf } from './lib/ds-us
 import { readIconLists } from './lib/icon-lists.mjs';
 import { byRoot, isEntry } from './lib/findings.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
+import { KEPT_COLORS } from './lib/kept-colors.mjs';
 import { inCheckout, trackedFiles } from './lib/tracked-sources.mjs';
 import { TOKEN_LADDER } from './lib/tokens/plan.mjs';
 import { definitions } from './undefined-tokens.mjs';
@@ -65,6 +66,7 @@ import { importsOf, jsxElementsOf } from './lib/jsx-scan.mjs';
 export { REPO_ROOT };
 
 export const BASELINE = 'scripts/baselines/ds-usage.json';
+export const KEPT_LIST = 'scripts/lib/kept-colors.mjs';
 export const SCOPE = [...CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT, 'design-system/src/components', 'design-system/src/pages', ...SHARED_UI_ROOTS, 'design-system/src/storybook-docs', 'design-system/src/styles'];
 export const SEARCHED = /\.(jsx|js|mjs|tsx|ts|scss|css|html|mdx)$/;
 const SKIPPED = /(?:^|\/)(?:node_modules|dist|build)\/|\.(?:test|spec|stories)\.[cm]?[jt]sx?$|\.d\.ts$/;
@@ -196,11 +198,11 @@ const UNTAGGED_STORY_RULES = new Set(['ds/frame-sidebar']);
  * that is not `repoRoot`: the packaged `ds check` reads the consumer's files from their project
  * and the facts from its baked snapshot.
  */
-export function escapes(repoRoot, files, factsRoot = repoRoot) {
+export function escapes(repoRoot, files, factsRoot = repoRoot, { whole = false } = {}) {
   const ctx = contextOf(factsRoot);
   const texts = files.map((rel) => read(repoRoot, rel));
   const pages = pagesOf([...texts, ...entriesBeside(repoRoot, files)]);
-  return texts.flatMap((file) => {
+  const found = texts.flatMap((file) => {
     const shelfStory = SHELF_STORY.test(file.path);
     if (docsPage(file.path)) return exampleEscapes(file, ctx);
     if (docsStory(file.path) && !shelfStory && !REFERENCE_TAG.test(file.text)) {
@@ -210,6 +212,28 @@ export function escapes(repoRoot, files, factsRoot = repoRoot) {
     // A shelf story renders a Part (a Card, a Modal), not a page, so it is exempt from ds/page-starts-from-pattern.
     return escapesIn({ ...file, page: !shelfStory && (docsStory(file.path) || pages.has(file.path)) }, ctx);
   });
+  return [...found.filter((f) => f.level !== 'kept'), ...unusedKept(repoRoot, files, found, whole)];
+}
+
+/**
+ * Entries in `KEPT_COLORS` that keep nothing: one whose file was checked and
+ * held no color it matches, or, on the whole scope, one whose file is gone.
+ */
+export function unusedKept(repoRoot, files, found, whole = false, kept = KEPT_COLORS) {
+  const checked = new Set(files);
+  const used = new Set(found.map((f) => f.kept).filter(Boolean));
+  return kept
+    .filter((entry) => !used.has(entry))
+    .filter((entry) => checked.has(entry.file) || (whole && !fs.existsSync(path.join(repoRoot, entry.file))))
+    .map((entry) => ({
+      rule: 'ds/no-raw-literal',
+      level: 'fail',
+      file: entry.file,
+      line: 1,
+      col: 1,
+      message: `the kept color \`${entry.property}: ${entry.value}\` is no longer in this file`,
+      fix: `remove its entry from ${KEPT_LIST}`,
+    }));
 }
 
 function exampleEscapes(file, ctx) {
@@ -281,7 +305,7 @@ export function judge(repoRoot, found, { held }) {
 
 /** The findings interface `check:harness` calls: the whole scope against the baseline. */
 export function run({ repoRoot = REPO_ROOT } = {}) {
-  const verdict = judge(repoRoot, escapes(repoRoot, scopeFiles(repoRoot)), { held: false });
+  const verdict = judge(repoRoot, escapes(repoRoot, scopeFiles(repoRoot), repoRoot, { whole: true }), { held: false });
   const findings = verdict.blocking.map((f) => ({
     file: f.file,
     line: f.line,
@@ -335,7 +359,7 @@ function cli(argv) {
   const all = argv.includes('--all');
   const files = all ? scopeFiles(REPO_ROOT) : given.length ? expandPaths(REPO_ROOT, given) : changedFiles(REPO_ROOT);
   const fixed = argv.includes('--fix') ? fixFiles(REPO_ROOT, files) : [];
-  const found = escapes(REPO_ROOT, files);
+  const found = escapes(REPO_ROOT, files, REPO_ROOT, { whole: all });
   const verdict = judge(REPO_ROOT, found, { held: !all });
   const failed = verdict.blocking.length + verdict.stale.length + (verdict.absent ? 1 : 0);
 
