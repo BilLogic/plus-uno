@@ -212,7 +212,7 @@ describe('FileUpload', () => {
             fireEvent.drop(zone, drag(file('roster.pdf', 'application/pdf')));
             expect(onValueChange).not.toHaveBeenCalled();
             expect(onReject.mock.calls[0][0]).toMatchObject([{ reasons: ['file-type'] }]);
-            expect(screen.getByText("roster.pdf wasn't added. This field takes .csv files.")).toBeInTheDocument();
+            expect(screen.getByText("roster.pdf wasn't added. Choose a .csv file.")).toBeInTheDocument();
             const button = screen.getByRole('button', { name: /Choose a file$/ });
             expect(button).toHaveAttribute('aria-invalid', 'true');
             expect(button).toHaveAccessibleDescription(/roster\.pdf wasn't added/);
@@ -240,7 +240,7 @@ describe('FileUpload', () => {
             fireEvent.change(container.querySelector('input[webkitdirectory]'), { target: { files: [good, file('.DS_Store'), file('recording.conf')] } });
             expect(onValueChange).toHaveBeenCalledTimes(1);
             expect(onValueChange.mock.calls[0][0]).toEqual([good]);
-            expect(screen.getByText("recording.conf wasn't added. This field takes .mp4 files.")).toBeInTheDocument();
+            expect(screen.getByText("recording.conf wasn't added. Choose a .mp4 file.")).toBeInTheDocument();
         });
 
         it('drops the refusal once the field moves on', () => {

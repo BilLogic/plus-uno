@@ -17,7 +17,7 @@ describe('files', () => {
 
     it('names the file and what to do for each reason', () => {
         expect(describeRejection([out('a.exe', 'file-type')], { accept: ['.pdf', '.png', '.zip'] }))
-            .toBe("a.exe wasn't added. This field takes .pdf, .png or .zip files.");
+            .toBe("a.exe wasn't added. Choose a .pdf, .png or .zip file.");
         expect(describeRejection([out('a.pdf', 'file-too-large')], { maxSize: 10_000_000 }))
             .toBe("a.pdf wasn't added. Choose a file up to 10 MB.");
         expect(describeRejection([out('b.pdf', 'too-many-files')], { multiple: false }))
@@ -26,9 +26,9 @@ describe('files', () => {
             .toBe("d.pdf and e.pdf weren't added. You can add up to 3 files.");
         expect(describeRejection([out('a.pdf', 'It is already in the list.')])).toBe("a.pdf wasn't added. It is already in the list.");
         expect(describeRejection([out('a.exe', 'file-type'), out('b.csv', 'file-too-large')], { accept: '.csv', maxSize: 5000 }))
-            .toBe("a.exe wasn't added. This field takes .csv files. b.csv wasn't added. Choose a file up to 5 kB.");
+            .toBe("a.exe wasn't added. Choose a .csv file. b.csv wasn't added. Choose a file up to 5 kB.");
         expect(describeRejection(['a', 'b', 'c', 'd'].map((n) => out(n, 'file-type')), { accept: 'audio/*,video/*' }))
-            .toBe("a, b and 2 more weren't added. This field takes audio or video files.");
+            .toBe("a, b and 2 more weren't added. Choose an audio or video file.");
         expect(describeRejection([])).toBeNull();
     });
 
@@ -38,7 +38,7 @@ describe('files', () => {
         expect(announceFiles({ ...change, added: [file('b.csv')], removed: [file('a.csv')] })).toBe('b.csv added.');
         expect(announceFiles({ ...change, removed: [file('a.csv')] })).toBe('a.csv removed.');
         expect(announceFiles({ ...change, added: [file('a.csv'), file('b.csv')], rejected: [out('c.exe', 'file-type')] }, { accept: '.csv' }))
-            .toBe("2 files added. c.exe wasn't added. This field takes .csv files.");
+            .toBe("2 files added. c.exe wasn't added. Choose a .csv file.");
         expect(announceFiles({ ...change, reason: 'reset', removed: [file('a.csv')] })).toBeNull();
     });
 });

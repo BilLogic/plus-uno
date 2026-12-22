@@ -50,7 +50,10 @@ export const isSystemFile = (file) => ['.DS_Store', 'Thumbs.db', 'desktop.ini'].
 export function describeRejection(rejected, { accept, maxFiles, maxSize, minSize, multiple } = {}) {
     if (!rejected?.length) return null;
     const fixes = {
-        'file-type': () => `This field takes ${listOf(acceptedTypes(accept), 'or')} files.`,
+        'file-type': () => {
+            const types = listOf(acceptedTypes(accept), 'or');
+            return `Choose ${/^(audio|image|excel|mp3)/i.test(types) ? 'an' : 'a'} ${types} file.`;
+        },
         'file-too-large': () => `Choose a file up to ${formatFileSize(maxSize)}.`,
         'file-too-small': () => `Choose a file of at least ${formatFileSize(minSize)}.`,
         'too-many-files': () => (multiple && maxFiles !== 1 ? `You can add up to ${maxFiles} files.` : 'Choose one file.'),

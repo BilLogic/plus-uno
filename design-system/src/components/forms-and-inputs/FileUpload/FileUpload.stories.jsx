@@ -441,7 +441,7 @@ export const WrongFile = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         dropOn(container(canvasElement), { files: [new File(['x'], 'roster.pdf', { type: 'application/pdf' })] });
-        const message = await canvas.findByText("roster.pdf wasn't added. This field takes .csv files.");
+        const message = await canvas.findByText("roster.pdf wasn't added. Choose a .csv file.");
         await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
         await expect(canvas.getByRole('button')).toHaveAttribute('aria-invalid', 'true');
         await expect(container(canvasElement)).not.toHaveAttribute('data-dragging');
