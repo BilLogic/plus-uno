@@ -267,6 +267,7 @@ const OptionList = ({
                             {...sdkProps}
                             ref={getRowRef(option.value, sdkProps.ref)}
                             data-value={option.value}
+                            data-agent-confirm={option.source?.agentConfirm}
                             label={option.label}
                             description={option.description}
                             selected={marker === 'none' ? false : state.selected}

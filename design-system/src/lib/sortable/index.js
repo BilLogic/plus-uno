@@ -1,1 +1,1 @@
-export { dropLine, useSortable } from './useSortable';
+export { SortableRow, dropLine, useSortable } from './useSortable';

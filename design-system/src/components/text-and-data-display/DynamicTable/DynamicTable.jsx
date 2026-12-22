@@ -690,10 +690,11 @@ DynamicTable.propTypes = {
     defaultSelectedRowKeys: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
     /** Called with every selected key when the selection changes. */
     onSelectionChange: PropTypes.func,
-    /** The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. */
+    /** The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it. */
     bulkActions: PropTypes.arrayOf(PropTypes.shape({
         label: PropTypes.string.isRequired,
         onClick: PropTypes.func,
+        'data-agent-confirm': PropTypes.string,
     })),
     /** Pin the head row inside the table's own scroll region; needs `maxHeight`. */
     stickyHeader: PropTypes.bool,

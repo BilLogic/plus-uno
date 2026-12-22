@@ -216,6 +216,7 @@ const Dialog = React.forwardRef(({
                     spacing={secondaryButton.spacing}
                     onClick={secondaryButton.onClick}
                     iconBefore={secondaryButton.icon}
+                    data-agent-confirm={secondaryButton['data-agent-confirm']}
                     className="plus-dialog-button plus-dialog-button-secondary"
                 />
             )}
@@ -226,6 +227,7 @@ const Dialog = React.forwardRef(({
                     spacing={primaryButton.spacing}
                     onClick={primaryButton.onClick}
                     iconBefore={primaryButton.icon}
+                    data-agent-confirm={primaryButton['data-agent-confirm']}
                     className="plus-dialog-button plus-dialog-button-primary"
                 />
             )}
@@ -321,6 +323,7 @@ const buttonShape = PropTypes.shape({
     appearance: PropTypes.string,
     spacing: PropTypes.string,
     icon: PropTypes.string,
+    'data-agent-confirm': PropTypes.string,
 });
 
 const tabShape = PropTypes.shape({
@@ -361,9 +364,9 @@ Dialog.propTypes = {
     showBottomButtons: PropTypes.bool,
     /** Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. */
     footer: PropTypes.node,
-    /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing` and `icon`. */
+    /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. */
     primaryButton: buttonShape,
-    /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing` and `icon`. */
+    /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. */
     secondaryButton: buttonShape,
     /** A rule under the header and over the footer. */
     dividers: PropTypes.bool,

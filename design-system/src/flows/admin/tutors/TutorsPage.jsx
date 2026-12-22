@@ -371,6 +371,7 @@ export const TutorsPageBody = ({
         {
             label: 'Remind',
             onClick: handleBulkRemind,
+            'data-agent-confirm': 'Sends a reminder to each selected tutor',
         },
         {
             label: 'Export',
@@ -601,7 +602,12 @@ export const TutorsPageBody = ({
                         key: hasMissingItems ? 'remind' : '',
                         overflow: 'wrap',
                         content: hasMissingItems ? (
-                            <Button appearance="subtle" spacing="compact" onClick={() => onRemind?.(tutor.id)}>
+                            <Button
+                                appearance="subtle"
+                                spacing="compact"
+                                onClick={() => onRemind?.(tutor.id)}
+                                data-agent-confirm={`Sends ${tutor.name} a reminder`}
+                            >
                                 Remind{' '}
                                 <VisuallyHidden>{tutor.name}</VisuallyHidden>
                             </Button>
