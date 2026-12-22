@@ -192,6 +192,32 @@ BackspaceRemovesTheLastTag.play = async ({ canvasElement }) => {
     await waitFor(() => expect(heard()).toBe('Tutor coaching removed'));
 };
 
+/** Left from the entry reaches the tags. Removing one moves focus to the tag beside it. */
+export const KeysRemoveTags = () => (
+    <div style={stack}>
+        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching', 'Decision recall']} />
+    </div>
+);
+
+KeysRemoveTags.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tags = tagsIn(canvas, 'Topics');
+    const tagNamed = (name) => tags.getByText(name).closest('.plus-tag');
+
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Topics' }));
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    await expect(tagNamed('Tutor coaching')).toHaveFocus();
+
+    await userEvent.keyboard('{Delete}');
+    await expect(tags.queryByText('Tutor coaching')).not.toBeInTheDocument();
+    await expect(tagNamed('Session prep')).toHaveFocus();
+    await waitFor(() => expect(heard()).toBe('Tutor coaching removed'));
+
+    tags.getByRole('button', { name: 'Remove Session prep' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(tagNamed('Decision recall')).toHaveFocus();
+};
+
 /** Esc closes the list and clears only the typed text; the tags stay. */
 export const EscClearsOnlyTheText = () => (
     <div style={stack}>

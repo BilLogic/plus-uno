@@ -20972,7 +20972,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Submits each picked tag's `value` under this name.",
           "deprecated": null
         },
         {
@@ -21240,6 +21240,7 @@
         "MatchIgnoresCase",
         "ClickPicks",
         "BackspaceRemovesTheLastTag",
+        "KeysRemoveTags",
         "EscClearsOnlyTheText",
         "PasteSplitsOnCommas",
         "PastedTagsGetTagColors",
@@ -21282,11 +21283,13 @@
         "--ds-border",
         "--ds-icon-subtle",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--option-menu-width",
         "--pad-x-md",
         "--pad-x-sm",
         "--pad-x-xs",
         "--plus-tag-input-max-height",
+        "--plus-tag-input-ring-room",
         "--stack-md"
       ],
       "behavior": {
