@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Highcharts from '@/dataviz/highchartsModules';
 import {
     BarChart,
+    Button,
     DonutChart,
     GaugeChart,
     HeatmapChart,
@@ -272,7 +273,7 @@ const LateCharts = () => {
     const [opened, setOpened] = useState(0);
     return (
         <>
-            <button type="button" onClick={() => setOpened((n) => n + 1)}>Open charts</button>
+            <Button onClick={() => setOpened((n) => n + 1)}>Open charts</Button>
             {opened > 0 && (
                 <ChartMotionArea key={opened}>
                     {Array.from({ length: 18 }, (_, i) => <Sparkline key={i} label="Average score" data={[60, 66]} />)}
