@@ -94,6 +94,18 @@ describe('FileUpload', () => {
         expect(open).toHaveBeenCalledTimes(1);
     });
 
+    it("keeps the button's words in the name when the caller names the field", () => {
+        render(
+            <>
+                <FileUpload aria-label="Zoom recording" allowFolders />
+                <h2 id="section">Recording</h2>
+                <FileUpload aria-labelledby="section" buttonText="Add a file" />
+            </>
+        );
+        expect(screen.getByRole('button', { name: 'Zoom recording Choose files' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Recording Add a file' })).toBeInTheDocument();
+    });
+
     it('renders the folder picker control and drop line when allowFolders is true', () => {
         const { container } = render(
             <FileUpload label="Session recordings" allowFolders />

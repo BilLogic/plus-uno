@@ -56,6 +56,7 @@ const FileUpload = ({
     onBlur,
     children,
     'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
     'aria-describedby': describedBy,
     ...props
 }) => {
@@ -77,7 +78,10 @@ const FileUpload = ({
     const descriptionText = description || (types.length ? `Accepted formats are ${types.join(', ')}` : null);
 
     const labelId = `${fieldId}-label`;
+    // What names the field: the caller's own reference, else the caller's words, else the visible label.
+    const namedBy = labelledBy ?? (label && !ariaLabel ? labelId : undefined);
     const actionId = `${fieldId}-action`;
+    const action = allowFolders ? 'Choose files' : buttonText;
     const descriptionId = descriptionText ? `${fieldId}-description` : undefined;
     const requiredId = required ? `${fieldId}-required` : undefined;
     const validationId = message ? `${fieldId}-validation` : undefined;
@@ -127,8 +131,8 @@ const FileUpload = ({
     // The button is the field's control: the label names it together with its own words, and opens it when pressed.
     const control = {
         id: fieldId,
-        'aria-label': ariaLabel,
-        'aria-labelledby': label && !ariaLabel ? `${labelId} ${actionId}` : undefined,
+        'aria-label': ariaLabel && !namedBy ? `${ariaLabel} ${action}` : undefined,
+        'aria-labelledby': namedBy && `${namedBy} ${actionId}`,
         'aria-describedby': descriptions,
         'aria-invalid': state === 'invalid' || undefined,
     };
@@ -138,8 +142,8 @@ const FileUpload = ({
         role: 'group',
         tabIndex: 0,
         id: fieldId,
-        'aria-label': ariaLabel ?? (label ? undefined : 'File upload'),
-        'aria-labelledby': label && !ariaLabel ? labelId : undefined,
+        'aria-label': namedBy ? undefined : ariaLabel ?? 'File upload',
+        'aria-labelledby': namedBy,
         'aria-describedby': descriptions,
     } : {};
 
@@ -193,7 +197,7 @@ const FileUpload = ({
                         {...control}
                         render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action" />}
                     >
-                        <span id={actionId}>Choose files</span>
+                        <span id={actionId}>{action}</span>
                     </FileInputTrigger>
                     {' or '}
                     {/* A browser's picker opens files or folders, never both, so the folder has its own; the field still checks what it finds. */}
@@ -217,7 +221,7 @@ const FileUpload = ({
                 </p>
             ) : (
                 <FileInputTrigger {...control} render={<Button appearance="primary" className="plus-file-upload-button" />}>
-                    <span id={actionId}>{buttonText}</span>
+                    <span id={actionId}>{action}</span>
                 </FileInputTrigger>
             ))}
         </FileInputDropzone>

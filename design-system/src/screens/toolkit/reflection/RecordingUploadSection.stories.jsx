@@ -9,8 +9,8 @@ import * as stories from './RecordingUploadSection.stories.jsx';
 
 export const ANATOMY = [
     { label: 'Helper text', selector: '[data-testid="recording-upload"] .plus-file-upload-description', component: 'Page-specific', description: 'Explains that Zoom saves the folder after the meeting ends and asks for the whole Zoom folder', side: 'start', at: 'middle' },
-    { label: 'Upload folder', selector: '[data-testid="recording-upload"] .plus-file-upload-button-container button:first-of-type', component: 'Button, default', description: 'Opens the folder picker. The section also takes a dropped folder', side: 'end', at: 'middle' },
-    { label: 'Choose files', selector: '[data-testid="recording-upload"] .plus-file-upload-button-container button:last-of-type', component: 'Button, default', description: 'Opens the file picker', side: 'end', at: 'middle' },
+    { label: 'Choose files', selector: '[data-testid="recording-upload"] .plus-file-upload-drop-line > button', component: 'Button, subtle', description: 'Opens the file picker. The section also takes dropped files', side: 'end', at: 'middle' },
+    { label: 'A folder', selector: '[data-testid="recording-upload"] .plus-file-upload-drop-line [data-slot="file-input"] button', component: 'Button, subtle', description: 'Opens the folder picker. The section also takes a dropped folder', side: 'end', at: 'middle' },
     { label: 'I did not record', selector: '[data-testid="recording-upload"] .plus-toggle', component: 'Toggle', description: 'Removes the requirement and turns the buttons off', side: 'start', at: 'middle' },
     { label: 'File type or progress', selector: '[data-testid="recording-upload"] .plus-file-item__start', component: 'Icon or ProgressRing', description: 'Video, audio or text. The ring replaces it while uploading', side: 'start', at: 'middle' },
     { label: 'File name', selector: '[data-testid="recording-upload"] .plus-file-item__name', component: 'FileItem', description: 'Keeps the date and file type visible when space is tight', side: 'start', at: 'middle' },
