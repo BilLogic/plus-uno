@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import Section from '../../containers/Section';
 import DynamicTable from '../DynamicTable';
 import StaticTable from '../StaticTable';
 import TreeTable from '../TreeTable';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import { TableEmptyBox, TableFooterRow } from './TableParts';
 import './TableContainer.scss';
 
@@ -52,9 +53,16 @@ const Table = ({
     const ownsStates = element?.type === DynamicTable || element?.type === TreeTable;
     const showEmptyState = !ownsStates && Boolean(empty && emptyState);
 
+    // A Static table goes with its last row, so the empty state box takes the focus it held.
+    const wrapperRef = useRef(null);
+    useFocusRecovery(wrapperRef, {
+        items: ':scope > .plus-table-wrapper',
+        empty: (wrapper) => wrapper.querySelector(':scope > .plus-table-shell-empty'),
+    });
+
     return (
         <Section {...sectionProps}>
-            <div className={['plus-container-table', className].filter(Boolean).join(' ')} data-kind={kind}>
+            <div ref={wrapperRef} className={['plus-container-table', className].filter(Boolean).join(' ')} data-kind={kind}>
                 {showEmptyState ? (
                     <TableEmptyBox label={label}>{emptyState}</TableEmptyBox>
                 ) : (

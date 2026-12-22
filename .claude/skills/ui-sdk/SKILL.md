@@ -41,7 +41,7 @@ underneath wherever it has the behavior. Take the first that fits:
    following the skill's `references/create-component.md`. Name the gap in the
    PR or the artifact manifest.
 
-A piece built on path 2 or 3 stays beside its first user. On its second use,
+A piece built on path 2 or 3 stays beside its first user. When a second screen needs it,
 propose it for the design system; Bill approves the move
 (`docs/engineering/local-components.md`, rung 4).
 
