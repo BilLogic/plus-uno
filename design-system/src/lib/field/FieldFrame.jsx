@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Field } from '@ui-sdk/react/field';
+import { Label } from '@ui-sdk/react/label';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
 // Folder paths, not the `@/components` barrel: the barrel loads TextField, PromptInput and the rest,
@@ -85,6 +86,9 @@ LabelMarker.propTypes = {
  * The marker is plain text in the label's type style and `--ds-text-subtle`; `aria-required` sits
  * on the control regardless of which side is the minority. The info button sits
  * outside the `<label>` so its name never becomes part of the field's name.
+ *
+ * It is ui-sdk's `Label`: `htmlFor` can name any control, not only an input or a
+ * button, and a press on the label puts focus there.
  */
 export const FieldLabel = ({
     id,
@@ -99,9 +103,9 @@ export const FieldLabel = ({
 }) => {
     if (!children) return null;
     const label = (
-        <label id={id} htmlFor={htmlFor} className={`plus-field-label${hidden ? ' plus-field-label--hidden' : ''} ${className}`.trim()}>
+        <Label id={id} htmlFor={htmlFor} className={`plus-field-label${hidden ? ' plus-field-label--hidden' : ''} ${className}`.trim()}>
             {children}<LabelMarker marker={labelMarker} required={required} />
-        </label>
+        </Label>
     );
     if (!info || hidden) return label;
     return (

@@ -82,7 +82,7 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 ## Accessibility
 
 - **The editable region announces itself as a multi-line textbox.** `role="textbox"` with `aria-multiline`, and `aria-readonly` while it is read-only and `aria-disabled` while it is disabled.
-- **`label` names it, and is effectively required.** The prop renders a `span` above the editor and the region points at it with `aria-labelledby`. A `label` element cannot be used, because `contentEditable` is not a form control for `htmlFor` to bind to. Without a `label` the region is a named role with no name, which a screen-reader user hears as nothing.
+- **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` the region is a named role with no name, which a screen-reader user hears as nothing.
 - **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
 - **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
 - **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
@@ -168,7 +168,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/menu`, `react/primitive`, `react/toolbar`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`.
+ui-sdk: `core`, `react/label`, `react/menu`, `react/primitive`, `react/toolbar`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`.
 Agent layer `rich-text-editor`: state `value`, `block`, `formats`, `disabled`, `readOnly`; actions `setText`, `format`.
 States: `readOnly`, `disabled`.
 Events: `onValueChange`, `onFocus`, `onBlur`.

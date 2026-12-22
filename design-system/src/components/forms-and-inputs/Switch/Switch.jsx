@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { Label } from '@ui-sdk/react/label';
 import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/react/switch';
 import useFieldId from '../useFieldId';
 import Spinner from '../../progress-and-loading/Spinner';
@@ -79,7 +80,7 @@ const Switch = ({
                 <SwitchThumb className="plus-switch-thumb" />
             </SdkSwitch>
             {isLoading && <Spinner size={16} label="Saving" className="plus-switch-spinner" />}
-            {label && <label htmlFor={fieldId} className="plus-switch-label">{label}</label>}
+            {label && <Label htmlFor={fieldId} className="plus-switch-label">{label}</Label>}
         </div>
     );
 };

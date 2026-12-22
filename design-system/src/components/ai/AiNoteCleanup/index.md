@@ -121,7 +121,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk component of its own, agent layer only. Composes: `AiIcon`, `Button`, `GenerativeBorder`, `Icon`, `Popup`, `TextArea`.
+ui-sdk: `react/label`. Composes: `AiIcon`, `Button`, `GenerativeBorder`, `Icon`, `Popup`, `TextArea`.
 Agent layer `ai-note-cleanup`: state `label`, `status`, `value`, `left`, `changes`.
 Events: `onValueChange`, `onTidy`, `onResolve`.
 

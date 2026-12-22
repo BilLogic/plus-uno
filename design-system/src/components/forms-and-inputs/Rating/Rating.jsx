@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Label } from '@ui-sdk/react/label';
 import { Rating as SdkRating, RatingItem } from '@ui-sdk/react/rating';
 import { STAGGER } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
@@ -26,8 +27,8 @@ const STAGGER_WINDOW_MS = RATING_VALUES.length * STAGGER.gap + 400;
  * stop, arrow keys that move the value and stop at the ends, and hidden inputs
  * that send it with its form under `name`. Each radio lies unseen over its
  * star; the star itself is a span that draws the circle and the icon. The label
- * is a `span` with an id, since there is no single control for a `<label for>`
- * to point at, and `id` lands on the group.
+ * names the group, which `id` lands on, and a press on it focuses the chosen
+ * star, or the first.
  */
 const Rating = ({
     id,
@@ -105,9 +106,9 @@ const Rating = ({
     return (
         <div className={wrapperClasses} style={style} {...props}>
             {hasLabel && (
-                <span id={labelId} className="plus-rating-label">
+                <Label id={labelId} htmlFor={fieldId} className="plus-rating-label">
                     {label}<LabelMarker marker={labelMarker} required={required} />
-                </span>
+                </Label>
             )}
             <SdkRating
                 className="plus-rating-container"

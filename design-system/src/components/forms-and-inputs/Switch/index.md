@@ -166,7 +166,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/switch`. Composes: `Spinner`.
+ui-sdk: `react/label`, `react/switch`. Composes: `Spinner`.
 States: `checked`, `defaultChecked`, `disabled`, `isLoading`, `readOnly`.
 Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`, `onKeyDown`.
 

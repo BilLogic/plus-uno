@@ -127,7 +127,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/slider`.
+ui-sdk: `react/field`, `react/label`, `react/slider`.
 States: `disabled`.
 Events: `onValueChange`.
 

@@ -279,7 +279,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/combobox`, `react/field`, `react/listbox`, `react/popover`, `react/primitive`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
+ui-sdk: `core`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/popover`, `react/primitive`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
 Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, `moveOption`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onRename`, `onDelete`, `onColorChange`, `onReorder`.
