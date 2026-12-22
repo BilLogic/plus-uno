@@ -408,7 +408,7 @@ The templates on the page frame, per breakpoint: page, section, card, table, ove
 --layer-frame-sidebar
 --layer-frame-splitter
 --modal-inline-lg  /* Horizontal gap between columns in a Modal. */
---modal-inline-md  /* Horizontal gap between the actions in a Modal footer. */
+--modal-inline-md  /* Horizontal gap between groups of items in a Modal row. Header and footer actions take `--modal-inline-sm`. */
 --modal-inline-sm  /* Horizontal gap between small items in a Modal row. */
 --modal-stack-lg  /* Vertical gap between groups of fields in a Modal's body. */
 --modal-stack-md  /* Vertical gap between a Modal's header, body and footer, and between related fields in its body. */

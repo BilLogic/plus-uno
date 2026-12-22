@@ -79246,7 +79246,7 @@
 			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
-			"intent": "Horizontal gap between the actions in a Modal footer."
+			"intent": "Horizontal gap between groups of items in a Modal row. Header and footer actions take `--modal-inline-sm`."
 		},
 		{
 			"name": "--modal-inline-sm",
@@ -85912,7 +85912,7 @@
 				"| --- | --- | --- | --- |\n",
 				"| `--inline-sm · md · lg · xl · 2xl · 3xl` | `Inline/inline-sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control: icon and label; xl, 2xl and 3xl for the larger general gaps |\n",
 				"| `--card-inline-sm · md · lg` | `Card/inline-…` | `space-025 · space-050 · space-075` | Side by side inside a card |\n",
-				"| `--modal-inline-sm · md · lg` | `Modal/inline-…` | `space-050 · space-100 · space-150` | Footer actions, side by side |\n",
+				"| `--modal-inline-sm · md · lg` | `Modal/inline-…` | `space-050 · space-100 · space-150` | Side by side inside a modal; footer actions take sm |\n",
 				"\n",
 				"## Gutter\n",
 				"\n",

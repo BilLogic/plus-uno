@@ -119,7 +119,7 @@ Inline is the horizontal gap between things side by side: an icon and its label,
 | --- | --- | --- | --- |
 | `--inline-sm · md · lg · xl · 2xl · 3xl` | `Inline/inline-sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control: icon and label; xl, 2xl and 3xl for the larger general gaps |
 | `--card-inline-sm · md · lg` | `Card/inline-…` | `space-025 · space-050 · space-075` | Side by side inside a card |
-| `--modal-inline-sm · md · lg` | `Modal/inline-…` | `space-050 · space-100 · space-150` | Footer actions, side by side |
+| `--modal-inline-sm · md · lg` | `Modal/inline-…` | `space-050 · space-100 · space-150` | Side by side inside a modal; footer actions take sm |
 
 ## Gutter
 

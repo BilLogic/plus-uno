@@ -272,7 +272,7 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-stack-md', old: '--modal-stack-md', use: 'Vertical gap between a Modal\'s header, body and footer, and between related fields in its body.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-stack-lg', old: '--modal-stack-lg', use: 'Vertical gap between groups of fields in a Modal\'s body.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-inline-sm', old: '--modal-inline-sm', use: 'Horizontal gap between small items in a Modal row.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-inline-md', old: '--modal-inline-md', use: 'Horizontal gap between the actions in a Modal footer.' },
+  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-inline-md', old: '--modal-inline-md', use: 'Horizontal gap between groups of items in a Modal row. Header and footer actions take `--modal-inline-sm`.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-inline-lg', old: '--modal-inline-lg', use: 'Horizontal gap between columns in a Modal.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-radius', old: null, ref: 'var(--radius-xxl)', use: 'Corner rounding of a Modal.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-width-4-col', old: null, ref: '269px', at: { '(min-width: 1024px)': '355px', '(min-width: 1440px)': '440px' }, note: '4 screen-grid columns plus 2 × 20 modal pad at 768 · 1024 · 1440', use: 'Width of a compact Modal, such as a confirmation.' },
