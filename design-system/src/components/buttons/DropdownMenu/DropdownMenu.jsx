@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu';
+import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { FLOATING_PLACEMENTS, renderTrigger, useLayer } from '@/lib/overlay';
@@ -93,7 +94,7 @@ const DropdownMenu = ({
             <MenuContent
                 {...layer.contentProps}
                 // A menu opened by code would give focus back to whatever had it before; it goes to the trigger.
-                finalFocus={() => triggerNode}
+                finalFocus={() => focusSuccessor(triggerNode) ?? triggerNode}
                 data-reduced={reduced ? 'true' : undefined}
                 data-instant={keyboardOpen ? 'click' : undefined}
                 id={id}

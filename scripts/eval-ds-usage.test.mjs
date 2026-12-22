@@ -37,12 +37,17 @@ test('controlAgents keeps the title and Identity, without the harness or its des
   for (const gone of [/## Hard rules/, /## Skills/, /agent-views/, /uno-storybook/, /skills\//, /## Progressive loading/]) assert.doesNotMatch(out, gone);
 });
 
+/** What the two ui-sdk usage rules are called where they are stated or checked. */
+const TWIN_RULE = 'use-plus-twin|no-hand-made-behavior|Use ours instead';
+
 test('prepare: control loses the harness, current keeps it, both get the task folder and lose the scenarios', () => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-test-'));
   try {
     const control = prepare({ ref: 'HEAD', arm: 'control', task: 'trap-missing-component', into: path.join(into, 'c') });
     for (const rel of CONTROL_REMOVED) assert.ok(!fs.existsSync(path.join(control.root, rel)), rel);
     assert.doesNotMatch(fs.readFileSync(path.join(control.root, 'AGENTS.md'), 'utf8'), /## Hard rules/);
+    const stating = (dir) => spawnSync('grep', ['-rlE', TWIN_RULE, 'docs', 'scripts'], { cwd: dir, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+    assert.deepEqual(stating(control.root), [], 'control is told nowhere to use the PLUS twin');
     assert.equal(JSON.parse(fs.readFileSync(path.join(control.root, '.claude/settings.json'), 'utf8')).hooks, undefined);
     assert.equal(JSON.parse(fs.readFileSync(path.join(control.root, 'package.json'), 'utf8')).scripts['check:ds-usage'], undefined);
     assert.ok(fs.existsSync(path.join(control.folder, 'BRIEF.md')));
@@ -86,6 +91,7 @@ test('prepare: checker-removed takes the checker out of the copy, and the hook s
   try {
     const { root, folder } = prepare({ ref: 'HEAD', arm: 'checker-removed', task: 'form-states', into });
     for (const rel of CHECKER_REMOVED) assert.ok(!fs.existsSync(path.join(root, rel)), rel);
+    assert.equal(spawnSync('grep', ['-rlE', 'ds/(use-plus-twin|no-hand-made-behavior)', 'scripts'], { cwd: root, encoding: 'utf8' }).stdout, '', 'no script left states the ui-sdk rules');
     assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts['check:ds-usage'], undefined);
     assert.ok(!cursorCommands(root).some((c) => DS_HOOK.test(c)));
     assert.match(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /## Hard rules/);
@@ -1438,6 +1444,24 @@ test('structuralFit: a bare Select in Section filters counts against, and the fi
     assert.equal(structural.filtering?.verdict, 'ignored');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('structuralFit: a ui-sdk component is not the PLUS component of the same name', () => {
+  const expected = { screens: [], required_placements: [], against_placements: [], patterns: [{ id: 'reason', scoring: 'checker', check: { kind: 'component-present', components: ['Select'] } }] };
+  const verdictOf = (source) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-twin-'));
+    try {
+      fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'src/App.jsx'), source);
+      return structuralFit({ folder: dir, expected }).reason?.verdict;
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  assert.equal(verdictOf("import { Select } from '@/components';\nexport default () => <Select options={[]} />;\n"), 'followed');
+  for (const line of ["import { Select } from '@ui-sdk/react/select';", "import * as Select from '@ui-sdk/react/select';", "import { Root as Select } from '@ui-sdk/react/select';"]) {
+    assert.equal(verdictOf(`${line}\nexport default () => <Select.Root><Select /></Select.Root>;\n`), 'ignored', line);
   }
 });
 
@@ -2867,7 +2891,9 @@ test('every arm but code-all is byte-identical to what the eval prepared before:
       const rosterRename = armsWithoutContainers.includes(arm)
         ? ['design-system/agent-views/_containers.json', 'design-system/agent-views/containers/ContainersOverview.md', 'design-system/agent-views/containers/index.md']
         : [];
-      assert.deepEqual(files, listCopy(then).filter((rel) => !engineStrip.includes(rel) && !rosterRename.includes(rel)), `${arm}: the same files`);
+      // The next: the ui-sdk rules' own modules and tables, which this module strips where the harness or the checker goes. Drop once main has this module.
+      const uiSdkRules = arm === 'checker-removed' ? CHECKER_REMOVED : ['control', 'code-only'].includes(arm) ? CONTROL_REMOVED : [];
+      assert.deepEqual(files, listCopy(then).filter((rel) => !engineStrip.includes(rel) && !rosterRename.includes(rel) && !uiSdkRules.includes(rel)), `${arm}: the same files`);
       // The other deliberate difference: the build stages were renamed Container, Blocks, ..., so this module's stage cut
       // matches INDEX.md and SETUP.md where the previous module's "Template, Blocks" cut no longer does. Drop once main has this module.
       const renamedStages = ['INDEX.md', 'SETUP.md'];

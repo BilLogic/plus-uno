@@ -1,7 +1,8 @@
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { TreeTable } from '@/components';
+import { Button, Modal, Popup, TreeTable } from '@/components';
+import { RowIconButton, expectNameUnseen, nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 
 /**
@@ -204,3 +205,96 @@ const treeHeightPlay = (reduced = false) => async ({ canvasElement }) => {
 };
 export const MotionOpenClose = { render: () => <TreeTable label="Students" head={{ cells: [{ key: 'name', content: 'Name' }] }} items={motionTreeItems} />, play: treeHeightPlay() };
 export const MotionReduced = { ...MotionOpenClose, decorators: [withReducedMotion], play: treeHeightPlay(true) };
+
+const RemovableTree = () => {
+    const [students, setStudents] = React.useState(['Ana Ruiz', 'Ben Cole', 'Cam Diaz']);
+    const removeFocused = (event) => {
+        if (event.key !== 'Delete') return;
+        const name = event.target.closest('tr')?.querySelector('.plus-table-cell-text')?.textContent;
+        setStudents((rest) => rest.filter((student) => student !== name));
+    };
+    return (
+        <TreeTable
+            label="Students"
+            head={{ cells: [{ key: 'name', content: 'Name' }] }}
+            items={students.map((name) => ({ id: name, cells: [{ content: name }] }))}
+            onKeyDown={removeFocused}
+        />
+    );
+};
+
+/** Removing the row with focus: focus goes to the next row, the one before at the end, then the table. */
+export const RemoveFocusedRow = {
+    render: () => <RemovableTree />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        row(canvas, 'Ben Cole').focus();
+        await userEvent.keyboard('{Delete}');
+        await waitFor(() => expect(row(canvas, 'Cam Diaz')).toHaveFocus());
+        await waitFor(() => expect(canvas.queryByText('Ben Cole')).toBeNull());
+        await expect(row(canvas, 'Cam Diaz'), 'focus stays once the row has closed').toHaveFocus();
+        await userEvent.keyboard('{Delete}');
+        await waitFor(() => expect(row(canvas, 'Ana Ruiz')).toHaveFocus());
+        await userEvent.keyboard('{Delete}');
+        await waitFor(() => expect(canvas.getByRole('region', { name: 'Students' })).toHaveFocus());
+    }
+};
+
+const RemovableRows = ({ asks = false }) => {
+    const { names, removeButton, modalProps } = useRemovable({ asks });
+    return (
+        <>
+            <TreeTable
+                label="Students"
+                head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions', align: 'number' }] }}
+                items={names.map((name) => ({ id: name, cells: [{ content: name }, { align: 'end', content: removeButton(name) }] }))}
+            />
+            {asks && <Modal {...modalProps} />}
+        </>
+    );
+};
+
+const removal = { whenEmpty: (canvas) => canvas.getByRole('region', { name: 'Students' }) };
+
+/** Removing a row from its button: focus goes to the next row's name, never its Remove. */
+export const RemoveRows = { render: () => <RemovableRows />, play: removeRowsPlay(removal) };
+
+/** The same after a Modal asks first. */
+export const RemoveRowsAfterModal = { render: () => <RemovableRows asks />, play: removeRowsPlay({ ...removal, asks: true }) };
+
+const PopupRows = () => {
+    const { names, remove } = useRemovable();
+    return (
+        <TreeTable
+            label="Students"
+            head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions', align: 'number' }] }}
+            items={names.map((name) => ({
+                id: name,
+                cells: [{ content: name }, {
+                    align: 'end',
+                    content: (
+                        <Popup title="Remove this person?" trigger={<RowIconButton icon="trash" label={`Remove ${name}`} />}>
+                            <Button text="Yes, remove" onClick={() => remove(name)} />
+                        </Popup>
+                    ),
+                }],
+            }))}
+        />
+    );
+};
+
+/** The same after a Popup asks first. */
+export const RemoveRowsAfterPopup = {
+    render: () => <PopupRows />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
+        canvas.getByRole('button', { name: 'Remove Casey Rivera' }).focus();
+        await userEvent.keyboard('{Enter}');
+        (await within(document.body).findByRole('button', { name: 'Yes, remove' })).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus());
+        await waitFor(() => expect(canvas.queryByText('Casey Rivera')).toBeNull());
+        await expect(nameCellOf(canvas, 'Morgan Lee'), 'focus stays once the row has closed').toHaveFocus();
+    }
+};
