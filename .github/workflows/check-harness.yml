@@ -14,7 +14,7 @@ name: check:harness
 # commit GitHub builds from the head and the base, so that pair would have been
 # caught on the second PR rather than on main.
 #
-# THREE INSTALLS, ALL SCOPED. Neither is a root `npm ci` of every devDependency.
+# FOUR INSTALLS, ALL SCOPED. None is a root `npm ci` of every devDependency.
 #   1. `npm ci` in `agents/uno-bot` (14–15s), which the step below explains.
 #   2. The stylesheet parser `check:focus-ring` and `check:text-contrast` read
 #      `@grounds` and `@contrast` with: postcss, postcss-scss and
@@ -28,6 +28,9 @@ name: check:harness
 #   3. `@modelcontextprotocol/sdk` and its tree, from the root lock, for the
 #      design-system MCP server's tests: the local server's spawn test and the
 #      hosted function's handler test. Its own step says how.
+#   4. `@ui-sdk/core` and `@ui-sdk/react`, at the locked version: the skill and
+#      docs they ship, which `check:skill-surfaces` expects our link to reach and
+#      `ui-sdk-parts.test.mjs` compares the parts map with.
 # This header read "EXACTLY ONE `npm ci`" and 34–38s until the second install
 # landed, and before that "NO `npm ci`, DELIBERATELY" for three weeks after the
 # first one did — a file arguing for a number forty lines above the step that
@@ -203,6 +206,20 @@ jobs:
               ln -s "$pkg" "node_modules/$name"
             done
           done
+
+      # The fourth scoped install: ui-sdk, read as files and never run. Only
+      # `@ui-sdk` is linked: the peers in its closure are not needed for that.
+      - name: Install ui-sdk for the skill link and the parts map
+        run: |
+          pins=$(node scripts/lock-closure.mjs @ui-sdk/core @ui-sdk/react)
+          echo "Pinned: $pins"
+          npm install --prefix "$RUNNER_TEMP/ui-sdk" --no-save --no-audit --no-fund --ignore-scripts --omit=optional $pins
+          if [ -e node_modules/@ui-sdk ] || [ -L node_modules/@ui-sdk ]; then
+            echo "::error::node_modules/@ui-sdk already exists; refusing to replace it with the locked one"
+            exit 1
+          fi
+          mkdir -p node_modules
+          ln -s "$RUNNER_TEMP/ui-sdk/node_modules/@ui-sdk" node_modules/@ui-sdk
 
       # One command, one exit code. The composite names every sub-check that
       # failed and prints each one's own diagnostic underneath — it does not stop

@@ -20,7 +20,13 @@ const CallOffMenu = ({ row, isSent = false, onCallOff, onWithdraw, defaultOpen =
         )}
     >
         {isSent ? (
-            <ButtonItem elemBefore={<Icon name="rotate-left" size={12} />} onClick={() => onWithdraw?.(row)}>Withdraw call-off</ButtonItem>
+            <ButtonItem
+                elemBefore={<Icon name="rotate-left" size={12} />}
+                onClick={() => onWithdraw?.(row)}
+                data-agent-confirm={`Withdraws the call-off for ${row.school}, ${row.date}`}
+            >
+                Withdraw call-off
+            </ButtonItem>
         ) : (
             <>
                 <ButtonItem elemBefore={<Icon name="calendar-xmark" size={12} />} onClick={() => onCallOff?.(row, 'calloff')}>Call off this session</ButtonItem>

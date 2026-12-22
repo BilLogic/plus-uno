@@ -65,7 +65,7 @@ authored half, counted rather than assumed.
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
-| [Table](Table/index.md) | 21 | ✅ | ✅ | ✅ |
+| [Table](Table/index.md) | 22 | ✅ | ✅ | ✅ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
 | [Tree](Tree/index.md) | 17 | ✅ | ✕ | ✅ |
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |

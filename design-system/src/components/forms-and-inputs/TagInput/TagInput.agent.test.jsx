@@ -133,13 +133,14 @@ describe('TagInput - agent layer', () => {
       'Music',
     ]);
 
-    await act(() =>
+    const deleted = await act(() =>
       agent.act({
         steps: [{ ref: entry.ref, action: 'deleteOption', args: ['decision-recall'] }],
       }),
     );
-    expect(getEntry().options.some((o) => o.value === 'decision-recall')).toBe(false);
-    expect(getEntry().value.some((t) => t.value === 'decision-recall')).toBe(false);
+    expect(deleted.ok).toBe(false);
+    expect(getEntry().options.some((o) => o.value === 'decision-recall')).toBe(true);
+    expect(getEntry().value.some((t) => t.value === 'decision-recall')).toBe(true);
   });
 
   it('returns false when handlers are missing or the field cannot change', async () => {

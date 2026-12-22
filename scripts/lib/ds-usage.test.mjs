@@ -560,6 +560,13 @@ test('patterns: importing container and pattern motion helpers from @/components
     );
     });
 
+test('a primitive built from ui-sdk core behaviors draws its own controls; another core import does not excuse one', () => {
+  const file = (source) => ({ path: 'prototypes/x/src/components/Handle.jsx', text: `${source}\nexport default () => <button type="button">Drag</button>;` });
+  assert.deepEqual(escapesIn(file("import { bindDrag } from '@ui-sdk/core';"), ctx), []);
+  assert.deepEqual(escapesIn(file("import { definePrimitive } from '@ui-sdk/core';"), ctx), []);
+  assert.equal(escapesIn(file("import { announce } from '@ui-sdk/core';"), ctx).length, 1);
+});
+
 
 
 // A snippet checked with no import lines must not skip the rules.

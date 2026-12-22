@@ -165,7 +165,7 @@ authored half, counted rather than assumed.
 | [SegmentedControl](SegmentedControl/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Select](Select/index.md) | 46 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
-| [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
+| [TagInput](TagInput/index.md) | 30 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |

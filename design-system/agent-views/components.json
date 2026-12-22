@@ -1834,6 +1834,15 @@
           "deprecated": null
         },
         {
+          "name": "focusableWhenDisabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way.",
+          "deprecated": null
+        },
+        {
           "name": "isSelected",
           "type": "bool",
           "required": false,
@@ -6232,7 +6241,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing` and `icon`.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -6241,7 +6250,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing` and `icon`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -6926,7 +6935,7 @@
           "required": false,
           "default": "[]",
           "values": null,
-          "description": "The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu.",
+          "description": "The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it.",
           "deprecated": null
         },
         {
@@ -7712,7 +7721,7 @@
             "remove",
             "delete"
           ],
-          "description": "`cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first).",
+          "description": "`cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). An agent is refused the confirming Delete: a person presses it. `data-agent-confirm` on the item changes the sentence the agent is given.",
           "deprecated": null
         },
         {
@@ -8651,7 +8660,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button.",
+          "description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. `data-agent-confirm` says what an action does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -11706,7 +11715,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing` and `icon`.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -11715,7 +11724,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing` and `icon`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -17025,7 +17034,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Link-button actions after the body, in the order given. Avoid more than two.",
+          "description": "Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -18692,7 +18701,7 @@
           "required": true,
           "default": null,
           "values": null,
-          "description": "Items shown in the list.",
+          "description": "Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. Marking one item doesn't hold its place, since moving another can shift it: mark the whole list when the order matters.",
           "deprecated": null
         },
         {
@@ -19781,7 +19790,7 @@
       "import": "import { Table } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/Table/Table.jsx",
-      "summary": "Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).",
+      "summary": "Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).",
       "props": [
         {
           "name": "kind",
@@ -19929,6 +19938,15 @@
           "default": null,
           "values": null,
           "description": "The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does",
+          "deprecated": null
+        },
+        {
+          "name": "filterMenu",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section",
           "deprecated": null
         },
         {
@@ -21140,6 +21158,15 @@
           "values": null,
           "description": null,
           "deprecated": null
+        },
+        {
+          "name": "data-agent-confirm",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good.",
+          "deprecated": null
         }
       ],
       "stories": [
@@ -21231,7 +21258,6 @@
               "addTag",
               "removeTag",
               "renameOption",
-              "deleteOption",
               "changeOptionColor",
               "moveOption"
             ]

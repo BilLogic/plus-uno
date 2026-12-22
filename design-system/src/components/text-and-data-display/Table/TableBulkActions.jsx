@@ -28,6 +28,7 @@ const TableBulkActions = ({ count, actions = [], className = '', ...props }) => 
                     appearance="subtle"
                     spacing="compact"
                     onClick={action.onClick}
+                    data-agent-confirm={action['data-agent-confirm']}
                 />
             ))}
             {overflow.length > 0 && (
@@ -36,7 +37,13 @@ const TableBulkActions = ({ count, actions = [], className = '', ...props }) => 
                     placement="bottom-end"
                 >
                     {overflow.map((action) => (
-                        <ButtonItem key={action.label} onClick={action.onClick}>{action.label}</ButtonItem>
+                        <ButtonItem
+                            key={action.label}
+                            onClick={action.onClick}
+                            data-agent-confirm={action['data-agent-confirm']}
+                        >
+                            {action.label}
+                        </ButtonItem>
                     ))}
                 </DropdownMenu>
             )}
@@ -47,10 +54,11 @@ const TableBulkActions = ({ count, actions = [], className = '', ...props }) => 
 TableBulkActions.propTypes = {
     /** How many rows are selected; read as "N selected". */
     count: PropTypes.number.isRequired,
-    /** One `{ label, onClick }` per action. The first three show; the rest go in the overflow menu. */
+    /** One `{ label, onClick }` per action, with `data-agent-confirm` when only a person may run it. The first three show; the rest go in the overflow menu. */
     actions: PropTypes.arrayOf(PropTypes.shape({
         label: PropTypes.string.isRequired,
         onClick: PropTypes.func,
+        'data-agent-confirm': PropTypes.string,
     })),
     className: PropTypes.string,
 };
