@@ -58,7 +58,7 @@ Don't: Help in the placeholder disappears when the person starts typing.
 
 ### Match `rows` to the expected answer. {#match-rows-to-the-expected-answer}
 
-One or three rows fit a short note; six rows fit a longer paragraph. The box always starts at `--field-min-height-sm` (`80px`) regardless of `rows`.
+One or three rows fit a short note; six rows fit a longer paragraph. The box starts at `--field-min-height-sm` (`80px`), or taller when `rows` needs more.
 
 ### Set a count only for a real limit. {#set-a-count-only-for-a-real-limit}
 
@@ -130,7 +130,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Part | Token |
 | --- | --- |
 | Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |
-| Height | At least `--field-min-height-sm` (80). |
+| Height | At least `--field-min-height-sm` (80). A subtle text area is as tall as its text until it is edited, two lines at least. |
 | Radius | 10: `--radius-control-lg`, including compact. A compact text area is taller than 40. |
 | Padding | `--pad-x-md` on every side. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
