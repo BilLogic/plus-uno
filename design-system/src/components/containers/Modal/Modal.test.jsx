@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Modal, { MODAL_HEIGHTS, MODAL_WIDTHS, MODAL_WIDTH_PX, MODAL_WIDTH_SCREENS } from './Modal';
 import { createAgent } from '@ui-sdk/react/agent';
-import { Button, ButtonItem, DropdownMenu, IconButton, Select, Tooltip } from '@/components';
+import { Button, ButtonItem, DropdownMenu, FooterActions, IconButton, Select, Tooltip } from '@/components';
 import Popup from '@/components/containers/Popup/Popup';
 import { subscribeOverlays } from '@/lib/overlay';
 import { CODE as MODAL_CODE, FooterPinnedModal, ButtonInBodyModal, StepsFooterModal, TabsForStepsModal, ConfirmNarrow, ConfirmWide, ConfirmsInside, ModalOnModal } from './ModalCases';
@@ -174,12 +174,12 @@ describe('Modal container', () => {
 describe('Modal live do and dont examples', () => {
     it('ConfirmNarrow and ConfirmWide render the same confirm at 4-col and 10-col', () => {
         const narrow = render(<ConfirmNarrow />);
-        expect(screen.getByRole('dialog', { name: 'Delete session?' })).toBeInTheDocument();
-        const narrowClass = narrow.container.querySelector('[role="dialog"]').className;
+        expect(screen.getByRole('alertdialog', { name: 'Delete session?' })).toBeInTheDocument();
+        const narrowClass = narrow.container.querySelector('[role="alertdialog"]').className;
         narrow.unmount();
         const wide = render(<ConfirmWide />);
-        expect(screen.getByRole('dialog', { name: 'Delete session?' })).toBeInTheDocument();
-        expect(wide.container.querySelector('[role="dialog"]').className).not.toBe(narrowClass);
+        expect(screen.getByRole('alertdialog', { name: 'Delete session?' })).toBeInTheDocument();
+        expect(wide.container.querySelector('[role="alertdialog"]').className).not.toBe(narrowClass);
     });
 
     it('ConfirmsInside opens on the details and every button does something; ModalOnModal stacks two', async () => {
@@ -188,12 +188,13 @@ describe('Modal live do and dont examples', () => {
         expect(screen.getAllByRole('dialog')).toHaveLength(1);
         expect(screen.getByRole('dialog', { name: 'Session details' })).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Delete session' }));
-        expect(screen.getByRole('dialog', { name: 'Delete session?' })).toBeInTheDocument();
+        expect(screen.getByRole('alertdialog', { name: 'Delete session?' })).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Back' }));
         expect(screen.getByRole('dialog', { name: 'Session details' })).toBeInTheDocument();
         inside.unmount();
         render(<ModalOnModal />);
-        expect(screen.getAllByRole('dialog')).toHaveLength(2);
+        expect(screen.getAllByRole('dialog')).toHaveLength(1);
+        expect(screen.getAllByRole('alertdialog')).toHaveLength(1);
     });
 
     it('has Show code source for each', () => {
@@ -400,5 +401,298 @@ describe('Modal on ui-sdk Dialog', () => {
         expect(entry.actions).toContain('setOpen');
         await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [false] }] });
         expect(onClose).toHaveBeenCalled();
+    });
+});
+
+describe('Modal type="confirm" on ui-sdk alert dialog', () => {
+    const Confirm = ({ opener = true, initial = false, onDelete, onClose, onOpenChange, ...props }) => {
+        const [isOpen, setOpen] = React.useState(initial);
+        const [hasOpener, setHasOpener] = React.useState(true);
+        return (
+            <>
+                <button type="button">Before</button>
+                {hasOpener && <button type="button" onClick={() => setOpen(true)}>Open</button>}
+                <button type="button">After</button>
+                <Modal
+                    type="confirm"
+                    open={isOpen}
+                    title="Delete note?"
+                    body="This cannot be undone."
+                    onOpenChange={onOpenChange}
+                    onClose={(event) => { onClose?.(event); setOpen(false); }}
+                    secondaryButton={{ text: 'Keep note', onClick: () => setOpen(false) }}
+                    primaryButton={{
+                        text: 'Delete note',
+                        appearance: 'danger',
+                        onClick: () => { onDelete?.(); setOpen(false); if (!opener) setHasOpener(false); },
+                    }}
+                    {...props}
+                />
+            </>
+        );
+    };
+    const openConfirm = async (props) => {
+        const user = userEvent.setup();
+        render(<Confirm {...props} />);
+        const trigger = screen.getByRole('button', { name: 'Open' });
+        await user.click(trigger);
+        const dialog = await screen.findByRole('alertdialog', { name: 'Delete note?' });
+        return { user, trigger, dialog };
+    };
+    const button = (name) => screen.getByRole('button', { name });
+    const gone = () => waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    const describedText = (dialog) => (dialog.getAttribute('aria-describedby') ?? '')
+        .split(' ').filter(Boolean).map((id) => document.getElementById(id)?.textContent).join(' | ');
+
+    it('is an alertdialog named by its title and described by its description and body', async () => {
+        const { dialog } = await openConfirm({ description: 'Ana Ruiz' });
+        expect(dialog).toHaveAttribute('aria-modal', 'true');
+        expect(describedText(dialog)).toBe('Ana Ruiz | This cannot be undone.');
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(dialog.closest('.plus-modal-blanket')).not.toBeNull();
+        expect(dialog).not.toHaveAttribute('type');
+    });
+
+    it('leaves every other Modal a dialog, with its description alone', async () => {
+        render(<Modal open title="Settings" description="Your page" body="Body" onClose={() => {}} />);
+        const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+        expect(describedText(dialog)).toBe('Your page');
+    });
+
+    it.each([
+        ['the secondary button', {}, 'Keep note'],
+        ['the first footer button that is not danger', {
+            footer: (
+                <FooterActions>
+                    <Button text="Delete all" appearance="danger" />
+                    <Button text="Archive instead" />
+                    <Button text="Delete note" appearance="danger" />
+                </FooterActions>
+            ),
+        }, 'Archive instead'],
+        ['Close when the only button is the action', { secondaryButton: undefined }, 'Close'],
+        ['a button no agent mark sets aside', {
+            secondaryButton: { text: 'Archive instead', 'data-agent-confirm': 'Archives the note for everyone' },
+        }, 'Close'],
+    ])('starts focus on %s', async (_, props, name) => {
+        await openConfirm(props);
+        await waitFor(() => expect(button(name)).toHaveFocus());
+    });
+
+    it('starts focus on the panel, never the action, with no safe button', async () => {
+        const { dialog } = await openConfirm({ secondaryButton: undefined, showCloseButton: false });
+        await waitFor(() => expect(dialog).toHaveFocus());
+    });
+
+    it('Enter answers with the safe choice, and focus goes back to what opened it', async () => {
+        const onDelete = vi.fn();
+        const { user, trigger } = await openConfirm({ onDelete });
+        await waitFor(() => expect(button('Keep note')).toHaveFocus());
+        await user.keyboard('{Enter}');
+        await gone();
+        expect(onDelete).not.toHaveBeenCalled();
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it('stays open on a press outside, whatever blanket says', async () => {
+        const onClose = vi.fn();
+        const { user, dialog } = await openConfirm({ onClose, blanket: true });
+        await user.click(dialog.closest('.plus-modal-blanket'));
+        expect(onClose).not.toHaveBeenCalled();
+        expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    });
+
+    it.each([
+        ['escape-key', (user) => user.keyboard('{Escape}')],
+        ['close-press', (user) => user.click(button('Close'))],
+    ])('%s cancels it, and focus goes back to what opened it', async (reason, act) => {
+        const onOpenChange = vi.fn();
+        const onDelete = vi.fn();
+        const { user, trigger } = await openConfirm({ onOpenChange, onDelete });
+        await act(user);
+        await gone();
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        expect(onOpenChange.mock.calls[0][0]).toBe(false);
+        expect(onOpenChange.mock.calls[0][1].reason).toBe(reason);
+        expect(onDelete).not.toHaveBeenCalled();
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it('with keyboard={false} ignores Escape', async () => {
+        const { user } = await openConfirm({ keyboard: false });
+        await user.keyboard('{Escape}');
+        expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    });
+
+    it('confirming runs the action once and gives focus back', async () => {
+        const onDelete = vi.fn();
+        const { user, trigger } = await openConfirm({ onDelete });
+        await user.click(button('Delete note'));
+        await gone();
+        expect(onDelete).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it('when confirming removes what opened it, says focus was lost so whoever removed it places focus', async () => {
+        const unsubscribe = subscribeOverlays((event) => { if (event.type === 'focus-lost') button('After').focus(); });
+        try {
+            const { user } = await openConfirm({ opener: false });
+            await user.click(button('Delete note'));
+            await gone();
+            await waitFor(() => expect(button('After')).toHaveFocus());
+        } finally {
+            unsubscribe();
+        }
+    });
+
+    it('drawn in place it is an alertdialog that a press outside leaves open', async () => {
+        const onClose = vi.fn();
+        const { container } = render(
+            <Modal type="confirm" inline open title="Delete note?" body="This cannot be undone." onClose={onClose} />,
+        );
+        const dialog = screen.getByRole('alertdialog', { name: 'Delete note?' });
+        expect(describedText(dialog)).toBe('This cannot be undone.');
+        fireEvent.click(container.querySelector('.plus-modal-blanket'));
+        expect(onClose).not.toHaveBeenCalled();
+        expect(document.body).toHaveFocus();
+    });
+
+    describe('swapped into an open Modal', () => {
+        const Details = ({ onDelete, inline }) => {
+            const [isOpen, setOpen] = React.useState(false);
+            const [isAsking, setAsking] = React.useState(false);
+            const close = () => { setOpen(false); setAsking(false); };
+            return (
+                <>
+                    <button type="button" onClick={() => setOpen(true)}>Open</button>
+                    <Modal
+                        type={isAsking ? 'confirm' : 'default'}
+                        inline={inline}
+                        open={isOpen}
+                        onClose={close}
+                        title={isAsking ? 'Delete session?' : 'Session details'}
+                        body={isAsking ? 'This cannot be undone.' : undefined}
+                        tabs={isAsking ? undefined : [
+                            { key: 'when', label: 'When', content: 'Thursday' },
+                            { key: 'who', label: 'Who', content: 'Ana Ruiz' },
+                        ]}
+                        secondaryButton={{ text: isAsking ? 'Back' : 'Keep session', onClick: isAsking ? () => setAsking(false) : close }}
+                        primaryButton={{
+                            text: 'Delete session',
+                            appearance: 'danger',
+                            onClick: isAsking ? () => { onDelete?.(); close(); } : () => setAsking(true),
+                        }}
+                    />
+                </>
+            );
+        };
+        const ask = async (props) => {
+            const user = userEvent.setup();
+            render(<Details {...props} />);
+            await user.click(screen.getByRole('button', { name: 'Open' }));
+            await screen.findByRole('dialog', { name: 'Session details' });
+            await user.click(screen.getByRole('tab', { name: 'Who' }));
+            await user.click(button('Delete session'));
+            await screen.findByRole('alertdialog', { name: 'Delete session?' });
+            return user;
+        };
+
+        it('moves focus off the action, so a second Enter does not run it', async () => {
+            const onDelete = vi.fn();
+            const user = await ask({ onDelete });
+            expect(screen.queryByRole('dialog')).toBeNull();
+            await waitFor(() => expect(button('Back')).toHaveFocus());
+            await user.keyboard('{Enter}');
+            expect(onDelete).not.toHaveBeenCalled();
+            expect(await screen.findByRole('dialog', { name: 'Session details' })).toBeInTheDocument();
+        });
+
+        it('Back keeps the tab the person was on, with focus in the Modal', async () => {
+            const user = await ask();
+            await user.click(button('Back'));
+            const dialog = await screen.findByRole('dialog', { name: 'Session details' });
+            expect(screen.getByRole('tab', { name: 'Who' })).toHaveAttribute('aria-selected', 'true');
+            await waitFor(() => expect(dialog).toContainElement(document.activeElement));
+        });
+
+        it('drawn in place it moves focus to the safe choice too', async () => {
+            const onDelete = vi.fn();
+            const user = await ask({ onDelete, inline: true });
+            await waitFor(() => expect(button('Back')).toHaveFocus());
+            await user.keyboard('{Enter}');
+            expect(onDelete).not.toHaveBeenCalled();
+            const dialog = await screen.findByRole('dialog', { name: 'Session details' });
+            await waitFor(() => expect(dialog).toContainElement(document.activeElement));
+        });
+
+        it('opens on the first tab again the next time', async () => {
+            const user = await ask();
+            await user.keyboard('{Escape}');
+            await gone();
+            await user.click(button('Open'));
+            expect(await screen.findByRole('tab', { name: 'When' })).toHaveAttribute('aria-selected', 'true');
+        });
+
+        it('answering or Escape gives focus back to what opened the Modal', async () => {
+            for (const act of [(user) => user.click(button('Delete session')), (user) => user.keyboard('{Escape}')]) {
+                const user = await ask();
+                await act(user);
+                await gone();
+                expect(screen.queryByRole('dialog')).toBeNull();
+                await waitFor(() => expect(button('Open')).toHaveFocus());
+                cleanup();
+            }
+        });
+    });
+
+    it('is refused while another Modal is open', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            const onOpenChange = vi.fn();
+            render(
+                <>
+                    <Modal open title="First" onClose={() => {}} />
+                    <Modal type="confirm" open title="Second" onOpenChange={onOpenChange} />
+                </>,
+            );
+            await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'refused' })));
+            expect(screen.queryByRole('alertdialog')).toBeNull();
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
+    it('opened from a menu, gives focus back to the menu trigger', async () => {
+        const user = userEvent.setup();
+        const Host = () => {
+            const [isOpen, setOpen] = React.useState(false);
+            return (
+                <>
+                    <DropdownMenu trigger={<Button text="More" />}>
+                        <ButtonItem onClick={() => setOpen(true)}>Delete</ButtonItem>
+                    </DropdownMenu>
+                    <Modal type="confirm" open={isOpen} title="Delete note?" onClose={() => setOpen(false)} secondaryButton={{ text: 'Keep note', onClick: () => setOpen(false) }} primaryButton={{ text: 'Delete note' }} />
+                </>
+            );
+        };
+        render(<Host />);
+        await user.click(button('More'));
+        await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+        await screen.findByRole('alertdialog', { name: 'Delete note?' });
+        await waitFor(() => expect(button('Keep note')).toHaveFocus());
+        await user.keyboard('{Escape}');
+        await gone();
+        await waitFor(() => expect(button('More')).toHaveFocus());
+    });
+
+    it('closes only the Popup inside it on the first Escape', async () => {
+        const { user } = await openConfirm({ children: <Popup trigger={<Button text="Why" />} title="Why this matters">Text</Popup> });
+        await user.click(button('Why'));
+        await screen.findByRole('dialog', { name: 'Why this matters' });
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+        await gone();
     });
 });

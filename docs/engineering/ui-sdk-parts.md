@@ -70,7 +70,6 @@ mislead: use what this table names.
 
 | ui-sdk component | Use |
 |---|---|
-| `alert-dialog` | `Modal` |
 | `avatar` | `Avatar`, written by hand |
 | `date-input`, `date-picker` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |

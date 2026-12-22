@@ -254,7 +254,7 @@ describe('Flows › Admin › Tutor record', () => {
             const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             fireEvent.click(removeMenuItem);
 
-            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
             expect(dialog).toBeInTheDocument();
             expect(within(dialog).getByText(/He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt/)).toBeInTheDocument();
 
@@ -273,12 +273,12 @@ describe('Flows › Admin › Tutor record', () => {
             const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             fireEvent.click(removeMenuItem);
 
-            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
             const keepBtn = within(dialog).getByRole('button', { name: 'Keep tutor' });
             fireEvent.click(keepBtn);
 
             await waitFor(() => {
-                expect(screen.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
+                expect(screen.queryByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
             });
             await waitFor(() => {
                 expect(moreBtn).toHaveFocus();
@@ -294,11 +294,11 @@ describe('Flows › Admin › Tutor record', () => {
             const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             fireEvent.click(removeMenuItem);
 
-            await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            await screen.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
             fireEvent.keyDown(window, { key: 'Escape' });
 
             await waitFor(() => {
-                expect(screen.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
+                expect(screen.queryByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
             });
             await waitFor(() => {
                 expect(moreBtn).toHaveFocus();
@@ -315,7 +315,7 @@ describe('Flows › Admin › Tutor record', () => {
                 />
             );
 
-            const dialog = screen.getByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const dialog = screen.getByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
             const alert = within(dialog).getByRole('alert');
             expect(within(alert).getByText('Ben Carter wasn’t removed')).toBeInTheDocument();
             expect(within(alert).getByText('Nothing changed. Check your connection, then Try again.')).toBeInTheDocument();

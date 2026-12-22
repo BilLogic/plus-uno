@@ -232,6 +232,7 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
         <div style={{ position: 'relative', overflow: 'hidden', blockSize: stageHeight }}>
             {confirming ? (
                 <Modal
+                    type="confirm"
                     inline
                     open
                     screenWidth={SCREEN.width}

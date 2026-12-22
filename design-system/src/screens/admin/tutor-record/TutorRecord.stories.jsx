@@ -187,12 +187,12 @@ export const RemoveTutor = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const dialog = await canvas.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialog).toBeInTheDocument();
         await expect(within(dialog).getByText(/He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt/)).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Remove tutor' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Keep tutor' })).toBeInTheDocument();
-        await expectModalInWindow(canvasElement, () => canvas.getByRole('dialog', { name: 'Remove Ben Carter from PLUS?' }));
+        await expectModalInWindow(canvasElement, () => canvas.getByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' }));
     },
 };
 
@@ -207,13 +207,13 @@ export const RemoveDidntWork = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const dialog = await canvas.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialog).toBeInTheDocument();
         const alert = within(dialog).getByRole('alert');
         await expect(within(alert).getByText('Ben Carter wasn’t removed')).toBeInTheDocument();
         const tryAgainBtn = within(dialog).getByRole('button', { name: 'Try again' });
         await expect(tryAgainBtn).toBeInTheDocument();
-        await expectModalInWindow(canvasElement, () => canvas.getByRole('dialog', { name: 'Remove Ben Carter from PLUS?' }));
+        await expectModalInWindow(canvasElement, () => canvas.getByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' }));
     },
 };
 
@@ -450,13 +450,13 @@ export const TestRemoveModalAndDismissal = {
 
         await pickRemove();
 
-        const dialog = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const dialog = await canvas.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialog).toBeInTheDocument();
 
         // Dismiss with Escape key
         await userEvent.keyboard('{Escape}');
         await waitFor(() => {
-            expect(canvas.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
+            expect(canvas.queryByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
         });
         await waitFor(() => {
             expect(moreBtn).toHaveFocus();
@@ -466,13 +466,13 @@ export const TestRemoveModalAndDismissal = {
         // Reopen and test Keep tutor button
         await pickRemove();
 
-        const dialogReopened = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const dialogReopened = await canvas.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(dialogReopened).toBeInTheDocument();
 
         const keepBtn = within(dialogReopened).getByRole('button', { name: 'Keep tutor' });
         await userEvent.click(keepBtn);
         await waitFor(() => {
-            expect(canvas.queryByRole('dialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
+            expect(canvas.queryByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();
         });
         await waitFor(() => {
             expect(moreBtn).toHaveFocus();
@@ -481,7 +481,7 @@ export const TestRemoveModalAndDismissal = {
         // Reopen and confirm removal
         await pickRemove();
 
-        const dialogThird = await canvas.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const dialogThird = await canvas.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
         const confirmBtn = within(dialogThird).getByRole('button', { name: 'Remove tutor' });
         await userEvent.click(confirmBtn);
 

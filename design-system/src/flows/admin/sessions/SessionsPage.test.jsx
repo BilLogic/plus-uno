@@ -470,7 +470,7 @@ describe('Flows › Admin › Sessions page', () => {
     describe('selecting several requests', () => {
         const selectRow = (user, name) => user.click(within(rowOf(name)).getByRole('checkbox'));
         const rowOf = (name) => screen.getByRole('button', { name: `Decide ${name}` }).closest('tr');
-        const confirmModal = () => screen.getByRole('dialog', { name: /^Mark \d call-offs? Unexcused\?$/ });
+        const confirmModal = () => screen.getByRole('alertdialog', { name: /^Mark \d call-offs? Unexcused\?$/ });
 
         it('swaps the head row for the bulk bar with the count and both decisions', async () => {
             const user = userEvent.setup();
@@ -493,7 +493,7 @@ describe('Flows › Admin › Sessions page', () => {
             await selectRow(user, 'Nina Becker');
             await user.click(within(queueTable()).getByRole('button', { name: 'Excused, 2' }));
 
-            expect(screen.queryByRole('dialog')).toBeNull();
+            expect(screen.queryByRole('alertdialog')).toBeNull();
             await waitFor(() => expect(tutorNames()).toEqual(['Diego Alvarez']));
             const statuses = within(flags()).getAllByRole('listitem');
             expect(statuses).toHaveLength(2);
@@ -524,7 +524,7 @@ describe('Flows › Admin › Sessions page', () => {
             expect(modal.getByText('Thu 3:30 PM · Lincoln')).toBeInTheDocument();
             expect(modal.getByText('Makes 2 this term')).toBeInTheDocument();
             expect(modal.getByRole('button', { name: 'Not now' })).toBeInTheDocument();
-            await waitFor(() => expect(modal.getByRole('button', { name: 'Unexcused, 2' })).toHaveFocus());
+            await waitFor(() => expect(modal.getByRole('button', { name: 'Not now' })).toHaveFocus());
             // The page behind the Modal is out of reach while it is open.
             expect(screen.getByRole('navigation', { name: 'Main', hidden: true }).closest('[inert]')).not.toBeNull();
 
@@ -532,7 +532,7 @@ describe('Flows › Admin › Sessions page', () => {
             expect(onDecide).toHaveBeenCalledTimes(2);
             expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }), 'unexcused');
             expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'nina-becker' }), 'unexcused');
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(tutorNames()).toEqual(['Diego Alvarez']);
             expect(screen.queryByTestId(EXCUSED_FLAGS)).toBeNull();
             expect(screen.getByRole('navigation', { name: 'Main' }).closest('[inert]')).toBeNull();
@@ -548,7 +548,7 @@ describe('Flows › Admin › Sessions page', () => {
             const modal = within(confirmModal());
             expect(modal.getByRole('heading', { name: 'Mark 1 call-off Unexcused?' })).toBeInTheDocument();
             await user.click(modal.getByRole('button', { name: 'Not now' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(onDecide).not.toHaveBeenCalled();
             expect(tutorNames()).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']);
             await waitFor(() => expect(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' })).toHaveFocus());
@@ -610,7 +610,7 @@ describe('Flows › Admin › Sessions page', () => {
             // A press on a bulk button closes the Panel as an outside press. One it does not hear as outside
             // keeps it open, to show it would be out of reach under the Modal too.
             fireEvent.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }), { detail: 1 });
-            const modal = await screen.findByRole('dialog', { name: 'Mark 1 call-off Unexcused?' });
+            const modal = await screen.findByRole('alertdialog', { name: 'Mark 1 call-off Unexcused?' });
             expect(modal.closest('[inert]')).toBeNull();
 
             const hidden = (name) => within(flags()).getByRole('button', { name, hidden: true });
@@ -619,7 +619,7 @@ describe('Flows › Admin › Sessions page', () => {
             expect(screen.getByRole('complementary', { name: 'Decide a call-off', hidden: true }).closest('[inert]')).not.toBeNull();
 
             await user.keyboard('{Escape}');
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(within(flags()).getByRole('button', { name: 'Undo' }).closest('[inert]')).toBeNull();
             expect(panel().closest('[inert]')).toBeNull();
         });
@@ -862,7 +862,7 @@ describe('Flows › Admin › Sessions page', () => {
             const p = await openRequest(user, 'Amelia Blue');
             await user.click(p.getByRole('button', { name: 'Excuse, next' }));
             await user.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }));
-            await screen.findByRole('dialog', { name: 'Mark 1 call-off Unexcused?' });
+            await screen.findByRole('alertdialog', { name: 'Mark 1 call-off Unexcused?' });
             await user.unhover(flags());
             await act(async () => { vi.advanceTimersByTime(FLAG_AUTO_CLOSE_MS + 100); });
             expect(onDecide).not.toHaveBeenCalled();
