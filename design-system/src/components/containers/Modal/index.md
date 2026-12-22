@@ -304,7 +304,7 @@ touched in the Harness tab.
 import { Button, Modal } from '@/components';
 ```
 
-`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return. It runs on ui-sdk's Dialog, and on its Alert dialog when `type` is `confirm`.
+`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return. It runs on ui-sdk's `dialog`, or its `alert-dialog` when `type` is `confirm`.
 
 | Slot or prop | Holds |
 | --- | --- |
