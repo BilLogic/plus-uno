@@ -13,14 +13,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { REFRESHERS, ageInDays, ages, failures } from './figma-snapshots.mjs';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
 
 const KEY = 'PHmUnivNcuL93FFbW41iQO';
 const NOW = new Date('2026-08-29T12:00:00Z');
@@ -107,6 +101,14 @@ test('the component snapshot is held to the same file key — when it carries on
   assert.deepEqual(failures(sound(), OPTS), []);
 });
 
+test('names stored out of order are a finding, naming the collection and the first one', () => {
+  const files = sound();
+  files.variables.collections.a.variables = ['y', 'x'];
+  assert.deepEqual(failures(files, OPTS), [
+    'figma-variables-snapshot.json: a is out of order at "x". The names are stored sorted, so a refresh diffs as a change and not a reordering.',
+  ]);
+});
+
 test('a remedy naming a task nobody has is itself a finding', () => {
   const scripts = withRefreshers();
   assert.deepEqual(failures(sound(), { ...OPTS, scripts }), []);
@@ -128,26 +130,4 @@ test('the clock is reported even on a green run', () => {
   const reported = ages(sound(), NOW);
   assert.deepEqual(reported.map((a) => a.name), ['variables', 'components']);
   assert.equal(reported[0].age, 28);
-});
-
-test('the real snapshots are internally consistent', () => {
-  const read = (p) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, p), 'utf8'));
-  const variables = read('scripts/figma-variables-snapshot.json');
-  const counted = Object.values(variables.collections).reduce((n, c) => n + c.variables.length, 0);
-  assert.equal(variables.totalVariables, counted);
-  assert.equal(variables.figmaFileKey, KEY);
-  for (const collection of Object.values(variables.collections)) {
-    assert.deepEqual(
-      collection.variables,
-      [...collection.variables].sort(),
-      'names are stored sorted, so a refresh diffs as a change and not a reordering',
-    );
-  }
-});
-
-test('every refresher this repo prints as a remedy is a script this repo has', () => {
-  const { scripts } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  for (const { file, script } of Object.values(REFRESHERS)) {
-    assert.ok(script in scripts, `${file} names \`npm run ${script}\`, which package.json lacks`);
-  }
 });

@@ -22,8 +22,11 @@ import { isEntry } from './lib/findings.mjs';
 import { checkArtifacts, writeArtifacts } from './lib/generated-artifact.js';
 import { renderSelfCheck } from './lib/inventions.mjs';
 import { loadRetirement } from './lib/retirement.mjs';
-import { NOT_CONTAINERS, readContainers, renderContainers } from './lib/containers-index.mjs';
+import { CONTAINERS_FILE, NOT_CONTAINERS, checkCommitted, readContainers, renderContainers } from './lib/containers-index.mjs';
+import { stripComments } from './lib/js-comments.mjs';
 import { partFolders } from './lib/part-folders.mjs';
+
+const BARREL = 'design-system/src/components/index.js';
 
 /** Repo-relative path of a component's generated doc, or null if it has none. */
 function generatedDocFor(name) {
@@ -120,6 +123,21 @@ Regenerate: \`npm run generate:agent\`
   return doc;
 }
 
+/**
+ * The components a barrel exports (every live `default as X`) that an index
+ * does not list. It reads the barrel's text rather than `readBarrel`, so a
+ * regression in that reader cannot hide the components it drops.
+ *
+ * @param {string} barrel the barrel's source
+ * @param {string} index the rendered index
+ * @returns {string[]}
+ */
+export function absentFromIndex(barrel, index) {
+  const exported = [...stripComments(barrel).matchAll(/default\s+as\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
+  // A container or Table is listed in the Containers section, in a row or a line that links its page.
+  return exported.filter((name) => !new RegExp(`^- (\\[${name}\\]\\(|${name} — )|^(?:\\|[^|\\n]*\\|\\s*)?\\[\\x60${name}\\x60\\]\\(`, 'm').test(index));
+}
+
 function main() {
   const check = process.argv.includes('--check');
   // The index mirrors `design-system/src/components/`, and `export *` into
@@ -133,12 +151,25 @@ function main() {
       ),
   });
 
+  if (check) {
+    const problems = checkCommitted(REPO_ROOT);
+    if (problems.length) {
+      for (const problem of problems) console.error(`✗ ${CONTAINERS_FILE}: ${problem}`);
+      process.exit(1);
+    }
+  }
+
   const artifacts = [
     { file: path.join(AGENT_ROOT, 'components/index.md'), content: renderComponentIndex(components, aliases) },
     { file: path.join(AGENT_ROOT, 'README.md'), content: renderReadme() },
   ];
 
   if (check) {
+    const absent = absentFromIndex(fs.readFileSync(path.join(REPO_ROOT, BARREL), 'utf8'), artifacts[0].content);
+    if (absent.length) {
+      console.error(`✗ the component index leaves out ${absent.join(', ')}, which ${BARREL} exports`);
+      process.exit(1);
+    }
     if (!checkArtifacts(artifacts)) {
       console.error('  -> run `npm run regenerate`');
       process.exit(1);

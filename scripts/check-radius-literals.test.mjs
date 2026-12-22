@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { RADIUS_RECORD, literalRadii, radiusExceptions, run } from './check-radius-literals.mjs';
+import { RADIUS_RECORD, literalRadii, run } from './check-radius-literals.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
 
 /** The held counts, as the ratchet reads them from a scratch record: `held({ 'file|--radius-md': 1 })`. */
@@ -82,10 +82,6 @@ test('comments are not declarations', () => {
   assert.deepEqual(at('/* border-radius: 4px; */\n.a { border-radius: 0; } // border-radius: 50%'), []);
 });
 
-test('the components and patterns hold no literal radius', () => {
-  assert.deepEqual(run().map((f) => f.message), []);
-});
-
 test('component SCSS reads radius roles, with counted central exceptions', async () => {
   const { roleRadii } = await import('./check-radius-literals.mjs');
   const file = 'design-system/src/components/x/X.scss';
@@ -146,11 +142,4 @@ test('run checks a fixture repo through its public interface and never writes', 
   assert.equal(findings.length, 1);
   assert.match(findings[0].message, /raw radius scale --radius-md/);
   assert.equal(fs.readFileSync(raw, 'utf8'), text);
-});
-
-test('the live exceptions each name a held count, and every held count names an exception', () => {
-  const keys = new Set(radiusExceptions().map((e) => `${e.at}|${e.token}`));
-  const ratchet = openRatchet({ file: RADIUS_RECORD });
-  assert.deepEqual([...ratchet.entries.keys()].filter((k) => !keys.has(k)), []);
-  assert.deepEqual([...keys].filter((k) => !ratchet.entries.has(k)), []);
 });

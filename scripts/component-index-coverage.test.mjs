@@ -1,36 +1,43 @@
 /**
  * The components existence index (AGENTS.md hard rule 1: "a component absent
  * from the index does not exist") has to list every component the
- * `@/components` barrel exports. This reads the barrel and the committed
- * index independently of the generator's own reader, so a regression in the
- * reader cannot hide the components it drops.
+ * `@/components` barrel exports. `check:agent` holds the real index to the real
+ * barrel; this proves the comparison it makes, in both directions.
  *
  * Run: npm run test:scripts
  */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-import { stripComments } from './lib/js-comments.mjs';
+import { absentFromIndex } from './generate-knowledge-components.js';
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BARREL = path.join(REPO_ROOT, 'design-system/src/components/index.js');
-const INDEX = path.join(REPO_ROOT, 'design-system/agent-views/components/index.md');
+const BARREL = `
+export { default as Button } from './buttons/Button';
+export { default as Scale } from './forms/RadioGroup';
+export { default as Card } from './containers/Card';
+export { default as Table } from './text-and-data-display/Table';
+export { helper } from './helper';
+// export { default as Retired } from './retired/Retired';
+`;
+const INDEX = [
+  '| Blocks | [`Card`](../../src/Card.mdx) | x | y |',
+  '[`Table`](../../src/Table.mdx) (`import`) is a Data display component.',
+  '- [Button](../../src/Button/index.md)',
+  '- Scale — exported here, implemented outside `src/components/`; read the source',
+  '',
+];
 
-/** Component names: every `default as X` in a live (uncommented) export list. */
-function barrelComponents() {
-  const src = stripComments(fs.readFileSync(BARREL, 'utf8'));
-  return [...src.matchAll(/default\s+as\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
-}
+test('an index that lists every exported component, in any of its forms, leaves nothing out', () => {
+  assert.deepEqual(absentFromIndex(BARREL, INDEX.join('\n')), []);
+});
 
-test('the components index lists every component the barrel exports', () => {
-  const index = fs.readFileSync(INDEX, 'utf8');
-  const components = barrelComponents();
-  assert.ok(components.length > 40, `barrel read found only ${components.length} components`);
-  // A container or Table is listed in the Containers section, in a row or a line that links its page.
-  const missing = components.filter((name) => !new RegExp(`^- (\\[${name}\\]\\(|${name} — )|^(?:\\|[^|\\n]*\\|\\s*)?\\[\\x60${name}\\x60\\]\\(`, 'm').test(index));
-  assert.deepEqual(missing, [], `absent from agent-views/components/index.md: ${missing.join(', ')}`);
+test('a component the index drops is named, whichever form its line took', () => {
+  for (const [line, name] of [[0, 'Card'], [1, 'Table'], [2, 'Button'], [3, 'Scale']]) {
+    assert.deepEqual(absentFromIndex(BARREL, INDEX.filter((_, i) => i !== line).join('\n')), [name]);
+  }
+});
+
+test('a mention in prose does not count as a listing', () => {
+  assert.deepEqual(absentFromIndex("export { default as Tag } from './Tag';", 'Use Tag for a label.\n'), ['Tag']);
 });

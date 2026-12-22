@@ -1,4 +1,4 @@
-// Every check passes on the real plans and fails on the mutation it exists to catch.
+// Every check fails on the mutation it exists to catch. That the real plans pass is check:color-system's to report.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -12,10 +12,6 @@ const set = (sem, name, mode, value) => {
   return sem;
 };
 const failing = (sem) => Object.entries(colorChecks(sem)).filter(([, f]) => f.length).map(([name]) => name);
-
-test('both plans pass every check', () => {
-  for (const key of ['A', 'B']) assert.deepEqual(failing(fresh(key)), [], `Plan ${key}`);
-});
 
 test('compositing an alpha over its ground rounds half to even', () => {
   assert.equal(composite('#00000080', '#ffffff'), '#7f7f7f');

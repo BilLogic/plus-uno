@@ -138,6 +138,17 @@ export function failures(files, opts) {
         `${counted}. One of the two was edited without the other.`,
     );
   }
+  // A refresh writes the names sorted, so its diff shows a change and not a reordering.
+  for (const [name, collection] of Object.entries(variables?.collections ?? {})) {
+    const names = collection.variables ?? [];
+    const at = names.findIndex((variable, i) => i > 0 && names[i - 1] > variable);
+    if (at > 0) {
+      found.push(
+        `figma-variables-snapshot.json: ${name} is out of order at "${names[at]}". The names are ` +
+          'stored sorted, so a refresh diffs as a change and not a reordering.',
+      );
+    }
+  }
   if (counted < minVariables) {
     found.push(
       `figma-variables-snapshot.json: ${counted} variables, fewer than the ${minVariables} ` +

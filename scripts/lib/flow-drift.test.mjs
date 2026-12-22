@@ -1,6 +1,6 @@
 /**
  * Tests for flow-drift check (scripts/lib/flow-drift.mjs):
- * Rules (a) to (f) on fixture trees, plus real repo verification.
+ * Rules (a) to (f) on fixture trees.
  */
 
 import { test } from 'node:test';
@@ -477,9 +477,4 @@ test('the shelves and the flow-parts data count the same Parts', () => {
   const shelved = readShelves(REPO_ROOT).parts.map((p) => p.name).sort();
   const computed = Object.values(buildFlowParts(REPO_ROOT)).flatMap((area) => Object.values(area).map((part) => part.name)).sort();
   assert.deepEqual(shelved, computed);
-});
-
-test('the real repo passes flow drift check with zero findings', () => {
-  const findings = checkFlowDrift(REPO_ROOT);
-  assert.deepEqual(findings, []);
 });

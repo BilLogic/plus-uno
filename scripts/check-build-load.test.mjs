@@ -3,7 +3,8 @@
  *
  * Covers the sum over a fixture build path (constitution, staged-build
  * overview, coded-build reference and its mandates), the downward-only byte
- * ratchet, the replacement rule for new mandatory reads, and the live repo.
+ * ratchet and the replacement rule for new mandatory reads. The live repo is
+ * the check's own to report.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,6 @@ import {
   ENTRY_DOCS,
   measureBuildLoad,
   record,
-  REPO_ROOT,
   run,
   summary,
 } from './check-build-load.mjs';
@@ -90,6 +90,7 @@ test('run passes at the ceiling, fails on byte growth or an unreplaced mandatory
     const initial = measureBuildLoad({ repoRoot: root });
     record({ repoRoot: root });
     assert.deepEqual(run({ repoRoot: root }), []);
+    assert.match(summary({ repoRoot: root }), /\d+ B across 4 build-path doc\(s\)/);
 
     // Growing a doc past the ceiling fails.
     fs.appendFileSync(path.join(root, 'AGENTS.md'), `${NL}Extra prose that bloats the constitution.${NL}`);
@@ -129,9 +130,4 @@ test('run passes at the ceiling, fails on byte growth or an unreplaced mandatory
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
-});
-
-test('the repository as it stands passes check:build-load at the recorded ceiling', () => {
-  assert.deepEqual(run({ repoRoot: REPO_ROOT }), []);
-  assert.match(summary({ repoRoot: REPO_ROOT }), /\d+ B across \d+ build-path doc\(s\)/);
 });
