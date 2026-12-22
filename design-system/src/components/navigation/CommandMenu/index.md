@@ -157,6 +157,10 @@ Events: `onOpenChange`, `onAction`, `onQueryChange`.
 
 From `design-system/src/components/navigation/CommandMenu/CommandMenu.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Command menu" node 25142:467 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

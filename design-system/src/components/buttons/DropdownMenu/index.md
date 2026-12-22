@@ -209,5 +209,6 @@ From `design-system/src/components/buttons/DropdownMenu/DropdownMenu.scss`. Over
 ## Figma
 
 - "Dropdown menu" node 20065:12262 in file PHmUnivNcuL93FFbW41iQO
+- "Menubar" node 25147:2123 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

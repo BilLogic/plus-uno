@@ -9273,12 +9273,27 @@
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Color picker\" node 25139:578 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Color picker",
+						"node": "25139:578",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25139-578",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25139-156"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -9619,12 +9634,27 @@
 					"\n",
 					"From `design-system/src/components/navigation/CommandMenu/CommandMenu.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Command menu\" node 25142:467 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Command menu",
+						"node": "25142:467",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25142-467",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25142-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `CommandMenu` yet. It fits workflows where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path.",
 				"best": {
@@ -13223,6 +13253,7 @@
 					"## Figma\n",
 					"\n",
 					"- \"Dropdown menu\" node 20065:12262 in file PHmUnivNcuL93FFbW41iQO\n",
+					"- \"Menubar\" node 25147:2123 in file PHmUnivNcuL93FFbW41iQO\n",
 					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
@@ -13238,6 +13269,12 @@
 							"spacing": "spacing",
 							"isOpen": "isOpen"
 						}
+					},
+					{
+						"name": "Menubar",
+						"node": "25147:2123",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25147-2123",
+						"variantProps": {}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19488"
@@ -20737,12 +20774,27 @@
 					"\n",
 					"From `design-system/src/components/images-and-icons/ImageCropper/ImageCropper.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Image cropper\" node 25145:613 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Image cropper",
+						"node": "25145:613",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25145-613",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25143-156"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -21856,7 +21908,7 @@
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-781",
 						"variantProps": {
 							"appearance": "appearance",
-							"open?": "isOpen"
+							"open": "open"
 						}
 					}
 				],
@@ -24249,12 +24301,27 @@
 					"\n",
 					"From `design-system/src/components/navigation/NavigationMenu/NavigationMenu.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Navigation menu\" node 25146:741 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Navigation menu",
+						"node": "25146:741",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25146-741",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25146-159"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -25301,12 +25368,29 @@
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/OneTimeCode/OneTimeCode.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"One-time code\" node 25134:491 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "One-time code",
+						"node": "25134:491",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25134-491",
+						"variantProps": {
+							"length": "maxLength"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25134-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.",
 				"best": {
@@ -30231,7 +30315,7 @@
 						"variantProps": {
 							"state": "state",
 							"isLoading": "isLoading",
-							"isDisabled": "disabled"
+							"disabled": "disabled"
 						}
 					}
 				],
@@ -35460,7 +35544,7 @@
 						"variantProps": {
 							"spacing": "spacing",
 							"shouldFitContainer": "shouldFitContainer",
-							"isDisabled": "disabled"
+							"disabled": "disabled"
 						}
 					}
 				],
@@ -36574,10 +36658,27 @@
 					"\n",
 					"From `design-system/src/components/utilities/Separator/Separator.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Separator\" node 25129:169620 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Separator",
+						"node": "25129:169620",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25129-169620",
+						"variantProps": {
+							"orientation": "orientation"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25129-169613"
+			},
 			"rankedText": {
 				"usage": "Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word \"or\", between the log in buttons and Try a demo.",
 				"best": {
@@ -38193,12 +38294,29 @@
 					"\n",
 					"From `design-system/src/components/text-and-data-display/SortableList/SortableList.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Sortable list\" node 25133:474 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Sortable list",
+						"node": "25133:474",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25133-474",
+						"variantProps": {
+							"numbered": "numbered"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25133-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.",
 				"best": {
@@ -45629,10 +45747,27 @@
 					"\n",
 					"From `design-system/src/components/text-and-data-display/Timeline/Timeline.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Timeline\" node 25130:309 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Timeline",
+						"node": "25130:309",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-309",
+						"variantProps": {
+							"isLoading": "isLoading"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.",
 				"best": {
@@ -46870,12 +47005,29 @@
 					"States: `disabled`.\n",
 					"Events: `onValueChange`, `onExpandedChange`, `onCheckedChange`.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Tree\" node 25138:650 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Tree",
+						"node": "25138:650",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-650",
+						"variantProps": {
+							"checkable": "checkable"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `Tree` yet. It fits a navigation or browsing panel where items nest inside groups, such as browsing lessons by skill.",
 				"best": {
@@ -48330,12 +48482,27 @@
 					"\n",
 					"From `design-system/src/components/text-and-data-display/Waterfall/Waterfall.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Waterfall\" node 25140:1236 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Waterfall",
+						"node": "25140:1236",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25140-1236",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25140-156"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -48454,6 +48621,14 @@
 			"name": "CodeBlock"
 		},
 		{
+			"alias": "Color picker",
+			"name": "ColorPicker"
+		},
+		{
+			"alias": "Command menu",
+			"name": "CommandMenu"
+		},
+		{
 			"alias": "Competency tag",
 			"name": "CompetencyTag"
 		},
@@ -48475,6 +48650,10 @@
 		},
 		{
 			"alias": "Dropdown menu",
+			"name": "DropdownMenu"
+		},
+		{
+			"alias": "Menubar",
 			"name": "DropdownMenu"
 		},
 		{
@@ -48518,6 +48697,10 @@
 			"name": "IconButton"
 		},
 		{
+			"alias": "Image cropper",
+			"name": "ImageCropper"
+		},
+		{
 			"alias": "Inline edit",
 			"name": "InlineEdit"
 		},
@@ -48534,8 +48717,16 @@
 			"name": "LinkIconButton"
 		},
 		{
+			"alias": "Navigation menu",
+			"name": "NavigationMenu"
+		},
+		{
 			"alias": "Notification item",
 			"name": "NotificationItem"
+		},
+		{
+			"alias": "One-time code",
+			"name": "OneTimeCode"
 		},
 		{
 			"alias": "Page header",
@@ -48600,6 +48791,10 @@
 		{
 			"alias": "Sidebar tab",
 			"name": "SidebarTab"
+		},
+		{
+			"alias": "Sortable list",
+			"name": "SortableList"
 		},
 		{
 			"alias": "Split button",

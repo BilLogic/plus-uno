@@ -152,6 +152,10 @@ Agent layer `tree-items`: state `items`, `checkable`, `disabled`, `loading`, `fa
 States: `disabled`.
 Events: `onValueChange`, `onExpandedChange`, `onCheckedChange`.
 
+## Figma
+
+- "Tree" node 25138:650 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.
