@@ -22,7 +22,7 @@ without a Vitest runner. `scripts/stories-vitest-only-imports.test.mjs` checks
 static imports, re-exports and dynamic imports, including subpaths.
 
 Give a story one `play`. A second `Story.play =`, or one after an object story's
-own `play:`, replaces the first, so the first test never runs. The same script
+own `play:`, replaces the first, so only the last test runs. The same script
 fails on it.
 
 A play function waits for the state it asserts, not only for the action that
