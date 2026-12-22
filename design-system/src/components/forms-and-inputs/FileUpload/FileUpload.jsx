@@ -7,6 +7,7 @@ import {
     FileInputDropzone,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
+import { Label } from '@ui-sdk/react/label';
 import { acceptedTypes, announceFiles, describeRejection, isSystemFile } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
@@ -179,7 +180,7 @@ const FileUpload = ({
         'aria-describedby': descriptions,
     } : {};
 
-    const Label = readOnly ? 'span' : 'label';
+    const LabelPart = readOnly ? 'span' : Label;
     const Zone = readOnly ? 'div' : FileInputDropzone;
 
     // While it holds files it would turn away, everything in it looks off and says so. The buttons stay enabled, so focus stays put.
@@ -289,13 +290,13 @@ const FileUpload = ({
                 {(label || batchStatus) && (
                     <div className="plus-file-upload-label-row">
                         {label && (
-                            <Label
+                            <LabelPart
                                 id={labelId}
                                 htmlFor={readOnly ? undefined : fieldId}
                                 className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}
                             >
                                 {label}<LabelMarker marker={labelMarker} required={required} />
-                            </Label>
+                            </LabelPart>
                         )}
                         {batchStatus && (
                             <span className="plus-file-upload-batch-status" role="status" aria-live="polite">

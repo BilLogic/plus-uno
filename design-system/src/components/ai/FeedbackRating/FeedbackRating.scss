@@ -1,6 +1,6 @@
 /*
- * FeedbackRating: three compact buttons in a row, then the follow-up under them
- * when a rating asks one. The Buttons and the TextArea paint themselves.
+ * FeedbackRating: a ToggleGroup, then the follow-up under it when a rating asks
+ * one. The group, the Button and the TextArea paint themselves.
  */
 
 .plus-feedback-rating {
@@ -8,13 +8,6 @@
     flex-direction: column;
     gap: var(--stack-md);
     min-width: 0;
-
-    &__buttons {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--inline-sm);
-    }
 
     &__ask {
         display: flex;

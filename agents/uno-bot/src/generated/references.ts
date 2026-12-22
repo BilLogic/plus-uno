@@ -1363,6 +1363,7 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`hover-card\` | \`Popup\` | |
 | \`image-cropper\` | \`ImageCropper\` | |
 | \`input\` | \`SearchField\`, \`TextField\` | |
+| \`label\` | \`AiNoteCleanup\`, \`DateTimePicker\`, \`FileUpload\`, \`Rating\`, \`RichTextEditor\`, \`Switch\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DatePicker\`, \`Fieldset\`, \`InlineEdit\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`SearchField\`, \`Select\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\` |
 | \`listbox\` | \`Cascader\`, \`PopupSelect\`, \`TagInput\` | \`Select\` |
 | \`menu\` | \`DropdownMenu\` | \`AvatarGroup\`, \`DynamicTable\`, \`RichTextEditor\`, \`TableBulkActions\`, \`Tabs\`, \`TagGroup\` |
 | \`menubar\` | \`Menubar\` | |
