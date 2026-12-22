@@ -12,7 +12,7 @@ Popup select: one list in a Popup, applied the moment a row is picked. - **One l
 
 **Source:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.stories.jsx` — Overview, OpensWithAFade, Keyboard, Placement, Searchable, Spacing, Interactive, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.stories.jsx` — Overview, OpensWithAFade, Keyboard, Placement, Searchable, LongList, Spacing, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.mdx`
 
@@ -156,7 +156,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core/text-match`, `react/combobox`, `react/field`, `react/listbox`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
+ui-sdk: `core`, `core/text-match`, `react/combobox`, `react/field`, `react/listbox`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
 States: `open`, `defaultOpen`.
 Events: `onValueChange`, `onChange`, `onOpenChange`.
 

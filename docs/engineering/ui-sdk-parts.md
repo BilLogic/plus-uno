@@ -53,6 +53,7 @@ is the closest match, so a part can be found by its ui-sdk name;
 | See progress or an amount | `ProgressBar` | `progress`, `meter` |
 | Browse things that nest | `Tree`, `TreeTable` | `tree` |
 | Sort, select or act on rows | `DynamicTable` | `@ui-sdk/core` |
+| Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options | `@ui-sdk/core` (`createVirtualizer`) |
 | Put a list in order | `SortableList` | `@ui-sdk/core` (`createReorder`) |
 | Follow events or timings | `Timeline`, `Waterfall` | `timeline`, `waterfall` |
 | Page through items sideways | `Carousel` | `carousel` |

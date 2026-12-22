@@ -13665,6 +13665,7 @@
         "Keyboard",
         "Placement",
         "Searchable",
+        "LongList",
         "Spacing",
         "Interactive",
         "Overflow"
@@ -13675,6 +13676,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "core/text-match",
           "react/combobox",
           "react/field",
@@ -17750,6 +17752,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "core/text-match",
           "react/combobox",
           "react/field",
