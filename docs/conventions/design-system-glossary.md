@@ -244,7 +244,7 @@ _Avoid_: bare "wrapper"
 Logic ui-sdk provides, such as keyboard focus, shortcuts, undo or drag.
 
 **PLUS behavior**:
-What PLUS adds on top of a **ui-sdk behavior**, never in place of it, such as one Modal open at a time.
+What PLUS adds on top of a **ui-sdk behavior**, which stays as it is, such as one Modal open at a time.
 _Avoid_: "screen-level behavior"
 
 **ui-sdk primitive**:
