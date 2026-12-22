@@ -53,6 +53,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | See progress or an amount | `ProgressBar` |
 | Browse things that nest | `Tree`, `TreeTable` |
 | Sort, select or act on rows | `DynamicTable` |
+| Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
 | Put a list in order | `SortableList` |
 | Follow events or timings | `Timeline`, `Waterfall` |
 | Page through items sideways | `Carousel` |
