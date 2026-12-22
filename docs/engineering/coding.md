@@ -167,8 +167,11 @@ Grep the old word as a value too, not only as text: a `kind`, a data key, an id
 prefix, a folder map or a filter. A filter on the old word fails silent. After the
 Templates layer became Containers, the llms index still keyed its folders on
 `template`, so every container was filed under exports; a docs page filter still
-asked for `templates-` ids and dropped the container pages; the old word in three generators. Keep a compatibility alternative only while stored
+asked for `templates-` ids and dropped the container pages; three generators still printed the old word. Keep a compatibility alternative only while stored
 data still carries the old value, and name that data where the alternative sits.
+Grep it as a folder name as well: a docs move that leaves code in place keeps the
+old category in source paths, the generated group index and every fact that cites
+the path, so either move the folder in the same change or list it as a follow-up.
 
 ### Retiring a name
 

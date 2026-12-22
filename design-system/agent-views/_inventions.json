@@ -225,21 +225,21 @@
       "use": [
         "Section"
       ],
-      "why": "a template name since the Templates move"
+      "why": "a container name since the Containers move"
     },
     {
       "not": "PatternCard",
       "use": [
         "Card"
       ],
-      "why": "a template name since the Templates move"
+      "why": "a container name since the Containers move"
     },
     {
       "not": "PatternTable",
       "use": [
         "Table"
       ],
-      "why": "a template name since the Templates move"
+      "why": "a container name since the Containers move"
     }
   ],
   "props": [

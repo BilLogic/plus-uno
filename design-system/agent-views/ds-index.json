@@ -72633,21 +72633,21 @@
 				"use": [
 					"Section"
 				],
-				"why": "a template name since the Templates move"
+				"why": "a container name since the Containers move"
 			},
 			{
 				"not": "PatternCard",
 				"use": [
 					"Card"
 				],
-				"why": "a template name since the Templates move"
+				"why": "a container name since the Containers move"
 			},
 			{
 				"not": "PatternTable",
 				"use": [
 					"Table"
 				],
-				"why": "a template name since the Templates move"
+				"why": "a container name since the Containers move"
 			}
 		],
 		"props": [
@@ -81270,7 +81270,7 @@
 			"tier": "semantic",
 			"group": "Ladder Semantics",
 			"value": "var(--space-050)",
-			"intent": "Corner rounding for larger containers that are not a template, such as a tile or image."
+			"intent": "Corner rounding for larger surfaces that are not a container, such as a tile or image."
 		},
 		{
 			"name": "--radius-md",

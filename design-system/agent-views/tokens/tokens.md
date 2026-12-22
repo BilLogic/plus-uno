@@ -45,7 +45,7 @@ Start here for space, size and radius (ADR-038). A component reads its component
 --radius-control-lg  /* Corner rounding for a control 40px high: a default field. */
 --radius-control-md  /* Corner rounding for a control 32px high: a compact field, a tab, a menu row, a Sidebar row. */
 --radius-control-sm  /* Corner rounding for a control 24px high: a compact field, a Tooltip. */
---radius-lg  /* Corner rounding for larger containers that are not a template, such as a tile or image. */
+--radius-lg  /* Corner rounding for larger surfaces that are not a container, such as a tile or image. */
 --radius-md  /* Corner rounding for controls and small containers. */
 --radius-sm  /* Corner rounding for small marks: a checkbox, a small tag. */
 --radius-xl  /* Corner rounding for a floating or compact surface, such as a Popup or a compact card. */
