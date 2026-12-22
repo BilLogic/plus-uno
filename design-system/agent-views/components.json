@@ -7059,6 +7059,7 @@
         "LinkNameOnTextEdge",
         "LinkNameTruncates",
         "NarrowPage",
+        "PhoneFooter",
         "Selection",
         "BulkBarColumnWidths",
         "StickyHeaderAndFrozenColumn",
@@ -13006,7 +13007,7 @@
       "import": "import { Pagination } from '@/components';",
       "group": "navigation",
       "source": "design-system/src/components/navigation/Pagination/Pagination.jsx",
-      "summary": "A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last.",
+      "summary": "A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last. Below 768 it shows Previous, \"Page 1 of 10\" and Next.",
       "props": [
         {
           "name": "page",
@@ -13128,7 +13129,8 @@
         "Current",
         "Disabled",
         "OuterHeight",
-        "StepsInPlace"
+        "StepsInPlace",
+        "PhoneWidth"
       ],
       "tokens": [
         "--body-default",
@@ -13159,6 +13161,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/pagination"
         ],
         "uses": [

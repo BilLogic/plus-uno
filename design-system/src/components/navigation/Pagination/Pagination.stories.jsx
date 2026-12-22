@@ -399,6 +399,10 @@ export const PhoneWidth = {
                 while (!pageOf(canvasElement, 'Previous').ariaDisabled) await userEvent.click(pageOf(canvasElement, 'Previous'));
                 await expect(canvas.getAllByRole('button')).toHaveLength(2);
                 await expect(document.documentElement.scrollWidth, `no sideways scroll at ${width}`).toBeLessThanOrEqual(width);
+                const words = document.createRange();
+                words.selectNodeContents(canvas.getByText('Page 1 of 120'));
+                const middle = ({ top, bottom }) => (top + bottom) / 2;
+                await expect(Math.abs(middle(words.getBoundingClientRect()) - middle(box('Next'))), 'the words sit in the middle of the row').toBeLessThanOrEqual(1);
                 const start = { previous: box('Previous').left, next: box('Next').left };
                 await expect(box('Next').right, `Next is on screen at ${width}`).toBeLessThanOrEqual(width);
                 for (let page = 2; page <= 11; page += 1) {

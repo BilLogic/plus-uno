@@ -81,16 +81,17 @@
     font-variant-numeric: tabular-nums;
 }
 
-// The page in words, below 768. A hidden copy of its longest form lies under it
-// and holds the width, so Next stays put when the number gains a digit.
+// The page in words, below 768. A hidden copy of its longest form, with no
+// height, holds the width, so Next stays put when the number gains a digit.
 .plus-pagination__words {
-    display: grid;
+    flex-direction: column;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 
     &::after {
         content: attr(data-widest);
-        grid-area: 1 / 1;
+        height: 0;
+        overflow: hidden;
         visibility: hidden;
     }
 }
