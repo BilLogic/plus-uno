@@ -94,14 +94,14 @@
         &[data-counting] .plus-progressbar-fill {
             animation: plus-flag-countdown var(--toast-duration) linear forwards;
         }
+
+        &[data-paused] .plus-progressbar-fill {
+            animation-play-state: paused;
+        }
     }
 
     &[data-paused] .plus-flag-timer {
         opacity: var(--ds-opacity-disabled);
-
-        .plus-progressbar-fill {
-            animation-play-state: paused;
-        }
     }
 
     // --- ICON: 16, in a box one title line tall ---
