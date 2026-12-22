@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAsyncOptions } from '@ui-sdk/react/async-options';
 
 /** `loadOptions` asks for this many options at a time. */
 const PAGE_SIZE = 50;
@@ -10,28 +11,42 @@ export const labelOf = (option) => (typeof option.label === 'string' ? option.la
  * Where a picker's options come from: the `options` it was given, or pages
  * from `loadOptions`, plus any the user created.
  *
- * With a loader, the first page loads as the list opens and again whenever
- * `filter` changes; the next page loads through `paging.loadMore`, which
- * the list's `onLoadMore` calls. An older request that answers late never overwrites a newer one, and
- * an inline `loadOptions` does not refetch on every render.
+ * With a loader, ui-sdk's `useAsyncOptions` does the loading: the first page as
+ * the list opens and again whenever `filter` changes, and the next page through
+ * `paging.loadMore`, which the list's `onLoadMore` calls. A newer request aborts
+ * the one before it, so a late answer never replaces a newer one.
  *
  * Every option seen stays known by value, so a picked value keeps its label
  * after it leaves the list (a new search, a new page).
  *
  * @param {object} options
  * @param {Array} options.options the given options, when there is no loader
- * @param {Function} [options.loadOptions] `(text, { offset, limit })` → `Promise<{ options, total }>`
+ * @param {Function} [options.loadOptions] `(text, { offset, limit, signal })` → `Promise<{ options, total }>`
  * @param {string} options.filter the typed text
+ * @param {boolean} [options.composing] an input method is still writing `filter`; the load waits for the finished word
  * @param {boolean} options.shown the list is open
  */
-export default function useOptionSource({ options, loadOptions, filter, shown }) {
+export default function useOptionSource({ options, loadOptions, filter, composing = false, shown }) {
     const [created, setCreated] = useState([]);
-    // `failed` is `null`, or `{ offset }`: where the request that failed started (0 is the first page).
-    const [loaded, setLoaded] = useState({ query: null, options: [], total: 0, busy: false, failed: null });
+    const hasLoader = Boolean(loadOptions);
+    // What ui-sdk's helper doesn't keep: how many options there are in all, how
+    // many are in (a server may send short pages), and which page was asked for last.
+    const pages = useRef({ total: 0, count: 0, asked: 0 });
+    const loaded = useAsyncOptions(async (text, { page, signal }) => {
+        pages.current.asked = page;
+        const offset = page === 0 ? 0 : pages.current.count;
+        const result = await loadOptions(text, { offset, limit: PAGE_SIZE, signal });
+        const count = offset + result.options.length;
+        const total = result.total ?? result.options.length;
+        if (!signal.aborted) Object.assign(pages.current, { total, count });
+        return { items: result.options, hasMore: count < total };
+        // Loads start as soon as the text changes, with no pause.
+    }, { debounce: 0 });
+    const { items, status, setQuery } = loaded;
     const known = useRef(new Map());
     const all = useMemo(
-        () => [...(loadOptions ? loaded.options : options), ...created],
-        [loadOptions, loaded.options, options, created]
+        () => [...(hasLoader ? items : options), ...created],
+        [hasLoader, items, options, created]
     );
     all.forEach((option) => known.current.set(option.value, option));
     const optionFor = (optionValue) => known.current.get(optionValue);
@@ -46,40 +61,21 @@ export default function useOptionSource({ options, loadOptions, filter, shown })
     };
 
     /* ---------- loadOptions ---------- */
-    const request = useRef(0);
-    // Held in a ref, so an inline `loadOptions` does not refetch on every render.
-    const loadOptionsRef = useRef(loadOptions);
-    loadOptionsRef.current = loadOptions;
-    const hasLoader = Boolean(loadOptions);
-    const load = useCallback((text, offset) => {
-        const ticket = ++request.current;
-        setLoaded((prev) => ({ ...prev, busy: true, failed: null, ...(offset === 0 ? { query: text } : {}) }));
-        Promise.resolve(loadOptionsRef.current(text, { offset, limit: PAGE_SIZE })).then((result) => {
-            if (ticket !== request.current) return;
-            setLoaded((prev) => ({
-                query: text,
-                options: offset === 0 ? result.options : [...prev.options, ...result.options],
-                total: result.total ?? result.options.length,
-                busy: false,
-                failed: null,
-            }));
-        }, () => {
-            if (ticket === request.current) setLoaded((prev) => ({ ...prev, busy: false, failed: { offset } }));
-        });
-    }, []);
-
     useEffect(() => {
-        if (shown && hasLoader) load(filter, 0);
-    }, [shown, filter, hasLoader, load]);
+        if (shown && hasLoader && !composing) setQuery(filter);
+    }, [shown, filter, composing, hasLoader, setQuery]);
 
-    const more = hasLoader && loaded.options.length < loaded.total;
+    const busy = status === 'loading';
+    const failed = status === 'error';
+    const firstFailed = failed && pages.current.asked === 0;
     const loadMore = () => {
         // A failed page waits for Retry rather than asking again on every scroll.
-        if (more && !loaded.busy && !loaded.failed) load(filter, loaded.options.length);
+        if (hasLoader && !failed) loaded.loadMore();
     };
     // Retry asks again for the page that failed: the first, or the next.
     const retry = () => {
-        if (!loaded.busy && loaded.failed) load(filter, loaded.failed.offset);
+        if (firstFailed) loaded.reload();
+        else if (failed) loaded.loadMore();
     };
 
     return {
@@ -89,18 +85,18 @@ export default function useOptionSource({ options, loadOptions, filter, shown })
         addCreated,
         /** Loader paging: how many are in, of how many, and whether a page is on its way. */
         paging: {
-            count: loaded.options.length,
-            total: loaded.total,
-            busy: loaded.busy,
-            more,
+            count: items.length,
+            total: pages.current.total,
+            busy,
+            more: hasLoader && loaded.hasMore,
             /** The last request failed: on the first page of a search, or on a later one. `retry` asks for it again. */
-            failed: Boolean(loaded.failed),
-            firstFailed: loaded.failed?.offset === 0,
+            failed,
+            firstFailed,
             retry,
             /** The next page, for the list's `onLoadMore`: ui-sdk asks when scroll or the highlight reaches the last row. */
             loadMore,
             /** The first page is on its way and the list has nothing to show yet. */
-            firstPage: hasLoader && loaded.busy && loaded.options.length === 0,
+            firstPage: hasLoader && busy && items.length === 0,
         },
     };
 }
