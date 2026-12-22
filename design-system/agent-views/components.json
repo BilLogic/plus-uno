@@ -16170,7 +16170,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(text, { offset, limit, scope })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing) and after a short pause in typing; an older answer never replaces a newer one. `scope` is sent when `scopes` is set.",
+          "description": "`(text, { offset, limit, scope, signal })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing), at once for a new scope, and after a short pause in typing. `signal` aborts when a newer request replaces this one: pass it to `fetch`. `scope` is sent when `scopes` is set.",
           "deprecated": null
         },
         {
@@ -16464,6 +16464,7 @@
         "parts": [
           "core",
           "core/text-match",
+          "react/async-options",
           "react/autocomplete",
           "react/field",
           "react/input"
