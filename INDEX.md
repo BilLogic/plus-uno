@@ -110,11 +110,13 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`docs/engineering/coding.md`](docs/engineering/coding.md) | How to write code in this repo — barrel imports, tokens over literals, styling conventions, and what not to reach for. |
 | [`docs/engineering/ds-usage-rules.md`](docs/engineering/ds-usage-rules.md) | The escape rules `check:ds-usage` holds consumer code to — one section per rule ID, each saying what fails and what to write instead. |
 | [`docs/engineering/foundation-docs.md`](docs/engineering/foundation-docs.md) | Code-side notes behind the Foundations docs pages — the checks, helpers and generated files a designer page does not carry. |
-| [`docs/engineering/local-components.md`](docs/engineering/local-components.md) | The reuse ladder (use, arrange, local component, core candidate) and when a prototype builds a local piece on PLUS components and ui-sdk. |
+| [`docs/engineering/local-components.md`](docs/engineering/local-components.md) | The reuse ladder (use, arrange, local component, core candidate) and when a build makes a local piece on PLUS components and ui-sdk. |
 | [`docs/engineering/measurement-window.md`](docs/engineering/measurement-window.md) | How to run uno-bot's measurement window each week and close it — the five numbers, where each comes from, where it is recorded, and what stays private. |
 | [`docs/engineering/operations.md`](docs/engineering/operations.md) | THE standing-automation registry — every cron, scheduled Worker job, webhook and PR gate, with its trigger, owner and a link to its home. |
 | [`docs/engineering/setup.md`](docs/engineering/setup.md) | Aliases, package structure, prototype conventions, token workflow, local preview. |
 | [`docs/engineering/sound.md`](docs/engineering/sound.md) | How code adds a sound — a cell on the motion registry, played through the runtime in design-system/src/sound/. |
+| [`docs/engineering/ui-sdk-parts.md`](docs/engineering/ui-sdk-parts.md) | The PLUS component to use for each thing a person needs to do and each ui-sdk part, including the parts PLUS has not wrapped. |
+| [`docs/engineering/ui-sdk.md`](docs/engineering/ui-sdk.md) | How to build a new interaction in PLUS with the ui-sdk skill — which path to take, where the installed docs are, what PLUS does differently, and when it is done. |
 
 ## Product and service
 
@@ -214,6 +216,6 @@ Adding a doc changes this file; editing this file changes nothing.
 
 ---
 
-143 routable documents. Staged notes (`docs/knowledge/`) and
+145 routable documents. Staged notes (`docs/knowledge/`) and
 frozen fixtures are deliberately not indexed — they record what happened rather
 than telling you what to do.

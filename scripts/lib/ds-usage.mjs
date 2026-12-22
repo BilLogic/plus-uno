@@ -475,14 +475,19 @@ function declaredNames(text, imports) {
 }
 
 const RAW_CONTROL_FIX = {
-  button: 'use `Button`, `IconButton` or `CloseButton` from `@/components` (or a ui-sdk part for new interactive behavior)',
+  button: 'use `Button`, `IconButton` or `CloseButton` from `@/components` (or a ui-sdk part for new interactive behavior: docs/engineering/ui-sdk.md)',
   input: 'use `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle` or `Range` from `@/components`',
   select: 'use `Select`, `PopupSelect`, `FilterButton` or `FilterMenu` from `@/components`',
   textarea: 'use `TextArea` from `@/components`',
 };
 
+/** A file that composes a ui-sdk part, or builds a primitive from core behaviors, draws its own elements. */
+const buildsOnUiSdk = (imp) =>
+  /^@ui-sdk\/react(?:\/|$)/.test(imp.source) ||
+  (/^@ui-sdk\/core(?:\/|$)/.test(imp.source) && imp.named.some((n) => /^(?:definePrimitive$|create[A-Z]|bind[A-Z])/.test(n.imported)));
+
 function rawControlEscapes(imports, elements, add) {
-  if (imports.some((imp) => /^@ui-sdk\/react(?:\/|$)/.test(imp.source))) return;
+  if (imports.some(buildsOnUiSdk)) return;
   const renderSpans = elements.flatMap((el) =>
     el.attributes.filter((a) => a.name === 'render' && a.end !== undefined).map((a) => [a.index, a.end]),
   );
@@ -496,7 +501,7 @@ function rawControlEscapes(imports, elements, add) {
         'ds/no-raw-control',
         el.index + 1,
         'click handler on a raw `<div>` is not an accessible control',
-        'use `Button`, `IconButton`, `Card` (with `onClick`), or a ui-sdk part (`@ui-sdk/react`)',
+        'use `Button`, `IconButton`, `Card` (with `onClick`), or a ui-sdk part (`@ui-sdk/react`: docs/engineering/ui-sdk.md)',
       );
     }
   }

@@ -55,6 +55,13 @@ describe('Table container', () => {
         expect(screen.getByRole('table')).toBeInTheDocument();
     });
 
+    it('passes filterMenu to the Section header, above the table', () => {
+        render(<Table title="Team" kind="static" tableProps={staticProps} filterMenu={<button type="button">Filter</button>} />);
+        const menu = screen.getByRole('button', { name: 'Filter' });
+        expect(menu.closest('.plus-section-row__filters')).not.toBeNull();
+        expect(menu.compareDocumentPosition(screen.getByRole('table')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     it('puts the footer after the table', () => {
         render(<Table title="Team" kind="static" tableProps={staticProps} footer={<span>1–2 of 2</span>} />);
         const table = screen.getByRole('table');
