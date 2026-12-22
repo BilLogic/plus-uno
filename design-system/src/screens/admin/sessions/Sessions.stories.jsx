@@ -201,6 +201,25 @@ export const TestBulkUnexcused = {
     },
 };
 
+/** Mark every call-off Unexcused through the Modal: with no row left, focus lands on the section title. */
+export const TestBulkUnexcusedAll = {
+    name: 'Test: mark all Unexcused',
+    tags: TEST,
+    args: { callOffs: CALL_OFFS.filter((c) => c.type !== 'weekly') },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const table = within(await canvas.findByRole('table', { name: 'Call-offs to decide' }));
+        for (const name of namesIn(canvas)) {
+            await userEvent.click(within(canvas.getByRole('button', { name: `Decide ${name}` }).closest('tr')).getByRole('checkbox'));
+        }
+        await userEvent.click(table.getByRole('button', { name: 'Unexcused, 2' }));
+        const modal = within(await canvas.findByRole('alertdialog', { name: 'Mark 2 call-offs Unexcused?' }));
+        await userEvent.click(modal.getByRole('button', { name: 'Unexcused, 2' }));
+        await waitFor(() => expect(canvas.queryByRole('alertdialog')).toBeNull());
+        await waitFor(() => expect(canvasElement.querySelector('.plus-container-section-title')).toHaveFocus());
+    },
+};
+
 /** Switch views from the View select, and from See automated once nothing is left to decide. */
 export const TestViews = {
     name: 'Test: views',

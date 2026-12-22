@@ -2,6 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ui-sdk/react/hover-card';
+import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { POPUP_PLACEMENTS, isButtonLike, renderTrigger, useLayer } from '@/lib/overlay';
@@ -189,7 +190,7 @@ const Popup = ({
                 id={id}
                 className={contentClasses}
                 initialFocus={resolvedInitialFocus}
-                finalFocus={dismissible ? undefined : 'none'}
+                finalFocus={dismissible ? () => focusSuccessor(triggerNode) : 'none'}
                 aria-label={label}
                 aria-labelledby={labelledBy}
                 {...props}
