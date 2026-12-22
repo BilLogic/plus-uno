@@ -7,6 +7,7 @@ import { FileItem, Modal } from '@/components';
 import FileUpload from './FileUpload';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_FILE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 
 const formats = ['.zip', '.mp4', '.m4a', '.txt'];
 
@@ -478,15 +479,19 @@ export const DragRejectedInModal = {
     ),
     play: async ({ canvasElement }) => {
         const page = within(canvasElement.ownerDocument.body);
-        const zone = container(await page.findByRole('dialog'));
+        const dialog = await page.findByRole('dialog');
+        const zone = container(dialog);
         const files = [new File(['x'], 'roster.pdf', { type: 'application/pdf' })];
         const top = () => Math.round(zone.getBoundingClientRect().top);
+        // The Modal moves as it opens and as the reason makes it taller, so each place is read once it stops.
+        await settleAnimations(dialog);
         const atRest = top();
         await hold(zone, { files });
         const why = await page.findByText('You can only add a .csv file here.');
         await waitFor(() => expect(why).toBeVisible());
         const { left, top: y, height } = why.getBoundingClientRect();
         await expect(why.contains(document.elementFromPoint(left + 4, y + height / 2))).toBe(true);
+        await settleAnimations(dialog);
         const held = top();
         drag(zone, 'dragleave', { files });
         await waitFor(() => expect(why).not.toBeVisible());

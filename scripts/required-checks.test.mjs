@@ -32,3 +32,9 @@ for (const [file, jobs] of Object.entries(REQUIRED)) {
     });
   }
 }
+
+test('redline-stories.yml skips a draft, and runs once it is marked ready', () => {
+  const text = fs.readFileSync(new URL('../.github/workflows/redline-stories.yml', import.meta.url), 'utf8');
+  assert.match(text, /^ {4}if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft$/m);
+  assert.match(text, /^ {4}types: \[opened, synchronize, reopened, ready_for_review\]$/m, 'without `ready_for_review`, a pull request opened as a draft would merge unchecked');
+});
