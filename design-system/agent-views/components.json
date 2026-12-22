@@ -7896,7 +7896,7 @@
       "import": "import { FileUpload } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/FileUpload/FileUpload.jsx",
-      "summary": "FileUpload: a form field that opens the platform file or folder picker, accepts drops, and displays chosen FileItem rows below the drop zone.",
+      "summary": "FileUpload: a form field that opens the platform file or folder picker, takes drops and pastes, turns away files that break its rules, and displays chosen FileItem rows below the drop zone.",
       "props": [
         {
           "name": "id",
@@ -7913,7 +7913,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Submits the files with a form under this name. Pass `value` too when a person can remove a file.",
           "deprecated": null
         },
         {
@@ -7922,7 +7922,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The visible label above the field. Without one, the file input is named \"File upload\".",
+          "description": "The visible label above the field. Pressing it opens the picker. Without one, the button is named by its own words.",
           "deprecated": null
         },
         {
@@ -7943,7 +7943,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Sets `aria-required` on the file input. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Tells a screen reader the field is required. It does not block the form. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
         },
         {
@@ -7952,16 +7952,25 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Help text inside the field, such as size limits. When omitted, it is built from `acceptedFormats`.",
+          "description": "Help text inside the field, such as size limits. When omitted, it is built from `accept`.",
           "deprecated": null
         },
         {
-          "name": "acceptedFormats",
-          "type": "arrayOf",
+          "name": "accept",
+          "type": "string or arrayOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "File types to take, such as `['.csv']`, `'image/png'` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so.",
+          "deprecated": null
+        },
+        {
+          "name": "multiple",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Takes more than one file. New files join the ones already there.",
           "deprecated": null
         },
         {
@@ -7970,7 +7979,61 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Shows the `\"Choose files or a folder, or drop them here\"` line and enables picking or dropping a folder.",
+          "description": "Shows the `\"Choose files or a folder, or drop them here\"` line and adds a second picker for a folder. Turns on `multiple`.",
+          "deprecated": null
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The most files the field takes in all.",
+          "deprecated": null
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The largest file taken, in bytes.",
+          "deprecated": null
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The smallest file taken, in bytes.",
+          "deprecated": null
+        },
+        {
+          "name": "validate",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Your own check on each file. Return a full sentence saying what to do and the file is turned away with it.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The files, when you hold them.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The files at first. A form reset returns to them.",
           "deprecated": null
         },
         {
@@ -8041,21 +8104,30 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
+          "name": "onValueChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Called with every file the field holds, and what changed: `details.added`, `details.removed` and `details.reason`.",
           "deprecated": null
         },
         {
-          "name": "onDrop",
+          "name": "onReject",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the drop event when files or folders are dropped onto the drop zone.",
+          "description": "Called with the files that were turned away, each with its `reasons`. The field already shows the message.",
+          "deprecated": null
+        },
+        {
+          "name": "controller",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Opens the picker or adds files from elsewhere, from ui-sdk's `createFileInputController()`.",
           "deprecated": null
         },
         {
@@ -8096,6 +8168,10 @@
         "WithFiles",
         "UploadingBatch",
         "DragOver",
+        "DragRejected",
+        "DragRejectedAfterError",
+        "DragRejectedInModal",
+        "WrongFile",
         "ReadOnly",
         "Required",
         "Invalid",
@@ -8145,7 +8221,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/field"
+          "react/field",
+          "react/file-input"
         ],
         "uses": [
           "Button",
@@ -8155,18 +8232,13 @@
           {
             "name": "file-upload",
             "state": [
-              "files",
+              "label",
               "accept",
-              "multiple",
               "required",
               "invalid",
               "message",
               "disabled",
               "readOnly"
-            ],
-            "actions": [
-              "open",
-              "addFiles"
             ]
           }
         ],
@@ -8176,8 +8248,8 @@
           "readOnly"
         ],
         "events": [
-          "onChange",
-          "onDrop",
+          "onValueChange",
+          "onReject",
           "onFocus",
           "onBlur"
         ]
@@ -8609,7 +8681,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. `data-agent-confirm` says what an action does when only a person may press it.",
+          "description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. While `onClick`'s promise runs, the flag waits and another press does nothing. `data-agent-confirm` says what an action does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -8846,6 +8918,7 @@
       ],
       "behavior": {
         "parts": [
+          "core/renderer",
           "core/toast",
           "react/primitive"
         ],
@@ -10356,7 +10429,7 @@
       "import": "import { InlineEdit } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx",
-      "summary": "InlineEdit — text that reads as text and becomes a field when it is pressed. The read view and the edit view are drawn at the same size, so opening the editor does not move anything around it. Enter or leaving the editor confirms; Escape cancels. Confirm and cancel buttons sit under the edit view and can be left off. `validate` can refuse a value with a message, and the editor stays open. The parent holds the value. `defaultValue` is what the edit view starts with each time it opens, and `onConfirm` is where the new value goes. Not for use inside a form: it saves on its own and has no say in the form's submit. Use `Input` there.",
+      "summary": "InlineEdit — one line of text that reads as text and becomes a field when it is pressed. The read view and the edit view are drawn at the same size, so opening the editor does not move anything around it. A press, Enter or F2 opens it with the text selected. Enter or leaving the editor confirms; Escape cancels. A value that did not change is not saved again. Confirm and cancel buttons sit under the edit view and can be left off. `validate` can refuse a value with a message, and the editor stays open. It runs on ui-sdk's inline edit (`inlineEditBehavior.js`). For a longer note, use `TextArea` with `appearance=\"subtle\"`, which grows with its text. The parent holds the value. `defaultValue` is what the edit view starts with each time it opens, and `onConfirm` is where the new value goes. Not for use inside a form: it saves on its own and has no say in the form's submit. Use `Input` there.",
       "props": [
         {
           "name": "id",
@@ -10563,30 +10636,13 @@
       "behavior": {
         "parts": [
           "core",
-          "react/field"
+          "react/field",
+          "react/primitive"
         ],
         "uses": [
           "IconButton"
         ],
-        "agent": [
-          {
-            "name": "inline-edit",
-            "state": [
-              "label",
-              "value",
-              "draft",
-              "editing",
-              "saving",
-              "error"
-            ],
-            "actions": [
-              "edit",
-              "change",
-              "confirm",
-              "cancel"
-            ]
-          }
-        ],
+        "agent": [],
         "states": [],
         "events": [
           "onConfirm",
@@ -13721,6 +13777,7 @@
         "parts": [
           "core",
           "core/text-match",
+          "react/async-options",
           "react/combobox",
           "react/field",
           "react/listbox",
@@ -17636,7 +17693,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(text, { offset, limit })` → `Promise<{ options, total }>`. Options load as the list opens, as you type and as you scroll, 50 at a time.",
+          "description": "`(text, { offset, limit, signal })` → `Promise<{ options, total }>`. Options load as the list opens, as you type and as you scroll, 50 at a time. `signal` aborts when a newer request replaces this one.",
           "deprecated": null
         },
         {
@@ -17799,6 +17856,7 @@
         "parts": [
           "core",
           "core/text-match",
+          "react/async-options",
           "react/combobox",
           "react/field",
           "react/listbox",
