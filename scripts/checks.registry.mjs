@@ -368,7 +368,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-prop-names.mjs',
-    guards: 'one naming rule for props: boolean state uses ui-sdk bare names, a look or kind is appearance or type, and old is… names, variant, tone and every prop renamed to ui-sdk\'s name (onChange to onValueChange) stay out, wherever they are written.',
+    guards: 'one naming rule for props: ui-sdk\'s bare booleans, appearance or type for a look or kind, and no prop\'s old name anywhere it is written.',
   },
   {
     name: 'check:agent-layer',
