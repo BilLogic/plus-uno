@@ -1826,7 +1826,7 @@ test.after(() => {
 });
 
 const CONTAINER_DOC_PATHS = (rel) =>
-  /^design-system\/(?:agent-views\/(?:templates|containers)|src\/storybook-docs\/templates)\//.test(rel) ||
+  /^design-system\/(?:agent-views\/(?:templates|containers)|src\/storybook-docs\/(?:templates|containers))\//.test(rel) ||
   ['design-system/agent-views/_containers.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/components/containers/Page/ReferenceScreens.stories.jsx'].includes(rel) ||
   /^design-system\/src\/components\/containers\/[^/]+\/(?:index\.md|[^/]+\.mdx)$/.test(rel) ||
   /^design-system\/src\/components\/text-and-data-display\/Table\/(?:index\.md|Table\.mdx)$/.test(rel);
@@ -2215,7 +2215,7 @@ test('templates-flows: the container docs, the reference screens and the Flows s
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   assert.ok(scan.goneTopics.includes('patterns') && scan.goneTopics.includes('forms') && !scan.goneTopics.includes(CONTAINERS_TOPIC) && !scan.goneTopics.includes('frame'));
   const flowView = copyFile(c['templates-flows'], 'design-system/agent-views/flows/Screens/Admin/Tutors/Overview.md');
-  assert.match(flowView, /main template `Frame`; \d+ states; \d+ parts\./);
+  assert.match(flowView, /main container `Frame`; \d+ states; \d+ parts\./);
   assert.doesNotMatch(flowView, /[Pp]atterns/);
 
   const lookup = createLookup(c['templates-flows']);

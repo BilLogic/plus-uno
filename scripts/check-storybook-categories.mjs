@@ -89,20 +89,16 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 /**
  * The Components categories, in sidebar order, each named for its parts' main
  * job (ADR-056): Containers first, then Buttons, then the rest alphabetically,
- * Utilities last. Layout and structure and Overlays and layering hold only the
- * pages still to fold into a container page.
+ * Utilities last.
  */
 export const COMPONENT_CATEGORIES = [
   'Containers',
   'Buttons',
   'Forms and inputs',
   'Images and icons',
-  'Layout and structure',
   'Progress and loading',
   'Messaging',
   'Navigation',
-  'Overlays and layering',
-  'Primitives',
   'Tags',
   'Text and data display',
   'Utilities',

@@ -32,7 +32,7 @@ test('sentence case allows a capitalized first word and acronyms, and refuses Ti
 });
 
 test('a category folder is its name in kebab case', () => {
-  assert.equal(folderOf('Overlays and layering'), 'overlays-and-layering');
+  assert.equal(folderOf('Progress and loading'), 'progress-and-loading');
   assert.equal(COMPONENT_CATEGORIES[0], 'Containers');
 });
 
