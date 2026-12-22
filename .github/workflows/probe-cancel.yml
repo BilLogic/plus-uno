@@ -1,0 +1,59 @@
+name: probe — how a summary job shows when its run is canceled
+
+# Temporary: answers one question about GitHub on this branch, then is removed.
+on:
+  push:
+    branches: [claude/one-uno-bot-workflow]
+permissions: {}
+concurrency:
+  group: probe-cancel-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    steps:
+      - run: sleep 150
+  a-always:
+    needs: part
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - if: ${{ cancelled() }}
+        run: echo "step sees cancelled()"
+      - run: test "${{ needs.part.result }}" = success
+  b-not-cancelled:
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "${{ needs.part.result }}" = success
+  c-default:
+    needs: part
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo ran
+  d-name:
+    name: ${{ needs.part.result == 'cancelled' && 'd-name (stopped)' || 'd-name' }}
+    needs: part
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "${{ needs.part.result }}" = success || test "${{ needs.part.result }}" = cancelled
+  e-timeout:
+    needs: part
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: |
+          if [ "${{ needs.part.result }}" = cancelled ]; then sleep 300; fi
+          test "${{ needs.part.result }}" = success
