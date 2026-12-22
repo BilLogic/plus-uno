@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce, isComposing } from '@ui-sdk/core';
-import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
+import { Combobox, ComboboxChip, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Listbox as SdkListbox } from '@ui-sdk/react/listbox';
 import Tag, { TAG_COLORS } from '@/components/tags/Tag';
 import TagGroup from '@/components/tags/TagGroup';
@@ -144,6 +144,7 @@ const TagInput = ({
 }) => {
     const agentConfirm = agentConfirmProp === false ? undefined : agentConfirmProp;
 
+    const [startingTags] = useState(defaultTags);
     const [internalTags, setInternalTags] = useState(defaultTags);
     const isControlled = Array.isArray(tags);
     const currentTags = isControlled ? tags : internalTags;
@@ -287,7 +288,7 @@ const TagInput = ({
     );
 
     /* ---------- the list: the caller's options, and any tag not among them ---------- */
-    const listOptions = useMemo(() => {
+    const knownOptions = useMemo(() => {
         const known = optionEntries.map((entry) => ({
             source: entry.option,
             text: entry.text,
@@ -299,11 +300,14 @@ const TagInput = ({
                 known.push({ source: tag, text: textOf(tag), color: tag.color });
             }
         });
+        return known;
+    }, [optionEntries, currentTags]);
 
+    const listOptions = useMemo(() => {
         const query = filter.trim();
         const filtered = query
-            ? known.filter((option) => option.text.toLowerCase().includes(query.toLowerCase()))
-            : known;
+            ? knownOptions.filter((option) => option.text.toLowerCase().includes(query.toLowerCase()))
+            : [...knownOptions];
         // An exact match, ignoring case, comes first so it is the one Enter picks.
         const exact = query ? filtered.findIndex((option) => same(option.text, query)) : -1;
         if (exact > 0) filtered.unshift(...filtered.splice(exact, 1));
@@ -330,21 +334,17 @@ const TagInput = ({
             optionIndex: option.entry?.index,
             optionKey: option.entry?.key,
         }));
-    }, [optionEntries, currentTags, filter, canReorder, actionsValue, sortable.heldKey, drop]);
+    }, [knownOptions, filter, canReorder, actionsValue, sortable.heldKey, drop]);
 
-    const comboboxValue = useMemo(() => {
-        const matched = [];
-        const seen = new Set();
-        for (const tag of currentTags) {
-            const tagText = textOf(tag);
-            const option = listOptions.find((opt) => same(opt.value, tagText));
-            if (option && !seen.has(option.value)) {
-                seen.add(option.value);
-                matched.push(option.value);
-            }
-        }
-        return matched;
-    }, [currentTags, listOptions]);
+    /** Each tag's value in the Combobox: the text of its option, whether or not the typed text hides it. */
+    const comboboxValue = useMemo(
+        () => currentTags.map((tag) => knownOptions.find((option) => same(option.text, textOf(tag))).text),
+        [currentTags, knownOptions],
+    );
+    /** Keys that stay with a tag when one before it goes, so the tag keeps focus. */
+    const tagKeys = comboboxValue.map((text, index) => (
+        comboboxValue.indexOf(text) === index ? text : `${text}-${index}`
+    ));
 
     /* ---------- adding ---------- */
     const add = (tag, details = { reason: 'item-press' }) => {
@@ -404,8 +404,22 @@ const TagInput = ({
         if (removed === undefined) return false;
         commit(latestTags.current.filter((_, i) => i !== index), details);
         if (onRemove) onRemove(index, removed);
-        announce(`${textOf(removed)} removed`);
+        // ui-sdk announces what its own keys remove.
+        if (!details.event) announce(`${textOf(removed)} removed`);
         return true;
+    };
+
+    /**
+     * A tag's × leaves the page with its tag. After a key, focus goes to the tag beside it, not to
+     * that tag's ×, so a second press removes nothing. After a pointer it goes to the entry.
+     */
+    const removeByButton = (index, event) => {
+        if (event) {
+            const chips = anchorRef.current.querySelectorAll('.plus-tag-input__tag');
+            const neighbor = event.detail === 0 ? chips[index - 1] ?? chips[index + 1] : undefined;
+            (neighbor ?? inputRef.current)?.focus();
+        }
+        removeAt(index);
     };
 
     /* ---------- the "…" menu: rename, delete, color ---------- */
@@ -617,17 +631,26 @@ const TagInput = ({
 
     /* ---------- Combobox value & query handlers ---------- */
     const handleComboboxValueChange = (next, details) => {
+        if (details.reason === 'reset') {
+            if (!isControlled) commit(startingTags, { reason: 'reset' });
+            return;
+        }
         const nextList = next ?? [];
         const added = nextList.filter((v) => !comboboxValue.includes(v));
         const removed = comboboxValue.filter((v) => !nextList.includes(v));
-        // A press on a picked option leaves its tag; an agent may take one off here.
-        if (removed.length > 0 && added.length === 0 && (details?.source !== 'agent' || !canRemove)) {
+        // A press on a picked option leaves its tag; a key on a tag, or an agent, takes one off here.
+        const byKey = details?.reason === 'remove-press';
+        const mayRemove = canRemove && (byKey || details?.source === 'agent');
+        if (removed.length > 0 && added.length === 0 && !mayRemove) {
             details.cancel?.();
             return;
         }
-        if (details?.source === 'agent') {
+        if (mayRemove) {
             removed.forEach((text) => {
-                removeAt(latestTags.current.findIndex((tag) => same(textOf(tag), text)), { reason: 'imperative' });
+                removeAt(
+                    latestTags.current.findIndex((tag) => same(textOf(tag), text)),
+                    byKey ? { reason: 'remove-press', event: details.event } : { reason: 'imperative' },
+                );
             });
         }
         if (added.length > 0) {
@@ -644,7 +667,7 @@ const TagInput = ({
     };
 
     const handleQueryChange = (text, details) => {
-        if (details?.reason === 'input-change') {
+        if (details?.reason === 'input-change' || details?.reason === 'reset') {
             setFilter(text);
         }
     };
@@ -728,11 +751,6 @@ const TagInput = ({
         if (event.key === 'Tab' && !event.shiftKey && listOpen && (gripRef.current || moreRef.current)) {
             event.preventDefault();
             (gripRef.current ?? moreRef.current).focus();
-            return;
-        }
-        if (event.key === 'Backspace' && !filter && latestTags.current.length > 0) {
-            event.preventDefault();
-            removeAt(latestTags.current.length - 1);
             return;
         }
         if (!listOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
@@ -881,18 +899,21 @@ const TagInput = ({
                             className="plus-tag-input__tags"
                         >
                             {currentTags.map((tag, index) => {
-                                const text = textOf(tag);
-                                return (
+                                const chip = (chipProps) => (
                                     <Tag
-                                        key={`${index}-${text}`}
+                                        {...chipProps}
+                                        className="plus-tag-input__tag"
                                         color={tagColorOf(typeof tag === 'object' ? tag.color : undefined)}
                                         isRemovable={canRemove}
                                         isLoading={typeof tag === 'object' && Boolean(tag.pending)}
-                                        onAfterRemoveAction={canRemove ? () => removeAt(index) : undefined}
+                                        onAfterRemoveAction={canRemove ? (_, event) => removeByButton(index, event) : undefined}
                                     >
-                                        {text}
+                                        {textOf(tag)}
                                     </Tag>
                                 );
+                                return canRemove
+                                    ? <ComboboxChip key={tagKeys[index]} value={comboboxValue[index]} render={chip} />
+                                    : React.cloneElement(chip(), { key: tagKeys[index] });
                             })}
                         </TagGroup>
                     )}
@@ -900,7 +921,6 @@ const TagInput = ({
                         {...props}
                         ref={inputRef}
                         id={fieldId}
-                        name={name}
                         type="text"
                         className="plus-field__control plus-tag-input__entry"
                         aria-required={required || undefined}
@@ -937,6 +957,8 @@ const TagInput = ({
                 query={filter}
                 onQueryChange={handleQueryChange}
                 value={comboboxValue}
+                // What a form reset goes back to; a parent that controls the tags answers a reset itself.
+                defaultValue={isControlled ? undefined : startingTags.map(textOf)}
                 items={toListItems(listOptions)}
                 open={listOpen}
                 onOpenChange={layer.onOpenChange}
@@ -979,6 +1001,9 @@ const TagInput = ({
                     />
                 </OptionListSurface>
             </Combobox>
+            {name && currentTags.map((tag, index) => (
+                <input key={tagKeys[index]} type="hidden" name={name} value={valueOf(tag)} disabled={disabled} />
+            ))}
             <FieldCaption messageId={messageId} message={message} tone={tone} />
             {menuOption && listOpen && (
                 <AnchoredListboxSurface
@@ -1058,6 +1083,7 @@ const tagShape = PropTypes.oneOfType([
 
 TagInput.propTypes = {
     id: PropTypes.string,
+    /** Submits each picked tag's `value` under this name. */
     name: PropTypes.string,
     /** Names the field. Give every TagInput one. */
     label: PropTypes.node,

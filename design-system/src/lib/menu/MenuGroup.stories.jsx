@@ -46,15 +46,22 @@ export const KeyboardNavigation = () => (
     </MenuGroup>
 );
 
-/** ArrowDown/ArrowUp move focus between items, wrapping at the ends. */
+/** The menu is one tab stop. Arrow keys move between rows and wrap at the ends; Home and End go to the first and last. */
 KeyboardNavigation.play = async ({ canvasElement }) => {
     const first = canvasElement.querySelector('#kbd-item-1');
     const second = canvasElement.querySelector('#kbd-item-2');
+    const third = canvasElement.querySelector('#kbd-item-3');
+    await expect([first, second, third].map((row) => row.tabIndex), 'one tab stop').toEqual([0, -1, -1]);
     first.focus();
     await userEvent.keyboard('{ArrowDown}');
-    await expect(document.activeElement).toBe(second);
-    await userEvent.keyboard('{ArrowUp}');
-    await expect(document.activeElement).toBe(first);
+    await expect(second).toHaveFocus();
+    await expect([first, second, third].map((row) => row.tabIndex), 'the stop follows focus').toEqual([-1, 0, -1]);
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    await expect(third).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    await expect(first).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    await expect(third).toHaveFocus();
 };
 
 export const Selected = () => (
@@ -227,7 +234,7 @@ export const Overflow = {
         await expectNoSilentClip(canvasElement);
         await expectInsideWell(canvasElement.querySelector('.plus-menu-group'), canvasElement.firstElementChild);
         await expect(Math.round(long.getBoundingClientRect().height)).toBe(Math.round(short.getBoundingClientRect().height));
-        await expect(short, 'a row that fits takes no tab stop').not.toHaveAttribute('tabindex');
+        await expect([long.tabIndex, short.tabIndex], 'one tab stop for the menu').toEqual([0, -1]);
         await expectFullTextReachable(canvasElement, long, LONG_SCHOOL);
     },
 };

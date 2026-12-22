@@ -66,6 +66,7 @@ import { fileURLToPath } from 'node:url';
 import { isEntry } from './lib/findings.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
 import { STALL_EXIT_CODE } from './lib/storybook-watchdog.mjs';
+import { AGENT_REPORT } from '../.storybook/agent-names.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -81,6 +82,16 @@ const JSON_ARG = argv.includes('--json') ? argv[argv.indexOf('--json') + 1] : nu
  * suite produces it — that is the whole of the classification.
  */
 export const A11Y_MARKER = 'to have no violations';
+
+/**
+ * The kinds of control (`tabs`, `card`) a story's page listed to an agent with
+ * no name, from the `agent-names` report `.storybook/agent-names.js` attaches.
+ * Today that is a report: it blocks once no story lists one, not before.
+ */
+const agentKinds = (test) => {
+  const unnamed = (test.meta?.reports ?? []).filter((r) => r?.type === AGENT_REPORT).flatMap((r) => r.result?.unnamed ?? []);
+  return [...new Set(unnamed.map((entry) => String(entry).split(/\s+/)[0]))].sort();
+};
 
 /** Recorded when axe reported a violation without a helpUrl to name it. */
 export const UNIDENTIFIED_RULE = '(unidentified-rule)';
@@ -174,6 +185,7 @@ function runSuite() {
  */
 export function classify(report, root = REPO_ROOT) {
   const a11y = {};
+  const agent = {};
   const blocking = [];
 
   for (const file of report.testResults ?? []) {
@@ -188,8 +200,10 @@ export function classify(report, root = REPO_ROOT) {
     }
 
     for (const test of file.assertionResults ?? []) {
-      if (test.status !== 'failed') continue;
       const key = `${rel}::${test.fullName ?? test.title}`;
+      const kinds = agentKinds(test);
+      if (kinds.length) agent[key] = kinds;
+      if (test.status !== 'failed') continue;
       for (const message of test.failureMessages ?? []) {
         if (!message.includes(A11Y_MARKER)) {
           blocking.push({ where: key, message });
@@ -207,6 +221,7 @@ export function classify(report, root = REPO_ROOT) {
 
   return {
     a11y,
+    agent,
     blocking,
     totals: {
       files: (report.testResults ?? []).length,
@@ -377,9 +392,10 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
   const out = (text) => lines.push({ stream: 'out', text });
   const err = (text) => lines.push({ stream: 'err', text });
 
-  const { a11y, blocking, totals } = classify(report, root);
+  const { a11y, agent, blocking, totals } = classify(report, root);
   const rules = ruleCounts(a11y);
   const violatingStories = Object.keys(a11y).length;
+  const unnamedStories = Object.keys(agent).length;
 
   out(
     `\n${'─'.repeat(72)}\n` +
@@ -388,7 +404,12 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
       (seconds === null ? '' : ` · ${seconds.toFixed(0)}s`) +
       `\n[storybook] ${blocking.length} blocking failure(s) · ` +
       `${violatingStories} stor${violatingStories === 1 ? 'y' : 'ies'} with a11y violations ` +
-      `across ${Object.keys(rules).length} rule(s)`,
+      `across ${Object.keys(rules).length} rule(s)` +
+      `\n[storybook] rendered agent check (a report until it reaches zero): ${unnamedStories} of ${totals.tests} ` +
+      `stor${unnamedStories === 1 ? 'y lists' : 'ies list'} a control an agent can't name` +
+      (unnamedStories
+        ? ` · by kind: ${Object.entries(ruleCounts(agent)).map(([kind, n]) => `${kind} (${n})`).join(' · ')}`
+        : ''),
   );
 
   // A run that ran no tests at all is the emptiest version of the same defect the

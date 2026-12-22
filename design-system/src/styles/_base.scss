@@ -130,7 +130,7 @@ textarea {
     line-height: inherit;
 }
 
-/* Every PLUS component uses the product font family; non-inline component roots default to body-default. */
+/* Every PLUS component uses the product font family, except inside code, which keeps the code family; non-inline component roots default to body-default. */
 :where([class^="plus-"], [class*=" plus-"]):not(
     .plus-icon,
     .fa-solid,
@@ -138,7 +138,9 @@ textarea {
     .fa-brands,
     .fas,
     .far,
-    .fab
+    .fab,
+    pre *,
+    code *
 ) {
     font-family: var(--type-family-body);
 }
