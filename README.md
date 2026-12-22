@@ -92,3 +92,28 @@ Pictures for the Core library update. This branch is for review only and never m
 - [timeline](new-sets/timeline.webp)
 - [tree](new-sets/tree.webp)
 - [waterfall](new-sets/waterfall.webp)
+
+## Docs pass, 22 December
+
+Pages corrected after every Core docs page was looked at. Names ending in BEFORE are the earlier state.
+
+- [ai-sources-set](docs-pass/ai-sources-set.webp)
+- [ai-sources-page](docs-pass/ai-sources-page.webp)
+- [ai-message-page](docs-pass/ai-message-page.webp)
+- [ai-feedback-anatomy](docs-pass/ai-feedback-anatomy.webp)
+- [search-field-set](docs-pass/search-field-set.webp)
+- [search-field-page](docs-pass/search-field-page.webp)
+- [logos-page](docs-pass/logos-page.webp)
+- [label-and-caption-page](docs-pass/label-and-caption-page.webp)
+- [rating-recorded](docs-pass/rating-recorded.webp)
+- [status-tag-menu](docs-pass/status-tag-menu.webp)
+- [date-tag-calendar](docs-pass/date-tag-calendar.webp)
+- [loading-menu-row](docs-pass/loading-menu-row.webp)
+- [button-group-name](docs-pass/button-group-name.webp)
+- [sidebar-anatomy](docs-pass/sidebar-anatomy.webp)
+- [ai-sources-clipped-BEFORE](docs-pass/ai-sources-clipped-BEFORE.webp)
+- [logos-page-BEFORE](docs-pass/logos-page-BEFORE.webp)
+- [label-and-caption-BEFORE](docs-pass/label-and-caption-BEFORE.webp)
+- [status-tag-BEFORE](docs-pass/status-tag-BEFORE.webp)
+- [date-tag-BEFORE](docs-pass/date-tag-BEFORE.webp)
+- [ai-message-BEFORE](docs-pass/ai-message-BEFORE.webp)
