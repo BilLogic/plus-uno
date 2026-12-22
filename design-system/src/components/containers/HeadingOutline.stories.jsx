@@ -86,7 +86,7 @@ CardTitles.play = async ({ canvasElement }) => {
 export const ModalTitle = () => (
     <Modal
         open
-        inline
+        inline="static"
         title="Edit session"
         description="Changes apply to every session in the series."
         onClose={() => {}}

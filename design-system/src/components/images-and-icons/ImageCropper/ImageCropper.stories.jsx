@@ -66,7 +66,7 @@ export default {
 export const InUse = {
     render: () => (
         <Modal
-            inline
+            inline="static"
             open
             title="Crop your photo"
             width="6-col"

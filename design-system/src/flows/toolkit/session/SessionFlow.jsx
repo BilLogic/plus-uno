@@ -1,5 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, FlagGroup, Icon, Sidebar, Frame } from '@/components';
@@ -26,7 +25,7 @@ import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
-import { FrameOverlay } from '../../shared/FrameOverlay.jsx';
+import { OverFrame } from '../../shared/FrameOverlay.jsx';
 import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
 import { reportChangeText, RosterOutcomes, rosterTagOf, shownAs, WalkInPrompt } from './RosterChangesSection.jsx';
@@ -175,7 +174,6 @@ export const SessionFlowBody = ({
     const [popup, setPopup] = useState(() => (initialPopup
         ? { student: rosterOf(session).find((s) => s.id === initialPopup.studentId), open: true, key: 1, opener: null, preset: initialPopup }
         : null));
-    const overlay = useContext(FrameOverlay);
     const root = useRef(null);
     const focusAfterRender = useRef(null);
     // Set by a move the tutor makes, so the stage's title takes focus once it is drawn; never on first open.
@@ -339,19 +337,6 @@ export const SessionFlowBody = ({
         });
     };
 
-    // The pop-up covers the page while it is open: everything behind it is inert, the host's whole Frame when it has one.
-    const showPopup = (next) => {
-        setPopup(next);
-        overlay?.setCovered(Boolean(next.open));
-    };
-    useEffect(() => () => overlay?.setCovered(false), [overlay]);
-    // A story that opens on a pop-up covers the page from the first draw.
-    useEffect(() => {
-        if (initialPopup) overlay?.setCovered(true);
-        // Once, on first draw.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
     /** Focus on a student's row action, Notes and goals, once the row is drawn with the name it has then. */
     const focusRowAction = (studentId) => {
         focusAfterRender.current = () => {
@@ -367,7 +352,7 @@ export const SessionFlowBody = ({
     const openStudent = (student) => {
         attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
         setFlags([]);
-        showPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement });
+        setPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement });
         onOpenStudent?.(student);
     };
 
@@ -384,7 +369,7 @@ export const SessionFlowBody = ({
                 .find((button) => button.getAttribute('aria-label') === label);
             (opener?.isConnected && opener !== opener.ownerDocument.body ? opener : row)?.focus();
         };
-        showPopup({ ...popup, open: false });
+        setPopup({ ...popup, open: false });
     };
 
     // The Flag a saved preferred name raises: Undo puts back the name it had before, and focus goes to the student's row.
@@ -524,7 +509,6 @@ export const SessionFlowBody = ({
         focusAfterRender.current = () => root.current?.querySelector(`[data-roster-tag="${studentId}"] [tabindex="0"]`)?.focus();
     };
 
-    const covered = Boolean(popup?.open);
     // The pop-up shows the student as the rows do now, so a finished check-in shows Checked at once.
     const popupStudent = popup && (students.find((s) => s.id === popup.student.id) ?? popup.student);
     const fixtureGoals = popupStudent ? STUDENT_GOALS[popupStudent.id] : undefined;
@@ -632,29 +616,26 @@ export const SessionFlowBody = ({
     );
 
     // Drawn in place, the pop-up covers the view's own positioned box; on a host's layer, the host's.
-    const inPlace = !overlay?.host;
+    const popupLayer = <OverFrame>{studentPopup}</OverFrame>;
     const page = (
         <div ref={root} data-session-view style={{ display: 'contents' }}>
-            <div inert={(inPlace && !hasOwnFrame && covered) || undefined} aria-hidden={(inPlace && !hasOwnFrame && covered) || undefined} style={{ display: 'contents' }}>
-                {content}
-            </div>
-            {inPlace && !hasOwnFrame ? studentPopup : null}
+            {content}
+            {hasOwnFrame ? null : popupLayer}
             {flags.length ? <FlagGroup position="top-end" containerPosition="absolute" data-testid="session-flags" flags={flags} /> : null}
         </div>
     );
-    const hostPopup = overlay?.host && studentPopup ? createPortal(studentPopup, overlay.host) : null;
 
-    if (!hasOwnFrame) return <>{page}{hostPopup}</>;
+    if (!hasOwnFrame) return page;
 
     return (
         <div style={{ blockSize: '100%', position: 'relative' }}>
-            {/* The student pop-up covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
-            <div inert={(inPlace && covered) || undefined} aria-hidden={(inPlace && covered) || undefined} style={{ blockSize: '100%' }}>
+            {/* The student pop-up draws after the Frame and covers all of it. */}
+            <div style={{ blockSize: '100%' }}>
                 <Frame surfaceDirect toggleInPage={isReflect} sidebarDocked sidebar={sidebar}>
                     {page}
                 </Frame>
             </div>
-            {inPlace ? studentPopup : hostPopup}
+            {popupLayer}
         </div>
     );
 };

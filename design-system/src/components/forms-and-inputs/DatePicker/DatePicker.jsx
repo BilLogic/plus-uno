@@ -66,7 +66,8 @@ const splitRange = (text) => text.split(text.includes('/') ? /\s*[–—-]\s*/ :
  * the bounds and the month.
  *
  * - **Typing:** the field takes a date with its full year, month first:
- *   10/21/2026, 10-21-2026, 10212026, 2026-10-21 or Oct 21, 2026 (and, with
+ *   10/21/2026, 10-21-2026, 10212026, 2026-10-21, Oct 21, 2026 or
+ *   October 21, 2026 (and, with
  *   `range`, two dates joined by a dash), and shows MM/DD/YYYY. It is checked
  *   when you press Enter or leave the field: a real day inside
  *   `minDate`…`maxDate` is picked, anything else is kept as typed and marked
