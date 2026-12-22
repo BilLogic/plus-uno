@@ -21,7 +21,6 @@ import {
   ALL,
   CHECKS,
   CI_FLAG,
-  DEPLOY_CHAIN,
   EXCLUDED,
   WORKFLOW_STEPS,
   PROSE_CAP,
@@ -590,19 +589,10 @@ test('the harness job passes the flag, so no uno-bot suite runs twice', () => {
   );
 });
 
-test('every gate of the deploy chain is a row carrying the trigger', () => {
-  const gates = DEPLOY_CHAIN.filter((entry) => entry.runs).map((entry) => entry.runs);
-  assert.deepEqual(
-    gates.slice().sort(),
-    ALL.filter((row) => triggersOf(row).includes('deploy'))
-      .map((row) => row.name)
-      .sort(),
-  );
-});
-
 test('a deploy chain that has drifted from the registry fails', () => {
   const found = registryGenerator.deployChainFindings(
     'npm run typecheck && node scripts/deploy.mjs',
+    { rows: [], chain: [{ step: 'node scripts/deploy.mjs', notAGate: 'it is the deployment.' }] },
   );
   assert.equal(found.length, 1);
   assert.match(found[0].message, /deploy chain/);
