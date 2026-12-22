@@ -10,29 +10,40 @@
     align-items: flex-start;
     gap: var(--inline-lg);
 
-    > :first-child {
+    &:not(.plus-home-columns--stacked) > :first-child {
         flex: 2 1 0;
         min-inline-size: min(100%, calc(var(--width-1400) * 2));
     }
 
-    > :last-child {
+    &:not(.plus-home-columns--stacked) > :last-child {
         flex: 1 1 0;
         min-inline-size: min(100%, var(--width-2000));
     }
 }
 
 /*
- * Under the grid's split floor the page reads as one list: the columns give up
- * their boxes, and the card that opens each one leads, so Next 5 days sits
- * right under Next session. 728 is the content width where the main column's
- * 8 of 12 columns reach 480; a container query cannot read a token.
+ * Where the columns would wrap, Home's page lays its cards out as one list in
+ * reading order (`useHomeStacked`), so Next 5 days sits right under Next
+ * session and the DOM matches the picture.
+ */
+.plus-home-columns--stacked {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: var(--stack-lg);
+}
+
+/*
+ * The other stages keep two boxes in the DOM. Under the grid's split floor
+ * they give up their boxes and the card that opens each one leads. 728 is the
+ * content width where the main column's 8 of 12 columns reach 480; a container
+ * query cannot read a token.
  */
 .plus-home-fit {
     container: plus-home / inline-size;
 }
 
 @container plus-home (width < 728px) {
-    .plus-home-columns {
+    .plus-home-columns:not(.plus-home-columns--stacked) {
         flex-flow: column nowrap;
         align-items: stretch;
         gap: var(--stack-lg);
