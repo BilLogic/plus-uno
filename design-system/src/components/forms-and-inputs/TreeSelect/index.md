@@ -92,7 +92,8 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 
 ## Accessibility
 
-- **Keyboard matches what is visible.** Down, Enter, and Space on the field open the tree. Inside the tree, Up and Down move between visible rows only, Home and End jump to the first and last visible rows, Right opens a branch or steps in, Left closes an open branch or steps out, typing a letter jumps to a matching option, asterisk opens sibling branches, Enter or Space picks or checks a row, and Escape closes the popup and returns focus to the field.
+- **Keyboard matches what is visible.** Down, Enter, and Space on the field open the tree. Inside the tree, Up and Down move between visible rows only, Home and End jump to the first and last visible rows, Right opens a branch or steps in, Left closes an open branch or steps out, typing a letter jumps to a matching option, asterisk opens sibling branches, Enter or Space picks or checks a row, and Escape closes the popup.
+- **Focus comes back to the field** after a pick, Escape or a press on the empty page. Tab from the field goes into the open tree, and past it to whatever follows the field.
 - **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
 - **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
 - **Agents can read and set the closed field.** Even while closed, the field exposes its value, flat options list (with parent and disabled state), open state, multiple flag, disabled, invalid, and required flags, along with actions to open, close, and set its value.
