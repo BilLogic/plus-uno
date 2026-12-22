@@ -136,16 +136,6 @@ Tokens one component (including containers) owns, named for it.
 --cropper-handle-size  /* Width and height of a resize handle in an Image cropper. */
 --cropper-max-height  /* Tallest a picture is drawn in an Image cropper. */
 --cropper-radius  /* Corner rounding of the picture area in an Image cropper. */
---dialog-body-min-height  /* Minimum height of a Dialog's body, so a short body does not collapse the dialog. */
---dialog-inline-lg  /* Horizontal gap between columns in a Dialog. */
---dialog-inline-md  /* Horizontal gap between the actions in a Dialog footer. */
---dialog-inline-sm  /* Horizontal gap between small items in a Dialog header or footer. */
---dialog-pad  /* Padding on every side of a Dialog. */
---dialog-radius  /* Corner rounding of a Dialog. */
---dialog-shadow  /* Shadow of a Dialog. */
---dialog-stack-lg  /* Vertical gap between blocks in a Dialog's body. */
---dialog-stack-md  /* Vertical gap between a Dialog's header, body and footer. */
---dialog-stack-sm  /* Vertical gap between a Dialog's title and its description or tabs. */
 --field-gap  /* Horizontal gap between slots inside a field. */
 --file-item-height  /* Fixed height of a FileItem row across queued, uploading, done and error states. */
 --flag-min-height  /* Minimum height of a Flag. */
@@ -420,8 +410,8 @@ The templates on the page frame, per breakpoint: page, section, card, table, ove
 --modal-inline-lg  /* Horizontal gap between columns in a Modal. */
 --modal-inline-md  /* Horizontal gap between the actions in a Modal footer. */
 --modal-inline-sm  /* Horizontal gap between small items in a Modal row. */
---modal-stack-lg  /* Vertical gap between a Modal's header, body and footer. */
---modal-stack-md  /* Vertical gap between blocks in a Modal's body. */
+--modal-stack-lg  /* Vertical gap between groups of fields in a Modal's body. */
+--modal-stack-md  /* Vertical gap between a Modal's header, body and footer, and between related fields in its body. */
 --modal-stack-sm  /* Vertical gap between a Modal's title and its description. */
 --page-pad  /* Padding around a Page's content at the current breakpoint. */
 --page-stack-lg  /* Vertical gap between major regions of a Page. */

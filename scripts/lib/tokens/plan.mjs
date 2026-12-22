@@ -269,8 +269,8 @@ export const TOKEN_LADDER = [
   // ─── Components / Containers / Modal (with Dialog) ───────────────────
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-pad', old: null, value: '--space-125', use: 'Padding on every side of a Modal.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-stack-sm', old: '--modal-stack-sm', use: 'Vertical gap between a Modal\'s title and its description.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-stack-md', old: '--modal-stack-md', use: 'Vertical gap between blocks in a Modal\'s body.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-stack-lg', old: '--modal-stack-lg', use: 'Vertical gap between a Modal\'s header, body and footer.' },
+  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-stack-md', old: '--modal-stack-md', use: 'Vertical gap between a Modal\'s header, body and footer, and between related fields in its body.' },
+  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-stack-lg', old: '--modal-stack-lg', use: 'Vertical gap between groups of fields in a Modal\'s body.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-inline-sm', old: '--modal-inline-sm', use: 'Horizontal gap between small items in a Modal row.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-inline-md', old: '--modal-inline-md', use: 'Horizontal gap between the actions in a Modal footer.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-inline-lg', old: '--modal-inline-lg', use: 'Horizontal gap between columns in a Modal.' },
@@ -281,16 +281,6 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-width-10-col', old: null, ref: '637px', at: { '(min-width: 1024px)': '851px', '(min-width: 1440px)': '1064px' }, use: 'Width of a large Modal, such as a table or a long form.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-body-min-height', old: null, ref: 'var(--height-500)', use: 'Minimum height of a Modal\'s body, so a short body does not collapse the dialog.' },
   { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--modal-shadow', old: null, ref: 'var(--ds-shadow-blocking)', codeOnly: true, use: 'Shadow of a Modal on its Blanket.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-pad', old: null, ref: 'var(--space-125)', use: 'Padding on every side of a Dialog.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-stack-sm', old: null, ref: 'var(--space-050)', use: 'Vertical gap between a Dialog\'s title and its description or tabs.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-stack-md', old: null, ref: 'var(--space-100)', use: 'Vertical gap between a Dialog\'s header, body and footer.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-stack-lg', old: null, ref: 'var(--space-150)', use: 'Vertical gap between blocks in a Dialog\'s body.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-inline-sm', old: null, ref: 'var(--space-050)', use: 'Horizontal gap between small items in a Dialog header or footer.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-inline-md', old: null, ref: 'var(--space-100)', use: 'Horizontal gap between the actions in a Dialog footer.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-inline-lg', old: null, ref: 'var(--space-150)', use: 'Horizontal gap between columns in a Dialog.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-radius', old: null, ref: 'var(--radius-xxl)', use: 'Corner rounding of a Dialog.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-body-min-height', old: null, ref: 'var(--height-500)', use: 'Minimum height of a Dialog\'s body, so a short body does not collapse the dialog.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Modal', new: '--dialog-shadow', old: null, ref: 'var(--ds-shadow-blocking)', use: 'Shadow of a Dialog.' },
 
   // ─── Components / Containers / Popup ─────────────────────────────────
   { tier: 'components', group: 'Containers', subgroup: 'Popup', new: '--popup-pad', old: '--popup-pad', use: 'Padding inside a Popup.' },
@@ -577,6 +567,8 @@ export const TOKEN_LADDER = [
  *    No target is a primitive (`plan.test.mjs`).
  *  - `--element-{pad|gap|radius}-{default|compact}`: the role tokens this
  *    plan's first pass wrote; no "roles" concept survives (Bill, 2026-11-04).
+ *  - `--dialog-*`: a Dialog draws on the Modal tokens, so its own set, equal
+ *    to theirs in every value, is gone.
  */
 export const RETIRED_RENAMES = {
   '--size-element-pad-x-lg': '--pad-x-lg',
@@ -627,6 +619,16 @@ export const RETIRED_RENAMES = {
   '--popup-width-sm': '--popup-width-3-col',
   '--popup-width-md': '--popup-width-4-col',
   '--popup-width-lg': '--popup-width-4-col',
+  '--dialog-pad': '--modal-pad',
+  '--dialog-stack-sm': '--modal-stack-sm',
+  '--dialog-stack-md': '--modal-stack-md',
+  '--dialog-stack-lg': '--modal-stack-lg',
+  '--dialog-inline-sm': '--modal-inline-sm',
+  '--dialog-inline-md': '--modal-inline-md',
+  '--dialog-inline-lg': '--modal-inline-lg',
+  '--dialog-radius': '--modal-radius',
+  '--dialog-body-min-height': '--modal-body-min-height',
+  '--dialog-shadow': '--modal-shadow',
 };
 
 /**

@@ -170,16 +170,6 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Containers | Modal | `--modal-width-10-col` |  |
 | Containers | Modal | `--modal-body-min-height` |  |
 | Containers | Modal | `--modal-shadow` |  |
-| Containers | Modal | `--dialog-pad` |  |
-| Containers | Modal | `--dialog-stack-sm` |  |
-| Containers | Modal | `--dialog-stack-md` |  |
-| Containers | Modal | `--dialog-stack-lg` |  |
-| Containers | Modal | `--dialog-inline-sm` |  |
-| Containers | Modal | `--dialog-inline-md` |  |
-| Containers | Modal | `--dialog-inline-lg` |  |
-| Containers | Modal | `--dialog-radius` |  |
-| Containers | Modal | `--dialog-body-min-height` |  |
-| Containers | Modal | `--dialog-shadow` |  |
 | Containers | Popup | `--popup-pad` (declared elsewhere) |  |
 | Containers | Popup | `--flag-width` (declared elsewhere) |  |
 | Containers | Popup | `--flag-stack` (declared elsewhere) |  |

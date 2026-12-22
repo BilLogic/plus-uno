@@ -12573,7 +12573,7 @@
 					"| 8-col | A short form. | 515 · 685 · 856 |\n",
 					"| 10-col | A table or an editor. | 637 · 851 · 1064 |\n",
 					"\n",
-					"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--dialog-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
+					"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
 					"\n",
 					"The width grows with the screen, never shrinks, and ignores the Sidebar. The\n",
 					"height hugs its content up to the screen's height;\n",
@@ -12712,7 +12712,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dialog-body-min-height` · `--dialog-inline-sm` · `--dialog-pad` · `--dialog-radius` · `--dialog-shadow` · `--dialog-stack-md` · `--dialog-stack-sm` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--modal-body-ring-room` · `--modal-max-height` · `--plus-overlay-max-height`\n",
+					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--modal-body-min-height` · `--modal-body-ring-room` · `--modal-inline-sm` · `--modal-max-height` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-max-height`\n",
 					"\n",
 					"From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -12757,7 +12757,7 @@
 						"| 8-col | A short form. | 515 · 685 · 856 |\n",
 						"| 10-col | A table or an editor. | 637 · 851 · 1064 |\n",
 						"\n",
-						"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--dialog-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
+						"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
 						"\n",
 						"The width grows with the screen, never shrinks, and ignores the Sidebar. The\n",
 						"height hugs its content up to the screen's height;\n",
@@ -23528,7 +23528,7 @@
 					"| 8-col | A short form. | 515 · 685 · 856 |\n",
 					"| 10-col | A table or an editor. | 637 · 851 · 1064 |\n",
 					"\n",
-					"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--dialog-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
+					"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
 					"\n",
 					"The width grows with the screen, never shrinks, and ignores the Sidebar. The\n",
 					"height hugs its content up to the screen's height;\n",
@@ -23870,7 +23870,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--blanket-max-height-modal` · `--blanket-pad-x` · `--blanket-pad-y` · `--ds-blanket` · `--layer-blanket` · `--layer-modal` · `--modal-body-min-height` · `--modal-inline-sm` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-origin` · `--plus-overlay-screen` · `--plus-overlay-screen-height` · `--transform-origin`\n",
+					"`--blanket-max-height-modal` · `--blanket-pad-x` · `--blanket-pad-y` · `--ds-blanket` · `--layer-blanket` · `--layer-modal` · `--modal-shadow` · `--modal-stack-md` · `--plus-overlay-origin` · `--plus-overlay-screen` · `--plus-overlay-screen-height` · `--transform-origin`\n",
 					"\n",
 					"From `design-system/src/components/containers/Modal/Modal.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -49064,7 +49064,7 @@
 					"| 8-col | A short form. | 515 · 685 · 856 |\n",
 					"| 10-col | A table or an editor. | 637 · 851 · 1064 |\n",
 					"\n",
-					"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--dialog-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
+					"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
 					"\n",
 					"The width grows with the screen, never shrinks, and ignores the Sidebar. The\n",
 					"height hugs its content up to the screen's height;\n",
@@ -75225,76 +75225,6 @@
 			"intent": "Corner rounding of the picture area in an Image cropper."
 		},
 		{
-			"name": "--dialog-body-min-height",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--height-500)",
-			"intent": "Minimum height of a Dialog's body, so a short body does not collapse the dialog."
-		},
-		{
-			"name": "--dialog-inline-lg",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-150)",
-			"intent": "Horizontal gap between columns in a Dialog."
-		},
-		{
-			"name": "--dialog-inline-md",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-100)",
-			"intent": "Horizontal gap between the actions in a Dialog footer."
-		},
-		{
-			"name": "--dialog-inline-sm",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-050)",
-			"intent": "Horizontal gap between small items in a Dialog header or footer."
-		},
-		{
-			"name": "--dialog-pad",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-125)",
-			"intent": "Padding on every side of a Dialog."
-		},
-		{
-			"name": "--dialog-radius",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--radius-xxl)",
-			"intent": "Corner rounding of a Dialog."
-		},
-		{
-			"name": "--dialog-shadow",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--ds-shadow-blocking)",
-			"intent": "Shadow of a Dialog."
-		},
-		{
-			"name": "--dialog-stack-lg",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-150)",
-			"intent": "Vertical gap between blocks in a Dialog's body."
-		},
-		{
-			"name": "--dialog-stack-md",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-100)",
-			"intent": "Vertical gap between a Dialog's header, body and footer."
-		},
-		{
-			"name": "--dialog-stack-sm",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-050)",
-			"intent": "Vertical gap between a Dialog's title and its description or tabs."
-		},
-		{
 			"name": "--dropdown-menu-max-height",
 			"tier": "component",
 			"group": "Frame and Layer Tokens",
@@ -79351,14 +79281,14 @@
 			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-150)",
-			"intent": "Vertical gap between a Modal's header, body and footer."
+			"intent": "Vertical gap between groups of fields in a Modal's body."
 		},
 		{
 			"name": "--modal-stack-md",
 			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
-			"intent": "Vertical gap between blocks in a Modal's body."
+			"intent": "Vertical gap between a Modal's header, body and footer, and between related fields in its body."
 		},
 		{
 			"name": "--modal-stack-sm",
@@ -90072,7 +90002,7 @@
 				"| 8-col | A short form. | 515 · 685 · 856 |\n",
 				"| 10-col | A table or an editor. | 637 · 851 · 1064 |\n",
 				"\n",
-				"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--dialog-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
+				"`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.\n",
 				"\n",
 				"The width grows with the screen, never shrinks, and ignores the Sidebar. The\n",
 				"height hugs its content up to the screen's height;\n",
@@ -90414,7 +90344,7 @@
 				"\n",
 				"## Tokens touched\n",
 				"\n",
-				"`--blanket-max-height-modal` · `--blanket-pad-x` · `--blanket-pad-y` · `--ds-blanket` · `--layer-blanket` · `--layer-modal` · `--modal-body-min-height` · `--modal-inline-sm` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-origin` · `--plus-overlay-screen` · `--plus-overlay-screen-height` · `--transform-origin`\n",
+				"`--blanket-max-height-modal` · `--blanket-pad-x` · `--blanket-pad-y` · `--ds-blanket` · `--layer-blanket` · `--layer-modal` · `--modal-shadow` · `--modal-stack-md` · `--plus-overlay-origin` · `--plus-overlay-screen` · `--plus-overlay-screen-height` · `--transform-origin`\n",
 				"\n",
 				"From `design-system/src/components/containers/Modal/Modal.scss`. Override these through the token layer, never with a literal."
 			]

@@ -7,7 +7,7 @@
 @use '../../../styles/state' as *;
 
 .plus-dialog {
-    @include screen-grid-width(var(--dialog-pad));
+    @include screen-grid-width(var(--modal-pad));
     --plus-overlay-span: 6;
 
     background-color: var(--ds-surface-material-overlay);
@@ -15,12 +15,12 @@
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
     color: var(--ds-text);
-    border-radius: var(--dialog-radius);
-    box-shadow: var(--dialog-shadow);
+    border-radius: var(--modal-radius);
+    box-shadow: var(--modal-shadow);
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-stack-md);
-    padding: var(--dialog-pad);
+    gap: var(--modal-stack-md);
+    padding: var(--modal-pad);
     overflow: hidden;
     max-height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
     box-sizing: border-box;
@@ -62,14 +62,14 @@
 .plus-dialog-header-group {
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-stack-sm);
+    gap: var(--modal-stack-sm);
     flex-shrink: 0;
 }
 
 .plus-dialog-header {
     display: flex;
     align-items: center;
-    gap: var(--dialog-inline-sm);
+    gap: var(--modal-inline-sm);
     flex-shrink: 0;
 }
 
@@ -80,7 +80,7 @@
 .plus-dialog-heading {
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-stack-sm);
+    gap: var(--modal-stack-sm);
     flex: 1;
     min-width: 0;
 }
@@ -108,7 +108,7 @@
 .plus-dialog-header-actions {
     display: flex;
     align-items: center;
-    gap: var(--dialog-inline-sm);
+    gap: var(--modal-inline-sm);
     flex-shrink: 0;
 }
 
@@ -128,7 +128,7 @@
 
 .plus-dialog-body {
     flex: 1 1 auto;
-    min-height: var(--dialog-body-min-height);
+    min-height: var(--modal-body-min-height);
     overflow-y: auto;
     overflow-x: hidden;
     // The body scrolls, so it clips what is drawn past its edge, and a field as
@@ -155,7 +155,7 @@
 .plus-dialog-skeleton {
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-stack-md);
+    gap: var(--modal-stack-md);
 }
 
 .plus-dialog-footer {
@@ -163,6 +163,6 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: var(--dialog-inline-sm);
+    gap: var(--modal-inline-sm);
     border-radius: 0;
 }
