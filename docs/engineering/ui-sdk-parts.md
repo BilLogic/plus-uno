@@ -76,8 +76,8 @@ mislead: use what this table names.
 | `drawer` | `Panel` |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group |
 | `file-input` | `FileUpload` |
-| `pagination` | `Pagination`, written by hand |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
+| `pagination` | `Pagination`, written by hand |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker` |
