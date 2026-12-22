@@ -6,6 +6,7 @@ import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
@@ -95,24 +96,6 @@ const deriveState = (state, isLoading, rowCount) => {
     if (state && STATES.includes(state)) return state;
     if (isLoading) return rowCount > 0 ? 'refreshing' : 'loading';
     return rowCount > 0 ? 'default' : 'empty';
-};
-
-/** Whether the window is under the 768 desktop floor, where the footer drops its range. */
-const NARROW_QUERY = '(max-width: 767.98px)';
-const useNarrow = () => {
-    const [narrow, setNarrow] = useState(() => (
-        typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        && window.matchMedia(NARROW_QUERY).matches
-    ));
-    useEffect(() => {
-        if (typeof window.matchMedia !== 'function') return undefined;
-        const query = window.matchMedia(NARROW_QUERY);
-        const update = () => setNarrow(query.matches);
-        update();
-        query.addEventListener('change', update);
-        return () => query.removeEventListener('change', update);
-    }, []);
-    return narrow;
 };
 
 /**
@@ -347,7 +330,7 @@ const DynamicTable = ({
         loading: <><span aria-hidden="true"><Spinner size={24} /></span><span>Loading rows</span></>,
     }[bodyState] : null;
 
-    const narrow = useNarrow();
+    const narrow = useWindowNarrow();
     const rangeText = `${total === 0 ? 0 : start + 1}–${Math.min(start + rowsPerPage, total)} of ${total}${noun ? ` ${noun}` : ''}`;
     // One page shows the count alone: a pager that does nothing is not drawn.
     const pageSizeSelect = rowsPerPageOptions && onRowsPerPageChange ? (
@@ -368,7 +351,6 @@ const DynamicTable = ({
                     page={currentPage}
                     pageCount={pages}
                     onPageChange={(next) => api.setPage(next, 'item-press')}
-                    navigator={narrow ? 'text' : 'icon'}
                     // Two tables on a page need two pager landmarks with different names.
                     label={label ? `${label} pages` : undefined}
                 />
