@@ -57,15 +57,6 @@
     --modal-width-8-col: 515px;
     --modal-width-10-col: 637px;
     --modal-body-min-height: var(--height-500);
-    --dialog-pad: var(--space-125);
-    --dialog-stack-sm: var(--space-050);
-    --dialog-stack-md: var(--space-100);
-    --dialog-stack-lg: var(--space-150);
-    --dialog-inline-sm: var(--space-050);
-    --dialog-inline-md: var(--space-100);
-    --dialog-inline-lg: var(--space-150);
-    --dialog-radius: var(--radius-xxl);
-    --dialog-body-min-height: var(--height-500);
 
     /* Containers / Popup */
     --popup-radius: var(--radius-xl);
@@ -331,7 +322,6 @@
 
     /* Containers / Modal */
     --modal-shadow: var(--ds-shadow-blocking);
-    --dialog-shadow: var(--ds-shadow-blocking);
 
     /* Text and data display / Table */
     --table-empty-surface: var(--ds-surface-sunken);

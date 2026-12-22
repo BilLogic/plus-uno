@@ -474,15 +474,6 @@
       "Comment/replies-stack": "var(--comment-replies-stack)",
       "Count tag/ring-width": "var(--count-tag-ring-width)",
       "Count/tag-dot-size": "var(--count-tag-dot-size)",
-      "Dialog/body-min-height": "var(--dialog-body-min-height)",
-      "Dialog/inline-lg": "var(--dialog-inline-lg)",
-      "Dialog/inline-md": "var(--dialog-inline-md)",
-      "Dialog/inline-sm": "var(--dialog-inline-sm)",
-      "Dialog/pad": "var(--dialog-pad)",
-      "Dialog/radius": "var(--dialog-radius)",
-      "Dialog/stack-lg": "var(--dialog-stack-lg)",
-      "Dialog/stack-md": "var(--dialog-stack-md)",
-      "Dialog/stack-sm": "var(--dialog-stack-sm)",
       "Dropdown menu/max-height": "var(--dropdown-menu-max-height)",
       "Dropdown menu/max-width": "var(--dropdown-menu-max-width)",
       "Dropdown menu/min-width": "var(--dropdown-menu-min-width)",
@@ -1529,12 +1520,12 @@
     }
   },
   "validation": {
-    "scssTokenCount": 1287,
+    "scssTokenCount": 1277,
     "unknownTokens": [],
     "figmaVariableCoverage": {
       "total": 1321,
-      "resolved": 1319,
-      "percent": 100,
+      "resolved": 1310,
+      "percent": 99,
       "skippedCollections": [],
       "unresolved": [
         {
@@ -1542,6 +1533,78 @@
           "figmaVariable": "Date time picker/section-gap",
           "tried": [
             "--date-time-picker-section-gap"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/body-min-height",
+          "tried": [
+            "--dialog-body-min-height"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/inline-lg",
+          "tried": [
+            "--dialog-inline-lg"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/inline-md",
+          "tried": [
+            "--dialog-inline-md"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/inline-sm",
+          "tried": [
+            "--dialog-inline-sm"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/pad",
+          "tried": [
+            "--dialog-pad"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/radius",
+          "tried": [
+            "--dialog-radius"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/stack-lg",
+          "tried": [
+            "--dialog-stack-lg"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/stack-md",
+          "tried": [
+            "--dialog-stack-md"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Dialog/stack-sm",
+          "tried": [
+            "--dialog-stack-sm"
           ],
           "reason": "code syntax names a token the code does not have"
         }

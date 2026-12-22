@@ -184,7 +184,7 @@ const CORNERS = {
   popup: ['--popup-radius', 'Popup.scss'],
   flag: ['--popup-radius', 'Flag.scss'],
   tooltip: ['--radius-control-sm', 'Tooltip.scss'],
-  modal: ['--modal-radius', 'Modal.scss'],
+  modal: ['--modal-radius', 'Dialog.scss'],
   field: ['--radius-control-lg', 'FieldBox.scss'],
   sidebarRow: ['--frame-sidebar-row-radius', 'Sidebar.scss'],
   tab: ['--radius-control-md', 'Tabs.scss'],

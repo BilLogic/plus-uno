@@ -71,7 +71,7 @@ const NONE = [];
 const DEFAULT_SAVE_NOTE = () => Promise.resolve();
 const SUBLINE = { margin: 0, color: 'var(--ds-text-subtle)' };
 // The report's line sits under its title row, inside the header.
-const HEADER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--dialog-stack-sm)' };
+const HEADER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-sm)' };
 // A step above the tag group and the actions, so the groups sit further apart than the items inside them.
 const HEADER_ROW = { display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', minWidth: 0 };
 // Editing, the actions stay at the row's top, whatever grows under the field (a failed save's message), dropped by the label's line so they sit level with the field itself.

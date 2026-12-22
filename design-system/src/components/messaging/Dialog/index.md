@@ -37,7 +37,7 @@ many columns of the screen grid plus the dialog pad.
 | 8-col | A short form. | 515 · 685 · 856 |
 | 10-col | A table or an editor. | 637 · 851 · 1064 |
 
-`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--dialog-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
+`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
 
 The width grows with the screen, never shrinks, and ignores the Sidebar. The
 height hugs its content up to the screen's height;
@@ -176,7 +176,7 @@ Events: `onTabChange`, `onClose`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dialog-body-min-height` · `--dialog-inline-sm` · `--dialog-pad` · `--dialog-radius` · `--dialog-shadow` · `--dialog-stack-md` · `--dialog-stack-sm` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--modal-body-ring-room` · `--modal-max-height` · `--plus-overlay-max-height`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--modal-body-min-height` · `--modal-body-ring-room` · `--modal-inline-sm` · `--modal-max-height` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-max-height`
 
 From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these through the token layer, never with a literal.
 

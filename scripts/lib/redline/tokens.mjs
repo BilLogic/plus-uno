@@ -155,7 +155,7 @@ export function pageStack(options = {}) {
 
 /**
  * Corner radius values read from the token source: container radii
- * (`--card-radius`, `--modal-radius`, `--dialog-radius`, `--popup-radius`,
+ * (`--card-radius`, `--modal-radius`, `--popup-radius`,
  * `--table-radius`), button radii (`--button-radius-default`,
  * `--button-radius-compact`, `--button-radius-spacious`) and their control
  * heights (`--control-sm`, `--control-md`, `--control-xl`), control cap
@@ -166,12 +166,11 @@ export function pageStack(options = {}) {
 export function cornerRadii(options = {}) {
   const corpus = tokenCorpus({
     ...options,
-    prefix: ['--card-', '--modal-', '--dialog-', '--popup-', '--table-', '--button-', '--control-', '--radius-', '--pad-x-', '--focus-ring-', '--frame-sidebar-row-'],
+    prefix: ['--card-', '--modal-', '--popup-', '--table-', '--button-', '--control-', '--radius-', '--pad-x-', '--focus-ring-', '--frame-sidebar-row-'],
   });
   return {
     card: resolvePx(corpus, '--card-radius'),
     modal: resolvePx(corpus, '--modal-radius'),
-    dialog: resolvePx(corpus, '--dialog-radius'),
     popup: resolvePx(corpus, '--popup-radius'),
     table: resolvePx(corpus, '--table-radius'),
     buttonDefault: resolvePx(corpus, '--button-radius-default'),

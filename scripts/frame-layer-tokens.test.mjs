@@ -440,7 +440,7 @@ test('Dialog takes its 4 · 6 · 8 · 10 column widths from the shared screen gr
   assert.match(DIALOG_SCSS, /@use '[./]*styles\/screen-grid' as \*;/);
   const block = DIALOG_SCSS.match(/\n\.plus-dialog \{([\s\S]*?)\n\}/)?.[1];
   assert.ok(block, 'Dialog.scss has no .plus-dialog block');
-  assert.match(block, /@include screen-grid-width\(var\(--dialog-pad\)\);/);
+  assert.match(block, /@include screen-grid-width\(var\(--modal-pad\)\);/);
   assert.match(block, /--plus-overlay-span: 6;/);
   assert.match(DIALOG_SCSS, /\.plus-dialog-width-4-col \{\s*--plus-overlay-span: 4;/);
   assert.match(DIALOG_SCSS, /\.plus-dialog-width-8-col \{\s*--plus-overlay-span: 8;/);
@@ -511,6 +511,18 @@ test('Popup widths are the column steps, and the old size words read as retired'
   assert.match(use('--popup-width-3-col'), /profile menu/);
   assert.match(use('--popup-width-4-col'), /content/);
   assert.doesNotMatch(use('--popup-width-4-col'), /date picker/);
+});
+
+test('Dialog draws on the Modal tokens, and a planted old Dialog name is a finding', async () => {
+  const { TOKEN_LADDER } = await import('./lib/tokens/plan.mjs');
+  const { measure } = await import('./check-old-system.mjs');
+  assert.deepEqual(TOKEN_LADDER.filter((r) => r.new.startsWith('--dialog-')), []);
+  const retired = retiredRenames();
+  const file = 'design-system/src/components/X/X.scss';
+  for (const part of ['pad', 'stack-sm', 'stack-md', 'stack-lg', 'inline-sm', 'inline-md', 'inline-lg', 'radius', 'body-min-height', 'shadow']) {
+    assert.equal(retired.get(`--dialog-${part}`), `--modal-${part}`);
+    assert.equal(measure([{ path: file, text: `.x { gap: var(--dialog-${part}); }\n` }]).get(`size ${file}`)?.count, 1, `--dialog-${part}`);
+  }
 });
 
 test('no token, collection or source file sits on the retired templates tier, and a planted one fails', async () => {

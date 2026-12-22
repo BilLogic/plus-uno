@@ -73,7 +73,7 @@ test('every floating layer takes the overlay pair, and only the Modal blocks', (
  * Toast) take the overlay pair, `--ds-surface-overlay`
  * with `--ds-shadow-overlay`; the Frame's floating sidebar floats too, so it
  * takes the overlay pair. The Dialog and Modal sit on a Blanket, so
- * they take `--ds-surface-overlay` with `--ds-shadow-blocking` (`--dialog-shadow` / `--modal-shadow`).
+ * they take `--ds-surface-overlay` with `--ds-shadow-blocking` (`--modal-shadow`).
  * A card is on the raised pair or lifts while a clickable card is hovered or
  * dragged. Each row is one surface and the shadow its rule must name; a rule
  * that names another level, or a literal shadow, fails.

@@ -5429,15 +5429,6 @@
     --modal-width-8-col: 515px;
     --modal-width-10-col: 637px;
     --modal-body-min-height: var(--height-500);
-    --dialog-pad: var(--space-125);
-    --dialog-stack-sm: var(--space-050);
-    --dialog-stack-md: var(--space-100);
-    --dialog-stack-lg: var(--space-150);
-    --dialog-inline-sm: var(--space-050);
-    --dialog-inline-md: var(--space-100);
-    --dialog-inline-lg: var(--space-150);
-    --dialog-radius: var(--radius-xxl);
-    --dialog-body-min-height: var(--height-500);
     /* Containers / Popup */
     --popup-radius: var(--radius-xl);
     --popup-width-3-col: 200px; /* 3 · 4 screen-grid columns plus 2 × 16 popup pad at 768 · 1024 · 1440 */
@@ -5653,7 +5644,6 @@
     --blanket-fill: var(--ds-blanket);
     /* Containers / Modal */
     --modal-shadow: var(--ds-shadow-blocking);
-    --dialog-shadow: var(--ds-shadow-blocking);
     /* Text and data display / Table */
     --table-empty-surface: var(--ds-surface-sunken);
   }
@@ -6104,7 +6094,7 @@
         var(--content-max-width)
     );
     --plus-overlay-column: calc((var(--plus-overlay-grid) - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns));
-    width: calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--dialog-pad));
+    width: calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--modal-pad));
     flex-shrink: 0;
     box-sizing: border-box;
     --plus-overlay-span: 6;
@@ -6112,12 +6102,12 @@
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
     color: var(--ds-text);
-    border-radius: var(--dialog-radius);
-    box-shadow: var(--dialog-shadow);
+    border-radius: var(--modal-radius);
+    box-shadow: var(--modal-shadow);
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-stack-md);
-    padding: var(--dialog-pad);
+    gap: var(--modal-stack-md);
+    padding: var(--modal-pad);
     overflow: hidden;
     max-height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
     box-sizing: border-box;
@@ -6151,13 +6141,13 @@
   .plus-dialog-header-group {
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-stack-sm);
+    gap: var(--modal-stack-sm);
     flex-shrink: 0;
   }
   .plus-dialog-header {
     display: flex;
     align-items: center;
-    gap: var(--dialog-inline-sm);
+    gap: var(--modal-inline-sm);
     flex-shrink: 0;
   }
   .plus-dialog-header-custom {
@@ -6166,7 +6156,7 @@
   .plus-dialog-heading {
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-stack-sm);
+    gap: var(--modal-stack-sm);
     flex: 1;
     min-width: 0;
   }
@@ -6190,7 +6180,7 @@
   .plus-dialog-header-actions {
     display: flex;
     align-items: center;
-    gap: var(--dialog-inline-sm);
+    gap: var(--modal-inline-sm);
     flex-shrink: 0;
   }
   .plus-dialog-close-btn {
@@ -6206,7 +6196,7 @@
   }
   .plus-dialog-body {
     flex: 1 1 auto;
-    min-height: var(--dialog-body-min-height);
+    min-height: var(--modal-body-min-height);
     overflow-y: auto;
     overflow-x: hidden;
     --modal-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
@@ -6226,14 +6216,14 @@
   .plus-dialog-skeleton {
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-stack-md);
+    gap: var(--modal-stack-md);
   }
   .plus-dialog-footer {
     flex-shrink: 0;
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: var(--dialog-inline-sm);
+    gap: var(--modal-inline-sm);
     border-radius: 0;
   }
   @keyframes plus-overlay-fade {
@@ -6340,12 +6330,6 @@
     isolation: isolate;
   }
   .plus-modal {
-    --dialog-pad: var(--modal-pad);
-    --dialog-stack-sm: var(--modal-stack-sm);
-    --dialog-stack-md: var(--modal-stack-md);
-    --dialog-inline-sm: var(--modal-inline-sm);
-    --dialog-radius: var(--modal-radius);
-    --dialog-body-min-height: var(--modal-body-min-height);
     --modal-max-height: var(--blanket-max-height-modal);
     box-shadow: var(--modal-shadow);
   }
@@ -16619,9 +16603,9 @@
     background-color: var(--ds-interaction-inverse-pressed);
   }
   .plus-modal.plus-command-menu {
-    --dialog-pad: 0px;
-    --dialog-stack-md: 0px;
-    --dialog-body-min-height: 0px;
+    --modal-pad: 0px;
+    --modal-stack-md: 0px;
+    --modal-body-min-height: 0px;
     max-width: 100%;
   }
   .plus-modal.plus-command-menu > .plus-dialog-header {
