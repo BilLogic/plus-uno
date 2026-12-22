@@ -11,8 +11,8 @@ name: uno-bot — Worker checks
 # `scripts/checks.registry.mjs` name this file as their `workflow`: the harness
 # job leaves them out (`check:harness -- --ci`), and `check:check-registry` fails
 # if a step here goes missing or another workflow runs one too. By hand,
-# `npm run check:harness` still runs the first two jobs' suites, so the command
-# before a push covers what CI covers. `npm run deploy` runs all four again on
+# `npm run check:harness` still runs the first two jobs' suites, so a break
+# there shows before a push. `npm run deploy` runs all four again on
 # the way to production, for a push that never was a pull request.
 #
 # NO SECRET, BY CONSTRUCTION, which is what lets a fork PR run it. `tsc` reads

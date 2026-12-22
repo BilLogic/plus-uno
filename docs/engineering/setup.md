@@ -326,7 +326,7 @@ is pure functions plus mocked `fetch`, the script tests read files, and `conform
 from the `wrangler` already in devDependencies, against a Durable Object and a
 D1 database miniflare creates in a temporary directory. So a fork PR runs all three.
 
-`conformance` boots a runtime, so it is a job of its own and never part of
+`conformance` boots a runtime, so it has a job of its own, outside
 `check:harness`.
 
 Run them locally with `npm --prefix agents/uno-bot run typecheck`,

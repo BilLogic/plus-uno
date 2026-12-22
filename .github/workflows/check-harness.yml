@@ -14,8 +14,9 @@ name: check:harness
 # commit GitHub builds from the head and the base, so that pair would have been
 # caught on the second PR rather than on main.
 #
-# THREE INSTALLS, ALL SCOPED. None is a root `npm ci` of every devDependency.
-#   1. The stylesheet parser `check:focus-ring` and `check:text-contrast` read
+# FOUR INSTALLS, ALL SCOPED. None is a root `npm ci` of every devDependency.
+#   1. `npm ci` in `agents/uno-bot`, which the step below explains.
+#   2. The stylesheet parser `check:focus-ring` and `check:text-contrast` read
 #      `@grounds` and `@contrast` with: postcss, postcss-scss and
 #      postcss-selector-parser plus their transitive dependencies, each at the
 #      version package-lock.json resolves, into the runner's temp directory and
@@ -24,10 +25,10 @@ name: check:harness
 #      install, for the state-step and elevation tests that compile SCSS, and
 #      so does @babel/parser, which `check:dodont-figures` reads printed
 #      examples with.
-#   2. `@modelcontextprotocol/sdk` and its tree, from the root lock, for the
+#   3. `@modelcontextprotocol/sdk` and its tree, from the root lock, for the
 #      design-system MCP server's tests: the local server's spawn test and the
 #      hosted function's handler test. Its own step says how.
-#   3. `@ui-sdk/core` and `@ui-sdk/react`, at the locked version: the skill and
+#   4. `@ui-sdk/core` and `@ui-sdk/react`, at the locked version: the skill and
 #      docs they ship, which `check:skill-surfaces` expects our link to reach and
 #      `ui-sdk-parts.test.mjs` compares the parts map with.
 # A sub-check that needs a package installs it in its
@@ -97,7 +98,14 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      # The first scoped install (see the header). The named packages and
+      # `check:node-floor` reads the Node floor from the wrangler installed here, and
+      # compares nothing without it: it would pass, not fail. So this install stays
+      # though the uno-bot suites run in `uno-bot-checks.yml`.
+      - name: Install uno-bot deps
+        working-directory: agents/uno-bot
+        run: npm ci
+
+      # The second scoped install (see the header). The named packages and
       # every package they depend on, each at the version package-lock.json
       # resolves, so nothing here is chosen by the registry on the day.
       # `scripts/lock-closure.mjs` walks the lock the way npm resolves it —
@@ -147,7 +155,7 @@ jobs:
             done
           done
 
-      # The second scoped install: the MCP SDK, for the design-system MCP tests
+      # The third scoped install: the MCP SDK, for the design-system MCP tests
       # in `test:scripts`: the local server's spawn test (`scripts/ds.test.mjs`)
       # and the hosted function's handler test (`netlify/functions/ds-mcp`).
       # Its tree holds two versions of one name (through express), so the flat
@@ -176,7 +184,7 @@ jobs:
             done
           done
 
-      # The third scoped install: ui-sdk, read as files and never run. Only
+      # The fourth scoped install: ui-sdk, read as files and never run. Only
       # `@ui-sdk` is linked: the peers in its closure are not needed for that.
       - name: Install ui-sdk for the skill link and the parts map
         run: |
