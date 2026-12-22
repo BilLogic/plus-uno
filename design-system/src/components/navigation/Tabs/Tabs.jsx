@@ -75,7 +75,7 @@ const TAB_GHOSTS = '[data-tab-ghost]';
 const MORE_GHOST = '[data-tab-more-ghost]';
 
 const isTab = (child) => React.isValidElement(child) && child.type === Tab;
-const tabKeyOf = (tabProps) => (tabProps.value !== undefined ? tabProps.value : tabProps.eventKey);
+const tabKeyOf = (tabProps) => tabProps.value;
 const tabDisabledOf = (tabProps) => Boolean(tabProps.disabled);
 
 /**
@@ -100,13 +100,11 @@ const countThatFit = (widths, available, gap, moreWidth) => {
 
 const Tab = ({
     value,
-    eventKey,
     children,
     disabled = false,
     className = '',
     ...props
 }) => {
-    const rawKey = value !== undefined ? value : eventKey;
     return (
         // A label longer than the tab's cap ends in an ellipsis; its full text is a
         // Tooltip on hover and focus, only while it is clipped. The tab is already
@@ -114,7 +112,7 @@ const Tab = ({
         <ClippedTooltip text={labelText(children)}>
             {({ measureRef }) => (
                 <SdkTabsTab
-                    value={String(rawKey)}
+                    value={String(value)}
                     disabled={disabled}
                     className={`plus-tab ${className}`}
                     {...props}
@@ -133,8 +131,6 @@ const Tab = ({
 Tab.propTypes = {
     /** Identifies this tab; matched against the root's `value`/`defaultValue`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Deprecated alias for `value`. */
-    eventKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The tab's label. */
     children: PropTypes.node,
     /** Disables this tab: it cannot be selected. */
@@ -152,15 +148,13 @@ Tab.propTypes = {
  */
 const Panel = ({
     value,
-    eventKey,
     children,
     className = '',
     ...props
 }) => {
-    const rawKey = value !== undefined ? value : eventKey;
     return (
         <SdkTabsPanel
-            value={String(rawKey)}
+            value={String(value)}
             className={`plus-tabs-panel ${className}`}
             {...props}
         >
@@ -172,8 +166,6 @@ const Panel = ({
 Panel.propTypes = {
     /** Matches the `Tab` with the same `value`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Deprecated alias for `value`. */
-    eventKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The content shown while the matching tab is selected. */
     children: PropTypes.node,
     /** Extra class on the panel, beside `plus-tabs-panel`. */
@@ -249,9 +241,6 @@ const Tabs = ({
     defaultValue,
     value,
     onValueChange,
-    defaultActiveKey,
-    activeKey,
-    onSelect,
     id,
     ...props
 }) => {
@@ -297,21 +286,18 @@ const Tabs = ({
     const scrolls = mode === 'scroll';
     const isMenu = mode === 'menu';
 
-    const controlledValue = value !== undefined ? value : activeKey;
-    const initialValue = defaultValue !== undefined ? defaultValue : defaultActiveKey;
     const firstTab = tabs.find((tab) => !tabDisabledOf(tab.props));
     const firstKey = firstTab ? tabKeyOf(firstTab.props) : undefined;
 
-    const [ownKey, setOwnKey] = useState(initialValue ?? firstKey);
-    const isControlled = controlledValue !== undefined;
+    const [ownKey, setOwnKey] = useState(defaultValue ?? firstKey);
+    const isControlled = value !== undefined;
     // Follows the controlled value, so the strip stays put if that value goes away.
-    if (isControlled && controlledValue !== ownKey) setOwnKey(controlledValue);
+    if (isControlled && value !== ownKey) setOwnKey(value);
 
-    const selectedKey = isControlled ? controlledValue : ownKey;
+    const selectedKey = isControlled ? value : ownKey;
     const select = (key, details) => {
         if (!isControlled) setOwnKey(key);
         onValueChange?.(key, details);
-        onSelect?.(key, details);
     };
 
     const [menuOpen, setMenuOpen] = useState(false);
@@ -745,16 +731,10 @@ Tabs.propTypes = {
     id: PropTypes.string,
     /** The `value` of the tab selected at first, for uncontrolled use. */
     defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Deprecated alias for `defaultValue`. */
-    defaultActiveKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The `value` of the selected tab, for controlled use. Pair it with `onValueChange`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Deprecated alias for `value`. */
-    activeKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Called with `(value, details)` whenever selection moves. */
     onValueChange: PropTypes.func,
-    /** Deprecated alias for `onValueChange`. */
-    onSelect: PropTypes.func
 };
 
 Tabs.Tab = Tab;

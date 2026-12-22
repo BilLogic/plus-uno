@@ -208,8 +208,8 @@ const StudentsTable = ({
             title="Student list"
             isTitleHidden
             views={(
-                <Tabs appearance="pill" activeKey={view.key} onSelect={restart(setView)} aria-label="Student views">
-                    {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key} disabled={isLoading}>{v.label}</Tabs.Tab>)}
+                <Tabs appearance="pill" value={view.key} onValueChange={restart(setView)} aria-label="Student views">
+                    {VIEWS.map((v) => <Tabs.Tab key={v.key} value={v.key} disabled={isLoading}>{v.label}</Tabs.Tab>)}
                 </Tabs>
             )}
             search={(

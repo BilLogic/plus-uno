@@ -61,9 +61,9 @@ export const ReplacedTable = () => {
             title="Students"
             description="Lincoln Middle"
             views={(
-                <Tabs appearance="pill" defaultActiveKey="All students" aria-label="Views">
-                    <Tabs.Tab eventKey="All students">All students</Tabs.Tab>
-                    <Tabs.Tab eventKey="Needs follow-up">Needs follow-up</Tabs.Tab>
+                <Tabs appearance="pill" defaultValue="All students" aria-label="Views">
+                    <Tabs.Tab value="All students">All students</Tabs.Tab>
+                    <Tabs.Tab value="Needs follow-up">Needs follow-up</Tabs.Tab>
                 </Tabs>
             )}
             search={<SearchField mode="active" spacing="compact" placeholder="Search students" />}
@@ -99,9 +99,9 @@ export const HeaderOverNothing = () => (
         title="Students"
         description="Lincoln Middle"
         views={(
-            <Tabs appearance="pill" defaultActiveKey="All students" aria-label="Views">
-                <Tabs.Tab eventKey="All students">All students</Tabs.Tab>
-                <Tabs.Tab eventKey="Needs follow-up">Needs follow-up</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="All students" aria-label="Views">
+                <Tabs.Tab value="All students">All students</Tabs.Tab>
+                <Tabs.Tab value="Needs follow-up">Needs follow-up</Tabs.Tab>
             </Tabs>
         )}
     >

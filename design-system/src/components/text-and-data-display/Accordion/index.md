@@ -182,14 +182,11 @@ Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · 
 | `items` | arrayOf | `[]` | Array of accordion item configurations |
 | `children` | node | — | Child AccordionItem components (alternative to items array) |
 | `defaultValue` | string or number or array | — | Initially expanded item(s) - single key or array for alwaysOpen |
-| `defaultActiveKey` | string or number or array | — | Deprecated alias for `defaultValue`. |
 | `value` | string or number or array | — | Controlled open item key(s), or `null` for none |
-| `activeKey` | string or number or array | — | Deprecated alias for `value`. |
 | `appearance` | enum | `'separated'` | Separated gives each item its own container; grouped is one bordered box with dividers |
 | `flush` | bool | `false` | Grouped look without the outer border, for an accordion inside a card or panel |
 | `alwaysOpen` | bool | `false` | Allow multiple items to be open simultaneously |
 | `onValueChange` | func | — | Callback `(value, details)` when open items change |
-| `onSelect` | func | — | Deprecated alias for `onValueChange`. |
 | `className` | string | `''` | Additional CSS classes |
 | `id` | string | — | HTML ID attribute |
 
@@ -208,7 +205,6 @@ Implemented as `AccordionItem`.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `value` | string or number | — | Unique key for this accordion item |
-| `eventKey` | string or number | — | Deprecated alias for `value`. |
 | `header` | node (required) | — | Header content (title text or node) |
 | `summary` | node | — | One line of subtle text under the title, such as a status or a count. A longer line is cut with an ellipsis. |
 | `elemBefore` | node | — | An avatar or an icon before the title. In the separated appearance the open body indents to the title's start. |
@@ -219,7 +215,7 @@ Implemented as `AccordionItem`.
 ## Behavior
 
 ui-sdk: `react/accordion`. Composes: `Icon`.
-Events: `onValueChange`, `onSelect`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

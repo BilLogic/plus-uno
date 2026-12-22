@@ -43,10 +43,10 @@ const actions = (label = 'Add students') => (
     </>
 );
 const views = (
-    <Tabs appearance="pill" defaultActiveKey="Active" aria-label="Views">
-        <Tabs.Tab eventKey="Active">Active</Tabs.Tab>
-        <Tabs.Tab eventKey="Inactive">Inactive</Tabs.Tab>
-        <Tabs.Tab eventKey="All">All</Tabs.Tab>
+    <Tabs appearance="pill" defaultValue="Active" aria-label="Views">
+        <Tabs.Tab value="Active">Active</Tabs.Tab>
+        <Tabs.Tab value="Inactive">Inactive</Tabs.Tab>
+        <Tabs.Tab value="All">All</Tabs.Tab>
     </Tabs>
 );
 const search = <SearchField mode="active" spacing="compact" placeholder="Search students" />;

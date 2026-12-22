@@ -1,5 +1,5 @@
 /**
- * The pad the label components (Status, Count, Tag) draw with: `Pad/pad-x-xs`
+ * The pad the label components (Status, Count, Tag) draw with: `Pad/x-xs`
  * aliases `space-025` (4), the trailing padding of a pill that ends in a
  * Remove button, beside the other Pad steps.
  */

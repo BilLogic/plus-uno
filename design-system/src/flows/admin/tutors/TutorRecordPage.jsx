@@ -441,10 +441,10 @@ export const TutorRecordPageBody = ({
             )}
 
             <Page header={pageHeader}>
-                <Tabs activeKey={activeTab} onSelect={handleTabChange} aria-label="Tutor record views">
-                    <Tabs.Tab eventKey="profile">Profile</Tabs.Tab>
-                    <Tabs.Tab eventKey="status">Status</Tabs.Tab>
-                    <Tabs.Tab eventKey="schedule">Schedule</Tabs.Tab>
+                <Tabs value={activeTab} onValueChange={handleTabChange} aria-label="Tutor record views">
+                    <Tabs.Tab value="profile">Profile</Tabs.Tab>
+                    <Tabs.Tab value="status">Status</Tabs.Tab>
+                    <Tabs.Tab value="schedule">Schedule</Tabs.Tab>
 
                     {/* Split section: main column (span 8) beside AI coach review card (span 4) */}
                     {/* Tabs aligns its children to the start, so the content asks for the full width, a page stack under the tabs. */}
@@ -530,7 +530,7 @@ export const TutorRecordPageBody = ({
                                 {/* Tab Panel Content: Profile, Status, or Schedule */}
                                 <SlideViews activeKey={activeTab} keys={RECORD_TABS} size="page">
                                     {activeTab === 'profile' && (
-                                        <Tabs.Panel eventKey="profile">
+                                        <Tabs.Panel value="profile">
                                             {isEditing ? (
                                                 <Section
                                                     title="Profile"
@@ -648,7 +648,7 @@ export const TutorRecordPageBody = ({
                                     )}
 
                                     {activeTab === 'status' && (
-                                        <Tabs.Panel eventKey="status">
+                                        <Tabs.Panel value="status">
                                             <Section title="Status">
                                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                                     <Facts items={statusLeftFacts} />
@@ -659,7 +659,7 @@ export const TutorRecordPageBody = ({
                                     )}
 
                                     {activeTab === 'schedule' && (
-                                        <Tabs.Panel eventKey="schedule">
+                                        <Tabs.Panel value="schedule">
                                             <Section title="Schedule">
                                                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                                                     {tutor.schedule.map((slot, index) => (

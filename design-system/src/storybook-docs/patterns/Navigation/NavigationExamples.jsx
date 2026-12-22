@@ -168,9 +168,9 @@ export const OneTabSystem = () => {
                 <PageHeader
                     title="Maya Rodriguez"
                     bottomBar={(
-                        <Tabs activeKey={tab} onSelect={setTab} aria-label="Student pages">
-                            <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-                            <Tabs.Tab eventKey="sessions">Sessions</Tabs.Tab>
+                        <Tabs value={tab} onValueChange={setTab} aria-label="Student pages">
+                            <Tabs.Tab value="overview">Overview</Tabs.Tab>
+                            <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
                         </Tabs>
                     )}
                 />
@@ -209,9 +209,9 @@ export const TwoTabSystems = () => {
                 <PageHeader
                     title="Maya Rodriguez"
                     bottomBar={(
-                        <Tabs activeKey={tab} onSelect={setTab} aria-label="Student pages">
-                            <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-                            <Tabs.Tab eventKey="sessions">Sessions</Tabs.Tab>
+                        <Tabs value={tab} onValueChange={setTab} aria-label="Student pages">
+                            <Tabs.Tab value="overview">Overview</Tabs.Tab>
+                            <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
                         </Tabs>
                     )}
                 />
@@ -220,9 +220,9 @@ export const TwoTabSystems = () => {
             <Section
                 title="Sessions"
                 views={(
-                    <Tabs appearance="pill" defaultActiveKey="upcoming" aria-label="Views">
-                        <Tabs.Tab eventKey="upcoming">Upcoming</Tabs.Tab>
-                        <Tabs.Tab eventKey="past">Past</Tabs.Tab>
+                    <Tabs appearance="pill" defaultValue="upcoming" aria-label="Views">
+                        <Tabs.Tab value="upcoming">Upcoming</Tabs.Tab>
+                        <Tabs.Tab value="past">Past</Tabs.Tab>
                     </Tabs>
                 )}
             >

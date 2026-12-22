@@ -199,9 +199,9 @@ Breadcrumbs.play = async ({ canvasElement }) => {
 /** Nav tabs follow the button: 32, labels 14/20 medium, selected or not. */
 export const Tabs = () => (
     <div style={stack}>
-        <TabsComponent activeKey="1" onSelect={() => {}} aria-label="Tabs">
-            <TabsComponent.Tab eventKey="1">Home</TabsComponent.Tab>
-            <TabsComponent.Tab eventKey="2">Profile</TabsComponent.Tab>
+        <TabsComponent value="1" onValueChange={() => {}} aria-label="Tabs">
+            <TabsComponent.Tab value="1">Home</TabsComponent.Tab>
+            <TabsComponent.Tab value="2">Profile</TabsComponent.Tab>
         </TabsComponent>
     </div>
 );

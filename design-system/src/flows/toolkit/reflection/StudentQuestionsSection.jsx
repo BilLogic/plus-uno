@@ -393,7 +393,7 @@ const StudentQuestionsSection = ({
         <Accordion.Item
             key={id}
             data-testid="student-questions-item"
-            eventKey={id}
+            value={id}
             {...studentItemHeader(student, index, isComplete)}
             summary={summary}
             {...props}
@@ -405,7 +405,7 @@ const StudentQuestionsSection = ({
     if (inAccordion) return item;
 
     return (
-        <Accordion activeKey={open ? [id] : []} onSelect={onToggle}>
+        <Accordion value={open ? [id] : []} onValueChange={onToggle}>
             {item}
         </Accordion>
     );

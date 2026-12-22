@@ -130,7 +130,7 @@ PopupTitle.play = async ({ canvasElement }) => {
 
 /** A flag's title is 14. */
 export const FlagTitle = () => (
-    <Flag title="Session moved" show onDismiss={() => {}}>Now Thursday at 4:00 PM.</Flag>
+    <Flag title="Session moved" open onDismiss={() => {}}>Now Thursday at 4:00 PM.</Flag>
 );
 
 FlagTitle.play = async ({ canvasElement }) => {

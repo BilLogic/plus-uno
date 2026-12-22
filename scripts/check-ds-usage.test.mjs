@@ -307,6 +307,9 @@ test('flags old open/close prop names passed to Modal, Popup, and Tooltip, and s
     { code: "import { Popup, Button } from '@/components';\nexport default () => <Popup trigger={<Button text=\"x\" />} defaultShow>Body</Popup>;", comp: 'Popup', prop: 'defaultShow' },
     { code: "import { Popup, Button } from '@/components';\nexport default () => <Popup trigger={<Button text=\"x\" />} onToggle={() => {}}>Body</Popup>;", comp: 'Popup', prop: 'onToggle' },
     { code: "import { Tooltip, Button } from '@/components';\nexport default () => <Tooltip text=\"x\" show><Button text=\"x\" /></Tooltip>;", comp: 'Tooltip', prop: 'show' },
+    { code: "import { EvidenceBlock } from '@/components';\nexport default () => <EvidenceBlock onToggle={() => {}} />;", comp: 'EvidenceBlock', prop: 'onToggle' },
+    { code: "import { Accordion } from '@/components';\nexport default () => <Accordion defaultActiveKey=\"a\" />;", comp: 'Accordion', prop: 'defaultActiveKey' },
+    { code: "import { Tabs } from '@/components';\nexport default () => <Tabs activeKey=\"a\" />;", comp: 'Tabs', prop: 'activeKey' },
   ];
 
   for (const { code, comp, prop } of badCases) {
@@ -317,7 +320,7 @@ test('flags old open/close prop names passed to Modal, Popup, and Tooltip, and s
 
   const quietCases = [
     "import { Sidebar } from '@/components';\nexport default () => <Sidebar onToggle={() => {}} />;",
-    "import { EvidenceBlock } from '@/components';\nexport default () => <EvidenceBlock onToggle={() => {}} />;",
+    "import { EvidenceBlock } from '@/components';\nexport default () => <EvidenceBlock onOpenChange={() => {}} />;",
     "import { Tooltip, Button } from '@/components';\nexport default () => <Tooltip text=\"x\" delayShow={600}><Button text=\"x\" /></Tooltip>;",
   ];
 

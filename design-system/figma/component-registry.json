@@ -1238,7 +1238,7 @@
             },
             "variantProps": {
               "spacing": "spacing",
-              "isOpen": "isOpen"
+              "open": "open"
             },
             "variantValueMap": {}
           },

@@ -150,17 +150,17 @@ const ToDoSection = ({
             views={hasTabs ? (
                 <Tabs
                     appearance="pill"
-                    activeKey={activeFilter}
-                    onSelect={handleFilterSelect}
+                    value={activeFilter}
+                    onValueChange={handleFilterSelect}
                     aria-label="To do views"
                 >
-                    <Tabs.Tab eventKey="all">
+                    <Tabs.Tab value="all">
                         All <span style={{ color: 'var(--ds-text-subtle)' }}>{counts.all}</span>
                     </Tabs.Tab>
-                    <Tabs.Tab eventKey="todo">
+                    <Tabs.Tab value="todo">
                         To do <span style={{ color: 'var(--ds-text-subtle)' }}>{counts.todo}</span>
                     </Tabs.Tab>
-                    <Tabs.Tab eventKey="done">
+                    <Tabs.Tab value="done">
                         Done <span style={{ color: 'var(--ds-text-subtle)' }}>{counts.done}</span>
                     </Tabs.Tab>
                 </Tabs>

@@ -87,8 +87,8 @@ export const ViewPills = ({ views, activeView, onViewChange }) => {
         onViewChange?.(next);
     };
     return (
-        <TabsComponent appearance="pill" activeKey={active} onSelect={handleSelect} aria-label="Views">
-            {views.map((view) => <TabsComponent.Tab key={view} eventKey={view}>{view}</TabsComponent.Tab>)}
+        <TabsComponent appearance="pill" value={active} onValueChange={handleSelect} aria-label="Views">
+            {views.map((view) => <TabsComponent.Tab key={view} value={view}>{view}</TabsComponent.Tab>)}
         </TabsComponent>
     );
 };

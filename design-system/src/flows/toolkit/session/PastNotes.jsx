@@ -37,10 +37,10 @@ const PastNotes = ({ notes = [], defaultOpen = false, defaultShowAll = false }) 
     return (
         <Accordion
             flush
-            defaultActiveKey={defaultOpen ? 'past-notes' : undefined}
+            defaultValue={defaultOpen ? 'past-notes' : undefined}
             style={SECTION}
             items={[{
-                eventKey: 'past-notes',
+                value: 'past-notes',
                 header: `Your past notes (${past.length})`,
                 body: (
                     <div style={LIST} data-testid="student-popup-past-notes">
