@@ -292,6 +292,14 @@ test('a multi-line or over-long prose field is a fault', () => {
 // ---------------------------------------------------------------------------
 
 const BASELINE_ROWS = ALL.filter((row) => row.baseline);
+/** A row wired right, written out here: the passing half of each case below must not move with an edit to the live table. */
+const wired = (name, record, update) => ({
+  name: `check:${name}`,
+  pkg: 'root',
+  script: `node scripts/check-${name}.mjs`,
+  baseline: `scripts/baselines/${record}.json`,
+  ...(update && { update }),
+});
 const rootScripts = () => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts;
 
 test('every baseline is still on its row', () => {
@@ -313,7 +321,7 @@ test('the reach is the whole import closure: the fallback pair opens its record 
   // `openRatchet`, the read, the stale sweep and the write are all in
   // `scripts/lib/fallback-check.mjs`. So the assertion has to follow the hop —
   // and it must also not be satisfied by the entry's own filename alone.
-  const row = byName('check:color-fallbacks');
+  const row = wired('color-fallbacks', 'color-fallback-baseline', 'npm run check:color-fallbacks -- --update');
   const entry = fs.readFileSync(path.join(REPO_ROOT, 'scripts/check-color-fallbacks.mjs'), 'utf8');
   assert.ok(entry.includes(row.baseline), 'the fixture assumes the entry still names the record');
   assert.equal(entry.includes('openRatchet'), false, 'the entry is not where the record is opened');
@@ -321,14 +329,18 @@ test('the reach is the whole import closure: the fallback pair opens its record 
 });
 
 test('a hand-maintained record whose check offers --update fails, and the four that do not pass', () => {
-  for (const name of ['check:button-contrast', 'check:focus-ring', 'check:icon-button-name', 'check:intent-roles']) {
-    assert.deepEqual(registryGenerator.baselineFindings(byName(name), rootScripts()), [], name);
-  }
+  const handKept = [
+    wired('button-contrast', 'button-contrast-baseline'),
+    wired('focus-ring', 'focus-ring'),
+    wired('icon-button-name', 'icon-button-name'),
+    wired('intent-roles', 'intent-role-adoption'),
+  ];
+  for (const row of handKept) assert.deepEqual(registryGenerator.baselineFindings(row, rootScripts()), [], row.name);
   // `focus-ring.json` has no `update` on its row — the value of an entry in it
   // IS the argument for it. Read by a check that does offer the flag, that is a
   // finding: a `--update` on a record whose bar is zero is a way to make a new
   // failure quiet.
-  const row = { ...byName('check:focus-ring'), script: 'node scripts/check-glossary.mjs' };
+  const row = { ...wired('focus-ring', 'focus-ring'), script: 'node scripts/check-glossary.mjs' };
   const messages = registryGenerator.baselineFindings(row, rootScripts()).map((f) => f.message);
   assert.ok(messages.some((m) => /offers --update in its fallThrough slot/.test(m)), messages.join('\n'));
 });
@@ -339,7 +351,7 @@ test("glossary's --update is asserted in the slot it is IN, not in the terminal 
   // terminal slot here would move this one and quietly stop the check gating.
   const source = fs.readFileSync(path.join(REPO_ROOT, 'scripts/check-glossary.mjs'), 'utf8');
   assert.match(source, /fallThrough: \{ '--update'/);
-  assert.deepEqual(registryGenerator.baselineFindings(byName('check:glossary'), rootScripts()), []);
+  assert.deepEqual(registryGenerator.baselineFindings(wired('glossary', 'glossary-baseline', 'node scripts/check-glossary.mjs --update'), rootScripts()), []);
 });
 
 test('a record whose flag is advertised and offered nowhere fails', () => {
@@ -373,7 +385,7 @@ test('a record that will not read is reported, never read as empty', () => {
 });
 
 test('the a11y record is opened through the ratchet like every other, with no exemption', () => {
-  assert.deepEqual(registryGenerator.baselineFindings(byName('check:storybook'), rootScripts()), []);
+  assert.deepEqual(registryGenerator.baselineFindings(wired('storybook', 'a11y-baseline', 'npm run check:storybook -- --update'), rootScripts()), []);
 });
 
 // ---------------------------------------------------------------------------
