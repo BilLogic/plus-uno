@@ -201,7 +201,7 @@ title is a custom element already carrying its own heading semantics.
 - Patterns: use when deciding where a breadcrumb or a tab belongs (Navigation), or choosing the StatusTag beside the title (Indicators).
 - `Breadcrumb`: use when rendering the hierarchy trail above the page title.
 
-Same group: `Card` · `Frame` · `Modal` · `Panel` · `Section`
+Same group: `Card` · `Frame` · `Modal` · `Panel` · `Popup` · `Section`
 
 ## Types
 

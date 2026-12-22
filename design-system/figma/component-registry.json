@@ -2128,8 +2128,8 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/PageHeader",
-        "source": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/containers/Page/PageHeader",
+        "source": "design-system/src/components/containers/Page/PageHeader/PageHeader.jsx",
         "storybookId": "components-containers-page--docs"
       },
       "figma": {
@@ -2180,8 +2180,8 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/overlays-and-layering/Popup",
-        "source": "design-system/src/components/overlays-and-layering/Popup/Popup.jsx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/containers/Popup",
+        "source": "design-system/src/components/containers/Popup/Popup.jsx",
         "storybookId": "components-containers-popup--docs"
       },
       "figma": {

@@ -45,7 +45,7 @@ export function componentContext(root, records, { source = false } = {}) {
       const record = records.find((r) => r.source === p.componentSource || r.name === p.componentName);
       const source = record?.source;
       const dir = source && path.posix.dirname(source);
-      // A container page in its own folder owns that folder's index.md, whether or not a component of its name is the source (Popup's is a component).
+      // A container page in its own folder owns that folder's index.md.
       const ownFolder = p.categoryRoot === 'Containers' && p.file.startsWith('design-system/src/components/containers/') ? `${path.posix.dirname(p.file)}/index.md` : null;
       const doc = ownFolder ?? (source
         ? `${dir}/${path.posix.basename(dir) === path.posix.basename(source, '.jsx') ? 'index' : record.name}.md`

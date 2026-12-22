@@ -434,7 +434,7 @@ test('the Overlay screen grid lands on Popup/width-3-col and -4-col at 768, 1024
 });
 
 const DIALOG_SCSS = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/messaging/Dialog/Dialog.scss'), 'utf8');
-const POPUP_SCSS = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/overlays-and-layering/Popup/Popup.scss'), 'utf8');
+const POPUP_SCSS = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/containers/Popup/Popup.scss'), 'utf8');
 
 test('Dialog takes its 4 · 6 · 8 · 10 column widths from the shared screen grid', () => {
   assert.match(DIALOG_SCSS, /@use '[./]*styles\/screen-grid' as \*;/);
@@ -453,7 +453,7 @@ test('Popup\'s 3-col and 4-col take the same screen grid, and POPUP_WIDTH_PX is 
   assert.match(POPUP_SCSS, /@include screen-grid-width\(var\(--popup-pad\)\);/);
   assert.match(POPUP_SCSS, /&\.plus-popup--3-col \{\s*--plus-overlay-span: 3;/);
   assert.match(POPUP_SCSS, /&\.plus-popup--4-col \{\s*--plus-overlay-span: 4;/);
-  const px = exportedValue(REPO_ROOT, 'design-system/src/components/overlays-and-layering/Popup/Popup.jsx', 'POPUP_WIDTH_PX');
+  const px = exportedValue(REPO_ROOT, 'design-system/src/components/containers/Popup/Popup.jsx', 'POPUP_WIDTH_PX');
   const screens = exportedValue(REPO_ROOT, 'design-system/src/components/messaging/Dialog/Dialog.jsx', 'DIALOG_WIDTH_SCREENS');
   const mode = Object.keys(LAYOUT_MODES)[0];
   for (const [step, span] of [['3-col', 3], ['4-col', 4]]) {

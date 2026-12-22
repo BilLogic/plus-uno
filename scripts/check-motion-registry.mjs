@@ -24,7 +24,8 @@
  *   - Every `tier: 'pattern'` row is shown: its page renders a
  *     `<MotionSection component="<row name>" tier="pattern" />`, so the rows in
  *     the library sit in the page's Motion section too.
- *   - A `tier: 'component'` row for a component the index does not list fails;
+ *   - A `tier: 'component'` row for a component the index does not list fails
+ *     (a container in its Containers table counts: Popup's page has a component section);
  *     `pattern` and `container` rows skip that rule; an unknown tier fails.
  *
  * THE ALLOW-LIST. `scripts/baselines/motion-registry.json`, through
@@ -69,6 +70,12 @@ export const validTokens = () => new Set([...MOTION_SEMANTICS.map((s) => s.name)
 export function interactiveComponents(index) {
   const section = index.split(/^## UI components.*$/m)[1]?.split(/^## /m)[0] ?? '';
   return [...section.matchAll(/^- \[([A-Za-z0-9]+)\]\(/gm)].map((m) => m[1]).filter((n) => !STATIC.has(n));
+}
+
+/** Container names in the index's Containers table: a container whose page has a component section (Popup) keeps a component-tier row beside its container row. */
+export function indexContainers(index) {
+  const section = index.split(/^## Containers\b.*$/m)[1]?.split(/^## /m)[0] ?? '';
+  return [...section.matchAll(/^\|[^|]*\| \[`([A-Za-z0-9]+)`\]\(/gm)].map((m) => m[1]);
 }
 
 const PATTERNS_DIR = 'design-system/src/storybook-docs/patterns';
@@ -130,14 +137,16 @@ export const REMEDY =
 
 /** @returns {import('./lib/findings.mjs').Finding[]} */
 export function run({ repoRoot = REPO_ROOT, index, registry = MOTION_REGISTRY, patterns = patternPages(repoRoot), motionSections = motionSectionPages(repoRoot) } = {}) {
-  const components = interactiveComponents(index ?? readIndex(repoRoot));
+  const indexText = index ?? readIndex(repoRoot);
+  const components = interactiveComponents(indexText);
+  const containers = indexContainers(indexText);
   const findings = [];
   const valid = validTokens();
   const transitions = new Set(MOTION_TRANSITIONS);
   for (const row of registry) {
     if (!TIERS.includes(row.tier)) {
       findings.push({ message: `motion registry row "${row.name}" has tier "${row.tier}", which is not one of ${TIERS.join(', ')}` });
-    } else if (row.tier === 'component' && !components.includes(row.name)) {
+    } else if (row.tier === 'component' && !components.includes(row.name) && !containers.includes(row.name)) {
       findings.push({ message: `motion registry row "${row.name}" is not an interactive component in ${INDEX}` });
     }
     // `sound` and `note` are not read here; check:sound-registry owns `sound`.

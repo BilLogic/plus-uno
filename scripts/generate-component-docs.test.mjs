@@ -219,8 +219,9 @@ test('group indexes carry a generated chooser from each page\'s Usage and Altern
   for (const name of ['CheckboxGroup', 'FileItem', 'SettingRow', 'InlineEditableTextfield']) {
     assert.match(forms, new RegExp(`\\*\\*\\[${name}\\]\\(`), name);
   }
-  const layout = fs.readFileSync('design-system/src/components/layout-and-structure/index.md', 'utf8');
-  assert.match(layout, /\*\*\[PageHeader\]\(/);
+  // Page header is a part filed in Page's folder: the Containers index links it there.
+  const containers = fs.readFileSync('design-system/src/components/containers/index.md', 'utf8');
+  assert.match(containers, /\*\*\[PageHeader\]\(Page\/PageHeader\/index\.md\)/);
   const utilities = fs.readFileSync('design-system/src/components/utilities/index.md', 'utf8');
   for (const name of ['ScrollBar', 'Separator', 'VisuallyHidden']) {
     assert.match(utilities, new RegExp(`\\*\\*\\[${name}\\]\\(`), name);

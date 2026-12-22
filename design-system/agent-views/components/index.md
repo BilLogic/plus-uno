@@ -97,7 +97,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (111)
+## UI components (110)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -162,9 +162,8 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [NotificationItem](../../src/components/messaging/NotificationItem/index.md)
 - [Object](../../src/components/images-and-icons/Object/index.md)
 - [OneTimeCode](../../src/components/forms-and-inputs/OneTimeCode/index.md)
-- [PageHeader](../../src/components/layout-and-structure/PageHeader/index.md)
+- [PageHeader](../../src/components/containers/Page/PageHeader/index.md)
 - [Pagination](../../src/components/navigation/Pagination/index.md)
-- [Popup](../../src/components/overlays-and-layering/Popup/index.md)
 - [PopupSelect](../../src/components/forms-and-inputs/PopupSelect/index.md)
 - [ProgressBar](../../src/components/progress-and-loading/ProgressBar/index.md)
 - [ProgressIndicator](../../src/components/progress-and-loading/ProgressIndicator/index.md)

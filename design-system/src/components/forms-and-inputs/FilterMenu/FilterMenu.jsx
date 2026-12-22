@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import Popup from '@/components/overlays-and-layering/Popup/Popup';
+import Popup from '@/components/containers/Popup/Popup';
 import { Button } from '../../buttons/Button/Button';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import Checkbox from '../Checkbox/Checkbox';

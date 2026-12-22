@@ -11488,6 +11488,40 @@
     letter-spacing: var(--heading-xxl-tracking);
     color: var(--ds-text);
   }
+  .plus-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--page-header-stack);
+  }
+  .plus-page-header-breadcrumbs {
+    display: flex;
+    align-items: center;
+    min-height: var(--frame-head-band);
+    margin-block-end: calc(var(--stack-md) - var(--page-header-stack));
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+  .plus-page-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--frame-head-band);
+    gap: var(--page-header-gap);
+  }
+  .plus-page-header-title {
+    min-width: 0;
+    margin: 0;
+  }
+  .plus-page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-lg);
+    flex: none;
+  }
+  .plus-page-header-bottom-bar {
+    display: flex;
+    align-items: center;
+  }
   @keyframes plus-overlay-fade {
     from {
       opacity: 0;
@@ -16163,40 +16197,6 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: inherit;
     pointer-events: none;
-  }
-  .plus-page-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--page-header-stack);
-  }
-  .plus-page-header-breadcrumbs {
-    display: flex;
-    align-items: center;
-    min-height: var(--frame-head-band);
-    margin-block-end: calc(var(--stack-md) - var(--page-header-stack));
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-  }
-  .plus-page-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: var(--frame-head-band);
-    gap: var(--page-header-gap);
-  }
-  .plus-page-header-title {
-    min-width: 0;
-    margin: 0;
-  }
-  .plus-page-header-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--inline-lg);
-    flex: none;
-  }
-  .plus-page-header-bottom-bar {
-    display: flex;
-    align-items: center;
   }
   /*
    * Banner: a full-width strip at the top of a page. One fill, no radius (it

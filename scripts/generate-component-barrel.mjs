@@ -43,6 +43,10 @@
  * not groups inside it, so they stay hand-written trailing lines, same as the
  * stylesheet side-effect import at the top.
  *
+ * A PART FOLDER INSIDE A COMPONENT'S FOLDER COUNTS TOO (`containers/Page/PageHeader`):
+ * a PascalCase subfolder with its own `index.js` and `<Part>.jsx` is exported
+ * under its own name, one hop from its own folder, like any component.
+ *
  * Usage:
  *   node scripts/generate-component-barrel.mjs          (write)
  *   node scripts/generate-component-barrel.mjs --check  (CI: fail if stale)
@@ -53,6 +57,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isEntry, main } from './lib/findings.mjs';
+import { partFolders } from './lib/part-folders.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const COMPONENTS_DIR = path.join(REPO_ROOT, 'design-system/src/components');
@@ -126,15 +131,16 @@ function groupBlock(group) {
     .map((entry) => entry.match(/^([A-Z]\w*)\.jsx$/)?.[1])
     .filter((name) => name && !folderNames.includes(name));
 
-  const components = [...new Set([...folderNames, ...flatNames])].sort((a, b) => a.localeCompare(b));
+  const components = [
+    ...folderNames.map((name) => ({ name, dir: name, sourceFile: path.join(groupDir, name, 'index.js') })),
+    ...flatNames.map((name) => ({ name, dir: name, sourceFile: path.join(groupDir, `${name}.jsx`) })),
+    ...folderNames.flatMap((parent) => partFolders(path.join(groupDir, parent)).map((name) => ({ name, dir: `${parent}/${name}`, sourceFile: path.join(groupDir, parent, name, 'index.js') }))),
+  ].sort((a, b) => a.name.localeCompare(b.name));
 
-  return components.map((name) => {
-    const sourceFile = folderNames.includes(name)
-      ? path.join(groupDir, name, 'index.js')
-      : path.join(groupDir, `${name}.jsx`);
+  return components.map(({ name, dir, sourceFile }) => {
     const extra = [...namedExportsOf(sourceFile)].filter((n) => n !== name).sort((a, b) => a.localeCompare(b));
     const binding = [...(hasDefaultExport(sourceFile) ? [`default as ${name}`] : []), ...extra].join(', ');
-    return `export { ${binding} } from '@/components/${group}/${name}';`;
+    return `export { ${binding} } from '@/components/${group}/${dir}';`;
   });
 }
 

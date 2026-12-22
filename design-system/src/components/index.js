@@ -32,7 +32,9 @@ export { default as Card } from '@/components/containers/Card';
 export { default as Frame, FRAME_LAYOUT, FrameToggle, PANEL_STORAGE_KEY, useOwnWidth, usePanelControl } from '@/components/containers/Frame';
 export { default as Modal, MODAL_HEIGHTS, MODAL_WIDTH_PX, MODAL_WIDTH_SCREENS, MODAL_WIDTHS } from '@/components/containers/Modal';
 export { default as Page } from '@/components/containers/Page';
+export { default as PageHeader } from '@/components/containers/Page/PageHeader';
 export { default as Panel, PANEL_PLACEMENTS, PanelActionGroup, PanelBackAction, PanelBody, PanelCloseAction, PanelContainer, PanelDisclaimer, PanelDownAction, PanelFooter, PanelHeader, PanelHostContext, PanelMoreAction, PanelNewTabAction, PanelOverlay, PanelProvider, PanelSubheader, PanelUpAction, PanelViewSwitcher, usePanelManager } from '@/components/containers/Panel';
+export { default as Popup, acceptsExpandedState, POPUP_WIDTH_PX, POPUP_WIDTHS } from '@/components/containers/Popup';
 export { default as Section, SECTION_DETAIL_FLOOR, SECTION_HEADER_TYPES, SECTION_LAYOUTS, SECTION_SPACINGS, SECTION_VISIBLE_FILTERS } from '@/components/containers/Section';
 
 export { default as Calendar } from '@/components/forms-and-inputs/Calendar';
@@ -78,8 +80,6 @@ export { default as Logo } from '@/components/images-and-icons/Logo';
 export { default as Object, createObjectIcon, GoalIcon, LessonIcon, NoteIcon, OBJECT_SIZES, ReflectionIcon, SessionIcon, StudentIcon } from '@/components/images-and-icons/Object';
 export { default as Tile, TILE_APPEARANCES, TILE_COLORS, TILE_CONTENTS, TILE_SIZES } from '@/components/images-and-icons/Tile';
 
-export { default as PageHeader } from '@/components/layout-and-structure/PageHeader';
-
 export { default as Banner, BANNER_APPEARANCES, BANNER_ICONS } from '@/components/messaging/Banner';
 export { default as Dialog, DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '@/components/messaging/Dialog';
 export { default as EmptyState, EMPTY_STATE_SPACINGS } from '@/components/messaging/EmptyState';
@@ -97,8 +97,6 @@ export { default as NavigationMenu } from '@/components/navigation/NavigationMen
 export { default as Pagination, PAGINATION_NAVIGATORS, PAGINATION_SPACINGS } from '@/components/navigation/Pagination';
 export { default as Sidebar, ACCOUNT_ROLES, clearOpenTabs, createOpenTabsStore, getOpenTabsStore, lockMessage, OPEN_TABS_STORAGE_KEY, OpenTabsProvider, SIDEBAR_RECENT_TABS, SIDEBAR_SECTIONS_STORAGE_KEY, SidebarAccount, SidebarTab, trainingCount, useOpenTabs, useSidebarControl } from '@/components/navigation/Sidebar';
 export { default as Tabs } from '@/components/navigation/Tabs';
-
-export { default as Popup, acceptsExpandedState, POPUP_WIDTH_PX, POPUP_WIDTHS } from '@/components/overlays-and-layering/Popup';
 
 export { default as ProgressBar, PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from '@/components/progress-and-loading/ProgressBar';
 export { default as ProgressIndicator, PROGRESS_INDICATOR_APPEARANCES, PROGRESS_INDICATOR_SIZES, PROGRESS_INDICATOR_SPACINGS } from '@/components/progress-and-loading/ProgressIndicator';

@@ -41,6 +41,7 @@ import { AGENT_ROOT } from './agent-views-paths.js';
 import { enumValuesOf } from './lib/enum-values.mjs';
 import { coverage as coverageTotals, describeGap, gapKeys } from './lib/doc-coverage.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
+import { partFolders } from './lib/part-folders.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -342,6 +343,8 @@ function discover() {
         const name = entry;
         if (fs.existsSync(path.join(full, `${name}.jsx`))) {
           components.push({ name, dir: full, jsx: path.join(full, `${name}.jsx`), flat: false });
+          // A part folder inside it (Page header in Page) is a component of its own, documented on its parent's page.
+          for (const part of partFolders(full)) components.push({ name: part, dir: path.join(full, part), jsx: path.join(full, part, `${part}.jsx`), flat: false, parent: name });
         }
       } else if (entry.endsWith('.jsx') && !/\.(stories|test)\.jsx$/.test(entry) && /^[A-Z]/.test(entry)) {
         const name = entry.replace(/\.jsx$/, '');
@@ -462,7 +465,7 @@ function groupIndex(group, results) {
   const chooserRows = group.name === '_internal' ? [] : group.components.flatMap((c) => {
     const r = results[c.name];
     if (!r || (!r.lead && !r.alternatives?.length)) return [];
-    const link = c.flat ? `${c.name}.md` : `${c.name}/index.md`;
+    const link = c.flat ? `${c.name}.md` : `${c.parent ? `${c.parent}/` : ''}${c.name}/index.md`;
     const head = `- **[${c.name}](${link})**${r.lead ? ` — ${r.lead}` : ''}`;
     const alts = (r.alternatives ?? []).map((a) => `  - ${a}`);
     return [head, ...alts];
@@ -478,7 +481,7 @@ function groupIndex(group, results) {
   for (const c of group.components) {
     const r = results[c.name];
     if (!r) continue;
-    const link = c.flat ? `${c.name}.md` : `${c.name}/index.md`;
+    const link = c.flat ? `${c.name}.md` : `${c.parent ? `${c.parent}/` : ''}${c.name}/index.md`;
     const cells = AUTHORED_SECTIONS.map((s) => {
       if (r.coverage[s.key]) totals[s.key] += 1;
       return r.coverage[s.key] ? '✅' : '✕';
@@ -580,21 +583,6 @@ for (const [name, entry] of parsedByName) {
   if (rendered.has(name)) continue;
   const [record] = buildComponentsManifest({ exports: [name], components: [entry], version }).components;
   renderOne({ ...componentFacts({ components: [...manifest.components, record] }, name, aliasRows), import: null });
-}
-/**
- * A container whose source is a component of its own (Popup) has no file in its
- * folder to parse. Its page still owns that folder's index.md: the component's
- * props with the container page's text, so every container has one agent file.
- */
-for (const container of context.pages.filter((p) => p.kind === 'container' && p.doc.startsWith('design-system/src/components/containers/') && !p.component)) {
-  const record = manifest.components.find((r) => r.name === container.name && r.kind !== 'container' && r.source);
-  const pageFile = container.doc.replace(/index\.md$/, `${container.name}.mdx`);
-  if (!record || !fs.existsSync(path.join(REPO_ROOT, pageFile))) continue;
-  const storiesFile = pageFile.replace(/\.mdx$/, '.stories.jsx');
-  const stories = readIf(path.join(REPO_ROOT, storiesFile));
-  const facts = { ...componentFacts(manifest, record.name, aliasRows), storiesFile, ...(stories ? { stories: storyExports(stories) } : {}) };
-  const page = readDocsPage(fs.readFileSync(path.join(REPO_ROOT, pageFile), 'utf8'), { root: REPO_ROOT, file: pageFile });
-  written.push([path.join(REPO_ROOT, container.doc), renderComponent(facts, { path: pageFile, page }, context.edges[record.name])]);
 }
 for (const group of groups) written.push([path.join(group.dir, 'index.md'), groupIndex(group, Object.fromEntries(rendered))]);
 

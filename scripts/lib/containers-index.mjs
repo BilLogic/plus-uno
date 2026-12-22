@@ -34,7 +34,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 /** The folders a container's own page can sit in: the containers, and Text and data display for Table. */
 const PAGE_FOLDERS = ['containers', 'text-and-data-display'];
 
-/** A container's own page, where there is one (Popup's source is a component, its page is in the containers folder). */
+/** A container's own page, where there is one: the MDX in its folder. */
 const containerPage = (name) => {
   const doc = PAGE_FOLDERS.map((folder) => `design-system/src/components/${folder}/${name}/${name}.mdx`).find((candidate) => fs.existsSync(path.join(REPO, candidate)));
   return doc ?? null;

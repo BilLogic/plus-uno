@@ -12830,8 +12830,8 @@
       "name": "PageHeader",
       "kind": "component",
       "import": "import { PageHeader } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx",
+      "group": "containers",
+      "source": "design-system/src/components/containers/Page/PageHeader/PageHeader.jsx",
       "summary": "PageHeader: a page's title row, with an optional breadcrumb trail above it, actions to its side, and a bottom bar below.",
       "props": [
         {
@@ -13308,10 +13308,10 @@
     },
     {
       "name": "Popup",
-      "kind": "component",
+      "kind": "container",
       "import": "import { Popup } from '@/components';",
-      "group": "overlays-and-layering",
-      "source": "design-system/src/components/overlays-and-layering/Popup/Popup.jsx",
+      "group": "containers",
+      "source": "design-system/src/components/containers/Popup/Popup.jsx",
       "summary": "Popup: a small panel of secondary content anchored to a control, text or a short list and never a form.",
       "props": [
         {
@@ -13347,7 +13347,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Popup title",
+          "description": "Heading shown at the top of the popup. It also names the popup for assistive tech.",
           "deprecated": null
         },
         {
@@ -13379,7 +13379,7 @@
             "left-start",
             "left-end"
           ],
-          "description": "Popup placement",
+          "description": "Where the popup opens relative to its trigger: a side (`top`, `bottom`, `left` or `right`), optionally with `-start` or `-end` alignment such as `bottom-start`. `auto` starts at the bottom and moves to the side that fits. Defaults to `top`.",
           "deprecated": null
         },
         {
@@ -13388,7 +13388,7 @@
           "required": false,
           "default": "'click'",
           "values": null,
-          "description": "Trigger behavior",
+          "description": "`click` (default), `hover`, `focus` (on a link, opens a link preview; on a button, acts like `hover`), an array of those, or `manual` for a popup you drive with `open`.",
           "deprecated": null
         },
         {
@@ -13487,32 +13487,23 @@
         }
       ],
       "stories": [
-        "Layout",
-        "Content",
-        "InteractionStates",
-        "Overview",
-        "Interactive",
-        "Rest",
-        "Hovered",
-        "Pressed",
-        "Focused",
-        "Open",
-        "PlacementTop",
-        "PlacementBottom",
-        "PlacementLeft",
-        "PlacementRight",
-        "WidthAuto",
-        "WidthAutoCaps",
-        "WidthColumns",
-        "OpensWithAFade",
-        "KeyboardOpenIsInstant",
-        "OpensAndCloses",
-        "ReducedMotion",
-        "BodyOnly",
-        "TriggerClick",
-        "TriggerHover",
-        "TriggerFocus",
-        "TriggerHoverAndClick"
+        "TypeMenu",
+        "TypeSelectList",
+        "TypeFilterMenu",
+        "TypeFilterMenuStacked",
+        "TypeProfileMenu",
+        "TypeContent",
+        "AnatomyFilterMenu",
+        "WidthSteps",
+        "Placement",
+        "KeyLongLabel",
+        "KeyLoading",
+        "KeyLoadFailed",
+        "KeyOpensWithAFade",
+        "KeyFlipped",
+        "KeyFilterApplied",
+        "FullSizeFieldsInModalCase",
+        "FullSizeFormInPopupCase"
       ],
       "tokens": [
         "--anchor-width",

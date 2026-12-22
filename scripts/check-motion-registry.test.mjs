@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { BASELINE, interactiveComponents, motionSectionPages, patternPages, run, validTokens } from './check-motion-registry.mjs';
+import { BASELINE, indexContainers, interactiveComponents, motionSectionPages, patternPages, run, validTokens } from './check-motion-registry.mjs';
 
 const INDEX = '## UI components (3)\n\n- [Button](../x/Button/index.md)\n- [Popup](../x/Popup/index.md)\n- [Heading](../x/Heading/index.md)\n- Logo — exported here\n\n## Before you finish\n- [Nope](../n.md)\n';
 
@@ -50,6 +50,14 @@ test('a container listed as a component passes on its container-tier row and fai
   const withFrame = INDEX.replace('- Logo', '- [Frame](../x/Frame/index.md)\n- Logo');
   assert.ok(!run({ repoRoot: root, index: withFrame, registry: [row('Popup'), { ...row('Frame'), tier: 'container' }] }).some((x) => /Frame/.test(x.message)));
   assert.match(run({ repoRoot: root, index: withFrame, registry: [row('Popup')] }).map((x) => x.message).join('\n'), /Frame is not in the registry/);
+});
+
+test('a component-tier row passes for a container in the Containers table, and fails for a name the index lists nowhere', () => {
+  const root = scratch(['Button']);
+  const withContainers = `## Containers: start here\n\n| Group | Container | Import | Use |\n|---|---|---|---|\n| Overlays | [\`Sheet\`](../x/Sheet/Sheet.mdx) | \`import { Sheet } from '@/components';\` | A layer. |\n\n${INDEX}`;
+  assert.deepEqual(indexContainers(withContainers), ['Sheet']);
+  assert.deepEqual(run({ repoRoot: root, index: withContainers, registry: [row('Popup'), row('Sheet')] }), []);
+  assert.match(run({ repoRoot: root, index: INDEX, registry: [row('Popup'), row('Sheet')] }).map((x) => x.message).join('\n'), /"Sheet" is not an interactive component/);
 });
 
 test('a component in neither fails', () => {
