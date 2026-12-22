@@ -261,7 +261,7 @@ differs from the rest of its component's.
 | `pagination` | `Pagination`, written by hand |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
-| `time-input` | `TimePicker` |
+| `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |
 | `ToggleGroup` | `SegmentedControl` to choose one; several at once is **not wrapped** |
 | `token-input` | `TagInput` |
 | `trigger-menu` | `PromptInput` for writing to the AI; in any other text, **not wrapped** |

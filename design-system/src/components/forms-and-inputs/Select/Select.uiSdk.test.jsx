@@ -421,3 +421,84 @@ describe('Select, one press', () => {
         await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'));
     });
 });
+
+describe('Select, tags in the field', () => {
+    const multi = (props) => <Select label="Schools" isMulti options={SCHOOLS} defaultValue={['north', 'south', 'riverside']} {...props} />;
+    const tag = (name) => screen.getByRole('group', { name });
+
+    it.each([['typed in', {}], ['only picked from', { isSearchable: false }]])('keeps focus in the field after a × press: %s', async (_, props) => {
+        const user = userEvent.setup();
+        render(multi(props));
+        await user.click(screen.getByRole('button', { name: 'Remove South High' }));
+        expect(screen.queryByRole('button', { name: 'Remove South High' })).toBeNull();
+        expect(field('Schools')).toHaveFocus();
+        await waitFor(() => expect(document.querySelector('[data-ui-sdk-announcer]')).toHaveTextContent('South High removed'));
+    });
+
+    it('moves from the input to the tags with the arrow keys and back', async () => {
+        const user = userEvent.setup();
+        render(multi());
+        act(() => field('Schools').focus());
+        await user.keyboard('{ArrowLeft}');
+        expect(tag('Riverside Academy')).toHaveFocus();
+        await user.keyboard('{ArrowLeft}');
+        expect(tag('South High')).toHaveFocus();
+        await user.keyboard('{ArrowRight}{ArrowRight}');
+        expect(field('Schools')).toHaveFocus();
+    });
+
+    it('removes the focused tag with Delete and moves focus to its neighbor', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        render(multi({ onValueChange }));
+        act(() => field('Schools').focus());
+        await user.keyboard('{ArrowLeft}{ArrowLeft}{Delete}');
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenLastCalledWith(['north', 'riverside'], expect.objectContaining({ reason: 'remove-press' }));
+        expect(tag('North High')).toHaveFocus();
+    });
+
+    it('leaves a read-only tag out of the arrow keys and without a ×', async () => {
+        const user = userEvent.setup();
+        render(multi({ readOnly: true }));
+        act(() => field('Schools').focus());
+        await user.keyboard('{ArrowLeft}{Delete}');
+        expect(field('Schools')).toHaveFocus();
+        expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
+        expect(screen.getByText('South High')).toBeInTheDocument();
+        expect(screen.queryAllByRole('option', { hidden: true })).toHaveLength(0);
+    });
+});
+
+describe('Select, form reset', () => {
+    it('goes back to its first value, one or several', async () => {
+        const user = userEvent.setup();
+        render(
+            <form data-testid="form">
+                <Select label="School" name="school" options={SCHOOLS} defaultValue="north" />
+                <Select label="Schools" name="schools" isMulti options={SCHOOLS} defaultValue={['north']} />
+                <button type="reset">Reset</button>
+            </form>,
+        );
+        await user.click(field('School'));
+        await user.click(await screen.findByRole('option', { name: 'South High' }));
+        await user.click(field('Schools'));
+        await user.click(await screen.findByRole('option', { name: 'South High' }));
+        await user.keyboard('{Escape}');
+        const entries = () => [...new FormData(screen.getByTestId('form')).entries()];
+        expect(entries()).toEqual([['school', 'south'], ['schools', 'north'], ['schools', 'south']]);
+        await user.click(screen.getByRole('button', { name: 'Reset' }));
+        await waitFor(() => expect(entries()).toEqual([['school', 'north'], ['schools', 'north']]));
+        expect(field('School')).toHaveValue('North High');
+    });
+});
+
+describe('Select, its label', () => {
+    it('focuses the field when pressed and leaves the list closed', async () => {
+        const user = userEvent.setup();
+        render(<Select label="School" options={SCHOOLS} />);
+        await user.click(screen.getByText('School'));
+        expect(field()).toHaveFocus();
+        expect(field()).toHaveAttribute('aria-expanded', 'false');
+    });
+});
