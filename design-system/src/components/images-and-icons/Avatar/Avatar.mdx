@@ -76,7 +76,7 @@ folds the rest into a `+n`.
 
 <ComponentExample of={AvatarStories.Initials} title="Initials" description={<>Initials are the first letters of the first and last words of the name. A 16 keeps one.</>} />
 
-<ComponentExample of={AvatarStories.Fallbacks} title="Fallbacks" description={<>The picture wins when it loads. When it fails the initials show, then the icon, then a plain person glyph.</>} />
+<ComponentExample of={AvatarStories.Fallbacks} title="Fallbacks" description={<>The picture shows once it loads. While it loads, or when it fails, the initials show, then the icon, then a plain person glyph.</>} />
 
 </div>
 
@@ -157,7 +157,7 @@ represent people; squares represent teams and agents.
 
 ## Parts
 
-1. **Face.** The picture when it loads; otherwise the initials, then the icon, then a plain person glyph.
+1. **Face.** The picture once it loads; until then, and if it fails, the initials, then the icon, then a plain person glyph.
 2. **Frame.** A circle for a person; a square for a team or an agent, with a radius of a quarter of its size.
 3. **Presence dot.** Optional, a quarter of the avatar's size at the bottom right, ringed in the surface color.
 

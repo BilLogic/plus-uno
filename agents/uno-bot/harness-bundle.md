@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 184,155 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 184,285 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -55,8 +55,8 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
 | `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,484 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,392 |
-| `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,370 |
+| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,461 |
+| `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,431 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
 | `figma-comments` | [`agents/uno-bot/scheduled-actions/figma-comments/ACTION.md`](../../agents/uno-bot/scheduled-actions/figma-comments/ACTION.md) | 8,820 |
@@ -2571,7 +2571,7 @@ underneath wherever it has the behavior. Take the first that fits:
    names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
    component, § Use ours instead names it. Use it through its props.
    `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
-   like `Pagination`, are written by hand.
+   like `ProgressRing`, are written by hand.
 2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
    directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
@@ -2606,6 +2606,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 |---|---|---|
 | `accordion` | `Accordion` | |
 | `autocomplete` | `SearchField` | |
+| `avatar` | `Avatar`, `Tag` | |
 | `button` | `Button` | |
 | `calendar` | `Calendar`, `DatePicker` | |
 | `carousel` | `Carousel` | |
@@ -2628,6 +2629,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `navigation-menu` | `NavigationMenu` | |
 | `number-input` | `TextField` | |
 | `otp-input` | `OneTimeCode` | |
+| `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
 | `progress` | `ProgressBar` | |
@@ -2772,7 +2774,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Filter content | `FilterButton`, `FilterMenu` |
 | Type text, a number or a password | `TextField`, `TextArea` |
 | Search with suggestions | `SearchField` |
-| Edit text where it is read | `InlineEdit` |
+| Edit text where it is read | `InlineEdit` for one line, `TextArea` with `appearance="subtle"` for more |
 | Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
 | Enter several values as tags | `TagInput` |
 | Enter a one-time code | `OneTimeCode` |

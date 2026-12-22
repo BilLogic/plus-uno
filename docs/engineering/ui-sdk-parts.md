@@ -27,7 +27,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Filter content | `FilterButton`, `FilterMenu` |
 | Type text, a number or a password | `TextField`, `TextArea` |
 | Search with suggestions | `SearchField` |
-| Edit text where it is read | `InlineEdit` |
+| Edit text where it is read | `InlineEdit` for one line, `TextArea` with `appearance="subtle"` for more |
 | Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
 | Enter several values as tags | `TagInput` |
 | Enter a one-time code | `OneTimeCode` |
@@ -76,14 +76,12 @@ differs from the rest of its component's.
 | ui-sdk component | Use |
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
-| `avatar` | `Avatar`, written by hand |
 | `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
 | `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
-| `pagination` | `Pagination`, written by hand |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker` |

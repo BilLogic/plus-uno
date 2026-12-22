@@ -365,8 +365,8 @@ const DynamicTable = ({
             {pageSizeSelect}
             {pages > 1 && (
                 <Pagination
-                    currentPage={currentPage}
-                    totalPages={pages}
+                    page={currentPage}
+                    pageCount={pages}
                     onPageChange={(next) => api.setPage(next, 'item-press')}
                     navigator={narrow ? 'text' : 'icon'}
                     // Two tables on a page need two pager landmarks with different names.

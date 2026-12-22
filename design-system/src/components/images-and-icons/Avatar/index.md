@@ -2,7 +2,7 @@
 
 # Avatar
 
-A person or an agent shown as a picture, initials or an icon. The picture wins when it loads, then the initials, then the icon, then a plain person glyph.
+A person or an agent shown as a picture, initials or an icon. The picture shows once it loads; until then the initials do, then the icon, then a plain person glyph.
 
 Also asked as: user photo, initials, profile image, user picture, tutor photo, student photo.
 
@@ -89,7 +89,7 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 
 ## Parts
 
-1. **Face.** The picture when it loads; otherwise the initials, then the icon, then a plain person glyph.
+1. **Face.** The picture once it loads; until then, and if it fails, the initials, then the icon, then a plain person glyph.
 2. **Frame.** A circle for a person; a square for a team or an agent, with a radius of a quarter of its size.
 3. **Presence dot.** Optional, a quarter of the avatar's size at the bottom right, ringed in the surface color.
 
@@ -124,7 +124,7 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `src` | string | — | The picture's URL. If it is missing or fails to load, the initials show. |
+| `src` | string | — | The picture's URL. While it loads, and if it is missing or fails, the initials show. |
 | `name` | string | — | The person's or agent's name. Gives the initials and, unless `label` is set, the accessible name. |
 | `initials` | string | — | Overrides the initials taken from `name`. |
 | `icon` | string or node | — | The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to `user`. |
@@ -149,7 +149,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk component of its own. Composes: `Icon`.
+ui-sdk: `react/avatar`. Composes: `Icon`.
 
 ## Tokens touched
 
