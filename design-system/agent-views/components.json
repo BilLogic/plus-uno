@@ -18458,6 +18458,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/collapsible"
         ],
         "uses": [

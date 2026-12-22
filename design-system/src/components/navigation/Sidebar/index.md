@@ -93,7 +93,7 @@ Don't: Everything in the label, and the time is cut off.
 - The selected row or tab carries `aria-current="page"`, so selection never rests on the fill alone.
 - A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does "Show n more"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.
 - A locked group's lock is focusable and named "Locked. Complete your assigned training to unlock the Toolkit".
-- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row.
+- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row. A key held down closes one tab.
 - The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
 - The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
 - A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
@@ -209,7 +209,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/collapsible`. Composes: `Button`, `CountTag`, `DropdownMenu`, `Icon`, `IconButton`, `Logo`, `Tooltip`.
+ui-sdk: `core`, `react/collapsible`. Composes: `Button`, `CountTag`, `DropdownMenu`, `Icon`, `IconButton`, `Logo`, `Tooltip`.
 Agent layer (name not static).
 States: `visible`.
 Events: `onSelect`, `onHomeClick`, `onTabClick`, `onOpenTabSelect`, `onSelectTab`, `onCloseTab`, `onCloseAllTabs`, `onProfile`, `onSignOut`, `onInbox`, `onHome`, `onToggle`, `onBack`.

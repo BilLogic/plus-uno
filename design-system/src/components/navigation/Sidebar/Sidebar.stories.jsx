@@ -677,13 +677,15 @@ export const ClosingTabs = {
         await expect(args.onCloseTab).toHaveBeenCalledTimes(1);
         await expect(rowNamed(canvasElement, 'Sessions')).toHaveAttribute('aria-current', 'page');
         const next = tabNamed(canvasElement, /5:30 PM · Mr. Patel/);
-        next.focus();
+        await waitFor(() => expect(next, 'focus goes to the next tab').toHaveFocus());
         await userEvent.keyboard('{Delete}');
         await expect(args.onCloseTab).toHaveBeenCalledTimes(2);
         await waitFor(() => expect(within(nav(canvasElement)).queryByRole('list', { name: 'Open Sessions' })).toBeNull());
+        await waitFor(() => expect(rowNamed(canvasElement, 'Sessions'), 'with no tab left, focus goes to the row').toHaveFocus());
         rowNamed(canvasElement, 'Students').focus();
         await userEvent.click(within(nav(canvasElement)).getByRole('button', { name: 'Close all 1 students tabs' }));
         await expect(args.onCloseAllTabs).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(rowNamed(canvasElement, 'Students'), 'Close all gives focus to the row').toHaveFocus());
     },
 };
 
