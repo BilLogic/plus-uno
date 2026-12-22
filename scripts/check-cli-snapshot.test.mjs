@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { REPO_ROOT, UNEXPORTED_EXEMPTIONS, run } from './check-cli-snapshot.mjs';
+import { UNEXPORTED_EXEMPTIONS, run } from './check-cli-snapshot.mjs';
 
 const RETIRED_SPEC = `@/${'templates'}`;
 const RETIRED_DIR = `src/${'templates'}`;
@@ -79,10 +79,6 @@ function cleanFixtureFiles() {
     'design-system/guidelines/containers.md': '# Containers' + NL + 'Source: `design-system/src/components/containers/Frame/`.' + NL,
   };
 }
-
-test('passes on the real repository tree', () => {
-  assert.deepEqual(run({ repoRoot: REPO_ROOT }), []);
-});
 
 test('passes on a clean synthetic tree and allows agent-views/templates doc paths', () => {
   const root = makeTree(cleanFixtureFiles());

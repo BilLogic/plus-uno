@@ -49,9 +49,9 @@ A file upload lets a person choose or drop files and folders from their device a
 
 ## Content
 
-<ComponentExample of={FileUploadStories.Default} title="Empty" description="A label, the accepted formats as help text, and a button inside the drop zone that opens the platform picker. `.zip` works as an ordinary file when listed in `acceptedFormats`." />
+<ComponentExample of={FileUploadStories.Default} title="Empty" description="A label, the accepted formats as help text, and a button inside the drop zone that opens the platform picker. `.zip` works as an ordinary file when listed in `accept`." />
 
-<ComponentExample of={FileUploadStories.AllowFolders} title="Folders and files" description="`allowFolders` switches the drop line to 'Choose files or a folder, or drop them here' so a folder opens the folder picker or drops as a single folder row." />
+<ComponentExample of={FileUploadStories.AllowFolders} title="Folders and files" description="`allowFolders` switches the drop line to 'Choose files or a folder, or drop them here' with a picker for each. Hold the files in `value` and draw a folder as one row." />
 
 <ComponentExample of={FileUploadStories.WithFiles} title="With files" description="Pass chosen files as `FileItem` rows in `children`. They sit in one bordered list below the drop zone across `done`, `uploading`, `queued`, and `error`." />
 
@@ -65,7 +65,11 @@ A file upload lets a person choose or drop files and folders from their device a
 
 <ComponentExample of={FileUploadStories.DragOver} title="Drag-over" description="Dragging files or a folder over the drop zone highlights its border and background." />
 
-<ComponentExample of={FileUploadStories.Required} title="Required" description="A marker follows the label. It is decoration; the input carries no required attribute." />
+<ComponentExample of={FileUploadStories.DragRejected} title="Drag-over, wrong type" description="The drop zone looks turned off while a file it doesn't take is over it, and a line below says what it takes. The error comes only after a drop." />
+
+<ComponentExample of={FileUploadStories.WrongFile} title="Wrong file" description="A file of another type is left out, and the field names it and says what to choose. The message goes when the next file is accepted." />
+
+<ComponentExample of={FileUploadStories.Required} title="Required" description="A marker follows the label, and a screen reader hears &quot;Required&quot; in the button's description." />
 
 <ComponentExample of={FileUploadStories.Invalid} title="Invalid" description="A danger message under the field that says what to change." />
 
@@ -73,7 +77,7 @@ A file upload lets a person choose or drop files and folders from their device a
 
 <ComponentExample of={FileUploadStories.ReadOnly} title="Read-only" description="Shows the field and the `FileItem` rows already chosen, with no picker controls and no removal buttons." />
 
-<ComponentExample of={FileUploadStories.Disabled} title="Disabled" description="The input, picker controls, and child `FileItem` rows cannot be used." />
+<ComponentExample of={FileUploadStories.Disabled} title="Disabled" description="The picker controls and child `FileItem` rows cannot be used." />
 
 </div>
 
@@ -116,9 +120,11 @@ A file upload lets a person choose or drop files and folders from their device a
 
 ## Usage
 
-Use `FileUpload` where a form needs documents, recordings, or archives from the user. It wraps a native `input type="file"` inside a bordered drop zone, optionally adds a directory picker via `allowFolders`, and renders chosen `FileItem` rows through `children` without taking a `files` prop.
+Use `FileUpload` where a form needs documents, recordings, or archives from the user. It is built on ui-sdk's file input: a person can choose files, drop them on the bordered zone, or paste them while the button has focus. `allowFolders` adds a folder picker. Draw the chosen files as `FileItem` rows in `children`.
 
-`acceptedFormats` sets both the input's `accept` filter (including `.zip` when archives are allowed) and, unless you pass `description`, the help text inside the drop zone. While any `FileItem` child has `status="uploading"`, the label row automatically displays `"Uploading <current> of <total>"` at its end.
+`onValueChange(files, details)` receives every file the field holds, with what changed in `details.added` and `details.removed`. When a person can remove a file, hold the list yourself in `value`, so the field, its limits and the form agree on what is there.
+
+`accept`, `maxFiles`, `maxSize`, `minSize` and `validate` are the field's rules. A file that breaks one is left out however it arrived, and the field says which file and what to choose instead. Unless you pass `description`, `accept` also writes the help text inside the drop zone. While any `FileItem` child has `status="uploading"`, the label row automatically displays `"Uploading <current> of <total>"` at its end.
 
 </div>
 
@@ -137,7 +143,7 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 ## Parts
 
 1. **Label row.** Names the field, carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text, and displays the batch upload status (`Uploading 2 of 6`) at its end while any `FileItem` child uploads.
-2. **Description.** Help text inside the drop zone, built from `acceptedFormats` when `description` is omitted.
+2. **Description.** Help text inside the drop zone, built from `accept` when `description` is omitted.
 3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `"Choose files or a folder, or drop them here"` line with inline file and folder triggers. Absent when `readOnly`.
 4. **Files (`children`).** `FileItem` rows rendered in one bordered list below the drop zone.
 5. **Message.** The field-level validation message, with an icon, under the list.
@@ -151,8 +157,9 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 <tbody>
 <tr><td>Rest</td><td>1px <code>--ds-border</code> edge around the drop zone at <code>--card-radius</code>.</td></tr>
 <tr><td>Drag-over</td><td><code>--ds-background-brand-subtlest</code> fill and <code>--ds-border-brand</code> edge while dragged items hover over the drop zone.</td></tr>
-<tr><td>Focused</td><td><code>--ds-border-focused</code> edge and a <code>--focus-ring-width</code> ring in the same color when the input or picker control holds focus.</td></tr>
-<tr><td>Invalid</td><td><code>--ds-border-danger</code> edge and a <code>--ds-background-danger-subtler</code> ring; the message takes <code>--ds-text-danger</code>, and the input sets <code>aria-invalid</code>.</td></tr>
+<tr><td>Drag-over, wrong type</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge and <code>--ds-text-subtle</code> text, with the buttons in their disabled look, while files the field doesn't take are over it. A <code>--ds-text-subtle</code> line below says what it takes, in place of any message.</td></tr>
+<tr><td>Focused</td><td><code>--ds-border-focused</code> edge and a <code>--focus-ring-width</code> ring in the same color when a picker button holds focus.</td></tr>
+<tr><td>Invalid</td><td><code>--ds-border-danger</code> edge and a <code>--ds-background-danger-subtler</code> ring; the message takes <code>--ds-text-danger</code>, and the button sets <code>aria-invalid</code>.</td></tr>
 <tr><td>Valid</td><td><code>--ds-border-success</code> edge and a <code>--ds-background-success-subtler</code> ring; the message takes <code>--ds-text-success</code>.</td></tr>
 <tr><td>Read-only</td><td><code>--ds-background-neutral</code> fill, picker controls omitted, and child <code>FileItem</code> rows hide their end actions.</td></tr>
 <tr><td>Disabled</td><td><code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> on the drop zone; picker controls and child <code>FileItem</code> rows are disabled.</td></tr>
@@ -167,7 +174,7 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 </thead>
 <tbody>
 <tr><td>Label, minority marker, and batch status</td><td><code>--ds-text</code> in <code>--body-default</code>; batch status in <code>--body-sm</code> and <code>--ds-text-subtle</code>; disabled <code>--ds-text-subtle</code>.</td></tr>
-<tr><td>Drop zone container</td><td>Padding <code>--card-pad</code>; radius <code>--card-radius</code>; border <code>--ds-border</code>; drag-over <code>--ds-background-brand-subtlest</code> and <code>--ds-border-brand</code>.</td></tr>
+<tr><td>Drop zone container</td><td>Padding <code>--card-pad</code>; radius <code>--card-radius</code>; border <code>--ds-border</code>; drag-over <code>--ds-background-brand-subtlest</code> and <code>--ds-border-brand</code>, or <code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> for files it doesn't take.</td></tr>
 <tr><td>Error message</td><td><code>--ds-text-danger</code>, <code>--ds-icon-danger</code>.</td></tr>
 <tr><td>Success message</td><td><code>--ds-text-success</code>, <code>--ds-icon-success</code>.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code>.</td></tr>
@@ -232,20 +239,9 @@ Name the cause and the fix in one sentence, either on the failed `FileItem` row 
     dontCaption="No cause and no fix."
 />
 
-### `accept` is a filter, not a check.
+### Set the field's rules as props.
 
-The picker offers the listed types first and every platform lets the user override it. Validate the file after it arrives (type, size, and count) and report field errors through `validation` and `validationMessage`, or per-file failures on `FileItem`.
-
-### `label` should be a string here.
-
-```jsx
-// Incorrect: the label is also written to the input's aria-label when a string
-// is expected. Put qualifications in description instead.
-<FileUpload label={<span>Report <em>(PDF)</em></span>} />
-
-// Correct: put the qualification in the description, which is prose.
-<FileUpload label="Report" description="PDF, up to 10 MB." />
-```
+State the types and limits in `accept`, `maxSize` and `maxFiles`, and add your own check with `validate`, which returns a full sentence such as `"It is already in the list."`. The field shows the message by itself. Keep `validation` and `validationMessage` for what only you know, such as a missing file on submit, and check again on the server.
 
 ### Let a `FileUpload` file name longer than its row end in the middle.
 
@@ -276,11 +272,12 @@ Each row keeps its height and the extension stays visible. See [Overflow](?path=
 
 ## Accessibility
 
-- **Real file input and keyboard picker.** The `<label>` points at the native `<input type="file">` via `htmlFor`, preserving `accept`, `disabled`, and keyboard activation while outlining the drop zone with the focus ring.
+- **The button is the field.** The label and the button's own words name it together ("Session recording Choose a file"), and pressing the label opens the picker.
+- **Attached description and validation.** The button's description reads whether the field is required, the help text and then the message, with `aria-invalid` while a message is an error.
+- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason.
 - **Polite batch announcements.** The `"Uploading 2 of 6"` batch status in the label row carries `role="status"` and `aria-live="polite"` so progress updates are announced without stealing focus.
-- **Attached description and validation.** The format help text and the validation message each carry an id and the input references both in reading order through `aria-describedby`, alongside `aria-invalid` when `validation="invalid"`.
-- **Propagated read-only and disabled states.** `readOnly` and `disabled` flow to `FileItem` children automatically so non-editable fields expose no stray removal buttons.
-- **Agents.** Reads `files`, `accept`, `multiple`, `required`, `invalid`, `message`, `disabled`, and `readOnly` on the file input, opens the picker via `open`, and supplies files via `addFiles`.
+- **Read-only stays reachable.** With no button to land on, the drop zone itself is a named stop in the Tab order. `readOnly` and `disabled` also flow to `FileItem` children, so no removal buttons show.
+- **Agents.** `file-upload` reads `accept`, `required`, `invalid`, `message`, `disabled` and `readOnly`. `file-input` holds the files and adds, removes and clears them, by the same rules as a person. An agent opens the picker by pressing the button; ui-sdk refuses its own `open` action here.
 
 </div>
 

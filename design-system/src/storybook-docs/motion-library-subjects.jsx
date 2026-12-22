@@ -381,7 +381,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
 
     FileUpload: ({ event, progress }) => (
         <div style={{ width: '100%' }}>
-            <FileUpload label="Worksheet upload" buttonText="Attach worksheet" onChange={NOOP}>
+            <FileUpload label="Worksheet upload" buttonText="Attach worksheet">
                 <FileItem
                     name="exit-ticket.pdf"
                     meta="840 KB"
