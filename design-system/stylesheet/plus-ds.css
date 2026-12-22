@@ -9,7 +9,7 @@
  * This is the main entry point for PLUS design system styles.
  * Import all design tokens and component styles here.
  */
-@layer base, tokens, components;
+@layer ui-sdk, base, tokens, components;
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;

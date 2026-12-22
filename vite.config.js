@@ -184,6 +184,7 @@ export default defineConfig({
             '@ui-sdk/react/progress',
             '@ui-sdk/react/radio',
             '@ui-sdk/react/rating',
+            '@ui-sdk/react/resizable',
             '@ui-sdk/react/scroll-area',
             '@ui-sdk/react/segmented-control',
             '@ui-sdk/react/select',

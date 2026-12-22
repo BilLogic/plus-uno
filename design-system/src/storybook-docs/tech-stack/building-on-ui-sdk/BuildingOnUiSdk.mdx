@@ -1,0 +1,87 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FoundationHero, FoundationContents, FoundationSection, FoundationSubsection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { DocsTable, DsCanvasQuiet } from '@/storybook-docs/ds-docs-layout.jsx';
+import { CodeBlock } from '@/components';
+import * as BuildingStories from './BuildingOnUiSdk.stories.jsx';
+import { SOURCES } from './sources.js';
+
+<Meta of={BuildingStories} tags={['dev']} />
+
+<FoundationHero
+    kind="Develop"
+    title="Building on ui-sdk"
+    summary="How to build a behavior no PLUS component has, with one working example."
+/>
+
+<FoundationContents />
+
+<FoundationSection title="When to use it">
+
+Use the PLUS component if one exists. `npm run ds -- find "<need>"` finds it from what the person needs to do.
+
+Build on ui-sdk only when a person needs to do something no PLUS component lets them do, such as resize two areas or draw a selection. If only the look differs, arrange PLUS components instead.
+
+The full order to try is in `docs/engineering/ui-sdk.md` § Pick the path. <DocsLink id="get-started-develop-ui-sdk">ui-sdk</DocsLink> lists what each PLUS component already runs on, and the shared helpers.
+
+</FoundationSection>
+
+<FoundationSection title="Example: a split view">
+
+A tutor reads the session plan while writing notes, and wants more room for one or the other. <DocsLink id="components-containers-frame">Frame</DocsLink> resizes its own Panel, but no PLUS component resizes two areas inside a page. ui-sdk's `resizable` does.
+
+<DsCanvasQuiet of={BuildingStories.Example} />
+
+Drag the handle, or press Tab to reach it and use the arrow keys. Shift moves it further, and Home and End go to each limit.
+
+`SplitView` is the new piece. The notes field inside it is the PLUS <DocsLink id="components-forms-and-inputs-text-area">Text area</DocsLink>: only the missing behavior comes from ui-sdk. Use a split where there is room for two areas; on a phone, put one above the other instead.
+
+</FoundationSection>
+
+<FoundationSection title="The code">
+
+<FoundationSubsection title="SplitView.jsx">
+
+Give each part a class, and name the handle with `aria-label`. People using a screen reader and agents both find it by that name.
+
+<CodeBlock text={SOURCES.jsx} language="jsx" label="SplitView.jsx" />
+
+</FoundationSubsection>
+
+<FoundationSubsection title="SplitView.scss">
+
+ui-sdk's parts have no look of their own. Style each class with tokens, and each state from the attribute the part sets.
+
+<CodeBlock text={SOURCES.scss} language="scss" label="SplitView.scss" />
+
+</FoundationSubsection>
+
+</FoundationSection>
+
+<FoundationSection title="What each side does">
+
+<DocsTable>
+    <thead>
+        <tr><th scope="col">Need</th><th scope="col">ui-sdk supplies</th><th scope="col">You add</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Keyboard</td><td>Tab stop, arrow keys, Home and End</td><td>The focus ring, from `plus-state`</td></tr>
+        <tr><td>Pointer and touch</td><td>The drag, a hit area wider than the handle, Escape to cancel</td><td>The hover fill, on `data-hovering` and `data-dragging`</td></tr>
+        <tr><td>Screen readers and agents</td><td>The role, both limits, the current size and the actions</td><td>The name</td></tr>
+        <tr><td>Light and dark</td><td>Nothing</td><td>`--ds-*` tokens, which change with the mode</td></tr>
+        <tr><td>Right to left</td><td>Arrow keys and drag that follow the page's direction</td><td>Logical properties, such as `border-inline`</td></tr>
+        <tr><td>Reduced motion</td><td>Nothing</td><td>`--ds-motion-*` tokens. Here only a color fades, so nothing moves by itself</td></tr>
+    </tbody>
+</DocsTable>
+
+</FoundationSection>
+
+<FoundationSection title="Before you call it done">
+
+- Write the interaction note first: what the person can do, each key, and where focus lands. Its lines are what you test.
+- Press every key in a real browser, in light, dark and right to left.
+- Run `npm run check:ds-usage`. It fails on a pasted color or size.
+- Keep the piece beside the screen that uses it. On its second use, propose it for the design system.
+
+`docs/engineering/ui-sdk.md` has the note's format, the full list to finish by and what PLUS does differently from ui-sdk's own guide.
+
+</FoundationSection>
