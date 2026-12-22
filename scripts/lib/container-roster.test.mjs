@@ -61,6 +61,7 @@ test('a row or a tile that differs from its page purpose fails', () => {
     'the agent-view list row for Card differs from its page purpose',
     'the overview tile for Frame differs from its page purpose',
   ]);
+  assert.deepEqual(checkRoster({ ...agreeing(), purposes: { Card: undefined }, uses: { Card: 'x' } }), ['Card\'s page states no purpose="…" for its row to repeat']);
 });
 
 test('the guidelines stages are read up to what the stage goes on to settle', () => {

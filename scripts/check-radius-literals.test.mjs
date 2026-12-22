@@ -97,6 +97,8 @@ test('component SCSS reads radius roles, with counted central exceptions', async
   assert.ok(rose.some((m) => /expected 1, found 2/.test(m)), 'a held count may not rise');
   assert.equal(rose.filter((m) => /reads raw radius scale --radius-md/.test(m)).length, 2, 'and its reads are findings again');
   assert.deepEqual(roleRadii(files, { exceptions, ratchet: held({ [`${file}|--radius-md`]: 2, [`${file}|--radius-sm`]: 1 }) }), [], 'a count that fell below the record passes');
+  const orphan = roleRadii([{ path: file, text: '' }], { exceptions: exceptions.slice(0, 1), ratchet: held({}) }).map((f) => f.message);
+  assert.deepEqual(orphan, [`scripts/exceptions.json excepts ${file} for --radius-md, but the file reads none and ${RADIUS_RECORD} holds no count; remove the exception`]);
 });
 
 test('role enforcement covers every raw scale read and ignores comments, docs and circles', async () => {

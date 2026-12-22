@@ -106,6 +106,8 @@ test('real repo: tokens by name, by role, and retired', () => {
   const [stack] = facts.tokens('--stack-md');
   assert.equal(stack.status, 'exists');
   assert.equal(stack.tier, 'semantic');
+  // An absent intent is check:token-intent's to report; one that is there says what the token is for.
+  if (stack.intent) assert.match(stack.intent, /gap/);
   const role = facts.tokens('stack').map((t) => t.name);
   assert.ok(role.includes('--stack-sm') && role.includes('--stack-lg') && role.includes('--stack-xl'));
   assert.ok(role.every((name) => name.startsWith('--stack-')));

@@ -10,7 +10,7 @@
  * `ListPage` has a folder and no export: a CLI registry starter, not a container.
  *
  * Each row of the agent-view list, and any hand-typed overview tile, reads as
- * its container page's `purpose`.
+ * its page's `purpose` (Table's included), and a page states one.
  *
  * A container has exactly one generated agent file, `src/components/containers/<T>/index.md`,
  * with its props and its docs page; a second copy under `agent-views/containers/`
@@ -23,6 +23,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { containerPage } from './containers-index.mjs';
 
 const CONTAINERS_DIR = 'design-system/src/components/containers';
 const AGENT_VIEWS = 'design-system/agent-views';
@@ -100,6 +102,7 @@ export function checkRoster({ roster, layers, children, purposes = {}, uses = {}
     for (const name of roster) if (!names.includes(name)) problems.push(`${layer} is missing the ${name} container`);
     for (const name of sorted(names)) if (!roster.includes(name)) problems.push(`${layer} names ${name}, which the @/components barrel does not export`);
   }
+  for (const [name, text] of Object.entries(purposes)) if (text === undefined) problems.push(`${name}'s page states no purpose="…" for its row to repeat`);
   for (const [name, use] of Object.entries(uses)) if (purposes[name] !== undefined && use !== purposes[name]) problems.push(`the agent-view list row for ${name} differs from its page purpose`);
   for (const [name, text] of Object.entries(tiles)) if (purposes[name] !== undefined && text !== purposes[name]) problems.push(`the overview tile for ${name} differs from its page purpose`);
   for (const { title, file } of children) problems.push(`${title} (${file}) shows ${title.split('/')[2]} as a folder in Storybook; tag the stories !dev`);
@@ -123,7 +126,7 @@ export function readRoster(root) {
   const data = JSON.parse(read(AGENT_LIST));
   const rows = data.containers;
   const byLower = Object.fromEntries(roster.map((n) => [n.toLowerCase(), n]));
-  const purpose = (n) => fs.readFileSync(path.join(root, CONTAINERS_DIR, n, `${n}.mdx`), 'utf8').match(/purpose="([^"]+)"/)?.[1];
+  const purpose = (n) => read(containerPage(n) ?? `${CONTAINERS_DIR}/${n}/${n}.mdx`).match(/purpose="([^"]+)"/)?.[1];
   const section = index.slice(index.indexOf('## Containers'), index.indexOf('## UI components'));
   return {
     roster,
@@ -135,7 +138,7 @@ export function readRoster(root) {
       'Storybook titles': titleNames(files),
       'guidelines stages': stageContainers(read(GUIDELINES)).filter((n) => n !== 'Table'),
     },
-    purposes: Object.fromEntries(roster.map((n) => [n, purpose(n)])),
+    purposes: Object.fromEntries([...new Set([...roster, ...rows.map((r) => r.name).filter(containerPage)])].map((n) => [n, purpose(n)])),
     uses: Object.fromEntries(rows.map((r) => [r.name, r.use])),
     tiles: tileTexts(overview),
     children: visibleChildren(files),

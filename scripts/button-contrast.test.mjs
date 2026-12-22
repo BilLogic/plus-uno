@@ -21,6 +21,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { openRatchet } from './lib/ratchet.mjs';
 import { toHex } from '../design-system/src/lib/tokens.mjs';
 import {
   combination,
@@ -185,6 +186,13 @@ test('an unresolvable token is reported, not scored', () => {
   const built = combination(themes[0], 'rest', values);
   assert.deepEqual(built.unresolved, ['--missing']);
   assert.match(findings(themes, values)[0], /cannot resolve --missing/);
+});
+
+test('the record excuses no label and no duplicate, so neither can be waived by adding it there', () => {
+  const file = 'scripts/baselines/button-contrast-baseline.json';
+  for (const set of ['contrast', 'duplicates']) {
+    assert.deepEqual([...openRatchet({ file, set }).entries.keys()], [], `${file} excuses a ${set} finding: fix the color in Button.scss or its token, and remove the entry`);
+  }
 });
 
 test('readRepo reads every appearance of the Button map', () => {

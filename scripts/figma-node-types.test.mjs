@@ -76,6 +76,12 @@ test('a recording for something no longer mapped is stale, and says so', () => {
   assert.match(found[0], /^2:2: recorded, but no registry entry maps it/);
 });
 
+test('a recording that does not say which file it was read in is a finding', () => {
+  const found = failures(registryOf([{ name: 'W', componentSetNodeId: '1:1' }]), { nodes: { '1:1': { type: 'COMPONENT_SET' } } });
+  assert.equal(found.length, 1);
+  assert.match(found[0], /does not say which file it was read in/);
+});
+
 test('a registry and a recording that agree produce nothing', () => {
   const nodes = { '1:1': { type: 'COMPONENT_SET', file: 'FILE' } };
   assert.deepEqual(failures(registryOf([{ name: 'W', componentSetNodeId: '1:1' }]), { nodes }), []);

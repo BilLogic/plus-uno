@@ -22,6 +22,7 @@ import { run } from './check-undefined-tokens.mjs';
 import {
   EXTERNAL,
   audit,
+  definedOutsideLibrary,
   definitions,
   isInterpolated,
   ratchetFailures,
@@ -170,7 +171,31 @@ test('uses and bare are judged apart, and a new name is said once', () => {
 /* ------------------------------------------------------------- the corpus */
 
 test('the record holds no bare use, so none can be excused by adding it there', () => {
-  assert.equal(openRatchet({ file: 'scripts/baselines/undefined-token-baseline.json', set: 'bare' }).entries.size, 0);
+  const file = 'scripts/baselines/undefined-token-baseline.json';
+  assert.deepEqual([...openRatchet({ file, set: 'bare' }).entries.keys()], [], `${file} excuses a dropped declaration: point the read at a real token and remove the entry`);
+});
+
+test('a component stylesheet reading a token only Storybook or ui-sdk defines is a finding; one with a fallback, or outside the components, is not', () => {
+  const X = 'design-system/src/components/x/X.scss';
+  const files = [
+    file('.storybook/overrides.css', ':root { --sb-x: 4px; }'),
+    file('design-system/src/tokens/_a.scss', ':root { --real: 1px; }'),
+    file(X, '.x { gap: var(--sb-x); }\n.y { width: var(--viewport-width); gap: var(--real); }\n.z { gap: var(--sb-x, 4px); top: var(--nowhere); }\n'),
+    file('.storybook/preview.scss', '.p { gap: var(--sb-x); }'),
+  ];
+  assert.deepEqual(definedOutsideLibrary(files), [{ name: '--sb-x', file: X, line: 1 }, { name: '--viewport-width', file: X, line: 2 }]);
+  const { root, done } = policyTree({
+    '.storybook/overrides.css': ':root { --sb-x: 4px; }\n',
+    [X]: '.x { gap: var(--sb-x); }\n',
+    'scripts/baselines/undefined-token-baseline.json': UNDEFINED_BASELINE,
+  });
+  try {
+    const found = run({ repoRoot: root }).filter((f) => f.file === X);
+    assert.equal(found.length, 1);
+    assert.match(found[0].message, /reads var\(--sb-x\), which nothing in design-system\/src defines/);
+  } finally {
+    done();
+  }
 });
 
 test('a property no file defines is a finding; only the runtime properties ui-sdk sets are external', () => {

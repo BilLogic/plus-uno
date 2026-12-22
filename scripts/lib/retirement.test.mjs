@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { TOKEN_NAME_TAIL } from '../../design-system/src/lib/tokens.mjs';
+import { DS_GLOSSARY, aliasInputs, parseGlossary, vocabularyAliases } from './ds-vocabulary.mjs';
 import { checkInventions } from './inventions.mjs';
 import { glossaryAvoid, listProblems, loadRetirement, rowsOfRule } from './retirement.mjs';
 import { DOC_ROOTS } from '../check-ads-language.mjs';
@@ -72,8 +73,14 @@ test('a glossary avoid-word warns instead of failing', () => {
 });
 
 test('a current name is not retired', () => {
-  // A glossary avoid-word that is a component's name is check:ds-vocabulary's to report.
-  for (const name of ['Flag', 'SectionMessage', 'Button.appearance', '--ds-surface-raised']) assert.ok([undefined, 'avoid'].includes(retirement.retired(name)?.kind), name);
+  // An avoid-word check:ds-vocabulary already reports as a collision is left to it.
+  const names = read('design-system/agent-views/components.json').components.map((c) => c.name);
+  const glossary = parseGlossary(fs.readFileSync(path.join(REPO_ROOT, DS_GLOSSARY), 'utf8'));
+  const { collisions } = vocabularyAliases(glossary, aliasInputs(path.join(REPO_ROOT, 'design-system/agent-views'), names));
+  const reported = new Set(collisions.map((c) => c.word));
+  for (const name of ['Flag', 'SectionMessage', 'Button.appearance', '--ds-surface-raised'].filter((n) => !reported.has(n))) {
+    assert.equal(retirement.retired(name), null, `${name} is a current name: take it off the _Avoid_ line in GLOSSARY.md or docs/conventions/design-system-glossary.md, or out of design-system/agent-views/_inventions.json`);
+  }
 });
 
 test('findIn scans prose for every kind with one rule', () => {

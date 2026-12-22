@@ -22,7 +22,7 @@ import { isEntry } from './lib/findings.mjs';
 import { checkArtifacts, writeArtifacts } from './lib/generated-artifact.js';
 import { renderSelfCheck } from './lib/inventions.mjs';
 import { loadRetirement } from './lib/retirement.mjs';
-import { CONTAINERS_FILE, NOT_CONTAINERS, checkCommitted, readContainers, renderContainers } from './lib/containers-index.mjs';
+import { NOT_CONTAINERS, OVERVIEW_FILE, readContainers, renderContainers } from './lib/containers-index.mjs';
 import { stripComments } from './lib/js-comments.mjs';
 import { partFolders } from './lib/part-folders.mjs';
 
@@ -153,14 +153,6 @@ function main() {
       ),
   });
 
-  if (check) {
-    const problems = checkCommitted(REPO_ROOT);
-    if (problems.length) {
-      for (const problem of problems) console.error(`✗ ${CONTAINERS_FILE}: ${problem}`);
-      process.exit(1);
-    }
-  }
-
   const artifacts = [
     { file: path.join(AGENT_ROOT, 'components/index.md'), content: renderComponentIndex(components, aliases) },
     { file: path.join(AGENT_ROOT, 'README.md'), content: renderReadme() },
@@ -169,7 +161,8 @@ function main() {
   if (check) {
     const absent = absentFromIndex(fs.readFileSync(path.join(REPO_ROOT, BARREL), 'utf8'), artifacts[0].content);
     if (absent.length) {
-      console.error(`✗ the component index leaves out ${absent.join(', ')}, which ${BARREL} exports`);
+      console.error(`✗ ${OVERVIEW_FILE} leaves out ${absent.join(', ')}, which ${BARREL} exports`);
+      console.error('  -> fix how scripts/generate-knowledge-components.js lists it, then run `npm run regenerate`');
       process.exit(1);
     }
     if (!checkArtifacts(artifacts)) {
