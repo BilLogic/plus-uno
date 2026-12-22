@@ -558,6 +558,162 @@
           "reason": "draws Select, which has the agent layer; the check reads only its own files"
         }
       ]
+    },
+    "redline:stories": {
+      "fresh-load": [
+        {
+          "at": "components-containers-frame--popup-tooltip-keeps-sidebar-at-768",
+          "reason": "after a switch its findings differed from a fresh load in both comparison runs, so it keeps a fresh load"
+        },
+        {
+          "at": "components-containers-popup--type-profile-menu",
+          "reason": "after a switch its findings differed from a fresh load in both comparison runs, so it keeps a fresh load"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--closing-tabs",
+          "reason": "after a switch its findings differed from a fresh load in both comparison runs, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-home-overview--lead-menu",
+          "reason": "after a switch its findings differed from a fresh load in both comparison runs, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-home-overview--test-start-lesson-climb-back",
+          "reason": "after a switch its findings differed from a fresh load in both comparison runs, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-home-overview--tutor-menu",
+          "reason": "after a switch its findings differed from a fresh load in both comparison runs, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-home-profile-menu--part-page-story",
+          "reason": "after a switch its findings differed from a fresh load in both comparison runs, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-toolkit-sessions-overview--row-actions",
+          "reason": "after a switch its findings differed from a fresh load in both comparison runs, so it keeps a fresh load"
+        },
+        {
+          "at": "ai-ui-components-ai-chat--sent-with-a-skill",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "components-forms-and-inputs-field-heights--multi-line",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--interactive",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--overflow",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--rows-round-eight",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--tabs-collapsed-with-selection",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "components-progress-and-loading-progress-tracker--keyboard",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "flows-program-administration-no-blueprint-scenario-app-journey--test-drill-due-banner",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "flows-program-administration-no-blueprint-scenario-app-journey--test-drill-lesson-done-read-only",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "flows-program-administration-no-blueprint-scenario-app-journey--test-drill-lesson-reduced-motion",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "flows-program-administration-no-blueprint-scenario-app-journey--test-supervisor-record-journey",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-admin-tutors-detail--saved",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-home-overview--certificate-earned",
+          "reason": "its findings varied between runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "components-containers-page--motion-scroll-to-spot",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--inbox-count",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--sidebar-open",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--tab-focus",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--tab-rest",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--tab-selected",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-text-and-data-display-carousel--hover-holds",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "flows-program-administration-no-blueprint-scenario-app-journey--test-supervisor-reduced-motion",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "screens-toolkit-sessions-detail--student-popup-opened",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "screens-toolkit-sessions-overview--call-off-late",
+          "reason": "its findings varied between fresh loads too; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-containers-frame--motion-record-overlay-reduced",
+          "reason": "its findings varied between fresh loads and between switches; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-containers-popup--key-loading",
+          "reason": "its findings varied between fresh loads and between switches; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--light",
+          "reason": "its findings varied between fresh loads and between switches; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "components-navigation-sidebar-sidebar--tabs-many",
+          "reason": "its findings varied between fresh loads and between switches; it keeps a fresh load so it is measured the way it was before switching"
+        },
+        {
+          "at": "screens-toolkit-sessions-detail--need-help-menu-open",
+          "reason": "its findings differed at 768 in one of three runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-toolkit-sessions-detail--roster-report-moved",
+          "reason": "its findings differed at 768 in one of three runs that switched while fresh loads agreed, so it keeps a fresh load"
+        },
+        {
+          "at": "screens-toolkit-sessions-overview--taken",
+          "reason": "its findings differed at 768 in one of three runs that switched while fresh loads agreed, so it keeps a fresh load"
+        }
+      ]
     }
   }
 }

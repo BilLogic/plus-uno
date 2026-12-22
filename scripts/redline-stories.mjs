@@ -36,9 +36,17 @@
  * Unmatched exceptions and exceptions naming an unknown rule are listed per
  * story in the run summary.
  *
+ * ## Loading a story
+ *
+ * Each worker page loads the preview once and then switches stories inside it
+ * (`scripts/lib/redline/load.mjs`), which skips reloading the bundle for every
+ * story. A switch that fails loads that story fresh and measures it. `--load
+ * fresh` loads every story fresh; a story listed under `redline:stories`
+ * `fresh-load` in `scripts/exceptions.json` is always loaded fresh.
+ *
  * ## Exit code
  *
- * Exits `1` when any story errors or has an unaccepted finding with
+ * Exits `1` when it measured a different set of stories than it selected, when any story errors or has an unaccepted finding with
  * `severity: 'fail'` (or when the runner itself cannot load Storybook). The
  * rules in `PROMOTED_FAIL_RULES` run at fail; every other rule is report-only
  * unless passed via `--fail-rule <id>`. The redline fixture stories are left
@@ -51,6 +59,7 @@
  *   npm run redline:stories -- --filter Flows/ --widths 1440,768
  *   npm run redline:stories -- --overlays fail
  *   npm run redline:stories -- --fail-rule one-primary
+ *   npm run redline:stories -- --load fresh
  */
 
 import fs from 'node:fs';
@@ -59,7 +68,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { loadExceptions } from './lib/exceptions.mjs';
 import { summarize } from './lib/redline/judge.mjs';
+import { LOAD_MODES, SWITCH_TIMEOUT_MS, countProblem, loadMethod, staleFreshLoad, switchStory } from './lib/redline/load.mjs';
 import { RULES } from './lib/redline/rules/index.mjs';
 import {
   DEFAULT_HEIGHT,
@@ -191,6 +202,7 @@ export const parseArgs = (argv) => {
     .filter(Boolean);
   const overlays = flag('--overlays') ?? 'all';
   const quiet = argv.includes('--quiet');
+  const load = flag('--load') ?? 'switch';
 
   const widths = widthsArg ? widthsArg.split(',').map(Number) : [...DEFAULT_WIDTHS];
   if (!widths.length || widths.some((w) => !Number.isInteger(w) || w <= 0)) {
@@ -208,7 +220,8 @@ export const parseArgs = (argv) => {
 
   assertKnownFailRules(failRules);
 
-  return { dir, url, out, widths, concurrency, filter, failRules, overlays, quiet };
+  if (!LOAD_MODES.has(load)) throw new Error(`--load must be "switch" or "fresh" (got ${load})`);
+  return { dir, url, out, widths, concurrency, filter, failRules, overlays, quiet, load };
 };
 
 /**
@@ -289,6 +302,7 @@ export const writeStoryArtifact = (outDir, storyResult) => {
     widths: storyResult.widths,
     overlay: storyResult.overlay ?? null,
     overlayWidth: storyResult.overlayWidth ?? null,
+    ...(storyResult.load ? { load: storyResult.load } : {}),
     acceptedRules,
     unmatchedExceptions: audited.unmatched,
     unknownRuleExceptions: audited.unknownRule,
@@ -347,6 +361,58 @@ const waitForResizeSettle = async (page) => {
   await page.evaluate(settle);
 };
 
+/** What each worker page holds: whether it has a preview loaded, and whether overlay marks are drawn on it. */
+const pageStates = new WeakMap();
+const pageState = (page) => {
+  if (!pageStates.has(page)) pageStates.set(page, { onPreview: false, dirty: false });
+  return pageStates.get(page);
+};
+
+/**
+ * Loads the story fresh from its URL, adding the real-scale stage style once per document.
+ *
+ * @param {import('playwright').Page} page
+ * @param {string} storyUrl
+ * @returns {Promise<void>}
+ */
+const loadFresh = async (page, storyUrl) => {
+  const state = pageState(page);
+  state.onPreview = false;
+  state.dirty = false;
+  await page.goto(storyUrl, { waitUntil: 'domcontentloaded', timeout: 20_000 });
+  await waitForStoryReady(page, { timeoutMs: 10_000, settleMs: 0 });
+  // A docs stage scaled to fit its well is measured at its real size.
+  await page.addStyleTag({ content: REAL_SCALE_CSS });
+  state.onPreview = await page.evaluate(() => Boolean(window.__STORYBOOK_ADDONS_CHANNEL__)).catch(() => false);
+};
+
+/**
+ * Puts `story` on `page`: a switch inside the preview already there when
+ * `loadMethod` allows one, else a fresh load. A failed switch falls back to a
+ * fresh load of the same story.
+ *
+ * @param {import('playwright').Page} page
+ * @param {{ id: string }} story
+ * @param {string} storyUrl
+ * @param {{ mode: 'switch' | 'fresh', freshLoad: Set<string> }} loading
+ * @returns {Promise<'switch' | 'fresh' | 'fallback'>} how the story was loaded
+ */
+export const loadStory = async (page, story, storyUrl, { mode, freshLoad }) => {
+  const state = pageState(page);
+  if (loadMethod({ mode, freshLoad, storyId: story.id, onPreview: state.onPreview, dirty: state.dirty }) === 'fresh') {
+    await loadFresh(page, storyUrl);
+    return 'fresh';
+  }
+  try {
+    await page.evaluate(switchStory, { storyId: story.id, timeoutMs: SWITCH_TIMEOUT_MS });
+    await waitForStoryReady(page, { timeoutMs: 10_000, settleMs: 0 });
+    return 'switch';
+  } catch {
+    await loadFresh(page, storyUrl);
+    return 'fallback';
+  }
+};
+
 /**
  * Measures one story across every configured width, applies its
  * `parameters.redline.accept` exceptions, writes its overlay PNG (when enabled
@@ -364,17 +430,14 @@ const waitForResizeSettle = async (page) => {
  * }} ctx
  * @returns {Promise<object>}
  */
-const evaluateStory = async (page, story, { base, widths, values, rules, outDir, overlays }) => {
+const evaluateStory = async (page, story, { base, widths, values, rules, outDir, overlays, loading }) => {
   const storyUrl = `${base}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`;
   const firstWidth = widths[0];
 
   // Motion is emulated off, so the product's own transitions are short and the settle wait is brief.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: firstWidth, height: DEFAULT_HEIGHT });
-  await page.goto(storyUrl, { waitUntil: 'domcontentloaded', timeout: 20_000 });
-  await waitForStoryReady(page, { timeoutMs: 10_000, settleMs: 0 });
-  // A docs stage scaled to fit its well is measured at its real size.
-  await page.addStyleTag({ content: REAL_SCALE_CSS });
+  const load = await loadStory(page, story, storyUrl, loading);
   await waitForResizeSettle(page);
 
   // Storybook's error page is not the story: record the story as an error, not as clean findings on the error page.
@@ -426,6 +489,8 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir,
       overlayRel = `overlays/${slug}.png`;
       const overlayAbs = path.join(outDir, overlayRel);
       const activeFindings = capture.findings.filter((f) => !f.accepted);
+      // The marks stay in the document, so the next story on this page loads fresh.
+      pageState(page).dirty = true;
       await drawAndCaptureOverlay(page, {
         findings: activeFindings,
         passes: capture.passes,
@@ -446,6 +511,7 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir,
     overlay: overlayRel,
     overlayWidth,
     acceptedRules: acceptList,
+    load,
     findings: allFindings,
   };
   writeStoryArtifact(outDir, result);
@@ -474,6 +540,16 @@ const openStorybook = async ({ dir, url }) => {
   return { index, base, close };
 };
 
+/** Story ids always loaded fresh: `redline:stories` `fresh-load` in `scripts/exceptions.json`. */
+export const freshLoadList = () => loadExceptions('redline:stories', 'fresh-load').map((entry) => entry.at);
+
+/** How many stories were switched to, loaded fresh, or loaded fresh after a failed switch. */
+export const loadCounts = (results) =>
+  results.reduce((counts, result) => {
+    if (result?.load) counts[result.load] = (counts[result.load] ?? 0) + 1;
+    return counts;
+  }, {});
+
 /**
  * Runs the redline check across all selected stories, writes per-story JSON and
  * overlay PNGs plus `summary.json`, and returns the summary and timing.
@@ -488,6 +564,8 @@ const openStorybook = async ({ dir, url }) => {
  *   failRules?: string[],
  *   overlays?: 'all' | 'fail',
  *   quiet?: boolean,
+ *   load?: 'switch' | 'fresh',
+ *   freshLoad?: string[],
  * }} [options]
  * @returns {Promise<{ summary: ReturnType<typeof summarizeRun>, elapsedSeconds: number, outDir: string }>}
  */
@@ -501,11 +579,15 @@ export const runStories = async ({
   failRules = [],
   overlays = 'all',
   quiet = false,
+  load = 'switch',
+  freshLoad = freshLoadList(),
 } = {}) => {
   assertKnownFailRules(failRules);
   if (!OVERLAY_MODES.has(overlays)) {
     throw new Error(`--overlays must be "all" or "fail" (got ${overlays})`);
   }
+  if (!LOAD_MODES.has(load)) throw new Error(`load must be "switch" or "fresh" (got ${load})`);
+  const loading = { mode: load, freshLoad: new Set(freshLoad) };
 
   let chromium;
   try {
@@ -560,7 +642,7 @@ export const runStories = async ({
           if (processedByPage >= RECYCLE_EVERY) await recycle();
 
           try {
-            results[idx] = await evaluateStory(page, story, { base, widths, values, rules, outDir, overlays });
+            results[idx] = await evaluateStory(page, story, { base, widths, values, rules, outDir, overlays, loading });
             processedByPage += 1;
           } catch (error) {
             const message = String(error?.message ?? error);
@@ -599,6 +681,19 @@ export const runStories = async ({
 
   const elapsedSeconds = Number(((Date.now() - startedAt) / 1000).toFixed(2));
   const summary = summarizeRun(results);
+  // Every selected story is measured once, however it was loaded.
+  const lost = countProblem(stories, results);
+  if (lost) {
+    summary.countProblem = lost;
+    summary.exitCode = 1;
+  }
+  summary.loads = loadCounts(results);
+  // A whole run sees every story, so an entry naming none of them is left from a rename or removal.
+  const stale = filter ? [] : staleFreshLoad(stories, freshLoad);
+  if (stale.length) {
+    summary.staleFreshLoad = stale;
+    summary.exitCode = 1;
+  }
   writeRunSummary(outDir, summary, {
     elapsedSeconds,
     widths,
@@ -608,6 +703,10 @@ export const runStories = async ({
   if (!quiet) {
     console.log('');
     console.log(formatSummary(summary, { elapsedSeconds, outDir: path.relative(process.cwd(), outDir) || outDir, widths }));
+    const { switch: switched = 0, fresh = 0, fallback = 0 } = summary.loads;
+    console.log(`[redline:stories] loads: ${switched} switched, ${fresh} fresh, ${fallback} fell back to fresh after a failed switch`);
+    if (lost) console.log(`[redline:stories] FAIL: ${lost}`);
+    if (stale.length) console.log(`[redline:stories] FAIL: no story matches these redline:stories fresh-load entries in scripts/exceptions.json; remove them: ${stale.join(', ')}`);
   }
 
   return { summary, elapsedSeconds, outDir };
