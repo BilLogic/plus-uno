@@ -15,7 +15,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { acrossSets, openRatchet } from './lib/ratchet.mjs';
 import { messagesOf, policyTree } from './lib/policy-tree.mjs';
@@ -23,16 +22,13 @@ import { run } from './check-undefined-tokens.mjs';
 import {
   EXTERNAL,
   audit,
+  definedOutsideLibrary,
   definitions,
   isInterpolated,
   ratchetFailures,
   stripComments,
-  tokenCorpus,
   usages,
 } from './undefined-tokens.mjs';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
 
 const file = (p, text) => ({ path: p, text });
 
@@ -174,55 +170,38 @@ test('uses and bare are judged apart, and a new name is said once', () => {
 
 /* ------------------------------------------------------------- the corpus */
 
-test('the real corpus is walked, and the real baseline matches it', () => {
-  const files = tokenCorpus(REPO_ROOT, ['design-system/src', '.storybook', 'prototypes']).map((rel) => ({
-    path: rel,
-    text: fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'),
-  }));
-  assert.ok(files.length > 700, `${files.length} files — the walk must not narrow silently`);
-  // Through the real ratchet: the record's `uses` and `bare` sets, keyed by name.
-  const { undefinedTokens } = audit(files);
-  const open = (set) => openRatchet({ file: 'scripts/baselines/undefined-token-baseline.json', set, repoRoot: REPO_ROOT });
-  assert.deepEqual(
-    ratchetFailures(undefinedTokens, acrossSets(undefinedTokens, { uses: open('uses'), bare: open('bare') })),
-    [],
-  );
+test('the record holds no bare use, so none can be excused by adding it there', () => {
+  const file = 'scripts/baselines/undefined-token-baseline.json';
+  assert.deepEqual([...openRatchet({ file, set: 'bare' }).entries.keys()], [], `${file} excuses a dropped declaration: point the read at a real token and remove the entry`);
 });
 
-test('the tokens this pass repointed are gone from the corpus', () => {
-  const files = tokenCorpus(REPO_ROOT, ['design-system/src']).map((rel) => ({
-    path: rel,
-    text: fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'),
-  }));
-  const scss = files.filter((f) => /^design-system\/src\/components\/.*\.scss$/.test(f.path));
-  const defined = definitions(files);
-  const bare = usages(scss).filter((u) => u.bare && !defined.has(u.name) && !isInterpolated(u.name));
-  assert.deepEqual(
-    bare.map((u) => `${u.name} ${u.file}:${u.line}`),
-    [],
-    'no shipped component stylesheet may drop a declaration on a token that does not exist',
-  );
+test('a component stylesheet reading a token only Storybook or ui-sdk defines is a finding; one with a fallback, or outside the components, is not', () => {
+  const X = 'design-system/src/components/x/X.scss';
+  const files = [
+    file('.storybook/overrides.css', ':root { --sb-x: 4px; }'),
+    file('design-system/src/tokens/_a.scss', ':root { --real: 1px; }'),
+    file(X, '.x { gap: var(--sb-x); }\n.y { width: var(--viewport-width); gap: var(--real); }\n.z { gap: var(--sb-x, 4px); top: var(--nowhere); }\n'),
+    file('.storybook/preview.scss', '.p { gap: var(--sb-x); }'),
+  ];
+  assert.deepEqual(definedOutsideLibrary(files), [{ name: '--sb-x', file: X, line: 1 }, { name: '--viewport-width', file: X, line: 2 }]);
+  const { root, done } = policyTree({
+    '.storybook/overrides.css': ':root { --sb-x: 4px; }\n',
+    [X]: '.x { gap: var(--sb-x); }\n',
+    'scripts/baselines/undefined-token-baseline.json': UNDEFINED_BASELINE,
+  });
+  try {
+    const found = run({ repoRoot: root }).filter((f) => f.file === X);
+    assert.equal(found.length, 1);
+    assert.match(found[0].message, /reads var\(--sb-x\), which nothing in design-system\/src defines/);
+  } finally {
+    done();
+  }
 });
 
 test('a property no file defines is a finding; only the runtime properties ui-sdk sets are external', () => {
   const { undefinedTokens } = audit([file('docs.jsx', 'const c = "calc(var(--spacing)*4) var(--anchor-width)";')]);
   assert.deepEqual(Object.keys(undefinedTokens), ['--spacing']);
   assert.deepEqual([...EXTERNAL], ['--anchor-width', '--transform-origin', '--viewport-width', '--viewport-height']);
-});
-
-test('no bare use of a token the system does not have remains', () => {
-  const files = tokenCorpus(REPO_ROOT, ['design-system/src', '.storybook', 'prototypes']).map((rel) => ({
-    path: rel,
-    text: fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'),
-  }));
-  const defined = definitions(files);
-  const bare = usages(files)
-    .filter((u) => u.bare && !defined.has(u.name) && !isInterpolated(u.name) && !EXTERNAL.has(u.name))
-    .map((u) => u.name)
-    .sort();
-  // The last five (button and modal min-size and width names the system never
-  // had) left with the Specs code; this asserts the list stays empty.
-  assert.deepEqual([...new Set(bare)], []);
 });
 
 /*

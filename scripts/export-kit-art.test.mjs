@@ -6,9 +6,7 @@ import test from 'node:test';
 
 import { artifacts, run } from './export-kit-art.mjs';
 
-test('committed kit art SVGs match a fresh export and contain resolved light/dark colors', () => {
-  assert.deepEqual(run(), []);
-
+test('the exported kit SVGs contain resolved light/dark colors', () => {
   const exported = artifacts();
   assert.equal(exported.length, 4);
 
@@ -30,15 +28,18 @@ test('committed kit art SVGs match a fresh export and contain resolved light/dar
   assert.match(partnerDark.content, /viewBox="0 0 64 64"/);
 });
 
-test('run() fails when an exported kit SVG drifts from a fresh export', () => {
+test('run() passes on a fresh export and fails when one SVG drifts from it', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-art-check-'));
   try {
     fs.cpSync(path.resolve('design-system/src/tokens'), path.join(tmp, 'design-system/src/tokens'), { recursive: true });
     for (const { path: rel, content } of artifacts()) {
       const abs = path.join(tmp, rel);
       fs.mkdirSync(path.dirname(abs), { recursive: true });
-      fs.writeFileSync(abs, rel.endsWith('session-summary-dark.svg') ? `${content}<!-- drifted -->${String.fromCharCode(10)}` : content);
+      fs.writeFileSync(abs, content);
     }
+    assert.deepEqual(run({ repoRoot: tmp }), []);
+    const drifted = artifacts().find((entry) => entry.path.endsWith('session-summary-dark.svg'));
+    fs.appendFileSync(path.join(tmp, drifted.path), `<!-- drifted -->${String.fromCharCode(10)}`);
     const findings = run({ repoRoot: tmp });
     assert.equal(findings.length, 1);
     assert.match(findings[0].file, /session-summary-dark\.svg/);

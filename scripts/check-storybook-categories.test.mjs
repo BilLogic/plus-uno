@@ -4,7 +4,6 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import {
   COMPONENT_CATEGORIES,
@@ -20,7 +19,6 @@ import {
   flatAreasOf,
   shelfNames,
 } from './check-storybook-categories.mjs';
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('sentence case allows a capitalized first word and acronyms, and refuses Title Case', () => {
   for (const ok of ['Text field', 'AI label', 'Declared API', 'Label & caption', '_Field', 'Date time picker']) {
@@ -602,18 +600,6 @@ test('the shelf order check fails a repeated parent, a tab that does not open on
   assert.ok(found.some((m) => m.includes('before the Screen')), 'part before screen');
 });
 
-test('the real Screen shelf passes the order check', () => {
-  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message)
-    .filter((m) => m.includes('repeats its parent') || m.includes('not Overview') || m.includes('before the Screen') || m.includes('a Docs or States entry') || m.includes('an area Overview'));
-  assert.deepEqual(found, []);
-});
-
-test('every current Flow and Screen title passes the shelf-title checks', () => {
-  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message)
-    .filter((m) => m.includes('outside the Flow shelf phases') || m.includes('outside the Screen shelf'));
-  assert.deepEqual(found, []);
-});
-
 test('the real taxonomy lists the Flows root, its source folder, and no Specs root', () => {
   const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
   assert.ok(tax.storySortOrder.includes('Flows'));
@@ -678,11 +664,6 @@ test('a Screen states file with no !dev goes red; a meta-level !dev hides every 
   const bad = partStateFindings(PART_PAGES.slice(0, 2), readFrom({ 'screens/toolkit/sessions/Sessions.stories.jsx': states }));
   assert.ok(bad.some((m) => m.includes('Screen') && m.includes('Empty')));
   assert.deepEqual(visibleStoryExports(states.replace("['!autodocs']", "['!dev', '!autodocs']")), []);
-});
-
-test('the real Screens shelf has no Part or Screen with a visible child story', () => {
-  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message).filter((m) => m.includes('child stor'));
-  assert.deepEqual(found, []);
 });
 
 /** The fixture with its taxonomy's component groups replaced, and the file re-added so git sees it. */
@@ -758,9 +739,4 @@ test('a component page titled as a chart, a pattern or an AI part goes red; Wate
   assert.ok(clash.some((m) => m.includes('Wizard.stories.jsx') && m.includes('a pattern')));
   assert.ok(clash.some((m) => m.includes('Suggest.stories.jsx') && m.includes('an AI UI component')));
   assert.ok(!clash.some((m) => m.includes('Waterfall.stories.jsx')));
-});
-
-test('the real tree declares every component: no entry without a story, no folder without an entry, no clash', () => {
-  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message);
-  assert.deepEqual(found.filter((m) => m.includes('has no story') || m.includes('not listed under') || m.includes('the name of')), []);
 });

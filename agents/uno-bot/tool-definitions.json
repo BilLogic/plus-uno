@@ -165,7 +165,7 @@
       "properties": {
         "lookup": {
           "type": "string",
-          "description": "A design-system question: a name returns its full record — a component or pattern ('Card', 'card'), a prop ('Button.appearance', 'Button.appearance=primary') or a token ('--stack-md'); a task in words ('choose many options from a list') returns ranked matches; a token role ('stack') returns its tokens. When set, 'path' and 'search' are ignored."
+          "description": "A design-system question: a name returns its full record — a component or pattern ('Card', 'card'), a prop ('Button.appearance', 'Button.appearance=primary') or a token ('--stack-md'); a task in words ('choose many options from a list') returns ranked matches; a token role ('stack') returns its tokens; 'ui-sdk' returns PLUS's rules for building behavior on ui-sdk with ui-sdk's own skill, and 'ui-sdk testing' one of its files. When set, 'path' and 'search' are ignored."
         },
         "section": {
           "type": "string",
