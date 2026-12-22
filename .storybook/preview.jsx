@@ -14,10 +14,12 @@ import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-do
 import { pageFor } from '../design-system/src/storybook-docs/chrome/pageFor';
 import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-docs/chrome/fullPageStory';
 import { applyColorModes, COLOR_SCHEME_QUERY, followHostColorModes, ownGlobalsHandler } from '../design-system/src/storybook-docs/lib/color-modes.js';
+import { askPerson } from '../design-system/src/components/containers/Modal/askPerson.jsx';
 import { startAgentBridge } from '../design-system/src/lib/agentBridge.js';
 
-// Storybook and prototypes only: an agent can read and set ui-sdk components in the stories.
-startAgentBridge();
+// Storybook and prototypes only: an agent can read and set ui-sdk components in the stories,
+// and a marked action asks the person looking at them.
+startAgentBridge({ ask: askPerson });
 
 /**
  * Storybook preview configuration for PLUS Design System

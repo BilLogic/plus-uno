@@ -2,9 +2,9 @@
 import React, { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button, DropdownMenu, ButtonItem, Modal, SectionMessage } from '@/components';
-import { openOverlayCount } from './overlay';
-import { startAgentBridge } from './agentBridge';
+import { askPerson, Button, DropdownMenu, ButtonItem, Modal, SectionMessage } from '@/components';
+import { openOverlayCount } from '@/lib/overlay';
+import { startAgentBridge } from '@/lib/agentBridge';
 
 const MARK = 'Removes Ben Carter from PLUS';
 const QUESTION = 'An agent wants to press “Remove tutor”';
@@ -13,7 +13,7 @@ const press = (agent, ref) => agent.act({ steps: [{ ref, action: 'press' }] });
 const question = () => screen.findByRole('alertdialog', { name: QUESTION });
 const answer = async (name) => fireEvent.click(within(await question()).getByRole('button', { name }));
 
-const start = (isPersonThere = () => true) => startAgentBridge({ isPersonThere });
+const start = (isPersonThere = () => true) => startAgentBridge({ ask: askPerson, isPersonThere });
 
 afterEach(async () => {
     cleanup();
@@ -188,7 +188,7 @@ describe('with nobody there to answer', () => {
     it('refuses in a browser a program drives', async () => {
         Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true });
         try {
-            await expectRefused(startAgentBridge());
+            await expectRefused(startAgentBridge({ ask: askPerson }));
         } finally {
             delete navigator.webdriver;
         }
@@ -196,11 +196,15 @@ describe('with nobody there to answer', () => {
 
     it('refuses in a tab nobody can see', async () => {
         vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-        await expectRefused(startAgentBridge());
+        await expectRefused(startAgentBridge({ ask: askPerson }));
+    });
+
+    it('refuses when the bridge was given no way to ask', async () => {
+        await expectRefused(startAgentBridge({ isPersonThere: () => true }));
     });
 
     it('takes the question away and refuses when nobody answers in time', async () => {
-        const agent = startAgentBridge({ isPersonThere: () => true, timeout: 50 });
+        const agent = startAgentBridge({ ask: askPerson, isPersonThere: () => true, timeout: 50 });
         const onRemove = vi.fn();
         render(<Button text="Remove tutor" onClick={onRemove} data-agent-confirm={MARK} />);
         const result = await press(agent, 'Remove tutor');

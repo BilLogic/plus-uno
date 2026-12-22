@@ -201,7 +201,7 @@ export function useBoundedOverlay({ container, fromNode } = {}) {
 
 const OverOpenModalContext = createContext(false);
 
-/** Lets the Modal inside it open over one that is already open. For an agent's question (`agentAsk`) only. */
+/** Lets the Modal inside it open over one that is already open. For an agent's question (`askPerson`) only. */
 export const OverOpenModal = ({ children }) => createElement(OverOpenModalContext.Provider, { value: true }, children);
 
 /**

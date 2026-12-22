@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Modal } from '@/components';
-import { OverOpenModal } from './overlay';
+import { OverOpenModal } from '@/lib/overlay';
+import Modal from './Modal';
 
 /** What the agent is about to do, in the words on the control. */
 const questionFor = ({ label, action, args }) => {
