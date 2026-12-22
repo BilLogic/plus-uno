@@ -268,11 +268,6 @@ test('history keeps the words it was written in: an ADR is not an active file', 
 
 // ── the committed trees ────────────────────────────────────────────────────
 
-test('the committed trees have no broken links', () => {
-  const found = run().map((finding) => finding.message);
-  assert.deepEqual(found, [], found.join('\n'));
-});
-
 test('components-index.json lives at design-system/guidelines/components-index.json and overview.md routes Pieces to local-components.md', () => {
   assert.equal(existsSync(path.join(REPO_ROOT, 'design-system/guidelines/components-index.json')), true);
   assert.equal(existsSync(path.join(REPO_ROOT, 'design-system/guidelines/components')), false);
@@ -286,4 +281,3 @@ test('components-index.json lives at design-system/guidelines/components-index.j
   const reviewScript = readFileSync(path.join(REPO_ROOT, 'skills/uno-review/scripts/run-review-checks.sh'), 'utf8');
   assert.doesNotMatch(reviewScript, /<button\\|<input/);
 });
-

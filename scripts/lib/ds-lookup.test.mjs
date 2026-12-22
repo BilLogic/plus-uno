@@ -821,3 +821,50 @@ test('a lookup built not to read paths answers a Flow from its record, never fro
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("guide ui-sdk serves PLUS's rules, then ui-sdk's own skill, at the installed version, short enough to be read whole", () => {
+  const { version } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'node_modules/@ui-sdk/core/package.json'), 'utf8'));
+  const answer = lookup.guide('ui-sdk');
+  const text = render('guide', answer);
+  assert.equal(answer.version, version);
+  assert.ok(text.slice(0, 200).includes(`ui-sdk ${version}`), 'the version opens the answer');
+  const places = ['## Pick the path', '## What PLUS does differently', '# What a person needs to do', "# ui-sdk's own skill", 'ui-sdk is a library of UI behaviors'].map((s) => text.indexOf(s));
+  assert.ok(places.every((at, i) => at > (places[i - 1] ?? -1)), `in order: ${places}`);
+  // Claude Code cuts a shell answer at 30,000 characters, the tightest limit known here.
+  assert.ok(text.length < 24_000, `${text.length} characters`);
+});
+
+test("guide opens each of the skill's files by name, and a name it lacks lists them", () => {
+  const { names } = lookup.guide('ui-sdk');
+  const shipped = fs.readdirSync(path.join(REPO_ROOT, 'node_modules/@ui-sdk/core/skills/ui-sdk/references')).map((f) => f.replace(/\.md$/, ''));
+  assert.deepEqual(names, [...shipped.sort(), 'updating']);
+  const opening = lookup.guide('ui-sdk').text.slice(0, 1000);
+  for (const name of names) {
+    assert.ok(opening.includes(`ds_guide("ui-sdk ${name}")`), `the first answer names ${name} at the top`);
+    assert.match(lookup.guide(`ui-sdk ${name}`).text, /^#+ /m, name);
+  }
+  assert.equal(lookup.guide('ui-sdk', { section: 'testing' }).topic, 'ui-sdk testing');
+  assert.equal(lookup.guide('ui-sdk references/testing.md').topic, 'ui-sdk testing');
+  assert.doesNotMatch(lookup.guide('ui-sdk').text, /<!--/, 'no marker of ours shows');
+  const miss = lookup.guide('ui-sdk nope');
+  assert.equal(miss.status, 'unknown');
+  assert.match(miss.next, /ds_guide\("ui-sdk testing"\)/);
+  assert.ok(lookup.guide('nope').topics.includes('ui-sdk'));
+  assert.ok(lookup.find('ui-sdk').results.some((r) => r.kind === 'guide' && r.name === 'ui-sdk'));
+});
+
+test('without ui-sdk installed, guide ui-sdk still serves the rules and says what to run; without the rules, nothing names it', () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-ui-sdk-'));
+  try {
+    const bare = lookupWithout(tmp, {});
+    assert.equal(bare.features.uiSdk, false);
+    assert.doesNotMatch([bare.guide().text, JSON.stringify(toolsFor(bare.features, bare.hasTopic))].join('\n'), /ds_guide\("ui-sdk"\)|"ui-sdk"|ui-sdk\.md/);
+    fs.cpSync(path.join(REPO_ROOT, 'docs/engineering/ui-sdk.md'), path.join(tmp, 'docs/engineering/ui-sdk.md'));
+    const answer = createLookup(tmp).guide('ui-sdk');
+    assert.equal(answer.version, null);
+    assert.match(answer.text, /npm ci/);
+    assert.match(answer.text, /## What PLUS does differently/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

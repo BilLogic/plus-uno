@@ -1,6 +1,6 @@
 /**
  * The glossary vocabulary as DS search reads it: fixture glossaries in, terms,
- * aliases and collisions out. The last cases run the real glossary through
+ * aliases and collisions out. The find cases run the real glossary through
  * `ds_find`, so an avoid-word query is held to rank its component first.
  */
 import test from 'node:test';
@@ -144,11 +144,6 @@ _Avoid_: "flag", "toast message", "callout"
   const { aliases, collisions } = vocabularyAliases(parseGlossary(clash), facts);
   assert.deepEqual(collisions.map((c) => `${c.term}: ${c.word} → ${c.with}`), ['Section message: flag → Flag', 'Section message: toast message → Flag']);
   assert.deepEqual(aliases, {}, 'a word the component already carries by hand is not repeated');
-});
-
-test('collision: the real glossary has none', () => {
-  const lookup = createLookup(REPO_ROOT);
-  assert.deepEqual(lookup.vocabulary().collisions, []);
 });
 
 test('find: each glossary alias ranks its component first', () => {

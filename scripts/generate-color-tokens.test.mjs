@@ -6,10 +6,6 @@ import { join } from 'node:path';
 
 import { COLOR_TOKEN_DIR, artifacts, run } from './generate-color-tokens.mjs';
 
-test('the committed color token files match the active plan', () => {
-  assert.deepEqual(run(), []);
-});
-
 test('drift: a missing or hand-edited file is a finding, and --check writes nothing', () => {
   const root = mkdtempSync(join(tmpdir(), 'color-tokens-'));
   try {

@@ -101,6 +101,7 @@ the threshold and the reasoning behind both are in
 `skills/<name>/SKILL.md` frontmatter is canonical; `npm run
 regenerate` publishes the Claude Code / Cursor stubs from it, and
 `npm run check:skill-surfaces` fails on drift.
-The `ui-sdk` skill sits beside them: a link to the package's own, with
-PLUS's rules for it in `docs/engineering/ui-sdk.md`.
+The `ui-sdk` skill sits beside them. Its `SKILL.md` is generated from PLUS's
+rules (`docs/engineering/ui-sdk.md`, `ui-sdk-parts.md`) and pulls in ui-sdk's own
+skill through `package/`, a link to the installed package.
 Details: `docs/engineering/setup.md` § Generated skill surfaces.

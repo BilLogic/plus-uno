@@ -29,6 +29,8 @@ import { storybookDocFor, type StorybookDoc } from "../integrations/storybook-do
 import { dsFacts } from "../integrations/ds-facts";
 import { DS_SECTIONS, dsMcpClient, type DsMcpClient, type DsMcpMiss, type DsSection } from "../integrations/ds-mcp";
 import { budgetHeadroom, countedFetch } from "../net";
+import { REFERENCES } from "../generated/references";
+import type { ReferenceMap } from "./read-reference";
 
 /** A token role can name hundreds (`ds` is every color): the rest are counted, not listed. */
 const TOKEN_LIMIT = 60;
@@ -41,6 +43,41 @@ const HOSTED_NOTE =
 
 const WORDS_FALLBACK_NOTE =
   "The hosted lookup did not answer, and the built-in facts match names only, so `unknown` here is not an absence: read design-system/agent-views/components/index.md by path and pick from it, or look up a name you find there.";
+
+/** PLUS's rules for ui-sdk, as the bundler names them in the reference map. */
+const UI_SDK_PAGES = ["docs/engineering/ui-sdk", "docs/engineering/ui-sdk-parts"];
+
+const UI_SDK_NOTE =
+  "PLUS's rules win wherever they and ui-sdk's own skill differ. Building is IDE work: use this to answer, or to write the hand-off.";
+
+/**
+ * `ui-sdk`, or `ui-sdk <file>`: the hosted `ds_guide`, which serves PLUS's rules and
+ * ui-sdk's own skill together. When it misses, PLUS's rules as baked at build time, with
+ * a link to ui-sdk's text at the version they were reviewed against: that text is not
+ * committed to the repo, so the bundle cannot carry it. Null when the word after
+ * `ui-sdk` is no file of the skill: `ui-sdk menu` is a search.
+ */
+export async function lookupUiSdk(query: string, ds?: DsMcpClient, references: ReferenceMap = REFERENCES): Promise<string | null> {
+  const topic = query.trim().toLowerCase().replace(/^@/, "");
+  const hosted = await ds?.guide(topic);
+  if (hosted?.ok) {
+    return JSON.stringify({ ok: true, lookup: query, source: "hosted", tool: "ds_guide", text: hosted.text, note: UI_SDK_NOTE });
+  }
+  if (hosted?.reason === "no-file") return null;
+  const text = UI_SDK_PAGES.map((name) => references[name] ?? "").join("\n\n").trim();
+  const version = /Reviewed against ui-sdk `([^`]+)`/.exec(text)?.[1];
+  const skill = version ? `https://unpkg.com/@ui-sdk/core@${version}/skills/ui-sdk/` : null;
+  return JSON.stringify({
+    ok: true,
+    lookup: query,
+    source: "built-in",
+    ...(hosted ? { fallback: hosted.reason } : {}),
+    version,
+    skill: skill && `${skill}SKILL.md`,
+    text,
+    note: `${UI_SDK_NOTE} These are PLUS's rules alone: ui-sdk's own skill did not arrive. source_read opens it at \`skill\`, and its files beside it, such as ${skill}references/testing.md; a file is cut at 8,000 characters. The section § What imports can't say is not in this text: read docs/engineering/ui-sdk-parts.md by path for it.`,
+  });
+}
 
 export interface DsLookupOptions {
   /** The hosted DS MCP; absent, the built-in facts answer alone. */
@@ -116,6 +153,10 @@ function answerFromFacts(query: string, asked: DsQuery, facts: Facts, fallback?:
  * `get` or `find` below (`integrations/ds-mcp.ts`).
  */
 export async function lookupDesignSystem(query: string, opts: DsLookupOptions = {}): Promise<string> {
+  if (/^@?ui-sdk(?:\s|$)/i.test(query.trim())) {
+    const sdk = await lookupUiSdk(query, opts.ds);
+    if (sdk) return sdk;
+  }
   const facts = dsFacts();
   const asked = classifyDsQuery(query.trim(), facts);
   let fallback: DsMcpMiss | undefined;
