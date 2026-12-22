@@ -1,0 +1,43 @@
+@use '../../../styles/state' as *;
+
+.split-view {
+    background-color: var(--ds-surface);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--card-radius);
+    color: var(--ds-text);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+
+    h3 {
+        margin: 0;
+        font: var(--heading-xs);
+        letter-spacing: var(--heading-xs-tracking);
+    }
+
+    ol {
+        margin: var(--stack-md) 0 0;
+        padding-inline-start: var(--pad-x-lg);
+    }
+}
+
+.split-view__pane {
+    padding: var(--card-pad);
+    overflow-wrap: anywhere;
+}
+
+.split-view__handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--pad-x-md);
+    border-inline: var(--border-width-default) solid var(--ds-border);
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+
+    // The ring sits inside the handle, because ui-sdk clips what leaves the group.
+    // ui-sdk marks the hover itself: the area that reacts is wider than the handle.
+    @include plus-state(
+        $states: (hovered: (background-color: var(--ds-background-neutral-subtle-hovered))),
+        $ring-offset: calc(-1 * var(--focus-ring-width)),
+        $hovered-selector: '&[data-hovering], &[data-dragging]'
+    );
+}
