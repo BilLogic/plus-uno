@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
 import {
@@ -7,7 +7,7 @@ import {
     FileInputDropzone,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
-import { acceptedTypes, announceFiles, describeRejection } from '@/lib/files';
+import { acceptedTypes, announceFiles, describeRejection, isSystemFile } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
@@ -64,11 +64,30 @@ const FileUpload = ({
     const [refusal, setRefusal] = useState(null);
     const [ownController] = useState(createFileInputController);
     const files = controller ?? ownController;
+    const folderInput = useRef(null);
     /** One id for the label and the button it opens: see `useFieldId` (#206). */
     const fieldId = useFieldId(id);
 
     const takesMany = Boolean(multiple || allowFolders);
     const rules = { accept, maxFiles, maxSize, minSize, multiple: takesMany };
+
+    // A refusal is about the last files offered. It goes once the field moves on: the caller has something
+    // newer to say, a file made room, or the field was turned off or reset.
+    const now = { validation, validationMessage, disabled, readOnly, held: props.value?.length ?? 0 };
+    const [seen, setSeen] = useState(now);
+    if (Object.keys(now).some((key) => now[key] !== seen[key])) {
+        setSeen(now);
+        if (now.held < seen.held || ['validation', 'validationMessage', 'disabled', 'readOnly'].some((key) => now[key] !== seen[key])) {
+            setRefusal(null);
+        }
+    }
+    useEffect(() => {
+        const onReset = (event) => {
+            if (document.getElementById(fieldId)?.form === event.target || (props.form && props.form === event.target.id)) setRefusal(null);
+        };
+        document.addEventListener('reset', onReset);
+        return () => document.removeEventListener('reset', onReset);
+    }, [fieldId, props.form]);
 
     // A file the field turned away is the newest thing that happened, so it shows until the next files are taken.
     const state = refusal ? 'invalid' : validation;
@@ -113,11 +132,17 @@ const FileUpload = ({
     };
 
     const handleValueChange = (value, details) => {
+        // Read-only keeps its files, and still submits them, so it stays enabled and takes no change.
+        if (readOnly && details.reason !== 'reset') {
+            details.cancel();
+            return;
+        }
         setRefusal(null);
         onValueChange?.(value, details);
     };
 
     const handleReject = (rejected, details) => {
+        if (readOnly) return;
         setRefusal(describeRejection(rejected, rules));
         onReject?.(rejected, details);
     };
@@ -140,6 +165,11 @@ const FileUpload = ({
     // A read-only field has no button, so the drop zone itself is the named stop for a keyboard and a screen reader.
     const readOnlyZone = readOnly ? {
         role: 'group',
+        // Dropping a file here would otherwise open it in place of the page.
+        onDragOver: (event) => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'none';
+        },
         tabIndex: 0,
         id: fieldId,
         'aria-label': namedBy ? undefined : ariaLabel ?? 'File upload',
@@ -148,6 +178,7 @@ const FileUpload = ({
     } : {};
 
     const Label = readOnly ? 'span' : 'label';
+    const Zone = readOnly ? 'div' : FileInputDropzone;
 
     /*
      * The frame holds the description and the picker control, like the shared
@@ -171,7 +202,7 @@ const FileUpload = ({
                 readOnly,
             },
         },
-        <FileInputDropzone
+        <Zone
             {...readOnlyZone}
             onFocus={handleFocus}
             onBlur={handleBlur}
@@ -195,25 +226,34 @@ const FileUpload = ({
                 <p className="plus-file-upload-drop-line">
                     <FileInputTrigger {...control} render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action"><span id={actionId}>{action}</span></Button>} />
                     {' or '}
-                    {/* A browser's picker opens files or folders, never both, so the folder has its own; the field still checks what it finds. */}
-                    <FileInput
-                        directory
+                    {/* A browser's picker opens files or folders, never both, so the folder has its own. What it finds goes through the field's rules. */}
+                    <Button
+                        appearance="subtle"
+                        spacing="compact"
+                        className="plus-file-upload-inline-action"
                         disabled={disabled}
-                        render={<span />}
-                        announcement={() => null}
-                        onValueChange={(found, details) => {
-                            details.cancel();
-                            files.addFiles(found, { reason: details.reason, event: details.event });
-                        }}
+                        onClick={() => folderInput.current.click()}
                     >
-                        <FileInputTrigger render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action">a folder</Button>} />
-                    </FileInput>
+                        a folder
+                    </Button>
+                    <input
+                        ref={folderInput}
+                        type="file"
+                        webkitdirectory=""
+                        multiple
+                        hidden
+                        disabled={disabled}
+                        onChange={(event) => {
+                            files.addFiles([...event.target.files].filter((file) => !isSystemFile(file)), { reason: 'picker', event: event.nativeEvent });
+                            event.target.value = '';
+                        }}
+                    />
                     , or drop them here
                 </p>
             ) : (
                 <FileInputTrigger {...control} render={<Button appearance="primary" className="plus-file-upload-button"><span id={actionId}>{action}</span></Button>} />
             ))}
-        </FileInputDropzone>
+        </Zone>
     );
 
     return (
@@ -224,11 +264,11 @@ const FileUpload = ({
                 maxFiles={maxFiles}
                 maxSize={maxSize}
                 minSize={minSize}
-                disabled={disabled || readOnly}
+                disabled={disabled}
                 controller={files}
                 onValueChange={handleValueChange}
                 onReject={handleReject}
-                announcement={(change) => announceFiles(change, rules)}
+                announcement={(change) => (readOnly ? null : announceFiles(change, rules))}
                 {...props}
                 className={`plus-file-upload-wrapper ${className}`.trim()}
             >
@@ -285,7 +325,7 @@ FileUpload.propTypes = {
     required: PropTypes.bool,
     /** Help text inside the field, such as size limits. When omitted, it is built from `accept`. */
     description: PropTypes.string,
-    /** File types to take, such as `['.csv']`, `'image/*'` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so. */
+    /** File types to take, such as `['.csv']`, `'image/png'` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so. */
     accept: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)]),
     /** Takes more than one file. New files join the ones already there. */
     multiple: PropTypes.bool,

@@ -11,18 +11,37 @@ const listOf = (items, joiner) => (items.length < 2
     ? items.join('')
     : `${items.slice(0, -1).join(', ')} ${joiner} ${items.at(-1)}`);
 
+const TYPE_NAMES = {
+    'text/plain': 'text',
+    'text/csv': 'CSV',
+    'application/zip': 'ZIP',
+    'application/msword': 'Word',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word',
+    'application/vnd.ms-excel': 'Excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'Excel',
+    'application/vnd.ms-powerpoint': 'PowerPoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'PowerPoint',
+    'audio/mpeg': 'MP3',
+};
+
 /** The types in `accept` as a person reads them: `.csv` stays, `image/*` is "image", `application/pdf` is "PDF". */
 export function acceptedTypes(accept) {
     const tokens = typeof accept === 'string' ? accept.split(',') : accept ?? [];
-    return tokens.map((token) => token.trim()).filter((token) => token && token !== '*' && token !== '*/*').map((token) => {
+    const names = tokens.map((token) => token.trim()).filter((token) => token && token !== '*' && token !== '*/*').map((token) => {
         if (token.startsWith('.')) return token;
-        const [family, type] = token.split('/');
-        return type === '*' || !type ? family : type.toUpperCase();
+        const [family, type] = token.toLowerCase().split('/');
+        if (type === '*' || !type) return family;
+        return TYPE_NAMES[`${family}/${type}`] ?? (/^[a-z0-9]{2,5}$/.test(type) ? type.toUpperCase() : token);
     });
+    return [...new Set(names)];
 }
 
+/** Files the system leaves in a folder. A dropped folder skips them in ui-sdk; a picked one doesn't. */
+export const isSystemFile = (file) => ['.DS_Store', 'Thumbs.db', 'desktop.ini'].includes(file.name);
+
 /**
- * One sentence for the files a pick, drop or paste left out, and what to do.
+ * What a pick, drop or paste left out, and what to do: one sentence pair for
+ * each reason, naming up to three files.
  *
  * @param {{ file: File, reasons: string[] }[]} rejected what `onReject` receives
  * @param {{ accept?: string | string[], maxFiles?: number, maxSize?: number, minSize?: number, multiple?: boolean }} rules
@@ -30,17 +49,21 @@ export function acceptedTypes(accept) {
  */
 export function describeRejection(rejected, { accept, maxFiles, maxSize, minSize, multiple } = {}) {
     if (!rejected?.length) return null;
-    const [{ file, reasons: [reason] }] = rejected;
-    const more = rejected.length - 1;
-    const left = more ? `${file.name} and ${more} more weren't added.` : `${file.name} wasn't added.`;
-    const fix = {
-        'file-type': () => `Choose a ${listOf(acceptedTypes(accept), 'or')} file.`,
+    const fixes = {
+        'file-type': () => `This field takes ${listOf(acceptedTypes(accept), 'or')} files.`,
         'file-too-large': () => `Choose a file up to ${formatFileSize(maxSize)}.`,
         'file-too-small': () => `Choose a file of at least ${formatFileSize(minSize)}.`,
         'too-many-files': () => (multiple && maxFiles !== 1 ? `You can add up to ${maxFiles} files.` : 'Choose one file.'),
-    }[reason];
-    // Any other reason is the caller's own `validate` sentence.
-    return `${left} ${fix ? fix() : reason}`;
+    };
+    const byReason = new Map();
+    for (const { file, reasons: [reason] } of rejected) {
+        byReason.set(reason, [...(byReason.get(reason) ?? []), file.name]);
+    }
+    return [...byReason].map(([reason, names]) => {
+        const shown = names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more`] : names;
+        // Any other reason is the caller's own `validate` sentence.
+        return `${listOf(shown, 'and')} ${names.length > 1 ? "weren't" : "wasn't"} added. ${fixes[reason]?.() ?? reason}`;
+    }).join(' ');
 }
 
 /** What a screen reader hears after files are taken, turned away or removed. A form reset says nothing. */

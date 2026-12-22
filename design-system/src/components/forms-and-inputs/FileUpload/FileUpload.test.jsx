@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
+import { createFileInputController } from '@ui-sdk/react/file-input';
 import FileUpload from './FileUpload';
 import FileItem from '../FileItem';
 
@@ -211,7 +212,7 @@ describe('FileUpload', () => {
             fireEvent.drop(zone, drag(file('roster.pdf', 'application/pdf')));
             expect(onValueChange).not.toHaveBeenCalled();
             expect(onReject.mock.calls[0][0]).toMatchObject([{ reasons: ['file-type'] }]);
-            expect(screen.getByText("roster.pdf wasn't added. Choose a .csv file.")).toBeInTheDocument();
+            expect(screen.getByText("roster.pdf wasn't added. This field takes .csv files.")).toBeInTheDocument();
             const button = screen.getByRole('button', { name: /Choose a file$/ });
             expect(button).toHaveAttribute('aria-invalid', 'true');
             expect(button).toHaveAccessibleDescription(/roster\.pdf wasn't added/);
@@ -236,10 +237,60 @@ describe('FileUpload', () => {
                 <FileUpload label="Recordings" accept=".mp4" allowFolders onValueChange={onValueChange} />
             );
             const good = file('zoom_0.mp4');
-            fireEvent.change(container.querySelector('input[webkitdirectory]'), { target: { files: [good, file('recording.conf')] } });
+            fireEvent.change(container.querySelector('input[webkitdirectory]'), { target: { files: [good, file('.DS_Store'), file('recording.conf')] } });
             expect(onValueChange).toHaveBeenCalledTimes(1);
             expect(onValueChange.mock.calls[0][0]).toEqual([good]);
-            expect(screen.getByText("recording.conf wasn't added. Choose a .mp4 file.")).toBeInTheDocument();
+            expect(screen.getByText("recording.conf wasn't added. This field takes .mp4 files.")).toBeInTheDocument();
+        });
+
+        it('drops the refusal once the field moves on', () => {
+            const bad = (container) => fireEvent.drop(zoneOf(container), drag(file('a.pdf')));
+            const field = (props) => <form><FileUpload label="Roster" accept=".csv" {...props} /></form>;
+            const { container, rerender } = render(field());
+
+            bad(container);
+            fireEvent.reset(container.querySelector('form'));
+            expect(screen.queryByText(/a\.pdf/)).toBeNull();
+
+            bad(container);
+            rerender(field({ validation: 'invalid', validationMessage: 'Add a roster to continue.' }));
+            expect(screen.queryByText(/a\.pdf/)).toBeNull();
+            expect(screen.getByText('Add a roster to continue.')).toBeInTheDocument();
+
+            bad(container);
+            rerender(field({ readOnly: true }));
+            expect(screen.queryByText(/a\.pdf/)).toBeNull();
+        });
+
+        it('keeps the limit message through a mixed pick, and drops it when a file is removed', () => {
+            const Held = () => {
+                const [value, setValue] = React.useState([]);
+                return (
+                    <>
+                        <FileUpload label="Notes" multiple maxFiles={2} value={value} onValueChange={(next) => setValue(next)} />
+                        <button type="button" onClick={() => setValue(value.slice(1))}>Take one out</button>
+                    </>
+                );
+            };
+            const { container } = render(<Held />);
+            fireEvent.drop(zoneOf(container), drag(file('a.txt'), file('b.txt'), file('c.txt')));
+            expect(screen.getByText("c.txt wasn't added. You can add up to 2 files.")).toBeInTheDocument();
+            fireEvent.click(screen.getByText('Take one out'));
+            expect(screen.queryByText(/c\.txt/)).toBeNull();
+        });
+
+        it('still submits its files while read-only, and lets nobody change them', () => {
+            const onValueChange = vi.fn();
+            const held = [file('a.csv')];
+            const controller = createFileInputController();
+            const { container } = render(
+                <form><FileUpload label="Roster" name="roster" readOnly defaultValue={held} controller={controller} onValueChange={onValueChange} /></form>
+            );
+            expect(container.querySelector('input[type="file"]')).toBeEnabled();
+            controller.clear();
+            controller.addFiles([file('b.csv')]);
+            expect(controller.getValue()).toEqual(held);
+            expect(onValueChange).not.toHaveBeenCalled();
         });
 
         it('takes nothing while disabled', () => {

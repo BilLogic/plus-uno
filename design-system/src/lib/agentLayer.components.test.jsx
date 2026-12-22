@@ -362,7 +362,7 @@ describe('agent layer across PLUS components', () => {
         expect(onValueChange).toHaveBeenCalledTimes(1);
         expect(find('file-upload')).toMatchObject({
             invalid: true,
-            message: "virus.exe wasn't added. Choose a .pdf file.",
+            message: "virus.exe wasn't added. This field takes .pdf files.",
         });
 
         rerender(<FileUpload label="Attachments" disabled />);

@@ -7998,7 +7998,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "File types to take, such as `['.csv']`, `'image/ '` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so.",
+          "description": "File types to take, such as `['.csv']`, `'image/png'` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so.",
           "deprecated": null
         },
         {

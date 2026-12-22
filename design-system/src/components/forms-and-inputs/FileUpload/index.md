@@ -146,7 +146,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `required` | bool | `false` | Tells a screen reader the field is required. It does not block the form. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `description` | string | — | Help text inside the field, such as size limits. When omitted, it is built from `accept`. |
-| `accept` | string or arrayOf | — | File types to take, such as `['.csv']`, `'image/ '` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so. |
+| `accept` | string or arrayOf | — | File types to take, such as `['.csv']`, `'image/png'` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so. |
 | `multiple` | bool | `false` | Takes more than one file. New files join the ones already there. |
 | `allowFolders` | bool | `false` | Shows the `"Choose files or a folder, or drop them here"` line and adds a second picker for a folder. Turns on `multiple`. |
 | `maxFiles` | number | — | The most files the field takes in all. |
