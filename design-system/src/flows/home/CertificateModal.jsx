@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -11,7 +11,6 @@ import {
     Modal,
 } from '@/components';
 
-import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
 
 /**
@@ -22,8 +21,7 @@ import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
  * the one primary, in the footer.
  *
  * It draws in place (`inline`), so Home stays inside its story canvas, and
- * covers the whole Frame, Sidebar included; the host makes the Frame behind it
- * inert and hidden from assistive tech. Open, it focuses Add to LinkedIn;
+ * covers the whole Frame, Sidebar included. Open, it focuses Add to LinkedIn;
  * Escape closes it, and focus goes back to Claim certificate.
  *
  * Copy puts the link on the clipboard and says "Copied" once it is there;
@@ -43,7 +41,6 @@ const CertificateModal = ({
     onDownload,
     onAddToLinkedIn,
 }) => {
-    const primaryButton = useRef(null);
     const [copied, setCopied] = useState(false);
 
     // "Copied" leaves on its own, and never outlives the Modal.
@@ -66,53 +63,48 @@ const CertificateModal = ({
         }
     };
 
+    if (!show) return null;
     return (
-        <InPlaceModalLayer show={show} onClose={onClose} initialFocus={() => primaryButton.current}>
-            {show && (
-                <Modal
-                    open
-                    inline
-                    screenWidth="100%"
-                    screenHeight="100%"
-                    width="6-col"
-                    onClose={onClose}
-                    title="You earned your certificate"
-                    description="Share it on LinkedIn or download a copy."
-                    footer={(
-                        <FooterActions>
-                            <Button text="Download" onClick={() => onDownload?.(certificate)} />
-                            <Button ref={primaryButton} appearance="primary" text="Add to LinkedIn" onClick={() => onAddToLinkedIn?.(certificate)} />
-                        </FooterActions>
-                    )}
-                >
-                    <Card surface="sunken">
-                        <div
-                            data-testid="home-certificate"
-                            style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: 'center',
-                                gap: 'var(--stack-sm)',
-                                paddingBlock: 'var(--pad-y-md)',
-                                textAlign: 'center',
-                            }}
-                        >
-                            <Illustration scene="certified" size={160} />
-                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{certificate.program}</span>
-                            <span style={{ font: 'var(--heading-lg)', color: 'var(--ds-text)' }}>{certificate.title}</span>
-                            <span style={{ font: 'var(--body-lg)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
-                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtlest)' }}>{certificate.issuedLine}</span>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--card-inline-sm)', maxInlineSize: '100%' }}>
-                                <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)', overflowWrap: 'anywhere' }}>{certificate.link}</span>
-                                <Tooltip text={copied ? 'Copied' : 'Copy link'} placement="top" open={copied ? true : undefined}>
-                                    <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
-                                </Tooltip>
-                            </div>
-                        </div>
-                    </Card>
-                </Modal>
+        <Modal
+            open
+            inline
+            width="6-col"
+            onClose={onClose}
+            title="You earned your certificate"
+            description="Share it on LinkedIn or download a copy."
+            footer={(
+                <FooterActions>
+                    <Button text="Download" onClick={() => onDownload?.(certificate)} />
+                    <Button data-autofocus appearance="primary" text="Add to LinkedIn" onClick={() => onAddToLinkedIn?.(certificate)} />
+                </FooterActions>
             )}
-        </InPlaceModalLayer>
+        >
+            <Card surface="sunken">
+                <div
+                    data-testid="home-certificate"
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: 'var(--stack-sm)',
+                        paddingBlock: 'var(--pad-y-md)',
+                        textAlign: 'center',
+                    }}
+                >
+                    <Illustration scene="certified" size={160} />
+                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{certificate.program}</span>
+                    <span style={{ font: 'var(--heading-lg)', color: 'var(--ds-text)' }}>{certificate.title}</span>
+                    <span style={{ font: 'var(--body-lg)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
+                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtlest)' }}>{certificate.issuedLine}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--card-inline-sm)', maxInlineSize: '100%' }}>
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)', overflowWrap: 'anywhere' }}>{certificate.link}</span>
+                        <Tooltip text={copied ? 'Copied' : 'Copy link'} placement="top" open={copied ? true : undefined}>
+                            <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
+                        </Tooltip>
+                    </div>
+                </div>
+            </Card>
+        </Modal>
     );
 };
 

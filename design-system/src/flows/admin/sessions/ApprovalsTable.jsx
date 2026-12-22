@@ -36,7 +36,6 @@ import {
 } from '@/components';
 
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
-import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 import { formatTime } from '../../shared/sessionTimes.js';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -405,8 +404,6 @@ export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
         type="confirm"
         open
         inline
-        screenWidth="100%"
-        screenHeight="100%"
         width="6-col"
         title={unexcusedTitle(requests.length)}
         onClose={onCancel}
@@ -477,7 +474,6 @@ const ApprovalsTable = ({
     onSeeAutomated,
     onViewChange,
     onQueueChange,
-    onCoverChange,
 }) => {
     const [host, setHost] = useState(null);
     // Where the Flags and the Panel float: put out of reach with the page while the Modal is open.
@@ -502,7 +498,6 @@ const ApprovalsTable = ({
     const focusNext = useRef(null);
     // The bulk button the Modal was opened from.
     const openerRef = useRef(null);
-    const modalRef = useRef(null);
 
     const isQueue = view === 'to-decide';
     const waiting = callOffs.filter((c) => !decided[c.id]);
@@ -579,7 +574,6 @@ const ApprovalsTable = ({
         hold();
     });
 
-    // The Modal covers the page: the page behind it is put out of reach.
     const covered = Boolean(confirming);
     // Read by handlers that run before the next render: a Flag's timer, the Panel's dismissal.
     const coveredRef = useRef(covered);
@@ -631,10 +625,7 @@ const ApprovalsTable = ({
     };
 
     useEffect(() => {
-        onCoverChange?.(covered);
-        if (covered) {
-            return;
-        }
+        if (covered) return;
         const ids = held.current;
         held.current = [];
         ids.forEach(commitExcused);
@@ -1096,26 +1087,15 @@ const ApprovalsTable = ({
     );
     // With a page to float in, the Flags, the Panel and the Modal sit over the page; otherwise over the queue's own box.
     const overlayHost = panelContainer ?? host;
-    const out = covered ? true : undefined;
 
     const modal = confirming && (
-        // The Modal is drawn in place over the page. Escape closes it as Not now does, and is spent there:
-        // the Panel under it stays open.
-        <InPlaceModalLayer
-            show
-            onClose={cancelUnexcused}
-            initialFocus={() => modalRef.current?.querySelector('.plus-dialog-button-secondary')}
-            finalFocus="none"
-        >
-            <div ref={modalRef} style={{ display: 'contents' }}>
-                <UnexcusedModal requests={confirming} onConfirm={confirmUnexcused} onCancel={cancelUnexcused} />
-            </div>
-        </InPlaceModalLayer>
+        // Drawn in place over the page. Escape closes it as Not now does, and is spent there: the Panel under it stays open.
+        <UnexcusedModal requests={confirming} onConfirm={confirmUnexcused} onCancel={cancelUnexcused} />
     );
 
-    // The Flags and the Panel float in one layer that adds no box of its own, out of reach with the page under the Modal.
+    // The Flags and the Panel float in one layer that adds no box of its own.
     const floating = (
-        <div ref={setLayer} style={{ display: 'contents' }} inert={out} aria-hidden={out}>
+        <div ref={setLayer} style={{ display: 'contents' }}>
             {flagGroup}
         </div>
     );
@@ -1123,16 +1103,14 @@ const ApprovalsTable = ({
     return (
         <div ref={setHost} data-testid="approvals-queue" style={{ position: 'relative' }}>
             {panelContainer ? createPortal(floating, panelContainer) : floating}
-            <div inert={out} aria-hidden={out}>
-                <Table
-                    title="Approvals"
-                    isTitleHidden
-                    description={isQueue ? RULE_NOTE : undefined}
-                    search={toolbar}
-                >
-                    {table}
-                </Table>
-            </div>
+            <Table
+                title="Approvals"
+                isTitleHidden
+                description={isQueue ? RULE_NOTE : undefined}
+                search={toolbar}
+            >
+                {table}
+            </Table>
             {overlayHost && modal && createPortal(modal, overlayHost)}
             {layer && (
                 <PanelOverlay
@@ -1231,8 +1209,6 @@ ApprovalsTable.propTypes = {
     onViewChange: PropTypes.func,
     /** Called with the requests still waiting for a decision whenever one leaves the queue or comes back. */
     onQueueChange: PropTypes.func,
-    /** Called with `true` while the bulk Unexcused Modal covers the page and `false` once it closes, so the page can put what is behind it out of reach. */
-    onCoverChange: PropTypes.func,
 };
 
 export default ApprovalsTable;

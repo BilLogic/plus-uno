@@ -20,7 +20,7 @@ const text = (copy) => <p style={{ margin: 0, ...typeStyle('body-default'), colo
 
 /** A Modal at a width step, centered in its Blanket at the stand-in screen. */
 export const ModalStage = ({ children, width = '6-col', height = 'hug', screenWidth = SCREEN.width, screenHeight = SCREEN.height, ...modal }) => (
-    <Modal inline open width={width} height={height} screenWidth={screenWidth} screenHeight={screenHeight} onClose={() => {}} {...modal}>
+    <Modal inline="static" open width={width} height={height} screenWidth={screenWidth} screenHeight={screenHeight} onClose={() => {}} {...modal}>
         {children}
     </Modal>
 );
@@ -219,7 +219,7 @@ export const ConfirmOverPanel = () => {
                 {open && (
                     <Modal
                         type="confirm"
-                        inline
+                        inline="static"
                         open
                         screenWidth={SCREEN.width}
                         screenHeight={420}

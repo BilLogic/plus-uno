@@ -83,13 +83,11 @@ const SessionsPage = ({
 }) => {
     const [host, setHost] = useState(null);
     const [waiting, setWaiting] = useState(callOffs);
-    // While the bulk Unexcused Modal is open, the page behind it is out of reach.
-    const [covered, setCovered] = useState(false);
     const toDecide = waiting.filter((c) => c.isMine).length;
 
     return (
         <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', minBlockSize: '100%' }}>
-            <div inert={covered ? true : undefined} aria-hidden={covered ? true : undefined} style={{ blockSize: '100%' }}>
+            <div style={{ blockSize: '100%' }}>
                 <Frame
                     sidebarDocked
                     sidebar={(
@@ -122,7 +120,6 @@ const SessionsPage = ({
                                 onOpenTutor={onOpenTutor}
                                 onSeeAutomated={onSeeAutomated}
                                 onViewChange={onViewChange}
-                                onCoverChange={setCovered}
                             />
                         )}
                     </Page>

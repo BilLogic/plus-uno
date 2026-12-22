@@ -135,8 +135,6 @@ const AppFlow = ({
     const [sessionsWeek, setSessionsWeek] = useState(undefined);
     const [closedSessionTabs, setClosedSessionTabs] = useState([]);
     const [modalHost, setModalHost] = useState(null);
-    const [isCoveredByModal, setIsCoveredByModal] = useState(false);
-    const frameOverlay = useMemo(() => ({ host: modalHost, setCovered: setIsCoveredByModal }), [modalHost]);
 
     const rootRef = useRef(null);
 
@@ -570,13 +568,8 @@ const AppFlow = ({
             <AreaStage areaKey={signedIn ? 'signed-in' : 'signed-out'}>
                 {signedIn ? (
                     <>
-                        {/* The certificate modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
-                        {/* So does an area's own Modal (sign up, call off, add tutors, remove a tutor), drawn in the host after it. */}
-                        <div
-                            inert={certificateModal.isOpen || isCoveredByModal ? true : undefined}
-                            aria-hidden={certificateModal.isOpen || isCoveredByModal ? true : undefined}
-                            style={{ blockSize: '100%' }}
-                        >
+                        {/* The certificate Modal, and an area's own (sign up, call off, add tutors, remove a tutor), draw after the Frame and cover all of it. */}
+                        <div style={{ blockSize: '100%' }}>
                             <Frame
                                 areaKey={area}
                                 sidebarDocked
@@ -644,7 +637,7 @@ const AppFlow = ({
                                     }}
                                 />
                             ) : area === 'tutors' ? (
-                                <FrameOverlay.Provider value={frameOverlay}>
+                                <FrameOverlay.Provider value={modalHost}>
                                     <TutorsViews
                                         session={tutorsSession}
                                         account={currentAccount}
@@ -726,7 +719,7 @@ const AppFlow = ({
                                     />
                                 )
                             ) : area === 'sessions' ? (
-                                <FrameOverlay.Provider value={frameOverlay}>
+                                <FrameOverlay.Provider value={modalHost}>
                                     <DrillStack
                                         controller={sessionsDrillController}
                                         renderView={(entry, controller) => {

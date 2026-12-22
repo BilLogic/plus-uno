@@ -1,30 +1,25 @@
-import React, { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
-
 /**
- * Where a page body draws its Modal, from whoever owns the Frame: `host`, the
- * layer over the whole Frame, and `setCovered`, which makes the Frame behind
- * it inert and hidden from assistive tech while the Modal is open. Without it
+ * Where a page body draws its Modal, from whoever owns the Frame: the element
+ * of the layer over the whole Frame, `null` until it is drawn. Without a host
  * (a body alone), the Modal draws in place over the page body.
  */
-export const FrameOverlay = createContext(null);
+export const FrameOverlay = createContext(undefined);
 
 /**
- * Owns the Frame it wraps: a Modal drawn through `FrameOverlay` sits over the
+ * Owns the Frame it wraps: a Modal drawn through `OverFrame` sits over the
  * whole Frame, outside the Page area that scrolls, so it centers in the window
  * and covers the Sidebar.
  */
 export const FrameOverlayHost = ({ children }) => {
     const [host, setHost] = useState(null);
-    const [covered, setCovered] = useState(false);
-    const overlay = useMemo(() => ({ host, setCovered }), [host]);
     return (
         <div style={{ position: 'relative', blockSize: '100%' }}>
-            <div inert={covered || undefined} aria-hidden={covered || undefined} style={{ blockSize: '100%' }}>
-                <FrameOverlay.Provider value={overlay}>{children}</FrameOverlay.Provider>
+            <div style={{ blockSize: '100%' }}>
+                <FrameOverlay.Provider value={host}>{children}</FrameOverlay.Provider>
             </div>
             <div ref={setHost} />
         </div>
@@ -36,39 +31,14 @@ FrameOverlayHost.propTypes = {
     children: PropTypes.node,
 };
 
-/**
- * The layer an open inline Modal draws on: over the whole Frame when a
- * `FrameOverlay` host is there, in place otherwise. Render it only while the
- * Modal is open. It covers the Frame, starts focus where `initialFocus`
- * finds it, and closes on Escape wherever focus is. The caller hands
- * focus back a frame after the Modal has closed, when the Frame is reachable.
- */
-export const FrameModalLayer = ({ onClose, initialFocus, children }) => {
-    const overlay = useContext(FrameOverlay);
-    const host = overlay?.host;
-    const setCovered = overlay?.setCovered;
-    const layer = useRef(null);
-    const isDrawn = !overlay || Boolean(host);
-
-    useLayoutEffect(() => {
-        setCovered?.(true);
-        return () => setCovered?.(false);
-    }, [setCovered]);
-
-    if (!isDrawn) return null;
-    const drawn = (
-        <div ref={layer}>
-            <InPlaceModalLayer show onClose={onClose} initialFocus={() => initialFocus(layer.current)} finalFocus="none">{children}</InPlaceModalLayer>
-        </div>
-    );
-    return host ? createPortal(drawn, host) : drawn;
+/** Draws an `inline` Modal over the whole Frame when a `FrameOverlay` host is there, in place otherwise. */
+export const OverFrame = ({ children }) => {
+    const host = useContext(FrameOverlay);
+    if (host === undefined) return children;
+    return host && createPortal(children, host);
 };
 
-FrameModalLayer.propTypes = {
-    /** Escape while the Modal is open. */
-    onClose: PropTypes.func,
-    /** Given the layer's element, what in the Modal focus starts on. */
-    initialFocus: PropTypes.func.isRequired,
+OverFrame.propTypes = {
     /** The inline Modal. */
     children: PropTypes.node,
 };

@@ -3360,7 +3360,7 @@ const RecordOverlayDemo = () => {
                         />
                     </Frame>
                     <Modal
-                        inline
+                        inline="static"
                         open={Boolean(modalStudent)}
                         title={modalStudent ? `Edit ${modalStudent.name}` : 'Edit student'}
                         onClose={closeModal}

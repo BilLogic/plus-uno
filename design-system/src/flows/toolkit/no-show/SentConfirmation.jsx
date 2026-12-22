@@ -1,9 +1,7 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, FooterActions, Modal } from '@/components';
-
-import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 
 /**
  * The confirmation after a complete Submit: a Modal over the sent form that
@@ -12,36 +10,28 @@ import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
  * Reflections, which takes focus.
  *
  * It draws in place over the flow (`inline`), so the flow stays inside its
- * story canvas; the flow makes the form behind it inert and hidden from
- * assistive tech, which keeps focus and reading in the dialog as a portaled
- * Modal would.
+ * story canvas, and keeps focus and reading in the dialog.
  */
 /** This Screen adds no pattern to the flow's own (declared for its agent view). */
 export const SCREEN_PATTERNS = [];
 
 const SentConfirmation = ({ supervisor, onLeave }) => {
-    const backButton = useRef(null);
-
     return (
-        <InPlaceModalLayer show dismissible={false} initialFocus={() => backButton.current} finalFocus="none">
-            <Modal
-                open
-                inline
-                screenWidth="100%"
-                screenHeight="100%"
-                width="4-col"
-                blanket="static"
-                keyboard={false}
-                showCloseButton={false}
-                title={`Sent to ${supervisor}`}
-                body={`${supervisor} decides if it is excused.`}
-                footer={(
-                    <FooterActions>
-                        <Button ref={backButton} text="Back to reflections" appearance="primary" onClick={() => onLeave?.()} />
-                    </FooterActions>
-                )}
-            />
-        </InPlaceModalLayer>
+        <Modal
+            open
+            inline
+            width="4-col"
+            blanket="static"
+            keyboard={false}
+            showCloseButton={false}
+            title={`Sent to ${supervisor}`}
+            body={`${supervisor} decides if it is excused.`}
+            footer={(
+                <FooterActions>
+                    <Button data-autofocus text="Back to reflections" appearance="primary" onClick={() => onLeave?.()} />
+                </FooterActions>
+            )}
+        />
     );
 };
 

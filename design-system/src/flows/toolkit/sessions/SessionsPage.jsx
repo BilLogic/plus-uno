@@ -1,10 +1,9 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, PageHeader, Sidebar, Frame, Page } from '@/components';
 
-import { FrameOverlay, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
+import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsTable, {
@@ -150,7 +149,6 @@ const SessionsPageContent = ({
     const [signing, setSigning] = useState(null);
     // The session whose call-off Modal is open, or closing: `{ row, mode, open }`.
     const [callingOff, setCallingOff] = useState(null);
-    const overlay = useContext(FrameOverlay);
     const pageRef = useRef(null);
     const focusAfterRender = useRef(null);
 
@@ -207,33 +205,23 @@ const SessionsPageContent = ({
         focusAfterRender.current = () => focusFirst(byTestId(TABLE_OF.open)?.querySelector('tbody button'), openTitle());
     };
 
-    // The Modal covers the page while it is open: everything behind it is inert, the whole Frame when the page owns one.
-    const showSignUp = (next) => {
-        setSigning(next);
-        overlay?.setCovered(Boolean(next.open));
-    };
-    const showCallOff = (next) => {
-        setCallingOff(next);
-        overlay?.setCovered(Boolean(next.open));
-    };
-
     // A row's More actions in the Schedule, where focus goes back after the call-off Modal or Withdraw.
     const focusMore = (row) => () => focusFirst(buttonNamed(byTestId(TABLE_OF.all), moreLabel(row)), openTitle());
 
-    const openCallOff = (row, mode) => showCallOff({ row, mode, open: true });
+    const openCallOff = (row, mode) => setCallingOff({ row, mode, open: true });
 
     // Keep session, Close or Escape: nothing is sent.
     const closeCallOff = () => {
         if (!callingOff?.open) return;
         focusAfterRender.current = focusMore(callingOff.row);
-        showCallOff({ ...callingOff, open: false });
+        setCallingOff({ ...callingOff, open: false });
     };
 
     const sendCallOff = ({ mode, reason }) => {
         if (!callingOff?.open) return;
         session.callOff(callingOff.row, { mode, reason, at: pageNow });
         focusAfterRender.current = focusMore(callingOff.row);
-        showCallOff({ ...callingOff, open: false });
+        setCallingOff({ ...callingOff, open: false });
     };
 
     const withdrawCallOff = (row) => {
@@ -241,7 +229,7 @@ const SessionsPageContent = ({
         focusAfterRender.current = focusMore(row);
     };
 
-    const openSignUp = (row, { from = 'open' } = {}) => showSignUp({ row, from, filled: false, open: true, opener: document.activeElement });
+    const openSignUp = (row, { from = 'open' } = {}) => setSigning({ row, from, filled: false, open: true, opener: document.activeElement });
 
     // Not now, Close, Escape, or See other slots. Focus goes back to the row's Sign up once the page is live
     // again; a slot found full has left Open to you by then, so focus goes to the row now in its place.
@@ -254,7 +242,7 @@ const SessionsPageContent = ({
             const { opener, from } = signing;
             focusAfterRender.current = () => focusFirst(opener?.isConnected ? opener : null, byTestId(TABLE_OF[from])?.querySelector('tbody button'), openTitle());
         }
-        showSignUp({ ...signing, open: false });
+        setSigning({ ...signing, open: false });
     };
 
     const confirmSignUp = () => {
@@ -262,10 +250,10 @@ const SessionsPageContent = ({
         const { row, from } = signing;
         const { id, result } = session.signUp(row, { from });
         if (result === 'filled') {
-            showSignUp({ ...signing, filled: true });
+            setSigning({ ...signing, filled: true });
             return;
         }
-        showSignUp({ ...signing, open: false });
+        setSigning({ ...signing, open: false });
         focusAfterRender.current = () => focusFirst(flagButton(id, 'View in schedule'), openTitle());
     };
 
@@ -313,43 +301,40 @@ const SessionsPageContent = ({
             onSend={sendCallOff}
         />
     );
-    const covered = Boolean(signing?.open || callingOff?.open);
 
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
-            <div inert={covered || undefined} aria-hidden={covered || undefined} style={{ display: 'contents' }}>
-                <FillInFlag
-                    results={session.flags}
-                    onUndo={undo}
-                    onSeeOpen={seeOpen}
-                    onViewInSchedule={viewInSchedule}
-                    onAddToCalendar={addToCalendar}
-                    onDismiss={dismiss}
-                />
-                <SessionsTable
-                    open={session.open}
-                    mine={session.mine}
-                    earlier={session.earlier ?? SESSIONS_PAGE[state].earlier}
-                    all={session.all}
-                    now={pageNow}
-                    view={view}
-                    onViewChange={setView}
-                    range={range}
-                    onRangeChange={setRange}
-                    format={format}
-                    onFormatChange={setFormat}
-                    week={week}
-                    onWeekChange={setWeek}
-                    onTakeSession={take}
-                    onSignUp={openSignUp}
-                    callOffs={session.callOffs}
-                    onCallOff={openCallOff}
-                    onWithdrawCallOff={withdrawCallOff}
-                    {...listProps}
-                />
-            </div>
-            {overlay?.host ? createPortal(modal, overlay.host) : modal}
-            {overlay?.host ? createPortal(callOffModal, overlay.host) : callOffModal}
+            <FillInFlag
+                results={session.flags}
+                onUndo={undo}
+                onSeeOpen={seeOpen}
+                onViewInSchedule={viewInSchedule}
+                onAddToCalendar={addToCalendar}
+                onDismiss={dismiss}
+            />
+            <SessionsTable
+                open={session.open}
+                mine={session.mine}
+                earlier={session.earlier ?? SESSIONS_PAGE[state].earlier}
+                all={session.all}
+                now={pageNow}
+                view={view}
+                onViewChange={setView}
+                range={range}
+                onRangeChange={setRange}
+                format={format}
+                onFormatChange={setFormat}
+                week={week}
+                onWeekChange={setWeek}
+                onTakeSession={take}
+                onSignUp={openSignUp}
+                callOffs={session.callOffs}
+                onCallOff={openCallOff}
+                onWithdrawCallOff={withdrawCallOff}
+                {...listProps}
+            />
+            <OverFrame>{modal}</OverFrame>
+            <OverFrame>{callOffModal}</OverFrame>
         </div>
     );
 };
@@ -408,36 +393,33 @@ export const SessionsPageBody = ({
     const headerButton = useRef(null);
     // What opened Calendar sync: the header Button, or a Flag's Add to calendar.
     const opener = useRef(null);
-    const overlay = useContext(FrameOverlay);
 
     const openSync = (from) => {
         opener.current = from ?? headerButton.current;
         setSyncOpen(true);
-        overlay?.setCovered(true);
     };
 
-    const closeSync = () => {
-        setSyncOpen(false);
-        overlay?.setCovered(false);
-    };
+    const closeSync = () => setSyncOpen(false);
 
     // Focus goes back to what opened it; a Flag that left meanwhile hands it to the header Button.
-    const syncOpener = () => (opener.current?.isConnected ? opener.current : headerButton.current);
+    const wasSyncOpen = useRef(syncOpen);
+    useEffect(() => {
+        if (wasSyncOpen.current && !syncOpen) (opener.current?.isConnected ? opener.current : headerButton.current)?.focus();
+        wasSyncOpen.current = syncOpen;
+    }, [syncOpen]);
 
     const syncModal = (
-        <CalendarSyncModal show={syncOpen} feedHref={calendarFeedHref} helpHref={calendarHelpHref} onClose={closeSync} finalFocus={syncOpener} {...calendarSync} />
+        <CalendarSyncModal show={syncOpen} feedHref={calendarFeedHref} helpHref={calendarHelpHref} onClose={closeSync} {...calendarSync} />
     );
     const contentProps = { ...props, onOpenCalendarSync: openSync };
 
     return (
         <Page header={<PageHeader title="Sessions" actions={<Button ref={headerButton} text="Calendar sync" onClick={() => openSync()} />} />}>
             {/* A drawn state starts the page afresh: what was taken, the range, search and Earlier group. A host's session outlives the page. */}
-            <div inert={syncOpen || undefined} aria-hidden={syncOpen || undefined} style={{ display: 'contents' }}>
-                {session
-                    ? <SessionsPageContent key={state} state={state} session={session} {...contentProps} />
-                    : <OwnSessionsPageContent key={state} state={state} {...contentProps} />}
-            </div>
-            {overlay?.host ? createPortal(syncModal, overlay.host) : syncModal}
+            {session
+                ? <SessionsPageContent key={state} state={state} session={session} {...contentProps} />
+                : <OwnSessionsPageContent key={state} state={state} {...contentProps} />}
+            <OverFrame>{syncModal}</OverFrame>
         </Page>
     );
 };

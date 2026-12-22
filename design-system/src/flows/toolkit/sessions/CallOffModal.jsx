@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 import { CloseButton, RadioGroup, SectionMessage, Select, Modal } from '@/components';
 
 import { SUPERVISOR } from '../fixtures.js';
-import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 import { CALL_OFF_MODES, isLate, sessionLine } from './callOff.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -42,9 +41,8 @@ const SEND_TEXT = { swap: 'Ask for a swap', calloff: 'Call off session' };
  * also checks itself when focus leaves it, and the mark clears once a reason
  * is picked. Keep session, Close and Escape send nothing.
  *
- * It draws in place (`inline`) on the flows' in-place Modal layer, covering
- * its positioned container; the host makes what is behind it inert and puts
- * focus back when it closes. Open, it focuses its first input, the chosen
+ * It draws in place (`inline`), covering its positioned container; the host
+ * puts focus back when it closes. Open, it focuses its first input, the chosen
  * option of What do you need?.
  */
 const CallOffModal = ({
@@ -71,8 +69,17 @@ const CallOffModal = ({
         setReasonError(null);
     }, [show, sessionId, initialMode, defaultReason]);
 
-    // The first input: the option of What do you need? the tutor picked from the menu.
-    const firstInput = () => body.current?.querySelectorAll('[role="radio"]')[Math.max(0, CALL_OFF_MODES.indexOf(initialMode))];
+    // Focus starts on the first input: the option of What do you need? the tutor picked from the menu.
+    // A frame later, when the Modal has placed its own focus.
+    useEffect(() => {
+        if (!show) return undefined;
+        const frame = requestAnimationFrame(() => {
+            body.current?.querySelectorAll('[role="radio"]')[Math.max(0, CALL_OFF_MODES.indexOf(initialMode))]?.focus();
+        });
+        return () => cancelAnimationFrame(frame);
+        // Once, on opening.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [show]);
 
     if (!session) return null;
     const late = Boolean(now) && isLate(session, now);
@@ -92,53 +99,49 @@ const CallOffModal = ({
     };
 
     return (
-        <InPlaceModalLayer show={show} onClose={onClose} initialFocus={firstInput} finalFocus="none">
-            <Modal
-                open={show}
-                inline
-                screenWidth="100%"
-                screenHeight="100%"
-                width="8-col"
-                title="Can’t make it?"
-                description={sessionLine(session, now ?? new Date(0))}
-                onClose={onClose}
-                showCloseButton={false}
-                headerActions={<CloseButton label="Close" onClick={onClose} />}
-                secondaryButton={{ text: 'Keep session', onClick: onClose }}
-                primaryButton={{
-                    text: SEND_TEXT[mode],
-                    onClick: send,
-                    'data-agent-confirm': mode === 'swap' ? 'Asks other tutors to swap' : `Calls off the session and tells ${supervisor}`,
-                }}
-            >
-                <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                    {late ? (
-                        <SectionMessage appearance="warning" title="Starts in under 12 hours">
-                            {`${supervisor} records Excused or Unexcused.`}
-                        </SectionMessage>
-                    ) : null}
-                    <RadioGroup
-                        legend="What do you need?"
-                        appearance="card"
-                        options={modesOf(supervisor)}
-                        value={mode}
-                        onChange={setMode}
-                    />
-                    <Select
-                        label="Reason"
-                        placeholder="Choose a reason"
-                        options={CALL_OFF_REASONS}
-                        value={reason ?? ''}
-                        onValueChange={pickReason}
-                        onBlur={() => { if (!reason) setReasonError(REASON_ERROR); }}
-                        isSearchable={false}
-                        required
-                        invalid={Boolean(reasonError)}
-                        errorMessage={reasonError}
-                    />
-                </div>
-            </Modal>
-        </InPlaceModalLayer>
+        <Modal
+            open={show}
+            inline
+            width="8-col"
+            title="Can’t make it?"
+            description={sessionLine(session, now ?? new Date(0))}
+            onClose={onClose}
+            showCloseButton={false}
+            headerActions={<CloseButton label="Close" onClick={onClose} />}
+            secondaryButton={{ text: 'Keep session', onClick: onClose }}
+            primaryButton={{
+                text: SEND_TEXT[mode],
+                onClick: send,
+                'data-agent-confirm': mode === 'swap' ? 'Asks other tutors to swap' : `Calls off the session and tells ${supervisor}`,
+            }}
+        >
+            <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                {late ? (
+                    <SectionMessage appearance="warning" title="Starts in under 12 hours">
+                        {`${supervisor} records Excused or Unexcused.`}
+                    </SectionMessage>
+                ) : null}
+                <RadioGroup
+                    legend="What do you need?"
+                    appearance="card"
+                    options={modesOf(supervisor)}
+                    value={mode}
+                    onChange={setMode}
+                />
+                <Select
+                    label="Reason"
+                    placeholder="Choose a reason"
+                    options={CALL_OFF_REASONS}
+                    value={reason ?? ''}
+                    onValueChange={pickReason}
+                    onBlur={() => { if (!reason) setReasonError(REASON_ERROR); }}
+                    isSearchable={false}
+                    required
+                    invalid={Boolean(reasonError)}
+                    errorMessage={reasonError}
+                />
+            </div>
+        </Modal>
     );
 };
 
