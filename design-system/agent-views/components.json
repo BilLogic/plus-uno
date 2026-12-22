@@ -13800,6 +13800,7 @@
         "parts": [
           "core",
           "core/text-match",
+          "react/async-options",
           "react/combobox",
           "react/field",
           "react/listbox",
@@ -17715,7 +17716,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(text, { offset, limit })` → `Promise<{ options, total }>`. Options load as the list opens, as you type and as you scroll, 50 at a time.",
+          "description": "`(text, { offset, limit, signal })` → `Promise<{ options, total }>`. Options load as the list opens, as you type and as you scroll, 50 at a time. `signal` aborts when a newer request replaces this one.",
           "deprecated": null
         },
         {
@@ -17878,6 +17879,7 @@
         "parts": [
           "core",
           "core/text-match",
+          "react/async-options",
           "react/combobox",
           "react/field",
           "react/listbox",
