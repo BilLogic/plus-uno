@@ -93,7 +93,7 @@ When mirroring existing code: nearest `*.stories.jsx` → `prototypes/**`.
 
 ## Styles & Providers
 
-- Use PLUS components first. Interactive behavior and drag come from `ui-sdk` (ADR-055); layout is PLUS components and `--ds-*` tokens.
+- Use the PLUS component if one exists; for interactive behavior or drag it lacks, `docs/engineering/ui-sdk.md` § Pick the path. Layout is PLUS components and `--ds-*` tokens.
 - Load `main.scss` for token variables and the element baseline (`_base.scss`)
 - Prototype Vite configs must set `@` alias or imports fail
 
@@ -161,8 +161,8 @@ generate:skill-surfaces` publishes a stub there for each skill from the
 canonical frontmatter, which puts it in both slash menus. Slack reaches skills
 by DM and @mention, so it has no generated surface.
 
-The same command copies the `ui-sdk` skill, whole and unedited, out of the
-installed `@ui-sdk/core` (`docs/engineering/ui-sdk.md` § Updating ui-sdk).
+The same command links the `ui-sdk` skill to the one inside the installed
+`@ui-sdk/core` (`docs/engineering/ui-sdk.md` § Updating ui-sdk).
 
 Edit the canonical `SKILL.md` and regenerate; `npm run check:skill-surfaces`
 fails the harness gate on drift.

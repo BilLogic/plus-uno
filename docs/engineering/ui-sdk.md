@@ -13,19 +13,20 @@ behind both.
 
 ## Pick the path
 
-Everything a person sees is PLUS: its look, tokens, names and wording. ui-sdk is
-the foundation underneath wherever it has the behavior. That holds for a
-component, a pattern, a Part, a Screen, a Flow and a prototype. Take the first
-that fits:
+**Use the PLUS component if one exists. Otherwise use ui-sdk directly, styled as
+PLUS with `--ds-*` tokens.** This is the one rule for everything built here: a
+component, a pattern, a Part, a Screen, a Flow and a prototype. Everything a
+person sees is PLUS (its look, tokens, names and wording), with ui-sdk
+underneath wherever it has the behavior. Take the first that fits:
 
 1. **PLUS has the component.** `docs/engineering/ui-sdk-parts.md` maps each need
-   and each ui-sdk part to it, and `npm run ds -- find "<need>"` finds it by
+   and each ui-sdk component to it, and `npm run ds -- find "<need>"` finds it by
    words. Use it through its props. `npm run ds -- get <Name> --section behavior`
    says what it runs on; a few, like `Pagination`, are written by hand.
-2. **`@ui-sdk/react` ships the part and PLUS does not wrap it.** Build a local
-   component on that part (`docs/engineering/local-components.md`, rung 3),
+2. **`@ui-sdk/react` has the component and PLUS has no twin for it.** Import it
+   directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
-3. **Neither has it.** Build a primitive from `@ui-sdk/core` behaviors,
+3. **Neither has it.** Build a ui-sdk primitive from `@ui-sdk/core` behaviors,
    following the skill's `references/create-component.md`. Name the gap in the
    PR or the artifact manifest.
 
@@ -49,14 +50,14 @@ design-system component, in the PR.
 - **Focus:** where it lands on open, on close, and when the focused thing leaves.
 - **Heard:** the name, the state and what is announced after a change.
 - **Agent:** the control's name, its actions, and any that need a person's yes.
-- **Runs on:** the ui-sdk parts or behaviors chosen, or what is missing from both.
+- **Runs on:** the ui-sdk components or behaviors chosen, or what is missing from both.
 
 A line the PRD leaves open is a question for the designer. Build the smallest
 version that satisfies the note, try it, then refine one change at a time.
 
 ## Where to read
 
-The docs in `node_modules` match the pinned version, so read them there. Search
+The docs in `node_modules` match the installed version, so read them there. Search
 the two large files by heading.
 
 | Need | File |
@@ -64,7 +65,7 @@ the two large files by heading.
 | Every part and guide | `node_modules/@ui-sdk/react/docs/llms.txt` |
 | One part's composition and props | `node_modules/@ui-sdk/react/docs/components/<part>.md` |
 | A behavior: roving focus, listbox, drag, reorder, resize, selection | `node_modules/@ui-sdk/core/docs/core.md` § All Behaviors, then its own heading |
-| Rendering a primitive in React | `node_modules/@ui-sdk/react/docs/rendering.md` |
+| Rendering a ui-sdk primitive in React | `node_modules/@ui-sdk/react/docs/rendering.md` |
 | Roles and keys for common shapes | `.claude/skills/ui-sdk/references/patterns.md` |
 | Agent names, permissions, undo, WebMCP | `node_modules/@ui-sdk/core/docs/agents.md` |
 
@@ -72,23 +73,23 @@ the two large files by heading.
 
 | The skill says | In PLUS |
 |---|---|
-| Install the packages | Both are installed and pinned to one version (ADR-055) |
+| Install the packages | Both are installed. A new version arrives in its own pull request (§ Updating ui-sdk) |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
 | Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
-| End a primitive with an `agent` key | The same for a `definePrimitive`. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
+| End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
 | Any value and change prop names | `docs/engineering/coding.md` § Prop names |
 
 `design-system/src/storybook-docs/tech-stack/UiSdk.mdx` lists which PLUS
-component wraps which part and documents the shared helpers in full. Working
-examples of a primitive: `treeTableBehavior.js` and `tableBehavior.js`, beside
+component runs on which ui-sdk component and documents the shared helpers in full. Working
+examples of a ui-sdk primitive: `treeTableBehavior.js` and `tableBehavior.js`, beside
 their components.
 
 ## Done when
 
 - Every key and focus move in the interaction note has a test that presses it, including
-  where focus lands after a close or a removal. For a primitive, add
+  where focus lands after a close or a removal. For a ui-sdk primitive, add
   `checkDirection` from `@ui-sdk/core/testing`, plus `checkPattern` where its
   role is one the installed version covers (`treegrid`, `grid` and `separator`
   are not), and break each key once to see a test fail. A prototype has no test

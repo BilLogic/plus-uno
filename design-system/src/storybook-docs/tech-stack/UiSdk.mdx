@@ -13,13 +13,13 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 
 <FoundationSection title="What it is for">
 
-`@ui-sdk/react` and `@ui-sdk/core` (pinned to one exact beta version in `package.json`, requiring React 19) supply open and closed state, focus management, keyboard navigation, ARIA roles, drag and an agent layer. PLUS styles ui-sdk's parts and state with `--ds-*` tokens.
+`@ui-sdk/react` and `@ui-sdk/core` (in beta, requiring React 19) supply open and closed state, focus management, keyboard navigation, ARIA roles, drag and an agent layer. PLUS styles ui-sdk's components and their state with `--ds-*` tokens. Each new version arrives in its own pull request and is checked before it merges.
 
 </FoundationSection>
 
 <FoundationSection title="What wraps it">
 
-Every interactive PLUS component runs on ui-sdk. Each line names the component, then the ui-sdk part under it.
+Every interactive PLUS component runs on ui-sdk. Each line names the component, then the ui-sdk component under it.
 
 - **Buttons.** <DocsLink id="components-buttons-button">Button</DocsLink>, <DocsLink id="components-buttons-icon-button">Icon button</DocsLink>, <DocsLink id="components-buttons-link-button">Link button</DocsLink>, <DocsLink id="components-buttons-link-icon-button">Link icon button</DocsLink>, <DocsLink id="components-buttons-close-button">Close button</DocsLink> and <DocsLink id="components-buttons-filter-button">Filter button</DocsLink> on `@ui-sdk/react/button`, and a Button that stays pressed on `@ui-sdk/react/toggle`.
 - **Fields.** <DocsLink id="components-forms-and-inputs-text-field">Text field</DocsLink> on `@ui-sdk/react/input`, with `@ui-sdk/react/number-input` for numbers and `@ui-sdk/react/password-input` for passwords; <DocsLink id="components-forms-and-inputs-text-area">Text area</DocsLink> on `@ui-sdk/react/textarea`; <DocsLink id="components-forms-and-inputs-search-field">Search field</DocsLink> on `@ui-sdk/react/input`, or `@ui-sdk/react/autocomplete` when it suggests; <DocsLink id="components-forms-and-inputs-one-time-code">One-time code</DocsLink> on `@ui-sdk/react/otp-input`; <DocsLink id="components-forms-and-inputs-fieldset">Fieldset</DocsLink> on `@ui-sdk/react/field`, as does the frame every field shares; <DocsLink id="components-forms-and-inputs-rich-text-editor">Rich text editor</DocsLink> on `@ui-sdk/react/toolbar` for its row of buttons.
@@ -58,8 +58,8 @@ The repo links to ui-sdk's own agent skill in the installed package, so Claude C
 
 <FoundationSection title="What not to do">
 
-- Do not show a bare ui-sdk part. Everything a person sees is PLUS-branded, with ui-sdk underneath. Use the PLUS component; where there is none, build a PLUS-styled piece on ui-sdk, which joins the design system on its second use.
+- Do not show an unstyled ui-sdk component, or use one directly where PLUS has its own. `docs/engineering/ui-sdk.md` § Pick the path is the rule for which to use, and for when a one-off piece joins the design system.
 - Do not hand-write open state, focus trapping, arrow-key handling or drag. Build new interactive components and drag on ui-sdk.
-- Do not style a part with literal values. Use <DocsLink id="foundations-tokens-color">tokens</DocsLink>.
+- Do not style a ui-sdk component with literal values. Use <DocsLink id="foundations-tokens-color">tokens</DocsLink>.
 
 </FoundationSection>
