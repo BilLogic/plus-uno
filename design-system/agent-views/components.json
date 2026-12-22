@@ -907,7 +907,9 @@
         "--stack-md"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/label"
+        ],
         "uses": [
           "AiIcon",
           "Button",
@@ -3104,6 +3106,7 @@
         "parts": [
           "core",
           "react/field",
+          "react/label",
           "react/listbox",
           "react/popover"
         ],
@@ -3563,7 +3566,8 @@
       "behavior": {
         "parts": [
           "react/checkbox",
-          "react/field"
+          "react/field",
+          "react/label"
         ],
         "uses": [],
         "agent": [],
@@ -4535,7 +4539,8 @@
           "core",
           "react/color",
           "react/color-picker",
-          "react/field"
+          "react/field",
+          "react/label"
         ],
         "uses": [
           "Button",
@@ -4728,6 +4733,7 @@
         "parts": [
           "react/command",
           "react/field",
+          "react/label",
           "react/shortcuts"
         ],
         "uses": [
@@ -5521,6 +5527,7 @@
           "react/date",
           "react/date-picker",
           "react/field",
+          "react/label",
           "react/popover",
           "react/radio"
         ],
@@ -6087,7 +6094,8 @@
       "behavior": {
         "parts": [
           "react/date",
-          "react/field"
+          "react/field",
+          "react/label"
         ],
         "uses": [
           "DatePicker",
@@ -6387,7 +6395,9 @@
         "--plus-overlay-max-height"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/scroll-area"
+        ],
         "uses": [
           "Button",
           "CloseButton",
@@ -7077,7 +7087,8 @@
         "parts": [
           "core",
           "react/menu",
-          "react/primitive"
+          "react/primitive",
+          "react/scroll-area"
         ],
         "uses": [
           "Checkbox",
@@ -7638,7 +7649,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/field"
+          "react/field",
+          "react/label"
         ],
         "uses": [],
         "agent": [],
@@ -8218,7 +8230,8 @@
       "behavior": {
         "parts": [
           "react/field",
-          "react/file-input"
+          "react/file-input",
+          "react/label"
         ],
         "uses": [
           "Button",
@@ -9392,7 +9405,8 @@
         "parts": [
           "core",
           "core/shortcuts",
-          "react/dialog"
+          "react/dialog",
+          "react/scroll-area"
         ],
         "uses": [
           "Breadcrumb",
@@ -10633,6 +10647,7 @@
         "parts": [
           "core",
           "react/field",
+          "react/label",
           "react/primitive"
         ],
         "uses": [
@@ -12700,6 +12715,7 @@
       "behavior": {
         "parts": [
           "react/field",
+          "react/label",
           "react/otp-input"
         ],
         "uses": [
@@ -13691,6 +13707,7 @@
           "react/async-options",
           "react/combobox",
           "react/field",
+          "react/label",
           "react/listbox",
           "react/select"
         ],
@@ -14529,6 +14546,7 @@
           "core",
           "react/field",
           "react/file-input",
+          "react/label",
           "react/trigger-menu"
         ],
         "uses": [
@@ -15006,6 +15024,7 @@
       "behavior": {
         "parts": [
           "react/field",
+          "react/label",
           "react/radio"
         ],
         "uses": [],
@@ -15478,6 +15497,7 @@
       "behavior": {
         "parts": [
           "react/field",
+          "react/label",
           "react/slider"
         ],
         "uses": [],
@@ -15497,7 +15517,7 @@
       "import": "import { Rating } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Rating/Rating.jsx",
-      "summary": "Rating — one score out of five, in two types: icons with an optional comments label under them, or icons with a number above each. Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab stop, arrow keys that move the value and stop at the ends, and hidden inputs that send it with its form under `name`. Each radio lies unseen over its star; the star itself is a span that draws the circle and the icon. The label is a `span` with an id, since there is no single control for a `<label for>` to point at, and `id` lands on the group.",
+      "summary": "Rating — one score out of five, in two types: icons with an optional comments label under them, or icons with a number above each. Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab stop, arrow keys that move the value and stop at the ends, and hidden inputs that send it with its form under `name`. Each radio lies unseen over its star; the star itself is a span that draws the circle and the icon. The label names the group, which `id` lands on, and a press on it focuses the chosen star, or the first.",
       "props": [
         {
           "name": "id",
@@ -15699,6 +15719,7 @@
       "behavior": {
         "parts": [
           "react/field",
+          "react/label",
           "react/rating"
         ],
         "uses": [
@@ -15929,6 +15950,7 @@
       "behavior": {
         "parts": [
           "core",
+          "react/label",
           "react/menu",
           "react/primitive",
           "react/toolbar"
@@ -16046,7 +16068,8 @@
         "Rest",
         "Hovered",
         "Pressed",
-        "Focused"
+        "Focused",
+        "TabStop"
       ],
       "tokens": [
         "--ds-border",
@@ -16055,7 +16078,9 @@
         "--scroll-bar-size"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/scroll-area"
+        ],
         "uses": [],
         "agent": [],
         "states": [],
@@ -16440,7 +16465,8 @@
           "react/async-options",
           "react/autocomplete",
           "react/field",
-          "react/input"
+          "react/input",
+          "react/label"
         ],
         "uses": [
           "Icon",
@@ -17773,6 +17799,7 @@
           "react/async-options",
           "react/combobox",
           "react/field",
+          "react/label",
           "react/listbox",
           "react/select"
         ],
@@ -18438,6 +18465,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/collapsible"
         ],
         "uses": [
@@ -19301,7 +19329,8 @@
       ],
       "behavior": {
         "parts": [
-          "core"
+          "core",
+          "react/scroll-area"
         ],
         "uses": [],
         "agent": [],
@@ -19981,6 +20010,7 @@
       ],
       "behavior": {
         "parts": [
+          "react/label",
           "react/switch"
         ],
         "uses": [
@@ -20273,7 +20303,8 @@
       ],
       "behavior": {
         "parts": [
-          "core"
+          "core",
+          "react/scroll-area"
         ],
         "uses": [
           "DynamicTable",
@@ -21464,6 +21495,7 @@
           "core",
           "react/combobox",
           "react/field",
+          "react/label",
           "react/listbox",
           "react/popover",
           "react/primitive",
@@ -21826,6 +21858,7 @@
         "parts": [
           "core",
           "react/field",
+          "react/label",
           "react/textarea"
         ],
         "uses": [
@@ -22238,6 +22271,7 @@
           "core",
           "react/field",
           "react/input",
+          "react/label",
           "react/number-input",
           "react/password-input"
         ],
@@ -23610,6 +23644,7 @@
           "core",
           "core/tree",
           "react/field",
+          "react/label",
           "react/popover",
           "react/tree"
         ],
@@ -23757,6 +23792,7 @@
         "Overview",
         "LoadingChildren",
         "Keyboard",
+        "NarrowPage",
         "ExpandOnRowPress",
         "Rest",
         "Focused",
@@ -23782,7 +23818,8 @@
       "behavior": {
         "parts": [
           "core",
-          "react/primitive"
+          "react/primitive",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon",

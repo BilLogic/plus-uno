@@ -178,7 +178,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/tree`, `react/field`, `react/popover`, `react/tree`. Composes: `Icon`.
+ui-sdk: `core`, `core/tree`, `react/field`, `react/label`, `react/popover`, `react/tree`. Composes: `Icon`.
 Agent layer `tree-select`.
 States: `disabled`, `required`, `invalid`.
 Events: `onChange`, `onValueChange`.

@@ -7,7 +7,9 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { PROMOTED_FAIL_RULES } from './lib/redline/runner.mjs';
+import { switchStory } from './lib/redline/load.mjs';
 import {
+  loadStory,
   parseArgs,
   prepareOutputDirs,
   runStories,
@@ -45,6 +47,7 @@ test('parseArgs returns sensible defaults and parses all flags', () => {
   assert.deepEqual(defaults.failRules, []);
   assert.equal(defaults.overlays, 'all');
   assert.equal(defaults.filter, null);
+  assert.equal(defaults.load, 'switch');
 
   const custom = parseArgs([
     '--dir', 'storybook-static',
@@ -55,6 +58,7 @@ test('parseArgs returns sensible defaults and parses all flags', () => {
     '--overlays', 'fail',
     '--fail-rule', 'one-primary',
     '--fail-rule', 'control-height',
+    '--load', 'fresh',
   ]);
   assert.equal(custom.dir, 'storybook-static');
   assert.equal(custom.out, '/tmp/redline-out');
@@ -63,12 +67,14 @@ test('parseArgs returns sensible defaults and parses all flags', () => {
   assert.equal(custom.filter, 'Flows/');
   assert.equal(custom.overlays, 'fail');
   assert.deepEqual(custom.failRules, ['one-primary', 'control-height']);
+  assert.equal(custom.load, 'fresh');
 });
 
 test('parseArgs rejects invalid widths, concurrency, overlays, and unknown --fail-rule ids', () => {
   assert.throws(() => parseArgs(['--widths', '1440,abc']), /--widths/);
   assert.throws(() => parseArgs(['--concurrency', '0']), /--concurrency/);
   assert.throws(() => parseArgs(['--overlays', 'none']), /--overlays/);
+  assert.throws(() => parseArgs(['--load', 'cached']), /--load/);
   assert.throws(
     () => parseArgs(['--fail-rule', 'not-a-real-rule']),
     (err) => {
@@ -78,6 +84,70 @@ test('parseArgs rejects invalid widths, concurrency, overlays, and unknown --fai
       return true;
     },
   );
+});
+
+/** A page stand-in: a preview after any load, and a switch that does what `switchWorks` says. */
+const fakePage = ({ switchWorks, gotoErrors = [] }) => {
+  const calls = [];
+  return {
+    calls,
+    goto: async (url) => {
+      calls.push(`goto ${url}`);
+      const error = gotoErrors.shift();
+      if (error) throw new Error(error);
+    },
+    waitForLoadState: async (state) => { calls.push(`wait ${state}`); },
+    waitForFunction: async () => {},
+    addStyleTag: async () => {},
+    evaluate: async (fn, arg) => {
+      if (fn === switchStory) {
+        calls.push(`switch ${arg.storyId}`);
+        if (!switchWorks) throw new Error('Execution context was destroyed, most likely because of a navigation.');
+        return undefined;
+      }
+      return String(fn).includes('__STORYBOOK_ADDONS_CHANNEL__') ? true : undefined;
+    },
+  };
+};
+const loading = { mode: 'switch', freshLoad: new Set() };
+
+test('loadStory loads the first story fresh, then switches to the next inside the same preview', async () => {
+  const page = fakePage({ switchWorks: true });
+  assert.equal(await loadStory(page, { id: 'a--one' }, 'url-one', loading), 'fresh');
+  assert.equal(await loadStory(page, { id: 'a--two' }, 'url-two', loading), 'switch');
+  assert.deepEqual(page.calls, ['goto url-one', 'switch a--two']);
+});
+
+test('a fresh load another navigation to the same story interrupts waits for that one instead of failing the story', async () => {
+  const interrupted = 'page.goto: Navigation to "url-two" is interrupted by another navigation to "url-two"';
+  const page = fakePage({ switchWorks: false, gotoErrors: [undefined, interrupted] });
+  await loadStory(page, { id: 'a--one' }, 'url-one', loading);
+  assert.equal(await loadStory(page, { id: 'a--two' }, 'url-two', loading), 'fallback');
+  assert.deepEqual(page.calls, ['goto url-one', 'switch a--two', 'goto url-two', 'wait domcontentloaded']);
+});
+
+test('any other failed navigation still fails the story, including one interrupted for another story', async () => {
+  const refused = fakePage({ switchWorks: true, gotoErrors: ['page.goto: net::ERR_CONNECTION_REFUSED'] });
+  await assert.rejects(loadStory(refused, { id: 'a--one' }, 'url-one', loading), /ERR_CONNECTION_REFUSED/);
+  const elsewhere = fakePage({ switchWorks: true, gotoErrors: ['page.goto: Navigation to "url-one" is interrupted by another navigation to "url-two"'] });
+  await assert.rejects(loadStory(elsewhere, { id: 'a--one' }, 'url-one', loading), /interrupted/);
+});
+
+test('a failed switch loads the same story fresh, and never fails the story', async () => {
+  const page = fakePage({ switchWorks: false });
+  await loadStory(page, { id: 'a--one' }, 'url-one', loading);
+  assert.equal(await loadStory(page, { id: 'a--two' }, 'url-two', loading), 'fallback');
+  assert.deepEqual(page.calls, ['goto url-one', 'switch a--two', 'goto url-two']);
+});
+
+test('a story on the fresh-load list, or a run with --load fresh, is never switched to', async () => {
+  const listed = fakePage({ switchWorks: true });
+  await loadStory(listed, { id: 'a--one' }, 'url-one', loading);
+  assert.equal(await loadStory(listed, { id: 'a--two' }, 'url-two', { mode: 'switch', freshLoad: new Set(['a--two']) }), 'fresh');
+  const fresh = fakePage({ switchWorks: true });
+  await loadStory(fresh, { id: 'a--one' }, 'url-one', { mode: 'fresh', freshLoad: new Set() });
+  assert.equal(await loadStory(fresh, { id: 'a--two' }, 'url-two', { mode: 'fresh', freshLoad: new Set() }), 'fresh');
+  assert.ok(![...listed.calls, ...fresh.calls].some((call) => call.startsWith('switch')));
 });
 
 test('prepareOutputDirs clears stale files in stories/ and overlays/ before a run', () => {
@@ -314,6 +384,40 @@ test(
       assert.equal(craft.summary.exitCode, 1, 'the broken screen exits 1');
       const failing = new Set(craft.summary.byRule.filter((r) => r.fail > 0).map((r) => r.rule));
       for (const rule of PROMOTED_FAIL_RULES) assert.ok(failing.has(rule), `${rule} fails the rendered bad case`);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  'live: switching between the fixture stories measures them exactly as fresh loads do',
+  { skip: liveSkip, timeout: 120_000 },
+  async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'redline-load-'));
+    try {
+      const run = (load) => runStories({
+        dir: BUILT_STORYBOOK,
+        out: path.join(tmp, load),
+        widths: [1440, 768],
+        concurrency: 1,
+        filter: 'redline-fixtures',
+        overlays: 'fail',
+        quiet: true,
+        load,
+        freshLoad: [],
+      });
+      const switched = await run('switch');
+      const fresh = await run('fresh');
+      assert.ok(switched.summary.totalStories > 1, 'more than one fixture story, so a switch happens');
+      assert.equal(switched.summary.totalStories, fresh.summary.totalStories);
+      assert.equal(fresh.summary.loads.switch ?? 0, 0, '--load fresh never switches');
+      assert.ok((switched.summary.loads.switch ?? 0) + (switched.summary.loads.fallback ?? 0) > 0, 'the switch run switched');
+      const byStory = (out) => Object.fromEntries(fs.readdirSync(path.join(out, 'stories')).map((file) => {
+        const story = JSON.parse(fs.readFileSync(path.join(out, 'stories', file), 'utf8'));
+        return [story.id, story.findings.map((f) => `${f.rule} ${f.width} ${f.selector ?? ''} ${f.accepted ? 'accepted' : ''}`).sort()];
+      }));
+      assert.deepEqual(byStory(path.join(tmp, 'switch')), byStory(path.join(tmp, 'fresh')));
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

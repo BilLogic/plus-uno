@@ -145,6 +145,22 @@ export const Keyboard = {
     }
 };
 
+/** Narrow page: Right and Left open and close rows, so the scroll region keeps a tab stop where they scroll it. */
+export const NarrowPage = {
+    ...Keyboard,
+    parameters: { docs: { disable: true } },
+    decorators: [(Story) => <div style={{ width: '375px' /* demo frame */ }}><Story /></div>],
+    play: async ({ canvasElement }) => {
+        const region = canvasElement.querySelector('.plus-table-shell-scroll');
+        await expect(region.scrollWidth, 'the table scrolls sideways').toBeGreaterThan(region.clientWidth);
+        await waitFor(() => expect(region.tabIndex, 'the region is a tab stop').toBe(0));
+        await expect(region).toHaveAttribute('role', 'region');
+        region.focus();
+        await userEvent.tab();
+        await expect(canvasElement.querySelector('[role="row"][tabindex="0"], tbody tr[tabindex="0"]'), 'then Tab goes to the rows').toHaveFocus();
+    },
+};
+
 export const ExpandOnRowPress = {
     args: { head, items, label: 'Schools', shouldExpandOnClick: true },
     parameters: { docs: { description: { story: 'With `shouldExpandOnClick` a press anywhere on a parent row opens it. Use it only on rows without controls: a press on a control inside the row stays the control\'s own.' } } },

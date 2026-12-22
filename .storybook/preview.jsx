@@ -363,6 +363,9 @@ const preview = {
         globals?.a11y?.manual === true
       ) return;
       await settleAnimations(canvasElement.ownerDocument?.body ?? canvasElement);
+      // A box that scrolls measures itself in its first frame, and only then is a tab stop.
+      const view = canvasElement.ownerDocument.defaultView;
+      await new Promise((resolve) => { view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)); });
     },
   ],
 };

@@ -94,6 +94,9 @@ function catalog(): Map<string, Set<string>> {
 const PROMPT_MARKER = "## The assembled prompt";
 const SCHEMA_OPEN = /<!-- generated:schema[^>]*-->/;
 const SCHEMA_CLOSE = "<!-- /generated:schema -->";
+/** The ui-sdk parts table in docs/engineering/ui-sdk.md, generated from imports.
+ *  Like the schema region it renders what exists, and one part is named `label`. */
+const PARTS_TABLE = /<!-- plus-twins:start -->[\s\S]*?<!-- plus-twins:end -->/g;
 
 /** The Actions-prompt walk, from the one module that owns it. */
 type ActionsPrompts = {
@@ -216,10 +219,12 @@ function sentences(body: string): string[] {
 }
 
 /** Paragraphs naming a retired identifier, minus passages ABOUT the rename,
- *  and minus the rendered catalog (see the header). */
+ *  and minus the two generated tables: the catalog (see the header) and the
+ *  ui-sdk parts. */
 function offenders(text: string, source: string): string[] {
   const found: string[] = [];
-  for (const { line, body } of paragraphs(splitSchema(text).rest)) {
+  const prose = splitSchema(text).rest.replace(PARTS_TABLE, (table) => table.replace(/[^\n]/g, ""));
+  for (const { line, body } of paragraphs(prose)) {
     for (const sentence of sentences(body)) {
       if (CORRECTION.test(sentence)) continue;
       for (const name of RETIRED_IN_PROSE) {
@@ -375,6 +380,15 @@ test("a wire name is not condemned as a retired column", () => {
 test("the sweep bites — a retired name in prose is caught", () => {
   const planted = "read `path_type` AND `name` before answering.";
   assert.deepEqual(offenders(planted, "planted"), ["planted:1 names `path_type`"]);
+});
+
+test("a ui-sdk part in the generated parts table is not a blueprint column, and the prose around it is still swept", () => {
+  const table = "<!-- plus-twins:start -->\n| `label` | `Rating` | |\n<!-- plus-twins:end -->";
+  assert.deepEqual(offenders(table, "planted"), []);
+  assert.deepEqual(offenders(`Read \`label\`.\n\n${table}\n\nThen \`label\`.`, "planted"), [
+    "planted:1 names `label`",
+    "planted:7 names `label`",
+  ]);
 });
 
 // ── The allowlist (#412) ─────────────────────────────────────────────────────

@@ -929,7 +929,7 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 - Mark the sorted column with `aria-sort`, and give every icon-only control a name, such as "Actions for Ava Thompson".
 - Mark a selected row with `aria-selected="true"`. That attribute belongs to a row of a table with `role="grid"`.
 - Selection is never color alone. The row's checkbox is checked, and the head row says "2 selected".
-- A scroll region takes keyboard focus, and a name from the table's label, only while its rows overflow it: sideways, or past `maxHeight`. A table that fits takes no tab stop. The region keeps its name while it holds focus after the last row goes.
+- While its rows overflow it, sideways or past `maxHeight`, the scroll region takes a name from the table's label. It is a tab stop when it holds no control. It keeps its name while it holds focus after the last row goes.
 - When the row with focus is removed, focus moves to the next row, or to the previous row at the end. When the last row goes, it moves to the empty state, or to the table's scroll region if there is none.
 - In that row, focus lands on the name cell, never on a control, so removing or answering another row takes a deliberate move. The row's first control is one Tab away. In a Tree table, focus that was on a row itself goes to the next row itself. A key held down does nothing more until it is let go.
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
@@ -946,7 +946,7 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 
 - **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
 - **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.
-- **A scroll region is reachable.** While the rows overflow it, sideways or past `maxHeight`, the region takes a tab stop and is a region named by the table's label, so the arrow keys scroll it; a table that fits takes neither.
+- **A scroll region is reachable.** While the rows overflow it, sideways or past `maxHeight`, it is a region named by the table's label. Tab goes to the controls in it and the arrow keys scroll from there; a region with no control is a tab stop itself. A table that fits takes neither.
 - **The arrow is decorative.** The sort state is in `aria-sort`, so color and the arrow never carry it alone.
 - **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
 - **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
@@ -957,7 +957,7 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 ### Tree table accessibility
 
 - **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
-- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, so a keyboard can scroll it.
+- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
 - **An agent can open and close rows.** It finds the table by its name, reads which rows show and which are open, and runs `expand` and `collapse` with a row's id.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.

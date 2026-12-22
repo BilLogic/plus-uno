@@ -173,7 +173,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/primitive`. Composes: `IconButton`.
+ui-sdk: `core`, `react/field`, `react/label`, `react/primitive`. Composes: `IconButton`.
 Events: `onConfirm`, `onCancel`, `onEdit`.
 
 ## Tokens touched

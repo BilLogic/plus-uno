@@ -111,7 +111,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`.
+ui-sdk: `core`, `react/scroll-area`.
 
 ## Figma
 
