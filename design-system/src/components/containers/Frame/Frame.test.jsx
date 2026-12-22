@@ -654,34 +654,34 @@ describe('Frame splitter Escape', () => {
         return { onPanelOpenChange, splitter };
     };
 
-    it('puts back the width the keys changed, then closes the Panel on the next press', async () => {
+    it('puts the width back while a resize key is held, and leaves the Panel open', async () => {
         const user = userEvent.setup();
         const { onPanelOpenChange, splitter } = await draw();
-        await user.keyboard('{ArrowLeft}{ArrowLeft}{Home}');
-        expect(splitter).toHaveAttribute('aria-valuenow', '320');
+        await user.keyboard('{Shift>}{ArrowLeft>2}{/Shift}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '528');
         await user.keyboard('{Escape}');
         expect(splitter).toHaveAttribute('aria-valuenow', '400');
         expect(splitter).toHaveFocus();
         expect(onPanelOpenChange).not.toHaveBeenCalled();
-        await user.keyboard('{Escape}');
+        await user.keyboard('{/ArrowLeft}{Escape}');
         expect(onPanelOpenChange).toHaveBeenCalledWith(false);
     });
 
-    it('closes the Panel at once when the keys changed nothing', async () => {
-        const user = userEvent.setup();
-        const { onPanelOpenChange } = await draw();
-        await user.keyboard('{ArrowLeft}{ArrowRight}{Escape}');
-        expect(onPanelOpenChange).toHaveBeenCalledWith(false);
-    });
-
-    it('keeps the new width once focus has left the splitter', async () => {
+    it('keeps the new width and closes the Panel once the keys are up', async () => {
         const user = userEvent.setup();
         const { onPanelOpenChange, splitter } = await draw();
         await user.keyboard('{Home}');
-        expect(splitter).toHaveAttribute('aria-valuenow', '320');
-        act(() => screen.getByRole('button', { name: 'Inside' }).focus());
         await user.keyboard('{Escape}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '320');
         expect(onPanelOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('does not close the Panel when the Escape that canceled a resize is held', async () => {
+        const user = userEvent.setup();
+        const { onPanelOpenChange, splitter } = await draw();
+        await user.keyboard('{ArrowLeft>}{Escape>3}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '400');
+        expect(onPanelOpenChange).not.toHaveBeenCalled();
     });
 });
 

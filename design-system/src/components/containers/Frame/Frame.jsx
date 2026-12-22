@@ -529,7 +529,8 @@ const Frame = ({
                 details.cancel();
                 return;
             }
-        } else if (details?.reason === 'escape-key' && giveEscapeToInner(details.event, panelNode)) {
+        // A held Escape repeats: the press that canceled a resize or closed a menu must not go on to close the Panel.
+        } else if (details?.reason === 'escape-key' && (details.event?.repeat || giveEscapeToInner(details.event, panelNode))) {
             details.cancel();
             return;
         }

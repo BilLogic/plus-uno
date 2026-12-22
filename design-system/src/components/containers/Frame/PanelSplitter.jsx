@@ -10,6 +10,8 @@ import { clamp } from './frameLayout';
 export const SPLITTER_STEP = 16;
 export const SPLITTER_STEP_LARGE = 64;
 
+const RESIZE_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+
 const prefersReducedMotion = () => typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,19 +34,19 @@ const dampedWidth = (raw, min, max) => {
  * Arrows step 16 (Shift 64): the left arrow widens the Panel, the right
  * narrows it. Home goes to the minimum, End to the maximum.
  *
- * Escape cancels a resize and leaves the Panel open: a drag still under way, or
- * everything the keys changed since the splitter took focus. With no resize to
- * cancel it closes the Panel, as it does from anywhere inside it.
+ * Escape cancels a resize still under way, a drag or a held key, and leaves the
+ * Panel open. Letting go completes the resize: the width stays, and Escape
+ * closes the Panel as it does from anywhere inside it.
  *
  * ui-sdk's `bindDrag` follows the pointer and cancels on Escape. Its Resizable
  * does not fit: it reports percent of a shared group where people hear pixels,
  * points `aria-controls` at its own box instead of the Panel, stops dead at a
- * limit, leaves a resize by keys out of Escape, and shares one space between two
- * panels, which a Panel that floats over the Page does not have.
+ * limit, and shares one space between two panels, which a Panel that floats over
+ * the Page does not have.
  */
 const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
     const [handle, setHandle] = useState(null);
-    // The width before the keys changed it, while Escape can still bring it back.
+    // The width before a held key changed it, while Escape can still bring it back.
     const [keysFrom, setKeysFrom] = useState(null);
     const stopDrag = useRef(null);
     const cancelSpring = useRef(() => {});
@@ -72,7 +74,7 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
         onCommit(clamp(next, min, max));
     };
 
-    // The Panel hands an Escape to the innermost layer inside it, so a resize by keys is one until it ends.
+    // The Panel hands an Escape to the innermost layer inside it, so a resize by a held key is one until the key is up.
     useSurfaceLayer({
         open: keysFrom !== null && keysFrom !== width,
         owner: handle,
@@ -148,6 +150,7 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
             aria-valuetext={`${width} pixels`}
             tabIndex={0}
             onKeyDown={onKeyDown}
+            onKeyUp={(e) => { if (RESIZE_KEYS.includes(e.key)) setKeysFrom(null); }}
             onBlur={() => setKeysFrom(null)}
             onPointerDown={onPointerDown}
         />
