@@ -668,42 +668,49 @@ const Sidebar = ({
 
         return (
             <li key={item.id} className="plus-container-sidebar__item plus-container-sidebar__item--parent">
-                {/* Inside the row's `li`, not drawn as it: an agent tells the row from the controls beside it by the `li` they share. */}
-                <Collapsible open={!shut} onOpenChange={() => flip(setShutRows, item.id)}>
-                    <div className={['plus-container-sidebar__parent', shut && 'plus-container-sidebar__parent--shut'].filter(Boolean).join(' ')}>
-                        {renderRow({
-                            item,
-                            rowClass,
-                            current: rowSelected || standsIn,
-                            onPress: select,
-                            extra: shut ? <CountTag value={own.length} label={`${own.length} open tabs`} /> : undefined,
-                        })}
-                        <CollapsibleTrigger
-                            render={(triggerProps) => (
-                                <IconButton
-                                    {...triggerProps}
-                                    className="plus-container-sidebar__twist"
-                                    appearance="subtle"
-                                    spacing="compact"
-                                    icon={<Icon name="angle-down" size={12} />}
-                                    label={`${shut ? 'Show' : 'Hide'} ${item.text} tabs`}
-                                    tooltip={shut ? 'Show tabs' : 'Hide tabs'}
-                                    aria-controls={shut ? undefined : listId}
-                                    data-redline="sidebar.icon-slot"
-                                />
-                            )}
-                        />
-                        <IconButton
-                            className="plus-container-sidebar__close-all"
-                            appearance="subtle"
-                            spacing="compact"
-                            icon="xmark"
-                            label={`Close all ${own.length} ${item.text.toLowerCase()} tabs`}
-                            tooltip={`Close all ${own.length} tabs`}
-                            data-redline="sidebar.trailing"
-                            onClick={() => handleCloseAllTabs(item)}
-                        />
-                    </div>
+                {/* Draws no element of its own: the row and its tabs are two blocks of this `li`, and a box around both reads as one tall row. */}
+                <Collapsible render={({ children }) => children} open={!shut} onOpenChange={() => flip(setShutRows, item.id)}>
+                    {/*
+                      * The row and its buttons get an `li` of their own, silent to a screen reader. An agent also
+                      * matches a control by the other text in its nearest `li`, and without this one that is every
+                      * open tab, so asking for a tab by name would be ambiguous.
+                      */}
+                    <ul role="none" className="plus-container-sidebar__line">
+                        <li role="none" className={['plus-container-sidebar__parent', shut && 'plus-container-sidebar__parent--shut'].filter(Boolean).join(' ')}>
+                            {renderRow({
+                                item,
+                                rowClass,
+                                current: rowSelected || standsIn,
+                                onPress: select,
+                                extra: shut ? <CountTag value={own.length} label={`${own.length} open tabs`} /> : undefined,
+                            })}
+                            <CollapsibleTrigger
+                                render={(triggerProps) => (
+                                    <IconButton
+                                        {...triggerProps}
+                                        className="plus-container-sidebar__twist"
+                                        appearance="subtle"
+                                        spacing="compact"
+                                        icon={<Icon name="angle-down" size={12} />}
+                                        label={`${shut ? 'Show' : 'Hide'} ${item.text} tabs`}
+                                        tooltip={shut ? 'Show tabs' : 'Hide tabs'}
+                                        aria-controls={shut ? undefined : listId}
+                                        data-redline="sidebar.icon-slot"
+                                    />
+                                )}
+                            />
+                            <IconButton
+                                className="plus-container-sidebar__close-all"
+                                appearance="subtle"
+                                spacing="compact"
+                                icon="xmark"
+                                label={`Close all ${own.length} ${item.text.toLowerCase()} tabs`}
+                                tooltip={`Close all ${own.length} tabs`}
+                                data-redline="sidebar.trailing"
+                                onClick={() => handleCloseAllTabs(item)}
+                            />
+                        </li>
+                    </ul>
                     <CollapsiblePanel
                         render={<ul id={listId} className="plus-container-sidebar__tabs" aria-label={`Open ${item.text}`} />}
                     >

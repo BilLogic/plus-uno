@@ -626,18 +626,29 @@ describe('an agent finds each control once, by its own name', () => {
             return { onSelect, onSelectTab };
         };
 
-        it('"Sessions" is the Sessions row, with its open tabs shown and hidden', async () => {
+        // No styles load here, so a row's Hide and Close all, and a tab's Close, count as shown, as they do under a pointer.
+        it.each([['button', undefined], ['link', '/sessions']])('a parent row drawn as a %s, and each of its tabs, answers to its own name', async (component, href) => {
             const agent = createAgent();
-            const { onSelect } = draw();
-            expect(named(agent, 'Sessions')).toHaveLength(1);
+            const { onSelect, onSelectTab } = draw({
+                groups: [groups[0], { ...groups[1], items: [{ ...groups[1].items[0], href }, groups[1].items[1]] }],
+            });
+            const isRow = [expect.objectContaining({ component, href: href ?? null })];
+            expect(named(agent, 'Sessions')).toEqual(isRow);
             expect((await run(agent, 'Sessions', 'press')).ok).toBe(true);
             expect(onSelect).toHaveBeenLastCalledWith('sessions', expect.anything());
+            expect((await run(agent, 'Rosa Chen', 'press')).ok).toBe(true);
+            expect(onSelectTab).toHaveBeenCalledTimes(1);
+            expect(onSelectTab.mock.calls[0]).toContainEqual(expect.objectContaining({ id: 't1' }));
 
             expect((await run(agent, 'Hide Sessions tabs', 'press')).ok).toBe(true);
             expect(screen.queryByRole('button', { name: 'Rosa Chen' })).toBeNull();
-            expect(named(agent, 'Sessions')).toHaveLength(1);
+            expect(named(agent, 'Sessions')).toEqual(isRow);
             expect((await run(agent, 'Sessions', 'press')).ok).toBe(true);
             expect(onSelect).toHaveBeenCalledTimes(2);
+
+            expect((await run(agent, 'Show Sessions tabs', 'press')).ok).toBe(true);
+            expect((await run(agent, 'Ben Carter', 'press')).ok).toBe(true);
+            expect(onSelectTab).toHaveBeenCalledTimes(2);
         });
 
         it('lists every row and open tab with where it is and where it goes', async () => {
@@ -648,9 +659,8 @@ describe('an agent finds each control once, by its own name', () => {
             expect((await run(agent, 'Students', 'press')).ok).toBe(true);
             expect(onSelect).toHaveBeenLastCalledWith('students', expect.anything());
 
-            const [tab, ...more] = named(agent, 'Rosa Chen');
-            expect(more).toEqual([]);
-            expect((await run(agent, tab.ref, 'press')).ok).toBe(true);
+            expect(named(agent, 'Rosa Chen')).toHaveLength(1);
+            expect((await run(agent, 'Rosa Chen', 'press')).ok).toBe(true);
             expect(onSelectTab).toHaveBeenCalledTimes(1);
         });
 
