@@ -1,6 +1,7 @@
 name: probe — how a summary job shows when its run is canceled
 
 # Temporary: answers one question about GitHub on this branch, then is removed.
+# Second push: this one cancels the first run.
 on:
   push:
     branches: [claude/one-uno-bot-workflow]
