@@ -68,7 +68,9 @@ test('real repo: a container answers with its kind and barrel', () => {
   assert.equal(card.status, 'exists');
   assert.equal(card.kind, 'container');
   assert.equal(card.import, "import { Card } from '@/components';");
-  assert.equal(card.group, 'Blocks');
+  // The group is its row's in the hand-kept list; which one that is belongs to check:container-roster.
+  const row = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'design-system/agent-views/_containers.json'), 'utf8')).containers.find((r) => r.name === 'Card');
+  assert.equal(card.group, row?.group ?? 'containers');
   const gap = card.props.find((p) => p.name === 'gap');
   assert.deepEqual(gap.values, ['sm', 'md', 'lg']);
   assert.equal(card.props.find((p) => p.name === 'padding'), undefined);
