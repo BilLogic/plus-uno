@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 183,564 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 183,990 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -53,10 +53,10 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/notion/page-writing` | [`docs/connectors/notion/page-writing.md`](../../docs/connectors/notion/page-writing.md) | 6,437 |
 | `docs/connectors/slack/shapes` | [`docs/connectors/slack/shapes.md`](../../docs/connectors/slack/shapes.md) | 26,854 |
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
-| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,393 |
+| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,484 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,046 |
-| `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,216 |
+| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,227 |
+| `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,370 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
 | `figma-comments` | [`agents/uno-bot/scheduled-actions/figma-comments/ACTION.md`](../../agents/uno-bot/scheduled-actions/figma-comments/ACTION.md) | 8,820 |
@@ -2122,7 +2122,7 @@ The component (`@/components`) for the dialog panel itself: header (title, close
 _Avoid_: "PatternModal"
 
 **Modal**:
-The container (`@/components`) for content that takes over the screen until it is closed: a **Dialog** on the **Blanket** with modal behavior on ui-sdk (portal, focus trap, Escape, scroll lock). A follow-up decision swaps the same Modal's content for its confirm view, and one Modal is open at a time.
+The container (`@/components`) for content that takes over the screen until it is closed: a **Dialog** on the **Blanket** with modal behavior on ui-sdk (portal, focus trap, Escape, scroll lock). A Modal that asks a question is a confirm (`type="confirm"`), with an alert dialog's role and rules. A follow-up decision turns the open Modal into its own confirm, and one Modal is open at a time.
 _Avoid_: "Modal dialog" for the container, "ModalDialog", "PatternModal", "popup" for a blocking dialog
 
 **Part**:
@@ -2593,8 +2593,11 @@ About to import a ui-sdk component? Import the PLUS component on its row
 instead, from `@/components`. When the row names several, or one that does a
 narrower job, `docs/engineering/ui-sdk-parts.md` picks by need. "Also inside"
 lists the PLUS components that reach it through a shared file. For `field`,
-`scroll-area`, `toolbar` and any ui-sdk component with no row, use what
-`docs/engineering/ui-sdk-parts.md` § What imports can't say names instead.
+`listbox`, `scroll-area`, `toolbar`, `trigger-menu` and any ui-sdk component with
+no row, use what `docs/engineering/ui-sdk-parts.md` § What imports can't say
+names instead. `npm run check:ds-usage` fails on an import with a twin, and
+`-- --fix` swaps the ones it can (`docs/engineering/ds-usage-rules.md`,
+`ds/use-plus-twin`).
 
 The table is generated from the imports; `npm run regenerate` refreshes it.
 
@@ -2780,7 +2783,8 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Crop a picture | `ImageCropper` |
 | Search for a command and run it | `CommandMenu` |
 | Write to the AI, with `/` and `@` lists | `PromptInput` |
-| Confirm, or finish a short task, before going on | `Modal` |
+| Confirm before going on | `Modal` with `type="confirm"` |
+| Finish a short task before going on | `Modal` |
 | Work beside the page | `Panel` |
 | See or edit something beside its trigger | `Popup` |
 | Read a short hint | `Tooltip` |
@@ -2794,6 +2798,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | See progress or an amount | `ProgressBar` |
 | Browse things that nest | `Tree`, `TreeTable` |
 | Sort, select or act on rows | `DynamicTable` |
+| Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
 | Put a list in order | `SortableList` |
 | Follow events or timings | `Timeline`, `Waterfall` |
 | Page through items sideways | `Carousel` |

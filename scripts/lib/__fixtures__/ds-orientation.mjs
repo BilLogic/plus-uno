@@ -47,7 +47,7 @@ export default {
               "figma",
               "examples"
             ],
-            "description": "One part only; leave out for all. practices is Best practices; behavior is the ui-sdk parts, agent layer, states and events; examples is its old name."
+            "description": "One part only; leave out for all. practices is Best practices; behavior is the ui-sdk components, agent layer, states and events; examples is its old name."
           }
         },
         "required": [

@@ -130,7 +130,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `Icon`.
+No ui-sdk component of its own. Composes: `Icon`.
 States: `disabled`, `readOnly`.
 
 ## Tokens touched

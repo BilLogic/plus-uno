@@ -10,7 +10,7 @@ import * as stories from './SignUpModal.stories.jsx';
 const FACT = (n) => `.plus-facts__row:nth-child(${n}) .plus-facts__value`;
 
 export const ANATOMY = [
-    { label: 'Modal', selector: '[role="dialog"]', component: 'Modal, 6 columns', description: 'Opened from Sign up on a weekly slot; the page behind is covered by the Blanket', side: 'top', at: 'start', holds: true },
+    { label: 'Modal', selector: '[role="alertdialog"]', component: 'Modal, 6 columns', description: 'Opened from Sign up on a weekly slot; the page behind is covered by the Blanket', side: 'top', at: 'start', holds: true },
     { label: 'Title', selector: '.plus-dialog-title', component: 'Heading', description: 'Asks the question with the day: "Sign up for Tuesdays?"', side: 'start', at: 'middle' },
     { label: 'Slot line', selector: '.plus-dialog-description', component: 'Page-specific', description: 'School, teacher and period, as the Open to you row names them, in --ds-text-subtle', side: 'start', at: 'middle' },
     { label: 'Close', selector: '.plus-close-btn', component: 'CloseButton, subtle', description: 'Closes the Modal; the tutor is not signed up', side: 'end', at: 'start' },
@@ -87,7 +87,7 @@ export const PartPageStory = {
     tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
-        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [role="dialog"]');
+        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [role="alertdialog"]');
         expect(livePart).not.toBeNull();
         expect(livePart.getBoundingClientRect().width).toBeGreaterThanOrEqual(100);
         expect(livePart).toHaveTextContent('Sign up for Tuesdays?');
@@ -113,7 +113,7 @@ export const SignUpOneStep = {
     tags: TEST,
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
-        const dialog = canvasElement.querySelector('[role="dialog"]');
+        const dialog = canvasElement.querySelector('[role="alertdialog"]');
         await expect(dialog).toHaveTextContent('Your Tuesdays');
         await expect(dialog.querySelector('.plus-footer-actions button:last-child')).toHaveTextContent('Sign up');
     },
@@ -126,7 +126,7 @@ export const SlotFilled = {
     args: { filled: true },
     render: (args) => <Framed {...args} />,
     play: async ({ canvasElement }) => {
-        const dialog = canvasElement.querySelector('[role="dialog"]');
+        const dialog = canvasElement.querySelector('[role="alertdialog"]');
         await expect(dialog).toHaveTextContent('This slot just filled');
         await expect(dialog).toHaveTextContent('5 of 5 · full');
         await expect(dialog.querySelector('.plus-footer-actions button:last-child')).toHaveTextContent('See other slots');

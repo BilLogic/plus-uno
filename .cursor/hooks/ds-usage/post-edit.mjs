@@ -107,7 +107,7 @@ async function main() {
   } catch {
     return;
   }
-  const out = handle(input, { repoRoot: root, check: (rel) => checker.escapes(root, [rel]), inScope: checker.inScope, startedAt });
+  const out = handle(input, { repoRoot: root, check: (rel) => checker.escapes(root, [rel]).map((f) => ({ ...f, fix: checker.fixOf(f) })), inScope: checker.inScope, startedAt });
   if (out.log) {
     try {
       const logFile = path.resolve(root, process.env.DS_USAGE_HOOK_LOG ?? DEFAULT_LOG);

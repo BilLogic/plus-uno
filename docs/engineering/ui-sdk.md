@@ -45,8 +45,11 @@ About to import a ui-sdk component? Import the PLUS component on its row
 instead, from `@/components`. When the row names several, or one that does a
 narrower job, `docs/engineering/ui-sdk-parts.md` picks by need. "Also inside"
 lists the PLUS components that reach it through a shared file. For `field`,
-`scroll-area`, `toolbar` and any ui-sdk component with no row, use what
-`docs/engineering/ui-sdk-parts.md` § What imports can't say names instead.
+`listbox`, `scroll-area`, `toolbar`, `trigger-menu` and any ui-sdk component with
+no row, use what `docs/engineering/ui-sdk-parts.md` § What imports can't say
+names instead. `npm run check:ds-usage` fails on an import with a twin, and
+`-- --fix` swaps the ones it can (`docs/engineering/ds-usage-rules.md`,
+`ds/use-plus-twin`).
 
 The table is generated from the imports; `npm run regenerate` refreshes it.
 

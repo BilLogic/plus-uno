@@ -2,7 +2,7 @@
 
 # Modal
 
-ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.
+ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type="confirm"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.
 
 A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline.
 
@@ -16,7 +16,7 @@ Also asked as: confirm, confirmation dialog, destructive confirm, popup window.
 
 **Source:** `design-system/src/components/containers/Modal/Modal.jsx`
 
-**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmNarrow, FullSizeConfirmWide, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal
+**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, ConfirmKeys, ConfirmSwapped, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmNarrow, FullSizeConfirmWide, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal
 
 **Storybook page:** `design-system/src/components/containers/Modal/Modal.mdx`
 
@@ -197,8 +197,8 @@ Don't: Render a bare `Dialog` over page content on your own.
 ## Accessibility
 
 - The Modal is a dialog named by its title, which is its h1; a Section inside opens at h2. A Modal with a custom header needs its own name.
-- Focus moves into the Dialog on open (to the first input or control) and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
-- Set `blanket="static"` (or `false`) for an inline confirmation of a destructive action so a stray click outside does not abandon it.
+- Focus moves into the Dialog on open (to the first input or control) and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. A confirm (`type="confirm"`) is an `alertdialog`: a screen reader reads its title, then its description and body, as it opens. Its focus starts on `secondaryButton`, or in a custom footer on the one button that isn't drawn as an action (Primary, Warning, Danger) or marked with `data-agent-confirm`. When more than one is left, or none, it starts on Close. Enter then never presses the button drawn as the action, but it does press the secondary: draw a secondary that loses something, such as "Leave without saving", in Danger, and focus starts on Close. Escape and Close cancel it; a press on the Blanket does nothing. When an open Modal turns into a confirm, its title is announced and focus moves to the safe choice. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
+- Set `type="confirm"` on every Modal whose buttons answer the question in its title. A question an agent must not answer also marks its action with `data-agent-confirm`: an agent can read the confirm and cancel it, and is refused the action.
 - A body that scrolls is a tab stop. With tabs, Left and Right move between tabs and the panel is named by its tab.
 - A blocked submit announces the first error; the color, icon, message and focus move carry it.
 - Close is named "Close". The Danger button in a type-the-name confirm stays disabled until the name matches, and the caption carries the reason.
@@ -233,7 +233,7 @@ Same group: `Card` · `Frame` · `Page` · `Panel` · `Popup` · `Section`
 
 ## Types
 
-Picked by what the person has to do. A Modal is a Dialog over a Blanket; the inline type is below.
+Picked by what the person has to do. A Modal is a Dialog over a Blanket; the inline type is below. These are layouts, made with the title, body and footer, not values of the `type` prop. That prop has one job: `type="confirm"` says the Modal asks a question, as many Active ones do.
 
 - **Passive.** Information only, with Close. No footer.
 - **Active.** A choice, a confirm or a short form. Discard (or a real alternative) and the action; no Cancel.
@@ -273,7 +273,7 @@ A width is a step of the screen grid plus 20 on each side: 4, 6, 8 and 10 column
 
 - **With a form.** The fields in the body and the Modal's own footer. A blocked submit keeps the Modal open and marks the field: Forms.
 
-A Modal that confirms inside itself is under Stacking.
+A Modal that confirms inside itself is under Stacking. The three above are not confirms, so they leave `type` out.
 
 ## Parts
 
@@ -304,7 +304,7 @@ touched in the Harness tab.
 import { Button, Modal } from '@/components';
 ```
 
-`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return.
+`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return. A confirm runs on the same ui-sdk `dialog`, with the `alertdialog` role and its rules, so an open Modal can turn into one and keep its content. `inline` draws the same panel without ui-sdk: it has the confirm's role and rules, and the page adds Escape and the focus it starts with.
 
 | Slot or prop | Holds |
 | --- | --- |
@@ -313,10 +313,10 @@ import { Button, Modal } from '@/components';
 | `width` | `4-col` · `6-col` · `8-col` · `10-col`. |
 | `body` | Text, a list, fields or a table. It scrolls past the cap. |
 | `footer` or `primaryButton` · `secondaryButton` | The footer's buttons. Leave them out for Passive. |
-| `blanket` · `keyboard` | Whether a Blanket press or Escape closes the Modal (`true` by default; `blanket="static"` keeps it open). |
+| `blanket` · `keyboard` | Whether a Blanket press or Escape closes the Modal (`true` by default; `blanket="static"` keeps it open). A confirm never closes on a Blanket press. |
 | Full-bleed footer | Planned. Cells that fill the footer edge to edge and never change the Modal's height, with the inner corners squared. Today the page composes it from Button. |
 | `tabs` | Two to five views of one thing under the title. |
-| `confirmView` | Planned. The swapped title, body and footer for a confirm about the Modal itself. Today the caller swaps them in place. |
+| `type` | `confirm` for a Modal that asks one question and waits for its answer. For a confirm about the Modal itself, turn an open Modal's `type` to `confirm` and swap its title, body and footer. Content you keep in place keeps what was typed in it. In development, a Danger `primaryButton` with no `type` logs a warning: pass `default` when it doesn't answer the title. |
 | Blocked-submit shake | Planned. The Modal's single shake when a submit is blocked. |
 
 ## Sizes
@@ -349,6 +349,7 @@ The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | The `id` attribute of the dialog panel. |
+| `type` | enum | — | Left out, the same as `default`. `confirm` for a Modal that asks one question and waits for its answer: an alert dialog that a press on the Blanket never closes, with focus starting on the secondary button, or on Close when the footer leaves the safe choice in doubt. Switch an open Modal to `confirm` to ask about the Modal itself: its panel stays, with what was typed in it. Not the page's Types, such as Passive and Active, which are layouts. |
 | `title` | node | — | The dialog's h1, and its accessible name. |
 | `description` | node | — | A line under the title, read as the dialog's description. |
 | `ariaLabel` | string | — | The dialog's accessible name when it has no visible `title` or uses a custom `header`. |
@@ -368,7 +369,7 @@ The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 | `dividers` | bool | `false` | A rule under the header and over the footer. |
 | `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |
 | `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. |
-| `blanket` | enum | `true` | `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. |
+| `blanket` | enum | `true` | `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. A `confirm` always refuses. |
 | `keyboard` | bool | `true` | Escape closes by default. `false` for a dialog that has to be answered. |
 | `inline` | bool | `false` | Renders Blanket and Dialog inline in flow for docs previews and mockups, without portal, focus trap, Escape or scroll lock. |
 | `screenWidth` | number or string | — | Stand-in screen width when `inline` is true. |
@@ -381,6 +382,8 @@ The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 | `children` | node | — | More content rendered in the body after `body`. |
 
 ## Variants
+
+**`type`** — `default` · `confirm`
 
 **`height`** — `hug` · `fill`
 

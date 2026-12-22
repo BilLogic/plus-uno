@@ -126,13 +126,13 @@ export const CountSeveralAsUnexcused = {
         const canvas = within(canvasElement);
         const table = within(await canvas.findByRole('table', { name: 'Call-offs to decide' }));
         await userEvent.click(table.getByRole('button', { name: 'Unexcused, 2' }));
-        const modal = within(await canvas.findByRole('dialog', { name: 'Mark 2 call-offs Unexcused?' }));
+        const modal = within(await canvas.findByRole('alertdialog', { name: 'Mark 2 call-offs Unexcused?' }));
         await expect(modal.getByText('Each tutor gets your decision in their Inbox.')).toBeInTheDocument();
         await expect(modal.getByText('Makes 1 this term')).toBeInTheDocument();
         await expect(modal.getByText('Makes 2 this term')).toBeInTheDocument();
         await expect(modal.getByRole('button', { name: 'Not now' })).toBeInTheDocument();
-        await waitFor(() => expect(modal.getByRole('button', { name: 'Unexcused, 2' })).toHaveFocus());
-        await expectModalInWindow(canvasElement, () => canvas.getByRole('dialog', { name: 'Mark 2 call-offs Unexcused?' }));
+        await waitFor(() => expect(modal.getByRole('button', { name: 'Not now' })).toHaveFocus());
+        await expectModalInWindow(canvasElement, () => canvas.getByRole('alertdialog', { name: 'Mark 2 call-offs Unexcused?' }));
     },
 };
 
@@ -192,9 +192,9 @@ export const TestBulkUnexcused = {
         await userEvent.click(within(rowOf('Amelia Blue')).getByRole('checkbox'));
         await userEvent.click(within(rowOf('Nina Becker')).getByRole('checkbox'));
         await userEvent.click(table.getByRole('button', { name: 'Unexcused, 2' }));
-        const modal = within(await canvas.findByRole('dialog', { name: 'Mark 2 call-offs Unexcused?' }));
+        const modal = within(await canvas.findByRole('alertdialog', { name: 'Mark 2 call-offs Unexcused?' }));
         await userEvent.click(modal.getByRole('button', { name: 'Unexcused, 2' }));
-        await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
+        await waitFor(() => expect(canvas.queryByRole('alertdialog')).toBeNull());
         await expect(args.onDecide).toHaveBeenCalledTimes(2);
         await expect(namesIn(canvas)).toEqual(['Diego Alvarez']);
         await waitFor(() => expect(canvas.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());

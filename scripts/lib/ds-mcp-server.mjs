@@ -48,7 +48,7 @@ export function toolsFor(has = ALL_FEATURES, topic = () => true) {
         type: 'object',
         properties: {
           names: { type: 'array', items: { type: 'string' }, description: `Component, ${has.patterns ? 'pattern, ' : ''}prop (Button.appearance) or token names.` },
-          section: { type: 'string', enum: ['props', 'usage', 'practices', 'a11y', 'behavior', 'figma', 'examples'], description: 'One part only; leave out for all. practices is Best practices; behavior is the ui-sdk parts, agent layer, states and events; examples is its old name.' },
+          section: { type: 'string', enum: ['props', 'usage', 'practices', 'a11y', 'behavior', 'figma', 'examples'], description: 'One part only; leave out for all. practices is Best practices; behavior is the ui-sdk components, agent layer, states and events; examples is its old name.' },
         },
         required: ['names'],
       },

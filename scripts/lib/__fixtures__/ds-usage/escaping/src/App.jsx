@@ -15,6 +15,7 @@ export default function App() {
       <Image src="/a.png" alt="" size="cover" />
       <DynamicTable label="Queue" head={[{ key: 'name', content: 'Name' }]} rows={[]} />
       <Frame>Queue</Frame>
+      <ul role="listbox" />
     </div>
   );
 }

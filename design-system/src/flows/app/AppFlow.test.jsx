@@ -2,6 +2,7 @@ import React from 'react';
 import { composeStories } from '@storybook/react';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TUTOR } from '../toolkit/fixtures.js';
@@ -1294,7 +1295,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             await user.click(removeMenuItem);
 
-            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
             const confirmBtn = within(dialog).getByRole('button', { name: 'Remove tutor' });
             await user.click(confirmBtn);
 
@@ -1668,9 +1669,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6'));
 
             await user.click(await screen.findByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
-            const signUp = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            const signUp = await screen.findByRole('alertdialog', { name: 'Sign up for Tuesdays?' });
             await user.click(within(signUp).getByRole('button', { name: 'Sign up' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 5000 });
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), { timeout: 5000 });
             await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('5'));
 
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
@@ -1890,6 +1891,36 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const restoredStep = screen.getByRole('checkbox', { name: "Join the room in Zoom and tell your lead tutor you've joined" });
             expect(restoredStep).toBeChecked();
             expect(screen.getByRole('button', { name: 'Learn more' })).toHaveFocus();
+        });
+    });
+
+    describe('An agent in the app', { timeout: 30_000 }, () => {
+        // No styles load here, so the row's Hide and Close all count as shown, as they do under a pointer.
+        const press = async (agent, ref) => {
+            let result;
+            await act(async () => { result = await agent.act({ steps: [{ ref, action: 'press' }] }); });
+            expect(result.error?.message).toBeUndefined();
+        };
+        const inNav = (name) => within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name });
+
+        it('opens a tutor\'s session tab by its name', async () => {
+            const agent = createAgent();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionTabs={OPEN_SESSION_TABS} />);
+            await press(agent, '3:30 PM · Ms. Whitaker');
+            expect(await screen.findByRole('heading', { level: 1, name: 'Get ready' })).toBeInTheDocument();
+        });
+
+        it('opens a supervisor\'s tutor tab by its name', async () => {
+            const user = userEvent.setup();
+            const agent = createAgent();
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
+            await user.click(await within(screen.getByRole('main')).findByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+            await user.click(inNav('Home'));
+            await waitFor(() => expect(inNav('Home')).toHaveAttribute('aria-current', 'page'));
+            await waitFor(() => expect(within(screen.getByRole('main')).queryByText('Ben Carter')).toBeNull());
+            await press(agent, 'Ben Carter');
+            await waitFor(() => expect(inNav('Ben Carter')).toHaveAttribute('aria-current', 'page'));
         });
     });
 

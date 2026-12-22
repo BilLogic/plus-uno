@@ -33,7 +33,7 @@ export const SNAPSHOT_DIRS = [
 ];
 export const SNAPSHOT_FILES = [
   'docs/conventions/design-system-glossary.md',
-  // PLUS's rules for ui-sdk, for `ds guide ui-sdk`.
+  // PLUS's rules for ui-sdk, for `ds guide ui-sdk`, and each component's PLUS twin, for `ds check`.
   ...PLUS_PAGES,
 ];
 // Generated for the Figma sync. The lookup never reads it, and it is the largest file under `design-system/src`.
