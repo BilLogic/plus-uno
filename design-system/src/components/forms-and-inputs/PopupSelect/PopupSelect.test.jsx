@@ -142,3 +142,21 @@ describe('PopupSelect, for an agent', () => {
         await waitFor(() => expect(onValueChange).toHaveBeenCalledWith('past', STATUS[1], expect.anything()));
     });
 });
+
+describe('PopupSelect options', () => {
+    it.each([['with search', true], ['without search', false]])('keep `disabled` and `agentConfirm`, %s', async (_name, isSearchable) => {
+        const onValueChange = vi.fn();
+        const options = [
+            { value: 'upcoming', label: 'Upcoming' },
+            { value: 'past', label: 'Past', disabled: true },
+            { value: 'closed', label: 'Closed', agentConfirm: 'Closes the session for everyone' },
+        ];
+        render(<PopupSelect label="Status" options={options} isSearchable={isSearchable} onValueChange={onValueChange} defaultOpen />);
+        const past = await screen.findByRole('option', { name: 'Past' });
+        expect(past).toHaveAttribute('aria-disabled', 'true');
+        await userEvent.click(past, { pointerEventsCheck: 0 });
+        expect(onValueChange).not.toHaveBeenCalled();
+        const closed = screen.getByRole('option', { name: 'Closed' });
+        expect(closed.querySelector('[data-agent-confirm]') ?? closed.closest('[data-agent-confirm]')).toHaveAttribute('data-agent-confirm', 'Closes the session for everyone');
+    });
+});

@@ -146,7 +146,8 @@ const PopupSelect = ({
 
     const rowProps = {
         id: listId,
-        options: normalized.filter((option) => !query || matchesText(option.text, query.trim())),
+        // The caller's own options: the list reads `disabled` and `agentConfirm` from them.
+        options: normalized.filter((option) => !query || matchesText(option.text, query.trim())).map((option) => option.source),
         marker,
         spacing,
         emptyMessage,
