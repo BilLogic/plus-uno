@@ -17078,7 +17078,7 @@
     }
   }
   /**
-   * Sidebar (Components/Navigation/Navigation system). One grid holds every part: the Sidebar
+   * Sidebar (Components/Navigation/Sidebar). One grid holds every part: the Sidebar
    * pads 12, so rows run from x 12 to 228. The logo row is the top band the page's
    * first line shares: it starts at the page pad (y 24, a margin of the page pad minus
    * the Sidebar pad) and is the band tall (36), so its center is y 42 and the nav
