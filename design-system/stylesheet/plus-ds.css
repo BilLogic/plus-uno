@@ -13132,8 +13132,13 @@
     border-color: var(--ds-border-brand);
   }
   .plus-file-upload-container[data-drag-reject] {
-    background-color: var(--ds-background-danger-subtler);
-    border-color: var(--ds-border-danger);
+    background-color: var(--ds-background-disabled);
+    border-color: var(--ds-border-disabled);
+    box-shadow: none;
+  }
+  .plus-file-upload-container[data-drag-reject] .plus-file-upload-description,
+  .plus-file-upload-container[data-drag-reject] .plus-file-upload-drop-line {
+    color: var(--ds-text-subtle);
   }
   .plus-file-upload-container.plus-file-upload-focused {
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
@@ -13203,7 +13208,7 @@
     background-color: transparent;
     color: var(--ds-text-brand);
   }
-  .plus-file-upload-inline-action.plus-btn:disabled {
+  .plus-file-upload-inline-action.plus-btn:disabled, .plus-file-upload-inline-action.plus-btn[data-disabled] {
     background-color: transparent;
     color: var(--ds-text-disabled);
   }
@@ -13222,6 +13227,17 @@
   .plus-file-upload-validation i {
     font-size: var(--icon-sm);
     flex-shrink: 0;
+  }
+  .plus-file-upload-held {
+    visibility: hidden;
+    color: var(--ds-text-subtle);
+  }
+  [data-drag-reject] ~ .plus-file-upload-held {
+    visibility: visible;
+  }
+  [data-drag-reject] ~ .plus-file-upload-held ~ .plus-file-upload-validation,
+  .plus-file-upload-container:not([data-drag-reject]) ~ .plus-file-upload-held:has(~ .plus-file-upload-validation) {
+    display: none;
   }
   .plus-file-upload-validation-invalid {
     color: var(--ds-text-danger);

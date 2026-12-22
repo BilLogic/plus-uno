@@ -58,10 +58,16 @@
         border-color: var(--ds-border-brand);
     }
 
-    // A file of a type this field doesn't take is over it.
+    // Files this field would turn away are over it: it looks turned off, and the line below says why.
     &[data-drag-reject] {
-        background-color: var(--ds-background-danger-subtler);
-        border-color: var(--ds-border-danger);
+        background-color: var(--ds-background-disabled);
+        border-color: var(--ds-border-disabled);
+        box-shadow: none;
+
+        .plus-file-upload-description,
+        .plus-file-upload-drop-line {
+            color: var(--ds-text-subtle);
+        }
     }
 
     // Focus comes last so the ring stays visible on an invalid or valid field;
@@ -147,7 +153,8 @@
         $ring: false
     );
 
-    &:disabled {
+    &:disabled,
+    &[data-disabled] {
         background-color: transparent;
         color: var(--ds-text-disabled);
     }
@@ -172,6 +179,21 @@
         font-size: var(--icon-sm);
         flex-shrink: 0;
     }
+}
+
+.plus-file-upload-held {
+    visibility: hidden;
+    color: var(--ds-text-subtle);
+}
+
+[data-drag-reject] ~ .plus-file-upload-held {
+    visibility: visible;
+}
+
+// One line at a time: the message steps aside while the held line shows, and takes its place back after.
+[data-drag-reject] ~ .plus-file-upload-held ~ .plus-file-upload-validation,
+.plus-file-upload-container:not([data-drag-reject]) ~ .plus-file-upload-held:has(~ .plus-file-upload-validation) {
+    display: none;
 }
 
 .plus-file-upload-validation-invalid {

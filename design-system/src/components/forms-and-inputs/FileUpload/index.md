@@ -10,7 +10,7 @@ Also asked as: attach file, dropzone, drag and drop file.
 
 **Source:** `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.stories.jsx` — Overview, Content, Styles, InteractionStates, Default, AllowFolders, WithFiles, UploadingBatch, DragOver, DragRejected, WrongFile, ReadOnly, Required, Invalid, Valid, Disabled, KeyboardFocus, InvalidFocus, Interactive, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.stories.jsx` — Overview, Content, Styles, InteractionStates, Default, AllowFolders, WithFiles, UploadingBatch, DragOver, DragRejected, DragRejectedAfterError, DragRejectedInModal, WrongFile, ReadOnly, Required, Invalid, Valid, Disabled, KeyboardFocus, InvalidFocus, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.mdx`
 
@@ -109,7 +109,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Rest | 1px `--ds-border` edge around the drop zone at `--card-radius`. |
 | Drag-over | `--ds-background-brand-subtlest` fill and `--ds-border-brand` edge while dragged items hover over the drop zone. |
-| Drag-over, wrong type | `--ds-background-danger-subtler` fill and `--ds-border-danger` edge while a file of a type the field doesn't take is over it. |
+| Drag-over, wrong type | `--ds-background-disabled` fill, `--ds-border-disabled` edge and `--ds-text-subtle` text, with the buttons in their disabled look, while files the field doesn't take are over it. A `--ds-text-subtle` line below says what it takes, in place of any message. |
 | Focused | `--ds-border-focused` edge and a `--focus-ring-width` ring in the same color when a picker button holds focus. |
 | Invalid | `--ds-border-danger` edge and a `--ds-background-danger-subtler` ring; the message takes `--ds-text-danger`, and the button sets `aria-invalid`. |
 | Valid | `--ds-border-success` edge and a `--ds-background-success-subtler` ring; the message takes `--ds-text-success`. |
@@ -121,7 +121,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Part | Token |
 | --- | --- |
 | Label, minority marker, and batch status | `--ds-text` in `--body-default`; batch status in `--body-sm` and `--ds-text-subtle`; disabled `--ds-text-subtle`. |
-| Drop zone container | Padding `--card-pad`; radius `--card-radius`; border `--ds-border`; drag-over `--ds-background-brand-subtlest` and `--ds-border-brand`, or `--ds-background-danger-subtler` and `--ds-border-danger` for a wrong type. |
+| Drop zone container | Padding `--card-pad`; radius `--card-radius`; border `--ds-border`; drag-over `--ds-background-brand-subtlest` and `--ds-border-brand`, or `--ds-background-disabled` and `--ds-border-disabled` for files it doesn't take. |
 | Error message | `--ds-text-danger`, `--ds-icon-danger`. |
 | Success message | `--ds-text-success`, `--ds-icon-success`. |
 | Focus ring | `--ds-border-focused`, `--focus-ring-width`. |

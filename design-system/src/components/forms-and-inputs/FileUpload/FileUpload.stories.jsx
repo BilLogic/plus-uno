@@ -3,7 +3,7 @@ import { relativePath } from '@ui-sdk/react/file-input';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { FileItem } from '@/components';
+import { FileItem, Modal } from '@/components';
 import FileUpload from './FileUpload';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_FILE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
@@ -386,11 +386,18 @@ export const UploadingBatch = {
     },
 };
 
+/** A browser repeats `dragover` for as long as files stay over the zone, so one lands after the zone has reacted. */
+const hold = async (zone, carried) => {
+    drag(zone, 'dragenter', carried);
+    await waitFor(() => expect(zone).toHaveAttribute('data-dragging'));
+    drag(zone, 'dragover', carried);
+};
+
 /** Holds a drag over the drop zone, as a person's pointer would. */
 const DragHeld = ({ file, ...props }) => {
     const root = useRef(null);
     useEffect(() => {
-        drag(container(root.current), 'dragenter', { files: [file] });
+        hold(container(root.current), { files: [file] });
     }, []);
     return <div ref={root} style={wrap}><FileUpload {...props} /></div>;
 };
@@ -428,7 +435,64 @@ export const DragRejected = {
         const zone = container(canvasElement);
         zone.style.transition = 'none';
         await waitFor(() => expect(zone).toHaveAttribute('data-drag-reject'));
-        await expect(getComputedStyle(zone).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-danger'));
+        await expect(getComputedStyle(zone).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-disabled'));
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('You can only add a .csv file here.')).toBeVisible();
+        await expect(canvas.getByRole('button')).toBeEnabled();
+    },
+};
+
+/** An earlier error steps aside while a wrong file is held, and nothing above the line moves. */
+export const DragRejectedAfterError = {
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <div style={wrap}>
+            <FileUpload id="file-upload-drag-after-error" label="Tutor list" description="A .csv file, up to 200 rows." accept=".csv" />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const zone = container(canvasElement);
+        const files = [new File(['x'], 'roster.pdf', { type: 'application/pdf' })];
+        dropOn(zone, { files });
+        const error = await canvas.findByText("roster.pdf wasn't added. Choose a .csv file.");
+        const { top } = zone.getBoundingClientRect();
+        await hold(zone, { files });
+        const why = await canvas.findByText('You can only add a .csv file here.');
+        await waitFor(() => expect(why).toBeVisible());
+        await expect(error).not.toBeVisible();
+        await expect(zone.getBoundingClientRect().top).toBe(top);
+        drag(zone, 'dragleave', { files });
+        await waitFor(() => expect(error).toBeVisible());
+        await expect(why).not.toBeVisible();
+    },
+};
+
+/** In a centered Modal the line is inside the window, and leaving the drop zone doesn't move it mid-drag. */
+export const DragRejectedInModal = {
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <Modal open onOpenChange={() => {}} title="Add tutors">
+            <FileUpload id="file-upload-drag-in-modal" label="Tutor list" description="A .csv file, up to 200 rows." accept=".csv" />
+        </Modal>
+    ),
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        const zone = container(await page.findByRole('dialog'));
+        const files = [new File(['x'], 'roster.pdf', { type: 'application/pdf' })];
+        const top = () => Math.round(zone.getBoundingClientRect().top);
+        const atRest = top();
+        await hold(zone, { files });
+        const why = await page.findByText('You can only add a .csv file here.');
+        await waitFor(() => expect(why).toBeVisible());
+        const { left, top: y, height } = why.getBoundingClientRect();
+        await expect(why.contains(document.elementFromPoint(left + 4, y + height / 2))).toBe(true);
+        const held = top();
+        drag(zone, 'dragleave', { files });
+        await waitFor(() => expect(why).not.toBeVisible());
+        await expect(top()).toBe(held);
+        document.dispatchEvent(new PointerEvent('pointermove'));
+        await waitFor(() => expect(top()).toBe(atRest));
     },
 };
 

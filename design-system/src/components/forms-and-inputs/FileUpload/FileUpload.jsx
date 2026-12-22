@@ -7,7 +7,7 @@ import {
     FileInputDropzone,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
-import { acceptedTypes, announceFiles, describeRejection, isSystemFile } from '@/lib/files';
+import { acceptedTypes, announceFiles, describeHeld, describeRejection, isSystemFile } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
@@ -62,6 +62,7 @@ const FileUpload = ({
 }) => {
     const [isFocused, setIsFocused] = useState(false);
     const [refusal, setRefusal] = useState(null);
+    const [held, setHeld] = useState(0);
     const [ownController] = useState(createFileInputController);
     const files = controller ?? ownController;
     const folderInput = useRef(null);
@@ -88,6 +89,15 @@ const FileUpload = ({
         document.addEventListener('reset', onReset);
         return () => document.removeEventListener('reset', onReset);
     }, [fieldId, props.form]);
+
+    // The line about held files keeps its room until the drag is over, which is when the pointer moves again. In a
+    // centered Modal, giving the room back sooner would slide the drop zone under the drag and back, over and over.
+    useEffect(() => {
+        if (!held) return undefined;
+        const over = () => setHeld(0);
+        document.addEventListener('pointermove', over, { once: true });
+        return () => document.removeEventListener('pointermove', over);
+    }, [held]);
 
     // A file the field turned away is the newest thing that happened, so it shows until the next files are taken.
     const state = refusal ? 'invalid' : validation;
@@ -179,6 +189,59 @@ const FileUpload = ({
 
     const Label = readOnly ? 'span' : 'label';
     const Zone = readOnly ? 'div' : FileInputDropzone;
+    const noteHeld = (event) => {
+        if (!event.currentTarget.hasAttribute('data-drag-reject')) return;
+        setHeld([...event.dataTransfer.items].filter((item) => item.kind === 'file').length);
+    };
+
+    // While it holds files it would turn away, the buttons look off and say so. They stay enabled, so focus stays put.
+    const contents = (dragReject = false) => {
+        const off = dragReject ? { 'aria-disabled': true, 'data-disabled': '' } : {};
+        return (
+            <>
+                {descriptionText && (
+                    <p id={descriptionId} className="plus-file-upload-description">
+                        {descriptionText}
+                    </p>
+                )}
+                {/* `aria-required` isn't allowed on a button, so the field says it in its description. */}
+                {required && <span id={requiredId} hidden>Required.</span>}
+
+                {!readOnly && (allowFolders ? (
+                    <p className="plus-file-upload-drop-line">
+                        <FileInputTrigger {...control} {...off} render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action"><span id={actionId}>{action}</span></Button>} />
+                        {' or '}
+                        {/* A browser's picker opens files or folders, never both, so the folder has its own. What it finds goes through the field's rules. */}
+                        <Button
+                            appearance="subtle"
+                            spacing="compact"
+                            className="plus-file-upload-inline-action"
+                            disabled={disabled}
+                            {...off}
+                            onClick={() => folderInput.current.click()}
+                        >
+                            a folder
+                        </Button>
+                        <input
+                            ref={folderInput}
+                            type="file"
+                            webkitdirectory=""
+                            multiple
+                            hidden
+                            disabled={disabled}
+                            onChange={(event) => {
+                                files.addFiles([...event.target.files].filter((file) => !isSystemFile(file)), { reason: 'picker', event: event.nativeEvent });
+                                event.target.value = '';
+                            }}
+                        />
+                        , or drop them here
+                    </p>
+                ) : (
+                    <FileInputTrigger {...control} {...off} render={<Button appearance="primary" className="plus-file-upload-button"><span id={actionId}>{action}</span></Button>} />
+                ))}
+            </>
+        );
+    };
 
     /*
      * The frame holds the description and the picker control, like the shared
@@ -204,6 +267,8 @@ const FileUpload = ({
         },
         <Zone
             {...readOnlyZone}
+            onDragOver={readOnly ? readOnlyZone.onDragOver : noteHeld}
+            onDrop={() => setHeld(0)}
             onFocus={handleFocus}
             onBlur={handleBlur}
             className={[
@@ -214,45 +279,7 @@ const FileUpload = ({
                 isFocused ? 'plus-file-upload-focused' : '',
             ].filter(Boolean).join(' ')}
         >
-            {descriptionText && (
-                <p id={descriptionId} className="plus-file-upload-description">
-                    {descriptionText}
-                </p>
-            )}
-            {/* `aria-required` isn't allowed on a button, so the field says it in its description. */}
-            {required && <span id={requiredId} hidden>Required.</span>}
-
-            {!readOnly && (allowFolders ? (
-                <p className="plus-file-upload-drop-line">
-                    <FileInputTrigger {...control} render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action"><span id={actionId}>{action}</span></Button>} />
-                    {' or '}
-                    {/* A browser's picker opens files or folders, never both, so the folder has its own. What it finds goes through the field's rules. */}
-                    <Button
-                        appearance="subtle"
-                        spacing="compact"
-                        className="plus-file-upload-inline-action"
-                        disabled={disabled}
-                        onClick={() => folderInput.current.click()}
-                    >
-                        a folder
-                    </Button>
-                    <input
-                        ref={folderInput}
-                        type="file"
-                        webkitdirectory=""
-                        multiple
-                        hidden
-                        disabled={disabled}
-                        onChange={(event) => {
-                            files.addFiles([...event.target.files].filter((file) => !isSystemFile(file)), { reason: 'picker', event: event.nativeEvent });
-                            event.target.value = '';
-                        }}
-                    />
-                    , or drop them here
-                </p>
-            ) : (
-                <FileInputTrigger {...control} render={<Button appearance="primary" className="plus-file-upload-button"><span id={actionId}>{action}</span></Button>} />
-            ))}
+            {readOnly ? contents() : ({ dragReject }) => contents(dragReject)}
         </Zone>
     );
 
@@ -297,6 +324,11 @@ const FileUpload = ({
                     <div className="plus-file-upload-files">
                         {children}
                     </div>
+                )}
+
+                {/* ui-sdk marks the drop zone while it holds a file it would turn away; the stylesheet shows this line for that long. */}
+                {held > 0 && (
+                    <div className="plus-file-upload-validation plus-file-upload-held">{describeHeld(held, rules)}</div>
                 )}
 
                 {message && (
