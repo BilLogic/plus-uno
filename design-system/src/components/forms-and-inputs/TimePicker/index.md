@@ -2,7 +2,7 @@
 
 # TimePicker
 
-TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable: the field is the shared `FieldBox`, the list is the shared `OptionList`, so the box, the list, the keyboard and every state are Select's, and an agent can read, open and set it as it can a Select. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the "Create" row reads it — "9:05", "905a", "21:05" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour `value` ("14:30") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
+TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the "Create" row reads it — "9:05", "905a", "21:05" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour `value` ("14:30") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
 
 Also asked as: time input, clock, time field, time selector.
 
@@ -78,9 +78,9 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **An agent can use it.** It can read the field and its value, open the list and set the time, as with Select.
+- **An agent can use it.** It can read the field and its value, open the list, clear the time and set any time in the list, as with Select.
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
-- **It is a combobox with a listbox**, the same as Select: arrow keys move through the times, Enter picks, Escape closes the list.
+- **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list, Delete clears the time. Tab closes the list and moves on.
 - **A refused typed time marks the field invalid** with `aria-invalid`, so the person hears that it was not taken.
 
 ## Related
@@ -155,7 +155,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 No ui-sdk component of its own. Composes: `Select`.
 States: `disabled`, `readOnly`, `invalid`, `isValid`.
-Events: `onValueChange`, `onChange`, `onFocus`, `onBlur`.
+Events: `onValueChange`, `onFocus`, `onBlur`.
 
 ## Figma
 

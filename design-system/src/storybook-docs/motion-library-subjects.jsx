@@ -979,7 +979,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <TimePicker
                 spacing="compact"
                 value={step === 'landing' ? '04:00 PM' : '03:30 PM'}
-                onChange={NOOP}
+                onValueChange={NOOP}
             />
         </div>
     ),
