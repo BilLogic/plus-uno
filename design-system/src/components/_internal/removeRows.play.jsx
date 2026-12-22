@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Button, Modal } from '@/components';
+import { Button } from '@/components';
 
 /**
  * Rows a person can remove, and the plays that press through removing them.
@@ -9,7 +9,7 @@ import { Button, Modal } from '@/components';
 
 const NAMES = ['Jordan Blake', 'Casey Rivera', 'Morgan Lee', 'Priya Shah'];
 
-/** The names left, a Remove button for one, and the Modal that asks first when `asks`. */
+/** The names left, a Remove button for one, and the props of the Modal that asks first when `asks`. */
 export const useRemovable = ({ asks = false, initial = NAMES } = {}) => {
     const [names, setNames] = React.useState(initial);
     const [asking, setAsking] = React.useState(null);
@@ -17,15 +17,13 @@ export const useRemovable = ({ asks = false, initial = NAMES } = {}) => {
     const removeButton = (name) => (
         <Button key="remove" text={`Remove ${name}`} appearance="subtle" spacing="compact" onClick={() => (asks ? setAsking(name) : remove(name))} />
     );
-    const modal = asks && (
-        <Modal
-            open={asking !== null}
-            title="Remove this person?"
-            onClose={() => setAsking(null)}
-            primaryButton={{ text: 'Yes, remove', onClick: () => { remove(asking); setAsking(null); } }}
-        />
-    );
-    return { names, setNames, remove, removeButton, modal };
+    const modalProps = {
+        open: asking !== null,
+        title: 'Remove this person?',
+        onClose: () => setAsking(null),
+        primaryButton: { text: 'Yes, remove', onClick: () => { remove(asking); setAsking(null); } },
+    };
+    return { names, setNames, remove, removeButton, modalProps };
 };
 
 const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });

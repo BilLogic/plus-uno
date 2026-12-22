@@ -10,13 +10,14 @@ import {
     DynamicTable,
     EmptyState,
     HeadCell,
+    Modal,
     StaticTable,
     StatusTag,
     Section,
 } from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
-import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRowsPlays';
+import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { LONG_TUTOR, LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
 /**
@@ -1195,7 +1196,7 @@ export const ErrorView = {
 const actionHead = { cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions', isLabelHidden: true }] };
 
 const RemovableRows = ({ asks = false, inMenu = false }) => {
-    const { names, remove, removeButton, modal } = useRemovable({ asks });
+    const { names, remove, removeButton, modalProps } = useRemovable({ asks });
     return (
         <>
             <DynamicTable
@@ -1221,7 +1222,7 @@ const RemovableRows = ({ asks = false, inMenu = false }) => {
                 }))}
                 emptyView="No team members"
             />
-            {modal}
+            {asks && <Modal {...modalProps} />}
         </>
     );
 };

@@ -1,10 +1,10 @@
 import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
-import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRowsPlays';
+import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import Table, { TABLE_KINDS } from './Table';
-import { Button, StaticTable } from '@/components';
+import { Button, Modal, StaticTable } from '@/components';
 import PlusEmptyState from '../../messaging/EmptyState';
 
 const MEMBERS = [
@@ -331,13 +331,13 @@ export const Interactive = {
 };
 
 const RemovableMembers = ({ asks = false }) => {
-    const { names, removeButton, modal } = useRemovable({ asks });
+    const { names, removeButton, modalProps } = useRemovable({ asks });
     return (
         <>
             <Table title="Team members" label="Members left" empty={names.length === 0} emptyState={emptyStateSlot}>
                 <StaticTable headers={['Name', 'Action']} rows={names.map((name) => [name, removeButton(name)])} />
             </Table>
-            {modal}
+            {asks && <Modal {...modalProps} />}
         </>
     );
 };

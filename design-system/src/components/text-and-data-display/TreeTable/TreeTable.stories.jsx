@@ -1,8 +1,8 @@
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { TreeTable } from '@/components';
-import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRowsPlays';
+import { Modal, TreeTable } from '@/components';
+import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 
 /**
@@ -241,7 +241,7 @@ export const RemoveFocusedRow = {
 };
 
 const RemovableRows = ({ asks = false }) => {
-    const { names, removeButton, modal } = useRemovable({ asks });
+    const { names, removeButton, modalProps } = useRemovable({ asks });
     return (
         <>
             <TreeTable
@@ -249,7 +249,7 @@ const RemovableRows = ({ asks = false }) => {
                 head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions' }] }}
                 items={names.map((name) => ({ id: name, cells: [{ content: name }, { content: removeButton(name) }] }))}
             />
-            {modal}
+            {asks && <Modal {...modalProps} />}
         </>
     );
 };
