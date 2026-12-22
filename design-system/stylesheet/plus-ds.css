@@ -19307,8 +19307,9 @@
   .plus-tag--person {
     border-radius: var(--radius-full);
   }
-  /* The 16 avatar in the swatch's place. */
+  /* The 16 avatar in the swatch's place. It holds the image that is still loading. */
   .plus-tag__avatar {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -19339,6 +19340,9 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .plus-tag__avatar--saving > .plus-tag__avatar-img {
+    display: none;
   }
   /*
    * Initials: Google Sans Flex Medium 7. No text style is that small; 7 is

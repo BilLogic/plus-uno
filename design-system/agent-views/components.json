@@ -1233,7 +1233,7 @@
       "import": "import { Avatar } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Avatar/Avatar.jsx",
-      "summary": "A person or an agent shown as a picture, initials or an icon. The picture wins when it loads, then the initials, then the icon, then a plain person glyph.",
+      "summary": "A person or an agent shown as a picture, initials or an icon. The picture shows once it loads; until then the initials do, then the icon, then a plain person glyph.",
       "props": [
         {
           "name": "src",
@@ -1241,7 +1241,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picture's URL. If it is missing or fails to load, the initials show.",
+          "description": "The picture's URL. While it loads, and if it is missing or fails, the initials show.",
           "deprecated": null
         },
         {
@@ -1409,7 +1409,9 @@
         "--radius-xxl"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/avatar"
+        ],
         "uses": [
           "Icon"
         ],
@@ -20692,7 +20694,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/avatar"
+        ],
         "uses": [
           "CountTag",
           "Icon",

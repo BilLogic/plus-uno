@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useRef, useState } from 'react';
+import React, { createContext, useContext, useRef } from 'react';
 import PropTypes from 'prop-types';
+import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
@@ -155,41 +156,31 @@ const AvatarSpinner = () => (
 
 /**
  * The 16 avatar of a person, agent or team tag. An image source renders as an
- * image, any other node as itself, and a missing or broken source as initials.
+ * image once it loads, any other node as itself, and a missing, loading or
+ * broken source as initials.
  * While saving, the box holds the spinner instead. The box is the same size in
  * every case, so a photo that fails to load never moves the tag. Decorative:
  * the tag's words already name who it is.
  *
- * The avatar stays mounted through a save, so a source that failed before the
- * save is still known to have failed after it: the tag goes back to initials
- * rather than retrying the image.
+ * The image stays mounted through a save, so the tag goes back to its photo or
+ * its initials without fetching again.
  */
 const TagAvatar = ({ type, avatar, label, isLoading }) => {
-    // The source that failed, not a flag: a new source is a fresh chance to
-    // load without an effect to reset anything.
-    const [failedSrc, setFailedSrc] = useState(null);
-    const failed = failedSrc === avatar;
-
-    let content;
-    if (isLoading) {
-        content = <AvatarSpinner />;
-    } else if (typeof avatar === 'string' && avatar && !failed) {
-        content = <img className="plus-tag__avatar-img" src={avatar} alt="" onError={() => setFailedSrc(avatar)} />;
-    } else if (avatar && typeof avatar !== 'string') {
-        content = avatar;
-    } else {
-        content = <span className="plus-tag__initials">{initialsOf(label, type)}</span>;
-    }
+    const isNode = Boolean(avatar) && typeof avatar !== 'string';
 
     // Saving drops the shape modifier: the box is clear and holds only the
     // spinner, so there is no shape to draw.
     return (
-        <span
+        <Avatar
             className={`plus-tag__avatar ${isLoading ? 'plus-tag__avatar--saving' : `plus-tag__avatar--${type}`}`}
             aria-hidden="true"
         >
-            {content}
-        </span>
+            {avatar && !isNode && <AvatarImage className="plus-tag__avatar-img" src={avatar} alt="" />}
+            {isLoading && <AvatarSpinner />}
+            {!isLoading && (isNode
+                ? avatar
+                : <AvatarFallback className="plus-tag__initials">{initialsOf(label, type)}</AvatarFallback>)}
+        </Avatar>
     );
 };
 

@@ -157,6 +157,7 @@ export default defineConfig({
             '@ui-sdk/react/accordion',
             '@ui-sdk/react/agent',
             '@ui-sdk/react/autocomplete',
+            '@ui-sdk/react/avatar',
             '@ui-sdk/react/button',
             '@ui-sdk/react/carousel',
             '@ui-sdk/react/checkbox',
