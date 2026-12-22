@@ -139,7 +139,7 @@ describe('DatePicker, typing', () => {
         '10.11.2026', '10.21.2026',
         // Close to a date the field reads, but not one.
         '10 21 2026', '10,21,2026', '$10/21/2026', '+10/21/2026', '10/21-2026', '2026/10/21', '10//21/2026',
-        'Oct 21 2026', '21 October 2026', 'October 21, 2026', 'Mon, Oct 21, 2026', 'Wed, Oct 21, 2026', 'Foo 21, 2026', '02312026', '2026-02-31',
+        'Oct 21 2026', '21 October 2026', 'Octopus 21, 2026', 'Octo 21, 2026', 'February 30, 2026', 'Mon, Oct 21, 2026', 'Wed, Oct 21, 2026', 'Foo 21, 2026', '02312026', '2026-02-31',
     ])('keeps %s as typed, marks it invalid and reports nothing', async (text) => {
         const user = userEvent.setup();
         const onChange = vi.fn();
@@ -150,7 +150,7 @@ describe('DatePicker, typing', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it.each(['10/21/2026', '10-21-2026', '10212026', '2026-10-21', 'Oct 21, 2026', 'oct 21, 2026', '  10/21/2026 ', ' 2026-10-21 ', ' Oct 21, 2026 '])('reads %s as October 21, 2026', async (text) => {
+    it.each(['10/21/2026', '10-21-2026', '10212026', '2026-10-21', 'Oct 21, 2026', 'oct 21, 2026', '  10/21/2026 ', ' 2026-10-21 ', ' Oct 21, 2026 ', 'October 21, 2026', 'OCTOBER 21, 2026'])('reads %s as October 21, 2026', async (text) => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(<Dated text="Session date" onChange={onChange} />);
@@ -159,7 +159,7 @@ describe('DatePicker, typing', () => {
         expect(field()).toHaveValue('10/21/2026');
     });
 
-    it.each(['2026-10-05 – 2026-10-06', '2026-10-05 - 2026-10-06', '10/05/2026-10/06/2026', 'Oct 5, 2026 – Oct 6, 2026'])('reads the range %s', async (text) => {
+    it.each(['2026-10-05 – 2026-10-06', '2026-10-05 - 2026-10-06', '10/05/2026-10/06/2026', 'Oct 5, 2026 – Oct 6, 2026', 'October 5, 2026 - October 6, 2026'])('reads the range %s', async (text) => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(<Dated text="Report period" range onChange={onChange} />);
