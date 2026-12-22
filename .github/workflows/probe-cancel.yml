@@ -1,60 +1,49 @@
 name: probe — how a summary job shows when its run is canceled
 
 # Temporary: answers one question about GitHub on this branch, then is removed.
-# Second push: this one cancels the first run.
+# Third push: nothing cancels the run; one part times out, or one fails.
 on:
   push:
     branches: [claude/one-uno-bot-workflow]
 permissions: {}
-concurrency:
-  group: probe-cancel-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  part:
+  slow:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 1
     strategy:
       fail-fast: false
       matrix:
         part: [1, 2]
     steps:
-      - run: sleep 150
-  a-always:
-    needs: part
-    if: ${{ always() }}
+      - run: if [ ${{ matrix.part }} = 1 ]; then sleep 300; fi
+  red:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     steps:
-      - if: ${{ cancelled() }}
-        run: echo "step sees cancelled()"
-      - run: test "${{ needs.part.result }}" = success
-  b-not-cancelled:
-    needs: part
+      - run: test ${{ matrix.part }} = 1
+  skipped:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo never
+  after-slow:
+    needs: slow
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
     steps:
-      - run: test "${{ needs.part.result }}" = success
-  c-default:
-    needs: part
+      - run: echo "${{ needs.slow.result }}"; test "${{ needs.slow.result }}" = success
+  after-red:
+    needs: red
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
     steps:
-      - run: echo ran
-  d-name:
-    name: ${{ needs.part.result == 'cancelled' && 'd-name (stopped)' || 'd-name' }}
-    needs: part
-    if: ${{ always() }}
+      - run: echo "${{ needs.red.result }}"; test "${{ needs.red.result }}" = success
+  after-skipped:
+    needs: skipped
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
     steps:
-      - run: test "${{ needs.part.result }}" = success || test "${{ needs.part.result }}" = cancelled
-  e-timeout:
-    needs: part
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 1
-    steps:
-      - run: |
-          if [ "${{ needs.part.result }}" = cancelled ]; then sleep 300; fi
-          test "${{ needs.part.result }}" = success
+      - run: echo "${{ needs.skipped.result }}"; test "${{ needs.skipped.result }}" = success
