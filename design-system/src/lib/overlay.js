@@ -84,7 +84,8 @@ export const openOverlayCount = () => count;
 // A Tooltip, a docked Panel and an AI chat that stays open beside the page are not.
 const openSurfaces = new Set();
 
-function useOpenSurface(isOpen) {
+/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal calls it, since it takes no Modal slot. */
+export function useOpenSurface(isOpen) {
     useEffect(() => {
         if (!isOpen) return undefined;
         const surface = {};

@@ -404,8 +404,11 @@ describe.each(['table', 'list'])('a plan that arrives while a person is busy, fo
         expect(onSave).toHaveBeenCalledTimes(1);
     });
 
-    it('waits while a Modal is open', async () => {
-        const modal = render(<Modal open onClose={() => {}} title="Settings">Body</Modal>);
+    it.each([
+        ['over the page', false],
+        ['in place, as the student pop-up is', true],
+    ])('waits while a Modal is open %s', async (_, inline) => {
+        const modal = render(<Modal open inline={inline} onOpenChange={() => {}} title="Settings">Body</Modal>);
         await arrive(() => {});
         await stays();
         modal.unmount();
