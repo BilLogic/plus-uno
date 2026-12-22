@@ -71,7 +71,8 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
 - **The field states the full path**, not just the deepest choice, so its
   accessible value matches what's visibly shown.
 - **Without a visible label, name the field explicitly** with `aria-label`
-  or `aria-labelledby`. The first column takes the same name.
+  or `aria-labelledby`. The first column takes the same name,
+  and an agent finds one entry by it: the field.
 - **Keyboard:** Down, Enter or Space on the field opens it; Up, Down, Home, End
   and typing a letter move in a column; Right or Enter opens the next column;
   Left goes back; Enter or Space picks; Tab moves between columns; Escape
@@ -83,8 +84,7 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   complete choice (or the empty placeholder). Neither `onChange` nor
   `onValueChange` is called for it.
 - **Agents:** an agent can read the path, the options and whether it is open
-  while the field is closed, and can open, close and set it. The open columns
-  are not listed a second time.
+  while the field is closed, and can open, close and set it.
 
 ## Related
 
