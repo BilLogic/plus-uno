@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
-import { useAgentLayer } from '@/lib/agentLayer';
 import Button from '../../buttons/Button';
+import Toggle from '../../buttons/Toggle';
+import ToggleGroup from '../../buttons/ToggleGroup';
 import TextArea from '../../forms-and-inputs/TextArea';
 import './FeedbackRating.scss';
 
@@ -19,8 +20,8 @@ const RATINGS = {
  * `FeedbackRating` — rate one item of AI-written or mixed-source feedback as
  * Helpful, Not helpful or Inaccurate.
  *
- * THREE TOGGLES, at most one chosen. Each is a compact subtle Button that
- * reports `aria-pressed`; a second press on the chosen one clears it
+ * THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop
+ * and arrow keys move between them; a second press on the chosen one clears it
  * (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on
  * a chat answer.
  *
@@ -54,8 +55,9 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
         }
     }, [asking]);
 
-    const rate = (next) => {
-        const chosen = rating === next ? null : next;
+    const rate = (chosen) => {
+        // An agent sets the group's value by name, so a name that is not a rating can arrive here.
+        if (chosen !== null && !RATINGS[chosen]) return;
         if (!controlled) setOwn(chosen);
         setSent(false);
         setComment('');
@@ -69,41 +71,18 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
         setSent(true);
     };
 
-    const buttons = useAgentLayer(
-        {
-            name: 'feedback-rating',
-            state: { label, rating: rating ?? null, comment, asking },
-            actions: {
-                setRating: (next) => {
-                    if (next !== null && !RATINGS[next]) return;
-                    if (next === (rating ?? null)) return;
-                    // A press on the chosen one clears it; any other press chooses it.
-                    rate(next ?? rating);
-                },
-            },
-        },
-        <div
-            role="group"
-            aria-label={label}
-            data-agent-confirm="Rates this item in the person's name"
-            className="plus-feedback-rating__buttons"
-        >
-            {FEEDBACK_RATINGS.map((key) => (
-                <Button
-                    key={key}
-                    text={RATINGS[key].label}
-                    appearance="subtle"
-                    spacing="compact"
-                    isSelected={rating === key}
-                    onClick={() => rate(key)}
-                />
-            ))}
-        </div>,
-    );
-
     return (
         <div ref={rootRef} className={['plus-feedback-rating', className].filter(Boolean).join(' ')}>
-            {buttons}
+            <ToggleGroup
+                label={label}
+                value={rating ? [rating] : []}
+                onValueChange={([next = null]) => rate(next)}
+                data-agent-confirm="Rates this item in the person's name"
+            >
+                {FEEDBACK_RATINGS.map((key) => (
+                    <Toggle key={key} value={key} text={RATINGS[key].label} appearance="subtle" spacing="compact" />
+                ))}
+            </ToggleGroup>
             {asking && (
                 <div className="plus-feedback-rating__ask">
                     <TextArea

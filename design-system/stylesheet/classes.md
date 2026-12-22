@@ -61,7 +61,7 @@ and markup come from the component's source and docs
 | `EmptyState` | `.plus-empty-state` | `--compact` `--default` | `__actions` `__description` `__header` `__icon` `__image` `__text` |
 | `EvidenceBlock` | `.plus-evidence` |  | `__actions` `__body` `__claim` `__line` `__lines` `__meta` `__title` |
 | `Facts` | `.plus-facts` |  | `__label` `__row` `__value` |
-| `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` `__buttons` |
+| `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` |
 | `Fieldset` | `.plus-fieldset` |  | `-error` `-legend` |
 | `FileItem` | `.plus-file-item` | `--disabled` | `-list` `__body` `__confirm` `__confirm-actions` `__confirm-text` `__description` `__description--error` `__end` `__label` `__link` `__name` `__name-head` `__name-tail` `__name-visual` `__start` |
 | `FileUpload` | `.plus-file-upload-held` |  |  |
