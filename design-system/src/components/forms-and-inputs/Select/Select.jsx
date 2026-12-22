@@ -587,9 +587,13 @@ const Select = ({
         </OptionListSurface>
     );
 
+    // A label press only focuses a Select that is picked from, as for a native select. Its trigger is
+    // a native button, which a <label for> would click open, so the label names the box around it:
+    // ui-sdk's Label then finds the trigger there and focuses it.
+    const labelTarget = typeable ? undefined : `${fieldId}-field`;
     const field = (
         // ui-sdk's own input reports a submit blocked because this required field was empty.
-        <div className="plus-select-field" onFocus={handleFocus} onBlur={handleBlur} onInvalidCapture={() => setMissing(true)}>
+        <div id={labelTarget} className="plus-select-field" onFocus={handleFocus} onBlur={handleBlur} onInvalidCapture={() => setMissing(true)}>
             <Root {...rootProps}>
                 <FieldBox
                     ref={setFieldEl}
@@ -616,7 +620,7 @@ const Select = ({
     return (
         <FieldFrame disabled={disabledProp} invalid={tone === 'invalid'} className={wrapperClasses} style={style}>
             {label && (
-                <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
+                <FieldLabel id={labelId} htmlFor={labelTarget ?? fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
                 </FieldLabel>
             )}
