@@ -10,10 +10,15 @@ name: redline:stories
 # The redline fixture stories are left out of the run: they break rules on
 # purpose, and only the check's own tests measure them.
 #
+# A draft skips it: the run takes about half an hour, and a newer push throws it
+# away. Marking the pull request ready starts it. Wait for that run before
+# merging: until it registers, the draft's skipped one reads as a pass.
+#
 # Spot-run: `gh workflow run redline-stories.yml`.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'design-system/**'
       - 'scripts/redline*.mjs'
@@ -33,6 +38,7 @@ concurrency:
 
 jobs:
   redline-stories:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     # Same Playwright container and user setup as storybook-gate.yml so
     # Chromium matches package-lock.json (`check:playwright-image`).
