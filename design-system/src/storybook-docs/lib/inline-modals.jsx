@@ -4,7 +4,7 @@ import { Modal } from '@/components';
 
 /**
  * Draws a printed Modal example inside its picture. A consumer's Modal opens
- * over the screen; a docs picture has to sit in flow, which `inline` does, and
+ * over the screen; a docs picture has to sit in flow, which `inline="static"` does, and
  * that prop is staging, so the printed example never carries it. The case calls
  * the example for its element tree and this puts `inline` on each Modal in it.
  *
@@ -12,7 +12,7 @@ import { Modal } from '@/components';
  */
 export const inlineModals = (node) => React.Children.map(node, (child) => {
     if (!React.isValidElement(child)) return child;
-    if (child.type === Modal) return React.cloneElement(child, { inline: true });
+    if (child.type === Modal) return React.cloneElement(child, { inline: 'static' });
     if (child.type === React.Fragment) return <>{inlineModals(child.props.children)}</>;
     return child;
 });
@@ -27,7 +27,7 @@ export const inlineModals = (node) => React.Children.map(node, (child) => {
  */
 export const openModals = (node) => React.Children.toArray(node).flatMap((child) => {
     if (!React.isValidElement(child)) return [];
-    if (child.type === Modal) return [React.cloneElement(child, { inline: true, open: true })];
+    if (child.type === Modal) return [React.cloneElement(child, { inline: 'static', open: true })];
     if (child.type === React.Fragment) return openModals(child.props.children);
     return [];
 });

@@ -237,6 +237,20 @@ A confirm Modal may open over a Panel, a Popup or a multi-step task, and brings 
 
 <div className="sb-ds-doc-section">
 
+## In-page Modal
+
+A Modal covers the whole screen. `inline` keeps it inside one part of the page: its nearest positioned ancestor. It works the same there. Focus stays in it, Escape closes it, focus goes back to what opened it, and nothing behind it in that part can be reached. The page around it stays usable.
+
+<ComponentExample of={ModalStories.InPage} title="Inside one part of the page" description="Open it: the button behind it is out of reach, and the one beside it still works." />
+
+- **It starts focus on the first control.** Put `data-autofocus` on another control to start there. A confirm starts on its safe choice.
+- **One at a time still holds.** Never open an in-page Modal on another Modal, or two in one part of the page. An agent's question takes the place of its content, as in any Modal.
+- **`inline="static"` is a picture.** It takes no focus and hears no key, for docs and stories only. A person can't use it, so it never ships on a screen.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Sizes
 
 <DocsTable>
@@ -271,7 +285,7 @@ The Blanket is the full-screen layer inside the Modal container that holds the d
 
 A Blanket interrupts the page for one task. It dims everything behind it with one fill, so the person sees only the layer on top. It never draws content of its own.
 
-A task that keeps the page in view is a Panel, which floats with no Blanket. `inline` draws the Blanket and Dialog in the page flow at a stand-in screen of `screenWidth` and `screenHeight`, for docs and previews.
+A task that keeps the page in view is a Panel, which floats with no Blanket. `inline="static"` draws a picture of the Blanket and Dialog in the page flow at a stand-in screen of `screenWidth` and `screenHeight`, for docs and previews.
 
 ### Layers
 
@@ -352,7 +366,7 @@ The Blanket holds no text of its own. The words belong to the Dialog it holds.
     description={
         <>
             Use the table below to change props. The preview is rendered{' '}
-            <strong>inline</strong> while you scroll the docs page.
+            <strong>in the page</strong>, as a picture.
         </>
     }
 />
@@ -453,7 +467,7 @@ The width examples are drawn at the 1024 screen.
 import { Button, Modal } from '@/components';
 ```
 
-`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return. A confirm runs on the same ui-sdk `dialog`, with the `alertdialog` role and its rules, so an open Modal can turn into one and keep its content. `inline` draws the same panel without ui-sdk: it has the confirm's role and rules, and the page adds Escape and the focus it starts with.
+`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return. A confirm runs on the same ui-sdk `dialog`, with the `alertdialog` role and its rules, so an open Modal can turn into one and keep its content. `inline` runs on it too; `inline="static"` draws the same panel with none of that behavior.
 
 <DocsTable>
 <thead>
@@ -468,6 +482,7 @@ import { Button, Modal } from '@/components';
 <tr><td><code>blanket</code> · <code>keyboard</code></td><td>Whether a Blanket press or Escape closes the Modal (`true` by default; <code>blanket="static"</code> keeps it open). A confirm never closes on a Blanket press.</td></tr>
 <tr><td>Full-bleed footer <PlannedTag /></td><td>Planned. Cells that fill the footer edge to edge and never change the Modal's height, with the inner corners squared. Today the page composes it from Button.</td></tr>
 <tr><td><code>tabs</code></td><td>Two to five views of one thing under the title.</td></tr>
+<tr><td><code>inline</code></td><td><code>true</code> keeps a working Modal inside its nearest positioned ancestor. <code>static</code> draws a picture of one. See In-page Modal.</td></tr>
 <tr><td><code>type</code></td><td>`confirm` for a Modal that asks one question and waits for its answer. For a confirm about the Modal itself, turn an open Modal's `type` to `confirm` and swap its title, body and footer. Content you keep in place keeps what was typed in it. In development, a Danger `primaryButton` with no `type` logs a warning: pass `default` when it doesn't answer the title.</td></tr>
 <tr><td>Blocked-submit shake <PlannedTag /></td><td>Planned. The Modal's single shake when a submit is blocked.</td></tr>
 </tbody>

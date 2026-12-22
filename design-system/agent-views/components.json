@@ -11589,7 +11589,7 @@
       "import": "import { Modal } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Modal/Modal.jsx",
-      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
+      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline=\"static\"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.",
       "props": [
         {
           "name": "id",
@@ -11808,11 +11808,13 @@
         },
         {
           "name": "inline",
-          "type": "bool",
+          "type": "enum",
           "required": false,
           "default": "false",
-          "values": null,
-          "description": "Renders Blanket and Dialog inline in flow for docs previews and mockups, without portal, focus trap, Escape or scroll lock.",
+          "values": [
+            "static"
+          ],
+          "description": "`true` keeps the Modal in its nearest positioned ancestor, which it covers: focus stays in it, Escape closes it, and what is behind it there is out of reach. `static` draws a picture of a Modal in flow for docs and stories, with no focus or keyboard behavior.",
           "deprecated": null
         },
         {
@@ -11821,7 +11823,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Stand-in screen width when `inline` is true.",
+          "description": "Stand-in screen width when `inline` is set. In place, it is the container's.",
           "deprecated": null
         },
         {
@@ -11830,7 +11832,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Stand-in screen height when `inline` is true.",
+          "description": "Stand-in screen height when `inline` is set. In place, it is the container's.",
           "deprecated": null
         },
         {
@@ -11943,6 +11945,8 @@
         "BlanketLayers",
         "BlanketConfirmOverPanel",
         "BlanketPercentHeight",
+        "InPage",
+        "InPageKeepsFocus",
         "MotionOpenClose",
         "MotionReduced",
         "BlanketMotionOpenClose",
