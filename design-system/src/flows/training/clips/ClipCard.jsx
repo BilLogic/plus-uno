@@ -86,43 +86,32 @@ export const clipAccessibleName = (clip, competency, hasCompetencyTag) => [
  * at most), then who and the level in subtle text on one line. In a single-grid view (Saved, filtered or
  * searched) the card also carries its competency tag, since the groups are gone.
  */
-export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen }) => {
-    const handleKeyDown = (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            onOpen?.(clip.id);
-        }
-    };
-
-    return (
-        <Card
-            data-clip={clip.id}
-            surface="sunken"
-            role="button"
-            tabIndex={0}
-            aria-label={clipAccessibleName(clip, competency, hasCompetencyTag)}
-            onClick={() => onOpen?.(clip.id)}
-            onKeyDown={handleKeyDown}
-            image={<ClipThumbnail length={clip.length} color={competency.color} />}
-            imageRatio="16:9"
-        >
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
-                <span className="body-default" style={{ ...TWO_LINES, fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
-                    {clip.title}
-                    {/* A zero-width space inside the run keeps the words separate for the accessible name, without a line of its own. */}
-                    {'\u200B'}
-                </span>
-                <span className="body-sm" style={{ ...ONE_LINE, color: 'var(--ds-text-subtle)' }}>
-                    {`${clip.by} · ${clip.level}`}
-                    {'\u200B'}
-                </span>
-                {hasCompetencyTag ? (
-                    <CompetencyTag subject={competency.subject} text={competency.title} />
-                ) : null}
-            </div>
-        </Card>
-    );
-};
+export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen }) => (
+    <Card
+        data-clip={clip.id}
+        surface="sunken"
+        role="button"
+        aria-label={clipAccessibleName(clip, competency, hasCompetencyTag)}
+        onClick={() => onOpen?.(clip.id)}
+        image={<ClipThumbnail length={clip.length} color={competency.color} />}
+        imageRatio="16:9"
+    >
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
+            <span className="body-default" style={{ ...TWO_LINES, fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
+                {clip.title}
+                {/* A zero-width space inside the run keeps the words separate for the accessible name, without a line of its own. */}
+                {'\u200B'}
+            </span>
+            <span className="body-sm" style={{ ...ONE_LINE, color: 'var(--ds-text-subtle)' }}>
+                {`${clip.by} · ${clip.level}`}
+                {'\u200B'}
+            </span>
+            {hasCompetencyTag ? (
+                <CompetencyTag subject={competency.subject} text={competency.title} />
+            ) : null}
+        </div>
+    </Card>
+);
 
 ClipCard.propTypes = {
     /** The clip: its `id`, `title`, `length` ("0:52"), `by` (who is on it) and `level`. */

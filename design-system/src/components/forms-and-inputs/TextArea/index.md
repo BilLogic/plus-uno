@@ -192,7 +192,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/textarea`. Composes: `Button`.
+ui-sdk: `core`, `react/field`, `react/textarea`. Composes: `Button`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onSave`, `onValueChange`, `onChange`, `onFocus`, `onBlur`, `onKeyDown`.
 

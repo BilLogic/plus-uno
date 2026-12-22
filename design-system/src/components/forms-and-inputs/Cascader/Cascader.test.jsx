@@ -99,12 +99,12 @@ describe('Cascader', () => {
         expect(glasgow.querySelector('.plus-option-row-selected-mark')).toBeNull();
     });
 
-    it('names the second column after its parent option label', async () => {
+    it('names the first column after the field and the second after its parent option', async () => {
         const user = userEvent.setup();
         render(<Harness initial={['scotland', 'glasgow']} />);
         await user.click(screen.getByRole('combobox', { name: 'Region' }));
 
-        expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
+        expect(screen.getByRole('listbox', { name: 'Region' })).toBeInTheDocument();
         expect(screen.getByRole('listbox', { name: 'Options under Scotland' })).toBeInTheDocument();
     });
 
@@ -427,6 +427,28 @@ describe('Cascader', () => {
             await waitFor(() => expect(trigger).toHaveFocus());
         });
 
+        it('ArrowDown on the field goes back to the first column of an open menu', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            const trigger = screen.getByRole('combobox', { name: 'Region' });
+            await user.click(trigger);
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Scotland' })).toHaveFocus());
+            await user.keyboard('{ArrowRight}');
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Edinburgh' })).toHaveFocus());
+            act(() => trigger.focus());
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Scotland' })).toHaveFocus());
+        });
+
+        it('keeps focus on the field when there is nothing to choose', async () => {
+            const user = userEvent.setup();
+            render(<Harness options={[]} />);
+            const trigger = screen.getByRole('combobox', { name: 'Region' });
+            await user.click(trigger);
+            await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+            expect(trigger).toHaveFocus();
+        });
+
         it('Escape closes and returns focus to the field', async () => {
             const user = userEvent.setup();
             render(<Harness />);
@@ -530,7 +552,7 @@ describe('Cascader', () => {
             };
 
             await run({ action: 'setOpen', args: [true] });
-            expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
+            expect(screen.getByRole('listbox', { name: 'Region' })).toBeInTheDocument();
             expect(entry().open).toBe(true);
             await run({ action: 'setOpen', args: [false] });
             expect(entry().open).toBe(false);
@@ -624,7 +646,7 @@ describe('Cascader', () => {
             // Opening again starts from empty choice
             await user.click(trigger);
             expect(screen.getAllByRole('listbox')).toHaveLength(1);
-            expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
+            expect(screen.getByRole('listbox', { name: 'Location' })).toBeInTheDocument();
             expect(screen.getByRole('option', { name: 'North District' })).toHaveAttribute('aria-selected', 'false');
         });
 
@@ -796,7 +818,7 @@ describe('Cascader', () => {
             await user.click(screen.getByRole('option', { name: 'Lincoln Middle' }));
             await user.click(screen.getByRole('option', { name: 'Grade 6' }));
             expect(onChange).not.toHaveBeenCalled();
-            expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
+            expect(screen.getByRole('listbox', { name: 'Location' })).toBeInTheDocument();
             await user.keyboard('{Escape}');
             expect(screen.queryByRole('listbox')).toBeNull();
             expect(trigger).toHaveValue('');

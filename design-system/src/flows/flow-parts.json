@@ -644,8 +644,7 @@
           "Icon",
           "StatusTag",
           "Tag",
-          "TextArea",
-          "VisuallyHidden"
+          "TextArea"
         ],
         "containers": [],
         "patterns": [

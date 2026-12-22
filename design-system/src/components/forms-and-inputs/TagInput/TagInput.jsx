@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce, isComposing } from '@ui-sdk/core';
 import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Listbox as SdkListbox } from '@ui-sdk/react/listbox';
 import Tag, { TAG_COLORS } from '@/components/tags/Tag';
@@ -163,7 +164,6 @@ const TagInput = ({
     const [focused, setFocused] = useState(false);
     const [filter, setFilter] = useState('');
     const [highlightedValue, setHighlightedValue] = useState(undefined);
-    const [announcement, setAnnouncement] = useState('');
     /** The color the next created tag gets, picked ahead so the Create row can show it. */
     const [nextColor, setNextColor] = useState(randomColor);
 
@@ -171,11 +171,6 @@ const TagInput = ({
     const canRemove = editable && (!isControlled || Boolean(onRemove || onValueChange || onChange));
     const atLimit = maxTags !== undefined && currentTags.length >= maxTags;
     const listOpen = open && editable;
-
-    const announce = (message) => {
-        setAnnouncement('');
-        requestAnimationFrame(() => setAnnouncement(message));
-    };
 
     const commit = (next, details = { reason: 'imperative' }) => {
         latestTags.current = next;
@@ -545,6 +540,7 @@ const TagInput = ({
     }, [onDelete, onColorChange, agentConfirm, menuOption]);
 
     const handleRenameKeyDown = (event) => {
+        if (isComposing(event)) return;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             const opts = Array.from(
@@ -726,7 +722,7 @@ const TagInput = ({
     /* ---------- the entry ---------- */
     const handleKeyDown = (event) => {
         if (props.onKeyDown) props.onKeyDown(event);
-        if (event.defaultPrevented || !editable) return;
+        if (event.defaultPrevented || !editable || isComposing(event)) return;
         // Tab from the entry reaches the highlighted row's handle or "…".
         if (event.key === 'Tab' && !event.shiftKey && listOpen && (gripRef.current || moreRef.current)) {
             event.preventDefault();
@@ -1042,7 +1038,6 @@ const TagInput = ({
             {canReorder && (
                 <div id={`${fieldId}-reorder-keys`} className="visually-hidden">{REORDER_KEYS_SPOKEN}</div>
             )}
-            <div className="visually-hidden plus-tag-input__announcer" role="status" aria-live="polite">{announcement}</div>
         </FieldFrame>
     );
 };

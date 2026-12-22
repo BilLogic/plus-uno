@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import DatePicker from './DatePicker';
@@ -669,5 +669,17 @@ describe('DatePicker, prop names', () => {
         preset.focus();
         await user.keyboard('{Enter}');
         expect(preset).toHaveAttribute('aria-checked', 'true');
+    });
+});
+
+describe('DatePicker while an input method is composing', () => {
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('Enter does not read the date yet: %s', (_, init) => {
+        const onChange = vi.fn();
+        render(<Dated text="Session date" onChange={onChange} />);
+        fireEvent.change(field(), { target: { value: '10/05/2026' } });
+        fireEvent.keyDown(field(), { key: 'Enter', ...init });
+        expect(onChange).not.toHaveBeenCalled();
+        fireEvent.keyDown(field(), { key: 'Enter' });
+        expect(onChange).toHaveBeenCalledTimes(1);
     });
 });

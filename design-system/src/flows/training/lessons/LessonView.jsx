@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 
 import {
     Button,
@@ -139,28 +140,17 @@ export const LessonViewBody = ({
     const [hasError, setHasError] = useState(false);
     const [shouldFocusAnswer, setShouldFocusAnswer] = useState(false);
 
-    // Assistive tech live announcements
-    const [liveAnnouncement, setLiveAnnouncement] = useState('');
-
     const isCheckYourself = question?.kind === 'check-yourself';
     const kind = isCheckYourself ? 'check-yourself' : undefined;
     const isCorrectChoice = isCheckYourself && Boolean(currentAnswer && currentAnswer === question?.correctValue);
 
     useEffect(() => {
         if (isCheckYourself) {
-            if (isCorrectChoice) {
-                setLiveAnnouncement(question?.modelAnswer || '');
-            } else {
-                setLiveAnnouncement('');
-            }
-            return;
-        }
-        if (feedbackStatus === 'reading') {
-            setLiveAnnouncement('Reading your answer…');
+            if (isCorrectChoice) announce(question?.modelAnswer);
+        } else if (feedbackStatus === 'reading') {
+            announce('Reading your answer…');
         } else if (feedbackStatus === 'shown') {
-            setLiveAnnouncement('AI feedback');
-        } else {
-            setLiveAnnouncement('');
+            announce('AI feedback');
         }
     }, [isCheckYourself, isCorrectChoice, question?.modelAnswer, feedbackStatus]);
 
@@ -354,10 +344,6 @@ export const LessonViewBody = ({
                 />,
             ]}
         >
-            <VisuallyHidden role="status" aria-live="polite">
-                {liveAnnouncement}
-            </VisuallyHidden>
-
             <StepStage
                 step={sectionIndex}
                 axis="down"

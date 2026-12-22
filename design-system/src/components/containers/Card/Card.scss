@@ -49,6 +49,23 @@
     cursor: pointer;
 }
 
+// A card pressed as a whole is a native button: drop the browser's button look
+// and fill the space a div would.
+button.plus-container-card {
+    appearance: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: start;
+}
+
+// The base styles set its type, as they do for a div: Body when it stands alone,
+// else what is around it. The browser gives a button letter-spacing of its own, so
+// inside another component it takes that component's.
+:where([class^='plus-'], [class*=' plus-']) button.plus-container-card {
+    letter-spacing: inherit;
+}
+
 // Keyboard focus draws the one focus ring, outside the card edge. Only
 // :focus-visible, so a pointer click leaves the card as it was.
 .plus-container-card--clickable:focus-visible {
@@ -125,6 +142,13 @@ $-dragging: (
     .plus-container-card {
         border-color: CanvasText;
     }
+
+    // The hover lift clears the border, and the browser would then paint its own hovered button edge.
+    @include plus-state(
+        (hovered: (border-color: CanvasText)),
+        $ring: false,
+        $hovered-selector: 'button.plus-container-card--clickable:not(.plus-container-card--dragging):hover'
+    );
 }
 
 .plus-container-card-inner {

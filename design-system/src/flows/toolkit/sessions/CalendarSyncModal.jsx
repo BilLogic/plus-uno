@@ -89,11 +89,6 @@ const defaultOpenApple = (url) => new Promise((resolve) => {
 const CalendarTile = ({ calendar, tileRef, mark, name, action, icon, tooltip, onActivate }) => {
     // The Tooltip's trigger is the wrapper, so the tile carries the delay as its own description for screen readers.
     const delayId = useId();
-    const onKeyDown = (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        onActivate();
-    };
     return (
         <Tooltip text={tooltip} placement="top">
             <div ref={tileRef} style={{ display: 'grid' }}>
@@ -101,10 +96,8 @@ const CalendarTile = ({ calendar, tileRef, mark, name, action, icon, tooltip, on
                     data-calendar={calendar}
                     surface="default"
                     role="button"
-                    tabIndex={0}
                     aria-describedby={delayId}
                     onClick={onActivate}
-                    onKeyDown={onKeyDown}
                 >
                     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--card-stack-sm)', textAlign: 'center' }}>
                         {/* The mark has its own rounded square, so it sits bare rather than in a Tile's frame. Decorative: the name says which calendar. */}
@@ -189,7 +182,7 @@ const CalendarSyncModal = ({
     // The message leaves with its Dismiss under focus: focus goes back to the action that raised it.
     const dismiss = () => {
         setMessage(null);
-        raisedBy.current?.current?.querySelector('[role="button"]')?.focus();
+        raisedBy.current?.current?.querySelector('button')?.focus();
     };
 
     const shown = MESSAGES[message];

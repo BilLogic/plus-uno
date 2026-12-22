@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { heard } from '@/lib/heard';
 import LessonView from './LessonView';
 import * as stories from '@/screens/training/lesson/Lesson.stories.jsx';
 import {
@@ -885,10 +886,10 @@ describe('Training › LessonView', () => {
             expect(screen.queryByText('Right. A small step she can finish raises her expectancy of success.')).not.toBeInTheDocument();
         });
 
-        it('reveals model answer only on correct option, puts line into live region, and enables Next', async () => {
+        it('reveals model answer only on correct option, announces it, and enables Next', async () => {
             const onAnswerChange = vi.fn();
             const user = userEvent.setup();
-            render(
+            const { container } = render(
                 <LessonView
                     lesson={DRAWN_LESSON}
                     question={DRAWN_CHECK_YOURSELF_QUESTION}
@@ -906,7 +907,7 @@ describe('Training › LessonView', () => {
             expect(screen.queryByText('Right. A small step she can finish raises her expectancy of success.')).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
 
-            // Step 2: Correct pick reveals model answer as a plain paragraph and updates live region
+            // Step 2: Correct pick reveals model answer as a plain paragraph and announces it
             const firstRadio = screen.getByRole('radio', { name: '“Let’s do the first step together, then you try the next one.”' });
             await user.click(firstRadio);
 
@@ -918,8 +919,7 @@ describe('Training › LessonView', () => {
             expect(modelMsg).toBeInTheDocument();
             expect(modelMsg.closest('p')).not.toHaveAttribute('role', 'status');
 
-            // LessonView's single live region receives the line's text
-            expect(screen.getByRole('status')).toHaveTextContent('Right. A small step she can finish raises her expectancy of success.');
+            await waitFor(() => expect(heard()).toBe('Right. A small step she can finish raises her expectancy of success.'));
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
         });
 

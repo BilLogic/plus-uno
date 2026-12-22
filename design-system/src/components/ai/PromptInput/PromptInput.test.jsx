@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
+import { heard } from '@/lib/heard';
 import { click, keys, type } from '@/lib/trustedInput';
 import { PromptInput } from '@/components';
 import Modal from '../../containers/Modal';
@@ -239,5 +240,29 @@ describe('PromptInput for an agent', () => {
         expect(result.ok).toBe(false);
         expect(JSON.stringify(result)).toContain('Needs a person');
         expect(onSubmit).not.toHaveBeenCalled();
+    });
+});
+
+describe('PromptInput announcements', () => {
+    const drop = (name) => fireEvent.paste(field(), {
+        clipboardData: { files: [new File(['x'], name, { type: 'application/x-msdownload' })] },
+    });
+    const refused = 'setup.exe is not a file type you can attach.';
+
+    it('says a refused file again when the same file is refused twice', async () => {
+        render(<PromptInput label="Message" accept=".pdf" onAddFiles={vi.fn()} />);
+        drop('setup.exe');
+        await waitFor(() => expect(heard()).toBe(refused));
+        drop('setup.exe');
+        expect(heard()).toBe('');
+        await waitFor(() => expect(heard()).toBe(refused));
+    });
+
+    it('is heard from inside a Modal, whose page behind is out of reach', async () => {
+        render(<Modal open title="Ask" onOpenChange={() => {}}><PromptInput label="Message" accept=".pdf" onAddFiles={vi.fn()} /></Modal>);
+        await waitFor(() => expect(field()).toBeInTheDocument());
+        drop('setup.exe');
+        await waitFor(() => expect(heard()).toBe(refused));
+        expect(document.querySelector('[data-ui-sdk-announcer][aria-live="polite"]').closest('[inert], [aria-hidden="true"]')).toBeNull();
     });
 });

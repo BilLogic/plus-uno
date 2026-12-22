@@ -13,19 +13,21 @@ behind both.
 
 ## Pick the path
 
-Everything a person sees is PLUS: its look, tokens, names and wording. ui-sdk is
-the foundation underneath wherever it has the behavior. That holds for a
-component, a pattern, a Part, a Screen, a Flow and a prototype. Take the first
-that fits:
+**Use the PLUS component if one exists. Otherwise use ui-sdk directly, styled as
+PLUS with `--ds-*` tokens.** This is the one rule for everything built here: a
+component, a pattern, a Part, a Screen, a Flow and a prototype. Everything a
+person sees is PLUS (its look, tokens, names and wording), with ui-sdk
+underneath wherever it has the behavior. Take the first that fits:
 
-1. **PLUS has the component.** `docs/engineering/ui-sdk-parts.md` maps each need
-   and each ui-sdk part to it, and `npm run ds -- find "<need>"` finds it by
-   words. Use it through its props. `npm run ds -- get <Name> --section behavior`
-   says what it runs on; a few, like `Pagination`, are written by hand.
-2. **`@ui-sdk/react` ships the part and PLUS does not wrap it.** Build a local
-   component on that part (`docs/engineering/local-components.md`, rung 3),
+1. **PLUS has the component.** From a need, `docs/engineering/ui-sdk-parts.md`
+   names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
+   component, § Use ours instead names it. Use it through its props.
+   `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
+   like `Pagination`, are written by hand.
+2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
+   directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
-3. **Neither has it.** Build a primitive from `@ui-sdk/core` behaviors,
+3. **Neither has it.** Build a ui-sdk primitive from `@ui-sdk/core` behaviors,
    following the skill's `references/create-component.md`. Name the gap in the
    PR or the artifact manifest.
 
@@ -36,6 +38,66 @@ propose it for the design system; Bill approves the move
 When ui-sdk's version is worse than what PLUS has, keep PLUS's for that piece,
 record the reason in the PR and carry on. Worse means a person loses something
 they can do today, or meets a bug with no workaround.
+
+## Use ours instead
+
+About to import a ui-sdk component? Import the PLUS component on its row
+instead, from `@/components`. When the row names several, or one that does a
+narrower job, `docs/engineering/ui-sdk-parts.md` picks by need. "Also inside"
+lists the PLUS components that reach it through a shared file. For `field`,
+`scroll-area`, `toolbar` and any ui-sdk component with no row, use what
+`docs/engineering/ui-sdk-parts.md` § What imports can't say names instead.
+
+The table is generated from the imports; `npm run regenerate` refreshes it.
+
+<!-- plus-twins:start -->
+| ui-sdk component | Use ours | Also inside |
+|---|---|---|
+| `accordion` | `Accordion` | |
+| `autocomplete` | `SearchField` | |
+| `button` | `Button` | |
+| `calendar` | `Calendar`, `DatePicker` | |
+| `carousel` | `Carousel` | |
+| `checkbox` | `Checkbox`, `CheckboxGroup` | |
+| `collapsible` | `AiQuestionBlock`, `AiSources`, `EvidenceBlock`, `NavigationMenu`, `Section`, `Sidebar` | `AiMessage` |
+| `color-picker` | `ColorPicker` | |
+| `combobox` | `PopupSelect`, `Select`, `TagInput` | |
+| `command` | `CommandMenu` | |
+| `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
+| `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `hover-card` | `Popup` | |
+| `image-cropper` | `ImageCropper` | |
+| `input` | `SearchField`, `TextField` | |
+| `listbox` | `Cascader`, `PopupSelect`, `TagInput` | `Select` |
+| `menu` | `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
+| `menubar` | `Menubar` | |
+| `meter` | `ProgressBar` | |
+| `navigation-menu` | `NavigationMenu` | |
+| `number-input` | `TextField` | |
+| `otp-input` | `OneTimeCode` | |
+| `password-input` | `TextField` | |
+| `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
+| `progress` | `ProgressBar` | |
+| `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
+| `rating` | `Rating` | |
+| `scroll-area` | `AiChat` | |
+| `segmented-control` | `SegmentedControl` | |
+| `select` | `Select` | `PopupSelect`, `TagInput` |
+| `separator` | `Separator` | |
+| `slider` | `Range` | |
+| `stepper` | `ProgressTracker` | |
+| `switch` | `Toggle` | |
+| `tabs` | `Tabs` | |
+| `textarea` | `TextArea` | |
+| `timeline` | `Timeline` | |
+| `toast` | `Flag` | |
+| `toggle` | `Button` | |
+| `toolbar` | `RichTextEditor` | |
+| `tooltip` | `Tooltip` | |
+| `tree` | `Tree`, `TreeSelect` | |
+| `trigger-menu` | `PromptInput` | |
+| `waterfall` | `Waterfall` | |
+<!-- plus-twins:end -->
 
 ## The interaction note
 
@@ -49,14 +111,14 @@ design-system component, in the PR.
 - **Focus:** where it lands on open, on close, and when the focused thing leaves.
 - **Heard:** the name, the state and what is announced after a change.
 - **Agent:** the control's name, its actions, and any that need a person's yes.
-- **Runs on:** the ui-sdk parts or behaviors chosen, or what is missing from both.
+- **Runs on:** the ui-sdk components or behaviors chosen, or what is missing from both.
 
 A line the PRD leaves open is a question for the designer. Build the smallest
 version that satisfies the note, try it, then refine one change at a time.
 
 ## Where to read
 
-The docs in `node_modules` match the pinned version, so read them there. Search
+The docs in `node_modules` match the installed version, so read them there. Search
 the two large files by heading.
 
 | Need | File |
@@ -64,7 +126,7 @@ the two large files by heading.
 | Every part and guide | `node_modules/@ui-sdk/react/docs/llms.txt` |
 | One part's composition and props | `node_modules/@ui-sdk/react/docs/components/<part>.md` |
 | A behavior: roving focus, listbox, drag, reorder, resize, selection | `node_modules/@ui-sdk/core/docs/core.md` § All Behaviors, then its own heading |
-| Rendering a primitive in React | `node_modules/@ui-sdk/react/docs/rendering.md` |
+| Rendering a ui-sdk primitive in React | `node_modules/@ui-sdk/react/docs/rendering.md` |
 | Roles and keys for common shapes | `.claude/skills/ui-sdk/references/patterns.md` |
 | Agent names, permissions, undo, WebMCP | `node_modules/@ui-sdk/core/docs/agents.md` |
 
@@ -72,23 +134,22 @@ the two large files by heading.
 
 | The skill says | In PLUS |
 |---|---|
-| Install the packages | Both are installed and pinned to one version (ADR-055) |
+| Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
 | Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
-| End a primitive with an `agent` key | The same for a `definePrimitive`. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
+| End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
 | Any value and change prop names | `docs/engineering/coding.md` § Prop names |
 
-`design-system/src/storybook-docs/tech-stack/UiSdk.mdx` lists which PLUS
-component wraps which part and documents the shared helpers in full. Working
-examples of a primitive: `treeTableBehavior.js` and `tableBehavior.js`, beside
-their components.
+`design-system/src/storybook-docs/tech-stack/UiSdk.mdx` documents the shared
+helpers in full. Working examples of a ui-sdk primitive: `treeTableBehavior.js`
+and `tableBehavior.js`, beside their components.
 
 ## Done when
 
 - Every key and focus move in the interaction note has a test that presses it, including
-  where focus lands after a close or a removal. For a primitive, add
+  where focus lands after a close or a removal. For a ui-sdk primitive, add
   `checkDirection` from `@ui-sdk/core/testing`, plus `checkPattern` where its
   role is one the installed version covers (`treegrid`, `grid` and `separator`
   are not), and break each key once to see a test fail. A prototype has no test
@@ -110,12 +171,17 @@ their components.
 Reviewed against ui-sdk `0.1.0-beta.26`.
 
 `.claude/skills/ui-sdk` links to the skill inside the installed `@ui-sdk/core`, so
-`npm ci` brings it and an update moves it. After a version change, read what
-changed in ui-sdk's skill and docs against the table above, update this page,
-then the line above: `npm run check:skill-surfaces` fails until it names the
-installed version. `scripts/ui-sdk-parts.test.mjs` names any new part
-`docs/engineering/ui-sdk-parts.md` has still to place.
+`npm ci` brings it and an update moves it. With another version installed,
+`npm run check:skill-surfaces` fails and prints these steps:
 
-Run `design-system/src/lib/agentConfirm.test.jsx` before accepting a new version:
-it proves an agent is still refused every action marked `data-agent-confirm`.
-The marks inside a component rest on ui-sdk's keyed parts (`kind: "key"`).
+1. Read what changed:
+   `npm diff --diff=@ui-sdk/core@<old> --diff=@ui-sdk/core@<new> ./skills ./docs`,
+   then the same for `@ui-sdk/react` with `./docs`.
+2. Correct this page where it no longer holds, § What PLUS does differently first.
+3. Run `node --test scripts/ui-sdk-parts.test.mjs`, and place each new ui-sdk
+   component it names in `docs/engineering/ui-sdk-parts.md`.
+4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx`: an agent
+   is still refused every action marked `data-agent-confirm`. The marks inside a
+   component rest on ui-sdk's keyed parts (`kind: "key"`).
+5. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
+   `npm run check:harness` and `cd design-system && npx vitest run`.

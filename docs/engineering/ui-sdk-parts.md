@@ -1,6 +1,6 @@
 ---
 embodiment: ide
-summary: The PLUS component to use for each thing a person needs to do and each ui-sdk part, including the parts PLUS has not wrapped.
+summary: The PLUS component to use for each thing a person needs to do, the needs PLUS has no component for, and what to use for a ui-sdk component no PLUS component is built on.
 ---
 
 # What a person needs to do → the PLUS component
@@ -8,60 +8,79 @@ summary: The PLUS component to use for each thing a person needs to do and each 
 PLUS's version of the component table in the `ui-sdk` skill's
 `references/build-interface.md`. Use the PLUS component wherever one is named;
 read its page with `npm run ds -- get <Name>`. A row marked **not wrapped** is a
-gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. The last column
-is the closest match, so a part can be found by its ui-sdk name;
-`npm run ds -- get <Name> --section behavior` says what a component runs on.
+gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. To start from a
+ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
+§ Use ours instead.
 
-| The person needs to | PLUS component | Nearest ui-sdk part |
-|---|---|---|
-| Run an action, or keep a button pressed | `Button`, `IconButton` | `button`, `toggle` |
-| Choose an action from a button | `DropdownMenu`, `SplitButton` | `menu` |
-| Use an application menu bar | Menubar, on the `DropdownMenu` page | `menubar` |
-| Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** | `toolbar` |
-| Turn a setting on or off | `Toggle` | `switch` |
-| Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` | `checkbox` |
-| Choose one of a few options, all visible | `RadioGroup`, `ChoiceGrid`, `SegmentedControl` | `radio`, `segmented-control` |
-| Choose from a list that opens | `Select`, `PopupSelect` | `select`, `combobox`, `listbox` |
-| Choose through nested levels | `Cascader`, `TreeSelect` | `popover`, `tree` |
-| Filter content | `FilterButton`, `FilterMenu` | `button`, `popover` |
-| Type text, a number or a password | `TextField`, `TextArea` | `input`, `textarea`, `number-input`, `password-input` |
-| Search with suggestions | `SearchField` | `autocomplete` |
-| Edit text where it is read | `InlineEdit` | `field` |
-| Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group | `field`, `label` |
-| Enter several values as tags | `TagInput` | `token-input`, `combobox` |
-| Enter a one-time code | `OneTimeCode` | `otp-input` |
-| Enter a date or a time | `DatePicker`, `TimePicker`, `DateTimePicker` | `date-picker`, `date-input`, `time-input` |
-| Pick days from a month | `Calendar` | `calendar` |
-| Pick a number by dragging | `Range` | `slider` |
-| Give a score | `Rating` | `rating` |
-| Pick a color | `ColorPicker` | `color-picker` |
-| Add files | `FileUpload` | `file-input` |
-| Crop a picture | `ImageCropper` | `image-cropper` |
-| Search for a command and run it | `CommandMenu` | `command` |
-| Write to the AI, with `/` and `@` lists | `PromptInput` | `trigger-menu` |
-| Confirm, or finish a short task, before going on | `Modal` | `dialog`, `alert-dialog` |
-| Work beside the page | `Panel` | `dialog`, `drawer` |
-| See or edit something beside its trigger | `Popup` | `popover`, `hover-card` |
-| Read a short hint | `Tooltip` | `tooltip` |
-| Notice a passing message | `Flag` | `toast` |
-| Be shown a feature once | `Spotlight` | `popover` |
-| Move between views | `Tabs` | `tabs` |
-| Move around the site | `Sidebar`, `NavigationMenu` | `navigation-menu`, `collapsible` |
-| Move through pages of results | `Pagination` | `pagination` |
-| Open and close sections | `Accordion`, `Section` | `accordion`, `collapsible` |
-| Follow steps | `ProgressTracker` | `stepper` |
-| See progress or an amount | `ProgressBar` | `progress`, `meter` |
-| Browse things that nest | `Tree`, `TreeTable` | `tree` |
-| Sort, select or act on rows | `DynamicTable` | `@ui-sdk/core` |
-| Put a list in order | `SortableList` | `@ui-sdk/core` (`createReorder`) |
-| Follow events or timings | `Timeline`, `Waterfall` | `timeline`, `waterfall` |
-| Page through items sideways | `Carousel` | `carousel` |
-| Tell people apart | `Avatar`, `AvatarGroup` | `avatar` |
-| Separate content | `Separator` | `separator` |
-| Scroll inside a region | The container that owns the region, or `ScrollBar` | `scroll-area` |
-| Resize two areas against each other | `Frame` resizes its docked `Panel`; otherwise **not wrapped** | `resizable` |
-| Keep a display preference | **not wrapped** | `preferences` |
-| Drag on a canvas, connect, draw or select an area | **not wrapped** | `@ui-sdk/core` (`bindDrag`, `createConnect`, `createLasso`, `createArea`) |
+| The person needs to | PLUS component |
+|---|---|
+| Run an action, or keep a button pressed | `Button`, `IconButton` |
+| Choose an action from a button | `DropdownMenu`, `SplitButton` |
+| Use an application menu bar | Menubar, on the `DropdownMenu` page |
+| Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
+| Turn a setting on or off | `Toggle` |
+| Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` |
+| Choose one of a few options, all visible | `RadioGroup`, `ChoiceGrid`, `SegmentedControl` |
+| Choose from a list that opens | `Select`, `PopupSelect` |
+| Choose through nested levels | `Cascader`, `TreeSelect` |
+| Filter content | `FilterButton`, `FilterMenu` |
+| Type text, a number or a password | `TextField`, `TextArea` |
+| Search with suggestions | `SearchField` |
+| Edit text where it is read | `InlineEdit` |
+| Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
+| Enter several values as tags | `TagInput` |
+| Enter a one-time code | `OneTimeCode` |
+| Enter a date or a time | `DatePicker`, `TimePicker`, `DateTimePicker` |
+| Pick days from a month | `Calendar` |
+| Pick a number by dragging | `Range` |
+| Give a score | `Rating` |
+| Pick a color | `ColorPicker` |
+| Add files | `FileUpload` |
+| Crop a picture | `ImageCropper` |
+| Search for a command and run it | `CommandMenu` |
+| Write to the AI, with `/` and `@` lists | `PromptInput` |
+| Confirm, or finish a short task, before going on | `Modal` |
+| Work beside the page | `Panel` |
+| See or edit something beside its trigger | `Popup` |
+| Read a short hint | `Tooltip` |
+| Notice a passing message | `Flag` |
+| Be shown a feature once | `Spotlight` |
+| Move between views | `Tabs` |
+| Move around the site | `Sidebar`, `NavigationMenu` |
+| Move through pages of results | `Pagination` |
+| Open and close sections | `Accordion`, `Section` |
+| Follow steps | `ProgressTracker` |
+| See progress or an amount | `ProgressBar` |
+| Browse things that nest | `Tree`, `TreeTable` |
+| Sort, select or act on rows | `DynamicTable` |
+| Put a list in order | `SortableList` |
+| Follow events or timings | `Timeline`, `Waterfall` |
+| Page through items sideways | `Carousel` |
+| Tell people apart | `Avatar`, `AvatarGroup` |
+| Separate content | `Separator` |
+| Scroll inside a region | The container that owns the region, or `ScrollBar` |
+| Resize two areas against each other | `Frame` resizes its docked `Panel`; otherwise **not wrapped** (ui-sdk `resizable`) |
+| Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
+| Drag on a canvas, connect, draw or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
+
+## What imports can't say
+
+These ui-sdk components have no twin in the generated table, or one that would
+mislead: use what this table names.
+
+| ui-sdk component | Use |
+|---|---|
+| `alert-dialog` | `Modal` |
+| `avatar` | `Avatar`, written by hand |
+| `date-input`, `date-picker` | `DatePicker`, `DateTimePicker` |
+| `drawer` | `Panel` |
+| `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group |
+| `file-input` | `FileUpload` |
+| `pagination` | `Pagination`, written by hand |
+| `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
+| `scroll-area` | The container that owns the region, or `ScrollBar` |
+| `time-input` | `TimePicker` |
+| `token-input` | `TagInput` |
 
 `scripts/ui-sdk-parts.test.mjs` fails when a name here is not a PLUS component,
-or when the installed ui-sdk ships a part this table does not place.
+or when the installed ui-sdk ships a component neither table places.

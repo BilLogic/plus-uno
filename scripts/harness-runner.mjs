@@ -167,6 +167,18 @@ export const ORPHAN_REMEDY =
   '\n     A check-*.mjs no row names is the same orphan from the other end: give it' +
   '\n     a row, or delete it — nothing runs it as it stands.';
 
+/**
+ * What one run of the composite covers: everything, or, in the harness job, the
+ * rows no other pull-request workflow runs.
+ *
+ * @param {{ci?: boolean, checks?: object[]}} [options]
+ * @returns {{rows: object[], elsewhere: object[]}}
+ */
+export function compositionFor({ ci = false, checks = CHECKS } = {}) {
+  const elsewhere = ci ? checks.filter((row) => row.workflow) : [];
+  return { rows: checks.filter((row) => !elsewhere.includes(row)), elsewhere };
+}
+
 /** The npm arguments a `kind: 'spawn'` row is spawned with. */
 export const npmArgs = (row) =>
   row.pkg === 'bot'

@@ -1,6 +1,6 @@
 /**
  * The `design-system` job answers for the parts of the unit suite. GitHub reads a
- * skipped job as a pass, so a lost `always()`, `needs` or result test would turn a
+ * skipped job as a pass, so a lost `!cancelled()`, `needs` or result test would turn a
  * red part green; this holds the wiring, and runs the job's own script.
  */
 
@@ -18,10 +18,10 @@ const workflow = fs.readFileSync(
 const jobIn = (text, name) =>
   text.match(new RegExp(`^  ${name}:\\n((?:(?: {4}.*)?\\n)*)`, 'm'))?.[1] ?? '';
 
-test('design-system waits for the parts, always runs, and reads their result', () => {
+test('design-system waits for the parts, runs unless the run is canceled, and reads their result', () => {
   const job = jobIn(workflow, 'design-system');
   assert.match(job, /^ {4}needs: design-system-part$/m);
-  assert.match(job, /^ {4}if: \$\{\{ always\(\) \}\}$/m);
+  assert.match(job, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/m);
   assert.match(job, /^ {10}RESULT: \$\{\{ needs\.design-system-part\.result \}\}$/m);
   assert.doesNotMatch(job, /continue-on-error/);
 });

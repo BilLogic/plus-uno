@@ -15,6 +15,9 @@ const LayerContext = createContext(null);
  *   component's life. Values, and what an action does, may change on any
  *   render: pass `null` for a state with no value, never leave its key out.
  * - `state.disabled` or `state.readOnly` takes the actions away.
+ * - An agent finds the component by its accessible name. An element with no name
+ *   of its own, such as a span, or whose name also holds a count, puts the words
+ *   an agent asks for in an `AgentLabel`.
  * - An action calls the component's own handler, so the handler does not see
  *   the source `"agent"` that a ui-sdk part reports.
  * - An action that presses a control named by its first argument needs that
@@ -44,7 +47,11 @@ export const useAgentLayer = ({ name, state = {}, actions = {} }, element, props
             sync: (options) => options.state,
             controlled: Object.keys(state),
             api: () => Object.fromEntries(names.map((key) => [key, (...args) => latest.current[key]?.(...args)])),
-            slots: (slot) => ({ root: slot({}), control: slot({ props: { value: { kind: 'key', required: true } } }) }),
+            slots: (slot) => ({
+                root: slot({}),
+                label: slot({}),
+                control: slot({ props: { value: { kind: 'key', required: true } } }),
+            }),
             agent: { actions: names },
         });
     });
@@ -63,3 +70,12 @@ export const useAgentLayer = ({ name, state = {}, actions = {} }, element, props
  * @returns {import('react').ReactElement}
  */
 export const AgentControl = ({ value, render }) => usePart(useContext(LayerContext), 'control', { value }, { render });
+
+/**
+ * The words an agent finds a component's agent layer by. What a screen reader
+ * hears does not change.
+ *
+ * @param {{ render: import('react').ReactElement } & Record<string, unknown>} props `render`, and what a Tooltip adds to it
+ * @returns {import('react').ReactElement}
+ */
+export const AgentLabel = ({ render, ...props }) => usePart(useContext(LayerContext), 'label', {}, { ...props, render });

@@ -1897,6 +1897,76 @@ export const SplitterDragAt1440 = {
     }),
 };
 
+/** 1440: Escape during a drag, or with a resize key held, puts the width back and leaves the Panel open. Once the resize is done, Escape closes it and keeps the width. */
+export const SplitterEscapeAt1440 = {
+    parameters: { frameWidth: 1440 },
+    render: WithPanel,
+    play: async ({ canvasElement }) => atViewport(1440, async () => {
+        const p = panelParts(canvasElement);
+        await openPanel(p);
+        const splitter = p.splitter();
+        const stored = () => JSON.parse(window.sessionStorage.getItem(PANEL_STORAGE_KEY));
+
+        const x = rect(splitter).left + rect(splitter).width / 2;
+        pointer(splitter, 'pointerdown', x);
+        pointer(splitter, 'pointermove', x + 40);
+        await waitFor(() => expect(panelWidthNow(p), 'the drag narrows it').toBeCloseTo(360, 0));
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(panelWidthNow(p), 'Escape puts the width back').toBeCloseTo(400, 0));
+        await expect(p.landmark(), 'and the Panel stays open').not.toBeNull();
+        pointer(splitter, 'pointermove', x + 80);
+        pointer(splitter, 'pointerup', x + 80);
+        await new Promise((done) => { setTimeout(done, 100); });
+        await expect(panelWidthNow(p), 'the canceled drag is over').toBeCloseTo(400, 0);
+        await expect(stored(), 'nothing new is kept').toEqual({ open: true, width: 400 });
+
+        splitter.focus();
+        const user = userEvent.setup();
+        await user.keyboard('{ArrowRight>3}');
+        await waitFor(() => expect(splitter).toHaveAttribute('aria-valuenow', '352'));
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(splitter, 'Escape puts the width back while the key is held').toHaveAttribute('aria-valuenow', '400'));
+        await expect(p.landmark(), 'and the Panel stays open').not.toBeNull();
+        await expect(splitter, 'with focus where it was').toHaveFocus();
+        await waitFor(() => expect(stored()).toEqual({ open: true, width: 400 }));
+
+        await user.keyboard('{/ArrowRight}{Home}');
+        await waitFor(() => expect(splitter).toHaveAttribute('aria-valuenow', '320'));
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(p.landmark(), 'with the resize done, Escape closes the Panel').toBeNull());
+        await expect(stored(), 'and keeps the width').toEqual({ open: false, width: 320 });
+    }),
+};
+
+/** 1100: the same on a Panel that floats over the Page, where Escape also reaches it from anywhere. */
+export const SplitterEscapeOverlayAt1100 = {
+    parameters: { frameWidth: 1100 },
+    render: WithPanel,
+    args: { panelKind: 'details' },
+    play: async ({ canvasElement }) => atViewport(1100, async () => {
+        const p = panelParts(canvasElement);
+        await openPanel(p);
+        const splitter = p.splitter();
+        const x = rect(splitter).left + rect(splitter).width / 2;
+        pointer(splitter, 'pointerdown', x);
+        pointer(splitter, 'pointermove', x - 60);
+        await waitFor(() => expect(panelWidthNow(p), 'the drag widens it').toBeCloseTo(460, 0));
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(panelWidthNow(p), 'Escape puts the width back').toBeCloseTo(400, 0));
+        pointer(splitter, 'pointerup', x - 60);
+
+        splitter.focus();
+        const user = userEvent.setup();
+        await user.keyboard('{End>}');
+        await waitFor(() => expect(splitter).toHaveAttribute('aria-valuenow', '640'));
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(splitter).toHaveAttribute('aria-valuenow', '400'));
+        await expect(p.landmark(), 'the Panel stays open').not.toBeNull();
+        await user.keyboard('{/End}{Escape}');
+        await waitFor(() => expect(p.landmark(), 'with the key up, Escape closes it').toBeNull());
+    }),
+};
+
 /** The Panel's width and open state are kept in sessionStorage, so a reload in the same tab finds it as it was. */
 const Remountable = (args) => {
     const [mount, setMount] = useState(0);

@@ -287,7 +287,7 @@ const OptionRow = ({
                 <span className="plus-option-row-leading">{leadingItems}</span>
             )}
             <span className="plus-option-row-content">
-                <Tooltip text={text} open={showTooltip}>
+                <Tooltip text={text} open={showTooltip} trigger={truncated ? ['hover', 'focus'] : []}>
                     {labelNode}
                 </Tooltip>
                 {description && <span className="plus-option-row-description">{description}</span>}

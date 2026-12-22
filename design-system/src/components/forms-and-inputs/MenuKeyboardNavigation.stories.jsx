@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { dragAndDrop } from '@/storybook-docs/lib/test-viewport.js';
+import Button from '../buttons/Button';
+import Modal from '../containers/Modal';
+import { PanelBody, PanelContainer, PanelHeader, PanelOverlay } from '../containers/Panel';
 import Cascader from './Cascader';
+import DatePicker from './DatePicker';
 import TreeSelect from './TreeSelect';
 
 /**
@@ -318,4 +323,287 @@ CascaderGoesBackAndCloses.play = async ({ canvasElement }) => {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(popup.queryByRole('listbox')).toBeNull());
     await expect(document.activeElement).toBe(trigger);
+};
+
+/* ---------------------------------------------------------------------------
+ * The focus every field popup shares (`AnchoredListboxSurface`). The popup is
+ * drawn at the end of the page, so the page's own Tab order would skip it.
+ * ------------------------------------------------------------------------- */
+
+/** Tab goes from the field into its open popup, then on to whatever follows the field. */
+export const TabGoesThroughThePopup = () => {
+    const [site, setSite] = useState(undefined);
+    const [region, setRegion] = useState([]);
+    const [date, setDate] = useState('2026-10-14');
+    return (
+        <div style={stack}>
+            <TreeSelect label="Site" options={SITES} value={site} onValueChange={setSite} />
+            <Button>After site</Button>
+            <Cascader label="Region" options={REGIONS} value={region} onValueChange={setRegion} />
+            <Button>After region</Button>
+            <DatePicker aria-label="Date" value={date} onValueChange={setDate} />
+            <Button>After date</Button>
+        </div>
+    );
+};
+
+TabGoesThroughThePopup.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const doc = canvasElement.ownerDocument;
+    const inPopup = () => Boolean(doc.activeElement.closest('.plus-listbox'));
+
+    for (const [name, after] of [['Site', 'After site'], ['Region', 'After region'], ['Date', 'After date']]) {
+        const field = canvas.getByRole('combobox', { name });
+        field.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await waitFor(() => expect(doc.querySelector('.plus-listbox'), name).not.toBeNull());
+        // A list takes focus as it opens; a calendar leaves it in the field. Tab goes in from either.
+        await waitFor(() => expect(inPopup() || name === 'Date').toBe(true));
+        field.focus();
+        await userEvent.tab();
+        await expect(inPopup(), `${name}: Tab enters the popup`).toBe(true);
+        await expect(field).toHaveAttribute('aria-expanded', 'true');
+
+        for (let presses = 0; inPopup() && presses < 8; presses += 1) await userEvent.tab();
+        await expect(canvas.getByRole('button', { name: after })).toHaveFocus();
+        await waitFor(() => expect(field).toHaveAttribute('aria-expanded', 'false'));
+        await waitFor(() => expect(doc.querySelector('.plus-listbox')).toBeNull());
+    }
+};
+
+const MANY = Array.from({ length: 40 }, (_, i) => ({ label: `School ${i + 1}`, value: `school-${i + 1}` }));
+
+/** A long list opens on its chosen row, scrolled into view, and the page stays where it is. */
+export const OpensAtTheChosenRow = () => (
+    <div style={{ ...stack, paddingBlockEnd: '150vh' }}>
+        <TreeSelect label="Site" options={MANY} value="school-35" onValueChange={() => {}} />
+        <Cascader label="School" options={MANY} value={['school-35']} onValueChange={() => {}} />
+    </div>
+);
+
+OpensAtTheChosenRow.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const doc = canvasElement.ownerDocument;
+    for (const name of ['Site', 'School']) {
+        const field = canvas.getByRole('combobox', { name });
+        const top = field.getBoundingClientRect().top;
+        await userEvent.click(field);
+        await waitFor(() => expect(doc.activeElement.textContent).toBe('School 35'));
+        const popup = doc.querySelector('.plus-listbox').getBoundingClientRect();
+        const row = doc.activeElement.getBoundingClientRect();
+        await expect(row.top, `${name}: the row is inside its popup`).toBeGreaterThanOrEqual(popup.top);
+        await expect(row.bottom, `${name}: the row is inside its popup`).toBeLessThanOrEqual(popup.bottom);
+        await expect(field.getBoundingClientRect().top, `${name}: the page did not scroll`).toBe(top);
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(field).toHaveFocus());
+        await waitFor(() => expect(doc.querySelector('.plus-listbox')).toBeNull());
+    }
+};
+
+const popupOf = (doc) => doc.querySelector('.plus-listbox');
+const inPopupOf = (doc) => Boolean(doc.activeElement.closest('.plus-listbox'));
+const PARAGRAPH = { display: 'flex', flexDirection: 'column', gap: '8px' };
+
+/** Opens the field and puts focus inside its popup by Tab. */
+const openAndEnter = async (doc, field) => {
+    await userEvent.click(field);
+    await waitFor(() => expect(popupOf(doc)).not.toBeNull());
+    field.focus();
+    await userEvent.tab();
+    await expect(inPopupOf(doc)).toBe(true);
+};
+
+/** Dragging across the page's text selects it while a popup closes; a plain press gives focus back to the field. */
+export const PageTextCanBeSelected = () => (
+    <div style={stack}>
+        <div style={PARAGRAPH}>
+            <span id="mkn-drag-from">Sessions run every weekday</span>
+            <span id="mkn-drag-to">and finish by six in the evening.</span>
+        </div>
+        <TreeSelect label="Site" options={SITES} onValueChange={() => {}} />
+        <Cascader label="Region" options={REGIONS} onValueChange={() => {}} />
+        <DatePicker aria-label="Date" />
+    </div>
+);
+
+PageTextCanBeSelected.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const doc = canvasElement.ownerDocument;
+    for (const name of ['Site', 'Region', 'Date']) {
+        const field = canvas.getByRole('combobox', { name });
+        await openAndEnter(doc, field);
+        if (!(await dragAndDrop('#mkn-drag-from', '#mkn-drag-to'))) return;
+        await waitFor(() => expect(popupOf(doc), name).toBeNull());
+        await expect(doc.getSelection().toString().trim(), `${name}: the drag selects text`).not.toBe('');
+        await expect(field, `${name}: focus does not jump back`).not.toHaveFocus();
+
+        doc.getSelection().removeAllRanges();
+        await openAndEnter(doc, field);
+        await userEvent.click(canvas.getByText('Sessions run every weekday'));
+        await waitFor(() => expect(field, `${name}: a plain press returns focus`).toHaveFocus());
+        await waitFor(() => expect(popupOf(doc)).toBeNull());
+    }
+};
+
+/** In a Modal whose last control is the field, Tab past the popup wraps to the Modal's first control. */
+export const TabWrapsInAModal = () => {
+    const [field, setField] = useState('Site');
+    return (
+        <>
+            {['Site', 'Region', 'Date'].map((name) => (
+                <Button key={name} onClick={() => setField(name)}>{`Show ${name}`}</Button>
+            ))}
+            <Modal key={field} open title={`Edit ${field}`} showBottomButtons={false} onClose={() => setField(null)}>
+                {field === 'Site' && <TreeSelect label="Site" options={SITES} onValueChange={() => {}} />}
+                {field === 'Region' && <Cascader label="Region" options={REGIONS} onValueChange={() => {}} />}
+                {field === 'Date' && <DatePicker aria-label="Date" />}
+            </Modal>
+        </>
+    );
+};
+
+TabWrapsInAModal.play = async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const page = within(doc.body);
+    for (const name of ['Site', 'Region', 'Date']) {
+        if (name !== 'Site') page.getByRole('button', { name: `Show ${name}`, hidden: true }).click();
+        const dialog = await waitFor(() => page.getByRole('dialog', { name: `Edit ${name}` }));
+        const field = await waitFor(() => page.getByRole('combobox', { name }));
+        const first = within(dialog).getAllByRole('button')[0];
+        await openAndEnter(doc, field);
+        for (let presses = 0; inPopupOf(doc) && presses < 8; presses += 1) await userEvent.tab();
+        await waitFor(() => expect(first, `${name}: Tab wraps`).toHaveFocus());
+        await waitFor(() => expect(field).toHaveAttribute('aria-expanded', 'false'));
+        await waitFor(() => expect(popupOf(doc)).toBeNull());
+    }
+};
+
+/** A date typed while the calendar is open is finished by Tab: it goes to the next field, not into the calendar. */
+export const TabAfterTypingADateMovesOn = () => {
+    const [date, setDate] = useState('');
+    return (
+        <div style={stack}>
+            <DatePicker aria-label="Date" value={date} onValueChange={setDate} />
+            <Button>After date</Button>
+            <p data-testid="mkn-typed-date">{date || 'none'}</p>
+        </div>
+    );
+};
+
+TabAfterTypingADateMovesOn.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const doc = canvasElement.ownerDocument;
+    const field = canvas.getByRole('combobox', { name: 'Date' });
+    await userEvent.click(field);
+    await waitFor(() => expect(popupOf(doc)).not.toBeNull());
+    await userEvent.type(field, '10/15/2026', { skipClick: true });
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'After date' })).toHaveFocus();
+    await expect(canvas.getByTestId('mkn-typed-date').textContent).toBe('2026-10-15');
+    await waitFor(() => expect(field).toHaveAttribute('aria-expanded', 'false'));
+    await waitFor(() => expect(popupOf(doc)).toBeNull());
+
+    // Opened again with nothing typed, Tab goes into the calendar.
+    await openAndEnter(doc, field);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(field).toHaveFocus());
+};
+
+const PressTargets = ({ place }) => (
+    <div style={PARAGRAPH}>
+        <span id={`mkn-${place}-from`}>{`Sessions in the ${place}`}</span>
+        <span id={`mkn-${place}-to`}>finish by six in the evening.</span>
+        <TreeSelect label="Site" options={SITES} onValueChange={() => {}} />
+        <Cascader label="Region" options={REGIONS} onValueChange={() => {}} />
+        <DatePicker aria-label="Date" />
+    </div>
+);
+
+/** A press on text inside a Modal or a Panel focuses its box, which is not a control: focus still goes back to the field. */
+export const PressInAModalOrPanel = () => {
+    const [place, setPlace] = useState('Modal');
+    const [host, setHost] = useState(null);
+    return (
+        <>
+            <Button onClick={() => setPlace('Panel')}>Show Panel</Button>
+            <Modal open={place === 'Modal'} title="In a Modal" showBottomButtons={false} onClose={() => {}}>
+                <PressTargets place="Modal" />
+            </Modal>
+            <div ref={setHost} style={{ position: 'relative', blockSize: '480px' }}>
+                <PanelOverlay open={place === 'Panel'} label="In a Panel" container={host} width="320px">
+                    <PanelContainer>
+                        <PanelHeader title="In a Panel" />
+                        <PanelBody><PressTargets place="Panel" /></PanelBody>
+                    </PanelContainer>
+                </PanelOverlay>
+            </div>
+        </>
+    );
+};
+
+PressInAModalOrPanel.play = async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const page = within(doc.body);
+    for (const [place, role] of [['Modal', 'dialog'], ['Panel', 'complementary']]) {
+        if (place === 'Panel') page.getByRole('button', { name: 'Show Panel', hidden: true }).click();
+        const box = within(await waitFor(() => page.getByRole(role, { name: `In a ${place}` })));
+        for (const name of ['Site', 'Region', 'Date']) {
+            const field = box.getByRole('combobox', { name });
+            await openAndEnter(doc, field);
+            await userEvent.click(box.getByText(`Sessions in the ${place}`));
+            await waitFor(() => expect(field, `${place}, ${name}: a plain press returns focus`).toHaveFocus());
+            await waitFor(() => expect(popupOf(doc)).toBeNull());
+
+            await openAndEnter(doc, field);
+            if (!(await dragAndDrop(`#mkn-${place}-from`, `#mkn-${place}-to`))) return;
+            await waitFor(() => expect(popupOf(doc)).toBeNull());
+            await expect(doc.getSelection().toString().trim(), `${place}, ${name}: the drag selects text`).not.toBe('');
+            await expect(field, `${place}, ${name}: focus does not jump back`).not.toHaveFocus();
+            doc.getSelection().removeAllRanges();
+        }
+    }
+};
+
+const TYPED = {
+    Day: { props: {}, text: '10/15/2026', value: '2026-10-15' },
+    Range: { props: { range: true }, text: '10/12/2026 - 10/15/2026', value: ['2026-10-12', '2026-10-15'] },
+    Presets: { props: { presets: true, maxDate: '2026-12-31' }, text: '10/12/2026 - 10/15/2026', value: ['2026-10-12', '2026-10-15'] },
+};
+
+/** One Tab after typing reports the date once, on the page and as the last field of a Modal. */
+export const TypedDateIsReportedOnce = ({ onValueChange }) => {
+    const [shown, setShown] = useState('Day page');
+    const [kind, place] = shown.split(' ');
+    const field = <DatePicker key={shown} aria-label={shown} {...TYPED[kind].props} onValueChange={onValueChange} />;
+    return (
+        <>
+            {Object.keys(TYPED).flatMap((name) => [`${name} page`, `${name} Modal`]).map((name) => (
+                <Button key={name} onClick={() => setShown(name)}>{`Show ${name}`}</Button>
+            ))}
+            {place === 'page' && field}
+            <Button>After date</Button>
+            {place === 'Modal' && <Modal key={shown} open title={shown} showBottomButtons={false} onClose={() => {}}>{field}</Modal>}
+        </>
+    );
+};
+TypedDateIsReportedOnce.args = { onValueChange: fn() };
+
+TypedDateIsReportedOnce.play = async ({ args, canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const page = within(doc.body);
+    for (const place of ['page', 'Modal']) {
+        for (const [kind, { text, value }] of Object.entries(TYPED)) {
+            const name = `${kind} ${place}`;
+            page.getByRole('button', { name: `Show ${name}`, hidden: true }).click();
+            const field = await waitFor(() => page.getByRole('combobox', { name }));
+            args.onValueChange.mockClear();
+            await userEvent.click(field);
+            await waitFor(() => expect(popupOf(doc)).not.toBeNull());
+            await userEvent.type(field, text, { skipClick: true });
+            await userEvent.tab();
+            await waitFor(() => expect(popupOf(doc)).toBeNull());
+            await expect(field, name).not.toHaveFocus();
+            await expect(args.onValueChange.mock.calls, `${name}: one report per Tab`).toEqual([[value]]);
+        }
+    }
 };

@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { isComposing } from '@ui-sdk/core';
 import { Radio as SdkRadio, RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Popup from '@/components/containers/Popup/Popup';
 import { FieldBox } from '@/lib/field';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import Calendar from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import OptionRow from '@/lib/menu/OptionRow';
@@ -272,7 +274,6 @@ style,
         if (!interactive || !next) return;
         commit(next);
         setOpen(false);
-        inputRef.current?.focus();
     };
 
     // With presets, a pick waits in the draft for Apply.
@@ -334,10 +335,10 @@ style,
         if (!interactive || !canApply || isRangeOutOfBounds(draft, minDate, effectiveMaxDate)) return;
         commit(draft);
         setOpen(false);
-        inputRef.current?.focus();
     };
 
     const handleKeyDown = (event) => {
+        if (isComposing(event)) return;
         if (event.key === 'Enter') {
             event.preventDefault();
             if (interactive) commitText();
@@ -351,8 +352,7 @@ style,
         }
     };
 
-    // Leaving the field reads what was typed, including a Tab into the
-    // calendar, which then shows the typed day.
+    // Leaving the field reads what was typed.
     const handleBlur = (event) => {
         commitText();
         onBlur?.(event);
@@ -524,7 +524,7 @@ style,
                                 spacing={spacing}
                                 tabIndex={-1}
                                 className="plus-field-clear"
-                                onMouseDown={(event) => event.preventDefault()}
+                                onMouseDown={pressKeepsFocus}
                                 onClick={() => {
                                     clear();
                                     inputRef.current?.focus();
@@ -580,16 +580,10 @@ style,
                 anchorRef={fieldRef}
                 align={calendarAlign}
                 onClose={close}
+                controlRef={inputRef}
                 preserveFieldFocus
                 hugContent
                 id={popupId}
-                // ui-sdk prevents the Escape that drops a lone first day; any other closes.
-                onKeyDown={(event) => {
-                    if (event.key !== 'Escape' || event.defaultPrevented) return;
-                    event.preventDefault();
-                    close();
-                    inputRef.current?.focus();
-                }}
                 role="dialog"
                 aria-label={effectiveRange ? 'Choose dates' : 'Choose a date'}
                 className={resolvedPresets.length ? 'plus-date-popup plus-date-range-popup' : 'plus-date-popup'}
@@ -625,7 +619,6 @@ style,
                                         onClick={() => {
                                             clear();
                                             setOpen(false);
-                                            inputRef.current?.focus();
                                         }}
                                     >
                                         Clear

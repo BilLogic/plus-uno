@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { useRef, useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { setPlatform } from '@ui-sdk/core/testing';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Breadcrumb, ButtonItem, DropdownMenu, PanelOverlay } from '@/components';
@@ -463,6 +464,44 @@ describe('Frame raised Sidebar on ui-sdk', () => {
         await waitFor(() => expect(screen.getByRole('button', { name: 'Open sidebar' })).toHaveFocus());
     });
 
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves Escape to an unfinished word, in the Sidebar or on the page: %s', async (_, init) => {
+        render(
+            <Frame panelStorageKey={null} sidebar={<nav aria-label="Primary"><input aria-label="Find" /></nav>}>
+                <input aria-label="Page field" />
+            </Frame>,
+        );
+        await openSidebar();
+        for (const name of ['Find', 'Page field']) {
+            const input = screen.getByRole('textbox', { name });
+            input.focus();
+            fireEvent.keyDown(input, { key: 'Escape', ...init });
+            await new Promise((resolve) => { setTimeout(resolve, 0); });
+            // The closing Sidebar stays mounted while it leaves; the page toggle comes back at once.
+            expect(screen.queryByRole('button', { name: 'Open sidebar' }), name).toBeNull();
+        }
+        fireEvent.keyDown(screen.getByRole('textbox', { name: 'Page field' }), { key: 'Escape' });
+        await sidebarGone();
+    });
+
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves Escape to an unfinished word on the page beside a floating Panel: %s', async (_, init) => {
+        const onPanelOpenChange = vi.fn();
+        await withWindowWidth(1440, async () => {
+            render(
+                <Frame panelLabel="Session details" panelOpen onPanelOpenChange={onPanelOpenChange} panelStorageKey={null} sidebar={<div>Nav</div>} panel={<input aria-label="Note" />}>
+                    <input aria-label="Page field" />
+                </Frame>,
+            );
+            for (const name of ['Note', 'Page field']) {
+                const input = screen.getByRole('textbox', { name });
+                input.focus();
+                fireEvent.keyDown(input, { key: 'Escape', ...init });
+                expect(onPanelOpenChange, name).not.toHaveBeenCalled();
+            }
+            fireEvent.keyDown(screen.getByRole('textbox', { name: 'Page field' }), { key: 'Escape' });
+            await waitFor(() => expect(onPanelOpenChange).toHaveBeenCalledTimes(1));
+        });
+    });
+
     it('lets Escape close an open menu first, then the Sidebar', async () => {
         drawRaised();
         await openSidebar();
@@ -635,6 +674,74 @@ describe('Frame docked AI panel on ui-sdk', () => {
             window.dispatchEvent(new Event('resize'));
         });
         expect(screen.getByTestId('panel-content')).toBe(content);
+    });
+});
+
+describe('Frame splitter Escape', () => {
+    const draw = async () => {
+        const onPanelOpenChange = vi.fn();
+        withWindowWidth(1440, () => render(
+            <Frame panelLabel="Details" defaultPanelOpen panelStorageKey={null} onPanelOpenChange={onPanelOpenChange} panel={<button type="button">Inside</button>}>
+                <div>Page content</div>
+            </Frame>,
+        ));
+        // The Panel takes focus as it opens; wait, so it does not take it back from the splitter.
+        await waitFor(() => expect(document.querySelector('.plus-frame__panel')).toHaveFocus());
+        const splitter = screen.getByRole('separator', { name: 'Resize panel' });
+        act(() => splitter.focus());
+        return { onPanelOpenChange, splitter };
+    };
+
+    it('puts the width back while a resize key is held, and leaves the Panel open', async () => {
+        const user = userEvent.setup();
+        const { onPanelOpenChange, splitter } = await draw();
+        await user.keyboard('{Shift>}{ArrowLeft>2}{/Shift}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '528');
+        await user.keyboard('{Escape}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '400');
+        expect(splitter).toHaveFocus();
+        expect(onPanelOpenChange).not.toHaveBeenCalled();
+        await user.keyboard('{/ArrowLeft}{Escape}');
+        expect(onPanelOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('keeps the new width and closes the Panel once the keys are up', async () => {
+        const user = userEvent.setup();
+        const { onPanelOpenChange, splitter } = await draw();
+        await user.keyboard('{Home}');
+        await user.keyboard('{Escape}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '320');
+        expect(onPanelOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('does not close the Panel when the Escape that canceled a resize is held', async () => {
+        const user = userEvent.setup();
+        const { onPanelOpenChange, splitter } = await draw();
+        await user.keyboard('{ArrowLeft>}{Escape>3}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '400');
+        expect(onPanelOpenChange).not.toHaveBeenCalled();
+    });
+});
+
+describe('Frame Sidebar shortcut', () => {
+    afterEach(() => setPlatform());
+
+    const press = (init) => fireEvent.keyDown(document.body, { key: '[', ...init });
+    const isDocked = () => Boolean(document.querySelector('.plus-frame--sidebar-docked'));
+
+    it.each(['apple', 'other'])('takes Ctrl+[ and Cmd+[ on %s, once per press, and not with Alt', (platform) => {
+        setPlatform(platform);
+        withWindowWidth(1440, () => render(<Frame sidebar={<div>Nav</div>}><div>Page content</div></Frame>));
+        expect(isDocked()).toBe(true);
+        press({ ctrlKey: true });
+        expect(isDocked()).toBe(false);
+        press({ ctrlKey: true, repeat: true });
+        expect(isDocked()).toBe(false);
+        press({ metaKey: true });
+        expect(isDocked()).toBe(true);
+        press({ ctrlKey: true, altKey: true });
+        press({});
+        expect(isDocked()).toBe(true);
     });
 });
 

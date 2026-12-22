@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useMemo, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { Tree as SdkTree, toggleTreeChecked, visibleTreeRows } from '@ui-sdk/react/tree';
 import ClippedTooltip from '@/lib/ClippedTooltip';
@@ -54,35 +54,6 @@ const flattenAgentOptions = (options, parent = null, result = []) => {
     return result;
 };
 
-const FocusOnOpen = ({ treeRef, nodes, expanded, target }) => {
-    useEffect(() => {
-        const tree = treeRef.current;
-        if (!tree) return;
-        const rows = visibleTreeRows(nodes, expanded);
-        const foundIndex = target !== undefined
-            ? rows.findIndex(({ item }) => item.value === target)
-            : -1;
-        const index = foundIndex >= 0 ? foundIndex : 0;
-        const row = tree.querySelectorAll('[role="treeitem"]')[index];
-        if (!row) return;
-        // preventScroll: the popup is not placed yet and the page would jump.
-        row.focus({ preventScroll: true });
-        const body = row.closest('.plus-listbox-body');
-        if (body) {
-            const rowRect = row.getBoundingClientRect();
-            const bodyRect = body.getBoundingClientRect();
-            if (rowRect.top < bodyRect.top) {
-                body.scrollTop -= bodyRect.top - rowRect.top;
-            } else if (rowRect.bottom > bodyRect.bottom) {
-                body.scrollTop += rowRect.bottom - bodyRect.bottom;
-            }
-        }
-        // Only run on mount when the popup opens.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-    return null;
-};
-
 /** The field's input. It takes the Tooltip's props itself, so the agent layer sits inside it. */
 const FieldInput = ({ agentState, agentActions, ...props }) => useAgentLayer(
     { name: 'tree-select', state: agentState, actions: agentActions },
@@ -124,7 +95,6 @@ const TreeSelect = ({
     const [expanded, setExpanded] = useState([]);
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
-    const treeRef = useRef(null);
 
     const fieldId = useFieldId(id);
     const treeId = `${fieldId}-tree`;
@@ -198,18 +168,7 @@ const TreeSelect = ({
         setIsOpen(true);
     }, [disabled, collection, selectedKeys]);
 
-    const closeAndReturnFocus = useCallback(() => {
-        setIsOpen(false);
-        if (inputRef.current) inputRef.current.focus();
-    }, []);
-
-    const handleClose = useCallback((reason) => {
-        if (reason === 'escape') {
-            closeAndReturnFocus();
-        } else {
-            setIsOpen(false);
-        }
-    }, [closeAndReturnFocus]);
+    const close = useCallback(() => setIsOpen(false), []);
 
     const handleInputClick = () => {
         if (disabled) return;
@@ -238,12 +197,17 @@ const TreeSelect = ({
             value: selectedKeys[0] ?? null,
             onValueChange: (next, details) => {
                 if (next !== null) emitChange(toOriginal(next), details);
-                closeAndReturnFocus();
+                close();
             },
-            onAction: () => closeAndReturnFocus(),
+            onAction: close,
         };
 
-    const focusTarget = selectedKeys.find((key) => byKey.has(key));
+    /** Where focus goes on open: the first picked row, or the first row. */
+    const pickedRow = (surface) => {
+        const target = selectedKeys.find((key) => byKey.has(key));
+        const index = visibleTreeRows(nodes, expanded).findIndex(({ item }) => item.value === target);
+        return surface.querySelectorAll('[role="treeitem"]')[Math.max(index, 0)];
+    };
 
     const agentState = useMemo(() => ({
         value: selectedValues.length === 0 ? null : (isMulti ? selectedValues : selectedValues[0]),
@@ -354,12 +318,13 @@ const TreeSelect = ({
                 <AnchoredListboxSurface
                     open={isOpen}
                     anchorRef={wrapperRef}
-                    onClose={handleClose}
+                    onClose={close}
+                    controlRef={inputRef}
+                    initialFocus={pickedRow}
                     className="plus-tree-select-menu"
                 >
                     <div className="plus-listbox-body">
                         <SdkTree
-                            ref={treeRef}
                             className="plus-listbox-options"
                             id={treeId}
                             aria-label={label ? undefined : props['aria-label']}
@@ -384,14 +349,6 @@ const TreeSelect = ({
                                 spacing={spacing}
                             />
                         </SdkTree>
-                        {isOpen && (
-                            <FocusOnOpen
-                                treeRef={treeRef}
-                                nodes={nodes}
-                                expanded={expanded}
-                                target={focusTarget}
-                            />
-                        )}
                     </div>
                 </AnchoredListboxSurface>
             </div>

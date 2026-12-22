@@ -1,8 +1,9 @@
 import React from 'react';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { Fieldset } from '@/components';
+import { heard } from '@/lib/heard';
 import ColorPicker from './ColorPicker';
 
 describe('ColorPicker', () => {
@@ -134,7 +135,6 @@ describe('ColorPicker', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Custom color' }));
 
         const hexInput = within(dialog).getByRole('textbox', { name: 'Hex' });
-        const status = within(dialog).getByRole('status');
 
         await user.clear(hexInput);
         await user.type(hexInput, '#147D6A{Enter}');
@@ -151,24 +151,35 @@ describe('ColorPicker', () => {
         expect(onValueChange).not.toHaveBeenCalled();
         expect(onValueCommit).not.toHaveBeenCalled();
         expect(hexInput.value.toLowerCase()).toBe('#147d6a');
-        expect(status).toHaveTextContent(/not a color/i);
+        await waitFor(() => expect(heard()).toMatch(/“bluish” is not a color/));
 
         await user.clear(hexInput);
         await user.type(hexInput, '#2a6fb080{Enter}');
         expect(onValueChange).not.toHaveBeenCalled();
         expect(onValueCommit).not.toHaveBeenCalled();
         expect(hexInput.value.toLowerCase()).toBe('#147d6a');
-        expect(status).toHaveTextContent(/not a color/i);
+        await waitFor(() => expect(heard()).toMatch(/“#2a6fb080” is not a color/));
 
-        // Leaving the field refuses wrong text the same way, and a pick clears the message.
+        // Leaving the field refuses wrong text the same way.
         await user.clear(hexInput);
         await user.type(hexInput, 'reddish');
-        expect(status).toBeEmptyDOMElement();
         await user.tab({ shift: true });
         expect(hexInput.value.toLowerCase()).toBe('#147d6a');
-        expect(status).toHaveTextContent('“reddish” is not a color. The color is still Teal, #147d6a.');
-        await user.click(within(dialog).getByRole('option', { name: 'Lime' }));
-        expect(status).toBeEmptyDOMElement();
+        await waitFor(() => expect(heard()).toBe('“reddish” is not a color. The color is still Teal, #147d6a.'));
+    });
+
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('Enter leaves an unfinished word in Hex: %s', async (_, init) => {
+        const user = userEvent.setup();
+        render(<ColorPicker label="School color" defaultValue="#2272ba" />);
+        await user.click(screen.getByRole('button', { name: /School color/ }));
+        await user.click(await screen.findByRole('button', { name: 'Custom color' }));
+        const hexInput = screen.getByRole('textbox', { name: 'Hex' });
+        await user.clear(hexInput);
+        await user.type(hexInput, '青');
+        fireEvent.keyDown(hexInput, { key: 'Enter', ...init });
+        expect(hexInput).toHaveValue('青');
+        fireEvent.keyDown(hexInput, { key: 'Enter' });
+        expect(hexInput.value.toLowerCase()).toBe('#2272ba');
     });
 
     it('puts Hex text back on the first Escape and closes on the second', async () => {
