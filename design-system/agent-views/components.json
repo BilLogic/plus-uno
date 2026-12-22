@@ -11509,7 +11509,7 @@
       "import": "import { Modal } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Modal/Modal.jsx",
-      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
+      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule), or on its Alert dialog when `type=\"confirm\"`. It stays out of the browser's top layer, on the page's `--layer-*` scale. One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
       "props": [
         {
           "name": "id",
@@ -11518,6 +11518,18 @@
           "default": null,
           "values": null,
           "description": "The `id` attribute of the dialog panel.",
+          "deprecated": null
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": "'default'",
+          "values": [
+            "default",
+            "confirm"
+          ],
+          "description": "`confirm` for a Modal that asks one question and waits for its answer: an alert dialog that a press on the Blanket never closes, with focus starting on the safe choice. Switch an open Modal to `confirm` to ask about the Modal itself.",
           "deprecated": null
         },
         {
@@ -11702,7 +11714,7 @@
           "values": [
             "static"
           ],
-          "description": "`true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press.",
+          "description": "`true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. A `confirm` always refuses.",
           "deprecated": null
         },
         {
@@ -11827,6 +11839,8 @@
         "AnatomyActive",
         "WidthStrip",
         "ResponsiveWidth",
+        "ConfirmKeys",
+        "ConfirmSwapped",
         "TierActive",
         "TierDanger",
         "TierTypeName",
@@ -11880,6 +11894,7 @@
       "behavior": {
         "parts": [
           "core",
+          "react/alert-dialog",
           "react/dialog"
         ],
         "uses": [
