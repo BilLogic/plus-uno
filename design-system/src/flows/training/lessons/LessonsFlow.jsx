@@ -83,17 +83,14 @@ const LessonsFlow = ({
             if (returnToOpenerRef.current) {
                 const { lessonId, isTopCard, topAction } = returnToOpenerRef.current;
                 returnToOpenerRef.current = null;
-                // LessonsPage gives no ref to that button, so it is found by its text or role.
-                const elements = rootRef.current?.querySelectorAll('button, [role="button"]') ?? [];
+                // LessonsPage gives no ref to that button, so it is found by its text, or a lesson card by its lesson.
+                const elements = rootRef.current?.querySelectorAll('button') ?? [];
                 let openerBtn = null;
                 if (isTopCard) {
                     openerBtn = Array.from(elements).find((b) => b.textContent?.trim() === topAction);
                 }
                 if (!openerBtn) {
-                    const target = session.lessonsList.find((l) => l.id === lessonId);
-                    openerBtn = Array.from(elements).find((b) => (
-                        b.getAttribute('role') === 'button' && target && b.textContent?.includes(target.title)
-                    ));
+                    openerBtn = Array.from(elements).find((b) => b.dataset.drillRow === String(lessonId));
                 }
                 if (openerBtn) {
                     openerBtn.focus();

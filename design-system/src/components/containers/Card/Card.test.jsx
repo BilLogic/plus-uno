@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Card from './Card';
 
@@ -47,5 +48,34 @@ describe('Card surfaces', () => {
         expect(card()).toHaveClass('plus-container-card--surface-sunken', 'plus-container-card--dragging');
         expect(card().className).not.toMatch(/plus-container-card-pad-/);
         expect(card().querySelector('.plus-container-card-inner')).toBeInTheDocument();
+    });
+});
+
+describe('Card pressed as a whole', () => {
+    it('is a native button with role="button": Tab reaches it, Enter and Space press it once each', async () => {
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+        const onSubmit = vi.fn((event) => event.preventDefault());
+        render(<form onSubmit={onSubmit}><Card role="button" title="Session with Ana" onClick={onClick}>Thu 4:00 PM</Card></form>);
+        const card = screen.getByRole('button', { name: /Session with Ana/ });
+        expect(card.tagName).toBe('BUTTON');
+        expect(card).not.toHaveAttribute('role');
+        await user.tab();
+        expect(card).toHaveFocus();
+        await user.keyboard('{Enter}');
+        expect(onClick).toHaveBeenCalledTimes(1);
+        await user.keyboard(' ');
+        expect(onClick).toHaveBeenCalledTimes(2);
+        await user.click(screen.getByText('Thu 4:00 PM'));
+        expect(onClick).toHaveBeenCalledTimes(3);
+        expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('stays a div with any other role, or with nothing to press', () => {
+        const { container, rerender } = render(<Card role="article" title="Ana Ruiz" onClick={() => {}}>Body</Card>);
+        expect(container.firstElementChild.tagName).toBe('DIV');
+        expect(container.firstElementChild).toHaveAttribute('role', 'article');
+        rerender(<Card role="button" title="Ana Ruiz">Body</Card>);
+        expect(container.firstElementChild.tagName).toBe('DIV');
     });
 });

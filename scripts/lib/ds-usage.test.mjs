@@ -515,6 +515,45 @@ test('patterns: importing container and pattern motion helpers from @/components
     assert.deepEqual(escapesIn({ path: 'prototypes/x/src/App.jsx', text: code }, realCtx), []);
     });
 
+    test('ds/no-raw-control: a clickable non-button in a Flow fails once, whatever the file imports', () => {
+    const inFlow = (jsx, head = '') => escapesIn(
+      { path: 'design-system/src/flows/toolkit/x/X.jsx', text: `${head}import { Button, Card, StatusTag } from '@/components';\nexport const X = () => ${jsx};` },
+      ctx,
+    ).filter((f) => f.rule === 'ds/no-raw-control').map((f) => f.message);
+    const sdk = "import { Button as SdkButton } from '@ui-sdk/react/button';\n";
+    const raw = (tag) => [`click handler on a raw \`<${tag}>\` is not an accessible control`];
+
+    for (const tag of ['div', 'span', 'li', 'tr', 'p', 'img']) assert.deepEqual(inFlow(`<${tag} onClick={go} />`), raw(tag));
+    assert.deepEqual(inFlow('<div onClick={go}>Open</div>', sdk), raw('div'));
+    assert.deepEqual(inFlow('<a onClick={go}>Open</a>'), raw('a'));
+    assert.deepEqual(inFlow('<div role="button" tabIndex={0} onClick={go} onKeyDown={key}>Open</div>'), ['`<div>` with `role="button"` is not a real button']);
+    assert.deepEqual(inFlow('<StatusTag role="button" tabIndex={0} onClick={go}>Open</StatusTag>'), ['`<StatusTag>` with `role="button"` is not a real button']);
+    assert.deepEqual(inFlow('<span role="link" onKeyDown={key}>Open</span>'), ['`<span>` with `role="link"` is not a real link']);
+    assert.deepEqual(inFlow('<Card title="Ana" onClick={go} />'), ['a `<Card>` with `onClick` and no `role="button"` cannot be reached by keyboard']);
+    const nested = ['a `<Card role="button">` is one button, so the control inside it cannot be used'];
+    assert.deepEqual(inFlow('<Card role="button" onClick={go}><Button text="Edit" onClick={edit} /></Card>'), nested);
+    assert.deepEqual(inFlow('<Card role="button" onClick={go}><a href="/x">Edit</a></Card>'), nested);
+    });
+
+    test('ds/no-raw-control: real controls, delegation and keyboard-only handlers pass', () => {
+    const passing = [
+      '<Card role="button" onClick={go}>Ana</Card>',
+      "<Card role={canOpen ? 'button' : undefined} onClick={canOpen ? go : undefined}>Ana</Card>",
+      '<Card onClick={go}><Button text="Open" onClick={go} /></Card>',
+      '<ul onClick={follow}><li><a href="#one">One</a></li></ul>',
+      '<a href="/x" onClick={go}>Open</a>',
+      '<label onClick={go}>Name</label>',
+      '<div onKeyDown={closeOnEscape}><span tabIndex={0}>Tip</span></div>',
+      '<div {...rest}>Body</div>',
+    ];
+    for (const jsx of passing) {
+      assert.deepEqual(escapesIn(
+        { path: 'design-system/src/flows/toolkit/x/X.jsx', text: `import { Button, Card } from '@/components';\nexport const X = ({ rest }) => ${jsx};` },
+        ctx,
+      ).filter((f) => f.rule === 'ds/no-raw-control'), [], jsx);
+    }
+    });
+
     test('ds/no-raw-control: raw form controls and clickable divs fail outside a ui-sdk part', () => {
     const found = escapesIn(
     {

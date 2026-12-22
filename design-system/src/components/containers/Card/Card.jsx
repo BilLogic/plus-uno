@@ -33,6 +33,9 @@ const CardAgent = ({ state, actions, children, ...props }) => useAgentLayer({ na
  *   and the footer sits Card/stack-lg below. The footer hugs the start: one action that
  *   goes somewhere is a link (`appearance="link"`), two are a compact pair with no
  *   Primary, and a card that is all one action is clickable with no buttons.
+ * - **Pressed as a whole**: `role="button"` with `onClick` draws the card as a
+ *   native button, so it takes focus and answers Enter and Space by itself. It
+ *   holds no other control.
  * - The card hugs its content; in a row it stretches to the tallest card.
  * - **Elevation**: a clickable `sunken` or `default` card lifts to Raised on
  *   hover in place and settles to the raised shadow while pressed; a clickable
@@ -82,12 +85,17 @@ const Card = ({
     const Title = headingTag(useHeadingLevel() + 1);
     const hasHeading = title || description || actions;
 
+    // A button inside a form submits it unless it says otherwise. The native element carries the role.
+    const isButton = props.role === 'button' && Boolean(props.onClick);
+    const Root = isButton ? 'button' : 'div';
+
     const cardEl = (
-        <div
+        <Root
             id={id}
             className={classes}
             style={cardStyle}
             {...props}
+            {...(isButton ? { type: 'button', role: undefined } : {})}
         >
             {image && <div className="plus-container-card-image">{image}</div>}
             <div className="plus-container-card-inner">
@@ -106,7 +114,7 @@ const Card = ({
                 </div>
                 {footer && <div className="plus-container-card-footer">{footer}</div>}
             </div>
-        </div>
+        </Root>
     );
 
     if (!props.onClick) return cardEl;
@@ -170,13 +178,20 @@ Card.propTypes = {
     minWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /**
      * Click handler, passed to the card's root element. Its presence adds the
-     * clickable class: a pointer cursor and the hover lift. It adds no role or
-     * tab stop; pass `role` and `tabIndex` for a card clickable as a whole.
+     * clickable class: a pointer cursor and the hover lift. On its own it adds
+     * no way in by keyboard; pass `role="button"` for a card pressed as a whole.
      */
     onClick: PropTypes.func,
     /**
-     * Key handler, passed to the card's root element. A card clickable as a
-     * whole takes Enter and Space here, beside its `role` and `tabIndex`.
+     * With `onClick`, `button` draws the card as a native button: it takes
+     * focus and answers Enter and Space, with no `tabIndex` or `onKeyDown` of
+     * your own. Such a card holds no other control. Any other role goes on the
+     * card's root element.
+     */
+    role: PropTypes.string,
+    /**
+     * Key handler, passed to the card's root element. A card with
+     * `role="button"` needs none for Enter and Space.
      */
     onKeyDown: PropTypes.func,
     /** The card is being dragged: it lifts to the overlay pair */

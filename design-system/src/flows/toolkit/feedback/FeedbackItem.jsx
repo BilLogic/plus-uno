@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 
 import {
     Accordion,
@@ -14,7 +15,6 @@ import {
     StatusTag,
     Tag,
     TextArea,
-    VisuallyHidden,
 } from '@/components';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -90,14 +90,13 @@ export const REPLY_MISSING = 'Enter a reply';
  * The supervisor's note, the tutor's replies under it, then Reply or the
  * reply field. Send reply stays enabled: pressed empty, it marks the field
  * and moves focus into it. Opening the field focuses it; Send reply and
- * Cancel hand focus back to Reply, and a status line reads out the reply sent.
+ * Cancel hand focus back to Reply, and the reply sent is announced.
  */
 const Thread = ({ item, supervisor, tutorName, onReply }) => {
     const [replies, setReplies] = useState([]);
     const [isReplying, setReplying] = useState(false);
     const [draft, setDraft] = useState('');
     const [isMissing, setMissing] = useState(false);
-    const [heard, setHeard] = useState('');
     const rootRef = useRef(null);
     const hasToggled = useRef(false);
     const notes = item.thread ?? [];
@@ -129,7 +128,7 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
             return;
         }
         setReplies((list) => [...list, { id: `reply-${list.length + 1}`, text }]);
-        setHeard(text);
+        announce(text);
         close();
         onReply(item, text);
     };
@@ -173,7 +172,6 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
                     <Button appearance="link" text="Reply" onClick={() => toggle(true)} />
                 </div>
             )}
-            <VisuallyHidden role="status">{heard}</VisuallyHidden>
         </div>
     );
 };
