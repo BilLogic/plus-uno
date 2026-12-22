@@ -87,7 +87,8 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   complete choice (or the empty placeholder). Neither `onChange` nor
   `onValueChange` is called for it.
 - **Agents:** an agent can read the path, the options and whether it is open
-  while the field is closed, and can open, close and set it.
+  while the field is closed, and can open, close and set it. If the person is
+  using another control, focus stays there.
 
 ## Related
 

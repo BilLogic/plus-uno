@@ -96,7 +96,7 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 - **Focus comes back to the field** after a pick, Escape or a press on the empty page; dragging across the page selects its text instead. Tab from the field goes into the open tree, and past it to whatever follows the field, or in a Modal back to its first control.
 - **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
 - **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
-- **Agents can read and set the closed field.** Even while closed, the field exposes its value, flat options list (with parent and disabled state), open state, multiple flag, disabled, invalid, and required flags, along with actions to open, close, and set its value.
+- **Agents can read and set the closed field.** Even while closed, the field exposes its value, flat options list (with parent and disabled state), open state, multiple flag, disabled, invalid, and required flags, along with actions to open, close, and set its value. If the person is using another control, focus stays there.
 
 ## Related
 
