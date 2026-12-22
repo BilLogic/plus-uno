@@ -267,6 +267,8 @@ generator gets a record there, after the ones it reads from.
 
 - **uno-bot bundle (`agents/uno-bot/harness-bundle.md`):** sections, order, `ide-only` stripping and char budgets (`BUDGETS` in `agents/uno-bot/scripts/bundle-harness.mjs`) are exposed in-process through `scripts/lib/bundled-set.mjs` and held by `check:harness-budgets` (cite budgets by key, such as `BUDGETS.constitution`, rather than by number). Rebuild with `node agents/uno-bot/scripts/bundle-harness.mjs` (included in `npm run regenerate`).
 
+- **What an agent reads (`check:build-load`):** each task's route, which is `AGENTS.md`, the docs its row names, and the docs those name in their `Load` or `Source` columns. A pull request that makes a route longer gets a warning that names the files, biggest first, and passes; 2,000 bytes on one route counts as a large jump. The report is in the harness output and on the job summary page. `npm run check:build-load -- --routes` lists every route.
+
 When something needs a fix rather than a refresh, `regenerate` finishes the
 rest, then names it with its check's own report and exits non-zero. When
 `regenerate:browser` stops on a failing story, `check:storybook -- --update` has

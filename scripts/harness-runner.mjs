@@ -288,6 +288,9 @@ function runSpawn(row, { repoRoot, spawn, since }) {
   };
 }
 
+/** The end of the last line: which checks passed with a warning, printed further up. */
+export const warnedNote = (warned) => (warned.length ? `; warnings above from ${warned.map((check) => check.name).join(', ')}` : '');
+
 /**
  * Exit once everything written has left the process. A piped stream drains
  * after `process.exit` would have ended it, which cut long red reports short.
