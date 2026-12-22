@@ -3,11 +3,13 @@
  *
  * A suite of hundreds of passing tests prints hundreds of kilobytes, and the
  * one failing test is lost in it. This keeps each failing test under the names
- * of the tests around it, with its diagnostic, and the closing counts.
+ * of the tests around it, with its diagnostic, and every comment line: node
+ * prints a file's own output as comments, and when a file crashes, the reason is
+ * only there. The closing counts are comments too.
  */
 
 const NOT_OK = /^(\s*)not ok \d+ - (.*)$/;
-const COUNT = /^# (?:tests|pass|fail|cancelled|skipped|duration_ms) /;
+const COMMENT = /^# (?!Subtest: )/;
 
 /**
  * @param {string} output
@@ -31,8 +33,8 @@ export function failuresOnly(output) {
       }
     }
     // A parent fails because a child did: its name is the context, its block repeats the child.
-    kept.push(block.some((line) => /failureType: 'subtestsFailed'/.test(line)) ? lines[i - block.length + 1] : block.join('\n'));
+    kept.push(block.includes(`${indent}  failureType: 'subtestsFailed'`) ? lines[i - block.length + 1] : block.join('\n'));
   }
   if (!kept.length) return output;
-  return `${[...kept, ...lines.filter((line) => COUNT.test(line))].join('\n')}\n`;
+  return `${[...kept, ...lines.filter((line) => COMMENT.test(line))].join('\n')}\n`;
 }

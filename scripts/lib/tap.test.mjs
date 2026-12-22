@@ -32,6 +32,18 @@ test('a red suite keeps the failing test, its reason and the counts, and drops t
   assert.doesNotMatch(cut, /green/);
 });
 
+test('a file that crashes keeps the reason, which node prints only as a comment', (t) => {
+  const cut = failuresOnly(runSuite(t, "test('green', () => {});\nawait import('./nope-missing.mjs');"));
+  assert.match(cut, /not ok \d+ - .*a\.test\.mjs/);
+  assert.match(cut, /Cannot find module .*nope-missing\.mjs/);
+  assert.doesNotMatch(cut, /ok \d+ - green/);
+});
+
+test('a failure that quotes TAP keeps its own diagnostic', (t) => {
+  const cut = failuresOnly(runSuite(t, `test('quotes', () => { throw new Error("first\\n  failureType: 'subtestsFailed'\\nTHE REASON"); });`));
+  assert.match(cut, /THE REASON/);
+});
+
 test('output that names no failing test is kept whole, so a crash is never hidden', () => {
   for (const text of ['src/a.ts(3,1): error TS2304', 'TAP version 13\nok 1 - fine\nSegmentation fault']) {
     assert.equal(failuresOnly(text), text);
