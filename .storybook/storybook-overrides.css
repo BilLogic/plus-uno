@@ -908,84 +908,13 @@ a.sbdocs-a {
 }
 
 /*
- * The component docs page's own tab strip (ADR-025).
- *
- * These tabs used to be Storybook's — `types.TAB` addons drawn in the manager's
- * preview toolbar, which sits in a different document from `<Title />` and so
- * could never render below it. They are now part of the page, and this is their
- * only styling.
- *
- * Scoped entirely under `.sb-ds-docs-tabs`, so the `:not(:where(.docs-story *, .sb-ds-dodont-card *))`
- * fence the heading rules above need does not apply here: nothing in this block
- * selects a bare tag.
+ * The component docs page's own tabs (ADR-025): the PLUS Tabs, laid out as a
+ * full-width column, so each panel is as wide as the page's text.
  */
-/*
- * WHY THE RAIL IS A SHADOW AND THE TABS CARRY NO NEGATIVE MARGIN.
- *
- * `overflow-x: auto` is here so a narrow viewport can scroll a long tab list.
- * But CSS does not let one axis scroll while the other stays `visible`: when
- * either axis is not `visible`, a computed `visible` on the other becomes
- * `auto`. So `overflow-y` was silently `auto` — never authored, and visible in
- * `getComputedStyle`.
- *
- * That mattered because the active underline used to be a 2px `border-bottom`
- * on the tab pulled onto the strip's own border with `margin-bottom: -1px`.
- * The negative margin takes the tab OUT of the strip's content box by 1px, so
- * `scrollHeight` (50) exceeded `clientHeight` (49) and the now-`auto` y-axis
- * drew a vertical scrollbar on every docs page — measured, 15px of the strip's
- * width eaten by the gutter, on a control 50px tall.
- *
- * `overflow-y: hidden` alone is NOT the fix: overflow clips at the padding box,
- * and the tab's border ran 1px past it, so the 2px underline would have painted
- * as 1px. Measured that too before rejecting it.
- *
- * So the rail moved from `border-bottom` to an inset shadow, which paints
- * INSIDE the padding box, and the tabs no longer need to reach outside the box
- * to sit on it. There is now no vertical overflow to scroll or to clip: strip
- * top/bottom/height are byte-identical to before (116/166/50), the underline is
- * still 2px, and `scrollHeight === clientHeight`.
- */
-.sb-ds-docs-tabs__strip {
+.sb-ds-docs-tabs.plus-tabs {
     display: flex;
-    gap: var(--section-stack-lg);
     align-items: stretch;
-    box-shadow: inset 0 -1px 0 var(--ds-border);
-    margin: 0 0 calc(var(--card-pad) * 2);
-    overflow-x: auto;
-    /* Explicit, because `overflow-x: auto` would otherwise compute it to `auto`.
-       Belt and braces: nothing overflows vertically any more, but the next
-       person to add padding or a taller child should not get a scrollbar. */
-    overflow-y: hidden;
-}
-
-.sb-ds-docs-tabs__tab {
-    appearance: none;
-    background: none;
-    border: 0;
-    /* The active underline overlaps the strip's inset rail, so selecting a tab
-       does not nudge the page down. It needs no negative margin to get there:
-       the rail paints inside the strip's padding box, which is where this
-       border already is. See the strip rule above for what the negative margin
-       used to cost. */
-    border-bottom: var(--border-width-selected) solid transparent;
-    padding: var(--stack-lg) 0;
-    color: var(--ds-text-subtle);
-    font: var(--body-lg);
-    letter-spacing: var(--body-lg-tracking);
-    font-family: var(--type-family-heading);
-    font-weight: var(--type-weight-medium);
-    line-height: 1.5;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.sb-ds-docs-tabs__tab:hover {
-    color: var(--ds-text);
-}
-
-.sb-ds-docs-tabs__tab--active {
-    color: var(--ds-link);
-    border-bottom-color: var(--ds-border-selected);
+    gap: calc(var(--card-pad) * 2);
 }
 
 /* The panel is focusable so keyboard users land in the content they just chose;
