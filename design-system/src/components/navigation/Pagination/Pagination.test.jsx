@@ -51,7 +51,7 @@ describe('Pagination', () => {
         expect(row()).toEqual(['1', '2', '3']);
     });
 
-    it.each(['{Enter}', ' '])('opens the focused page with %j and keeps focus on it', async (key) => {
+    it.each(['{Enter}', ' '])('opens a page with %j and keeps focus on it', async (key) => {
         const user = userEvent.setup();
         const onPageChange = vi.fn();
         render(<Pages start={5} pageCount={10} onPageChange={onPageChange} />);

@@ -33,7 +33,7 @@ underneath wherever it has the behavior. Take the first that fits:
    names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
    component, § Use ours instead names it. Use it through its props.
    `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
-   like `Pagination`, are written by hand.
+   like `Avatar`, are written by hand.
 2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
    directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
@@ -75,8 +75,10 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `color-picker` | `ColorPicker` | |
 | `combobox` | `PopupSelect`, `Select`, `TagInput` | |
 | `command` | `CommandMenu` | |
+| `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `file-input` | `FileUpload` | |
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
@@ -87,6 +89,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `navigation-menu` | `NavigationMenu` | |
 | `number-input` | `TextField` | |
 | `otp-input` | `OneTimeCode` | |
+| `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
 | `progress` | `ProgressBar` | |
@@ -250,13 +253,12 @@ differs from the rest of its component's.
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `avatar` | `Avatar`, written by hand |
-| `date-input`, `date-picker` | `DatePicker`, `DateTimePicker` |
+| `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
 | `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
-| `pagination` | `Pagination`, written by hand |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker` |

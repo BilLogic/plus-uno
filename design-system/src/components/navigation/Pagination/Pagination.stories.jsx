@@ -377,7 +377,7 @@ const StepThrough = () => {
 export const StepsInPlace = {
     render: () => <StepThrough />,
     play: async ({ canvasElement }) => {
-        const left = (name) => Math.round(pageOf(canvasElement, name).getBoundingClientRect().left);
+        const left = (name) => pageOf(canvasElement, name).getBoundingClientRect().left;
         const start = { previous: left('Previous'), next: left('Next') };
         for (const name of ['Next', 'Next', 'Next', 'Next', 'Page 6', 'Page 120', 'Page 117', 'Previous', 'Previous', 'Page 1']) {
             await userEvent.click(pageOf(canvasElement, name));
