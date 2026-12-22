@@ -142,9 +142,12 @@ export const Tutor = {
     },
 };
 
-/** At 768 the page is one column with Next 5 days right under Next session; at 1280 the side column sits beside the main one. */
+/**
+ * Wherever the columns stack (768 and 1024) the page is one column with Next 5 days right under
+ * Next session, in the DOM as well as on screen; at 1100 and wider the side column sits beside the main one.
+ */
 export const TestColumnsStackTablet = {
-    name: 'Test: columns stack at 768',
+    name: 'Test: columns stack at 768 and 1024',
     tags: ['!dev'],
     parameters: {
         redline: {
@@ -156,22 +159,33 @@ export const TestColumnsStackTablet = {
         if (navigator.userAgent.includes('jsdom')) return;
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
-        const nextSession = () => canvas.getByTestId('next-session-card').getBoundingClientRect();
-        const nextDays = () => canvas.getByTestId('next-5-days').getBoundingClientRect();
-        const toDo = () => canvas.getByRole('heading', { level: 2, name: 'To do' }).getBoundingClientRect();
-        await withTestViewport(768, 1024, async () => {
-            await waitFor(() => expect(nextDays().top).toBeGreaterThanOrEqual(nextSession().bottom));
-            await waitFor(() => expect(nextDays().bottom).toBeLessThanOrEqual(toDo().top));
-            await waitFor(() => expect(Math.abs(nextDays().width - nextSession().width)).toBeLessThan(1));
-            for (const tile of canvas.getByTestId('next-5-days').querySelectorAll('.plus-home-day-tile')) {
-                await expect(tile.getBoundingClientRect().right).toBeLessThanOrEqual(nextDays().right);
-                await expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth);
-            }
-        });
-        await withTestViewport(1280, 800, async () => {
-            await waitFor(() => expect(nextDays().left).toBeGreaterThanOrEqual(nextSession().right));
-            await waitFor(() => expect(Math.abs(nextDays().top - nextSession().top)).toBeLessThan(1));
-        });
+        const nextSessionEl = () => canvas.getByTestId('next-session-card');
+        const nextDaysEl = () => canvas.getByTestId('next-5-days');
+        const toDoEl = () => canvas.getByRole('heading', { level: 2, name: 'To do' });
+        const nextSession = () => nextSessionEl().getBoundingClientRect();
+        const nextDays = () => nextDaysEl().getBoundingClientRect();
+        const toDo = () => toDoEl().getBoundingClientRect();
+        const follows = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        for (const width of [768, 1024]) {
+            await withTestViewport(width, 1024, async () => {
+                await waitFor(() => expect(nextDays().top).toBeGreaterThanOrEqual(nextSession().bottom));
+                await waitFor(() => expect(nextDays().bottom).toBeLessThanOrEqual(toDo().top));
+                await waitFor(() => expect(Math.abs(nextDays().width - nextSession().width)).toBeLessThan(1));
+                // What a screen reader and the Tab key meet follows the picture.
+                await expect(follows(nextSessionEl(), nextDaysEl())).toBe(true);
+                await expect(follows(nextDaysEl(), toDoEl())).toBe(true);
+                for (const tile of nextDaysEl().querySelectorAll('.plus-home-day-tile')) {
+                    await expect(tile.getBoundingClientRect().right).toBeLessThanOrEqual(nextDays().right);
+                    await expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth);
+                }
+            });
+        }
+        for (const width of [1100, 1280, 1440]) {
+            await withTestViewport(width, 800, async () => {
+                await waitFor(() => expect(nextDays().left).toBeGreaterThanOrEqual(nextSession().right));
+                await waitFor(() => expect(Math.abs(nextDays().top - nextSession().top)).toBeLessThan(1));
+            });
+        }
     },
 };
 
