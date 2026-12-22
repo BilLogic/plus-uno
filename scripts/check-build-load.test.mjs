@@ -181,7 +181,7 @@ test('a new file on the route is named as new, committed or not', () => {
   write(root, { 'docs/extra.md': prose(300) });
   append(root, OVERVIEW, '\nAlways read `docs/extra.md`.\n');
   const uncommitted = printed(root);
-  assert.match(uncommitted, /\+300 bytes {2}docs\/extra\.md \(new on this route\), read for: uno-prototype, Building a screen/);
+  assert.match(uncommitted, /\+300 bytes {2}docs\/extra\.md \(new on this route\), read for: uno-prototype; Building a screen/);
   commit(root, 'grow');
   assert.equal(printed(root), uncommitted);
 });

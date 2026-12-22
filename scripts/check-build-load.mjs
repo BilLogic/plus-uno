@@ -321,7 +321,7 @@ function change({ file, from, was, now }) {
 
 function readFor(tasks, all) {
   if (tasks.length === all) return 'every task';
-  return tasks.length > 3 ? `${tasks.slice(0, 2).join(', ')} and ${tasks.length - 2} more tasks` : tasks.join(', ');
+  return tasks.length > 3 ? `${tasks.slice(0, 2).join('; ')} and ${tasks.length - 2} more tasks` : tasks.join('; ');
 }
 
 /** Tasks the base did not have. Their docs are a choice someone made, not growth. */
