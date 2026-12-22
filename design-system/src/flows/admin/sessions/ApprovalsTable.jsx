@@ -51,8 +51,8 @@ const ROWS_PER_PAGE = 8;
 // Column widths, in steps of the smallest width token, each as narrow as its widest drawn value with the
 // cell's padding: the longest name with its avatar, a weekly change's icon and "Wednesdays 12:50 PM", the
 // "Notice" and "Coverage" headers on one line with their sort icons, the Notice tag ("From Nov 27" with its
-// icon) in To decide, "Unexcused this term" narrower in To decide (wrapping to two lines so Reason gets the
-// width left) and on one line in Automated, and the compact Decide button. Reason sets no width, only a
+// icon) in To decide, the short "Unexcused" header on one line with its sort icon (its full name rides in a
+// Tooltip), and the compact Decide button. Reason sets no width, only a
 // floor that holds its longest word, so the table gives it all the width left beside the selection column; it
 // wraps.
 const WIDTH = {
@@ -60,8 +60,7 @@ const WIDTH = {
     session: 'calc(var(--width-500) * 2.35)',
     notice: 'calc(var(--width-500) * 1.25)',
     noticeQueue: 'calc(var(--width-500) * 1.5)',
-    unexcused: 'calc(var(--width-500) * 2.2)',
-    unexcusedQueue: 'calc(var(--width-500) * 1.5)',
+    unexcused: 'calc(var(--width-500) * 1.45)',
     coverage: 'calc(var(--width-500) * 1.375)',
     decide: 'calc(var(--width-500) * 1.05)',
     reason: 'calc(var(--width-500) * 1.25)',
@@ -751,7 +750,7 @@ const ApprovalsTable = ({
             { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
             { key: 'session', content: 'Session', isSortable: true, width: WIDTH.session },
             { key: 'notice', content: 'Notice', isSortable: true, width: WIDTH.noticeQueue },
-            { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: WIDTH.unexcusedQueue },
+            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: WIDTH.unexcused },
             { key: 'coverage', content: 'Coverage', isSortable: true, width: WIDTH.coverage },
             // Reason wraps, so it can give room back: the table fits a 1280 screen before it scrolls sideways.
             { key: 'reason', content: 'Reason', minWidth: WIDTH.reason },
@@ -837,7 +836,7 @@ const ApprovalsTable = ({
             { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
             { key: 'session', content: 'Session', width: WIDTH.when },
             { key: 'notice', content: 'Notice', isSortable: true, align: 'end', width: WIDTH.notice },
-            { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: WIDTH.unexcused },
+            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: WIDTH.unexcused },
             { key: 'rule', content: 'Rule', width: WIDTH.rule },
             { key: 'decided', content: 'Decided' },
         ],

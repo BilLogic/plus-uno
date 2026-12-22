@@ -19,6 +19,11 @@
 .plus-table-scroll {
     width: 100%;
     overflow-x: auto;
+
+    // A tab stop while it overflows; the ring sits inside, where a frame cannot clip it.
+    &:focus-visible {
+        @include plus-ring(calc(-1 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
+    }
 }
 
 .plus-table-framed {
@@ -71,9 +76,10 @@
     }
 
     // The head row is quiet: a group label (Heading/xxsmall 12/16, muted) over
-    // a stronger rule.
+    // a stronger rule. A header stays on one line.
     thead th {
         height: var(--plus-table-row-height);
+        white-space: nowrap;
         font: var(--heading-xxs);
         letter-spacing: var(--heading-xxs-tracking);
         color: var(--ds-text-subtle);
@@ -426,11 +432,15 @@
     text-align: center;
 }
 
+// A label keeps its whole width, so a column is never narrower than its label,
+// the icons and the padding. Only a truncating label may shrink.
 .plus-table-head-cell-label {
-    min-width: 0;
+    flex: none;
 }
 
 .plus-table-head-cell-label--truncate {
+    flex: 0 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -438,16 +448,6 @@
 
 .plus-table-head-cell--truncate {
     overflow: hidden;
-}
-
-// A header wraps by default. A second line grows the head row, and the cell
-// keeps a small pad above and below so the lines clear the rules.
-.plus-table .plus-table-head-cell--wrap {
-    padding-block: var(--table-pad-y-cell);
-}
-
-.plus-table-head-cell-label:not(.plus-table-head-cell-label--truncate) {
-    overflow-wrap: anywhere;
 }
 
 .plus-table-head-cell.plus-table-cell--align-number {
@@ -468,8 +468,7 @@
 
 .plus-table-head-cell-button {
     appearance: none;
-    // At least a row tall; a header on several lines grows the button, and so
-    // the whole head cell, with it.
+    // A row tall, so the button fills the whole head cell.
     min-height: var(--plus-table-row-height, var(--row-height-md));
     margin: 0;
     padding: var(--table-pad-y-cell) var(--table-pad-x-cell);

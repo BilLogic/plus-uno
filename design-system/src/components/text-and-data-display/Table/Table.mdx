@@ -284,7 +284,7 @@ Use a Static table when people only read it.
 
 <ComponentExample of={StaticTableStories.Overflow} title="Overflow: cells truncate" description="A cell longer than its column keeps one line and ends in an ellipsis; its full text opens in a Tooltip on hover and focus, only while it is clipped." />
 
-<ComponentExample of={StaticTableStories.OverflowWrappedHeader} title="Overflow: header wraps" description={<>A header takes more lines by default and is read whole. One that must stay on one line sets <code>shouldTruncate</code>.</>} />
+<ComponentExample of={StaticTableStories.OverflowOneLineHeader} title="Overflow: header stays on one line" description={<>A long header keeps one line and widens its column; the table scrolls sideways inside its region.</>} />
 
 ### Static table row states
 
@@ -360,11 +360,13 @@ Use a Dynamic table when people act on the rows.
 
 When columns set a `width`, the table is never narrower than its columns add up to: with less room it scrolls sideways inside its region and every column keeps its width. A column without one keeps a minimum, its own `minWidth` when it sets one. Freeze the first column with `isFrozen` to keep it in view while the table scrolls.
 
+Headers stay on one line, and a column is never narrower than its label and sort icon: the table scrolls sideways before a label is cut. Keep the label short. When the full name is longer, set `shortLabel` on the head cell: the short label is drawn, and the full name stays in the Tooltip and the accessible name. A column that is fixed or resized is the exception: its label ends in an ellipsis with its Tooltip, and a person cannot drag it narrower than its label.
+
 <ComponentExample of={DynamicTableStories.Widths} description={<>Under 720 the table scrolls sideways instead of squeezing. Wider, the first column fills the room and the rest size to their content.</>} />
 
 <ComponentExample of={DynamicTableStories.ResizableColumns} title="Resizable columns" description={<>Set <code>isResizable</code> on a head cell to draw a handle on its end edge. Drag it, or focus it and use the arrow keys. The other columns hold still, the last column takes the room that is left, and <code>onColumnWidthsChange</code> gets a px width for every column but the last. Pass <code>columnWidths</code> to own them.</>} />
 
-<ComponentExample of={DynamicTableStories.Overflow} title="Overflow" description={<>A table pages instead of growing: the footer states the range under a pager. A cell too long for its column ends in an ellipsis with a Tooltip while it is clipped, and a link that names the record starts on the cell's text edge; a header wraps onto more lines, and one set to <code>shouldTruncate: true</code> stays on one line.</>} />
+<ComponentExample of={DynamicTableStories.Overflow} title="Overflow" description={<>A table pages instead of growing: the footer states the range under a pager. A cell too long for its column ends in an ellipsis with a Tooltip while it is clipped, and a link that names the record starts on the cell's text edge; a header stays on one line (see Dynamic table widths).</>} />
 
 ### Dynamic table sortable head cells
 
@@ -784,7 +786,7 @@ Row states are layered over each cell's fill, never swapped for it.
 
 ### Let a cell longer than its column end in an ellipsis with a Tooltip.
 
-The Tooltip is on only while the cell is clipped, and the row keeps its height. A header wraps by default; one that must stay on one line sets `shouldTruncate`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The Tooltip is on only while the cell is clipped, and the row keeps its height. A header stays on one line; see Dynamic table widths. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Keep a cell to one line.
 
