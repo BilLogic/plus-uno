@@ -440,6 +440,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/dialog",
           "react/scroll-area"
         ],
@@ -3088,6 +3089,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/listbox",
           "react/popover"
@@ -4517,6 +4519,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/color",
           "react/color-picker",
           "react/field"
@@ -5500,6 +5503,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/calendar",
           "react/field",
           "react/popover",
@@ -6605,6 +6609,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/menu"
         ],
         "uses": [
@@ -7055,8 +7060,7 @@
           "EmptyState",
           "Pagination",
           "Select",
-          "Spinner",
-          "VisuallyHidden"
+          "Spinner"
         ],
         "agent": [],
         "states": [
@@ -7482,11 +7486,12 @@
         "--stack-md"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "Button",
-          "TextArea",
-          "VisuallyHidden"
+          "TextArea"
         ],
         "agent": [
           {
@@ -9300,6 +9305,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/dialog"
         ],
         "uses": [
@@ -10539,6 +10545,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field"
         ],
         "uses": [
@@ -11869,6 +11876,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/dialog"
         ],
         "uses": [
@@ -12053,6 +12061,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/collapsible",
           "react/navigation-menu"
         ],
@@ -13223,6 +13232,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/dialog"
         ],
         "uses": [
@@ -13454,6 +13464,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/hover-card",
           "react/popover"
         ],
@@ -13675,6 +13686,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "core/text-match",
           "react/combobox",
           "react/field",
@@ -14514,6 +14526,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/trigger-menu"
         ],
@@ -14521,8 +14534,7 @@
           "FileItem",
           "GenerativeBorder",
           "IconButton",
-          "Tag",
-          "VisuallyHidden"
+          "Tag"
         ],
         "agent": [
           {
@@ -16420,6 +16432,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "core/text-match",
           "react/autocomplete",
           "react/field",
@@ -16861,6 +16874,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/collapsible"
         ],
         "uses": [
@@ -17750,6 +17764,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "core/text-match",
           "react/combobox",
           "react/field",
@@ -19087,6 +19102,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/popover"
         ],
         "uses": [
@@ -21517,6 +21533,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/textarea"
         ],
@@ -21927,6 +21944,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/input",
           "react/number-input",
@@ -22857,6 +22875,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/tooltip"
         ],
         "uses": [],
@@ -23280,6 +23299,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "core/tree",
           "react/field",
           "react/popover",

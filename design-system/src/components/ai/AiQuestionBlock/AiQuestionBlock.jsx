@@ -258,7 +258,8 @@ const AiQuestionBlock = ({
                     </div>
                 </Card>
             )}
-            {/* Mounted in every state, and outside anything `aria-busy`. */}
+            {/* Mounted in every state, and outside anything `aria-busy`. A region of its own, not ui-sdk's shared
+                one: several questions can be written at once, and the shared one keeps only the last words. */}
             <span className="visually-hidden" role="status">{announcement}</span>
         </div>
     );

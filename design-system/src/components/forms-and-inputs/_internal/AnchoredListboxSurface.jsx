@@ -3,6 +3,7 @@ import { Popover, PopoverContent } from '@ui-sdk/react/popover';
 import { useLayer } from '@/lib/overlay';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen, useOverlayPresence } from '@/lib/overlayMotion';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import './Listbox.scss';
 
 /** Which side of the field the popup lines up with. */
@@ -257,7 +258,7 @@ function AnchoredPopover({
                 }}
                 onMouseDown={(event) => {
                     props.onMouseDown?.(event);
-                    if (preserveFieldFocus) event.preventDefault();
+                    if (preserveFieldFocus) pressKeepsFocus(event);
                 }}
             >
                 {children}

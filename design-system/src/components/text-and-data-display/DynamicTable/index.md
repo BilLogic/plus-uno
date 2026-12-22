@@ -196,7 +196,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/menu`, `react/primitive`. Composes: `Checkbox`, `EmptyState`, `Pagination`, `Select`, `Spinner`, `VisuallyHidden`.
+ui-sdk: `core`, `react/menu`, `react/primitive`. Composes: `Checkbox`, `EmptyState`, `Pagination`, `Select`, `Spinner`.
 States: `isLoading`.
 Events: `onRowsPerPageChange`, `onSetPage`, `onSort`, `onSelectionChange`, `onColumnWidthsChange`.
 

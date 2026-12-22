@@ -13,7 +13,7 @@ const VISIBLE_ACTIONS = 3;
  * are selected: "N selected", then up to three actions with an overflow menu
  * for the rest, all at the start. `DynamicTable` draws it from its
  * `bulkActions`; there is no Clear, since the checkboxes clear the selection.
- * The table's own status announces the count, so this text is not read twice.
+ * The table announces the count, so this text is not read twice.
  */
 const TableBulkActions = ({ count, actions = [], className = '', ...props }) => {
     const shown = actions.slice(0, VISIBLE_ACTIONS);

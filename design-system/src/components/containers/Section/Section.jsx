@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { isComposing } from '@ui-sdk/core';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import Button from '../../buttons/Button';
 import FilterButton from '../../buttons/FilterButton';
@@ -462,7 +463,7 @@ const Section = ({
         detailTriggerRef.current?.focus();
     };
     const handleDetailPanelKeyDown = (event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented || !isDetailOpen) return;
+        if (event.key !== 'Escape' || event.defaultPrevented || !isDetailOpen || isComposing(event)) return;
         // React hears the press before ui-sdk does, so a menu or popup open inside may not have taken it yet: ask.
         if (escapeIsTaken(event.nativeEvent, event.currentTarget)) return;
         event.preventDefault();

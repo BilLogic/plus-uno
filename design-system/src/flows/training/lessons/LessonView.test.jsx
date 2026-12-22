@@ -888,7 +888,7 @@ describe('Training › LessonView', () => {
         it('reveals model answer only on correct option, puts line into live region, and enables Next', async () => {
             const onAnswerChange = vi.fn();
             const user = userEvent.setup();
-            render(
+            const { container } = render(
                 <LessonView
                     lesson={DRAWN_LESSON}
                     question={DRAWN_CHECK_YOURSELF_QUESTION}
@@ -918,8 +918,8 @@ describe('Training › LessonView', () => {
             expect(modelMsg).toBeInTheDocument();
             expect(modelMsg.closest('p')).not.toHaveAttribute('role', 'status');
 
-            // LessonView's single live region receives the line's text
-            expect(screen.getByRole('status')).toHaveTextContent('Right. A small step she can finish raises her expectancy of success.');
+            // LessonView's single live region receives the line's text; ui-sdk's shared one sits outside it, on the body
+            expect(within(container).getByRole('status')).toHaveTextContent('Right. A small step she can finish raises her expectancy of success.');
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
         });
 

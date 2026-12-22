@@ -1,5 +1,6 @@
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
+import { isComposing } from '@ui-sdk/core';
 
 /**
  * The shared overlay module: owns the portal container, the document-wide
@@ -408,7 +409,8 @@ export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEsca
         openDismissibleLayers.add(entry);
         const isLastHost = () => [...openDismissibleLayers].reverse().find((other) => other.isHost && other.anywhere) === entry;
         const onKeyDown = (event) => {
-            if (event.key !== 'Escape') return;
+            // While an input method composes, Escape drops the unfinished word.
+            if (event.key !== 'Escape' || isComposing(event)) return;
             const letGo = letGoEscapes.has(event);
             if (!letGo && (!anywhere || event.defaultPrevented || !isLastHost() || openOverlayCount() > 0)) return;
             if (layerTakesEscape(event, surface, entry)) return;
