@@ -229,15 +229,33 @@ _Avoid_: "variant" for a behavioral state
 **Event**:
 What changes a **State** (a press, Escape or an agent action).
 
+**PLUS component**:
+A component or container `@/components` exports, with the PLUS look and names.
+
+**ui-sdk component**:
+An unstyled component from `@ui-sdk/react`, always named with "ui-sdk" in front, such as the ui-sdk Select.
+_Avoid_: "ui-sdk part" (a **Part** builds one Screen), bare "primitive" (the token tier)
+
+**Twin**:
+The **PLUS component** built on a **ui-sdk component**: `Select` is the twin of the ui-sdk Select.
+_Avoid_: bare "wrapper"
+
+**ui-sdk behavior**:
+Logic ui-sdk provides, such as keyboard focus, shortcuts, undo or drag.
+
+**PLUS behavior**:
+What PLUS adds on top of a **ui-sdk behavior**, which stays as it is, such as one Modal open at a time.
+_Avoid_: "screen-level behavior"
+
 **ui-sdk primitive**:
-An unstyled ui-sdk part that supplies behavior, focus and keyboard handling. The word alone means the token tier, **Primitive**.
+A control built here from **ui-sdk behavior**s with `definePrimitive`, where neither PLUS nor ui-sdk has the component. The word alone means the token tier, **Primitive**.
 
 **Boolean state prop**:
 The name for an on or off **State**: ui-sdk's bare `disabled`, `readOnly`, `required`, `open`, `checked` or `invalid`. `isLoading` and `isSelected` stay for now, and so does `loading` on Dialog and Modal: ui-sdk reports `loading` and `selected` but takes neither as a prop, so the last migration stage picks one spelling.
 _Avoid_: `is…` names like `isDisabled`, `isOpen` or `isChecked`
 
 **ui-sdk**:
-The behavior, drag and agent layer (`@ui-sdk/react`, `@ui-sdk/core`) that new and moved interactive components and drag build on, decided in ADR-055.
+The behavior, drag and agent layer (`@ui-sdk/react`, `@ui-sdk/core`) that interactive **PLUS component**s and drag build on, used directly where no **PLUS component** exists (ADR-055).
 _Avoid_: Bootstrap or React-Bootstrap as a precedent; PLUS ships neither (ADR-042)
 
 **Base UI**:
