@@ -43,7 +43,7 @@ Take both width and color from this table.
 
 ## Focus ring
 
-The focus ring shows keyboard users where they are. It is a ring, never a fill: a filled field looks selected or disabled.
+The focus ring shows keyboard users where they are. It is a ring, never a fill: a filled field looks selected or disabled. Only one shows at a time: while a tag or button inside a field has focus, it shows the ring and the field does not.
 
 | Fact | Rule |
 | --- | --- |

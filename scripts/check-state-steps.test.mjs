@@ -228,7 +228,7 @@ test('Menu item: neutral hovered and pressed, selected neutral ink, focus ring i
 /* ─── Tabs ───────────────────────────────────────────────────────────────── */
 
 const TABS = 'components/navigation/Tabs/Tabs.scss';
-const DEFAULT_TAB = '.plus-tabs--appearance-default .plus-tab';
+const DEFAULT_TAB = '.plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab';
 
 test('Tabs: neutral subtle hovered and pressed on every tab, focus a ring with no fill', () => {
   const hovered = layer('--ds-background-neutral-subtle-hovered');

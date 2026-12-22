@@ -170,7 +170,7 @@ authored half, counted rather than assumed.
 | [TagInput](TagInput/index.md) | 30 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
-| [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
+| [TimePicker](TimePicker/index.md) | 16 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)
