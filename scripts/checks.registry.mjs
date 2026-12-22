@@ -1552,6 +1552,13 @@ export const GENERATED = [
     outputs: ['design-system/agent-views/flows/**'],
   },
   {
+    name: 'Table of PLUS twins of ui-sdk components',
+    generator: 'scripts/generate-plus-twins.mjs',
+    check: 'check:agent',
+    inputs: ['design-system/src/components/**/*.jsx', 'design-system/src/components/**/*.js', 'design-system/src/lib/**/*.jsx', 'design-system/src/lib/**/*.js'],
+    outputs: ['docs/engineering/ui-sdk.md'],
+  },
+  {
     name: 'Lookup index (ds_find, ds_get)',
     generator: 'scripts/generate-ds-index.mjs',
     check: 'check:ds-index',
