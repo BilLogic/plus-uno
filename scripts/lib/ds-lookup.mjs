@@ -128,14 +128,14 @@ export function orientationFor(has = ALL_FEATURES) {
   const number = ['one', 'two', 'three', 'four', 'five'][stages.length - 1];
   return `PLUS design system: the React ${joinAnd(kinds)} every PLUS prototype is built from. A name the lookup does not know does not exist here: propose it rather than write it.
 
-Barrel (import only from here):
+Barrel (import PLUS components only from here):
 - ${BARRELS[0]}: all components and containers (Frame, ${has.frame ? 'which every full page starts from, ' : ''}Page, Section, Card, Table, overlays, Button, TextField, SectionMessage...)
 
 Build in ${number} stages:
 ${stages.map((s, i) => `${i + 1}. ${s.text}`).join('\n')}
 
 Hard rules:
-- ${order.length > 1 ? `${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}; build` : 'Build'} new interactive behavior on @ui-sdk/react styled with tokens, by the ui-sdk skill and docs/engineering/ui-sdk.md.
+${order.length > 1 ? `- ${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}.\n` : ''}- Use the PLUS component if one exists; for interactive behavior no PLUS component has, use ui-sdk directly, styled as PLUS with --ds-* tokens, by the ui-sdk skill and docs/engineering/ui-sdk.md (Pick the path).
 - Props and values come from ds_get, never from memory.
 - Style with semantic or component tokens (ds_tokens); never a literal, never a primitive (--palette-*, --space-<n>).
 - Icons are Font Awesome Free: fa-solid, fa-regular, fa-brands.

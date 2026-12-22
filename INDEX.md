@@ -115,7 +115,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`docs/engineering/operations.md`](docs/engineering/operations.md) | THE standing-automation registry — every cron, scheduled Worker job, webhook and PR gate, with its trigger, owner and a link to its home. |
 | [`docs/engineering/setup.md`](docs/engineering/setup.md) | Aliases, package structure, prototype conventions, token workflow, local preview. |
 | [`docs/engineering/sound.md`](docs/engineering/sound.md) | How code adds a sound — a cell on the motion registry, played through the runtime in design-system/src/sound/. |
-| [`docs/engineering/ui-sdk-parts.md`](docs/engineering/ui-sdk-parts.md) | The PLUS component to use for each thing a person needs to do and each ui-sdk part, including the parts PLUS has not wrapped. |
+| [`docs/engineering/ui-sdk-parts.md`](docs/engineering/ui-sdk-parts.md) | The PLUS component to use for each thing a person needs to do and each ui-sdk component, including those PLUS has no version of. |
 | [`docs/engineering/ui-sdk.md`](docs/engineering/ui-sdk.md) | How to build a new interaction in PLUS with the ui-sdk skill — which path to take, where the installed docs are, what PLUS does differently, and when it is done. |
 
 ## Product and service
@@ -185,7 +185,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`docs/adr/052-dimensions-is-the-one-ladder-and-layout-owns-it.md`](docs/adr/052-dimensions-is-the-one-ladder-and-layout-owns-it.md) | Dimensions is the one rem ladder that every gap, size, radius and stroke reads from; the Layout foundation (Dimensions, Spacing, Grid) owns it. |
 | [`docs/adr/053-gemini-api-key-is-the-canonical-gemini-credential.md`](docs/adr/053-gemini-api-key-is-the-canonical-gemini-credential.md) | uno-bot's Gemini adapter uses the Gemini API key whenever it is set; the Vertex service account is the loud fallback. Supersedes ADR-018. |
 | [`docs/adr/054-flows-replace-specs-and-the-canvas-is-the-redesigns-source.md`](docs/adr/054-flows-replace-specs-and-the-canvas-is-the-redesigns-source.md) | A Flow is one user story as a series of coded screens, a top-level Storybook root built from Core, and it replaces the Specs set; for a redesign the canvas boards plus logged rulings are the source a Flow implements. |
-| [`docs/adr/055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md`](docs/adr/055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md) | ui-sdk (@ui-sdk/core and @ui-sdk/react, pinned) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; supersedes ADR-037 and ADR-046 (2026-12-19) |
+| [`docs/adr/055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md`](docs/adr/055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md) | ui-sdk (@ui-sdk/core and @ui-sdk/react) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; supersedes ADR-037 and ADR-046 (2026-12-19) |
 | [`docs/adr/056-a-container-is-a-component-whose-job-is-arranging-others.md`](docs/adr/056-a-container-is-a-component-whose-job-is-arranging-others.md) | Every Components category is named for its parts' main job; a container's job is holding and arranging other components, Containers are the first Components category, and Table is a component (2026-12-20) |
 | [`docs/adr/overview.md`](docs/adr/overview.md) | One file per architecture decision, each checked against the code rather than ported. |
 

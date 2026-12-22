@@ -194,7 +194,7 @@ what you propose. Filling a gap with invented behavior is a defect, not a draft.
    components and tokens, with new interactive behavior by the **`ui-sdk` skill** (hard rule 5):
    `docs/engineering/ui-sdk.md` picks the path, holds the interaction note
    written before the code, and says when the behavior is done.
-4. **Core candidate.** A local component that another area would use unchanged.
+4. **Core candidate.** A local component on its second use.
    Keep it local so the build proceeds, record the gap in the artifact manifest,
    and file a `uno-maintain` intake for the missing core component (with the
    usual approval for external-estate writes, or recorded as pending in the
