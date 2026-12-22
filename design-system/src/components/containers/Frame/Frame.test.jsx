@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { useRef, useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { setPlatform } from '@ui-sdk/core/testing';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Breadcrumb, ButtonItem, DropdownMenu, PanelOverlay } from '@/components';
@@ -635,6 +636,74 @@ describe('Frame docked AI panel on ui-sdk', () => {
             window.dispatchEvent(new Event('resize'));
         });
         expect(screen.getByTestId('panel-content')).toBe(content);
+    });
+});
+
+describe('Frame splitter Escape', () => {
+    const draw = async () => {
+        const onPanelOpenChange = vi.fn();
+        withWindowWidth(1440, () => render(
+            <Frame panelLabel="Details" defaultPanelOpen panelStorageKey={null} onPanelOpenChange={onPanelOpenChange} panel={<button type="button">Inside</button>}>
+                <div>Page content</div>
+            </Frame>,
+        ));
+        // The Panel takes focus as it opens; wait, so it does not take it back from the splitter.
+        await waitFor(() => expect(document.querySelector('.plus-frame__panel')).toHaveFocus());
+        const splitter = screen.getByRole('separator', { name: 'Resize panel' });
+        act(() => splitter.focus());
+        return { onPanelOpenChange, splitter };
+    };
+
+    it('puts back the width the keys changed, then closes the Panel on the next press', async () => {
+        const user = userEvent.setup();
+        const { onPanelOpenChange, splitter } = await draw();
+        await user.keyboard('{ArrowLeft}{ArrowLeft}{Home}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '320');
+        await user.keyboard('{Escape}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '400');
+        expect(splitter).toHaveFocus();
+        expect(onPanelOpenChange).not.toHaveBeenCalled();
+        await user.keyboard('{Escape}');
+        expect(onPanelOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('closes the Panel at once when the keys changed nothing', async () => {
+        const user = userEvent.setup();
+        const { onPanelOpenChange } = await draw();
+        await user.keyboard('{ArrowLeft}{ArrowRight}{Escape}');
+        expect(onPanelOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('keeps the new width once focus has left the splitter', async () => {
+        const user = userEvent.setup();
+        const { onPanelOpenChange, splitter } = await draw();
+        await user.keyboard('{Home}');
+        expect(splitter).toHaveAttribute('aria-valuenow', '320');
+        act(() => screen.getByRole('button', { name: 'Inside' }).focus());
+        await user.keyboard('{Escape}');
+        expect(onPanelOpenChange).toHaveBeenCalledWith(false);
+    });
+});
+
+describe('Frame Sidebar shortcut', () => {
+    afterEach(() => setPlatform());
+
+    const press = (init) => fireEvent.keyDown(document.body, { key: '[', ...init });
+    const isDocked = () => Boolean(document.querySelector('.plus-frame--sidebar-docked'));
+
+    it.each(['apple', 'other'])('takes Ctrl+[ and Cmd+[ on %s, once per press, and not with Alt', (platform) => {
+        setPlatform(platform);
+        withWindowWidth(1440, () => render(<Frame sidebar={<div>Nav</div>}><div>Page content</div></Frame>));
+        expect(isDocked()).toBe(true);
+        press({ ctrlKey: true });
+        expect(isDocked()).toBe(false);
+        press({ ctrlKey: true, repeat: true });
+        expect(isDocked()).toBe(false);
+        press({ metaKey: true });
+        expect(isDocked()).toBe(true);
+        press({ ctrlKey: true, altKey: true });
+        press({});
+        expect(isDocked()).toBe(true);
     });
 });
 

@@ -1861,7 +1861,7 @@ export const SplitterKeyboardAt1440 = {
 const pointer = (el, type, clientX) => {
     const r = rect(el);
     el.dispatchEvent(new PointerEvent(type, {
-        bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX, clientY: r.top + r.height / 2,
+        bubbles: true, cancelable: true, isPrimary: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX, clientY: r.top + r.height / 2,
     }));
 };
 
@@ -1894,6 +1894,71 @@ export const SplitterDragAt1440 = {
         await expect(panelWidthNow(p)).toBeGreaterThan(320 - 48);
         pointer(splitter, 'pointerup', x2 + 400);
         await waitFor(() => expect(panelWidthNow(p)).toBeCloseTo(320, 0));
+    }),
+};
+
+/** 1440: Escape during a resize, by drag or by keys, puts the width back and leaves the Panel open; the next Escape closes it. */
+export const SplitterEscapeAt1440 = {
+    parameters: { frameWidth: 1440 },
+    render: WithPanel,
+    play: async ({ canvasElement }) => atViewport(1440, async () => {
+        const p = panelParts(canvasElement);
+        await openPanel(p);
+        const splitter = p.splitter();
+        const stored = () => JSON.parse(window.sessionStorage.getItem(PANEL_STORAGE_KEY));
+
+        const x = rect(splitter).left + rect(splitter).width / 2;
+        pointer(splitter, 'pointerdown', x);
+        pointer(splitter, 'pointermove', x + 40);
+        await waitFor(() => expect(panelWidthNow(p), 'the drag narrows it').toBeCloseTo(360, 0));
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(panelWidthNow(p), 'Escape puts the width back').toBeCloseTo(400, 0));
+        await expect(p.landmark(), 'and the Panel stays open').not.toBeNull();
+        pointer(splitter, 'pointermove', x + 80);
+        pointer(splitter, 'pointerup', x + 80);
+        await new Promise((done) => { setTimeout(done, 100); });
+        await expect(panelWidthNow(p), 'the canceled drag is over').toBeCloseTo(400, 0);
+        await expect(stored(), 'nothing new is kept').toEqual({ open: true, width: 400 });
+
+        splitter.focus();
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}{Shift>}{ArrowRight}{/Shift}');
+        await waitFor(() => expect(splitter).toHaveAttribute('aria-valuenow', '320'));
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(splitter, 'Escape puts the keys\' resize back').toHaveAttribute('aria-valuenow', '400'));
+        await expect(p.landmark(), 'and the Panel stays open').not.toBeNull();
+        await expect(splitter, 'with focus where it was').toHaveFocus();
+        await waitFor(() => expect(stored()).toEqual({ open: true, width: 400 }));
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(p.landmark(), 'with no resize to cancel, Escape closes the Panel').toBeNull());
+    }),
+};
+
+/** 1100: the same on a Panel that floats over the Page, where Escape also reaches it from anywhere. */
+export const SplitterEscapeOverlayAt1100 = {
+    parameters: { frameWidth: 1100 },
+    render: WithPanel,
+    args: { panelKind: 'details' },
+    play: async ({ canvasElement }) => atViewport(1100, async () => {
+        const p = panelParts(canvasElement);
+        await openPanel(p);
+        const splitter = p.splitter();
+        const x = rect(splitter).left + rect(splitter).width / 2;
+        pointer(splitter, 'pointerdown', x);
+        pointer(splitter, 'pointermove', x - 60);
+        await waitFor(() => expect(panelWidthNow(p), 'the drag widens it').toBeCloseTo(460, 0));
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(panelWidthNow(p), 'Escape puts the width back').toBeCloseTo(400, 0));
+        pointer(splitter, 'pointerup', x - 60);
+
+        splitter.focus();
+        await userEvent.keyboard('{End}');
+        await waitFor(() => expect(splitter).toHaveAttribute('aria-valuenow', '640'));
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(splitter).toHaveAttribute('aria-valuenow', '400'));
+        await expect(p.landmark(), 'the Panel stays open').not.toBeNull();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(p.landmark(), 'the next Escape closes it').toBeNull());
     }),
 };
 

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
+import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
 import { openOverlayCount, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { useOverlayPresence } from '@/lib/overlayMotion';
@@ -21,6 +22,9 @@ import './Frame.scss';
 
 /** How long a peek survives the pointer leaving it, so a pass between toggle and panel does not drop it. */
 const PEEK_LEAVE_MS = 200;
+
+/** Both keys on every platform: Ctrl+[ works on a Mac beside Cmd+[. */
+const SIDEBAR_SHORTCUT = 'ctrl+[ meta+[';
 
 /** The sessionStorage key the Panel's width and open state are kept under, for this tab. */
 export const PANEL_STORAGE_KEY = 'plus-frame-panel';
@@ -110,7 +114,8 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   and focus run on a ui-sdk `Dialog` written inline in the Frame's row, so a
  *   dock or overlay switch never remounts the Panel's content. Its splitter resizes
  *   it from 320 to 640 (when docked, never past what keeps 720 beside a docked
- *   Sidebar) by drag or keys. Width and open state are kept in sessionStorage.
+ *   Sidebar) by drag or keys, and Escape cancels the resize before it closes the
+ *   Panel. Width and open state are kept in sessionStorage.
  *   A modal leaves it open. Anything inside the Frame opens it through
  *   `usePanelControl`.
  * - A multi-step task runs in the
@@ -161,6 +166,7 @@ const Frame = ({
     const sidebarId = useId();
     const panelId = useId();
     const panelRef = useRef(null);
+    const panelModalRef = useRef(false);
     const panelOpenerRef = useRef(null);
     const panelLeaveTimer = useRef(null);
     const frameWidth = useOwnWidth(frameRef);
@@ -372,14 +378,13 @@ const Frame = ({
     // Ctrl+[ (Cmd+[ on a Mac) toggles the Sidebar.
     useEffect(() => {
         if (!hasSidebar) return undefined;
-        const onKeyDown = (e) => {
+        return registerShortcut(SIDEBAR_SHORTCUT, toggle, {
+            description: 'Show or hide the Sidebar',
+            // A modal pauses the page's shortcuts. The Panel's own modal state keeps this one: the Sidebar takes its place.
+            layer: () => (panelModalRef.current ? panelRef.current : frameRef.current),
             // Under an open modal the Sidebar stays put, as it does for a peek.
-            if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.altKey || e.key !== '[' || openOverlayCount() > 0) return;
-            e.preventDefault();
-            toggle();
-        };
-        document.addEventListener('keydown', onKeyDown);
-        return () => document.removeEventListener('keydown', onKeyDown);
+            when: () => openOverlayCount() === 0,
+        });
     }, [hasSidebar, toggle]);
 
     // Escape closes a raised Sidebar and hands focus to the toggle that is left,
@@ -486,6 +491,7 @@ const Frame = ({
     const panelFullWidth = frameWidth < FRAME_LAYOUT.fullWidthBelow;
     // An overlay AI panel is modal, and a full-width Details Panel under 768 is modal; from 768 up Details stays non-modal so the Page and Sidebar remain usable.
     const panelModal = panelShown && panelOverlay && !panelPeekShown && (panelCanDock(panelKind) || panelFullWidth);
+    panelModalRef.current = panelModal;
     const wasPanelShownRef = useRef(panelShown);
     if (panelShown && !wasPanelShownRef.current && !panelOpenerCapturedRef.current && readyRef.current) {
         const doc = frameRef.current?.ownerDocument ?? document;
@@ -684,13 +690,11 @@ const Frame = ({
         );
     };
 
-    const shortcut = 'Control+[ Meta+[';
-
     // The Page's toggle, drawn while the Sidebar is closed (or only peeking): it opens it.
     const toggleProps = useMemo(() => ({
         ref: toggleRef,
         'aria-controls': raised ? sidebarId : undefined,
-        'aria-keyshortcuts': shortcut,
+        'aria-keyshortcuts': ariaKeyshortcuts(SIDEBAR_SHORTCUT),
         onClick: toggle,
     }), [raised, sidebarId, toggle]);
 
@@ -698,7 +702,7 @@ const Frame = ({
     const closeProps = useMemo(() => ({
         ref: closeRef,
         'aria-controls': sidebarId,
-        'aria-keyshortcuts': shortcut,
+        'aria-keyshortcuts': ariaKeyshortcuts(SIDEBAR_SHORTCUT),
         onClick: toggle,
     }), [sidebarId, toggle]);
 
