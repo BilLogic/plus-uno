@@ -73,7 +73,7 @@ An agent sometimes wants to change many records, such as attendance for a whole 
 | Every change is a row in the one table on screen | In the table | Attendance for the eight students in Period 3, with Period 3 open |
 | In several tables or pages, not in a table, or a mix | In a list beside the page | Attendance for Period 3 and Period 5, with Period 3 open |
 
-- **It never interrupts.** While a person types, or has a menu, popup or Modal open, the review waits. It is checked again before it shows, and it takes focus only when focus is on nothing or on a control the review replaces.
+- **It never interrupts.** While a person types, or has a menu, popup or Modal open, the review waits, then is checked again before it shows. A 2-second pause ends typing, and an empty message box doesn't count, so a person who has just asked sees the review at once. Focus stays in their field, and moves only from a control the review replaces or covers. A review that would cover or replace half-written text waits until they leave the field.
 - **Every change shows its reason**, with its own Keep and Undo, in both views.
 - **Changes to check come first.** The table goes back to its usual order after the review.
 - **One button keeps the routine changes**, and says how many and what: “Keep 6 Present”. There is no “Keep all”.
