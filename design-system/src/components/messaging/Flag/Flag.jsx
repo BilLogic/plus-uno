@@ -1,11 +1,13 @@
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { reportFailure } from '@/lib/reportFailure';
 import { FlagStackContext, useFlagGroupCoordinator, useFlagQueue, useFlagStack } from '@/lib/flagStackMotion';
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
 import { LayoutGroup, animate, motion } from 'motion/react';
 import { createToaster, toastRegion } from '@ui-sdk/core/toast';
+import { toastProgress } from '@ui-sdk/core/renderer';
 import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import CloseButton from '@/components/buttons/CloseButton';
@@ -115,22 +117,40 @@ const FlagItem = ({ agent, surface, ref, ...props }) => {
     return useAgentLayer(agent, <motion.li {...props} ref={surface} />);
 };
 
+/**
+ * The top cap, decorative: ui-sdk's toast progress, so it counts with the flag's own wait, holds with
+ * it, and starts over when the wait does. A timer flag that stays shows it full.
+ */
+const FlagCountdown = ({ counts }) => {
+    const { region } = useContext(FlagRegionContext);
+    region.instance.use(toastProgress);
+    const bar = <ProgressBar value={100} ariaLabel="Time left" />;
+    const counting = usePart(region, 'progress', { id: useContext(FlagIdContext) }, {
+        className: 'plus-flag-timer',
+        'data-counting': 'true',
+        children: bar,
+    }, 'div');
+    return counts ? counting : <div className="plus-flag-timer" aria-hidden="true">{bar}</div>;
+};
 
-/** A default flag's action: a link when it has an `href`, otherwise a link-styled button. */
-const ActionTag = ({ action }) => {
+/**
+ * A flag's action, as ui-sdk's toast action: while its handler's promise runs, the flag's wait holds
+ * and another press does nothing. It leaves closing to the caller, since on a timed action closing
+ * commits the change the action undoes. A link on a default flag, a compact Button on a bold one.
+ */
+const FlagAction = ({ action, bold }) => {
+    const { region } = useContext(FlagRegionContext);
+    const toast = useContext(FlagIdContext);
     const Tag = action.href ? 'a' : 'button';
-    return (
-        <Tag
-            type={action.href ? undefined : 'button'}
-            className="plus-flag-action"
-            href={action.href}
-            target={action.target}
-            onClick={action.onClick}
-            data-agent-confirm={action['data-agent-confirm']}
-        >
-            {action.text}
-        </Tag>
-    );
+    return usePart(region, 'action', { id: useId(), toast, onAction: reportFailure(action.onClick), dismiss: false }, {
+        className: 'plus-flag-action',
+        href: action.href,
+        target: action.target,
+        'data-agent-confirm': action['data-agent-confirm'],
+        ...(bold
+            ? { render: (part, { pending }) => <Button {...part} appearance="subtle" spacing="compact" text={action.text} isLoading={pending} /> }
+            : { type: action.href ? undefined : 'button', children: action.text }),
+    }, Tag);
 };
 
 /**
@@ -369,12 +389,7 @@ const FlagSurface = ({
             className={`plus-flag plus-flag--${flagAppearance}${bold ? ' plus-flag--bold' : ''}${timer ? ' plus-flag--timer' : ''} ${className}`}
             style={mergedStyle}
         >
-            {timer && (
-                // The top cap, decorative: it counts down over `delay` (linear) and pauses with the wait.
-                <div key={item?.toast.version} className="plus-flag-timer" aria-hidden="true" data-counting={counts ? 'true' : undefined}>
-                    <ProgressBar value={100} ariaLabel="Time left" />
-                </div>
-            )}
+            {timer && <FlagCountdown counts={counts} />}
             {/*
               * The icon sits on the title's first line: a box one title line
               * tall, so a wrapping title keeps it on line 1.
@@ -401,23 +416,7 @@ const FlagSurface = ({
                 )}
                 {showDetails && actions && actions.length > 0 && (
                     <div className="plus-flag-actions">
-                        {actions.map((action) => (bold ? (
-                            // Buttons on a bold flag: the PLUS Button, compact, restyled for the fill in Flag.scss.
-                            <Button
-                                key={action.text}
-                                appearance="subtle"
-                                spacing="compact"
-                                className="plus-flag-action"
-                                text={action.text}
-                                href={action.href}
-                                target={action.target}
-                                onClick={action.onClick}
-                                data-agent-confirm={action['data-agent-confirm']}
-                            />
-                        ) : (
-                            // Links on a default flag.
-                            <ActionTag key={action.text} action={action} />
-                        )))}
+                        {actions.map((action) => <FlagAction key={action.text} action={action} bold={bold} />)}
                     </div>
                 )}
             </div>
@@ -465,7 +464,7 @@ Flag.propTypes = {
     title: PropTypes.node.isRequired,
     /** An optional description under the title. */
     children: PropTypes.node,
-    /** Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. `data-agent-confirm` says what an action does when only a person may press it. */
+    /** Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. While `onClick`'s promise runs, the flag waits and another press does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({
         text: PropTypes.string.isRequired,
         href: PropTypes.string,

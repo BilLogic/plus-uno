@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { Button as SdkButton } from '@ui-sdk/react/button';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { Toggle as SdkToggle } from '@ui-sdk/react/toggle';
+import { reportFailure } from '@/lib/reportFailure';
 import AiIcon from '../../ai/AiIcon';
 import Spinner from '../../progress-and-loading/Spinner/Spinner';
 import ButtonContent, { buttonClasses } from './ButtonContent';
@@ -76,17 +77,7 @@ export const Button = ({
     // whatever wraps the button, such as a Tooltip, gets the event a person's click gives.
     // Moving between a boolean and unset rebuilds the element, so a caller passes one or the other throughout.
     const isToggle = typeof isSelected === 'boolean' && role !== 'link' && type === 'button';
-    // ui-sdk keeps a failed action in its own state. The page's error handling still has to hear of it.
-    const handleClick = onClick && ((event, details) => {
-        try {
-            const result = onClick(event, details);
-            result?.then?.(undefined, reportError);
-            return result;
-        } catch (error) {
-            reportError(error);
-            throw error;
-        }
-    });
+    const handleClick = reportFailure(onClick);
     const Part = isToggle ? SdkToggle : SdkButton;
     const partProps = isToggle
         ? {
