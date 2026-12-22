@@ -117,46 +117,107 @@ describe('an agent asks a person before a marked action', () => {
     });
 });
 
-describe('a marked action inside something open', () => {
-    const Remove = ({ onRemove, onClose }) => {
+describe('a marked action inside the open Modal', () => {
+    const Remove = ({ onRemove, onClose = () => {}, keyboard }) => {
         const [isOpen, setOpen] = useState(true);
         const close = () => { onClose(); setOpen(false); };
         return (
             <Modal
-                type="confirm"
+                type="default"
                 open={isOpen}
                 title="Remove Ben?"
                 onClose={close}
+                keyboard={keyboard}
+                secondaryButton={{ text: 'Leave', onClick: close }}
                 primaryButton={{ text: 'Remove tutor', appearance: 'danger', onClick: onRemove, 'data-agent-confirm': MARK }}
-            />
+            >
+                <input aria-label="Reason" />
+            </Modal>
         );
     };
-
-    it.each([['Allow', 1], ['Cancel', 0]])('a Modal stays open under the question: %s', async (name, times) => {
-        const agent = start();
+    const askInModal = async (props = {}) => {
+        const agent = props.agent ?? start();
         const onRemove = vi.fn();
         const onClose = vi.fn();
-        render(<Remove onRemove={onRemove} onClose={onClose} />);
-        await screen.findByRole('alertdialog', { name: 'Remove Ben?' });
+        const view = render(<Remove onRemove={onRemove} onClose={onClose} keyboard={props.keyboard} />);
+        await screen.findByRole('dialog', { name: 'Remove Ben?' });
+        fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: 'Moved away' } });
         const done = press(agent, 'Remove tutor');
-        await answer(name);
-        expect((await done).ok).toBe(times === 1);
-        expect(onRemove).toHaveBeenCalledTimes(times);
-        expect(onClose).not.toHaveBeenCalled();
-        expect(screen.getByRole('alertdialog', { name: 'Remove Ben?' })).toBeInTheDocument();
+        const dialog = await question();
+        return { onRemove, onClose, done, dialog, view };
+    };
+    const blankets = () => document.querySelectorAll('.plus-modal-blanket');
+
+    it('asks in the same Modal: one panel, one Blanket, and only Cancel and Allow', async () => {
+        const { done, dialog } = await askInModal();
+        expect(blankets()).toHaveLength(1);
         expect(openOverlayCount()).toBe(1);
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(dialog).toHaveAccessibleDescription(`${MARK}.`);
+        expect(within(dialog).getAllByRole('button').map((each) => each.textContent)).toEqual(['Cancel', 'Allow']);
+        expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+        await answer('Cancel');
+        await done;
     });
 
-    it('Escape answers the question and leaves the Modal open', async () => {
-        const agent = start();
-        const onClose = vi.fn();
-        render(<Remove onRemove={vi.fn()} onClose={onClose} />);
-        await screen.findByRole('alertdialog', { name: 'Remove Ben?' });
-        const done = press(agent, 'Remove tutor');
-        fireEvent.keyDown(within(await question()).getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
+    it.each([
+        ['Cancel', () => answer('Cancel'), true],
+        ['Escape', async () => fireEvent.keyDown(within(await question()).getByRole('button', { name: 'Cancel' }), { key: 'Escape' }), true],
+        ['Escape, where Escape does not close the Modal', async () => fireEvent.keyDown(within(await question()).getByRole('button', { name: 'Cancel' }), { key: 'Escape' }), false],
+    ])('%s brings the content back as it was, with focus on the button the agent tried', async (_, refuse, keyboard) => {
+        const { done, onRemove, onClose } = await askInModal({ keyboard });
+        await refuse();
         expect((await done).ok).toBe(false);
+        expect(onRemove).not.toHaveBeenCalled();
         expect(onClose).not.toHaveBeenCalled();
-        expect(screen.getByRole('alertdialog', { name: 'Remove Ben?' })).toBeInTheDocument();
+        expect(screen.getByRole('dialog', { name: 'Remove Ben?' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Reason' })).toHaveValue('Moved away');
+        expect(screen.getByRole('button', { name: 'Remove tutor' })).toHaveFocus();
+    });
+
+    it('Allow runs it once, on the content that came back', async () => {
+        const { done, onRemove } = await askInModal();
+        await answer('Allow');
+        expect((await done).ok).toBe(true);
+        expect(onRemove).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('textbox', { name: 'Reason' })).toHaveValue('Moved away');
+    });
+
+    it('a press on the Blanket answers nothing', async () => {
+        const { done, onClose } = await askInModal();
+        const [blanket] = blankets();
+        fireEvent.pointerDown(blanket);
+        fireEvent.mouseDown(blanket);
+        fireEvent.click(blanket);
+        expect(screen.getByRole('alertdialog', { name: QUESTION })).toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
+        await answer('Cancel');
+        await done;
+    });
+
+    it('refuses when the Modal leaves the page with the question open', async () => {
+        const { done, onRemove, view } = await askInModal();
+        view.unmount();
+        expect((await done).ok).toBe(false);
+        expect(onRemove).not.toHaveBeenCalled();
+    });
+
+    it('brings the content back when nobody answers in time', async () => {
+        const { done, onRemove } = await askInModal({ agent: startAgentBridge({ ask: askPerson, isPersonThere: () => true, timeout: 200 }) });
+        expect((await done).ok).toBe(false);
+        expect(await screen.findByRole('dialog', { name: 'Remove Ben?' })).toBeInTheDocument();
+        expect(onRemove).not.toHaveBeenCalled();
+    });
+});
+
+describe('how the question looks and where it comes from', () => {
+    it.each([['danger', 'danger'], ['primary', 'primary'], ['default', 'primary']])('Allow for a %s button is %s', async (appearance, tone) => {
+        const agent = start();
+        render(<Button text="Remove tutor" appearance={appearance} data-agent-confirm={MARK} />);
+        const done = press(agent, 'Remove tutor');
+        expect(within(await question()).getByRole('button', { name: 'Allow' })).toHaveClass(`plus-btn--${tone}`);
+        await answer('Cancel');
+        await done;
     });
 
     it('an item in a closed menu, by its own name', async () => {

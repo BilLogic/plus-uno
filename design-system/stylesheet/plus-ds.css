@@ -6112,6 +6112,9 @@
     max-height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
     box-sizing: border-box;
   }
+  .plus-dialog > [hidden] {
+    display: none;
+  }
   .plus-dialog-width-4-col {
     --plus-overlay-span: 4;
   }

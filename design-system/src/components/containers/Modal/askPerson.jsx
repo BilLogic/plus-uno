@@ -1,16 +1,35 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { OverOpenModal } from '@/lib/overlay';
+import { KeepsSidebar, showModalStep } from '@/lib/overlay';
 import Modal from './Modal';
 
-/** What the agent is about to do, in the words on the control. */
-const questionFor = ({ label, action, args }) => {
-    // A menu's item and a message's action are named by the first argument; the label is what holds them.
+/** The words on the control, where the step gives them. A menu's item and a message's action are the first argument; the label is what holds them. */
+const nameOf = ({ label, action, args }) => {
     const isPress = action === 'press' || action === 'choose';
-    const name = isPress && typeof args?.[0] === 'string' ? args[0] : label;
+    return { isPress, name: isPress && typeof args?.[0] === 'string' ? args[0] : label };
+};
+
+/** What the agent is about to do, in the words on the control. */
+const questionFor = (step) => {
+    const { isPress, name } = nameOf(step);
     if (!name) return 'An agent wants to change this page';
     return `An agent wants to ${isPress ? 'press' : 'change'} “${name}”`;
 };
+
+const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
+
+/** The control the step is about: the one marked with this sentence and, where several are, with these words. ui-sdk gives no element. */
+const controlFor = (step) => {
+    const { name } = nameOf(step);
+    const marked = [...document.querySelectorAll('[data-agent-confirm]')].filter((el) => step.confirm.includes(el.dataset.agentConfirm));
+    const el = marked.find((each) => name && each.textContent.includes(name)) ?? marked[0];
+    if (!el || el.matches(FOCUSABLE)) return el ?? null;
+    const inside = [...el.querySelectorAll(FOCUSABLE)];
+    return inside.find((each) => name && each.textContent.includes(name)) ?? inside[0] ?? null;
+};
+
+/** Allow looks as serious as the control it answers for. */
+const toneOf = (control) => (control?.matches('[class*="plus-btn--danger"]') ? 'danger' : 'primary');
 
 /** Calls `onGone` when the Modal around it has finished closing. */
 const WhenGone = ({ onGone, children }) => {
@@ -18,7 +37,7 @@ const WhenGone = ({ onGone, children }) => {
     return children;
 };
 
-const Question = ({ step, signal, onAnswered }) => {
+const Question = ({ title, text, tone, signal, onAnswered }) => {
     const [isOpen, setOpen] = useState(true);
     const isAllowed = useRef(false);
     const answer = useCallback((allowed) => {
@@ -35,40 +54,29 @@ const Question = ({ step, signal, onAnswered }) => {
     }, [signal, answer]);
 
     return (
-        <OverOpenModal>
+        <KeepsSidebar>
             <Modal
                 type="confirm"
                 open={isOpen}
                 width="4-col"
-                title={questionFor(step)}
+                title={title}
                 onClose={() => answer(false)}
                 secondaryButton={{ text: 'Cancel', onClick: () => answer(false) }}
-                primaryButton={{ text: 'Allow', onClick: () => answer(true) }}
-                // Solid, unlike other Modals: this one can lie over an open Modal, whose text would show through.
-                style={{ backgroundColor: 'var(--ds-surface-overlay)' }}
+                primaryButton={{ text: 'Allow', appearance: tone, onClick: () => answer(true) }}
                 data-agent-hidden=""
             >
-                <WhenGone onGone={onGone}>{`${step.confirm}.`}</WhenGone>
+                <WhenGone onGone={onGone}>{text}</WhenGone>
             </Modal>
-        </OverOpenModal>
+        </KeepsSidebar>
     );
 };
 
-/**
- * Asks the person in a PLUS Modal whether an agent may run a marked action.
- * It opens over whatever is open, a Modal included, and the agent can neither
- * read nor press it. Resolves once the Modal has left the page, because a
- * control behind an open one counts as disabled.
- *
- * @param {{ label?: string, action: string, args?: unknown[], confirm: string }} step
- * @param {AbortSignal} signal
- * @returns {Promise<boolean>} true only for Allow
- */
-export const askPerson = (step, signal) => new Promise((resolve) => {
+/** Asks in a Modal of its own. Resolves once it has left the page, because a control behind an open one counts as disabled. */
+const askInOwnModal = (question, signal) => new Promise((resolve) => {
     const root = createRoot(document.createElement('div'));
     root.render(
         <Question
-            step={step}
+            {...question}
             signal={signal}
             // React can't unmount a root from inside its own update.
             onAnswered={(isAllowed) => setTimeout(() => {
@@ -78,3 +86,24 @@ export const askPerson = (step, signal) => new Promise((resolve) => {
         />,
     );
 });
+
+/**
+ * Asks the person whether an agent may run a marked action: as a step inside
+ * the open Modal, whose content comes back afterward, or in a confirm Modal
+ * when none is open. The agent can neither read the question nor press it.
+ *
+ * @param {{ label?: string, action: string, args?: unknown[], confirm: string }} step
+ * @param {AbortSignal} signal
+ * @returns {Promise<boolean>} true only for Allow
+ */
+export const askPerson = (step, signal) => {
+    const control = controlFor(step);
+    const question = { title: questionFor(step), text: `${step.confirm}.`, tone: toneOf(control) };
+    let takeAway = null;
+    const inModal = new Promise((resolve) => {
+        takeAway = showModalStep({ ...question, returnFocus: control, onAnswer: resolve });
+    });
+    if (!takeAway) return askInOwnModal(question, signal);
+    signal.addEventListener('abort', takeAway);
+    return inModal.finally(() => signal.removeEventListener('abort', takeAway));
+};

@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 183,990 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 184,239 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -55,7 +55,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
 | `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,484 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,227 |
+| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,476 |
 | `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,370 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
@@ -2614,6 +2614,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `color-picker` | `ColorPicker` | |
 | `combobox` | `PopupSelect`, `Select`, `TagInput` | |
 | `command` | `CommandMenu` | |
+| `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
 | `hover-card` | `Popup` | |
@@ -2688,7 +2689,7 @@ the two large files by heading.
 | Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
-| Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
+| Call `createAgent()` | Call `startAgentBridge({ ask: askPerson })` from `@/lib/agentBridge`, with `askPerson` from `@/components`, in Storybook and prototypes only. The prototype scaffold already does. It answers for `data-agent-confirm`: a PLUS Modal asks the person |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
 | Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
@@ -2711,8 +2712,8 @@ and `tableBehavior.js`, beside their components.
   state and actions. An action that affects someone else in a way they would
   notice, or that can't be undone, carries `data-agent-confirm`: sending a
   message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
-  your own draft or clearing a filter runs without it. With nobody there to
-  answer, a marked action is refused.
+  your own draft or clearing a filter runs without it. A marked
+  action asks the person in a Modal, and is refused with nobody there.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
   component, so does `npm run check:agent-layer`.
@@ -2735,9 +2736,9 @@ pages cite. With another version installed it fails and prints these steps:
 2. Correct this page where it no longer holds, § What PLUS does differently first.
 3. Run `node --test scripts/ui-sdk-parts.test.mjs`, and place each new ui-sdk
    component it names in `docs/engineering/ui-sdk-parts.md`.
-4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx`: an agent
-   is still refused every action marked `data-agent-confirm`. The marks inside a
-   component rest on ui-sdk's keyed parts (`kind: "key"`).
+4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx src/components/containers/Modal/askPerson.test.jsx`: an agent
+   still can't run an action marked `data-agent-confirm` without a person's yes.
+   The marks inside a component rest on ui-sdk's keyed parts (`kind: "key"`).
 5. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
    `npm run check:harness` and `cd design-system && npx vitest run`.
 
