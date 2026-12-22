@@ -31,7 +31,8 @@ const safeChoiceIn = (panel) => {
  * Modal container (`@/components`): a Dialog on a Blanket with modal behavior on
  * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
  * blanket-press rule), or on its Alert dialog when `type="confirm"`. It stays
- * out of the browser's top layer, on the page's `--layer-*` scale. One Modal is open at a time (`useOverlaySlot`).
+ * out of the browser's top layer, on the page's `--layer-*` scale
+ * (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`).
  *
  * `inline` renders the Blanket + Dialog in flow for docs previews and static
  * stages without a portal, focus trap, Escape handling or scroll lock.
@@ -103,7 +104,7 @@ const Modal = ({
         const lostFocus = document.activeElement === null || document.activeElement === document.body;
         // ui-sdk places focus over the page; in place, the button that was pressed left with the old panel.
         if (inline && isOpen && swapped.current && lostFocus) {
-            (isConfirm ? safeChoiceIn(panelRef.current) : panelRef.current?.querySelector('.plus-dialog-close-btn'))?.focus();
+            (isConfirm ? safeChoiceIn(panelRef.current) : panelRef.current?.querySelector('.plus-dialog-close-btn'))?.focus({ preventScroll: true });
         }
     }, [inline, isOpen, isConfirm]);
 
