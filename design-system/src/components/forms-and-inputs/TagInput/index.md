@@ -136,8 +136,8 @@ No blank line is drawn under the last row, and past its maximum height the field
   move through the list.
 - **The tags are a named list.** `TagGroup` is a list named "Selected:" and the
   label, and each × is named `Remove <tag>`.
-- **Changes are announced.** Adding or removing a tag says so in a live
-  region, such as "Music added".
+- **Changes are announced.** Adding or removing a tag says so once, through
+  ui-sdk's announcer, such as "Music added".
 - **Invalid is announced.** The message under the field has `role="alert"`,
   and the entry has `aria-invalid` and is described by it.
 - **Read-only and disabled leave nothing to press.** Neither draws a × or opens

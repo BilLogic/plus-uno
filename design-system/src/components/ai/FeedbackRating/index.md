@@ -43,7 +43,7 @@ Don't: Asking for a reason after a positive rating.
 
 - **A named group of toggle buttons.** Each reports `aria-pressed`, true on the chosen one.
 - **Focus follows the follow-up.** It moves into the field when it opens and back to the chosen button after Send.
-- **The rating is announced.** A polite status says "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
+- **The rating is announced.** ui-sdk's announcer says, politely, "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
 - **The follow-up is optional** and labeled by its question, so it needs no placeholder.
 
 ## Related
@@ -103,7 +103,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own, agent layer only. Composes: `Button`, `TextArea`, `VisuallyHidden`.
+ui-sdk: `core`. Composes: `Button`, `TextArea`.
 Agent layer `feedback-rating`: state `label`, `rating`, `comment`, `asking`; actions `setRating`.
 Events: `onFeedback`.
 

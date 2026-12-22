@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { isComposing } from '@ui-sdk/core';
 import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Select as SdkSelect, SelectTrigger } from '@ui-sdk/react/select';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useLayer } from '@/lib/overlay';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
 import OptionList, { OptionListSurface, comboboxParts, selectParts, toListItems } from '../_internal/OptionList';
@@ -290,7 +292,7 @@ const Select = ({
 
     const handleKeyDown = (event) => {
         if (props.onKeyDown) props.onKeyDown(event);
-        if (event.defaultPrevented || disabled) return;
+        if (event.defaultPrevented || disabled || isComposing(event)) return;
         const typing = typeable && filter;
         if (!live) return;
         if (event.key === 'Delete' && canClear && hasValue && !typing) {
@@ -478,7 +480,7 @@ const Select = ({
                     spacing={spacing}
                     tabIndex={-1}
                     className="plus-field-clear"
-                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseDown={pressKeepsFocus}
                     onClick={() => { clear(); controlRef.current?.focus(); }}
                 />
             )}

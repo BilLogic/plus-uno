@@ -9,6 +9,7 @@ import {
 } from '@ui-sdk/react/tree';
 import { createTreeCollection, treeDataNodes } from '@ui-sdk/core/tree';
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import Spinner from '@/components/progress-and-loading/Spinner/Spinner';
 import { Button } from '@/components/buttons/Button/Button';
 import OptionRow from './OptionRow';
@@ -160,7 +161,7 @@ const TreeRows = ({
                                                             appearance="subtle"
                                                             spacing="compact"
                                                             tabIndex={-1}
-                                                            onMouseDown={(e) => e.preventDefault()}
+                                                            onMouseDown={pressKeepsFocus}
                                                             onClick={() => onRetry?.(item.value)}
                                                         >
                                                             Try again

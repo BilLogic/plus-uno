@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isComposing } from '@ui-sdk/core';
 
 /** What a failed save says when the error carries no message of its own. */
 export const SAVE_FAILED = 'Couldn’t save. Try again.';
@@ -84,6 +85,8 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     }
 
     const onKeyDown = (event) => {
+        // Until an input method finishes a word, Enter and Escape are its keys.
+        if (isComposing(event)) return;
         if (event.key === 'Escape') {
             event.preventDefault();
             cancel();

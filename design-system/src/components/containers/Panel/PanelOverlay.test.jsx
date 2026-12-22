@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { describe, expect, it, vi } from 'vitest';
-import { ButtonItem, DropdownMenu, Select } from '@/components';
+import { ButtonItem, DropdownMenu, Select, TextField } from '@/components';
 import Modal from '../Modal/Modal';
 import { PanelOverlay } from './Panel';
 
@@ -32,6 +32,7 @@ const Host = ({ initialOpen = false, containerKind = 'none', onOpenChange, child
         <div>
             <button type="button" ref={triggerRef} onClick={() => setOpen((value) => !value)}>Open details</button>
             <button type="button">Page button</button>
+            <input aria-label="Page field" />
             <div
                 data-testid="host"
                 ref={(node) => { hostRef.current = node; if (node !== hostNode) setHostNode(node); }}
@@ -112,6 +113,19 @@ describe('PanelOverlay', () => {
         await user.keyboard('{Escape}');
         await waitFor(() => expect(screen.queryByRole('complementary')).toBeNull());
         expect(onOpenChange).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves Escape to an unfinished word, inside it or on the page: %s', async (_, init) => {
+        const { panel } = await openIt({ children: <TextField label="Note" /> });
+        for (const name of ['Note', 'Page field']) {
+            const input = screen.getByRole('textbox', { name });
+            input.focus();
+            fireEvent.keyDown(input, { key: 'Escape', ...init });
+            await new Promise((resolve) => { setTimeout(resolve, 0); });
+            expect(screen.queryByRole('complementary', { name: 'Details' }), name).toBe(panel);
+        }
+        fireEvent.keyDown(screen.getByRole('textbox', { name: 'Page field' }), { key: 'Escape' });
+        await waitFor(() => expect(screen.queryByRole('complementary')).toBeNull());
     });
 
     it('stays open for Escape and presses in a Modal raised from it', async () => {

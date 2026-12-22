@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
-import { Button, ButtonItem, DropdownMenu } from '@/components';
+import { Button, ButtonItem, DropdownMenu, TextField } from '@/components';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import Modal from '../Modal/Modal';
 import Section from './Section';
@@ -114,6 +114,17 @@ describe('Section detail (inline expand)', () => {
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
         expect(trigger).toHaveFocus();
         await waitFor(() => expect(screen.queryByRole('region', { name: 'Ava Thompson' })).toBeNull());
+    });
+
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves Escape to an unfinished word in a field inside the detail: %s', (_, init) => {
+        renderDetail({ defaultDetailOpen: true, detail: <TextField label="Note" /> });
+        const trigger = screen.getByRole('button', { name: /Ava Thompson/ });
+        const note = screen.getByRole('textbox', { name: 'Note' });
+        note.focus();
+        fireEvent.keyDown(note, { key: 'Escape', ...init });
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        fireEvent.keyDown(note, { key: 'Escape' });
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('leaves Escape to a menu open inside the detail, even before focus has moved into the menu', async () => {

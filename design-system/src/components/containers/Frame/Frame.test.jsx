@@ -463,6 +463,44 @@ describe('Frame raised Sidebar on ui-sdk', () => {
         await waitFor(() => expect(screen.getByRole('button', { name: 'Open sidebar' })).toHaveFocus());
     });
 
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves Escape to an unfinished word, in the Sidebar or on the page: %s', async (_, init) => {
+        render(
+            <Frame panelStorageKey={null} sidebar={<nav aria-label="Primary"><input aria-label="Find" /></nav>}>
+                <input aria-label="Page field" />
+            </Frame>,
+        );
+        await openSidebar();
+        for (const name of ['Find', 'Page field']) {
+            const input = screen.getByRole('textbox', { name });
+            input.focus();
+            fireEvent.keyDown(input, { key: 'Escape', ...init });
+            await new Promise((resolve) => { setTimeout(resolve, 0); });
+            // The closing Sidebar stays mounted while it leaves; the page toggle comes back at once.
+            expect(screen.queryByRole('button', { name: 'Open sidebar' }), name).toBeNull();
+        }
+        fireEvent.keyDown(screen.getByRole('textbox', { name: 'Page field' }), { key: 'Escape' });
+        await sidebarGone();
+    });
+
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves Escape to an unfinished word on the page beside a floating Panel: %s', async (_, init) => {
+        const onPanelOpenChange = vi.fn();
+        await withWindowWidth(1440, async () => {
+            render(
+                <Frame panelLabel="Session details" panelOpen onPanelOpenChange={onPanelOpenChange} panelStorageKey={null} sidebar={<div>Nav</div>} panel={<input aria-label="Note" />}>
+                    <input aria-label="Page field" />
+                </Frame>,
+            );
+            for (const name of ['Note', 'Page field']) {
+                const input = screen.getByRole('textbox', { name });
+                input.focus();
+                fireEvent.keyDown(input, { key: 'Escape', ...init });
+                expect(onPanelOpenChange, name).not.toHaveBeenCalled();
+            }
+            fireEvent.keyDown(screen.getByRole('textbox', { name: 'Page field' }), { key: 'Escape' });
+            await waitFor(() => expect(onPanelOpenChange).toHaveBeenCalledTimes(1));
+        });
+    });
+
     it('lets Escape close an open menu first, then the Sidebar', async () => {
         drawRaised();
         await openSidebar();

@@ -153,7 +153,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar`
 
 ## Behavior
 
-ui-sdk: `react/collapsible`, `react/navigation-menu`. Composes: `Button`, `Icon`, `IconButton`, `LinkButton`.
+ui-sdk: `core`, `react/collapsible`, `react/navigation-menu`. Composes: `Button`, `Icon`, `IconButton`, `LinkButton`.
 Agent layer `link`: state `href`, `current`.
 Events: `onValueChange`.
 
