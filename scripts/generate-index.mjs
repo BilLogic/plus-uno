@@ -138,7 +138,7 @@ if (missing.length) {
 const prev = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : null;
 if (CHECK) {
   if (prev !== doc) {
-    console.error('✗ INDEX.md is stale — run `npm run generate:index`.');
+    console.error('✗ INDEX.md is stale — run `npm run regenerate`.');
     process.exit(1);
   }
   console.log(`✓ INDEX.md up to date (${count} documents)`);

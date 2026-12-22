@@ -258,7 +258,7 @@ function main() {
     }
     const current = fs.existsSync(OUT_REGISTRY) ? fs.readFileSync(OUT_REGISTRY, 'utf8') : '';
     if (current !== serialized) {
-      console.error('✗ component-registry.json is stale. Run `npm run generate:component-registry`.');
+      console.error('✗ component-registry.json is stale. Run `npm run regenerate`.');
       process.exit(1);
     }
     console.log(`✓ component-registry.json up to date (${entries.length} components, ${patternCount} patterns).`);

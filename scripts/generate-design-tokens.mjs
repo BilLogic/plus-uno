@@ -45,7 +45,7 @@ export function run({ repoRoot = ROOT } = {}) {
       const abs = join(repoRoot, path);
       return !existsSync(abs) || NORM(readFileSync(abs, 'utf8')) !== content;
     })
-    .map(({ path }) => ({ file: path, message: 'is stale or missing — run: npm run generate:design-tokens' }));
+    .map(({ path }) => ({ file: path, message: 'is stale or missing — run: npm run regenerate' }));
 }
 
 export const summary = () => `${artifacts().length} token ladder files match the plan`;
