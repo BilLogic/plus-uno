@@ -34,11 +34,11 @@ describe('Spotlight', () => {
         expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull();
     });
 
-    it('calls onDismiss when the dismiss control is clicked', async () => {
+    it('calls onOpenChange when the dismiss control is clicked', async () => {
         const onDismiss = vi.fn();
-        const { getByRole } = renderSpotlight({ onDismiss });
+        const { getByRole } = renderSpotlight({ onOpenChange: onDismiss });
         getByRole('button', { name: 'Dismiss' }).click();
-        expect(onDismiss).toHaveBeenCalled();
+        expect(onDismiss).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'close-press', event: expect.anything() }));
     });
 
     it('renders the step count when given', () => {
@@ -82,7 +82,7 @@ describe('SpotlightAction', () => {
 });
 
 describe('Spotlight dismissal, target forms, and agent layer', () => {
-    it('calls onDismiss on Escape and outside press when dismissible, and ignores them when dismissible={false}', async () => {
+    it('calls onOpenChange on Escape and outside press when dismissible, and ignores them when dismissible={false}', async () => {
         const user = userEvent.setup();
         const onDismiss = vi.fn();
         function Controlled({ dismissible }) {
@@ -96,7 +96,7 @@ describe('Spotlight dismissal, target forms, and agent layer', () => {
                         headline="Tip"
                         open={open}
                         dismissible={dismissible}
-                        onDismiss={() => { onDismiss(); setOpen(false); }}
+                        onOpenChange={(open, details) => { if (open) return; onDismiss(details.reason); setOpen(false); }}
                     >
                         Body
                     </Spotlight>
@@ -106,10 +106,12 @@ describe('Spotlight dismissal, target forms, and agent layer', () => {
         const { rerender } = render(<Controlled key="1" dismissible />);
         await user.keyboard('{Escape}');
         expect(onDismiss).toHaveBeenCalledTimes(1);
+        expect(onDismiss).toHaveBeenLastCalledWith('escape-key');
 
         rerender(<Controlled key="2" dismissible />);
         await user.click(screen.getByRole('button', { name: 'Outside' }));
         expect(onDismiss).toHaveBeenCalledTimes(2);
+        expect(onDismiss).toHaveBeenLastCalledWith('outside-press');
 
         rerender(<Controlled key="3" dismissible={false} />);
         await user.keyboard('{Escape}');
@@ -137,10 +139,10 @@ describe('Spotlight dismissal, target forms, and agent layer', () => {
         el.remove();
     });
 
-    it('exposes name and open to a ui-sdk agent, and calls onDismiss when closed by setOpen(false)', async () => {
+    it('exposes name and open to a ui-sdk agent, and calls onOpenChange when closed by setOpen(false)', async () => {
         const agent = createAgent();
         const onDismiss = vi.fn();
-        renderSpotlight({ onDismiss });
+        renderSpotlight({ onOpenChange: onDismiss });
         const entry = agent.snapshot().find((item) => item.component === 'popover');
         expect(entry).toBeDefined();
         expect(entry.open).toBe(true);

@@ -54,7 +54,6 @@ const SegmentedControl = ({
     value,
     defaultValue,
     onValueChange,
-    onChange,
     spacing = 'default',
     shouldFitContainer = false,
     disabled = false,
@@ -69,11 +68,6 @@ const SegmentedControl = ({
         warn(`${options.length} segments is more than ${limit}; use Tabs or a Select for a longer list.`);
     }
     if (!label) warn('`label` names the group for assistive technology; pass it.');
-
-    const handleValueChange = (next, details) => {
-        onValueChange?.(next, details);
-        onChange?.(next);
-    };
 
     const renderSegment = (option) => {
         const glyph = option.icon
@@ -100,7 +94,7 @@ const SegmentedControl = ({
         <SdkSegmentedControl
             value={value}
             defaultValue={value === undefined ? defaultValue ?? options.find((o) => !isOff(o))?.value : undefined}
-            onValueChange={handleValueChange}
+            onValueChange={onValueChange}
             disabled={disabled}
             aria-label={label}
             className={clsx(
@@ -139,8 +133,6 @@ SegmentedControl.propTypes = {
     defaultValue: PropTypes.string,
     /** Called with `(value, details)` when a different segment is picked. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Called with the chosen segment's value; use `onValueChange`. */
-    onChange: PropTypes.func,
     /** `default` draws a 32 control. `compact` draws 24. */
     spacing: PropTypes.oneOf(SEGMENTED_CONTROL_SPACINGS),
     /** Segments share the width of the container equally, for a narrow slot. */

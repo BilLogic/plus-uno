@@ -22,7 +22,7 @@ Also asked as: matrix question.
 
 Use `ChoiceGrid` when the same question is asked of several items at once, as a matrix with the answer scale in the column headers and one subject per row.
 
-It is fully controlled: `values` is `{ rowId: columnId }` in `radio` mode and `{ rowId: { columnId: boolean } }` in `checkbox` mode, and the component holds no state of its own.
+It is fully controlled: `value` is `{ rowId: columnId }` in `radio` mode and `{ rowId: { columnId: boolean } }` in `checkbox` mode, and the component holds no state of its own.
 
 ## Motion
 
@@ -40,19 +40,19 @@ ChoiceGrid reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### `onValueChange` returns the full next `values` object for both types. {#onvaluechange-returns-the-full-next-values-object-for-both-types}
+### `onValueChange` returns the full next `value` object for both types. {#onvaluechange-returns-the-full-next-value-object-for-both-types}
 
-`onValueChange(nextValues, details)` passes the updated `values` object in both `radio` and `checkbox` modes. The deprecated `onChange` still keeps its two shapes (`(rowId, columnId)` for radio and `(nextValues)` for checkbox).
+`onValueChange(nextValues, details)` passes the updated `value` object in both `radio` and `checkbox` modes.
 
 ```jsx
-<ChoiceGrid type="radio" values={v} rows={rows} columns={cols}
+<ChoiceGrid type="radio" value={v} rows={rows} columns={cols}
             onValueChange={(next) => setV(next)} />
 
-<ChoiceGrid type="checkbox" values={v} rows={rows} columns={cols}
+<ChoiceGrid type="checkbox" value={v} rows={rows} columns={cols}
             onValueChange={(next) => setV(next)} />
 ```
 
-In checkbox mode the merge copies the top level and the row it changes, so the `values` you passed in is left as it was and can be compared against the next one.
+In checkbox mode the merge copies the top level and the row it changes, so the `value` you passed in is left as it was and can be compared against the next one.
 
 ### A radio row cannot be unanswered again. {#a-radio-row-cannot-be-unanswered-again}
 
@@ -107,7 +107,7 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 - `CheckboxGroup`: use when asking a single multi-select question.
 - `Table`: use when displaying data rather than collecting answers.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -157,12 +157,11 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 | `type` | enum | `'radio'` | Type of selection: radio (single) or checkbox (multiple) |
 | `rows` | arrayOf (required) | `[]` | — |
 | `columns` | arrayOf (required) | `[]` | — |
-| `values` | object | `{}` | Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. |
+| `value` | object | — | Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. |
 | `disabled` | bool | `false` | Disable the choice grid |
 | `readOnly` | bool | `false` | Shown and focusable, not changeable. |
 | `size` | enum | — | Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering. |
 | `onValueChange` | func | — | Called with `(nextValues, details)` when any cell changes. |
-| `onChange` | func | — | Deprecated. Radio: `(rowId, columnId)`. Checkbox: `(nextValues)`. Use `onValueChange`. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
 
@@ -178,7 +177,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `react/radio`. Composes: `Checkbox`, `Radio`.
 States: `disabled`, `readOnly`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

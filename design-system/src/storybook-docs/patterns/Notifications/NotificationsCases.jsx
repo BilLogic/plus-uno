@@ -37,7 +37,7 @@ export const FlagTopRightCase = () => {
     const [show, setShow] = useState(true);
     return (
         <TopRight>
-            <Flag icon="circle-check" title="Session logged" autohide={false} open={show} onDismiss={() => setShow(false)}>
+            <Flag icon="circle-check" title="Session logged" autohide={false} open={show} onOpenChange={(open) => !open && setShow(false)}>
                 Maya&apos;s supervisor will see it Friday.
             </Flag>
         </TopRight>
@@ -47,13 +47,13 @@ export const FlagTopRightCase = () => {
 /** Dismissible Flag stack. */
 export const FlagStackCase = () => {
     const [gone, setGone] = useState([]);
-    const dismiss = (id) => () => setGone((prev) => [...prev, id]);
+    const dismiss = (id) => (open) => !open && setGone((prev) => [...prev, id]);
     return (
         <TopRight>
-            <Flag icon="circle-check" title="Note saved" autohide={false} open={!gone.includes('note')} onDismiss={dismiss('note')}>
+            <Flag icon="circle-check" title="Note saved" autohide={false} open={!gone.includes('note')} onOpenChange={dismiss('note')}>
                 Maya can read it now.
             </Flag>
-            <Flag title="Schedule updated" autohide={false} open={!gone.includes('schedule')} onDismiss={dismiss('schedule')}>
+            <Flag title="Schedule updated" autohide={false} open={!gone.includes('schedule')} onOpenChange={dismiss('schedule')}>
                 Thursday moved to 4:30 PM.
             </Flag>
         </TopRight>
@@ -67,14 +67,14 @@ export const FlagWithActionsCase = () => {
     return (
         <TopRight>
             {restored ? (
-                <Flag icon="circle-check" title="Session restored" autohide={false} open={show} onDismiss={() => setShow(false)} />
+                <Flag icon="circle-check" title="Session restored" autohide={false} open={show} onOpenChange={(open) => !open && setShow(false)} />
             ) : (
                 <Flag
                     icon="circle-check"
                     title="Session deleted"
                     autohide={false}
                     open={show}
-                    onDismiss={() => setShow(false)}
+                    onOpenChange={(open) => !open && setShow(false)}
                     actions={[
                         { text: 'Undo', onClick: () => setRestored(true) },
                         { text: 'View sessions', onClick: noop },
@@ -98,7 +98,7 @@ export const FlagUndoCase = () => {
                 timer
                 delay={60000}
                 open={!undone}
-                onDismiss={() => setUndone(true)}
+                onOpenChange={(open) => !open && setUndone(true)}
                 actions={[{ text: 'Undo', onClick: () => setUndone(true) }]}
             />
             <Flag
@@ -106,7 +106,7 @@ export const FlagUndoCase = () => {
                 title="Session restored"
                 autohide={false}
                 open={showRestored}
-                onDismiss={() => setShowRestored(false)}
+                onOpenChange={(open) => !open && setShowRestored(false)}
             />
         </TopRight>
     );
@@ -119,7 +119,7 @@ export const FlagOnPageCase = () => {
         <BrowserWindow address="app.plus.org/sessions" height={WINDOW}>
             <Page header={<DemoPageHeader title="Sessions" description="This week" />}>
                 <TopRight padded={false}>
-                    <Flag icon="circle-check" title="Session logged" autohide={false} open={show} onDismiss={() => setShow(false)}>
+                    <Flag icon="circle-check" title="Session logged" autohide={false} open={show} onOpenChange={(open) => !open && setShow(false)}>
                         Maya&apos;s supervisor will see it Friday.
                     </Flag>
                 </TopRight>

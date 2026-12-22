@@ -38,7 +38,6 @@ const RadioGroup = ({
     value,
     defaultValue,
     onValueChange,
-    onChange,
     leadingText,
     trailingText,
     appearance = 'plain',
@@ -80,7 +79,6 @@ const RadioGroup = ({
         const original = nextStr === null ? null : (valueMap.get(nextStr) ?? nextStr);
         if (!isControlled) setInternalValue(original);
         onValueChange?.(original, details);
-        onChange?.(original);
     };
 
     const renderOption = (opt, index) => {
@@ -220,8 +218,6 @@ RadioGroup.propTypes = {
     defaultValue: optionValueType,
     /** Called with `(value, details)` when the chosen option changes. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Receives the next answer's value; use `onValueChange`. */
-    onChange: PropTypes.func,
     /** Scale end before the options, e.g. "Not at all". Describes the group. */
     leadingText: PropTypes.node,
     /** Scale end after the options, e.g. "Very". Describes the group. */

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { Label } from '@ui-sdk/react/label';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
@@ -100,7 +101,7 @@ const RichTextEditor = ({
     toolbarPreset = 'compact',
     className = '',
     style,
-    onChange,
+    onValueChange: onChange,
     onFocus,
     onBlur,
     ...props
@@ -351,15 +352,13 @@ const RichTextEditor = ({
     return (
         <div id={fieldId} ref={containerRef} className={containerClasses} style={style} {...props}>
             {/*
-              * #329. A `span`, not a `label`. `contentEditable` is not a form
-              * control, so `htmlFor` has nothing to bind to — the same reason
-              * `Rating` names its group with `aria-labelledby`
-              * (#206). The editor points back at this id.
+              * A browser's own label can't reach a `contentEditable` region.
+              * ui-sdk's can, so a press on it puts the caret in the editor.
               */}
             {label && (
-                <span id={labelId} className="plus-rich-text-editor-label">
+                <Label id={labelId} htmlFor={editorId} className="plus-rich-text-editor-label">
                     {label}
-                </span>
+                </Label>
             )}
             {/*
               * One box, one border: the toolbar sits inside it on top, the
@@ -442,7 +441,8 @@ RichTextEditor.propTypes = {
     toolbarPreset: PropTypes.oneOf(['compact', 'full']),
     className: PropTypes.string,
     style: PropTypes.object,
-    onChange: PropTypes.func,
+    /** Called with the new content as HTML after each edit. */
+    onValueChange: PropTypes.func,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func
 };

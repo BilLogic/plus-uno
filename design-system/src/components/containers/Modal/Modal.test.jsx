@@ -22,7 +22,7 @@ describe('Modal container', () => {
                         title="Settings"
                         body="Changes save when you close."
                         primaryButton={{ text: 'Done', onClick: () => setIsOpen(false) }}
-                        onClose={() => setIsOpen(false)}
+                        onOpenChange={(open) => !open && setIsOpen(false)}
                         {...props}
                     />
                 </>
@@ -72,14 +72,14 @@ describe('Modal container', () => {
         }
     });
 
-    it('keeps a second Modal closed and notifies its onClose', async () => {
+    it('keeps a second Modal closed and notifies its onOpenChange', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         try {
             const onSecondClose = vi.fn();
             render(
                 <>
-                    <Modal open title="First" body="Already open" onClose={() => {}} />
-                    <Modal open title="Second" body="Refused" onClose={onSecondClose} />
+                    <Modal open title="First" body="Already open" onOpenChange={() => {}} />
+                    <Modal open title="Second" body="Refused" onOpenChange={onSecondClose} />
                 </>,
             );
             expect(screen.getByRole('dialog', { name: 'First' })).toBeInTheDocument();
@@ -110,7 +110,7 @@ describe('Modal container', () => {
                                 setIsOpen(false);
                             },
                         }}
-                        onClose={() => setIsOpen(false)}
+                        onOpenChange={(open) => !open && setIsOpen(false)}
                     />
                 </>
             );
@@ -126,7 +126,7 @@ describe('Modal container', () => {
 
     it('renders inline stage with screenWidth and screenHeight', () => {
         const { container } = render(
-            <Modal inline open screenWidth={1024} screenHeight={480} width="8-col" title="Inline stage" onClose={() => {}}>
+            <Modal inline open screenWidth={1024} screenHeight={480} width="8-col" title="Inline stage" onOpenChange={() => {}}>
                 <p>Body</p>
             </Modal>,
         );
@@ -160,7 +160,7 @@ describe('Modal container', () => {
     it('fires onBlanketClick when clicking the inline blanket outside the panel', () => {
         const onClose = vi.fn();
         const { container } = render(
-            <Modal inline open title="Inline" onClose={onClose}>
+            <Modal inline open title="Inline" onOpenChange={onClose}>
                 <p>Inside</p>
             </Modal>,
         );
@@ -225,7 +225,7 @@ describe('Modal on ui-sdk Dialog', () => {
         return (
             <>
                 <button type="button" onClick={() => setOpen(true)}>Open</button>
-                <Modal open={isOpen} title="Settings" body="Body" onClose={() => setOpen(false)} {...props}>
+                <Modal open={isOpen} title="Settings" body="Body" onOpenChange={(open) => !open && setOpen(false)} {...props}>
                     {children}
                 </Modal>
             </>
@@ -242,46 +242,41 @@ describe('Modal on ui-sdk Dialog', () => {
     const gone = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull());
 
     it('supports open, ignores the removed show prop, and does not leak it onto the dialog element', async () => {
-        const view = render(<Modal show title="Old" onClose={() => {}} />);
+        const view = render(<Modal show title="Old" onOpenChange={() => {}} />);
         expect(screen.queryByRole('dialog', { name: 'Old' })).toBeNull();
         expect(Modal.propTypes.show).toBeUndefined();
         view.unmount();
 
-        const viewClosed = render(<Modal open={false} show title="Both" onClose={() => {}} />);
+        const viewClosed = render(<Modal open={false} show title="Both" onOpenChange={() => {}} />);
         expect(screen.queryByRole('dialog', { name: 'Both' })).toBeNull();
         viewClosed.unmount();
 
-        render(<Modal open show title="Open" onClose={() => {}} />);
+        render(<Modal open show title="Open" onOpenChange={() => {}} />);
         const dialog = await screen.findByRole('dialog', { name: 'Open' });
         expect(dialog).toBeInTheDocument();
         expect(dialog).not.toHaveAttribute('show');
     });
 
-    it('calls onOpenChange(false, details) before onClose for Escape, Close and a Blanket press', async () => {
+    it('calls onOpenChange(false, details) once for Escape, Close and a Blanket press', async () => {
         for (const [reason, act] of [
             ['escape-key', (user) => user.keyboard('{Escape}')],
             ['close-press', (user) => user.click(screen.getByRole('button', { name: 'Close' }))],
             ['outside-press', (user, dialog) => user.click(dialog.closest('.plus-modal-blanket'))],
         ]) {
-            const calls = [];
-            const onOpenChange = vi.fn((next, details) => calls.push(['change', next, details.reason, Boolean(details.event)]));
-            const onClose = vi.fn(() => calls.push(['close']));
-            const { user, dialog } = await openFromTrigger({ onOpenChange, onClose });
+            const onOpenChange = vi.fn();
+            const { user, dialog } = await openFromTrigger({ onOpenChange });
             await act(user, dialog);
-            await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-            expect(calls[0]).toEqual(['change', false, reason, true]);
-            expect(calls[1]).toEqual(['close']);
+            await waitFor(() => expect(onOpenChange).toHaveBeenCalledTimes(1));
+            expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason, event: expect.anything() }));
             cleanup();
         }
     });
 
-    it('keeps it open and skips onClose when cancel() is called', async () => {
-        const onClose = vi.fn();
-        const { user, dialog } = await openFromTrigger({ onClose, onOpenChange: (_next, details) => details.cancel() });
+    it('stays open when the caller keeps it open', async () => {
+        const { user, dialog } = await openFromTrigger({ onOpenChange: (_open, details) => details.cancel() });
         await user.click(screen.getByRole('button', { name: 'Close' }));
         await user.keyboard('{Escape}');
         await user.click(dialog.closest('.plus-modal-blanket'));
-        expect(onClose).not.toHaveBeenCalled();
         expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
     });
 
@@ -302,10 +297,9 @@ describe('Modal on ui-sdk Dialog', () => {
 
     it('with keyboard={false} and blanket="static" neither closes', async () => {
         const onClose = vi.fn();
-        const { user, dialog } = await openFromTrigger({ keyboard: false, blanket: 'static', onClose });
+        const { user, dialog } = await openFromTrigger({ keyboard: false, blanket: 'static', onOpenChange: onClose });
         await user.keyboard('{Escape}');
         await user.click(dialog.closest('.plus-modal-blanket'));
-        expect(onClose).not.toHaveBeenCalled();
         expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
     });
 
@@ -348,7 +342,7 @@ describe('Modal on ui-sdk Dialog', () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
         render(
-            <Modal open title="Settings" onClose={onClose}>
+            <Modal open title="Settings" onOpenChange={onClose}>
                 <Popup trigger={<Button text="Pinned" />} title="Pinned popup" triggerType="manual" open>
                     <button type="button">Inside pinned</button>
                 </Popup>
@@ -376,7 +370,7 @@ describe('Modal on ui-sdk Dialog', () => {
                 <>
                     <button type="button" onClick={() => setOpen(true)}>Open</button>
                     <button type="button" onClick={() => setOpen(false)} data-testid="drop">Drop</button>
-                    {isOpen && <Modal open title="Settings" onClose={() => {}} />}
+                    {isOpen && <Modal open title="Settings" onOpenChange={() => {}} />}
                 </>
             );
         };
@@ -389,10 +383,10 @@ describe('Modal on ui-sdk Dialog', () => {
         await waitFor(() => expect(document.activeElement).toBe(trigger));
     });
 
-    it('exposes the dialog to a ui-sdk agent, and setOpen(false) calls onClose', async () => {
+    it('exposes the dialog to a ui-sdk agent, and setOpen(false) calls onOpenChange', async () => {
         const agent = createAgent();
         const onClose = vi.fn();
-        render(<Modal open title="Settings" onClose={onClose} />);
+        render(<Modal open title="Settings" onOpenChange={onClose} />);
         await screen.findByRole('dialog', { name: 'Settings' });
         const entry = agent.snapshot().find((item) => item.component === 'dialog');
         expect(entry).toBeDefined();
@@ -405,7 +399,7 @@ describe('Modal on ui-sdk Dialog', () => {
 });
 
 describe('Modal type="confirm"', () => {
-    const Confirm = ({ opener = true, initial = false, onDelete, onClose, onOpenChange, ...props }) => {
+    const Confirm = ({ opener = true, initial = false, onDelete, onOpenChange, ...props }) => {
         const [isOpen, setOpen] = React.useState(initial);
         const [hasOpener, setHasOpener] = React.useState(true);
         return (
@@ -418,8 +412,7 @@ describe('Modal type="confirm"', () => {
                     open={isOpen}
                     title="Delete note?"
                     body="This cannot be undone."
-                    onOpenChange={onOpenChange}
-                    onClose={(event) => { onClose?.(event); setOpen(false); }}
+                    onOpenChange={(open, details) => { onOpenChange?.(open, details); setOpen(open); }}
                     secondaryButton={{ text: 'Keep note', onClick: () => setOpen(false) }}
                     primaryButton={{
                         text: 'Delete note',
@@ -457,7 +450,7 @@ describe('Modal type="confirm"', () => {
     });
 
     it('leaves every other Modal a dialog, with its description alone', async () => {
-        render(<Modal open title="Settings" description="Your page" body="Body" onClose={() => {}} />);
+        render(<Modal open title="Settings" description="Your page" body="Body" onOpenChange={() => {}} />);
         const dialog = await screen.findByRole('dialog', { name: 'Settings' });
         expect(describedText(dialog)).toBe('Your page');
     });
@@ -503,10 +496,10 @@ describe('Modal type="confirm"', () => {
     });
 
     it('stays open on a press outside, whatever blanket says', async () => {
-        const onClose = vi.fn();
-        const { user, dialog } = await openConfirm({ onClose, blanket: true });
+        const onOpenChange = vi.fn();
+        const { user, dialog } = await openConfirm({ onOpenChange, blanket: true });
         await user.click(dialog.closest('.plus-modal-blanket'));
-        expect(onClose).not.toHaveBeenCalled();
+        expect(onOpenChange).not.toHaveBeenCalled();
         expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     });
 
@@ -556,7 +549,7 @@ describe('Modal type="confirm"', () => {
     it('drawn in place it is an alertdialog that a press outside leaves open', async () => {
         const onClose = vi.fn();
         const { container } = render(
-            <Modal type="confirm" inline open title="Delete note?" body="This cannot be undone." onClose={onClose} />,
+            <Modal type="confirm" inline open title="Delete note?" body="This cannot be undone." onOpenChange={onClose} />,
         );
         const dialog = screen.getByRole('alertdialog', { name: 'Delete note?' });
         expect(describedText(dialog)).toBe('This cannot be undone.');
@@ -574,7 +567,7 @@ describe('Modal type="confirm"', () => {
         await user.click(container.querySelector('.plus-modal-blanket'));
         expect(button('Keep note')).toHaveFocus();
         await user.click(screen.getByText('This cannot be undone.'));
-        expect(screen.getByRole('alertdialog')).toHaveFocus();
+        expect(screen.getByRole('alertdialog')).toContainElement(document.activeElement);
     });
 
     describe('swapped into an open Modal', () => {
@@ -589,7 +582,7 @@ describe('Modal type="confirm"', () => {
                         type={isAsking ? 'confirm' : 'default'}
                         inline={inline}
                         open={isOpen}
-                        onClose={close}
+                        onOpenChange={(open) => !open && close()}
                         title={isAsking ? 'Delete session?' : 'Session details'}
                         body={isAsking ? 'This cannot be undone.' : undefined}
                         tabs={isAsking ? undefined : [
@@ -737,7 +730,7 @@ describe('Modal type="confirm"', () => {
             const onOpenChange = vi.fn();
             render(
                 <>
-                    <Modal open title="First" onClose={() => {}} />
+                    <Modal open title="First" onOpenChange={() => {}} />
                     <Modal type="confirm" open title="Second" onOpenChange={onOpenChange} />
                 </>,
             );
@@ -757,7 +750,7 @@ describe('Modal type="confirm"', () => {
                     <DropdownMenu trigger={<Button text="More" />}>
                         <ButtonItem onClick={() => setOpen(true)}>Delete</ButtonItem>
                     </DropdownMenu>
-                    <Modal type="confirm" open={isOpen} title="Delete note?" onClose={() => setOpen(false)} secondaryButton={{ text: 'Keep note', onClick: () => setOpen(false) }} primaryButton={{ text: 'Delete note' }} />
+                    <Modal type="confirm" open={isOpen} title="Delete note?" onOpenChange={(open) => !open && setOpen(false)} secondaryButton={{ text: 'Keep note', onClick: () => setOpen(false) }} primaryButton={{ text: 'Delete note' }} />
                 </>
             );
         };

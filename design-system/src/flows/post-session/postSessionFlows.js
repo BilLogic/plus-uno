@@ -255,7 +255,7 @@ export const SAY_I_DID_NOT_RECORD_THE_SESSION = {
         },
         {
             number: 2,
-            text: 'Toggle on "I did not record this session" (which disables the file upload field) so Next: Students advances to Students.',
+            text: 'Turn on "I did not record this session" (which disables the file upload field) so Next: Students advances to Students.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'SessionInformationDidNotRecord',
             parts: ['Recording upload section'],

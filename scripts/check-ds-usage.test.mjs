@@ -8,7 +8,7 @@ import { REPO_ROOT, contextOf, escapes, expandPaths, fixFiles, inScope, judge, s
 import { loadExceptions } from './lib/exceptions.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
-import { RULES, escapesIn } from './lib/ds-usage.mjs';
+import { RULES, contextFrom, escapesIn } from './lib/ds-usage.mjs';
 import { withLatestJudging } from './eval-ds-usage.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,11 +53,16 @@ test('--fix rewrites a ui-sdk import to its PLUS twin in the file, and what it c
   try {
     fs.copyFileSync(path.join(ROOT, FIXTURES, 'escaping/src/Mute.jsx'), path.join(dir, 'Mute.jsx'));
     fs.writeFileSync(path.join(dir, 'Bar.jsx'), "import { Toolbar } from '@ui-sdk/react/toolbar';\nexport const Bar = () => <Toolbar />;\n");
-    assert.deepEqual(fixFiles(dir, ['Bar.jsx', 'Mute.jsx'], ROOT), [{ file: 'Mute.jsx', sdk: 'toggle', name: 'Button', left: ['onPressedChange'] }]);
+    fs.writeFileSync(path.join(dir, 'Save.jsx'), "import { Button } from '@ui-sdk/react/button';\nexport const Save = ({ busy }) => <Button pending={busy}>Save</Button>;\n");
+    const files = ['Bar.jsx', 'Mute.jsx', 'Save.jsx'];
+    assert.deepEqual(fixFiles(dir, files, ROOT), [
+      { file: 'Mute.jsx', sdk: 'toggle', name: 'Toggle', left: [] },
+      { file: 'Save.jsx', sdk: 'button', name: 'Button', left: ['pending'] },
+    ]);
     const text = fs.readFileSync(path.join(dir, 'Mute.jsx'), 'utf8');
-    assert.match(text, /^import \{ Button \} from '@\/components';$/m);
-    assert.match(text, /<Button isSelected=\{!isSoundOn\} onPressedChange=\{onMute\}>Mute<\/Button>/);
-    assert.deepEqual(escapes(dir, ['Bar.jsx', 'Mute.jsx'], ROOT).map((f) => f.message), ['`Button` has no prop `onPressedChange`']);
+    assert.match(text, /^import \{ Toggle \} from '@\/components';$/m);
+    assert.match(text, /<Toggle pressed=\{!isSoundOn\} onPressedChange=\{onMute\}>Mute<\/Toggle>/);
+    assert.deepEqual(escapes(dir, files, ROOT).map((f) => f.message), ['`Button` has no prop `pending`']);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -383,6 +388,28 @@ export const Good = { render: () => <Page /> };
 export const Bad = { render: () => <div className="shell" /> };`;
   const found = escapesIn({ path: 'Reference.stories.jsx', text: code, page: true }, contextOf(ROOT));
   assert.ok(found.some((f) => f.rule === 'ds/page-starts-from-pattern' && f.level === 'fail' && f.line === 3));
+});
+
+test('a renamed prop fails with its new name', () => {
+  const code = "import { Rating } from '@/components';\nexport default () => <Rating onChange={() => {}} />;";
+  const ctx = contextFrom({ components: { components: [{ name: 'Rating', props: [{ name: 'value' }, { name: 'onValueChange' }] }] }, tokens: { tokens: [] } });
+  const [found] = escapesIn({ path: 'prototypes/demo/src/App.jsx', text: code }, ctx).filter((f) => f.rule === 'ds/no-unknown-prop');
+  assert.equal(found.message, '`Rating` has no prop `onChange`');
+  assert.equal(found.fix, 'name it `onValueChange`');
+});
+
+test('a Toggle given a prop of the on/off setting fails, and the fix names Switch', () => {
+  const ctx = contextOf(ROOT);
+  const run = (tag) => escapesIn({ path: 'prototypes/demo/src/App.jsx', text: `import { Toggle } from '@/components';\nexport default () => ${tag};` }, ctx);
+  for (const prop of ['checked', 'defaultChecked', 'onCheckedChange={save}', 'label="Reminders"', 'readOnly', 'size={16}']) {
+    const [found, ...rest] = run(`<Toggle text="Reminders" ${prop} />`);
+    assert.deepEqual(rest, [], prop);
+    assert.equal(found?.rule, 'ds/no-unknown-prop', prop);
+    assert.match(found.message, /`Toggle` has no prop/);
+    assert.match(found.fix, /`Switch`/, prop);
+  }
+  assert.match(run('<Toggle text="Pin" isPressed />')[0].fix, /did you mean `pressed`/);
+  assert.deepEqual(run('<Toggle text="Pin" pressed={on} onPressedChange={setOn} />'), []);
 });
 
 test('flags old open/close prop names passed to Modal, Popup, and Tooltip, and stays quiet on valid parts', () => {

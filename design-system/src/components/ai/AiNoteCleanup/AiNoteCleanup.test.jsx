@@ -13,7 +13,7 @@ const Page = ({ initial = 'idle' }) => {
     return (
         <>
             <button type="button">Elsewhere</button>
-            <AiNoteCleanup value={note} onChange={setNote} status={status} segments={SEGMENTS} onTidy={() => setStatus('working')} onResolve={() => setStatus('idle')} />
+            <AiNoteCleanup value={note} onValueChange={setNote} status={status} segments={SEGMENTS} onTidy={() => setStatus('working')} onResolve={() => setStatus('idle')} />
             <button type="button" onClick={() => setStatus('review')}>Changes arrive</button>
         </>
     );
@@ -38,7 +38,7 @@ describe('AiNoteCleanup', () => {
     });
 
     it('names the step while working and locks the note', () => {
-        render(<AiNoteCleanup status="working" step={1} value="hermione went quit." onChange={() => {}} />);
+        render(<AiNoteCleanup status="working" step={1} value="hermione went quit." onValueChange={() => {}} />);
         expect(screen.getByRole('status')).toHaveTextContent('Fixing wording only');
         expect(screen.getByRole('textbox', { name: 'Session note' })).toHaveAttribute('readonly');
         expect(screen.queryByRole('button', { name: /Tidy up/ })).toBeNull();
@@ -61,7 +61,7 @@ describe('AiNoteCleanup', () => {
 
     it('never empties the note when a review has nothing in it', () => {
         const onChange = vi.fn();
-        render(<AiNoteCleanup status="review" value="hermione went quit." onChange={onChange} />);
+        render(<AiNoteCleanup status="review" value="hermione went quit." onValueChange={onChange} />);
         expect(screen.queryByRole('button', { name: 'Keep all' })).toBeNull();
         expect(screen.getByRole('textbox', { name: 'Session note' })).toHaveValue('hermione went quit.');
         expect(onChange).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe('AiNoteCleanup for an agent', () => {
     it('reads the note and its changes, and Keep all needs a person', async () => {
         const agent = createAgent();
         const onResolve = vi.fn();
-        render(<AiNoteCleanup status="review" label="Session note" value="hermione went quit." onChange={() => {}} segments={SEGMENTS} onResolve={onResolve} />);
+        render(<AiNoteCleanup status="review" label="Session note" value="hermione went quit." onValueChange={() => {}} segments={SEGMENTS} onResolve={onResolve} />);
         const entry = agent.snapshot().find((item) => item.component === 'ai-note-cleanup');
         expect(entry).toMatchObject({
             label: 'Session note',

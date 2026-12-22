@@ -20,7 +20,7 @@ const text = (copy) => <p style={{ margin: 0, ...typeStyle('body-default'), colo
 
 /** A Modal at a width step, centered in its Blanket at the stand-in screen. */
 export const ModalStage = ({ children, width = '6-col', height = 'hug', screenWidth = SCREEN.width, screenHeight = SCREEN.height, ...modal }) => (
-    <Modal inline open width={width} height={height} screenWidth={screenWidth} screenHeight={screenHeight} onClose={() => {}} {...modal}>
+    <Modal inline="static" open width={width} height={height} screenWidth={screenWidth} screenHeight={screenHeight} onOpenChange={() => {}} {...modal}>
         {children}
     </Modal>
 );
@@ -197,16 +197,14 @@ const PageBehind = () => (
 export const ConfirmOverPanel = () => {
     const [open, setOpen] = useState(true);
     const root = useRef(null);
-    const close = () => {
-        setOpen(false);
-        root.current?.querySelector('.plus-panel .plus-btn--danger')?.focus();
-    };
+    const close = () => setOpen(false);
+    // Drawn open, nothing opened it, so the first close has no control to go back to.
     useEffect(() => {
-        if (open) root.current?.querySelector('.plus-dialog-footer button')?.focus();
+        if (!open) root.current?.querySelector('.plus-panel .plus-btn--danger')?.focus();
     }, [open]);
     return (
         <BrowserWindow address="app.plus.org/students" height={420}>
-            <div ref={root} style={{ position: 'relative', blockSize: '100%' }} onKeyDown={(e) => { if (open && e.key === 'Escape') close(); }}>
+            <div ref={root} style={{ position: 'relative', blockSize: '100%' }}>
                 <div style={{ display: 'flex', blockSize: '100%', background: 'var(--ds-surface)' }}>
                     <div style={{ flex: '1 1 auto', minInlineSize: 0, padding: 'var(--page-pad)' }}><PageBehind /></div>
                     <PanelContainer width="var(--panel-width-default)">
@@ -221,12 +219,9 @@ export const ConfirmOverPanel = () => {
                         type="confirm"
                         inline
                         open
-                        screenWidth={SCREEN.width}
-                        screenHeight={420}
                         width="6-col"
                         title="Delete student?"
-                        onClose={close}
-                        style={{ margin: 'auto' }}
+                        onOpenChange={(open) => !open && close()}
                         footer={(
                             <FooterActions>
                                 <Button text="Archive instead" onClick={close} />

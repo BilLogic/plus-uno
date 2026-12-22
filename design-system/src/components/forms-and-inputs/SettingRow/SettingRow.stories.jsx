@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { px, probe, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
-import { Button, Flag, FlagGroup, Select, StatusTag, Toggle } from '@/components';
+import { Button, Flag, FlagGroup, Select, StatusTag, Switch } from '@/components';
 import SettingRow from './SettingRow';
 import { LONG_SENTENCE, LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -80,9 +80,9 @@ const OverviewExample = () => {
                     label="Session reminders"
                     description="Send an email before each scheduled tutoring session."
                     control={(
-                        <Toggle
+                        <Switch
                             checked={reminders}
-                            onChange={(e) => setReminders(e.target.checked)}
+                            onCheckedChange={(checked) => setReminders(checked)}
                         />
                     )}
                 />
@@ -96,7 +96,7 @@ const OverviewExample = () => {
                             isSearchable={false}
                             options={LEAD_TIME_OPTIONS}
                             value={leadTime}
-                            onChange={setLeadTime}
+                            onValueChange={setLeadTime}
                         />
                     )}
                 />
@@ -152,25 +152,25 @@ export const Overview = {
     },
 };
 
-export const ToggleControl = {
-    name: 'Control: Toggle',
+export const SwitchControl = {
+    name: 'Control: Switch',
     render: () => (
         <div style={containerStyle}>
             <SettingRow
-                id="toggle-setting"
+                id="switch-setting"
                 label="Session reminders"
                 description="Send an email before each scheduled tutoring session."
-                control={<Toggle defaultChecked />}
+                control={<Switch defaultChecked />}
             />
         </div>
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const toggle = canvas.getByRole('switch', { name: 'Session reminders' });
-        await expect(canvasElement.querySelector('label'), 'Toggle carries no duplicate label').toBeNull();
-        await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        await userEvent.click(toggle);
-        await expect(toggle).toHaveAttribute('aria-checked', 'false');
+        const control = canvas.getByRole('switch', { name: 'Session reminders' });
+        await expect(canvasElement.querySelector('label'), 'Switch carries no duplicate label').toBeNull();
+        await expect(control).toHaveAttribute('aria-checked', 'true');
+        await userEvent.click(control);
+        await expect(control).toHaveAttribute('aria-checked', 'false');
     },
 };
 
@@ -188,7 +188,7 @@ const SelectControlExample = () => {
                         isSearchable={false}
                         options={LEAD_TIME_OPTIONS}
                         value={leadTime}
-                        onChange={setLeadTime}
+                        onValueChange={setLeadTime}
                     />
                 )}
             />
@@ -261,7 +261,7 @@ export const Rest = {
             <SettingRow
                 label="Weekly digest"
                 description="Receive a Monday summary of completed sessions."
-                control={<Toggle defaultChecked={false} />}
+                control={<Switch defaultChecked={false} />}
             />
         </div>
     ),
@@ -282,14 +282,14 @@ export const Saving = {
             <SettingRow
                 label="Auto-record sessions"
                 description="Start cloud recording automatically when a video session opens."
-                control={<Toggle checked isLoading />}
+                control={<Switch checked isLoading />}
             />
         </div>
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const toggle = canvas.getByRole('switch', { name: 'Auto-record sessions' });
-        await expect(toggle).toHaveAttribute('aria-busy', 'true');
+        const control = canvas.getByRole('switch', { name: 'Auto-record sessions' });
+        await expect(control).toHaveAttribute('aria-busy', 'true');
         await expect(canvas.getByRole('status')).toHaveTextContent('Saving');
     },
 };
@@ -299,8 +299,7 @@ const SavedExample = () => {
     const [digest, setDigest] = useState(true);
     const [flagTitle, setFlagTitle] = useState(null);
 
-    const handleChange = (name, setter) => (e) => {
-        const next = e.target.checked;
+    const handleChange = (name, setter) => (next) => {
         setter(next);
         setFlagTitle(`${name} turned ${next ? 'on' : 'off'}`);
     };
@@ -310,12 +309,12 @@ const SavedExample = () => {
             <SettingRow
                 label="Session reminders"
                 description="Send an email before each scheduled tutoring session."
-                control={<Toggle checked={checked} onChange={handleChange('Session reminders', setChecked)} />}
+                control={<Switch checked={checked} onCheckedChange={handleChange('Session reminders', setChecked)} />}
             />
             <SettingRow
                 label="Weekly digest"
                 description="Receive a Monday summary of completed sessions."
-                control={<Toggle checked={digest} onChange={handleChange('Weekly digest', setDigest)} />}
+                control={<Switch checked={digest} onCheckedChange={handleChange('Weekly digest', setDigest)} />}
             />
             {flagTitle && (
                 <FlagGroup containerPosition="absolute">
@@ -323,7 +322,7 @@ const SavedExample = () => {
                         appearance="success"
                         title={flagTitle}
                         open={Boolean(flagTitle)}
-                        onDismiss={() => setFlagTitle(null)}
+                        onOpenChange={(open) => !open && setFlagTitle(null)}
                     />
                 </FlagGroup>
             )}
@@ -336,10 +335,10 @@ export const Saved = {
     render: () => <SavedExample />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const toggle = canvas.getByRole('switch', { name: 'Session reminders' });
-        await expect(toggle).toHaveAttribute('aria-checked', 'false');
-        await userEvent.click(toggle);
-        await expect(toggle).toHaveAttribute('aria-checked', 'true');
+        const control = canvas.getByRole('switch', { name: 'Session reminders' });
+        await expect(control).toHaveAttribute('aria-checked', 'false');
+        await userEvent.click(control);
+        await expect(control).toHaveAttribute('aria-checked', 'true');
         await expect(await canvas.findByText('Session reminders turned on')).toBeInTheDocument();
     },
 };
@@ -352,7 +351,7 @@ export const ErrorState = {
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours of a session."
                 error="Could not save SMS alerts. Check your connection and try again."
-                control={<Toggle checked={false} onChange={() => {}} />}
+                control={<Switch checked={false} onCheckedChange={() => {}} />}
             />
         </div>
     ),
@@ -360,12 +359,12 @@ export const ErrorState = {
         const canvas = within(canvasElement);
         const description = canvas.getByText('Text me when a student cancels within two hours of a session.');
         const alert = canvas.getByRole('alert');
-        const toggle = canvas.getByRole('switch', { name: 'SMS alerts' });
+        const control = canvas.getByRole('switch', { name: 'SMS alerts' });
 
         await expect(alert).toHaveTextContent('Could not save SMS alerts. Check your connection and try again.');
         await expect(alert.getBoundingClientRect().top).toBeGreaterThanOrEqual(description.getBoundingClientRect().bottom - 1);
         await expect(getComputedStyle(alert).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
-        await expect(toggle).toHaveAttribute('aria-invalid', 'true');
+        await expect(control).toHaveAttribute('aria-invalid', 'true');
     },
 };
 
@@ -377,7 +376,7 @@ export const DisabledWithReason = {
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
                 disabled
-                control={<Toggle checked={false} onChange={() => {}} />}
+                control={<Switch checked={false} onCheckedChange={() => {}} />}
             />
         </div>
     ),
@@ -385,9 +384,9 @@ export const DisabledWithReason = {
         const canvas = within(canvasElement);
         const label = canvasElement.querySelector('.plus-setting-row__label');
         const description = canvasElement.querySelector('.plus-setting-row__description');
-        const toggle = canvas.getByRole('switch', { name: 'Calendar invites' });
+        const control = canvas.getByRole('switch', { name: 'Calendar invites' });
 
-        await expect(toggle).toHaveAttribute('data-disabled', '');
+        await expect(control).toHaveAttribute('data-disabled', '');
         await expect(getComputedStyle(label).color).toBe(tokenColor(canvasElement, '--ds-text-disabled'));
         await expect(getComputedStyle(description).color, 'reason stays at full subtle contrast').toBe(
             tokenColor(canvasElement, '--ds-text-subtle')
@@ -403,17 +402,17 @@ export const ReadOnly = {
                 label="Background check reminders"
                 description="Managed by your program supervisor; required for active tutors."
                 readOnly
-                control={<Toggle defaultChecked />}
+                control={<Switch defaultChecked />}
             />
         </div>
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const toggle = canvas.getByRole('switch', { name: 'Background check reminders' });
-        await expect(toggle).toHaveAttribute('aria-readonly', 'true');
-        await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        await userEvent.click(toggle);
-        await expect(toggle).toHaveAttribute('aria-checked', 'true');
+        const control = canvas.getByRole('switch', { name: 'Background check reminders' });
+        await expect(control).toHaveAttribute('aria-readonly', 'true');
+        await expect(control).toHaveAttribute('aria-checked', 'true');
+        await userEvent.click(control);
+        await expect(control).toHaveAttribute('aria-checked', 'true');
     },
 };
 
@@ -423,7 +422,7 @@ export const Motion = {
             <SettingRow
                 label="Session reminders"
                 description="Send an email before each scheduled tutoring session."
-                control={<Toggle defaultChecked={false} />}
+                control={<Switch defaultChecked={false} />}
             />
         </div>
     ),
@@ -433,12 +432,12 @@ export const Motion = {
         await expect(getComputedStyle(row).transitionTimingFunction).toBe(
             probe(row, 'transitionTimingFunction', 'var(--ds-motion-appearance-fast)')
         );
-        const toggle = within(canvasElement).getByRole('switch', { name: 'Session reminders' });
-        await userEvent.click(toggle);
-        await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        // The row itself has no reduced-motion rule; the Toggle inside it does:
+        const control = within(canvasElement).getByRole('switch', { name: 'Session reminders' });
+        await userEvent.click(control);
+        await expect(control).toHaveAttribute('aria-checked', 'true');
+        // The row itself has no reduced-motion rule; the Switch inside it does:
         // its thumb stops sliding and fades in place.
-        const thumb = toggle.querySelector('.plus-toggle-thumb');
+        const thumb = control.querySelector('.plus-switch-thumb');
         await reduceMotionFor(thumb);
         await expect(getComputedStyle(thumb).transitionProperty, 'no slide').toBe('none');
         await expect(getComputedStyle(thumb).animationName, 'the fade, checked').toBe('plus-reduced-fade-on');
@@ -458,7 +457,7 @@ export const Interactive = {
             <SettingRow
                 {...args}
                 error={args.error || undefined}
-                control={<Toggle defaultChecked />}
+                control={<Switch defaultChecked />}
             />
         </div>
     ),
@@ -473,7 +472,7 @@ export const Overflow = {
                 label={LONG_SCHOOL}
                 description={LONG_SENTENCE}
                 status={<StatusTag appearance="success">Connected</StatusTag>}
-                control={<Toggle checked onChange={() => {}} />}
+                control={<Switch checked onCheckedChange={() => {}} />}
             />
         </div>
     ),
@@ -482,8 +481,8 @@ export const Overflow = {
         await expectNoSilentClip(canvasElement);
         await expectInsideWell(row, canvasElement.firstElementChild);
         await expect(canvasElement).toHaveTextContent(LONG_SCHOOL);
-        const toggle = within(canvasElement).getByRole('switch');
-        await expect(toggle.getBoundingClientRect().right).toBeLessThanOrEqual(row.getBoundingClientRect().right + 1);
-        await expect(toggle.getBoundingClientRect().width).toBeGreaterThan(0);
+        const control = within(canvasElement).getByRole('switch');
+        await expect(control.getBoundingClientRect().right).toBeLessThanOrEqual(row.getBoundingClientRect().right + 1);
+        await expect(control.getBoundingClientRect().width).toBeGreaterThan(0);
     },
 };

@@ -67,7 +67,7 @@ export const FormFields = ({ values, onChange, errors = {}, onBlurField, subject
             required
             options={SITES}
             value={values.site}
-            onChange={(v) => onChange({ ...values, site: v })}
+            onValueChange={(v) => onChange({ ...values, site: v })}
             disabled={subjectWaits}
             invalid={Boolean(errors.site)}
             errorMessage={errors.site}
@@ -233,13 +233,13 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
             {confirming ? (
                 <Modal
                     type="confirm"
-                    inline
+                    inline="static"
                     open
                     screenWidth={SCREEN.width}
                     screenHeight={screenHeight}
                     width="6-col"
                     title="Discard changes?"
-                    onClose={() => setConfirming(false)}
+                    onOpenChange={(open) => !open && setConfirming(false)}
                     footer={(
                         <FullBleedFooter
                             primary="Discard"
@@ -253,14 +253,14 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
                 </Modal>
             ) : (
                 <Modal
-                    inline
+                    inline="static"
                     open
                     screenWidth={SCREEN.width}
                     screenHeight={screenHeight}
                     width="8-col"
                     height={height}
                     title="Log a session"
-                    onClose={close}
+                    onOpenChange={(open) => !open && close()}
                     footer={<FullBleedFooter sending={f.sending} onSave={f.submit} onCancel={close} />}
                 >
                     <PresenceSlot show={Boolean(f.serverError)}>

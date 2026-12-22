@@ -93,7 +93,7 @@ Each row keeps its height and the extension stays visible. See [Overflow](?path=
 - `SectionMessage`: use when an upload outcome requires prominent page-level attention.
 - `Flag`: use when confirming a completed background action without blocking the page.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -179,7 +179,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/file-input`. Composes: `Button`, `Icon`.
+ui-sdk: `react/field`, `react/file-input`, `react/label`. Composes: `Button`, `Icon`.
 Agent layer `file-upload`: state `label`, `accept`, `required`, `invalid`, `message`, `disabled`, `readOnly`.
 States: `required`, `disabled`, `readOnly`.
 Events: `onValueChange`, `onReject`, `onFocus`, `onBlur`.

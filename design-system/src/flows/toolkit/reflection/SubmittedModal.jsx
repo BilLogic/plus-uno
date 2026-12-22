@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, FooterActions, Modal } from '@/components';
+
 
 import { escalationsOf } from './escalations.js';
 
@@ -31,9 +32,7 @@ const bodyOf = ({ session, flowAnswers }) => {
  * opened, which takes focus.
  *
  * It draws in place over the flow (`inline`), so the flow stays inside its
- * story canvas; the shell makes the form behind it inert and hidden from
- * assistive tech, which keeps focus and reading in the dialog as a portaled
- * Modal would.
+ * story canvas, and keeps focus and reading in the dialog.
  */
 /** This Screen adds no pattern to the flow's own (declared for its agent view). */
 export const SCREEN_PATTERNS = [];
@@ -42,35 +41,25 @@ export const SCREEN_PATTERNS = [];
  * The moment a reflection is in: what happened, anything the tutor should know, and where to go next.
  */
 const SubmittedModal = ({ session, flowAnswers, leaveLabel, onEdit, onLeave }) => {
-    const leaveButton = useRef(null);
-
-    useEffect(() => {
-        leaveButton.current?.focus();
-    }, []);
-
     const body = bodyOf({ session, flowAnswers });
 
     return (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
-            <Modal
-                open
-                inline
-                screenWidth="100%"
-                screenHeight="100%"
-                width="6-col"
-                blanket="static"
-                keyboard={false}
-                showCloseButton={false}
-                title="Reflection submitted"
-                body={body}
-                footer={(
-                    <FooterActions>
-                        <Button text="Edit reflection" onClick={onEdit} />
-                        <Button ref={leaveButton} text={leaveLabel} appearance="primary" onClick={() => onLeave?.()} />
-                    </FooterActions>
-                )}
-            />
-        </div>
+        <Modal
+            open
+            inline
+            width="6-col"
+            blanket="static"
+            keyboard={false}
+            showCloseButton={false}
+            title="Reflection submitted"
+            body={body}
+            footer={(
+                <FooterActions>
+                    <Button text="Edit reflection" onClick={onEdit} />
+                    <Button data-autofocus text={leaveLabel} appearance="primary" onClick={() => onLeave?.()} />
+                </FooterActions>
+            )}
+        />
     );
 };
 

@@ -110,7 +110,7 @@ The Tooltip is on only while the label is clipped, and the item keeps its row he
 - `PopupSelect`: use when picking one view or filter value from a button.
 - `PageHeader`: use when placing page-level actions and overflow menus in a header row.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 

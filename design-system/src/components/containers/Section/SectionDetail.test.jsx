@@ -160,7 +160,7 @@ describe('Section detail (inline expand)', () => {
             <Modal
                 open
                 title="Students"
-                onClose={onClose}
+                onOpenChange={onClose}
                 body={<Section title="Ava Thompson" detail={<button type="button">Goal</button>} defaultDetailOpen>Body</Section>}
             />,
         );

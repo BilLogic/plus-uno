@@ -501,7 +501,7 @@ export const Interactive = (args) => {
             <PromptInput
                 {...args}
                 value={value}
-                onChange={(event) => setValue(event.target.value)}
+                onValueChange={(text) => setValue(text)}
                 onSubmit={(text) => { setValue(''); args.onSubmit?.(text); }}
             />
         </div>

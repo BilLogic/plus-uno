@@ -33,7 +33,7 @@ const Accordion = ({
     flush = false,
 
     // Behavior
-    alwaysOpen = false,
+    multiple = false,
     onValueChange,
 
     // Development
@@ -88,7 +88,7 @@ const Accordion = ({
     const handleValueChange = (nextValues, details) => {
         if (!onValueChange) return;
         const mappedList = nextValues.map((k) => (keyMap.has(k) ? keyMap.get(k) : k));
-        const mapped = alwaysOpen ? mappedList : (mappedList[0] ?? null);
+        const mapped = multiple ? mappedList : (mappedList[0] ?? null);
         onValueChange(mapped, details);
     };
 
@@ -98,7 +98,7 @@ const Accordion = ({
             defaultValue={toValueArray(defaultValue)}
             value={toValueArray(value)}
             onValueChange={handleValueChange}
-            multiple={alwaysOpen}
+            multiple={multiple}
             className={accordionClasses}
             {...props}
         >
@@ -199,7 +199,7 @@ Accordion.propTypes = {
     })),
     /** Child AccordionItem components (alternative to items array) */
     children: PropTypes.node,
-    /** Initially expanded item(s) - single key or array for alwaysOpen */
+    /** Initially expanded item(s) - single key or array with `multiple` */
     defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.array]),
     /** Controlled open item key(s), or `null` for none */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.array]),
@@ -212,7 +212,7 @@ Accordion.propTypes = {
 
     // Behavior
     /** Allow multiple items to be open simultaneously */
-    alwaysOpen: PropTypes.bool,
+    multiple: PropTypes.bool,
     /** Callback `(value, details)` when open items change */
     onValueChange: PropTypes.func,
 

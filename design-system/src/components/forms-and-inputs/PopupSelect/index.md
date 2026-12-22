@@ -79,7 +79,7 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
 - `FilterMenu`: use when staging and applying several filter categories together.
 - `DropdownMenu`: use when opening a menu of actions rather than values.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -156,9 +156,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/listbox`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
 States: `open`, `defaultOpen`.
-Events: `onValueChange`, `onChange`, `onOpenChange`.
+Events: `onValueChange`, `onOpenChange`.
 
 ## Tokens touched
 

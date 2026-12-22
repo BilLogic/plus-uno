@@ -179,7 +179,7 @@ export const SessionInformationDidNotRecord = {
     args: { initialScreen: "session-information",  initialAnswers: withRecording({ state: 'not-recorded', percent: 0 }) },
 };
 
-/** 2.5 — Next with no recording and no "did not record": the error under the toggle marks the gap in place with no summary, and the tutor stays. */
+/** 2.5 — Next with no recording and no "did not record": the error under the Switch marks the gap in place with no summary, and the tutor stays. */
 export const SessionInformationNextWithoutRecording = {
     args: { initialScreen: "session-information" },
     name: 'Next without recording',
@@ -191,9 +191,9 @@ export const SessionInformationNextWithoutRecording = {
         const message = fieldError(canvas, 'Add the Zoom folder, or say you did not record.');
         await expect(message).toBeInTheDocument();
         await expect(canvas.queryByText(/^Fix \d+ things? to continue$/)).toBeNull();
-        const toggle = canvas.getByRole('switch', { name: 'I did not record this session' });
-        await expect(follows(recordingField(canvas), toggle), 'the toggle comes after the file field').toBe(true);
-        await expect(follows(toggle, message), 'the error comes after the toggle').toBe(true);
+        const control = canvas.getByRole('switch', { name: 'I did not record this session' });
+        await expect(follows(recordingField(canvas), control), 'the Switch comes after the file field').toBe(true);
+        await expect(follows(control, message), 'the error comes after the Switch').toBe(true);
         await expect(canvas.getByRole('heading', { level: 1, name: 'Session information' })).toBeInTheDocument();
     },
 };

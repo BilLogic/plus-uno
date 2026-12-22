@@ -8,7 +8,7 @@ import {
     Icon,
     TextArea,
     Tile,
-    Toggle,
+    Switch,
     Tooltip,
 } from '@/components';
 
@@ -215,7 +215,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                             orientation="inline"
                             options={options(IMPROVE_OPTIONS, otherField('wrap-up-improve-other', a.improveOther, 'improveOther'))}
                             value={a.improve}
-                            onChange={(improve) => change({ improve })}
+                            onValueChange={(improve) => change({ improve })}
                         />
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                             <TextArea
@@ -227,10 +227,10 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                                 onChange={(event) => change({ support: event.target.value })}
                             />
                             {blank(a.support) ? null : (
-                                <Toggle
+                                <Switch
                                     label="Escalate this request to tutor supervisors for immediate attention."
                                     checked={a.escalateSupport}
-                                    onChange={(event) => change({ escalateSupport: event.target.checked })}
+                                    onCheckedChange={(checked) => change({ escalateSupport: checked })}
                                 />
                             )}
                         </div>

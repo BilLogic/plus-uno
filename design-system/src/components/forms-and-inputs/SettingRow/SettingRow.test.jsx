@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Button from '../../buttons/Button';
 import Select from '../Select';
-import Toggle from '../Toggle';
+import Switch from '../Switch';
 import StatusTag from '../../tags/StatusTag';
 import SettingRow from './SettingRow';
 
@@ -15,7 +15,7 @@ const LEAD_TIMES = [
 ];
 
 describe('SettingRow', () => {
-    it('names a Toggle control (with no own label) through aria-labelledby and flips on click', async () => {
+    it('names a Switch control (with no own label) through aria-labelledby and flips on click', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
 
@@ -24,24 +24,24 @@ describe('SettingRow', () => {
                 id="session-reminders"
                 label="Session reminders"
                 description="Send an email before each scheduled tutoring session."
-                control={<Toggle defaultChecked onChange={onChange} />}
+                control={<Switch defaultChecked onCheckedChange={onChange} />}
             />
         );
 
         const row = document.getElementById('session-reminders');
         expect(row).not.toBeNull();
 
-        const toggle = screen.getByRole('switch', { name: 'Session reminders' });
-        expect(toggle).toHaveAttribute('aria-checked', 'true');
-        expect(toggle).toHaveAttribute('aria-labelledby', 'session-reminders-label');
+        const control = screen.getByRole('switch', { name: 'Session reminders' });
+        expect(control).toHaveAttribute('aria-checked', 'true');
+        expect(control).toHaveAttribute('aria-labelledby', 'session-reminders-label');
         expect(document.getElementById('session-reminders-label')).toHaveTextContent('Session reminders');
 
-        // Toggle inside SettingRow renders no duplicate <label> of its own.
+        // Switch inside SettingRow renders no duplicate <label> of its own.
         expect(row.querySelector('label')).toBeNull();
 
-        await user.click(toggle);
+        await user.click(control);
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(toggle).toHaveAttribute('aria-checked', 'false');
+        expect(control).toHaveAttribute('aria-checked', 'false');
     });
 
     it('names a compact Select control through aria-labelledby', () => {
@@ -55,7 +55,7 @@ describe('SettingRow', () => {
                         isSearchable={false}
                         options={LEAD_TIMES}
                         value="1h"
-                        onChange={() => {}}
+                        onValueChange={() => {}}
                     />
                 )}
             />
@@ -94,16 +94,16 @@ describe('SettingRow', () => {
             <SettingRow
                 label="Weekly digest"
                 description="Receive a Monday summary of student progress."
-                control={<Toggle defaultChecked />}
+                control={<Switch defaultChecked />}
             />
         );
 
         const label = screen.getByText('Weekly digest');
         const description = screen.getByText('Receive a Monday summary of student progress.');
-        const toggle = screen.getByRole('switch', { name: 'Weekly digest' });
+        const control = screen.getByRole('switch', { name: 'Weekly digest' });
 
         expect(label.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(description.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(description.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('renders status beside the label and never inside the control slot', () => {
@@ -127,13 +127,13 @@ describe('SettingRow', () => {
         expect(statusEl.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it('does not include status text in a Toggle accessible name', () => {
+    it('does not include status text in a Switch accessible name', () => {
         render(
             <SettingRow
                 label="AI session notes"
                 description="Draft a summary after each recorded session."
                 status={<StatusTag appearance="discovery">New</StatusTag>}
-                control={<Toggle defaultChecked />}
+                control={<Switch defaultChecked />}
             />
         );
 
@@ -146,19 +146,19 @@ describe('SettingRow', () => {
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours."
                 error="Could not save SMS alerts. Check your connection and try again."
-                control={<Toggle checked={false} onChange={() => {}} />}
+                control={<Switch checked={false} onCheckedChange={() => {}} />}
             />
         );
 
         const description = screen.getByText('Text me when a student cancels within two hours.');
         const alert = screen.getByRole('alert');
-        const toggle = screen.getByRole('switch', { name: 'SMS alerts' });
+        const control = screen.getByRole('switch', { name: 'SMS alerts' });
 
         expect(alert).toHaveTextContent('Could not save SMS alerts. Check your connection and try again.');
         expect(description.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(alert.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(toggle).toHaveAttribute('aria-invalid', 'true');
-        expect(toggle.getAttribute('aria-describedby')).toContain(alert.id);
+        expect(alert.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(control).toHaveAttribute('aria-invalid', 'true');
+        expect(control.getAttribute('aria-describedby')).toContain(alert.id);
     });
 
     it('supports saving, disabled with a reason, and read-only states', async () => {
@@ -169,7 +169,7 @@ describe('SettingRow', () => {
             <SettingRow
                 label="Auto-record sessions"
                 description="Start cloud recording when a video room opens."
-                control={<Toggle checked isLoading onChange={onReadOnlyChange} />}
+                control={<Switch checked isLoading onCheckedChange={onReadOnlyChange} />}
             />
         );
 
@@ -184,7 +184,7 @@ describe('SettingRow', () => {
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
                 disabled
-                control={<Toggle checked={false} onChange={onReadOnlyChange} />}
+                control={<Switch checked={false} onCheckedChange={onReadOnlyChange} />}
             />
         );
 
@@ -197,7 +197,7 @@ describe('SettingRow', () => {
                 label="Background check reminders"
                 description="Managed by your program supervisor; required for active tutors."
                 readOnly
-                control={<Toggle defaultChecked onChange={onReadOnlyChange} />}
+                control={<Switch defaultChecked onCheckedChange={onReadOnlyChange} />}
             />
         );
 

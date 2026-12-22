@@ -22,7 +22,7 @@ describe('Flag timing', () => {
 
     it.each(['normal', 'success', 'information'])('closes a %s flag after 8 seconds, not before', (appearance) => {
         const onClose = vi.fn();
-        render(<Flag appearance={appearance} title="Saved" open onDismiss={onClose}>Done.</Flag>);
+        render(<Flag appearance={appearance} title="Saved" open onOpenChange={onClose}>Done.</Flag>);
         act(() => { vi.advanceTimersByTime(FLAG_AUTO_CLOSE_MS - 1); });
         expect(onClose).not.toHaveBeenCalled();
         act(() => { vi.advanceTimersByTime(1); });
@@ -31,14 +31,14 @@ describe('Flag timing', () => {
 
     it.each(['warning', 'error'])('keeps a %s flag open until it is dismissed', (appearance) => {
         const onClose = vi.fn();
-        render(<Flag appearance={appearance} title="Upload failed" open onDismiss={onClose}>Try again.</Flag>);
+        render(<Flag appearance={appearance} title="Upload failed" open onOpenChange={onClose}>Try again.</Flag>);
         act(() => { vi.advanceTimersByTime(60000); });
         expect(onClose).not.toHaveBeenCalled();
     });
 
     it('lets a caller set the wait on a flag that closes itself', () => {
         const onClose = vi.fn();
-        render(<Flag appearance="success" title="Gone" open onDismiss={onClose} delay={9000}>x</Flag>);
+        render(<Flag appearance="success" title="Gone" open onOpenChange={onClose} delay={9000}>x</Flag>);
         act(() => { vi.advanceTimersByTime(8999); });
         expect(onClose).not.toHaveBeenCalled();
         act(() => { vi.advanceTimersByTime(1); });
@@ -47,7 +47,7 @@ describe('Flag timing', () => {
 
     it('never closes a warning or error flag itself, even with autohide', () => {
         const onClose = vi.fn();
-        render(<Flag appearance="error" title="Gone" open onDismiss={onClose} autohide delay={3000}>x</Flag>);
+        render(<Flag appearance="error" title="Gone" open onOpenChange={onClose} autohide delay={3000}>x</Flag>);
         act(() => { vi.advanceTimersByTime(60000); });
         expect(onClose).not.toHaveBeenCalled();
     });
@@ -55,12 +55,12 @@ describe('Flag timing', () => {
 
 describe('Flag visibility', () => {
     it('renders nothing when open is false', () => {
-        render(<Flag title="Saved" open={false} onDismiss={() => {}}>Done.</Flag>);
+        render(<Flag title="Saved" open={false} onOpenChange={() => {}}>Done.</Flag>);
         expect(screen.queryByText('Done.')).not.toBeInTheDocument();
     });
 
     it('shows by default even without an explicit open prop', () => {
-        render(<Flag title="Saved" onDismiss={() => {}}>Done.</Flag>);
+        render(<Flag title="Saved" onOpenChange={() => {}}>Done.</Flag>);
         expect(screen.getByText('Done.')).toBeInTheDocument();
     });
 });
@@ -111,7 +111,7 @@ describe('Flag actions and dismiss', () => {
     it('leaves the flag up after an action, so an undone change is never committed', () => {
         const onDismiss = vi.fn();
         const onClick = vi.fn();
-        render(<Flag title="Archived" timer onDismiss={onDismiss} actions={[{ text: 'Undo', onClick }]} />);
+        render(<Flag title="Archived" timer onOpenChange={onDismiss} actions={[{ text: 'Undo', onClick }]} />);
         fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
         expect(onClick.mock.calls[0][0].type).toBe('click');
         expect(onDismiss).not.toHaveBeenCalled();
@@ -123,7 +123,7 @@ describe('Flag actions and dismiss', () => {
             let finish;
             const onClick = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
             const onDismiss = vi.fn();
-            render(<Flag appearance={appearance} defaultExpanded title="Archived" delay={1000} onDismiss={onDismiss} actions={[{ text: 'Undo', onClick }]} />);
+            render(<Flag appearance={appearance} defaultExpanded title="Archived" delay={1000} onOpenChange={onDismiss} actions={[{ text: 'Undo', onClick }]} />);
             const undo = screen.getByRole('button', { name: 'Undo' });
             fireEvent.click(undo);
             fireEvent.click(undo);
@@ -163,9 +163,9 @@ describe('Flag actions and dismiss', () => {
         }
     });
 
-    it('labels the dismiss control "Dismiss" and calls onDismiss', () => {
+    it('labels the dismiss control "Dismiss" and calls onOpenChange', () => {
         const onDismiss = vi.fn();
-        render(<Flag title="T" autohide={false} onDismiss={onDismiss} />);
+        render(<Flag title="T" autohide={false} onOpenChange={onDismiss} />);
         fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }));
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
@@ -313,7 +313,7 @@ describe('Flag timer', () => {
         vi.useFakeTimers();
         const first = vi.fn();
         const second = vi.fn();
-        render(<FlagGroup><Flag title="One" delay={1000} onDismiss={first} /><Flag title="Two" delay={1000} onDismiss={second} /></FlagGroup>);
+        render(<FlagGroup><Flag title="One" delay={1000} onOpenChange={first} /><Flag title="Two" delay={1000} onOpenChange={second} /></FlagGroup>);
         act(() => { vi.advanceTimersByTime(600); });
         fireEvent.pointerEnter(region());
         for (const flag of document.querySelectorAll('.plus-flag')) expect(flag).toHaveAttribute('data-paused');
@@ -331,7 +331,7 @@ describe('Flag timer', () => {
     it('holds while the keyboard is on it, also when the pointer leaves', () => {
         vi.useFakeTimers();
         const onDismiss = vi.fn();
-        render(<><button type="button">Page</button><Flag title="Saved" delay={1000} onDismiss={onDismiss} /></>);
+        render(<><button type="button">Page</button><Flag title="Saved" delay={1000} onOpenChange={onDismiss} /></>);
         const flag = document.querySelector('.plus-flag');
         fireEvent.pointerEnter(region());
         fireEvent.keyDown(document.body, { key: 'Tab' });
@@ -348,7 +348,7 @@ describe('Flag timer', () => {
     it('holds while the window is away', () => {
         vi.useFakeTimers();
         const onDismiss = vi.fn();
-        render(<Flag title="Saved" delay={1000} onDismiss={onDismiss} />);
+        render(<Flag title="Saved" delay={1000} onOpenChange={onDismiss} />);
         fireEvent.blur(window);
         act(() => { vi.advanceTimersByTime(5000); });
         expect(onDismiss).not.toHaveBeenCalled();
@@ -357,10 +357,10 @@ describe('Flag timer', () => {
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 
-    it('commits onDismiss once when the timer ends', () => {
+    it('commits through onOpenChange once when the timer ends', () => {
         vi.useFakeTimers();
         const onDismiss = vi.fn();
-        render(<Flag title="Archived" timer delay={1000} onDismiss={onDismiss} actions={[{ text: 'Undo' }]} />);
+        render(<Flag title="Archived" timer delay={1000} onOpenChange={onDismiss} actions={[{ text: 'Undo' }]} />);
         act(() => { vi.advanceTimersByTime(5000); });
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
@@ -373,7 +373,7 @@ describe('Flag timer', () => {
             return this.matches('.plus-flag-timer') ? [countdown] : [];
         };
         try {
-            render(<Flag title="Archived" timer delay={1000} onDismiss={() => {}} />);
+            render(<Flag title="Archived" timer delay={1000} onOpenChange={() => {}} />);
             act(() => { vi.advanceTimersByTime(999); });
             countdown.currentTime = 999;
             act(() => { vi.advanceTimersByTime(1); });
@@ -395,7 +395,7 @@ describe('Flag exit', () => {
 
     const Controlled = ({ delay }) => {
         const [shown, setShown] = useState(true);
-        return <Flag title="Saved" open={shown} delay={delay} onDismiss={() => setShown(false)}>Done.</Flag>;
+        return <Flag title="Saved" open={shown} delay={delay} onOpenChange={(open) => !open && setShown(false)}>Done.</Flag>;
     };
     const flagEl = () => document.querySelector('.plus-flag');
     // jsdom runs no CSS animation, so the exit is one the test ends itself.
@@ -446,15 +446,15 @@ describe('Flag closing', () => {
     ])('tells the caller why: %s', (reason, close) => {
         vi.useFakeTimers();
         const onDismiss = vi.fn();
-        render(<Flag title="Saved" onDismiss={onDismiss} />);
+        render(<Flag title="Saved" onOpenChange={onDismiss} />);
         close();
         expect(onDismiss).toHaveBeenCalledTimes(1);
-        expect(onDismiss.mock.calls[0][0].reason).toBe(reason);
+        expect(onDismiss).toHaveBeenCalledWith(false, expect.objectContaining({ reason }));
     });
 
     it('does not close a bold flag on Escape', () => {
         const onDismiss = vi.fn();
-        render(<Flag appearance="success" title="Saved" onDismiss={onDismiss} />);
+        render(<Flag appearance="success" title="Saved" onOpenChange={onDismiss} />);
         fireEvent.keyDown(document.querySelector('.plus-flag'), { key: 'Escape' });
         expect(onDismiss).not.toHaveBeenCalled();
     });
@@ -462,7 +462,7 @@ describe('Flag closing', () => {
     it('stays when the caller keeps it open, and says once that its time ran out', () => {
         vi.useFakeTimers();
         const onDismiss = vi.fn();
-        render(<Flag title="Saved" delay={1000} onDismiss={onDismiss} />);
+        render(<Flag title="Saved" delay={1000} onOpenChange={onDismiss} />);
         act(() => { vi.advanceTimersByTime(5000); });
         expect(onDismiss).toHaveBeenCalledTimes(1);
         expect(document.querySelector('.plus-flag')).toBeInTheDocument();
@@ -473,8 +473,8 @@ describe('Flag closing', () => {
     it('is not told when the caller closes it, and reports the end of the exit once', async () => {
         const onDismiss = vi.fn();
         const onExited = vi.fn();
-        const { container, rerender } = render(<Flag title="Saved" onDismiss={onDismiss} onExited={onExited} />);
-        rerender(<Flag title="Saved" open={false} onDismiss={onDismiss} onExited={onExited} />);
+        const { container, rerender } = render(<Flag title="Saved" onOpenChange={onDismiss} onExited={onExited} />);
+        rerender(<Flag title="Saved" open={false} onOpenChange={onDismiss} onExited={onExited} />);
         await waitFor(() => expect(container).toBeEmptyDOMElement());
         expect(onDismiss).not.toHaveBeenCalled();
         expect(onExited).toHaveBeenCalledTimes(1);
@@ -537,7 +537,7 @@ describe('Flag agent layer', () => {
     it('tells an agent its name and state, and lets it dismiss', async () => {
         const agent = createAgent();
         const onDismiss = vi.fn();
-        render(<Flag title="Notes saved" autohide={false} onDismiss={onDismiss}>Maya can read them.</Flag>);
+        render(<Flag title="Notes saved" autohide={false} onOpenChange={onDismiss}>Maya can read them.</Flag>);
         const flag = flagIn(agent);
         expect(flag).toMatchObject({ label: 'Notes saved', appearance: 'normal', expanded: true, paused: false, dismissible: true });
         expect(flag.actions).toEqual(expect.arrayContaining(['dismiss', 'expand', 'collapse']));
@@ -549,7 +549,7 @@ describe('Flag agent layer', () => {
     it('opens and closes a bold flag, and cannot dismiss it', async () => {
         const agent = createAgent();
         const onDismiss = vi.fn();
-        render(<Flag appearance="error" title="Upload failed" onDismiss={onDismiss}>Too large.</Flag>);
+        render(<Flag appearance="error" title="Upload failed" onOpenChange={onDismiss}>Too large.</Flag>);
         const { ref } = flagIn(agent);
         expect(flagIn(agent)).toMatchObject({ expanded: false, dismissible: false });
         await agent.act({ steps: [{ ref, action: 'expand' }] });

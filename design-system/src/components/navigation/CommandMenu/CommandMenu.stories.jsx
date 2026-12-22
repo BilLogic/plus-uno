@@ -211,7 +211,7 @@ export const InUse = {
 export const Suggested = {
     render: () => (
         <CommandMenu
-            inline
+            inline="static"
             open
             screenWidth="100%"
             screenHeight={420}
@@ -236,7 +236,7 @@ export const Suggested = {
 export const Typing = {
     render: () => (
         <CommandMenu
-            inline
+            inline="static"
             open
             screenWidth="100%"
             screenHeight={420}
@@ -258,7 +258,7 @@ export const Typing = {
 export const NoMatches = {
     render: () => (
         <CommandMenu
-            inline
+            inline="static"
             open
             screenWidth="100%"
             screenHeight={240}
@@ -272,7 +272,7 @@ export const NoMatches = {
 export const Loading = {
     render: () => (
         <CommandMenu
-            inline
+            inline="static"
             open
             screenWidth="100%"
             screenHeight={240}
@@ -287,7 +287,7 @@ export const Loading = {
 export const Running = {
     render: () => (
         <CommandMenu
-            inline
+            inline="static"
             open
             screenWidth="100%"
             screenHeight={260}
@@ -307,7 +307,7 @@ export const Running = {
 export const Unavailable = {
     render: () => (
         <CommandMenu
-            inline
+            inline="static"
             open
             screenWidth="100%"
             screenHeight={260}
@@ -329,7 +329,7 @@ export const Unavailable = {
 export const Shortcuts = {
     render: () => (
         <CommandMenu
-            inline
+            inline="static"
             open
             screenWidth="100%"
             screenHeight={360}
@@ -342,7 +342,7 @@ export const Shortcuts = {
 export const LongList = {
     render: () => (
         <CommandMenu
-            inline
+            inline="static"
             open
             screenWidth="100%"
             screenHeight={420}
@@ -375,7 +375,7 @@ export const Narrow = {
     render: () => (
         <div style={{ width: '320px' /* demo frame */ }}>
             <CommandMenu
-                inline
+                inline="static"
                 open
                 screenWidth="100%"
                 screenHeight={360}

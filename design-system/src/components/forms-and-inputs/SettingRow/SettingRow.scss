@@ -2,7 +2,7 @@
 
 /**
  * SettingRow — puts a setting's name and one-line description at the start and
- * its control (`Toggle`, compact `Select`, or `Button`) at the end, top-aligned
+ * its control (`Switch`, compact `Select`, or `Button`) at the end, top-aligned
  * to the label.
  *
  * Rows sit directly under a group heading with no card per row, dividing
@@ -77,7 +77,7 @@
     @include item-row-end;
     min-height: var(--setting-row-end-min-height);
 
-    > .plus-toggle-wrapper {
+    > .plus-switch-wrapper {
         width: auto;
     }
 

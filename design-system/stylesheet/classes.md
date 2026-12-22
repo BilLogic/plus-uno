@@ -61,7 +61,7 @@ and markup come from the component's source and docs
 | `EmptyState` | `.plus-empty-state` | `--compact` `--default` | `__actions` `__description` `__header` `__icon` `__image` `__text` |
 | `EvidenceBlock` | `.plus-evidence` |  | `__actions` `__body` `__claim` `__line` `__lines` `__meta` `__title` |
 | `Facts` | `.plus-facts` |  | `__label` `__row` `__value` |
-| `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` `__buttons` |
+| `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` |
 | `Fieldset` | `.plus-fieldset` |  | `-error` `-legend` |
 | `FileItem` | `.plus-file-item` | `--disabled` | `-list` `__body` `__confirm` `__confirm-actions` `__confirm-text` `__description` `__description--error` `__end` `__label` `__link` `__name` `__name-head` `__name-tail` `__name-visual` `__start` |
 | `FileUpload` | `.plus-file-upload-valid` |  |  |
@@ -83,14 +83,14 @@ and markup come from the component's source and docs
 | `Link` | `.plus-link` | `--default` `--inverse` `--subtle` | `-icon` |
 | `LinkButton` | no class of its own: built from other components | | |
 | `LinkIconButton` | no class of its own: built from other components | | |
-| `Modal` | `.plus-modal` |  | `-blanket` `-blanket-inline` |
+| `Modal` | `.plus-modal` |  | `-blanket` `-blanket-in-place` `-blanket-inline` |
 | `NavigationMenu` | `.plus-navigation-menu` | `--collapsed` | `__after` `__before` `__content` `__group` `__item` `__link` `__link--current` `__link--described` `__link-description` `__link-label` `__list` `__menu-button` `__nav` `__panel` `__small` `__sublinks` |
 | `NotificationItem` | `.plus-notification-item` | `--actionable` `--unread` | `__actions` `__body` `__description` `__dot` `__end` `__label` `__link` `__link--unread` `__start` |
 | `Object` | `.plus-object` | `--12` `--16` `--blue` `--green` `--magenta` `--orange` `--teal` `--yellow` |  |
 | `OneTimeCode` | `.plus-one-time-code` |  | `__box` `__boxes` `__boxes--invalid` `__boxes--loading` `__dash` `__group` `__row` `__spinner` `__status` |
 | `Page` | `.plus-page-header-actions` |  |  |
 | `PageHeader` | `.plus-page-header` |  | `-actions` `-bottom-bar` `-breadcrumbs` `-row` `-title` |
-| `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` |
+| `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` `__words` |
 | `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
 | `PopupSelect` | `.plus-popup-select` |  |  |
@@ -123,6 +123,7 @@ and markup come from the component's source and docs
 | `StaticTable` | no class of its own: built from other components | | |
 | `StatusTag` | `.plus-status` | `--danger` `--discovery` `--info` `--loading` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--menu` `--neutral` `--spacious` `--success` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
 | `Suggestion` | `.plus-suggestion` |  | `__icon` `__label` |
+| `Switch` | `.plus-switch` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tabs` | `.plus-tabs` | `--appearance-default` `--appearance-pill` `--collapse` `--justified` `--menu` `--scroll` | `-ghosts` `-indicator` `-list` `-list--center` `-list--justified` `-list--right` `-menu-check` `-panel` |
 | `Tag` | `.plus-tag` | `--agent` `--blue` `--brown` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--person` `--purple` `--selectable` `--selected` `--split` `--teal` `--team` `--yellow` | `__avatar` `__avatar--agent` `__avatar--person` `__avatar--saving` `__avatar--team` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
 | `TagGroup` | `.plus-tag-group` | `--collapse` `--end` `--wrap` | `__item` `__item--hidden` `__item--squeezed` |
@@ -132,7 +133,8 @@ and markup come from the component's source and docs
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
 | `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |
 | `TimePicker` | `.plus-time-picker` |  |  |
-| `Toggle` | `.plus-toggle` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
+| `Toggle` | no class of its own: built from other components | | |
+| `ToggleGroup` | `.plus-toggle-group` |  |  |
 | `Tooltip` | `.plus-tooltip` |  |  |
 | `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |

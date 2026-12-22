@@ -69,7 +69,7 @@ If the slider needs explaining, put one line of helper text under it rather than
 - `Rating`: use when collecting a score out of five.
 - `RadioGroup`: use when choosing among a few discrete options.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -122,15 +122,14 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
 | `disabled` | bool | `false` | Prevents interaction and dims the slider. |
 | `onValueChange` | func | — | Called with `(value, details)` as the value moves. |
-| `onChange` | func | — | Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/slider`.
+ui-sdk: `react/field`, `react/label`, `react/slider`.
 States: `disabled`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

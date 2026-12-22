@@ -1,0 +1,185 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import { Toggle, ToggleGroup } from '@/components';
+import * as ToggleGroupStories from './ToggleGroup.stories.jsx';
+import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+<Meta of={ToggleGroupStories} tags={['dev']} />
+
+<Title />
+A row of toggles that share one value.
+
+<DocsTabs of={ToggleGroupStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/ToggleGroup"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Selection
+
+<ComponentExample of={ToggleGroupStories.Overview} title="One at a time" description="Pressing another toggle lifts the first. Pressing the same one again leaves none pressed." />
+
+<ComponentExample of={ToggleGroupStories.Multiple} title="Several at once" description="Set multiple and each toggle keeps its own state." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={ToggleGroupStories.Disabled} title="Disabled" description="Every toggle takes the disabled look and ignores a press. They stay in the tab order, so a person can still read them." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Overflow
+
+<ComponentExample of={ToggleGroupStories.Overflow} title="Wrap" description="Toggles that do not fit one row take the next." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="ToggleGroup" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={ToggleGroupStories.Interactive}
+    description="Use the table below to change props."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ToggleGroup` when several `Toggle` buttons answer one question or format one thing, and leaving all of them unpressed is a valid answer.
+
+```jsx
+<ToggleGroup label="Text format" multiple value={formats} onValueChange={setFormats}>
+    <Toggle value="bold" iconBefore="bold" aria-label="Bold" />
+    <Toggle value="italic" iconBefore="italic" aria-label="Italic" />
+</ToggleGroup>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a choice where one option is always on and the view changes at once, use `SegmentedControl`.
+- For an answer that is saved with a form, use `RadioGroup` or `CheckboxGroup`.
+- For a row of actions that do not stay on, use `ButtonGroup`.
+- For one toggle, use `Toggle` on its own.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Container.** A named `group`. It paints nothing.
+2. **Toggles.** `Toggle` children, each with its own `value`, look and label.
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Gap between toggles</td><td><code>--inline-sm</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Give the group a name and every toggle a value.
+
+`label` names the group for a screen reader. `value` is how the group knows which toggle was pressed; it is not shown.
+
+### Keep one look and one size in a group.
+
+<DoDontPair
+    doExample={<ToggleGroup label="Lesson difficulty" defaultValue={['right']}><Toggle value="easy" text="Too easy" /><Toggle value="right" text="About right" /></ToggleGroup>}
+    doCaption="Both toggles use the default look and spacing."
+    dontExample={<ToggleGroup label="Lesson difficulty" defaultValue={['right']}><Toggle value="easy" text="Too easy" spacing="compact" appearance="subtle" /><Toggle value="right" text="About right" /></ToggleGroup>}
+    dontCaption="One looks like a different kind of button."
+/>
+
+### Use `SegmentedControl` when one choice must stay on.
+
+A group lets a person press the same toggle again and end with nothing pressed.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name the group for what the toggles set: "Text format".</td><td>A generic name such as "Options".</td></tr>
+<tr><td>Make the labels parallel: "Too easy", "About right", "Too hard".</td><td>A mix of words and phrases of different kinds.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A named group.** The row is a `group` named by `label`. Each toggle is a `button` with `aria-pressed`.
+- **One tab stop.** Tab enters the group once. The arrow keys move between the toggles, wrap at the ends and press nothing. Enter or Space presses the one in focus.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Toggle`: use for one button that stays pressed.
+- `SegmentedControl`: use when exactly one choice is always on.
+- `ButtonGroup`: use when each button runs an action.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

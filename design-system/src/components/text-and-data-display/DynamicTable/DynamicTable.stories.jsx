@@ -21,6 +21,7 @@ import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import { RowIconButton, expectNameUnseen, nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { heard } from '@/lib/heard';
+import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { LONG_TUTOR, LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
 /**
@@ -56,7 +57,7 @@ export default {
         page: { control: false, table: { category: 'Paging' } },
         defaultPage: { control: 'number', table: { category: 'Paging' } },
         totalRows: { control: 'number', table: { category: 'Paging' } },
-        onSetPage: { control: false, table: { category: 'Paging' } },
+        onPageChange: { control: false, table: { category: 'Paging' } },
         sortKey: { control: false, table: { category: 'Sorting' } },
         sortOrder: { control: false, table: { category: 'Sorting' } },
         defaultSortKey: { control: 'text', table: { category: 'Sorting' } },
@@ -141,7 +142,7 @@ const StatelessRoster = (args) => {
             sortOrder={sort.order}
             onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
             page={page}
-            onSetPage={setPage}
+            onPageChange={setPage}
         />
     );
 };
@@ -600,7 +601,7 @@ export const LinkNameTruncates = {
     }
 };
 
-/** A narrow page: the table keeps its 720 content minimum, so its scroll region overflows sideways and takes a tab stop. */
+/** A narrow page: the table keeps its 720 content minimum, so its scroll region overflows sideways. */
 export const NarrowPage = {
     render: (args) => (
         <div data-testid="narrow-stage" style={{ width: '375px' /* demo frame */ }}>
@@ -612,7 +613,7 @@ export const NarrowPage = {
         rows: rows.slice(0, 4),
         label: 'Students',
     },
-    parameters: { docs: { description: { story: 'At 375 the table keeps its 720 content minimum and scrolls sideways. While it overflows, the scroll region is a region named by the table\'s label and takes a tab stop, so the rows past the edge can be scrolled with the arrow keys; a table that fits takes neither.' } } },
+    parameters: { docs: { description: { story: 'At 375 the table keeps its 720 content minimum and scrolls sideways. While it overflows, the scroll region is a region named by the table\'s label. Tab goes to the controls in it, and Left and Right scroll it from there.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
@@ -620,15 +621,41 @@ export const NarrowPage = {
         const region = await canvas.findByRole('region', { name: 'Students' });
         await expect(region).toBe(scroll);
         await userEvent.tab();
-        await expect(region, 'the scroll region is the first tab stop').toHaveFocus();
-        await expect(getComputedStyle(region).outlineStyle, 'focus shows a ring').toBe('solid');
-        await expect(getComputedStyle(region).outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expect(region.contains(document.activeElement) && region !== document.activeElement, 'Tab goes to a control in the region').toBe(true);
         canvas.getByTestId('narrow-stage').style.width = '960px' /* demo frame */;
-        await waitFor(() => expect(scroll).not.toHaveAttribute('tabindex'));
-        await expect(scroll, 'a table that fits is no region').not.toHaveAttribute('role');
+        await waitFor(() => expect(scroll, 'a table that fits is no region').not.toHaveAttribute('role'));
         canvas.getByTestId('narrow-stage').style.width = '375px' /* demo frame */;
-        await waitFor(() => expect(scroll).toHaveAttribute('tabindex', '0'));
+        await waitFor(() => expect(scroll).toHaveAttribute('role', 'region'));
     }
+};
+
+/** On a phone the footer holds the page-size Select and a pager in words, and neither runs past it. */
+export const PhoneFooter = {
+    args: {
+        head,
+        rows: rows.slice(0, 4),
+        label: 'Students',
+        rowsPerPage: 4,
+        totalRows: 40,
+        rowsPerPageOptions: [4, 10],
+        onRowsPerPageChange: () => {},
+    },
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const canvas = within(canvasElement);
+        const footer = canvasElement.querySelector('.plus-table-footer');
+        for (const width of [320, 375, 767]) {
+            await withTestViewport(width, 800, async () => {
+                await expect(canvas.getByText('Page 1 of 10')).toBeVisible();
+                await expect(canvas.getByRole('combobox', { name: 'Rows per page' })).toBeVisible();
+                await expect(footer.scrollWidth, `nothing runs past the footer at ${width}`).toBeLessThanOrEqual(footer.clientWidth);
+                await expect(document.documentElement.scrollWidth, `no sideways scroll at ${width}`).toBeLessThanOrEqual(width);
+            });
+        }
+        await withTestViewport(768, 1024, async () => {
+            await expect(canvas.getByRole('button', { name: 'Page 10' })).toBeVisible();
+        });
+    },
 };
 
 const BULK = ['Message', 'Export', 'Assign tutor', 'Remove'];

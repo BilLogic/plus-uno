@@ -1,18 +1,14 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import * as SdkSwitch from '@ui-sdk/react/switch';
+import { Label } from '@ui-sdk/react/label';
+import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/react/switch';
 import useFieldId from '../useFieldId';
 import Spinner from '../../progress-and-loading/Spinner';
 import { choiceClasses } from '../choiceItem';
-import './Toggle.scss';
-
-// Namespace-imported so the ADS-language guard's import scan, which flags
-// a bare `import { Switch } from ...` as the retired component name, never
-// sees one: this is ui-sdk's own export, not the old PLUS Switch.
-const { Switch: SwitchRoot, SwitchThumb } = SdkSwitch;
+import './Switch.scss';
 
 /**
- * Toggle — turns one setting on or off, and the change takes effect at once.
+ * Switch — turns one setting on or off, and the change takes effect at once.
  * Controlled with `checked` or uncontrolled with `defaultChecked`.
  *
  * Built on ui-sdk's Switch: a `role="switch"` button with a hidden checkbox
@@ -20,7 +16,7 @@ const { Switch: SwitchRoot, SwitchThumb } = SdkSwitch;
  * around it, as on a Checkbox. Extra attributes (`aria-label`,
  * `aria-describedby`) go to the switch button.
  */
-const Toggle = ({
+const Switch = ({
     id,
     name,
     label,
@@ -32,7 +28,6 @@ const Toggle = ({
     isLoading = false,
     readOnly = false,
     onCheckedChange,
-    onChange,
     role,
     className = '',
     style,
@@ -40,28 +35,23 @@ const Toggle = ({
     ...props
 }) => {
 
-    // `name` is a form key, not an id: two toggles sharing one name must not
+    // `name` is a form key, not an id: two switches sharing one name must not
     // share an id, so the id comes from `useFieldId`.
     const fieldId = useFieldId(id);
     const wrapperClasses = [
-        'plus-toggle-wrapper',
-        `plus-toggle-${size}`,
+        'plus-switch-wrapper',
+        `plus-switch-${size}`,
         // A choice row is 24 high only when there is a label beside the
         // track; a bare track (`aria-label` only) keeps its own height.
-        label ? 'plus-toggle-row' : '',
-        disabled ? 'plus-toggle-disabled' : '',
+        label ? 'plus-switch-row' : '',
+        disabled ? 'plus-switch-disabled' : '',
         choiceClasses({ readOnly }),
         className,
     ].filter(Boolean).join(' ');
 
-    const handleCheckedChange = (next, details) => {
-        onCheckedChange?.(next, details);
-        onChange?.({ target: { name, value, checked: next } });
-    };
-
     return (
         <div className={wrapperClasses} style={style}>
-            <SwitchRoot
+            <SdkSwitch
                 id={fieldId}
                 name={name}
                 value={String(value)}
@@ -78,44 +68,42 @@ const Toggle = ({
                     />
                 )}
                 aria-busy={isLoading || undefined}
-                onCheckedChange={handleCheckedChange}
-                className="plus-toggle"
+                onCheckedChange={onCheckedChange}
+                className="plus-switch"
                 data-testid={testId}
                 {...props}
             >
-                <SwitchThumb className="plus-toggle-thumb" />
-            </SwitchRoot>
-            {isLoading && <Spinner size={16} label="Saving" className="plus-toggle-spinner" />}
-            {label && <label htmlFor={fieldId} className="plus-toggle-label">{label}</label>}
+                <SwitchThumb className="plus-switch-thumb" />
+            </SdkSwitch>
+            {isLoading && <Spinner size={16} label="Saving" className="plus-switch-spinner" />}
+            {label && <Label htmlFor={fieldId} className="plus-switch-label">{label}</Label>}
         </div>
     );
 };
 
-Toggle.propTypes = {
+Switch.propTypes = {
     /** Id of the switch, which the label points at. A generated id is used when omitted. */
     id: PropTypes.string,
-    /** Form key sent with the hidden checkbox and sent in the `onChange` payload. */
+    /** Form key sent with the hidden checkbox. */
     name: PropTypes.string,
     /** Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. */
     label: PropTypes.node,
-    /** Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`. */
+    /** Form value sent when the switch is on. Defaults to `on`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
     checked: PropTypes.bool,
-    /** Starting state of an uncontrolled toggle. */
+    /** Starting state of an uncontrolled switch. */
     defaultChecked: PropTypes.bool,
     /** Track height in pixels: `16` (default) or `20`. */
     size: PropTypes.oneOf([16, 20]),
-    /** Prevents interaction and dims the toggle. */
+    /** Prevents interaction and dims the switch. */
     disabled: PropTypes.bool,
     /** Shows a spinner while a change is being saved and ignores input. */
     isLoading: PropTypes.bool,
     /** Shows the state without letting the user switch it. */
     readOnly: PropTypes.bool,
-    /** Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. */
+    /** Called with `(checked, details)` when the switch is switched. Not called while it is read-only or loading. */
     onCheckedChange: PropTypes.func,
-    /** Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. */
-    onChange: PropTypes.func,
     /** Replaces the `switch` role, such as `checkbox` where that is how people know the setting. */
     role: PropTypes.string,
     /** Called with the focus event when the switch gains focus. */
@@ -134,4 +122,4 @@ Toggle.propTypes = {
     testId: PropTypes.string,
 };
 
-export default Toggle;
+export default Switch;

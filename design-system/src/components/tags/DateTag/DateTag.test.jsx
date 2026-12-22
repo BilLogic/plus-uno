@@ -7,9 +7,9 @@ import { Calendar, DateTag } from '@/components';
 const NAME = 'Due date, Session 12: Due tomorrow';
 
 const PickCalendar = () => {
-    const [viewDate, setViewDate] = useState(new Date(2026, 10, 1));
-    const [selected, setSelected] = useState('2026-11-27');
-    return <Calendar viewDate={viewDate} onViewDateChange={setViewDate} selected={selected} onPick={(d) => setSelected(d)} />;
+    const [month, setMonth] = useState('2026-11');
+    const [value, setValue] = useState('2026-11-27');
+    return <Calendar month={month} onMonthChange={setMonth} value={value} onValueChange={(next) => next && setValue(next)} />;
 };
 
 const Tag = (props) => (

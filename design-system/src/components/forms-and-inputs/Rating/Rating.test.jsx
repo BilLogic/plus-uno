@@ -162,20 +162,20 @@ describe('Rating', () => {
         expect(star(1)).toHaveClass('plus-rating-item-disabled');
     });
 
-    it('reads disabled and required, and calls onChange with the number', async () => {
+    it('reads disabled and required, and calls onValueChange with the number', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
         render(
             <>
-                <Rating label="Off" value={4} disabled onChange={onChange} />
-                <Rating label="Confidence" value={0} required onChange={onChange} />
+                <Rating label="Off" value={4} disabled onValueChange={onValueChange} />
+                <Rating label="Confidence" value={0} required onValueChange={onValueChange} />
             </>,
         );
         await user.click(screen.getAllByRole('radio', { name: 'Rate 2' })[0]);
-        expect(onChange).not.toHaveBeenCalled();
+        expect(onValueChange).not.toHaveBeenCalled();
         expect(screen.getByRole('radiogroup', { name: 'Confidence' })).toHaveAttribute('aria-required', 'true');
         await user.click(screen.getAllByRole('radio', { name: 'Rate 2' })[1]);
-        expect(onChange).toHaveBeenCalledWith(2);
+        expect(onValueChange).toHaveBeenCalledWith(2, expect.anything());
     });
 
     it('shares its name and score with an agent, which can set it', async () => {

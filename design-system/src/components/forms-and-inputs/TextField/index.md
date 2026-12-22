@@ -141,7 +141,7 @@ The box keeps its height and the elements in its slots keep their places. Focus 
 - `DatePicker`: use when selecting a date or date range.
 - [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -241,7 +241,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/input`, `react/number-input`, `react/password-input`. Composes: `Button`, `IconButton`.
+ui-sdk: `core`, `react/field`, `react/input`, `react/label`, `react/number-input`, `react/password-input`. Composes: `Button`, `IconButton`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onSave`, `onValueChange`, `onChange`, `onFocus`, `onBlur`, `onKeyDown`.
 

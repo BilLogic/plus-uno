@@ -79,7 +79,7 @@ const [color, setColor] = useState('#2a6fb0');
 - `Select`: use when choosing from a fixed list of named categories.
 - `TextField`: use for general text or codes that are not colors.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -158,7 +158,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/color`, `react/color-picker`, `react/field`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
+ui-sdk: `core`, `react/color`, `react/color-picker`, `react/field`, `react/label`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
 Agent layer `color-field`: state `field`, `value`, `color`, `presets`, `open`, `disabled`, `invalid`.
 States: `invalid`, `disabled`, `open`, `defaultOpen`.
 Events: `onValueChange`, `onValueCommit`, `onOpenChange`.

@@ -4,7 +4,7 @@
 
 Main job: a part here exists to a pressable control that runs an action, or takes people somewhere, styled as a button.
 
-10 components. Each row links to the generated facts; the three columns after it are the
+12 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -52,6 +52,16 @@ authored half, counted rather than assumed.
   - For a spaced row of actions with no single primary, use `ButtonGroup`.
   - For a single trigger that opens a menu of actions without a separate primary button, use `DropdownMenu`.
   - For a single action with no menu, use `Button`.
+- **[Toggle](Toggle/index.md)** — Use `Toggle` for something a person turns on in place and can turn off with the same button, such as Bold in an editor or Pin on a note. The page keeps showing that it is on.
+  - For a setting that is on or off, such as email reminders, use `Switch`.
+  - For a set of toggles that belong together, put them in a `ToggleGroup`.
+  - For changing how the same content is shown, use `SegmentedControl`.
+  - For an action that does not stay on, use `Button`.
+- **[ToggleGroup](ToggleGroup/index.md)** — Use `ToggleGroup` when several `Toggle` buttons answer one question or format one thing, and leaving all of them unpressed is a valid answer.
+  - For a choice where one option is always on and the view changes at once, use `SegmentedControl`.
+  - For an answer that is saved with a form, use `RadioGroup` or `CheckboxGroup`.
+  - For a row of actions that do not stay on, use `ButtonGroup`.
+  - For one toggle, use `Toggle` on its own.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -65,8 +75,10 @@ authored half, counted rather than assumed.
 | [LinkButton](LinkButton/index.md) | 13 | ✅ | ✅ | ✅ |
 | [LinkIconButton](LinkIconButton/index.md) | 11 | ✅ | ✅ | ✅ |
 | [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |
+| [Toggle](Toggle/index.md) | 15 | ✅ | ✅ | ✅ |
+| [ToggleGroup](ToggleGroup/index.md) | 9 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 10/10 (100%) · Correct/incorrect 10/10 (100%) · Accessibility 10/10 (100%)
+**Authored coverage:** When to use 12/12 (100%) · Correct/incorrect 12/12 (100%) · Accessibility 12/12 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

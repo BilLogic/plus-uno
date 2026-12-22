@@ -4,7 +4,7 @@ import {
     DynamicTable,
     Popup,
     SegmentedControl,
-    Toggle,
+    Switch,
     Page,
     Card,
 } from '@/components';
@@ -202,7 +202,7 @@ const Choice = ({ name, options, value, onChange }) => (
         label={name}
         spacing="compact"
         value={value}
-        onChange={onChange}
+        onValueChange={onChange}
         options={options.map((o) => ({ value: o.id, label: o.label }))}
     />
 );
@@ -739,10 +739,10 @@ export const ShadowComposer = () => {
                     <div style={stack}>
                         {layers.map((l) => (
                             <div key={l.slot} data-slot={l.slot} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <Toggle
+                                <Switch
                                     label={l.slot[0].toUpperCase() + l.slot.slice(1)}
                                     checked={enabled[l.slot] !== false}
-                                    onChange={() => setEnabled((e) => ({ ...e, [l.slot]: e[l.slot] === false }))}
+                                    onCheckedChange={() => setEnabled((e) => ({ ...e, [l.slot]: e[l.slot] === false }))}
                                 />
                                 <SlotValues layer={l} />
                                 <span style={small}>{SLOT_WHY[l.slot]}</span>
@@ -1115,7 +1115,7 @@ export const ContrastDemo = () => {
     return (
         <div style={stack} data-testid="contrast-demo">
             <div style={{ ...row, justifyContent: 'space-between' }}>
-                <Toggle label="Increased contrast" checked={more} onChange={() => setMore((m) => !m)} />
+                <Switch label="Increased contrast" checked={more} onCheckedChange={() => setMore((m) => !m)} />
                 <Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
             </div>
             <div

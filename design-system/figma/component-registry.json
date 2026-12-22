@@ -2942,11 +2942,11 @@
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
-              "isMulti": false
+              "multiple": false
             },
             "variantProps": {
               "spacing": "spacing",
-              "isMulti": "isMulti",
+              "isMulti": "multiple",
               "clearable?": "clearable"
             },
             "variantValueMap": {}
@@ -3409,6 +3409,32 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21749-1113"
       }
     },
+    "Switch": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/forms-and-inputs/Switch/Switch.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Switch",
+        "source": "design-system/src/components/forms-and-inputs/Switch/Switch.jsx",
+        "storybookId": "components-forms-and-inputs-switch--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "toggle",
+            "name": "Toggle",
+            "componentSetNodeId": "20328:89241",
+            "key": "3aa3f7bd627b118f5b655f61cc3f1730f9729aa8",
+            "keyType": "COMPONENT_SET",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241",
+            "source": "node-chart",
+            "status": "verified"
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=14876-12006"
+      }
+    },
     "Tabs": {
       "code": {
         "import": "@/components",
@@ -3790,32 +3816,6 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20593-28"
       }
     },
-    "Toggle": {
-      "code": {
-        "import": "@/components",
-        "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/Toggle/Toggle.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Toggle",
-        "source": "design-system/src/components/forms-and-inputs/Toggle/Toggle.jsx",
-        "storybookId": "components-forms-and-inputs-toggle--docs"
-      },
-      "figma": {
-        "fileKey": "PHmUnivNcuL93FFbW41iQO",
-        "sets": [
-          {
-            "id": "toggle",
-            "name": "Toggle",
-            "componentSetNodeId": "20328:89241",
-            "key": "3aa3f7bd627b118f5b655f61cc3f1730f9729aa8",
-            "keyType": "COMPONENT_SET",
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241",
-            "source": "node-chart",
-            "status": "verified"
-          }
-        ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=14876-12006"
-      }
-    },
     "Tooltip": {
       "code": {
         "import": "@/components",
@@ -3902,11 +3902,11 @@
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
-              "isMulti": false
+              "multiple": false
             },
             "variantProps": {
               "spacing": "spacing",
-              "isMulti": "isMulti"
+              "isMulti": "multiple"
             },
             "variantValueMap": {}
           }

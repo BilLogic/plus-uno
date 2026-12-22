@@ -63,7 +63,7 @@ const TEST = /\.test\.[cm]?[jt]sx?$/;
 
 /** A `$hovered-selector:` / `$pressed-selector:` argument passes `:hover` / `:active` text
  * straight through `plus-state` as the sanctioned selector override (Range, Checkbox, Radio,
- * Toggle); that line is the mixin call, not a hand-rolled rule next to it. */
+ * Switch); that line is the mixin call, not a hand-rolled rule next to it. */
 const SELECTOR_OVERRIDE = /[$-]?(?:hovered|pressed|selected|disabled)-selector\s*:/;
 
 const RULES = [

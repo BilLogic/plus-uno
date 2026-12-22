@@ -87,7 +87,7 @@ The segments share the width equally instead of hugging their labels. Labels tha
 - `ButtonGroup`: use when each button runs an action.
 - `RadioGroup`: use when the answer is saved with a form.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -130,7 +130,6 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `value` | string | — | The selected segment's value. Pair it with `onValueChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control. |
 | `defaultValue` | string | — | Starting value of an uncontrolled control. Defaults to the first enabled segment. |
 | `onValueChange` | func | — | Called with `(value, details)` when a different segment is picked. |
-| `onChange` | func | — | Deprecated. Called with the chosen segment's value; use `onValueChange`. |
 | `spacing` | enum | `'default'` | `default` is 32 high; `compact` is 24. |
 | `shouldFitContainer` | bool | `false` | Segments share the container width equally. |
 | `disabled` | bool | `false` | Prevents interaction with every segment. |
@@ -147,7 +146,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `react/segmented-control`. Composes: `Icon`, `Tooltip`.
 States: `disabled`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

@@ -93,7 +93,7 @@ const oneListFilters = ({ category, value, onPick, menuProps, mount }) => {
             label={category.label}
             options={category.options}
             value={picked ?? null}
-            onChange={(next) => onPick(category.id, next === picked ? [] : [next])}
+            onValueChange={(next) => onPick(category.id, next === picked ? [] : [next])}
             isSearchable={false}
             placement="bottom-start"
             {...menuProps}
@@ -322,7 +322,7 @@ export const ViewPicker = ({ open = false, onOpenChange, mount, value, onChange,
         label="View"
         trigger={trigger}
         options={['All students', 'Needs follow-up', 'New this term']}
-        {...(value !== undefined ? { value, onChange } : { defaultValue: 'All students' })}
+        {...(value !== undefined ? { value, onValueChange: onChange } : { defaultValue: 'All students' })}
         isSearchable={false}
         placement="bottom-start"
         {...(open && mount && onOpenChange ? { open: open, onOpenChange } : {})}

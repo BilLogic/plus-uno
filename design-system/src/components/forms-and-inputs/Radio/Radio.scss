@@ -56,7 +56,7 @@
 
     // Hover: the input's hovered fill when unchecked; the named hovered step,
     // opaque, when checked, edged in the same step. Focus: the state mixin's
-    // ring, 2px off the edge, as Checkbox and Toggle draw it. Disabled:
+    // ring, 2px off the edge, as Checkbox and Switch draw it. Disabled:
     // the disabled colors.
     @include plus-state(
         $states: (

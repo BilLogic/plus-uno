@@ -29,7 +29,6 @@ import {
 } from '@/components';
 
 import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { DescribedText } from '../sessions/describedControls.jsx';
 import { goalTone } from './StudentTable.jsx';
 import RosterChangesSection, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChangesSection.jsx';
@@ -424,9 +423,8 @@ const tipItem = (tip, index, idPrefix) => {
  * kept until the pop-up closes. While a report waits for approval
  * (`reportPending`) the menu offers no second one.
  *
- * It draws in place (`inline`) on the flows' in-place Modal layer, covering
- * its positioned container; the host makes what is behind it inert and puts
- * focus back when it closes. Open, it focuses Today's note. The note itself
+ * It draws in place (`inline`), covering its positioned container; the host
+ * puts focus back when it closes. Open, it focuses Today's note. The note itself
  * is the host's (`note`, `onNoteChange`), so it outlives the pop-up;
  * `onSaveNote` is where each save goes.
  */
@@ -538,13 +536,6 @@ const StudentModal = ({
         setShareHiddenHere(true);
         onHideShare?.();
     };
-
-    // Open, focus goes to Today's note, the first field; a story that opens on the name editor or the More menu keeps focus there.
-    useEffect(() => {
-        if (show && !initialNameEdit && !initialMoreOpen) tipsPanel.current?.querySelector('textarea')?.focus();
-        // Read on opening only.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [show]);
 
     // Focus follows a move between Tips and notes and All notes once the view it names is drawn.
     useEffect(() => {
@@ -726,7 +717,7 @@ const StudentModal = ({
             >
                 {hasTips ? (
                     <Accordion
-                        alwaysOpen
+                        multiple
                         defaultValue={initialOpenTips}
                         items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}
                     />
@@ -744,6 +735,8 @@ const StudentModal = ({
                 actions={notes.length ? <Button text="See all notes" appearance="subtle" spacing="compact" onClick={seeAll} /> : undefined}
             >
                 <TextArea
+                    // Open, focus goes here, the first field, unless a story opens on the name editor or the More menu.
+                    data-autofocus={initialNameEdit || initialMoreOpen ? undefined : true}
                     label="Today’s note"
                     isLabelHidden
                     placeholder="Add notes about this student. They show up in your session reflection."
@@ -831,50 +824,55 @@ const StudentModal = ({
     }
 
     return (
-        <InPlaceModalLayer show={show} onClose={inCheckin ? leaveCheckin : handleClose}>
-            <Modal
-                open={show}
-                inline
-                screenWidth="100%"
-                screenHeight="100%"
-                width="8-col"
-                height="fill"
-                header={header}
-                ariaLabel={titleText}
-                aria-describedby={inReport ? sublineId : undefined}
-                tabs={tabs}
-                activeTab={tab}
-                onTabChange={setTab}
-                // A stray press outside cannot throw away a check-in half filled.
-                blanket={inCheckin ? 'static' : true}
-                onClose={handleClose}
-                footer={footer}
-            >
-                {view === 'notes' ? allNotes : null}
-                {inReport ? (
-                    <div ref={reportBody} style={STACK}>
-                        {reportFailed ? (
-                            <SectionMessage
-                                appearance="danger"
-                                title="Report wasn’t sent"
-                                dismissible={false}
-                            >
-                                Your entries are kept. Check your connection, then Try again.
-                            </SectionMessage>
-                        ) : null}
-                        <RosterChangesSection report={report} records={records} errors={errors} onChange={setReport} />
-                    </div>
-                ) : null}
-                {inCheckin ? (
-                    <GoalCheckInSection
-                        {...checkin.props}
-                        autoFocus={checkinFocus}
-                        showShare={!(shareHidden || shareHiddenHere)}
-                        onHideShare={hideShare}
-                    />
-                ) : null}
-            </Modal>
-        </InPlaceModalLayer>
+        <Modal
+            open={show}
+            inline
+            width="8-col"
+            height="fill"
+            header={header}
+            ariaLabel={titleText}
+            aria-describedby={inReport ? sublineId : undefined}
+            tabs={tabs}
+            activeTab={tab}
+            onTabChange={setTab}
+            // A stray press outside cannot throw away a check-in half filled.
+            blanket={inCheckin ? 'static' : true}
+            // In a check-in, Escape leaves the check-in and the pop-up stays.
+            onOpenChange={(isOpen, details) => {
+                if (isOpen) return;
+                if (inCheckin && details.reason === 'escape-key') {
+                    details.cancel();
+                    leaveCheckin();
+                    return;
+                }
+                handleClose(details.event);
+            }}
+            footer={footer}
+        >
+            {view === 'notes' ? allNotes : null}
+            {inReport ? (
+                <div ref={reportBody} style={STACK}>
+                    {reportFailed ? (
+                        <SectionMessage
+                            appearance="danger"
+                            title="Report wasn’t sent"
+                            dismissible={false}
+                        >
+                            Your entries are kept. Check your connection, then Try again.
+                        </SectionMessage>
+                    ) : null}
+                    <RosterChangesSection report={report} records={records} errors={errors} onChange={setReport} />
+                </div>
+            ) : null}
+            {inCheckin ? (
+                <GoalCheckInSection
+                    {...checkin.props}
+                    autoFocus={checkinFocus}
+                    showShare={!(shareHidden || shareHiddenHere)}
+                    onHideShare={hideShare}
+                />
+            ) : null}
+        </Modal>
     );
 };
 

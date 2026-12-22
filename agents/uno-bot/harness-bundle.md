@@ -2195,9 +2195,13 @@ _Avoid_: "toast", "snackbar"
 A message that sits in the page flow inside a **Section** or form, colored by its meaning.
 _Avoid_: "alert", "callout"
 
+**Switch**:
+A track and thumb that turns one setting on or off and applies at once.
+_Avoid_: "toggle" for an on/off setting
+
 **Toggle**:
-An on/off control that applies at once.
-_Avoid_: "switch" as a name
+A button that stays pressed until it is pressed again.
+_Avoid_: "switch" for a pressed button
 
 **Status tag**:
 A label that shows the state of one thing, with a color for its meaning.
@@ -2406,8 +2410,7 @@ _Avoid_: "open" for a deeper level
 The transition that makes the Breadcrumb shorter: the detail returns to the place it came from, the reverse of **Drill in**.
 _Avoid_: "go back", "close"
 
-<!-- retired-names-ok: the Switch transition is a motion name; the retired Switch component is Toggle -->
-**Switch**:
+**Switch transition**:
 The transition between Tabs or views of one place, with the Breadcrumb unchanged.
 _Avoid_: "toggle" for a view change
 
@@ -2620,6 +2623,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
+| `label` | `AiNoteCleanup`, `DateTimePicker`, `FileUpload`, `Rating`, `RichTextEditor`, `Switch` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Fieldset`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
 | `listbox` | `Cascader`, `PopupSelect`, `TagInput` | `Select` |
 | `menu` | `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
 | `menubar` | `Menubar` | |
@@ -2633,18 +2637,18 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `progress` | `ProgressBar` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
-| `scroll-area` | `AiChat` | |
+| `scroll-area` | `AiChat` | `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `ScrollBar`, `StaticTable`, `Table`, `TreeTable` |
 | `segmented-control` | `SegmentedControl` | |
 | `select` | `Select` | `PopupSelect`, `TagInput` |
 | `separator` | `Separator` | |
 | `slider` | `Range` | |
 | `stepper` | `ProgressTracker` | |
-| `switch` | `Toggle` | |
+| `switch` | `Switch` | |
 | `tabs` | `Tabs` | |
 | `textarea` | `TextArea` | |
 | `timeline` | `Timeline` | |
 | `toast` | `Flag` | |
-| `toggle` | `Button` | |
+| `toggle` | `Button`, `Toggle`, `ToggleGroup` | |
 | `toolbar` | `RichTextEditor` | |
 | `tooltip` | `Tooltip` | |
 | `tree` | `Tree`, `TreeSelect` | |
@@ -2773,11 +2777,12 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 
 | The person needs to | PLUS component |
 |---|---|
-| Run an action, or keep a button pressed | `Button`, `IconButton` |
+| Run an action | `Button`, `IconButton` |
 | Choose an action from a button | `DropdownMenu`, `SplitButton` |
 | Use an application menu bar | Menubar, on the `DropdownMenu` page |
 | Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
-| Turn a setting on or off | `Toggle` |
+| Turn a setting on or off | `Switch` |
+| Keep a button pressed, alone or in a row | `Toggle`, `ToggleGroup` |
 | Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` |
 | Choose one of a few options, all visible | `RadioGroup`, `ChoiceGrid`, `SegmentedControl` |
 | Choose from a list that opens | `Select`, `PopupSelect` |

@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { drawOverlay } from './lib/redline/draw-overlay.mjs';
 import { judgeWithPasses, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
+import { renderFinished } from './lib/redline/load.mjs';
 import { overlayOf } from './lib/redline/overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
 import { REAL_SCALE_CSS, settle } from './lib/redline/settle.mjs';
@@ -109,7 +110,10 @@ export const loadRedlineValues = () => ({
  * @param {{ timeoutMs?: number, settleMs?: number }} [options]
  * @returns {Promise<void>}
  */
-export const waitForStoryReady = async (page, { timeoutMs = 30_000, settleMs = 300 } = {}) => {
+/** The longest a story's play function may run before the story is measured as an error. */
+export const PLAY_TIMEOUT_MS = 60_000;
+
+export const waitForStoryReady = async (page, { timeoutMs = 30_000, settleMs = 300, playTimeoutMs = PLAY_TIMEOUT_MS } = {}) => {
   await page.waitForFunction(
     () => {
       const root = document.querySelector('#storybook-root');
@@ -123,6 +127,9 @@ export const waitForStoryReady = async (page, { timeoutMs = 30_000, settleMs = 3
     null,
     { timeout: timeoutMs },
   );
+  // Content can appear before the story's play function has opened what it opens: measure after it ends.
+  // A play function can sweep for a while (TagGroup's runs about 14 s), so it gets its own limit.
+  await page.waitForFunction(renderFinished, null, { timeout: playTimeoutMs });
   if (settleMs > 0) await page.waitForTimeout(settleMs);
   await page.evaluate(() => document.fonts.ready);
 };

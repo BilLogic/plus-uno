@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Toggle, playSound, unlockAudio, useSound } from '@/components';
+import { Button, Switch, playSound, unlockAudio, useSound } from '@/components';
 import { SOUND_SPEC } from '@/sound/spec.generated';
 import { C, RefTable } from './foundation-blocks.jsx';
 import { silentGroupsOf, soundCellsOf, soundSheetOf } from './lib/sound-sheet.js';
@@ -57,7 +57,7 @@ SoundPlayer.propTypes = {
 /** The one sound setting, the same switch the app reads. */
 export const SoundSwitch = () => {
     const { enabled, setEnabled } = useSound();
-    return <Toggle label="Sound" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />;
+    return <Switch label="Sound" checked={enabled} onCheckedChange={(checked) => setEnabled(checked)} />;
 };
 
 /** The switch, then a player for each token: the nine sounds, or the AI three with `ai`. */

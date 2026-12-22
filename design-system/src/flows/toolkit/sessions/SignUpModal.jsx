@@ -1,9 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Facts, SectionMessage, Modal } from '@/components';
 
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { formatRowTime } from './sessionTimes.js';
 import { monthDay, weekdayOf, weekdaysOf } from './slotDates.js';
 
@@ -75,10 +74,8 @@ const factsOf = (slot, { filled, week }) => {
  * spot taken, and the primary Button becomes See other slots: the tutor is not
  * signed up. The warning is an alert, so a screen reader hears it.
  *
- * It draws in place (`inline`) on the flows' in-place Modal layer, covering
- * its positioned container, so the page stays inside its story canvas; the
- * host makes what is behind it inert and hidden from assistive tech, and puts
- * focus back when it closes. It asks a question, so it is a confirm: open, it
+ * It draws in place (`inline`), covering its positioned container, so the page
+ * stays inside its story canvas; the host puts focus back when it closes. It asks a question, so it is a confirm: open, it
  * focuses its safe choice, Not now, and Escape closes it, but a press on the
  * Blanket doesn't.
  */
@@ -91,42 +88,32 @@ const SignUpModal = ({
     onSignUp,
     onSeeOtherSlots,
 }) => {
-    const facts = useRef(null);
-
-    useEffect(() => {
-        if (show) facts.current?.closest('.plus-dialog').querySelector('.plus-dialog-button-secondary')?.focus();
-    }, [show]);
-
     if (!slot) return null;
     const days = weekdaysOf(slot);
 
     return (
-        <InPlaceModalLayer show={show} onClose={onClose}>
-            <Modal
-                type="confirm"
-                open={show}
-                inline
-                screenWidth="100%"
-                screenHeight="100%"
-                width="6-col"
-                title={`Sign up for ${days}?`}
-                description={`${slot.school} · ${slot.period}`}
-                onClose={onClose}
-                secondaryButton={{ text: 'Not now', onClick: onClose }}
-                primaryButton={filled
-                    ? { text: 'See other slots', onClick: onSeeOtherSlots }
-                    : { text: 'Sign up', onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school}` }}
-            >
-                <div ref={facts} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                    {filled ? (
-                        <SectionMessage appearance="warning" title="This slot just filled">
-                            Another tutor took the last spot while you were deciding. You are not signed up.
-                        </SectionMessage>
-                    ) : null}
-                    <Facts items={factsOf(slot, { filled, week })} />
-                </div>
-            </Modal>
-        </InPlaceModalLayer>
+        <Modal
+            type="confirm"
+            open={show}
+            inline
+            width="6-col"
+            title={`Sign up for ${days}?`}
+            description={`${slot.school} · ${slot.period}`}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
+            secondaryButton={{ text: 'Not now', onClick: onClose }}
+            primaryButton={filled
+                ? { text: 'See other slots', onClick: onSeeOtherSlots }
+                : { text: 'Sign up', onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school}` }}
+        >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                {filled ? (
+                    <SectionMessage appearance="warning" title="This slot just filled">
+                        Another tutor took the last spot while you were deciding. You are not signed up.
+                    </SectionMessage>
+                ) : null}
+                <Facts items={factsOf(slot, { filled, week })} />
+            </div>
+        </Modal>
     );
 };
 

@@ -8,7 +8,7 @@ ScrollBar — a wrapper that applies the Design System's tokenized custom scroll
 
 **Source:** `design-system/src/components/utilities/ScrollBar/ScrollBar.jsx`
 
-**Stories:** `design-system/src/components/utilities/ScrollBar/ScrollBar.stories.jsx` — Overview, Layout, Content, Interactive, Rest, Hovered, Pressed, Focused
+**Stories:** `design-system/src/components/utilities/ScrollBar/ScrollBar.stories.jsx` — Overview, Layout, Content, Interactive, Rest, Hovered, Pressed, Focused, TabStop
 
 **Storybook page:** `design-system/src/components/utilities/ScrollBar/ScrollBar.mdx`
 
@@ -43,7 +43,7 @@ The scrollbar stays at its natural width; stretching it competes with the conten
 
 ### Wrap only content that overflows. {#wrap-only-content-that-overflows}
 
-A region around content that already fits shows no bar and still adds a tab stop with nothing to scroll.
+A region around content that already fits shows no bar and has nothing to scroll.
 
 Do: A region around a list that overflows.
 Don't: A region around two short items.
@@ -75,9 +75,10 @@ each container.
 
 ## Accessibility
 
-- **The region is focusable on purpose.** `tabIndex={0}` lets a keyboard user
-  scroll it with the arrow keys and satisfies the scrollable-region-focusable
-  rule.
+- **A keyboard can always scroll it.** A region that scrolls and holds no
+  control is a tab stop, and the arrow keys scroll it. When it holds links,
+  buttons or fields, Tab goes to them instead and the arrow keys scroll from
+  there. A region whose content fits is no tab stop.
 - **Give multiple regions distinct names.** `aria-label` defaults to
   "Scrollable content". When a page has more than one scroll region, name each
   for what it holds.
@@ -107,7 +108,7 @@ Same group: `Separator` · `VisuallyHidden`
 | Rest | A thin thumb in the border color on a transparent track. |
 | Hovered | The thumb takes the bold border color. |
 | Pressed | No pressed layer. |
-| Focused | The region takes focus from Tab, named by `aria-label`. |
+| Focused | A region that scrolls and holds no control takes focus from Tab, named by `aria-label`. |
 | Disabled | A scroll region has no disabled state. |
 
 ### Tokens
@@ -139,6 +140,10 @@ Same group: `Separator` · `VisuallyHidden`
 | `aria-label` | string | — | Names the scrollable region for assistive technology. Defaults to `Scrollable content`. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
+
+## Behavior
+
+ui-sdk: `react/scroll-area`.
 
 ## Tokens touched
 

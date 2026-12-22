@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Label } from '@ui-sdk/react/label';
 import { useAgentLayer } from '@/lib/agentLayer';
 import Button from '../../buttons/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
@@ -53,7 +54,7 @@ const AiNoteCleanup = ({
     placeholder,
     value,
     defaultValue = '',
-    onChange,
+    onValueChange: onChange,
     status = 'idle',
     step = 0,
     segments = NO_SEGMENTS,
@@ -137,7 +138,7 @@ const AiNoteCleanup = ({
     // Beside the label: when the note was written, or that it may be left empty.
     const legend = (labelProps) => (
         <div className="plus-ai-note__legend">
-            {labelProps ? <label className="plus-ai-note__label" {...labelProps}>{label}</label> : <span className="plus-ai-note__label">{label}</span>}
+            {labelProps ? <Label className="plus-ai-note__label" {...labelProps}>{label}</Label> : <span className="plus-ai-note__label">{label}</span>}
             {time && <span className="plus-ai-note__time">{time}</span>}
             {!time && text.trim() === '' && <span className="plus-ai-note__time">(optional)</span>}
         </div>
@@ -259,12 +260,12 @@ AiNoteCleanup.propTypes = {
     time: PropTypes.string,
     /** Shown in an empty field, such as "Add a note about Maya". */
     placeholder: PropTypes.string,
-    /** The note, when the page owns it. Pair it with `onChange`. */
+    /** The note, when the page owns it. Pair it with `onValueChange`. */
     value: PropTypes.string,
     /** The note to start with, when the field holds its own. */
     defaultValue: PropTypes.string,
     /** Called with the note on each edit and when a review ends. */
-    onChange: PropTypes.func,
+    onValueChange: PropTypes.func,
     /** Writing, being tidied or reviewing the changes. */
     status: PropTypes.oneOf(AI_NOTE_STATUSES),
     /** While working, which step is under way: 0 reading, 1 fixing. */

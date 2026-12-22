@@ -106,7 +106,7 @@ The date and the time keep one line each, the fields are typed in, so focus reac
 - `TimePicker`: use when selecting a time of day without a date.
 - `Calendar`: use when embedding a standalone month grid on the page.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -194,9 +194,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/date`, `react/field`. Composes: `DatePicker`, `TimePicker`.
+ui-sdk: `react/date`, `react/field`, `react/label`. Composes: `DatePicker`, `TimePicker`.
 States: `required`, `disabled`, `readOnly`, `invalid`, `isValid`.
-Events: `onValueChange`, `onChange`, `onFocus`, `onBlur`.
+Events: `onValueChange`, `onFocus`, `onBlur`.
 
 ## Tokens touched
 

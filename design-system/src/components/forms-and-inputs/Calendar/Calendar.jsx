@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import InternalCalendar from '../_internal/Calendar';
 
 const ISO = PropTypes.string;
-const DATE = PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]);
 
 /**
  * Calendar — the month grid DatePicker and DateTimePicker open (Figma
@@ -27,9 +26,6 @@ const DATE = PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)])
  *   on show turns to that month; `min` and `max` stop it.
  * - **Agents:** with ui-sdk's agent bridge on, the calendar reads as one component
  *   named by `aria-label`, with its value and month, and can be set to a date.
- * - **Old props:** `viewDate`, `onViewDateChange`, `selected`, `rangeStart`,
- *   `rangeEnd`, `minDate`, `maxDate` and `onPick` still work. `onPick` hears the
- *   day pressed; a day already picked is silent.
  *
  * @param {object} props
  * @returns {JSX.Element}
@@ -66,22 +62,6 @@ Calendar.propTypes = {
     /** The accessible name, which an agent also finds it by ("Check-in date"). */
     'aria-label': PropTypes.string,
     className: PropTypes.string,
-    /** Old `month`: any day in it. */
-    viewDate: PropTypes.instanceOf(Date),
-    /** Old `onMonthChange`: `(firstOfMonth)`. */
-    onViewDateChange: PropTypes.func,
-    /** Old `value` in `single` mode. */
-    selected: DATE,
-    /** Old `value[0]` in `range` mode. */
-    rangeStart: DATE,
-    /** Old `value[1]` in `range` mode. */
-    rangeEnd: DATE,
-    /** Old `min`. */
-    minDate: DATE,
-    /** Old `max`. */
-    maxDate: DATE,
-    /** Old `onValueChange`: `(date)`, the day pressed. */
-    onPick: PropTypes.func,
 };
 
 export default Calendar;

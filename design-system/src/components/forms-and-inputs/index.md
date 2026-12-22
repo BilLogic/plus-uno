@@ -17,14 +17,14 @@ authored half, counted rather than assumed.
   - For a flat list of options with no hierarchy, use `Select`.
 - **[Checkbox](Checkbox/index.md)** — Use `Checkbox` when a person needs to select one or more options from a list of related items, or when a setting needs an explicit confirmation before it applies. Checkboxes let a person choose many options, or none, from a short list they can see whole, and a parent checkbox shows the mixed (`isIndeterminate`) state while some of its children are selected.
   - For a question offering a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
-  - For a setting that takes effect immediately without submitting a form, use `Toggle`.
+  - For a setting that takes effect immediately without submitting a form, use `Switch`.
   - For mutually exclusive answers where only one may be chosen, use `RadioGroup` or `Radio`.
-  - For a long list of multi-select options, use `Select` with `isMulti`.
+  - For a long list of multi-select options, use `Select` with `multiple`.
   - For a rows-by-columns matrix of checkboxes, use `ChoiceGrid`.
 - **[CheckboxGroup](CheckboxGroup/index.md)** — Use `CheckboxGroup` for one question where a person may pick several answers — or none — from a short list visible all at once. It mirrors `RadioGroup` on `Fieldset`, owning the `legend`, the array `value`, and a single group `error` so each option stays a plain `Checkbox`.
   - For a single standalone confirmation or a select-all tree, use `Checkbox`.
   - For mutually exclusive answers where only one may be chosen, use `RadioGroup`.
-  - For a long list of multi-select options, use `Select` with `isMulti`.
+  - For a long list of multi-select options, use `Select` with `multiple`.
 - **[ChoiceGrid](ChoiceGrid/index.md)** — Use `ChoiceGrid` when the same question is asked of several items at once, as a matrix with the answer scale in the column headers and one subject per row.
   - For a single question with mutually exclusive answers, use `RadioGroup`.
   - For a single question with multi-select answers, use `CheckboxGroup`.
@@ -74,7 +74,7 @@ authored half, counted rather than assumed.
   - For a standard radio question with a shared legend and error, use `RadioGroup`.
   - For a question where several options may be chosen, use `CheckboxGroup` or `Checkbox`.
   - For a list of six or more options, use `Select`.
-  - For a setting that turns on or off immediately, use `Toggle`.
+  - For a setting that turns on or off immediately, use `Switch`.
 - **[RadioGroup](RadioGroup/index.md)** — Use `RadioGroup` for one question with mutually exclusive answers visible all at once: a handful of options someone picks by scanning, not searching. The group owns the `legend`, the `value` and a single group `error` on `Fieldset`.
   - For a question where several answers may be chosen, use `CheckboxGroup`.
   - For a list of six or more options, use `Select`.
@@ -88,7 +88,7 @@ authored half, counted rather than assumed.
   - For a continuous or wider numeric span, use `Range`.
   - For a labeled Likert scale or mutually exclusive options, use `RadioGroup`.
   - For the written feedback that accompanies a score, use `TextArea`.
-- **[RichTextEditor](RichTextEditor/index.md)** — Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
+- **[RichTextEditor](RichTextEditor/index.md)** — Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onValueChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
   - For plain multi-line text with no formatting toolbar, use `TextArea`.
   - For single-line text, use `TextField`.
   - For a threaded discussion entry with an author and timestamp, use `Comment`.
@@ -111,11 +111,15 @@ authored half, counted rather than assumed.
   - For a menu of actions, use `DropdownMenu`.
 - **[SettingRow](SettingRow/index.md)** — Use `SettingRow` on settings and preference pages where each row adjusts one independent setting or external connection that takes effect immediately. Stack related rows directly under a section heading: adjacent `SettingRow` elements divide with a `1px` border at `--setting-row-pad-y` (`12px`) vertical padding, with no card per row.
   - For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see Forms).
-  - For an option inside a submitted form, use `Checkbox` rather than `Toggle` or `SettingRow`.
+  - For an option inside a submitted form, use `Checkbox` rather than `Switch` or `SettingRow`.
   - For one value on a record page read far more often than edited, use `InlineEdit`.
+- **[Switch](Switch/index.md)** — Use `Switch` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
+  - For an option in a form that waits for a Save or Submit button to apply, use `Checkbox`.
+  - For choosing one option from a short set of labeled choices, use `RadioGroup`.
+  - For choosing one option from a list of six or more, use `Select`.
 - **[TagInput](TagInput/index.md)** — Use `TagInput` when a field's value is a set of short labels the person picks from a list and may create, rename, recolor or reorder in place, such as the topics a session covered. The field holds the picked values as `Tag`s in a `TagGroup`, with a text entry after them, and focusing it opens the option list under it.
   - For one value from a list, use `Select`.
-  - For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
+  - For several values from a fixed list nobody adds to, use `Select` with `multiple`.
   - For up to five multi-select options visible all at once, use `CheckboxGroup`.
   - For a color saved as its own value, use `ColorPicker`.
 - **[TextArea](TextArea/index.md)** — Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
@@ -130,25 +134,21 @@ authored half, counted rather than assumed.
 - **[TimePicker](TimePicker/index.md)** — Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
   - For a date or date range with no time, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
-- **[Toggle](Toggle/index.md)** — Use `Toggle` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
-  - For an option in a form that waits for a Save or Submit button to apply, use `Checkbox`.
-  - For choosing one option from a short set of labeled choices, use `RadioGroup`.
-  - For choosing one option from a list of six or more, use `Select`.
 - **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
   - For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
   - For a flat list of options with no hierarchy, use `Select`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Calendar](Calendar/index.md) | 23 | ✅ | ✅ | ✅ |
-| [Cascader](Cascader/index.md) | 18 | ✅ | ✅ | ✅ |
-| [Checkbox](Checkbox/index.md) | 24 | ✅ | ✅ | ✅ |
-| [CheckboxGroup](CheckboxGroup/index.md) | 18 | ✅ | ✅ | ✅ |
-| [ChoiceGrid](ChoiceGrid/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Calendar](Calendar/index.md) | 15 | ✅ | ✅ | ✅ |
+| [Cascader](Cascader/index.md) | 17 | ✅ | ✅ | ✅ |
+| [Checkbox](Checkbox/index.md) | 23 | ✅ | ✅ | ✅ |
+| [CheckboxGroup](CheckboxGroup/index.md) | 17 | ✅ | ✅ | ✅ |
+| [ChoiceGrid](ChoiceGrid/index.md) | 12 | ✅ | ✅ | ✅ |
 | [ColorPicker](ColorPicker/index.md) | 23 | ✅ | ✕ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
-| [DatePicker](DatePicker/index.md) | 27 | ✅ | ✅ | ✅ |
-| [DateTimePicker](DateTimePicker/index.md) | 32 | ✅ | ✅ | ✅ |
+| [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
+| [DateTimePicker](DateTimePicker/index.md) | 31 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 28 | ✅ | ✅ | ✅ |
@@ -156,22 +156,22 @@ authored half, counted rather than assumed.
 | [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |
 | [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
-| [PopupSelect](PopupSelect/index.md) | 19 | ✅ | ✕ | ✅ |
-| [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |
-| [RadioGroup](RadioGroup/index.md) | 21 | ✅ | ✅ | ✅ |
-| [Range](Range/index.md) | 14 | ✅ | ✅ | ✅ |
-| [Rating](Rating/index.md) | 15 | ✅ | ✅ | ✅ |
+| [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
+| [Radio](Radio/index.md) | 22 | ✅ | ✅ | ✅ |
+| [RadioGroup](RadioGroup/index.md) | 20 | ✅ | ✅ | ✅ |
+| [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Rating](Rating/index.md) | 14 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |
-| [SegmentedControl](SegmentedControl/index.md) | 11 | ✅ | ✅ | ✅ |
-| [Select](Select/index.md) | 46 | ✅ | ✅ | ✅ |
+| [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
+| [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
-| [TagInput](TagInput/index.md) | 30 | ✅ | ✅ | ✅ |
+| [Switch](Switch/index.md) | 19 | ✅ | ✅ | ✅ |
+| [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 16 | ✅ | ✅ | ✅ |
-| [Toggle](Toggle/index.md) | 20 | ✅ | ✅ | ✅ |
-| [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
+| [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)
 

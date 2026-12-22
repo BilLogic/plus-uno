@@ -54,7 +54,7 @@ export const KindSettingsPage = {
     },
 };
 
-/** Instant settings on a page: grouped SettingRows with Toggle, compact Select, and Button + StatusTag, confirming saves with a Flag. */
+/** Instant settings on a page: grouped SettingRows with Switch, compact Select, and Button + StatusTag, confirming saves with a Flag. */
 export const KindInstantSettings = {
     name: 'Kind: Instant settings',
     render: () => staged(<SettingsPageInWindow />, PAGE_WIDTH),

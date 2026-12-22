@@ -2,7 +2,7 @@
 
 # TreeTable
 
-Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpandedIds` seeds the open rows; `expandedIds` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.
+Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpanded` seeds the open rows; `expanded` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.
 
 Also asked as: table tree, nested table.
 
@@ -12,7 +12,7 @@ Also asked as: table tree, nested table.
 
 **Source:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced, RemoveFocusedRow, RemoveRows, RemoveRowsAfterModal, RemoveRowsAfterPopup
+**Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, NarrowPage, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced, RemoveFocusedRow, RemoveRows, RemoveRowsAfterModal, RemoveRowsAfterPopup
 
 **Motion:** expand `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -71,7 +71,7 @@ Don't: A link in the row, where a press means two things.
 ## Accessibility
 
 - **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
-- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, so a keyboard can scroll it.
+- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
 - **An agent can open and close rows.** It finds the table by its name, reads which rows show and which are open, and runs `expand` and `collapse` with a row's id.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.
@@ -117,8 +117,8 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `label` | string | — | The treegrid's accessible name. |
 | `loadChildren` | func | — | Returns a row's children, or a promise of them, the first time it opens. |
 | `shouldExpandOnClick` | bool | `false` | A press anywhere on a parent row toggles it; never a press on a control in the row. |
-| `expandedIds` | arrayOf | — | The open rows' ids, owned by the page. |
-| `defaultExpandedIds` | arrayOf | `[]` | The rows open at first when the table holds its own expansion. |
+| `expanded` | arrayOf | — | The open rows' ids, owned by the page. |
+| `defaultExpanded` | arrayOf | — | The rows open at first when the table holds its own expansion. |
 | `onExpandedChange` | func | — | Called with every open row's id when a row opens or closes. |
 | `emptyMessage` | node | `'Nothing in here yet'` | The message under an open parent with nothing in it. |
 | `size` | enum | `40` | Row height: 32, 40 or 48. |
@@ -133,7 +133,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/primitive`. Composes: `Icon`, `Spinner`.
+ui-sdk: `core`, `react/primitive`, `react/scroll-area`. Composes: `Icon`, `Spinner`.
 Events: `onExpandedChange`.
 
 ## Tokens touched

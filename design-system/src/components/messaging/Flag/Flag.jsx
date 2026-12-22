@@ -186,7 +186,7 @@ const FlagSurface = ({
     icon,
     defaultExpanded = false,
     open,
-    onDismiss,
+    onOpenChange,
     delay = FLAG_AUTO_CLOSE_MS,
     autohide,
     timer = false,
@@ -246,7 +246,7 @@ const FlagSurface = ({
         if (!(ranOut && timedOut.current)) {
             timedOut.current = ranOut;
             exitKind.current = ranOut ? 'timeout' : 'hand';
-            flushSync(() => onDismiss?.(details));
+            flushSync(() => onOpenChange?.(false, details));
         }
         if (toaster.toasts().some((toast) => toast.id === toastId)) details.cancel();
     };
@@ -478,13 +478,13 @@ Flag.propTypes = {
     defaultExpanded: PropTypes.bool,
     /** Whether the flag is open. Defaults to true; false closes it. */
     open: PropTypes.bool,
-    /** Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. */
-    onDismiss: PropTypes.func,
+    /** Called with `(open, details)` when the flag asks to close. `open` is `false`, and `details` is ui-sdk's: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. */
+    onOpenChange: PropTypes.func,
     /** How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. */
     delay: PropTypes.number,
     /** Close itself after `delay`. Defaults to true for normal, information and success; warning and error never close themselves. */
     autohide: PropTypes.bool,
-    /** Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause together. */
+    /** Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onOpenChange` commits. The bar and the wait pause together. */
     timer: PropTypes.bool,
     /** Extra class on the flag surface. */
     className: PropTypes.string,
@@ -509,7 +509,7 @@ Flag.propTypes = {
 /**
  * FlagGroup: where flags sit: top-right by default, fixed to the screen,
  * Popup/gap-screen 8 from its edges, stacking Popup/stack-flag 16 apart.
- * Accepts either `<Flag>` children or a `flags` queue list (`useFlagQueue`) with `onDismiss`.
+ * Accepts either `<Flag>` children or a `flags` queue list (`useFlagQueue`) with the group's `onDismiss`.
  */
 export const FlagGroup = ({
     position = 'top-end', // 'top-start', 'top-center', 'top-end', 'middle-start', etc.
@@ -562,14 +562,14 @@ export const FlagGroup = ({
                     key={flagId}
                     id={flagId}
                     open={open}
-                    onDismiss={(details) => {
-                        itemDismiss?.(flagId, details);
-                        onDismiss?.(flagId, details);
-                    }}
                     onExited={() => {
                         setLeavingFlags((current) => current.filter((entry) => entry.item.id !== flagId));
                     }}
                     {...rest}
+                    onOpenChange={(_open, details) => {
+                        itemDismiss?.(flagId, details);
+                        onDismiss?.(flagId, details);
+                    }}
                 >
                     {description ?? altDescription}
                 </Flag>
@@ -609,7 +609,7 @@ FlagGroup.propTypes = {
         id: PropTypes.string.isRequired,
         title: PropTypes.node.isRequired,
     })),
-    /** Called with `flag.id` and the flag's own `onDismiss` details when an item in `flags` is dismissed or times out. */
+    /** Called with `flag.id` and the flag's own `onOpenChange` details when an item in `flags` is dismissed or times out. */
     onDismiss: PropTypes.func,
     /** Names the group for assistive tech. `Notifications` by default; give each its own when a page has two. */
     'aria-label': PropTypes.string,

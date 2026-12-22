@@ -60,7 +60,7 @@ export const webAppSourceSnippets = {
         '  label="Status"',
         '  options={["Upcoming", "Completed", "Canceled"]}',
         '  value={status}',
-        '  onChange={setStatus}',
+        '  onValueChange={setStatus}',
         '  isSearchable={false}',
         '/>'
     ]),
@@ -100,6 +100,21 @@ export const webAppSourceSnippets = {
         '  <Button text="Duplicate" />',
         '  <Button text="Archive" />',
         '</ButtonGroup>'
+    ]),
+    toggle: snippet([
+        '<Toggle',
+        '  text="Pin"',
+        '  iconBefore="thumbtack"',
+        '  pressed={isPinned}',
+        '  onPressedChange={setPinned}',
+        '/>'
+    ]),
+    toggleGroup: snippet([
+        '<ToggleGroup label="Lesson difficulty" value={answer} onValueChange={setAnswer}>',
+        '  <Toggle value="easy" text="Too easy" />',
+        '  <Toggle value="right" text="About right" />',
+        '  <Toggle value="hard" text="Too hard" />',
+        '</ToggleGroup>'
     ]),
     card: snippet([
         '<Card',
@@ -152,7 +167,6 @@ export const webAppSourceSnippets = {
     modal: snippet([
         '<Modal',
         '  open',
-        '  inline',
         '  title="Modal title"',
         '  body="Modal body text goes here."',
         '  width="6-col"',
@@ -160,7 +174,7 @@ export const webAppSourceSnippets = {
         '  showBottomButtons',
         '  primaryButton={{ text: "Primary", appearance: "primary" }}',
         '  secondaryButton={{ text: "Secondary" }}',
-        '  onClose={() => {}}',
+        '  onOpenChange={() => {}}',
         '/>'
     ]),
     tabs: snippet([
@@ -253,10 +267,10 @@ export const webAppSourceSnippets = {
         '  <Radio id="radio-overview-2" name="radio-overview" label="Option 2" value="option2"/>',
         '</>'
     ]),
-    formToggle: snippet([
-        '<Toggle',
-        '  id="toggle-overview"',
-        '  name="toggle-overview"',
+    formSwitch: snippet([
+        '<Switch',
+        '  id="switch-overview"',
+        '  name="switch-overview"',
         '  label="Wi-Fi"',
         '  defaultChecked',
         '/>'
@@ -324,8 +338,8 @@ export const webAppSourceSnippets = {
         '    { id: "col-2", label: "Column 2" },',
         '    { id: "col-3", label: "Column 3" },',
         '  ]}',
-        '  values={radioValues}',
-        '  onChange={(rowId, columnId) => setRadioValues({ ...radioValues, [rowId]: columnId })}',
+        '  value={radioValues}',
+        '  onValueChange={setRadioValues}',
         '/>'
     ]),
     formRadioGroup: snippet([
@@ -341,7 +355,7 @@ export const webAppSourceSnippets = {
         '    { value: "science", label: "Science" },',
         '  ]}',
         '  value={value}',
-        '  onChange={setValue}',
+        '  onValueChange={setValue}',
         '/>'
     ]),
     formLabelCaption: snippet([

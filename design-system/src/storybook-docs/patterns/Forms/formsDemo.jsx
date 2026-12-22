@@ -11,7 +11,7 @@ import {
     SettingRow,
     StatusTag,
     TextField,
-    Toggle,
+    Switch,
     Frame,
     Page,
     Section,
@@ -58,8 +58,8 @@ export const BoundInputs = () => {
     return (
         <div style={{ padding: 'var(--page-pad)', maxInlineSize: 'calc(var(--card-min-width-lg))' }}>
             <Fieldset legend="Session">
-                <RadioGroup legend="Format" required options={['In person', 'Video', 'Phone']} value={format} onChange={setFormat} />
-                <Select label="Grade" required options={GRADES.map((g) => ({ value: g, label: g }))} value={grade} onChange={setGrade} />
+                <RadioGroup legend="Format" required options={['In person', 'Video', 'Phone']} value={format} onValueChange={setFormat} />
+                <Select label="Grade" required options={GRADES.map((g) => ({ value: g, label: g }))} value={grade} onValueChange={setGrade} />
                 <TextField label="Notes" labelMarker="optional" value="" onChange={() => {}} />
             </Fieldset>
         </div>
@@ -77,7 +77,7 @@ const REMINDER_LEAD_OPTIONS = [
 
 /**
  * Instant settings on a page: grouped SettingRows under section headings, with
- * no card per row and no page Save button. Flipping a Toggle or choosing an
+ * no card per row and no page Save button. Flipping a Switch or choosing an
  * option applies at once and confirms with a Flag; connection rows put their
  * StatusTag beside the label and the action Button at the end.
  */
@@ -115,9 +115,9 @@ export const SettingsPage = () => {
                                 label="Session reminders"
                                 description="Send an email before each scheduled tutoring session."
                                 control={(
-                                    <Toggle
+                                    <Switch
                                         checked={reminders}
-                                        onChange={(e) => handleToggle('Session reminders', e.target.checked, setReminders)}
+                                        onCheckedChange={(checked) => handleToggle('Session reminders', checked, setReminders)}
                                     />
                                 )}
                             />
@@ -136,7 +136,7 @@ export const SettingsPage = () => {
                                         isSearchable={false}
                                         options={REMINDER_LEAD_OPTIONS}
                                         value={leadTime}
-                                        onChange={handleLeadTimeChange}
+                                        onValueChange={handleLeadTimeChange}
                                     />
                                 )}
                             />
@@ -145,9 +145,9 @@ export const SettingsPage = () => {
                                 label="Weekly digest"
                                 description="Receive a Monday summary of completed sessions."
                                 control={(
-                                    <Toggle
+                                    <Switch
                                         checked={digest}
-                                        onChange={(e) => handleToggle('Weekly digest', e.target.checked, setDigest)}
+                                        onCheckedChange={(checked) => handleToggle('Weekly digest', checked, setDigest)}
                                     />
                                 )}
                             />
@@ -184,7 +184,7 @@ export const SettingsPage = () => {
                         appearance="success"
                         title={savedTitle}
                         open={Boolean(savedTitle)}
-                        onDismiss={() => setSavedTitle(null)}
+                        onOpenChange={(open) => !open && setSavedTitle(null)}
                     />
                 </FlagGroup>
             )}

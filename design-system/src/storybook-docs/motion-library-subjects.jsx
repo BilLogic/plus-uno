@@ -71,7 +71,9 @@ import {
     TextArea,
     TextField,
     TimePicker,
+    Switch,
     Toggle,
+    ToggleGroup,
     Tooltip,
     TreeSelect,
     Tree,
@@ -86,8 +88,8 @@ import { typeStyle } from './lib/type-style.js';
 
 const NOOP = () => {};
 
-const CALENDAR_BASE_DATE = new Date(2026, 10, 1);
-const CALENDAR_NEXT_DATE = new Date(2026, 11, 1);
+const CALENDAR_BASE_MONTH = '2026-11';
+const CALENDAR_NEXT_MONTH = '2026-12';
 
 const CASCADER_OPTIONS = [
     {
@@ -201,7 +203,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 status={step === 'landing' ? 'review' : 'working'}
                 step={0}
                 value="maya did good on fractoins today"
-                onChange={NOOP}
+                onValueChange={NOOP}
                 segments={['Maya did well on ', { id: 'f', from: 'fractoins', to: 'fractions' }, ' today.']}
             />
         </div>
@@ -239,11 +241,11 @@ export const COMPONENT_SUBJECTS = Object.freeze({
 
     Calendar: ({ step }) => (
         <Calendar
-            viewDate={step === 'landing' ? CALENDAR_NEXT_DATE : CALENDAR_BASE_DATE}
-            selected="2026-11-16"
+            month={step === 'landing' ? CALENDAR_NEXT_MONTH : CALENDAR_BASE_MONTH}
+            value="2026-11-16"
             size={24}
-            onViewDateChange={NOOP}
-            onPick={NOOP}
+            onMonthChange={NOOP}
+            onValueChange={NOOP}
         />
     ),
 
@@ -255,7 +257,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 autoplay={false}
                 peek={false}
                 aspectRatio={16 / 7}
-                defaultIndex={step === 'landing' ? 1 : 0}
+                defaultPage={step === 'landing' ? 2 : 1}
                 slides={[
                     { media: 'Warm-up check', title: 'Step 1', description: 'Number lines' },
                     { media: 'Guided practice', title: 'Step 2', description: 'Equivalent fractions' },
@@ -271,7 +273,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 spacing="compact"
                 options={CASCADER_OPTIONS}
                 value={step === 'landing' ? ['math', 'fractions'] : []}
-                onChange={NOOP}
+                onValueChange={NOOP}
             />
         </div>
     ),
@@ -284,7 +286,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         <Checkbox
             label="Complete warm-up check"
             checked={step === 'landing'}
-            onChange={NOOP}
+            onCheckedChange={NOOP}
         />
     ),
 
@@ -296,7 +298,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 { label: 'Decimals', value: 'decimals' },
             ]}
             value={step === 'landing' ? ['fractions', 'decimals'] : ['fractions']}
-            onChange={NOOP}
+            onValueChange={NOOP}
         />
     ),
 
@@ -321,8 +323,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                     { id: 'am', label: 'AM' },
                     { id: 'pm', label: 'PM' },
                 ]}
-                values={{ mon: step === 'landing' ? 'pm' : 'am' }}
-                onChange={NOOP}
+                value={{ mon: step === 'landing' ? 'pm' : 'am' }}
+                onValueChange={NOOP}
             />
         </div>
     ),
@@ -336,7 +338,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <DatePicker
                 value={step === 'landing' ? '2026-11-18' : '2026-11-16'}
                 spacing="compact"
-                onChange={NOOP}
+                onValueChange={NOOP}
             />
         </div>
     ),
@@ -348,7 +350,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 spacing="compact"
                 dateValue={step === 'landing' ? '2026-11-18' : '2026-11-16'}
                 timeValue={step === 'landing' ? '03:00 PM' : '02:30 PM'}
-                onChange={NOOP}
+                onValueChange={NOOP}
             />
         </div>
     ),
@@ -426,7 +428,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 open
                 autohide={false}
                 sound={false}
-                onDismiss={NOOP}
+                onOpenChange={NOOP}
             >
                 Updated for Maya Lin.
             </Flag>
@@ -633,7 +635,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             options={SELECT_OPTIONS}
             value={step === 'landing' ? 'geometry' : 'algebra'}
             spacing="compact"
-            onChange={NOOP}
+            onValueChange={NOOP}
         />
     ),
 
@@ -696,7 +698,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 label="Tutor assistant prompt"
                 value="Draft three fraction word problems"
                 isLoading={step === 'landing'}
-                onChange={NOOP}
+                onValueChange={NOOP}
                 onSubmit={NOOP}
                 onStop={NOOP}
             />
@@ -720,7 +722,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             value="45"
             label="45-minute session"
             checked={step === 'landing'}
-            onChange={NOOP}
+            onCheckedChange={NOOP}
         />
     ),
 
@@ -733,7 +735,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 { label: 'Twice weekly', value: 'twice' },
             ]}
             value={step === 'landing' ? 'twice' : 'weekly'}
-            onChange={NOOP}
+            onValueChange={NOOP}
         />
     ),
 
@@ -744,7 +746,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 min={0}
                 max={100}
                 value={Math.round(30 + progress * 45)}
-                onChange={NOOP}
+                onValueChange={NOOP}
             />
         </div>
     ),
@@ -754,7 +756,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             label="Session rating"
             value={step === 'landing' ? 5 : 3}
             showCommentsLabel={false}
-            onChange={NOOP}
+            onValueChange={NOOP}
         />
     ),
 
@@ -791,7 +793,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 isSearchable={false}
                 options={SELECT_OPTIONS}
                 value={step === 'landing' ? 'geometry' : 'algebra'}
-                onChange={NOOP}
+                onValueChange={NOOP}
             />
         </div>
     ),
@@ -801,7 +803,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <SettingRow
                 label="Email reminders"
                 description="Send 24 hours before each session."
-                control={<Toggle aria-label="Email reminders" checked={step === 'landing'} onChange={NOOP} />}
+                control={<Switch aria-label="Email reminders" checked={step === 'landing'} onCheckedChange={NOOP} />}
             />
         </div>
     ),
@@ -909,7 +911,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                         { id: 'g6', cells: [{ content: 'Grade 6 · Reading' }, { content: 'Class' }] },
                     ],
                 }]}
-                expandedIds={step === 'landing' ? ['lincoln'] : []}
+                expanded={step === 'landing' ? ['lincoln'] : []}
                 onExpandedChange={NOOP}
             />
         </div>
@@ -921,7 +923,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 label="Roster view"
                 options={[{ value: 'table', label: 'Table' }, { value: 'cards', label: 'Cards' }]}
                 value={step === 'landing' ? 'cards' : 'table'}
-                onChange={NOOP}
+                onValueChange={NOOP}
             />
         </div>
     ),
@@ -943,8 +945,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 label="Focus tags"
                 spacing="compact"
                 options={['Fractions', 'Decimals', 'Ratios']}
-                tags={step === 'landing' ? ['Fractions', 'Decimals'] : ['Fractions']}
-                onChange={NOOP}
+                value={step === 'landing' ? ['Fractions', 'Decimals'] : ['Fractions']}
+                onValueChange={NOOP}
             />
         </div>
     ),
@@ -982,12 +984,23 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
-    Toggle: ({ step }) => (
-        <Toggle
+    Switch: ({ step }) => (
+        <Switch
             label="Record session"
             checked={step === 'landing'}
-            onChange={NOOP}
+            onCheckedChange={NOOP}
         />
+    ),
+
+    Toggle: ({ step }) => (
+        <Toggle text="Pin" iconBefore="thumbtack" pressed={step === 'landing'} />
+    ),
+
+    ToggleGroup: ({ step }) => (
+        <ToggleGroup label="Text format" value={[step === 'landing' ? 'italic' : 'bold']}>
+            <Toggle value="bold" text="Bold" />
+            <Toggle value="italic" text="Italic" />
+        </ToggleGroup>
     ),
 
     Tooltip: () => (
@@ -1021,7 +1034,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 spacing="compact"
                 options={TREE_OPTIONS}
                 value={step === 'landing' ? 'linear-eq' : undefined}
-                onChange={NOOP}
+                onValueChange={NOOP}
             />
         </div>
     ),

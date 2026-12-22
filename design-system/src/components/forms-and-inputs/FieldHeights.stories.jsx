@@ -46,8 +46,8 @@ const SINGLE_LINE = [
     ['Number field', () => <TextField type="number" label="Number field" defaultValue={3} />],
     ['Date picker', () => <DatePicker aria-label="Date picker" placeholder="MM/DD/YYYY" />],
     ['Date time picker', () => <DateTimePicker label="Date time picker" />],
-    ['Cascader', () => <Cascader options={CASCADE} onChange={() => {}} />],
-    ['Tree select', () => <TreeSelect options={TREE} onChange={() => {}} />],
+    ['Cascader', () => <Cascader options={CASCADE} onValueChange={() => {}} />],
+    ['Tree select', () => <TreeSelect options={TREE} onValueChange={() => {}} />],
     ['Text field with affixes', () => <TextField label="Text field with affixes" elemBeforeInput="$" elemAfterInput=".00" />],
 ];
 
@@ -173,7 +173,7 @@ export const MultiLine = () => (
         <div data-field="Rich text editor"><RichTextEditor label="Rich text editor" /></div>
         <div data-field="Tag field"><TagInput label="Tag field" options={MANY_TAGS} /></div>
         <div data-field="Full tag field">
-            <TagInput label="Full tag field" options={MANY_TAGS} defaultTags={MANY_TAGS} />
+            <TagInput label="Full tag field" options={MANY_TAGS} defaultValue={MANY_TAGS} />
         </div>
     </div>
 );

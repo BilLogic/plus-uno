@@ -76,7 +76,7 @@ const DemoPage = ({
                             orientation="inline"
                             options={DEMO_OPTIONS}
                             value={selectedRole}
-                            onChange={handleRoleChange}
+                            onValueChange={handleRoleChange}
                             error={hasError ? 'Pick a demo view to continue.' : undefined}
                             shouldFitContainer
                         />

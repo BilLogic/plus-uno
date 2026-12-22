@@ -19,7 +19,6 @@ export const PARTS_TABLE = 'docs/engineering/ui-sdk-parts.md';
  * so a person moves it.
  *
  *   same    props both sides name alike, read in both sources to mean the same
- *   rename  ui-sdk name → PLUS name
  *   refuse  what stops the swap, given one tag: a sentence, or nothing
  */
 const ONE_ELEMENT = {
@@ -28,26 +27,15 @@ const ONE_ELEMENT = {
     same: ['orientation', 'decorative'],
     refuse: ({ el, attr }) => (!el.selfClosing || attr('children')) && 'the PLUS line drops children when vertical, and is no separator to a screen reader when horizontal',
   },
-  toggle: {
-    same: ['disabled', 'focusableWhenDisabled', 'onClick'],
-    rename: { pressed: 'isSelected' },
-    refuse: (tag) => labelRefusal(tag)
-      // Without a boolean the ui-sdk Toggle keeps its own state, or a mixed one, and the PLUS Button has neither.
-      || (!isBoolean(tag.attr('pressed')) && '`isSelected` needs a value that is always `true` or `false`')
-      || (tag.attr('role') && 'the PLUS button says it is selected another way when it has a `role`'),
-  },
+  toggle: { same: ['pressed', 'defaultPressed', 'onPressedChange', 'value', 'disabled', 'focusableWhenDisabled', 'type', 'onClick'], refuse: labelRefusal },
 };
 
-/** What the PLUS Button does otherwise with a label or a title. */
+/** What the PLUS Button and Toggle do otherwise with a label or a title. */
 function labelRefusal({ attr, children }) {
   if (attr('children') || mayBeFunction(children)) return 'its children may be a function, which the PLUS button does not call';
   if (attr('title') && attr('disabled')) return 'the PLUS button drops its `title` while disabled, so put the reason in visible text';
   return null;
 }
-
-/** Whether a value can only be `true` or `false`. */
-const isBoolean = (attr) => Boolean(attr) && (attr.value.kind === 'bare'
-  || (attr.value.kind === 'expression' && /^(?:true|false|!+[\w$.]+|Boolean\([\w$.]+\)|[\w$.]+\s*[!=]==\s*(?:[\w$.]+|'[^'\n]*'|"[^"\n]*"))$/.test(attr.value.text)));
 
 /** Whether children are one `{…}` that isn't a literal. Beside other content, neither side calls a function. */
 function mayBeFunction(children) {
@@ -160,10 +148,9 @@ function planFor(text, imports, { imp, sdk, twin, statement, taken, uses, props 
   const map = Object.hasOwn(ONE_ELEMENT, sdk) ? ONE_ELEMENT[sdk] : null;
   const record = ctx.components.get(twin.names[0]);
   if (!map || twin.names.length > 1 || twin.partly || !record?.props) return null;
-  const rename = map.rename ?? {};
   const known = new Set(record.props.map((p) => p.name));
-  const left = props.filter((p) => !Object.hasOwn(rename, p) && !known.has(p));
-  const refused = (why) => ({ refused: why, rename, left });
+  const left = props.filter((p) => !known.has(p));
+  const refused = (why) => ({ refused: why, left });
   if (!statement || imp.namespace || imp.default || imp.named.length !== 1) return refused('it is not one named import');
 
   const { local } = taken[0];
@@ -200,7 +187,7 @@ function planFor(text, imports, { imp, sdk, twin, statement, taken, uses, props 
       || (odd && `\`${odd.name}\` is a prop of its own on \`${record.name}\``);
     if (why) return refused(why);
   }
-  return { name: record.name, local, target, have, barrel, closed: own.closed, rename, left };
+  return { name: record.name, local, target, have, barrel, closed: own.closed, left };
 }
 
 const list = (names, last = 'and') => {
@@ -211,10 +198,9 @@ const list = (names, last = 'and') => {
 function twinFix({ twin, taken, props, plan }) {
   const [name] = twin.names;
   if (plan) {
-    const renamed = props.filter((p) => Object.hasOwn(plan.rename, p)).map((p) => `; \`${p}\` becomes \`${plan.rename[p]}\``).join('');
     const left = plan.left.length ? `; no PLUS prop for ${list(plan.left)}: do it another way` : '';
     const byHand = plan.refused ? `; swap it by hand: ${plan.refused}` : '';
-    return `\`import { ${name} } from '@/components';\`${renamed}${left}${byHand}`;
+    return `\`import { ${name} } from '@/components';\`${left}${byHand}`;
   }
   if (twin.partly) return `use ${list(twin.names, 'or')} from \`@/components\` where it does the job, by ${PARTS_TABLE}; otherwise the ui-sdk component is right`;
   if (twin.names.length > 1) return `use ${list(twin.names, 'or')} from \`@/components\`, by what the person needs: ${PARTS_TABLE}`;
@@ -273,7 +259,6 @@ function editsFor(text, { imp, statement, uses, plan }) {
   const edits = plan.closed.map((at) => ({ at, cut: plan.local.length, put: target }));
   for (const el of uses) {
     edits.push({ at: el.index + 1, cut: el.name.length, put: target });
-    for (const a of el.attributes) if (Object.hasOwn(plan.rename, a.name)) edits.push({ at: a.index, cut: a.name.length, put: plan.rename[a.name] });
   }
   if (!barrel) return [...edits, { at: imp.index, cut: statement.length, put: `import { ${target} } from '@/components';` }];
   const after = text[imp.index + statement.length] === '\n' ? 1 : 0;

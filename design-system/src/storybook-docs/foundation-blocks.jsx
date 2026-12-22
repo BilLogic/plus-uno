@@ -190,7 +190,7 @@ export const ModeCompare = ({ children, initial = 'both', stacked = false }) => 
                     label="Color mode for these examples"
                     spacing="compact"
                     value={mode}
-                    onChange={setMode}
+                    onValueChange={setMode}
                     options={MODES.map((m) => ({ value: m.id, label: m.label }))}
                 />
             </div>

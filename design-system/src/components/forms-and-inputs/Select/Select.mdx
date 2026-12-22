@@ -51,11 +51,11 @@ export const figmaMeta = {
       "isComponentSet": true,
       "codeDefaults": {
         "spacing": "default",
-        "isMulti": false
+        "multiple": false
       },
       "variantProps": {
         "spacing": "spacing",
-        "isMulti": "isMulti",
+        "isMulti": "multiple",
         "clearable?": "clearable"
       },
       "variantValueMap": {}
@@ -96,7 +96,7 @@ type. A short list, such as a filter menu's, turns typing off with
 
 ## Behavior
 
-<ComponentExample of={SelectStories.Multi} title="Multi" description="isMulti shows picks as Tags. A few short tags sit on one row, at the same height as a single select." />
+<ComponentExample of={SelectStories.Multi} title="Multi" description="`multiple` shows picks as Tags. A few short tags sit on one row, at the same height as a single select." />
 
 <ComponentExample of={SelectStories.OverflowWrap} title="Multi: wrap" description="The default. Every tag shows and the field grows by whole tag rows. Pick it when the picks should be readable at a glance." />
 
@@ -288,7 +288,7 @@ Short, parallel labels scan as a list; a sentence in the field gets cut off.
 Several answers belong in Tags, one per answer, not in one comma-joined value.
 
 <DoDontPair
-    doExample={<Select label="Subjects" isMulti options={subjects} defaultValue={['math', 'reading', 'writing']} />}
+    doExample={<Select label="Subjects" multiple options={subjects} defaultValue={['math', 'reading', 'writing']} />}
     doCaption="One Tag per chosen answer."
     dontExample={<Select label="Subjects" options={joinedSubjects} defaultValue="all" />}
     dontCaption="Answers joined into one value."
@@ -307,15 +307,15 @@ Mark the field with `invalid` so the message reads as an error; the same words a
 
 ### Pick the mode by the answer.
 
-`isMulti` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on with `isMulti` and off for a required single select.
+`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on with `multiple` and off for a required single select.
 
 ### Mark a single pick with a check or a radio.
 
-A single `Select` marks its pick with a check at the end of the row. Pass `marker="radio"` to draw a radio before the label instead when the list reads as a set of alternatives, as in a view switch or filter menu. Several picks always use checkboxes, so `marker` has no effect with `isMulti`. The marker changes color on selection; it does not move.
+A single `Select` marks its pick with a check at the end of the row. Pass `marker="radio"` to draw a radio before the label instead when the list reads as a set of alternatives, as in a view switch or filter menu. Several picks always use checkboxes, so `marker` has no effect with `multiple`. The marker changes color on selection; it does not move.
 
 ### Show picks as text when Tags crowd the field.
 
-`displayMode="text"` (with `isMulti`) shows picks as comma-separated text instead of `Tag`s. `isValid` with `successMessage` draws the success edge and message.
+`displayMode="text"` (with `multiple`) shows picks as comma-separated text instead of `Tag`s. `isValid` with `successMessage` draws the success edge and message.
 
 ### Chain `dependsOn` for fields that filter each other.
 
@@ -422,7 +422,7 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
   pointer: `Tab` closes the list and moves on. Keyboard users press `Delete`
   to clear in place; pointer and screen-reader users can activate either
   button. Both empty the value, call `onValueChange` with `''`
-  (or `[]` with `isMulti`), and return focus to the combobox.
+  (or `[]` with `multiple`), and return focus to the combobox.
 - **A waiting dependent field says why.** `dependsOn`'s disabled state pairs
   with a caption ("Choose a school first"), not silence.
 

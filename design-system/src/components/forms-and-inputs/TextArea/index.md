@@ -81,7 +81,7 @@ Don't: Disabled dims a value people need to read.
 
 ### Let a `TextArea` note longer than its rows wrap and scroll inside the field. {#let-a-textarea-note-longer-than-its-rows-wrap-and-scroll-inside-the-field}
 
-The field keeps its width, scrolls vertically past `rows` and can be resized from its corner; it does not autosize. A field that grows to a maximum is the Prompt input. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The field keeps its width, grows to 10 lines, then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -102,7 +102,7 @@ The field keeps its width, scrolls vertically past `rows` and can be resized fro
 - `RichTextEditor`: use when the text needs formatting such as lists or links.
 - [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
@@ -192,7 +192,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/textarea`. Composes: `Button`.
+ui-sdk: `core`, `react/field`, `react/label`, `react/textarea`. Composes: `Button`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onSave`, `onValueChange`, `onChange`, `onFocus`, `onBlur`, `onKeyDown`.
 

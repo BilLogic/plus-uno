@@ -7,7 +7,7 @@ import {
     Select,
     TextArea,
     TextField,
-    Toggle,
+    Switch,
     Page,
     Section,
 } from '@/components';
@@ -22,7 +22,7 @@ import { typeStyle } from '../../lib/type-style.js';
  *
  *   ReadOnlyField    a TextField set by someone else, the reason in its caption
  *   ReadOnlyPickers  a Select and a DatePicker without their angle and calendar
- *   ReadOnlyChoices  a Checkbox, a RadioGroup and a Toggle holding their state
+ *   ReadOnlyChoices  a Checkbox, a RadioGroup and a Switch holding their state
  *   OwnedForm        a whole form someone else owns: every field read-only, one caption on the group
  *   LongValue        a long value in a TextArea whose rows show all of it
  *   PlainText        a value nobody changes here: a label and a value, not a field
@@ -48,17 +48,17 @@ export const ReadOnlyField = ({ padded = true }) => (
 /** A Select and a DatePicker: no angle, no calendar button, the value reads as text. */
 export const ReadOnlyPickers = () => (
     <div style={paddedColumn}>
-        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onChange={noop} readOnly caption="Set by your supervisor." />
-        <DatePicker aria-label="Date" value="2026-03-05" onChange={noop} readOnly />
+        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onValueChange={noop} readOnly caption="Set by your supervisor." />
+        <DatePicker aria-label="Date" value="2026-03-05" onValueChange={noop} readOnly />
     </div>
 );
 
-/** A Checkbox, a RadioGroup and a Toggle keep their state at full contrast and ignore clicks. */
+/** A Checkbox, a RadioGroup and a Switch keep their state at full contrast and ignore clicks. */
 export const ReadOnlyChoices = () => (
     <div style={paddedColumn}>
-        <Checkbox label="Parent notified" checked onChange={noop} readOnly />
-        <RadioGroup legend="Format" value="video" onChange={noop} readOnly options={[{ value: 'person', label: 'In person' }, { value: 'video', label: 'Video' }]} />
-        <Toggle label="Send a reminder" checked onChange={noop} readOnly />
+        <Checkbox label="Parent notified" checked onCheckedChange={noop} readOnly />
+        <RadioGroup legend="Format" value="video" onValueChange={noop} readOnly options={[{ value: 'person', label: 'In person' }, { value: 'video', label: 'Video' }]} />
+        <Switch label="Send a reminder" checked onCheckedChange={noop} readOnly />
     </div>
 );
 
@@ -78,7 +78,7 @@ export const OwnedForm = () => (
                     <div style={column}>
                         <TextField label="Student" value="Ana Ruiz" onChange={noop} readOnly />
                         <TextField label="Time" value="Thursday at 4:00 PM" onChange={noop} readOnly />
-                        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onChange={noop} readOnly />
+                        <Select label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} value="lincoln" onValueChange={noop} readOnly />
                     </div>
                 </Section>
             </Page>

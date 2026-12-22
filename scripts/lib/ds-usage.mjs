@@ -19,6 +19,7 @@ import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tok
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
 import { handMadeEscapes, twinEscapes } from './ds-twins.mjs';
 import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
+import { newNameOf } from './renamed-prop-table.mjs';
 
 export const RULES_DOC = 'docs/engineering/ds-usage-rules.md';
 
@@ -258,6 +259,15 @@ const didYouMean = (name, candidates, otherwise) => {
   return near ? `did you mean \`${near}\`?` : otherwise;
 };
 
+/** A component whose name another one had before, with that one: a prop only the other declares means the page wants it. */
+const HAD_THE_NAME = { Toggle: { name: 'Switch', job: 'a setting that is on or off' } };
+
+function propOfSibling(ctx, name, prop) {
+  const sibling = Object.hasOwn(HAD_THE_NAME, name) ? HAD_THE_NAME[name] : null;
+  const declares = sibling && ctx.components.get(sibling.name)?.props?.some((p) => p.name === prop);
+  return declares ? `for ${sibling.job}, use \`${sibling.name}\`, which has \`${prop}\`` : null;
+}
+
 /**
  * Every escape in one file.
  * @param {{path: string, text: string}} file
@@ -432,7 +442,7 @@ function scriptEscapes(text, ctx, add, fragment, path) {
           'ds/no-unknown-prop',
           attr.index,
           `\`${record.name}\` has no prop \`${attr.name}\``,
-          didYouMean(attr.name, [...props.keys()], `see the props in design-system/agent-views/components.json (${record.name})`),
+          propOfSibling(ctx, record.name, attr.name) ?? (newNameOf(record.name, attr.name) ? `name it \`${newNameOf(record.name, attr.name)}\`` : didYouMean(attr.name, [...props.keys()], `see the props in design-system/agent-views/components.json (${record.name})`)),
         );
         continue;
       }
@@ -517,7 +527,7 @@ function declaredNames(text, imports) {
 
 const RAW_CONTROL_FIX = {
   button: 'use `Button`, `IconButton` or `CloseButton` from `@/components` (or a ui-sdk component for new interactive behavior: docs/engineering/ui-sdk.md)',
-  input: 'use `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle` or `Range` from `@/components`',
+  input: 'use `TextField`, `SearchField`, `Checkbox`, `Radio`, `Switch` or `Range` from `@/components`',
   select: 'use `Select`, `PopupSelect`, `FilterButton` or `FilterMenu` from `@/components`',
   textarea: 'use `TextArea` from `@/components`',
 };

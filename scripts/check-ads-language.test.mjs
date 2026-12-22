@@ -139,9 +139,9 @@ test('a retired name inside an allow-marked block passes; the marker covers its 
     '<!-- retired-names-ok: maps the old names to the new -->',
     '| Retired | Use instead |',
     '|---|---|',
-    '| `Switch` | `Toggle` |',
+    '| `Alert` | `SectionMessage` |',
     '',
-    'Use `Switch` for a setting.',
+    'Use `Alert` for a message.',
   ].join('\n');
   const findings = run({ sources: [src('skills/uno-review/references/x.md', md)] });
   assert.equal(findings.length, 1, 'the table passes, the prose after the blank line does not');

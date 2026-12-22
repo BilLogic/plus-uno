@@ -29,10 +29,10 @@ const tileOptions = [
 ];
 
 describe('RadioGroup', () => {
-    it('supports numeric values, null unanswered value, onValueChange, and the deprecated onChange', async () => {
+    it('supports numeric values, null unanswered value and onValueChange', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onLegacyChange = vi.fn();
+        const onOtherChange = vi.fn();
 
         render(
             <>
@@ -47,7 +47,7 @@ describe('RadioGroup', () => {
                     options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B', disabled: true }]}
                     required
                     invalid
-                    onChange={onLegacyChange}
+                    onValueChange={onOtherChange}
                 />
             </>
         );
@@ -59,7 +59,7 @@ describe('RadioGroup', () => {
         expect(screen.getByRole('radio', { name: 'B' })).toHaveAttribute('data-disabled');
         expect(screen.getByRole('radio', { name: 'A' })).toHaveAttribute('aria-invalid', 'true');
         await user.click(screen.getByRole('radio', { name: 'A' }));
-        expect(onLegacyChange).toHaveBeenCalledWith('a');
+        expect(onOtherChange).toHaveBeenCalledWith('a', expect.anything());
     });
 
     it('supports form submit, required blocking, reset, readOnly arrow keys, and disabled Fieldset', async () => {
@@ -280,7 +280,7 @@ describe('RadioGroup soft appearance', () => {
                     appearance="plain"
                     options={tileOptions}
                     defaultValue="one-on-one"
-                    onChange={onPlainChange}
+                    onValueChange={onPlainChange}
                 />
                 <RadioGroup
                     name="softFormat"
@@ -288,7 +288,7 @@ describe('RadioGroup soft appearance', () => {
                     appearance="soft"
                     options={tileOptions}
                     defaultValue="one-on-one"
-                    onChange={onSoftChange}
+                    onValueChange={onSoftChange}
                 />
             </form>
         );
@@ -310,15 +310,15 @@ describe('RadioGroup soft appearance', () => {
         await user.keyboard('{ArrowDown}');
 
         expect(snapshot(softGroup)).toEqual(snapshot(plainGroup));
-        expect(onSoftChange).toHaveBeenLastCalledWith('small-group');
-        expect(onSoftChange.mock.calls).toEqual(onPlainChange.mock.calls);
+        expect(onSoftChange).toHaveBeenLastCalledWith('small-group', expect.anything());
+        expect(onSoftChange.mock.calls.map(([next]) => next)).toEqual(onPlainChange.mock.calls.map(([next]) => next));
 
         // Clicking a soft row's description activates its radio, matching clicking the plain option.
         await user.click(within(plainGroup).getByRole('radio', { name: 'Drop-in help' }));
         await user.click(within(softGroup).getByText('Answer quick homework questions.'));
 
         expect(snapshot(softGroup)).toEqual(snapshot(plainGroup));
-        expect(onSoftChange).toHaveBeenLastCalledWith('drop-in');
+        expect(onSoftChange).toHaveBeenLastCalledWith('drop-in', expect.anything());
 
         const formData = new FormData(container.querySelector('form'));
         expect(formData.get('softFormat')).toBe(formData.get('plainFormat'));

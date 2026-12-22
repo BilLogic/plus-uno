@@ -75,14 +75,14 @@ const parts = fs.readFileSync(`${REPO_ROOT}/docs/engineering/ui-sdk-parts.md`, '
 
 test('every row marked not wrapped is a gap, with the ui-sdk names it gives', () => {
   const names = gapsFrom(parts).flatMap((g) => g.names);
-  for (const name of ['toolbar', 'resizable', 'preferences', 'createLasso', 'listbox', 'MenuContextTrigger', 'ToggleGroup']) assert.ok(names.includes(name), name);
-  for (const name of ['drawer', 'file-input', 'pagination']) assert.ok(!names.includes(name), name);
+  for (const name of ['toolbar', 'resizable', 'preferences', 'createLasso', 'listbox', 'MenuContextTrigger']) assert.ok(names.includes(name), name);
+  for (const name of ['drawer', 'file-input', 'pagination', 'ToggleGroup']) assert.ok(!names.includes(name), name);
 });
 
 test('a search PLUS has no component for names the ui-sdk part', () => {
   const asks = {
     'resizable split pane': 'resizable', toolbar: 'toolbar', 'right click menu': 'MenuContextTrigger', 'context menu': 'MenuContextTrigger',
-    'keep a display preference': 'preferences', 'draw a lasso on a canvas': 'createLasso', 'always open listbox': 'listbox', 'toggle several at once': 'ToggleGroup',
+    'keep a display preference': 'preferences', 'draw a lasso on a canvas': 'createLasso', 'always open listbox': 'listbox',
   };
   for (const [query, name] of Object.entries(asks)) {
     const row = lookup.find(query).results.find((r) => r.kind === 'ui-sdk');
@@ -94,10 +94,14 @@ test('a search PLUS has no component for names the ui-sdk part', () => {
 });
 
 test('a search PLUS answers names no ui-sdk part', () => {
-  for (const query of ['text field', 'form field label', 'select', 'dropdown menu', 'date picker', 'tabs', 'modal', 'toggle', 'select several options', 'filter a table', 'side panel', 'DropdownMenu', 'button', 'empty state']) {
+  for (const query of ['text field', 'form field label', 'select', 'dropdown menu', 'date picker', 'tabs', 'modal', 'toggle', 'toggle several at once', 'select several options', 'filter a table', 'side panel', 'DropdownMenu', 'button', 'empty state']) {
     assert.equal(gapFor(query, facts.gaps), null, query);
     assert.ok(!lookup.find(query).results.some((r) => r.kind === 'ui-sdk'), query);
   }
+});
+
+test('a search for several toggles at once finds the Toggle group', () => {
+  assert.ok(lookup.find('toggle several at once').results.slice(0, 3).some((r) => r.name === 'ToggleGroup'));
 });
 
 test('ds_get on a ui-sdk part PLUS does not wrap returns its facts', () => {

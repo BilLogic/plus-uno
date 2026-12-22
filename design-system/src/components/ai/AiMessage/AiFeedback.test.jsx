@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import AiMessage, { AiFeedback } from '.';
 
 const up = () => screen.getByRole('button', { name: 'Good answer' });
@@ -28,6 +29,32 @@ describe('AiFeedback', () => {
         fireEvent.click(down());
         expect(onFeedback).toHaveBeenLastCalledWith({ rating: null });
         expect(down()).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('is one tab stop, and arrow keys move between the thumbs without choosing one', async () => {
+        const user = userEvent.setup();
+        const onFeedback = vi.fn();
+        render(<><AiFeedback onFeedback={onFeedback} /><button type="button">Next</button></>);
+        await user.tab();
+        expect(up()).toHaveFocus();
+        await user.keyboard('{ArrowRight}');
+        expect(down()).toHaveFocus();
+        expect(onFeedback).not.toHaveBeenCalled();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+        await user.tab({ shift: true });
+        await user.keyboard('{ArrowLeft}{Enter}');
+        expect(onFeedback).toHaveBeenLastCalledWith({ rating: 'up' });
+    });
+
+    it('leaves arrow keys and Home to the comment', async () => {
+        const user = userEvent.setup();
+        render(<AiFeedback onFeedback={() => {}} />);
+        await user.click(down());
+        const field = await screen.findByRole('textbox', { name: /What went wrong/ });
+        await user.type(field, 'ong{Home}Too l{ArrowLeft}{ArrowRight}');
+        expect(field).toHaveFocus();
+        expect(field).toHaveValue('Too long');
     });
 
     it('announces a calm thanks once rated', () => {
@@ -75,6 +102,22 @@ describe('AiFeedback', () => {
     it('follows a controlled value', () => {
         render(<AiFeedback value="up" onFeedback={() => {}} />);
         expect(up()).toHaveAttribute('aria-pressed', 'true');
+    });
+});
+
+describe('AiFeedback for an agent', () => {
+    it('reads the rating, needs a person to rate, and ignores a name that is not a rating', async () => {
+        const onFeedback = vi.fn();
+        render(<AiFeedback defaultValue="up" onFeedback={onFeedback} />);
+        const rate = (agent, value) => {
+            const entry = agent.snapshot().find((item) => item.label === 'Rate this answer');
+            expect(entry.value).toEqual(['up']);
+            return agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: [[value]] }] });
+        };
+        const refused = await rate(createAgent(), 'down');
+        expect(JSON.stringify(refused)).toContain('Needs a person');
+        await rate(createAgent({ allow: () => true }), 'a typo');
+        expect(onFeedback).not.toHaveBeenCalled();
     });
 });
 

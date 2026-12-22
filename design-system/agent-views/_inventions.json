@@ -28,14 +28,6 @@
       "retired": true
     },
     {
-      "not": "Switch",
-      "use": [
-        "Toggle"
-      ],
-      "why": "renamed",
-      "retired": true
-    },
-    {
       "not": "NavTabs",
       "use": [
         "Tabs"

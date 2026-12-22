@@ -172,7 +172,8 @@ export const LessonsPageBody = ({
                         id="lesson-complete-flag"
                         appearance="success"
                         title="Lesson complete"
-                        onDismiss={() => {
+                        onOpenChange={(open) => {
+                            if (open) return;
                             setFlagVisible(false);
                             onDismissFlag?.();
                         }}

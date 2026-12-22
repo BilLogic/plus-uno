@@ -24,7 +24,7 @@ Each item is collapsed until asked for, so the page keeps its
 shape and the headers stay a readable index of what is there.
 
 It is uncontrolled by default: give it `defaultValue` and it tracks the open
-item itself. Pass `value` and `onValueChange` together to control it. `alwaysOpen`
+item itself. Pass `value` and `onValueChange` together to control it. `multiple`
 lets more than one item stay open at once. Each item is its own container by
 default (`appearance="separated"`); use `appearance="grouped"` for one bordered box with
 dividers, and `flush` to drop that box when the accordion sits inside a card or panel.
@@ -90,14 +90,14 @@ Don't: Grouped on the bare page, where a list of people reads as one block.
 <Accordion items={sections} />
 ```
 
-### Pass an array key when `alwaysOpen` is set. {#pass-an-array-key-when-alwaysopen-is-set}
+### Pass an array key when `multiple` is set. {#pass-an-array-key-when-multiple-is-set}
 
 ```jsx
-// Incorrect — with alwaysOpen and a string key, opening another item replaces the selection.
-<Accordion alwaysOpen defaultValue="0" items={sections} />
+// Incorrect — with multiple and a string key, opening another item replaces the selection.
+<Accordion multiple defaultValue="0" items={sections} />
 
 // Correct.
-<Accordion alwaysOpen defaultValue={['0']} items={sections} />
+<Accordion multiple defaultValue={['0']} items={sections} />
 ```
 
 ### Use `appearance="grouped"` or `flush` inside another bordered surface. {#use-appearance-grouped-or-flush-inside-another-bordered-surface}
@@ -181,11 +181,11 @@ Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · 
 |------|------|---------|-------------|
 | `items` | arrayOf | `[]` | Array of accordion item configurations |
 | `children` | node | — | Child AccordionItem components (alternative to items array) |
-| `defaultValue` | string or number or array | — | Initially expanded item(s) - single key or array for alwaysOpen |
+| `defaultValue` | string or number or array | — | Initially expanded item(s) - single key or array with `multiple` |
 | `value` | string or number or array | — | Controlled open item key(s), or `null` for none |
 | `appearance` | enum | `'separated'` | Separated gives each item its own container; grouped is one bordered box with dividers |
 | `flush` | bool | `false` | Grouped look without the outer border, for an accordion inside a card or panel |
-| `alwaysOpen` | bool | `false` | Allow multiple items to be open simultaneously |
+| `multiple` | bool | `false` | Allow multiple items to be open simultaneously |
 | `onValueChange` | func | — | Callback `(value, details)` when open items change |
 | `className` | string | `''` | Additional CSS classes |
 | `id` | string | — | HTML ID attribute |

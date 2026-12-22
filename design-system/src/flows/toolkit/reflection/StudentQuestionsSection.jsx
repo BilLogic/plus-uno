@@ -107,7 +107,7 @@ export const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, sho
                 legend={legend}
                 orientation="inline"
                 value={choice}
-                onChange={onChoose}
+                onValueChange={onChoose}
                 error={showErrors && !choice ? 'Choose one' : undefined}
                 options={options.map((option) => ({
                     ...tipped(option),
@@ -160,7 +160,7 @@ export const ConcernQuestion = ({ student, concern = { choices: [] }, supervisor
                     orientation="inline"
                     options={CONCERN_OPTIONS.map(tipped)}
                     value={concern.choices}
-                    onChange={(choices) => onChoose?.(nextConcernChoices(concern.choices, choices))}
+                    onValueChange={(choices) => onChoose?.(nextConcernChoices(concern.choices, choices))}
                     error={showErrors && !concern.choices.length ? 'Select at least one option.' : undefined}
                 />
             </div>
@@ -342,7 +342,7 @@ const StudentQuestionsSection = ({
                 time={student.note && note === student.note.text ? noteTime(student.note.time) : undefined}
                 placeholder={`Add a note about ${student.firstName}`}
                 value={note}
-                onChange={onNoteChange}
+                onValueChange={onNoteChange}
                 status={tidyState?.status}
                 step={tidyState?.step}
                 segments={tidyState?.status === 'review' && tidyFix ? tidyFix.segments : undefined}

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Label } from '@ui-sdk/react/label';
 import DatePicker from '../DatePicker/DatePicker';
 import TimePicker from '../TimePicker/TimePicker';
 import useFieldId from '../useFieldId';
@@ -92,7 +93,6 @@ otherPerson,
 className = '',
 style,
 onValueChange,
-onChange,
 onFocus,
 onBlur,
 /**
@@ -161,7 +161,7 @@ onBlur,
      * in UTC, which is what to store.
      */
     const report = (iso, text) => {
-        if (!onChange && !onValueChange) return;
+        if (!onValueChange) return;
         const date = parseDate(iso);
         const time = parseTimeText(text);
         const change = {
@@ -170,7 +170,6 @@ onBlur,
             utc: (iso && time) ? wallTimeToUtc({ date: iso, hours: time.hours, minutes: time.minutes, timeZone: zone }) : null,
         };
         onValueChange?.(change);
-        onChange?.(change);
     };
 
     const handleDateChange = (iso) => {
@@ -206,13 +205,13 @@ onBlur,
                 .filter(Boolean).join(' ') || undefined}
         >
             {hasLabel && (
-                <label
+                <Label
                     id={labelId}
                     htmlFor={showDate ? dateInputId : timeInputId}
                     className={`plus-datetime-label${isLabelHidden ? ' plus-datetime-label-hidden' : ''}`}
                 >
                     {label}<LabelMarker marker={labelMarker} required={required} />
-                </label>
+                </Label>
             )}
 
             <div className="plus-datetime-sections">
@@ -324,8 +323,6 @@ DateTimePicker.propTypes = {
     style: PropTypes.object,
     /** `({ date, time, utc })` when either half changes. */
     onValueChange: PropTypes.func,
-    /** Deprecated: use `onValueChange`. */
-    onChange: PropTypes.func,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func
 };

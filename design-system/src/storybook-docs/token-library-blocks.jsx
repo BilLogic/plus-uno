@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Button, SearchField, Select, Toggle } from '@/components';
+import { Button, SearchField, Select, Switch } from '@/components';
 import { C } from '@/storybook-docs/foundation-blocks.jsx';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationSection, FoundationSubsection } from '@/storybook-docs/foundation-page.jsx';
@@ -88,7 +88,7 @@ const copyText = async (text) => {
     }
 };
 
-/** The Library: search with an exact-match toggle, three filters, a live count and results by collection. */
+/** The Library: search with an exact-match Switch, three filters, a live count and results by collection. */
 export const TokenLibrary = () => {
     const [query, setQuery] = useState('');
     const [exact, setExact] = useState(false);
@@ -110,12 +110,12 @@ export const TokenLibrary = () => {
                 <div style={{ flex: '1 1 var(--card-min-width-md)' }}>
                     <SearchField placeholder="Search tokens" label="Search tokens" value={query} onValueChange={setQuery} />
                 </div>
-                <Toggle label="Exact match" checked={exact} onChange={(e) => setExact(e.target.checked)} />
+                <Switch label="Exact match" checked={exact} onCheckedChange={(checked) => setExact(checked)} />
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-lg)' }}>
-                <Select label="Collection" isSearchable={false} clearable={false} options={COLLECTION_OPTIONS} value={collection} onChange={setCollection} />
-                <Select label="Tier" isSearchable={false} clearable={false} options={TIER_OPTIONS} value={tier} onChange={setTier} />
-                <Select label="Scope" isSearchable={false} clearable={false} options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
+                <Select label="Collection" isSearchable={false} clearable={false} options={COLLECTION_OPTIONS} value={collection} onValueChange={setCollection} />
+                <Select label="Tier" isSearchable={false} clearable={false} options={TIER_OPTIONS} value={tier} onValueChange={setTier} />
+                <Select label="Scope" isSearchable={false} clearable={false} options={SCOPE_OPTIONS} value={scope} onValueChange={setScope} />
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-lg)', ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>
                 <p role="status" data-testid="token-count" style={{ margin: 0 }}>{rows.length.toLocaleString('en-US')} of {LIBRARY.length.toLocaleString('en-US')} tokens</p>

@@ -981,11 +981,8 @@ const HomePage = ({
 
     return (
         <div ref={setHost} style={{ position: 'relative' }}>
-            {/* The certificate modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
-            <div
-                inert={certificateModal.isOpen ? true : undefined}
-                aria-hidden={certificateModal.isOpen ? true : undefined}
-            >
+            {/* The certificate Modal draws after the Frame and covers all of it. */}
+            <div>
                 <Frame
                     sidebarDocked
                     sidebar={(

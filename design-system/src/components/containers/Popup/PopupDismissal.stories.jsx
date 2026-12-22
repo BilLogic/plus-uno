@@ -170,7 +170,7 @@ const RaisedModal = () => {
                 title="Clear this chat?"
                 body="The popup stays open under this Modal."
                 primaryButton={{ text: 'Done', onClick: () => setOpen(false) }}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
             />
         </div>
     );

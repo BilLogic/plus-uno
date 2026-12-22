@@ -74,7 +74,7 @@ export default {
     argTypes: {
         children: { table: { disable: true } },
         style: { table: { disable: true } },
-        onClose: { table: { disable: true } },
+        onOpenChange: { table: { disable: true } },
         footer: { table: { disable: true } },
         primaryButton: { table: { disable: true } },
         secondaryButton: { table: { disable: true } },
@@ -231,7 +231,7 @@ export const Tabs = {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
             <Demo.ModalStage title="Session settings" screenHeight={SCREEN.height} tabs={sessionTabs} footer={saveActions} />
             <Modal
-                inline
+                inline="static"
                 open
                 screenWidth={SCREEN.width}
                 screenHeight={SCREEN.height}
@@ -240,7 +240,7 @@ export const Tabs = {
                 height="fill"
                 tabs={sessionTabs}
                 defaultActiveTab="students"
-                onClose={() => {}}
+                onOpenChange={() => {}}
                 footer={saveActions}
             />
         </div>
@@ -407,7 +407,7 @@ export const HugLong = {
 
 export const HeightFill = {
     render: () => (
-        <Modal inline open screenWidth={SCREEN.width} screenHeight={SCREEN.height} title='height="fill"' height="fill" onClose={() => {}} footer={footerActions}>
+        <Modal inline="static" open screenWidth={SCREEN.width} screenHeight={SCREEN.height} title='height="fill"' height="fill" onOpenChange={() => {}} footer={footerActions}>
             {bodyCopy}
         </Modal>
     ),
@@ -428,14 +428,14 @@ export const Interactive = {
     },
     render: (args) => (
         <Modal
-            inline
+            inline="static"
             open
             screenWidth={SCREEN.width}
             screenHeight={SCREEN.height}
             title={args.title}
             width={args.width}
             height={args.height}
-            onClose={() => {}}
+            onOpenChange={() => {}}
             footer={footerActions}
         >
             {longBody}
@@ -463,7 +463,7 @@ export const LiveBehavior = () => {
                 body="Focus moves into the Dialog, Escape or a Blanket press closes it, and body scroll is locked."
                 secondaryButton={{ text: 'Keep editing', onClick: () => setOpen(false) }}
                 primaryButton={{ text: 'Confirm', onClick: () => setOpen(false) }}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
             />
         </div>
     );
@@ -529,7 +529,8 @@ export const StaticBlanketRefusesToClose = () => {
                 title="Uploading transcript"
                 body="Leaving now would discard it."
                 showBottomButtons={false}
-                onClose={() => {
+                onOpenChange={(open) => {
+                    if (open) return;
                     setCloses((n) => n + 1);
                     setOpen(false);
                 }}
@@ -561,7 +562,7 @@ StaticBlanketRefusesToClose.play = async ({ canvasElement }) => {
 };
 
 export const BlockingShadow = () => (
-    <Modal open title="Confirm schedule" body="This opens over the page." primaryButton={{ text: 'Confirm', onClick: () => {} }} onClose={() => {}} />
+    <Modal open title="Confirm schedule" body="This opens over the page." primaryButton={{ text: 'Confirm', onClick: () => {} }} onOpenChange={() => {}} />
 );
 
 BlockingShadow.play = async ({ canvasElement }) => {
@@ -579,7 +580,7 @@ BlockingShadow.play = async ({ canvasElement }) => {
 const OPTIONS = ['Lincoln Middle', 'Roosevelt K-8', 'North High', 'South High'].map((label) => ({ value: label.toLowerCase(), label }));
 
 export const SelectKeepsOverlayShadow = () => (
-    <Modal open title="Assign site" showBottomButtons={false} onClose={() => {}}>
+    <Modal open title="Assign site" showBottomButtons={false} onOpenChange={() => {}}>
         <Select label="Site" options={OPTIONS} />
     </Modal>
 );
@@ -610,7 +611,7 @@ const EveryPopupOpensAboveHost = () => {
     const queue = useFlagQueue();
     return (
         <>
-            <Modal open title={ABOVE} showBottomButtons={false} onClose={() => {}}>
+            <Modal open title={ABOVE} showBottomButtons={false} onOpenChange={() => {}}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                     <DropdownMenu trigger={<Button text="Menu" />}>
                         <ButtonItem>Edit session</ButtonItem>
@@ -715,7 +716,7 @@ EveryPopupOpensAboveIt.play = async ({ canvasElement }) => {
 };
 
 export const InlineSelectOverRaisedContent = () => (
-    <Modal inline open title="Assign site" showBottomButtons={false} onClose={() => {}}>
+    <Modal inline="static" open title="Assign site" showBottomButtons={false} onOpenChange={() => {}}>
         <Select label="Site" options={OPTIONS} />
         <div
             data-testid="raised-content"
@@ -975,7 +976,7 @@ const ConfirmFromPanel = () => {
                 open={open}
                 title="Delete student?"
                 body="Ana Ruiz and her notes go for everyone."
-                onClose={close}
+                onOpenChange={(open) => !open && close()}
                 secondaryButton={{ text: 'Archive instead', onClick: close }}
                 primaryButton={{ text: 'Delete student', appearance: 'danger', onClick: close, 'data-agent-confirm': 'Deletes the student for everyone' }}
             />
@@ -995,7 +996,7 @@ const ConfirmFromDetails = () => {
                 open={open}
                 title={asking ? 'Delete session?' : 'Session details'}
                 body={asking ? 'You can’t undo this.' : 'Thursday, 4:30 PM with Ana Ruiz.'}
-                onClose={close}
+                onOpenChange={(open) => !open && close()}
                 secondaryButton={{ text: asking ? 'Back' : 'Keep session', onClick: asking ? () => setAsking(false) : close }}
                 primaryButton={{ text: 'Delete session', appearance: 'danger', onClick: asking ? close : () => setAsking(true) }}
             >
@@ -1347,7 +1348,7 @@ const bandStyle = (extra) => ({
 
 export const BlanketInline = {
     render: () => (
-        <Modal inline open screenWidth={768} screenHeight={480} width="6-col" title="Move session" onClose={() => {}} footer={footerWithAction('Move session')}>
+        <Modal inline="static" open screenWidth={768} screenHeight={480} width="6-col" title="Move session" onOpenChange={() => {}} footer={footerWithAction('Move session')}>
             {bodyCopy}
         </Modal>
     ),
@@ -1365,7 +1366,7 @@ export const BlanketInline = {
 export const BlanketPads = {
     render: () => (
         <div style={{ position: 'relative', width: 768, maxWidth: '100%' }}>
-            <Modal inline open screenWidth={768} screenHeight={520} width="6-col" title="Move session" onClose={() => {}} footer={footerWithAction('Move session')}>
+            <Modal inline="static" open screenWidth={768} screenHeight={520} width="6-col" title="Move session" onOpenChange={() => {}} footer={footerWithAction('Move session')}>
                 {bodyCopy}
             </Modal>
             <div data-guide="pad-y" style={bandStyle({ top: 0, left: 0, right: 0, height: 'var(--blanket-pad-y)' })}>pad-y 64</div>
@@ -1388,7 +1389,7 @@ export const BlanketScreenGrid = {
         const grid = Math.min(1232, Math.max(720, 1024 - 48));
         return (
             <div style={{ position: 'relative', width: 1024, maxWidth: '100%' }}>
-                <Modal inline open screenWidth={1024} screenHeight={520} width="6-col" title="Move session" onClose={() => {}} footer={footerWithAction('Move session')}>
+                <Modal inline="static" open screenWidth={1024} screenHeight={520} width="6-col" title="Move session" onOpenChange={() => {}} footer={footerWithAction('Move session')}>
                     {bodyCopy}
                 </Modal>
                 <div
@@ -1427,7 +1428,7 @@ export const BlanketScreenGrid = {
 export const BlanketInteractive = {
     args: { screenWidth: 1024 },
     render: (args) => (
-        <Modal inline open screenWidth={args.screenWidth} screenHeight={420} width="6-col" title="Move session" onClose={() => {}} footer={footerWithAction('Move session')}>
+        <Modal inline="static" open screenWidth={args.screenWidth} screenHeight={420} width="6-col" title="Move session" onOpenChange={() => {}} footer={footerWithAction('Move session')}>
             {bodyCopy}
         </Modal>
     ),
@@ -1435,7 +1436,7 @@ export const BlanketInteractive = {
 
 export const BlanketLayers = {
     render: () => (
-        <Modal open title="Move session" onClose={() => {}} footer={footerWithAction('Move session')}>
+        <Modal open title="Move session" onOpenChange={() => {}} footer={footerWithAction('Move session')}>
             {bodyCopy}
         </Modal>
     ),
@@ -1461,7 +1462,7 @@ export const BlanketConfirmOverPanel = {
                     </PanelBody>
                 </PanelContainer>
             </div>
-            <Modal type="confirm" inline open screenWidth={1024} screenHeight={520} width="6-col" title="Discard changes?" onClose={() => {}} footer={footerWithAction('Discard')} style={{ margin: 'auto' }}>
+            <Modal type="confirm" inline="static" open screenWidth={1024} screenHeight={520} width="6-col" title="Discard changes?" onOpenChange={() => {}} footer={footerWithAction('Discard')} style={{ margin: 'auto' }}>
                 <p style={{ margin: 0, ...typeStyle('body-default') }}>Your edits to this session are not saved.</p>
             </Modal>
         </div>
@@ -1478,7 +1479,7 @@ export const BlanketConfirmOverPanel = {
 export const BlanketPercentHeight = {
     render: () => (
         <div style={{ position: 'relative', height: '340px' /* demo frame */ }}>
-            <Modal inline open screenHeight="100%" width="6-col" title="Move session" footer={footerActions} onClose={() => {}}>
+            <Modal inline="static" open screenHeight="100%" width="6-col" title="Move session" footer={footerActions} onOpenChange={() => {}}>
                 {bodyCopy}
             </Modal>
         </div>
@@ -1505,12 +1506,62 @@ export const BlanketPercentHeight = {
     },
 };
 
+const InPageModal = () => {
+    const [open, setOpen] = useState(false);
+    const close = () => setOpen(false);
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', alignItems: 'start' }}>
+            <div style={{ position: 'relative', inlineSize: '100%', blockSize: '360px' /* demo frame */, padding: 'var(--pad-y-lg)', boxSizing: 'border-box', border: 'var(--border-width-default) solid var(--ds-border)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+                <Button text="Move session" onClick={() => setOpen(true)} />
+                <Modal
+                    inline
+                    open={open}
+                    width="6-col"
+                    title="Move session"
+                    onOpenChange={(open) => !open && close()}
+                    footer={(
+                        <FooterActions>
+                            <Button text="Not now" onClick={close} />
+                            <Button text="Move" appearance="primary" onClick={close} />
+                        </FooterActions>
+                    )}
+                >
+                    <TextField label="New time" />
+                </Modal>
+            </div>
+            <Button text="See all sessions" />
+        </div>
+    );
+};
+
+export const InPage = { render: InPageModal };
+
+/** No Tab press lands outside it, what is behind it is out of reach, and Escape hands focus back. */
+export const InPageKeepsFocus = {
+    render: InPageModal,
+    play: async ({ canvas }) => {
+        const opener = canvas.getByRole('button', { name: 'Move session' });
+        await userEvent.click(opener);
+        const modal = await canvas.findByRole('dialog', { name: 'Move session' });
+        await waitFor(() => expect(modal).toContainElement(document.activeElement));
+        await expect(opener.closest('[inert]')).not.toBeNull();
+        await expect(canvas.getByRole('button', { name: 'See all sessions' }).closest('[inert]')).toBeNull();
+        for (let press = 0; press < 8; press += 1) {
+            await userEvent.tab();
+            await expect(modal).toContainElement(document.activeElement);
+        }
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
+        await expect(opener).toHaveFocus();
+    },
+};
+
 const MotionOverlay = () => {
     const [open, setOpen] = useState(false);
     return (
         <>
             <Button text="Session details" onClick={() => setOpen(!open)} />
-            <Modal inline open={open} title="Session details" onClose={() => setOpen(false)}>
+            <Modal inline="static" open={open} title="Session details" onOpenChange={(open) => !open && setOpen(false)}>
                 Notes from the session
             </Modal>
         </>
@@ -1532,7 +1583,7 @@ const BlanketMotionOverlay = () => {
     return (
         <>
             <Button text="Session details" onClick={() => setOpen(!open)} />
-            <Modal inline open={open} title="Session details" onClose={() => setOpen(false)}>
+            <Modal inline="static" open={open} title="Session details" onOpenChange={(open) => !open && setOpen(false)}>
                 Notes from the session
             </Modal>
         </>
