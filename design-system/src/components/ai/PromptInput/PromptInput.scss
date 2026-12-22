@@ -10,9 +10,12 @@
 .plus-prompt-input {
     --plus-prompt-input-max-height: calc(var(--prompt-input-line) * 5 + var(--pad-y-md) * 2);
 
-    position: relative;
     display: block;
     min-width: 0;
+}
+
+.plus-prompt-input__zone {
+    position: relative;
 }
 
 .plus-prompt-input__frame {
@@ -85,18 +88,28 @@
     margin-inline-start: auto;
 }
 
-// While files are dragged over it.
+// While files are dragged over it. The fills are see-through, so they lie on the field's own fill: the words never land on the text.
 .plus-prompt-input__drop {
+    --plus-prompt-input-drop-fill: var(--ds-background-selected);
+
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
     border: var(--border-width-default) dashed var(--ds-border-selected);
     border-radius: var(--radius-control-lg);
-    background-color: var(--ds-background-selected);
+    background: linear-gradient(var(--plus-prompt-input-drop-fill) 0 0) var(--ds-background-input);
     color: var(--ds-text);
     font: var(--body-default);
     pointer-events: none;
+}
+
+// Files it would turn away: the drop zone looks off and says what it takes, as in FileUpload.
+.plus-prompt-input__drop--reject {
+    --plus-prompt-input-drop-fill: var(--ds-background-disabled);
+
+    border-color: var(--ds-border-disabled);
+    color: var(--ds-text-subtle);
 }
 
 .plus-prompt-input__refusal {

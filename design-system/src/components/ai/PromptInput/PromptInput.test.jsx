@@ -243,11 +243,174 @@ describe('PromptInput for an agent', () => {
     });
 });
 
-describe('PromptInput announcements', () => {
-    const drop = (name) => fireEvent.paste(field(), {
-        clipboardData: { files: [new File(['x'], name, { type: 'application/x-msdownload' })] },
+const pdf = (name) => new File(['x'], name, { type: 'application/pdf' });
+const png = (name) => new File(['x'], name, { type: 'image/png' });
+// What a drag or paste carries, as a browser hands it over.
+const carry = (files, text) => ({
+    types: [...(text ? ['text/plain', 'text/html'] : []), 'Files'],
+    items: files.map((file) => ({ kind: 'file', type: file.type, getAsFile: () => file })),
+    files,
+    getData: (type) => ({ 'text/plain': text, 'text/html': text && `<table><tr><td>${text}</td></tr></table>` })[type] ?? '',
+});
+const paste = (files, text) => fireEvent.paste(field(), { clipboardData: carry(files, text) });
+const dropOn = (files) => fireEvent.drop(field(), { dataTransfer: carry(files) });
+const pick = (container, files) => fireEvent.change(container.querySelector('input[type="file"]'), { target: { files } });
+
+describe('PromptInput focus after sending', () => {
+    it('keeps focus in the text when Send is pressed', async () => {
+        const onSubmit = vi.fn();
+        render(<PromptInput label="Message" defaultValue="Hello" onSubmit={onSubmit} />);
+        await act(() => click(screen.getByRole('button', { name: 'Send' })));
+        expect(onSubmit).toHaveBeenCalledWith('Hello', { skill: null, attachments: [] });
+        expect(field()).toHaveValue('');
+        expect(field()).toHaveFocus();
     });
-    const refused = 'setup.exe is not a file type you can attach.';
+
+    it('keeps focus in the text when Enter is pressed on Send, so a second Enter does not stop the reply', async () => {
+        const onStop = vi.fn();
+        const Chat = () => {
+            const [loading, setLoading] = useState(false);
+            return <PromptInput label="Message" defaultValue="Hello" isLoading={loading} onSubmit={() => setLoading(true)} onStop={onStop} />;
+        };
+        render(<Chat />);
+        screen.getByRole('button', { name: 'Send' }).focus();
+        await press('Enter');
+        expect(screen.getByRole('button', { name: 'Stop generating' })).toBeInTheDocument();
+        expect(field()).toHaveFocus();
+        await press('Enter');
+        expect(onStop).not.toHaveBeenCalled();
+    });
+
+    it('returns focus to the text when Stop is pressed', async () => {
+        const Chat = () => {
+            const [loading, setLoading] = useState(true);
+            return <PromptInput label="Message" isLoading={loading} onStop={() => setLoading(false)} />;
+        };
+        render(<Chat />);
+        await act(() => click(screen.getByRole('button', { name: 'Stop generating' })));
+        expect(field()).toHaveFocus();
+    });
+
+    it('leaves focus where the page puts it on send', async () => {
+        render(
+            <>
+                <button type="button" id="next">Next</button>
+                <PromptInput label="Message" defaultValue="Hello" onSubmit={() => document.getElementById('next').focus()} />
+            </>,
+        );
+        await act(() => click(screen.getByRole('button', { name: 'Send' })));
+        expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+    });
+});
+
+describe('PromptInput attachments', () => {
+    it('takes files from a drop, a paste and the picker, and says how they came in', () => {
+        const onAddFiles = vi.fn();
+        const { container } = render(<PromptInput label="Message" accept=".pdf" onAddFiles={onAddFiles} />);
+        const [a, b, c] = [pdf('a.pdf'), pdf('b.pdf'), pdf('c.pdf')];
+        dropOn([a]);
+        expect(onAddFiles).toHaveBeenLastCalledWith([a], 'drop');
+        paste([b]);
+        expect(onAddFiles).toHaveBeenLastCalledWith([b], 'paste');
+        pick(container, [c]);
+        expect(onAddFiles).toHaveBeenLastCalledWith([c], 'pick');
+        expect(onAddFiles).toHaveBeenCalledTimes(3);
+    });
+
+    it('takes the same file twice, since the page holds the files', () => {
+        const onAddFiles = vi.fn();
+        render(<PromptInput label="Message" onAddFiles={onAddFiles} />);
+        const a = pdf('a.pdf');
+        dropOn([a]);
+        dropOn([a]);
+        expect(onAddFiles).toHaveBeenCalledTimes(2);
+    });
+
+    it('names every file it turns away and takes the rest', () => {
+        const onAddFiles = vi.fn();
+        render(<PromptInput label="Message" accept=".pdf" onAddFiles={onAddFiles} />);
+        const good = pdf('plan.pdf');
+        dropOn([png('one.png'), good, png('two.png')]);
+        expect(onAddFiles).toHaveBeenCalledWith([good], 'drop');
+        expect(screen.getByText("one.png and two.png weren't added. Choose a .pdf file.")).toBeVisible();
+    });
+
+    it('names the files past the limit, counting the ones already there', () => {
+        const onAddFiles = vi.fn();
+        const { rerender } = render(
+            <PromptInput label="Message" maxFiles={2} attachments={[{ id: '1', name: 'plan.pdf', status: 'done' }]} onAddFiles={onAddFiles} />,
+        );
+        const fits = pdf('fits.pdf');
+        dropOn([fits, pdf('over.pdf')]);
+        expect(onAddFiles).toHaveBeenCalledWith([fits], 'drop');
+        const refusal = "over.pdf wasn't added. You can add up to 2 files.";
+        expect(screen.getByText(refusal)).toBeVisible();
+        // Taking a file away makes room, so the message goes.
+        rerender(<PromptInput label="Message" maxFiles={2} attachments={[]} onAddFiles={onAddFiles} />);
+        expect(screen.queryByText(refusal)).toBeNull();
+    });
+
+    it('adds nothing when it is full', () => {
+        const onAddFiles = vi.fn();
+        render(<PromptInput label="Message" maxFiles={1} attachments={[{ id: '1', name: 'plan.pdf', status: 'done' }]} onAddFiles={onAddFiles} />);
+        paste([pdf('over.pdf')]);
+        expect(onAddFiles).not.toHaveBeenCalled();
+        expect(screen.getByText("over.pdf wasn't added. Choose one file.")).toBeVisible();
+    });
+
+    it('leaves a paste of text alone, even with a picture of it beside it', () => {
+        const onAddFiles = vi.fn();
+        render(<PromptInput label="Message" onAddFiles={onAddFiles} />);
+        // False means the browser's own paste was stopped.
+        expect(paste([png('image.png')], 'cells from a sheet')).toBe(true);
+        expect(onAddFiles).not.toHaveBeenCalled();
+    });
+
+    it('says while files are held whether it takes them', () => {
+        render(<PromptInput label="Message" accept=".pdf" maxFiles={2} attachments={[{ id: '1', name: 'plan.pdf', status: 'done' }]} onAddFiles={vi.fn()} />);
+        const hold = (files) => {
+            fireEvent.dragEnter(field(), { dataTransfer: carry(files) });
+            fireEvent.dragOver(field(), { dataTransfer: carry(files) });
+        };
+        hold([pdf('a.pdf')]);
+        expect(screen.getByText('Drop files to attach')).toBeInTheDocument();
+        fireEvent.dragLeave(field(), { dataTransfer: carry([]) });
+        expect(screen.queryByText('Drop files to attach')).toBeNull();
+        hold([png('a.png')]);
+        expect(screen.getByText('You can only add a .pdf file here.')).toBeInTheDocument();
+        fireEvent.dragLeave(field(), { dataTransfer: carry([]) });
+        hold([pdf('a.pdf'), pdf('b.pdf')]);
+        expect(screen.getByText('You can only add up to 2 files here.')).toBeInTheDocument();
+    });
+
+    it('takes no files while disabled, or without a page to hold them', () => {
+        const onAddFiles = vi.fn();
+        const { rerender } = render(<PromptInput label="Message" disabled onAddFiles={onAddFiles} />);
+        dropOn([pdf('a.pdf')]);
+        expect(onAddFiles).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Attach files' })).toBeDisabled();
+        rerender(<PromptInput label="Message" />);
+        expect(screen.queryByRole('button', { name: 'Attach files' })).toBeNull();
+        dropOn([pdf('a.pdf')]);
+        expect(onAddFiles).not.toHaveBeenCalled();
+    });
+
+    it('leaves attaching to the person', async () => {
+        const agent = createAgent();
+        const onAddFiles = vi.fn();
+        render(<PromptInput label="Message" accept=".pdf" onAddFiles={onAddFiles} />);
+        const files = agent.snapshot().find((item) => item.component === 'file-input');
+        for (const action of ['addFiles', 'setValue']) {
+            await agent.act({ steps: [{ ref: files.ref, action, args: [[png('a.png'), pdf('a.pdf')]] }] });
+        }
+        expect(onAddFiles).not.toHaveBeenCalled();
+        expect(document.querySelector('.plus-prompt-input__refusal')).toBeNull();
+    });
+});
+
+describe('PromptInput announcements', () => {
+    const refused = "setup.exe wasn't added. Choose a .pdf file.";
+    const drop = (name) => paste([new File(['x'], name, { type: 'application/x-msdownload' })]);
 
     it('says a refused file again when the same file is refused twice', async () => {
         render(<PromptInput label="Message" accept=".pdf" onAddFiles={vi.fn()} />);
@@ -256,6 +419,12 @@ describe('PromptInput announcements', () => {
         drop('setup.exe');
         expect(heard()).toBe('');
         await waitFor(() => expect(heard()).toBe(refused));
+    });
+
+    it('says which file was added', async () => {
+        render(<PromptInput label="Message" accept=".pdf" onAddFiles={vi.fn()} />);
+        paste([pdf('plan.pdf')]);
+        await waitFor(() => expect(heard()).toBe('plan.pdf added.'));
     });
 
     it('is heard from inside a Modal, whose page behind is out of reach', async () => {

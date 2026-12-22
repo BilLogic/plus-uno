@@ -234,6 +234,8 @@ export const SendsAttachment = () => (
 SendsAttachment.play = async ({ canvasElement }) => {
     onSend.mockClear();
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Send' }));
+    // Focus stays with the text, so the next message can be typed at once.
+    await expect(within(canvasElement).getByRole('textbox', { name: 'Message to AI chat' })).toHaveFocus();
     await expect(onSend).toHaveBeenCalledWith('', { skill: null, attachments: [{ name: 'session-notes.pdf', status: 'done' }] });
 };
 
@@ -265,39 +267,61 @@ const transfer = (...files) => {
     return data;
 };
 
+/** Files it would turn away, held over it: it looks turned off and says what it takes. */
+export const DragRejected = () => (
+    <div style={wrap}>
+        <PromptInput label="Message to AI chat" accept=".pdf" defaultValue="Read these notes" onAddFiles={fn()} onSubmit={fn()} />
+    </div>
+);
+
+DragRejected.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const area = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+    const held = transfer(file('photo.png', 'image/png'));
+    drag('dragenter', area, held);
+    drag('dragover', area, held);
+    await expect(await canvas.findByText('You can only add a .pdf file here.')).toBeVisible();
+};
+
 export const AddsFiles = () => (
     <div style={wrap}>
         <PromptInput label="Message to AI chat" accept=".pdf" maxFiles={1} onAddFiles={onFiles} onSubmit={fn()} />
     </div>
 );
 
-/** Drop, paste and the attach button all add files; a refusal says why in one line. */
+/** Drop, paste and the attach button all add files; a refusal names each file and says what to do. */
 AddsFiles.play = async ({ canvasElement }) => {
     onFiles.mockClear();
     const canvas = within(canvasElement);
-    const root = canvasElement.querySelector('.plus-prompt-input');
     const area = canvas.getByRole('textbox', { name: 'Message to AI chat' });
     await expect(canvas.getByRole('button', { name: 'Attach files' })).toBeEnabled();
 
-    drag('dragover', root, transfer(file('a.pdf', 'application/pdf')));
+    // Drops land on what is under the pointer, inside the field.
+    drag('dragenter', area, transfer(file('a.pdf', 'application/pdf')));
+    drag('dragover', area, transfer(file('a.pdf', 'application/pdf')));
     await expect(await canvas.findByText('Drop files to attach')).toBeVisible();
-    drag('drop', root, transfer(file('a.pdf', 'application/pdf')));
+    drag('drop', area, transfer(file('a.pdf', 'application/pdf')));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'drop');
     await waitFor(() => expect(canvas.queryByText('Drop files to attach')).toBeNull());
 
     paste(area, transfer(file('b.pdf', 'application/pdf')));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'paste');
 
-    await userEvent.upload(canvasElement.querySelector('input[type="file"]'), file('c.pdf', 'application/pdf'));
+    // The picker's own input takes no pointer: the button opens it.
+    await userEvent.setup({ pointerEventsCheck: 0 }).upload(canvasElement.querySelector('input[type="file"]'), file('c.pdf', 'application/pdf'));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'pick');
 
     onFiles.mockClear();
-    drag('drop', root, transfer(file('d.png', 'image/png')));
-    await expect(canvasElement.querySelector('.plus-prompt-input__refusal')).toHaveTextContent('d.png is not a file type you can attach.');
+    drag('dragenter', area, transfer(file('d.png', 'image/png')));
+    drag('dragover', area, transfer(file('d.png', 'image/png')));
+    await expect(await canvas.findByText('You can only add a .pdf file here.')).toBeVisible();
+    drag('drop', area, transfer(file('d.png', 'image/png')));
+    const refusal = () => canvasElement.querySelector('.plus-prompt-input__refusal');
+    await waitFor(() => expect(refusal()).toHaveTextContent("d.png wasn't added. Choose a .pdf file."));
     await expect(onFiles).not.toHaveBeenCalled();
 
-    drag('drop', root, transfer(file('e.pdf', 'application/pdf'), file('f.pdf', 'application/pdf')));
-    await expect(canvasElement.querySelector('.plus-prompt-input__refusal')).toHaveTextContent('You can attach up to 1 file.');
+    drag('drop', area, transfer(file('e.pdf', 'application/pdf'), file('f.pdf', 'application/pdf')));
+    await waitFor(() => expect(refusal()).toHaveTextContent("f.pdf wasn't added. Choose one file."));
 };
 
 /* ------------------------------------------------------------------ skills */

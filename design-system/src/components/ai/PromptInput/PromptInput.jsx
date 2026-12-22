@@ -3,10 +3,12 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import { announce, isComposing } from '@ui-sdk/core';
+import { FileInput, FileInputDropzone, FileInputTrigger } from '@ui-sdk/react/file-input';
 import { createTriggerMenuController, textFieldAdapter } from '@ui-sdk/react/trigger-menu';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
+import { announceFiles, describeHeld, describeRejection } from '@/lib/files';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import GenerativeBorder from '../GenerativeBorder';
@@ -18,15 +20,9 @@ import './PromptInput.scss';
 
 const NO_ITEMS = [];
 
-// `accept` as a file input reads it: extensions, MIME types and `type/*`.
-const isAccepted = (file, accept) => {
-    if (!accept) return true;
-    return accept.split(',').map((part) => part.trim().toLowerCase()).filter(Boolean).some((rule) => {
-        if (rule.startsWith('.')) return file.name.toLowerCase().endsWith(rule);
-        if (rule.endsWith('/*')) return file.type.toLowerCase().startsWith(rule.slice(0, -1));
-        return file.type.toLowerCase() === rule;
-    });
-};
+// The page holds the files, so ui-sdk's file input starts empty every time.
+const NO_FILES = [];
+const SOURCES = { drop: 'drop', paste: 'paste', picker: 'pick' };
 
 // Types into the field the way a person would, so a controlled owner hears it.
 const writeText = (control, next, caret) => {
@@ -35,8 +31,6 @@ const writeText = (control, next, caret) => {
     control.dispatchEvent(new Event('input', { bubbles: true }));
     control.setSelectionRange(caret, caret);
 };
-
-const carriesFiles = (event) => Array.from(event.dataTransfer?.types ?? []).includes('Files');
 
 /**
  * Where a person writes to the AI: a composer. The text area spans the top and
@@ -55,7 +49,8 @@ const carriesFiles = (event) => Array.from(event.dataTransfer?.types ?? []).incl
  *   by `skill` / `defaultSkill` / `onSkillChange`.
  * - **mentions** adds the `@` list: a pick writes the name in the text.
  * - **onAddFiles(files, source)** adds the attach button, drop and paste. The
- *   owner uploads the files and passes them back through `attachments`.
+ *   owner uploads the files and passes them back through `attachments`. A file
+ *   that breaks `accept` or `maxFiles` is turned away and named under the field.
  * - **isLoading** turns the send button into Stop (`onStop`) and rings the
  *   field in a `GenerativeBorder`.
  *
@@ -108,15 +103,22 @@ const PromptInput = ({
     const [typed, setTyped] = useState(defaultValue);
     const isControlled = value !== undefined;
     const text = isControlled ? value : typed;
-    const pickerRef = useRef(null);
 
     const [pickedSkill, setPickedSkill] = useState(defaultSkill);
     const isSkillControlled = skillProp !== undefined;
     const skillValue = isSkillControlled ? skillProp : pickedSkill;
     const skill = skills.find((item) => item.value === skillValue) ?? null;
 
-    const [refusal, setRefusal] = useState('');
-    const [dragOver, setDragOver] = useState(false);
+    const takesFiles = Boolean(onAddFiles);
+    const fileRules = { accept, maxFiles, multiple: true };
+    const [refusal, setRefusal] = useState(null);
+    const [held, setHeld] = useState(0);
+    // A file taken away makes room, so what was said about the last files is out of date.
+    const [seenCount, setSeenCount] = useState(attachments.length);
+    if (seenCount !== attachments.length) {
+        setSeenCount(attachments.length);
+        if (attachments.length < seenCount) setRefusal(null);
+    }
     // The lists are ui-sdk's trigger menu; open and trigger are mirrored here for the Skills button.
     const hasLists = (skills.length > 0 || mentions.length > 0) && !disabled;
     const menuOpen = hasLists && listOpen;
@@ -154,20 +156,18 @@ const PromptInput = ({
         controlRef.current?.focus();
     };
 
-    const addFiles = (list, source) => {
-        const files = Array.from(list ?? []);
-        if (!onAddFiles || disabled || files.length === 0) return;
-        const wrong = files.find((file) => !isAccepted(file, accept));
-        let reason = '';
-        let allowed = files.filter((file) => isAccepted(file, accept));
-        if (wrong) reason = `${wrong.name} is not a file type you can attach.`;
-        if (maxFiles !== undefined && attachments.length + allowed.length > maxFiles) {
-            reason = `You can attach up to ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}.`;
-            allowed = allowed.slice(0, Math.max(maxFiles - attachments.length, 0));
+    const handleFiles = (files, details) => {
+        // Attaching stays with the person, as sending does.
+        if (details.source === 'agent') {
+            details.cancel();
+            return;
         }
-        setRefusal(reason);
-        if (reason) announce(reason);
-        if (allowed.length) onAddFiles(allowed, source);
+        setRefusal(null);
+        onAddFiles(details.added, SOURCES[details.reason]);
+    };
+
+    const handleReject = (rejected, details) => {
+        if (details.source !== 'agent') setRefusal(describeRejection(rejected, fileRules));
     };
 
     // The text area is as tall as its text, up to the max-height the stylesheet sets.
@@ -180,8 +180,10 @@ const PromptInput = ({
 
     const submit = () => {
         if (!canSend) return;
+        // The button that was pressed turns off or becomes Stop. First, so the page can still move focus itself.
+        controlRef.current?.focus();
         onSubmit?.(text, { skill: skill?.value ?? null, attachments: uploaded });
-        setRefusal('');
+        setRefusal(null);
         if (!isControlled) setTyped('');
         if (!isSkillControlled) setPickedSkill(null);
     };
@@ -215,7 +217,7 @@ const PromptInput = ({
             className="plus-prompt-input__send plus-prompt-input__send--stop"
             // Stop is never held back by `disabled`: a generation must stay cancelable.
             disabled={!onStop}
-            onClick={() => onStop?.()}
+            onClick={() => { controlRef.current?.focus(); onStop?.(); }}
         />
     ) : (
         <IconButton
@@ -229,31 +231,11 @@ const PromptInput = ({
         />
     );
 
-    const tools = (startSlot || onAddFiles || skills.length > 0) ? (
+    const tools = (startSlot || takesFiles || skills.length > 0) ? (
         <span className="plus-prompt-input__tools">
             {startSlot}
-            {onAddFiles && (
-                <>
-                    <IconButton
-                        icon="paperclip"
-                        label="Attach files"
-                        appearance="subtle"
-                        disabled={disabled}
-                        onClick={() => pickerRef.current?.click()}
-                    />
-                    <input
-                        ref={pickerRef}
-                        type="file"
-                        multiple
-                        hidden
-                        accept={accept}
-                        className="plus-prompt-input__picker"
-                        onChange={(event) => {
-                            addFiles(event.target.files, 'pick');
-                            event.target.value = '';
-                        }}
-                    />
-                </>
+            {takesFiles && (
+                <FileInputTrigger render={<IconButton icon="paperclip" label="Attach files" appearance="subtle" disabled={disabled} />} />
             )}
             {skills.length > 0 && (
                 <IconButton
@@ -289,7 +271,7 @@ const PromptInput = ({
         canSend,
         disabled,
     };
-    // There is no send action: sending stays with the person.
+    // There is no send action, and no attach action: both stay with the person.
     const agentActions = {
         setValue: (next) => {
             const control = controlRef.current;
@@ -306,26 +288,8 @@ const PromptInput = ({
         },
     };
 
-    return useAgentLayer(
-        { name: 'prompt-input', state: agentState, actions: agentActions },
-        <div
-            ref={rootRef}
-            className={['plus-prompt-input', dragOver && 'plus-prompt-input--drag-over', className].filter(Boolean).join(' ')}
-            onDragOver={(event) => {
-                if (!onAddFiles || disabled || !carriesFiles(event)) return;
-                event.preventDefault();
-                setDragOver(true);
-            }}
-            onDragLeave={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setDragOver(false);
-            }}
-            onDrop={(event) => {
-                if (!onAddFiles || !carriesFiles(event)) return;
-                event.preventDefault();
-                setDragOver(false);
-                addFiles(event.dataTransfer.files, 'drop');
-            }}
-        >
+    const composer = (
+        <>
             {hasLists && editor && (
                 <TriggerList
                     editor={editor}
@@ -378,14 +342,6 @@ const PromptInput = ({
                                 className="plus-field__control plus-prompt-input__control"
                                 onChange={handleChange}
                                 onKeyDown={handleKeyDown}
-                                onPaste={(event) => {
-                                    props.onPaste?.(event);
-                                    // Pasted files attach; pasted text stays text, however long.
-                                    if (onAddFiles && event.clipboardData.files.length) {
-                                        event.preventDefault();
-                                        addFiles(event.clipboardData.files, 'paste');
-                                    }
-                                }}
                             />
                             <div className="plus-prompt-input__toolbar">
                                 {tools}
@@ -398,9 +354,50 @@ const PromptInput = ({
                     </FieldBox>
                 </FieldFrame>
             </GenerativeBorder>
-            {dragOver && <div className="plus-prompt-input__drop" aria-hidden="true">Drop files to attach</div>}
+        </>
+    );
+
+    const Zone = takesFiles ? FileInputDropzone : 'div';
+    const zoneProps = takesFiles ? {
+        onDragOver: (event) => setHeld([...event.dataTransfer.items].filter((item) => item.kind === 'file').length),
+    } : {};
+
+    const zone = useAgentLayer(
+        { name: 'prompt-input', state: agentState, actions: agentActions },
+        <Zone className="plus-prompt-input__zone" {...zoneProps}>
+            {takesFiles ? ({ dragging, dragReject }) => (
+                <>
+                    {composer}
+                    {dragging && (
+                        <div className={`plus-prompt-input__drop${dragReject ? ' plus-prompt-input__drop--reject' : ''}`} aria-hidden="true">
+                            {/* The files already there count toward the limit. */}
+                            {dragReject ? describeHeld(held + attachments.length, fileRules) : 'Drop files to attach'}
+                        </div>
+                    )}
+                </>
+            ) : composer}
+        </Zone>,
+    );
+
+    const rootClass = `plus-prompt-input ${className}`.trim();
+    if (!takesFiles) return <div ref={rootRef} className={rootClass}>{zone}</div>;
+
+    return (
+        <FileInput
+            ref={rootRef}
+            className={rootClass}
+            value={NO_FILES}
+            multiple
+            accept={accept}
+            maxFiles={maxFiles === undefined ? undefined : Math.max(maxFiles - attachments.length, 0)}
+            disabled={disabled}
+            onValueChange={handleFiles}
+            onReject={handleReject}
+            announcement={(change) => announceFiles(change, fileRules)}
+        >
+            {zone}
             {refusal && <p className="plus-prompt-input__refusal">{refusal}</p>}
-        </div>,
+        </FileInput>
     );
 };
 
@@ -433,9 +430,9 @@ PromptInput.propTypes = {
     })),
     /** Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button. */
     onAddFiles: PropTypes.func,
-    /** Accepted file types, as a file input's `accept`. */
-    accept: PropTypes.string,
-    /** The most files a message takes. */
+    /** File types to take, such as `['.pdf']` or `'image/*'`. A file of another type is turned away, however it arrives, and named under the field. */
+    accept: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)]),
+    /** The most files a message takes, counting `attachments`. */
     maxFiles: PropTypes.number,
     /** AI skills a person can pick. With none there is no Skills button and no `/` list. */
     skills: PropTypes.arrayOf(PropTypes.shape({

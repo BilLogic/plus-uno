@@ -1,0 +1,5 @@
+---
+"plus-ds": minor
+---
+
+Prompt input takes files through ui-sdk's file input, by the same rules and words as File upload. It names every file it turns away and says what to choose, and says so while a wrong file is held over it. `accept` also takes a list. Focus stays in the text after Send or Stop is pressed. Pasting cells from a spreadsheet pastes the text, where it attached a picture of them. A screen reader hears which files were added.
