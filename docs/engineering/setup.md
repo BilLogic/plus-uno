@@ -389,7 +389,9 @@ corpus:
   `npm run redline:stories` on pull requests touching `design-system/**`,
   `scripts/redline*.mjs`, `scripts/lib/redline/**`, `.storybook/**`,
   `package.json`, `package-lock.json` or the workflow file itself (and on
-  `workflow_dispatch`). It writes elapsed time and the formatted summary to
+  `workflow_dispatch`). It skips drafts and starts when a pull request is marked
+  ready, so open unfinished work as a draft, and wait for that run before
+  merging. It writes elapsed time and the formatted summary to
   `$GITHUB_STEP_SUMMARY` and uploads `summary.json` and `stories/` with a 3-day
   retention (plus overlays on `workflow_dispatch` or for stories with fail
   findings).

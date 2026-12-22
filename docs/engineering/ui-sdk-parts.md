@@ -79,7 +79,7 @@ differs from the rest of its component's.
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `avatar` | `Avatar`, written by hand |
 | `date-input` | `DatePicker`, `DateTimePicker` |
-| `drawer` | `Panel` |
+| `drawer` | `Panel`, on ui-sdk's `dialog`: a drawer leaves the `Frame` for the window's edge, takes the window's full height and slides in, and all it adds is a swipe to close on touch |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
