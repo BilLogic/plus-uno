@@ -115,3 +115,7 @@ changed in ui-sdk's skill and docs against the table above, update this page,
 then the line above: `npm run check:skill-surfaces` fails until it names the
 installed version. `scripts/ui-sdk-parts.test.mjs` names any new part
 `docs/engineering/ui-sdk-parts.md` has still to place.
+
+Run `design-system/src/lib/agentConfirm.test.jsx` before accepting a new version:
+it proves an agent is still refused every action marked `data-agent-confirm`.
+The marks inside a component rest on ui-sdk's keyed parts (`kind: "key"`).

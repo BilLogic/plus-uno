@@ -314,6 +314,7 @@ const QuestionBlock = ({
                         iconBefore="wand-magic-sparkles"
                         text="Try again"
                         onClick={() => onGetFeedback?.(answer)}
+                        data-agent-confirm="Uses one of the feedback turns on this answer"
                     />
                 ) : (
                     <Button
@@ -322,6 +323,7 @@ const QuestionBlock = ({
                         text="Get feedback"
                         disabled={feedbackLeft === 0}
                         onClick={() => onGetFeedback?.(answer)}
+                        data-agent-confirm="Uses one of the feedback turns on this answer"
                     />
                 )}
             </div>

@@ -523,7 +523,7 @@ export const HomePageBody = ({
                                     </span>
                                 </div>
                                 <div>
-                                    <Button appearance="default" onClick={onTakeFillIn}>
+                                    <Button appearance="default" onClick={onTakeFillIn} data-agent-confirm={`Takes the fill-in at ${onboardedFillIn.school}`}>
                                         {onboardedFillIn.actionLabel}
                                     </Button>
                                 </div>
@@ -578,7 +578,7 @@ export const HomePageBody = ({
                                     </span>
                                 </div>
                                 <div>
-                                    <Button appearance="default" onClick={onTakeFillIn}>
+                                    <Button appearance="default" onClick={onTakeFillIn} data-agent-confirm={`Takes the fill-in at ${waitingFillIn.school}`}>
                                         {waitingFillIn.actionLabel}
                                     </Button>
                                 </div>

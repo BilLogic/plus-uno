@@ -798,6 +798,7 @@ const StudentModal = ({
                     appearance="primary"
                     onClick={send}
                     isLoading={isSendingReport}
+                    data-agent-confirm={`Sends the roster change to ${supervisor}`}
                 />
             </FooterActions>
         );
@@ -810,6 +811,7 @@ const StudentModal = ({
                     appearance="primary"
                     onClick={checkin.primaryButton.onClick}
                     isLoading={checkin.primaryButton.isLoading}
+                    data-agent-confirm={checkin.primaryButton['data-agent-confirm']}
                 />
             </FooterActions>
         );

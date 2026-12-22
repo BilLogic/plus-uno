@@ -126,6 +126,7 @@ const ActionTag = ({ action }) => {
             href={action.href}
             target={action.target}
             onClick={action.onClick}
+            data-agent-confirm={action['data-agent-confirm']}
         >
             {action.text}
         </Tag>
@@ -411,6 +412,7 @@ const FlagSurface = ({
                                 href={action.href}
                                 target={action.target}
                                 onClick={action.onClick}
+                                data-agent-confirm={action['data-agent-confirm']}
                             />
                         ) : (
                             // Links on a default flag.
@@ -463,12 +465,13 @@ Flag.propTypes = {
     title: PropTypes.node.isRequired,
     /** An optional description under the title. */
     children: PropTypes.node,
-    /** Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. */
+    /** Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({
         text: PropTypes.string.isRequired,
         href: PropTypes.string,
         target: PropTypes.string,
         onClick: PropTypes.func,
+        'data-agent-confirm': PropTypes.string,
     })),
     /** The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. */
     icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
