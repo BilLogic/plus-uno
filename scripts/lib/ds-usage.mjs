@@ -498,7 +498,7 @@ const buildsOnUiSdk = (imp) =>
 /** Elements whose own click handler is fine: native controls, their labels, and the lists and tables that catch clicks from the links inside them. */
 const TAKES_CLICKS = new Set(['label', 'summary', 'option', 'area', 'form', 'dialog', 'ul', 'ol', 'dl', 'table', 'thead', 'tbody']);
 
-const PRESS_FIX = 'use `Button`, `IconButton`, `Link`, `Card` (with `role="button"` and `onClick`), or a ui-sdk part (`@ui-sdk/react`: docs/engineering/ui-sdk.md)';
+const PRESS_FIX = 'use `Button`, `IconButton`, `Link`, `Card` (with `role="button"` and `onClick`), or a ui-sdk component (`@ui-sdk/react`: docs/engineering/ui-sdk.md)';
 
 /**
  * What is wrong with an element people press that is not a real button or
