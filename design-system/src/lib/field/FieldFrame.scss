@@ -147,4 +147,6 @@
     display: flex;
     justify-content: flex-end;
     gap: var(--stack-sm);
+    // Clear of the ring around the field above.
+    margin-block-start: var(--stack-sm);
 }
