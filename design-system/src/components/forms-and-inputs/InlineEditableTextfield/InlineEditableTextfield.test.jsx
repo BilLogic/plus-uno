@@ -12,10 +12,11 @@ describe('InlineEditableTextfield, invalid icon', () => {
                 label="Display name"
                 defaultValue="Ada"
                 startWithEditViewOpen
-                validate={() => 'Use at least four letters.'}
+                validate={() => 'Use at least six letters.'}
             />,
         );
         expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
+        await user.type(screen.getByRole('textbox'), 'Bo');
         await user.click(screen.getByRole('button', { name: /confirm/i }));
         await waitFor(() => expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true'));
         const icons = container.querySelectorAll('.plus-field__invalid-icon');
