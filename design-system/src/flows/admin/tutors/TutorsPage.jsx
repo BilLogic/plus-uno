@@ -11,6 +11,7 @@ import {
     FilterButton,
     Flag,
     FlagGroup,
+    FooterActions,
     Icon,
     IconButton,
     PopupSelect,
@@ -29,7 +30,7 @@ import {
     Section,
     Table,
 } from '@/components';
-import { FrameModalLayer, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
+import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 
 import {
@@ -48,10 +49,6 @@ import {
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
-
-/** Where focus starts in each Modal: Export on its primary Button, Add tutors on Close, ahead of the form. */
-const primaryButtonOf = (layer) => layer.querySelector('.plus-dialog-button-primary');
-const closeButtonOf = (layer) => layer.querySelector('.plus-dialog-close-btn');
 
 const statusTagAppearance = (status) => {
     switch (status) {
@@ -804,15 +801,9 @@ export const TutorsPageBody = ({
         handleCloseExportModal();
     };
 
-    const covered = isExportModalOpen || isAddTutorsOpen;
-
     return (
         <div style={{ position: 'relative', blockSize: '100%' }}>
-            <div
-                inert={covered ? true : undefined}
-                aria-hidden={covered ? true : undefined}
-                style={{ blockSize: '100%' }}
-            >
+            <div style={{ blockSize: '100%' }}>
                 <Page title="Tutors">
                         {remindResult && remindResult.status && (
                             <FlagGroup position="top-end" containerPosition="absolute">
@@ -933,23 +924,19 @@ export const TutorsPageBody = ({
                     </Page>
             </div>
             {isExportModalOpen && (
-                <FrameModalLayer onClose={handleCloseExportModal} initialFocus={primaryButtonOf}>
+                <OverFrame>
                     <Modal
                         open
                         inline
-                        screenWidth="100%"
-                        screenHeight="100%"
                         width="6-col"
                         title="Export tutors"
                         onClose={handleCloseExportModal}
-                        primaryButton={{
-                            text: 'Export',
-                            onClick: handleConfirmExport,
-                        }}
-                        secondaryButton={{
-                            text: 'Not now',
-                            onClick: handleCloseExportModal,
-                        }}
+                        footer={(
+                            <FooterActions>
+                                <Button text="Not now" onClick={handleCloseExportModal} />
+                                <Button data-autofocus text="Export" appearance="primary" onClick={handleConfirmExport} />
+                            </FooterActions>
+                        )}
                     >
                         <p style={{ margin: 0, marginBottom: 'var(--stack-sm)' }}>
                             {exportContent.firstSentence}
@@ -958,15 +945,13 @@ export const TutorsPageBody = ({
                             {exportContent.secondSentence}
                         </p>
                     </Modal>
-                </FrameModalLayer>
+                </OverFrame>
             )}
             {isAddTutorsOpen && (
-                <FrameModalLayer onClose={handleCloseAddTutors} initialFocus={closeButtonOf}>
+                <OverFrame>
                     <AddTutorsModal
                         show
                         inline
-                        screenWidth="100%"
-                        screenHeight="100%"
                         onClose={handleCloseAddTutors}
                         defaultActiveTab={addTutorsModal.defaultActiveTab}
                         defaultStep={addTutorsModal.defaultStep}
@@ -978,7 +963,7 @@ export const TutorsPageBody = ({
                         onOpenTutor={onOpenTutor}
                         onDownloadTemplate={onDownloadTemplate}
                     />
-                </FrameModalLayer>
+                </OverFrame>
             )}
         </div>
     );

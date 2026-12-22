@@ -33,7 +33,7 @@ import {
     SlideViews,
 } from '@/components';
 
-import { FrameModalLayer, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
+import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AttendanceStrip from './AttendanceStrip.jsx';
 import {
     SUPERVISOR_ACCOUNT,
@@ -132,8 +132,7 @@ export const TutorRecordPageBody = ({
         }
     }, [profileState]);
 
-    // Modal focus management refs
-    const keepButtonRef = useRef(null);
+    // Where focus goes when the Modal closes
     const openerRef = useRef(null);
     const moreButtonRef = useRef(null);
 
@@ -703,13 +702,11 @@ export const TutorRecordPageBody = ({
 
             {/* Remove Tutor Confirmation Modal */}
             {isModalOpen && (
-                <FrameModalLayer onClose={handleKeepTutor} initialFocus={() => keepButtonRef.current}>
+                <OverFrame>
                     <Modal
                         type="confirm"
                         open
                         inline
-                        screenWidth="100%"
-                        screenHeight="100%"
                         width="6-col"
                         title={`Remove ${tutor.name} from PLUS?`}
                         onClose={handleKeepTutor}
@@ -717,7 +714,6 @@ export const TutorRecordPageBody = ({
                         footer={(
                             <FooterActions>
                                 <Button
-                                    ref={keepButtonRef}
                                     appearance="default"
                                     text="Keep tutor"
                                     onClick={handleKeepTutor}
@@ -747,7 +743,7 @@ export const TutorRecordPageBody = ({
                             </p>
                         </div>
                     </Modal>
-                </FrameModalLayer>
+                </OverFrame>
             )}
         </div>
     );

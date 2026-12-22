@@ -17,8 +17,6 @@ import {
 import googleCalendarMark from '@/assets/images/icons/google-calendar.png';
 import appleCalendarMark from '@/assets/images/icons/apple-calendar.png';
 
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
-
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Common actions', 'Notifications'];
 
@@ -143,7 +141,6 @@ const CalendarSyncModal = ({
     initialMessage = null,
 }) => {
     const [message, setMessage] = useState(initialMessage);
-    const closeButton = useRef(null);
     const googleTile = useRef(null);
     const appleTile = useRef(null);
     const raisedBy = useRef(null);
@@ -152,8 +149,7 @@ const CalendarSyncModal = ({
 
     useEffect(() => {
         opening.current += 1;
-        if (show) closeButton.current?.focus();
-        else setMessage(initialMessage);
+        if (!show) setMessage(initialMessage);
     }, [show, initialMessage]);
 
     const copyLink = async (names) => {
@@ -188,68 +184,64 @@ const CalendarSyncModal = ({
     const shown = MESSAGES[message];
 
     return (
-        <InPlaceModalLayer show={show} onClose={onClose}>
-            <Modal
-                open={show}
-                inline
-                screenWidth="100%"
-                screenHeight="100%"
-                width="6-col"
-                title="Calendar sync"
-                description={(
-                    <>
-                        Automatically sync all of your sessions to your favorite calendar app.{' '}
-                        {/* The link and its new-tab mark stay on one line. */}
-                        <span style={{ whiteSpace: 'nowrap' }}><Link href={helpHref} isOpenInNewWindow>Learn more</Link></span>
-                    </>
-                )}
-                onClose={onClose}
-                // The header's Close, drawn here so the Modal can hand it focus on open.
-                showCloseButton={false}
-                headerActions={<CloseButton ref={closeButton} label="Close" onClick={onClose} />}
-            >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                    {shown ? (
-                        <div data-testid="calendar-sync-message" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                            <SectionMessage appearance={shown.appearance} title={shown.title} dismissible onDismiss={dismiss}>
-                                {shown.body}
-                                {shown.google ? (
-                                    <>
-                                        {' '}
-                                        <Link href={GOOGLE_ADD_BY_URL} isOpenInNewWindow>Open Google Calendar</Link>
-                                    </>
-                                ) : null}
-                            </SectionMessage>
-                            {shown.field ? (
-                                <TextField label="Calendar link" value={feedHref} readOnly onFocus={(event) => event.target.select?.()} />
+        <Modal
+            open={show}
+            inline
+            width="6-col"
+            title="Calendar sync"
+            description={(
+                <>
+                    Automatically sync all of your sessions to your favorite calendar app.{' '}
+                    {/* The link and its new-tab mark stay on one line. */}
+                    <span style={{ whiteSpace: 'nowrap' }}><Link href={helpHref} isOpenInNewWindow>Learn more</Link></span>
+                </>
+            )}
+            onClose={onClose}
+            // The header's Close, drawn here to mark it for focus on open.
+            showCloseButton={false}
+            headerActions={<CloseButton data-autofocus label="Close" onClick={onClose} />}
+        >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                {shown ? (
+                    <div data-testid="calendar-sync-message" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <SectionMessage appearance={shown.appearance} title={shown.title} dismissible onDismiss={dismiss}>
+                            {shown.body}
+                            {shown.google ? (
+                                <>
+                                    {' '}
+                                    <Link href={GOOGLE_ADD_BY_URL} isOpenInNewWindow>Open Google Calendar</Link>
+                                </>
                             ) : null}
-                        </div>
-                    ) : null}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--inline-md)' }}>
-                        <CalendarTile
-                            calendar="google"
-                            tileRef={googleTile}
-                            mark={googleCalendarMark}
-                            name="Use GCal"
-                            action="Copy link"
-                            icon="link"
-                            tooltip={TOOLTIP_GOOGLE}
-                            onActivate={onCopyLink}
-                        />
-                        <CalendarTile
-                            calendar="apple"
-                            tileRef={appleTile}
-                            mark={appleCalendarMark}
-                            name="Use iCal"
-                            action="Open in Apple"
-                            icon="arrow-up-right-from-square"
-                            tooltip={TOOLTIP_APPLE}
-                            onActivate={onOpenApple}
-                        />
+                        </SectionMessage>
+                        {shown.field ? (
+                            <TextField label="Calendar link" value={feedHref} readOnly onFocus={(event) => event.target.select?.()} />
+                        ) : null}
                     </div>
+                ) : null}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--inline-md)' }}>
+                    <CalendarTile
+                        calendar="google"
+                        tileRef={googleTile}
+                        mark={googleCalendarMark}
+                        name="Use GCal"
+                        action="Copy link"
+                        icon="link"
+                        tooltip={TOOLTIP_GOOGLE}
+                        onActivate={onCopyLink}
+                    />
+                    <CalendarTile
+                        calendar="apple"
+                        tileRef={appleTile}
+                        mark={appleCalendarMark}
+                        name="Use iCal"
+                        action="Open in Apple"
+                        icon="arrow-up-right-from-square"
+                        tooltip={TOOLTIP_APPLE}
+                        onActivate={onOpenApple}
+                    />
                 </div>
-            </Modal>
-        </InPlaceModalLayer>
+            </div>
+        </Modal>
     );
 };
 

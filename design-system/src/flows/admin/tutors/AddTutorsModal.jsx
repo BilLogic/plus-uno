@@ -49,8 +49,6 @@ export default function AddTutorsModal({
     show = false,
     onClose,
     inline = false,
-    screenWidth,
-    screenHeight,
     defaultActiveTab,
     initialTab = 'individual',
     defaultStep,
@@ -564,8 +562,6 @@ export default function AddTutorsModal({
         <Modal
             open={show}
             inline={inline}
-            screenWidth={screenWidth}
-            screenHeight={screenHeight}
             width="8-col"
             title="Add a new tutor"
             onClose={onClose}
@@ -612,8 +608,6 @@ AddTutorsModal.propTypes = {
     show: PropTypes.bool,
     onClose: PropTypes.func,
     inline: PropTypes.bool,
-    screenWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    screenHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     defaultActiveTab: PropTypes.oneOf(['individual', 'multiple']),
     initialTab: PropTypes.oneOf(['individual', 'multiple']),
     defaultStep: PropTypes.oneOf(['upload', 'parsing', 'rows']),

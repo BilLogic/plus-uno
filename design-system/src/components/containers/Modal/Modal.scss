@@ -66,6 +66,13 @@
     }
 }
 
+// In place, the Blanket covers its positioned container and takes its layer there.
+.plus-modal-blanket-in-place {
+    position: absolute;
+    inset: 0;
+    z-index: var(--layer-blanket);
+}
+
 .plus-modal {
     --modal-max-height: var(--blanket-max-height-modal);
 

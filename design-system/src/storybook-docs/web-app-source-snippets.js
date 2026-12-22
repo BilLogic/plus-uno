@@ -167,7 +167,6 @@ export const webAppSourceSnippets = {
     modal: snippet([
         '<Modal',
         '  open',
-        '  inline',
         '  title="Modal title"',
         '  body="Modal body text goes here."',
         '  width="6-col"',

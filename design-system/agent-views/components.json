@@ -5214,7 +5214,7 @@
       "import": "import { DatePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/DatePicker/DatePicker.jsx",
-      "summary": "DatePicker — a date field that opens a month calendar (Figma `DatePicker`). Built from the shared parts: the field is `FieldBox` with the calendar icon in Trailing, and the calendar is the shared month grid on the `_Listbox` surface, which DateTimePicker opens too. ui-sdk's date picker holds the value, the bounds and the month. - **Typing:** the field takes a date with its full year, month first: 10/21/2026, 10-21-2026, 10212026, 2026-10-21 or Oct 21, 2026 (and, with `range`, two dates joined by a dash), and shows MM/DD/YYYY. It is checked when you press Enter or leave the field: a real day inside `minDate`…`maxDate` is picked, anything else is kept as typed and marked invalid, and `onChange` is not called. - **Form value:** the field shows the text as typed, but `name` belongs to a hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), empty until a day is accepted. - **Range:** the first click sets the first day, the second the last; a click before the first day ends the range with the two days in order. `onChange` receives `[start, end]` once both are picked; Escape drops a lone first day. - **Clearing:** when a value or typed text is in a live field, a subtle `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a subtle \"Clear\" button (in the tab order) sits in the calendar footer. Both empty the field, call `onChange` with `''` (or `[null, null]` with `range`) when a pick was set, and keep focus in the input. - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned (or as `calendarAlign` asks), and flips above with the same gap when there is no room below. - **Agents:** the field, or the filter trigger, is one entry under its own name, whose value is ISO. An agent sets, clears and opens it, and is refused while the person is typing a date. The presets popup's draft is the person's. While the field shows one end of a range, or text that is no date, the agent gets the field's Clear button instead. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the input, which is the control a screen reader lands on. `label` does not name the plain field: it is the filter trigger's text and turns DatePicker into the filter popup. Name a plain field with `aria-label`, or a visible label tied to it with `htmlFor` and the field's `id`. A filter takes only the `data-*` ones, on its trigger.",
+      "summary": "DatePicker — a date field that opens a month calendar (Figma `DatePicker`). Built from the shared parts: the field is `FieldBox` with the calendar icon in Trailing, and the calendar is the shared month grid on the `_Listbox` surface, which DateTimePicker opens too. ui-sdk's date picker holds the value, the bounds and the month. - **Typing:** the field takes a date with its full year, month first: 10/21/2026, 10-21-2026, 10212026, 2026-10-21, Oct 21, 2026 or October 21, 2026 (and, with `range`, two dates joined by a dash), and shows MM/DD/YYYY. It is checked when you press Enter or leave the field: a real day inside `minDate`…`maxDate` is picked, anything else is kept as typed and marked invalid, and `onChange` is not called. - **Form value:** the field shows the text as typed, but `name` belongs to a hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), empty until a day is accepted. - **Range:** the first click sets the first day, the second the last; a click before the first day ends the range with the two days in order. `onChange` receives `[start, end]` once both are picked; Escape drops a lone first day. - **Clearing:** when a value or typed text is in a live field, a subtle `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a subtle \"Clear\" button (in the tab order) sits in the calendar footer. Both empty the field, call `onChange` with `''` (or `[null, null]` with `range`) when a pick was set, and keep focus in the input. - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned (or as `calendarAlign` asks), and flips above with the same gap when there is no room below. - **Agents:** the field, or the filter trigger, is one entry under its own name, whose value is ISO. An agent sets, clears and opens it, and is refused while the person is typing a date. The presets popup's draft is the person's. While the field shows one end of a range, or text that is no date, the agent gets the field's Clear button instead. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the input, which is the control a screen reader lands on. `label` does not name the plain field: it is the filter trigger's text and turns DatePicker into the filter popup. Name a plain field with `aria-label`, or a visible label tied to it with `htmlFor` and the field's `id`. A filter takes only the `data-*` ones, on its trigger.",
       "props": [
         {
           "name": "id",
@@ -11575,7 +11575,7 @@
       "import": "import { Modal } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Modal/Modal.jsx",
-      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
+      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline=\"static\"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.",
       "props": [
         {
           "name": "id",
@@ -11794,11 +11794,13 @@
         },
         {
           "name": "inline",
-          "type": "bool",
+          "type": "enum",
           "required": false,
           "default": "false",
-          "values": null,
-          "description": "Renders Blanket and Dialog inline in flow for docs previews and mockups, without portal, focus trap, Escape or scroll lock.",
+          "values": [
+            "static"
+          ],
+          "description": "`true` keeps the Modal in its nearest positioned ancestor, which it covers: focus stays in it, Escape closes it, and what is behind it there is out of reach. `static` draws a picture of a Modal in flow for docs and stories, with no focus or keyboard behavior.",
           "deprecated": null
         },
         {
@@ -11807,7 +11809,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Stand-in screen width when `inline` is true.",
+          "description": "Stand-in screen width when `inline` is set. In place, it is the container's.",
           "deprecated": null
         },
         {
@@ -11816,7 +11818,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Stand-in screen height when `inline` is true.",
+          "description": "Stand-in screen height when `inline` is set. In place, it is the container's.",
           "deprecated": null
         },
         {
@@ -11929,6 +11931,8 @@
         "BlanketLayers",
         "BlanketConfirmOverPanel",
         "BlanketPercentHeight",
+        "InPage",
+        "InPageKeepsFocus",
         "MotionOpenClose",
         "MotionReduced",
         "BlanketMotionOpenClose",
