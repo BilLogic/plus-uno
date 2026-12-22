@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 183,500 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 183,451 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -55,7 +55,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
 | `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,393 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 9,982 |
+| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 9,933 |
 | `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,216 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
@@ -2557,8 +2557,7 @@ THE standing-automation registry. An automation absent from the table below is u
 **ui-sdk's own skill** is the method for any new interaction: choosing a
 behavior, composing parts, building a missing component, making it agent-ready
 and testing it. This page holds what PLUS decides for itself, and it wins where
-the two differ. They load together, as the `ui-sdk` skill or from
-`ds_guide("ui-sdk")`. ADR-055 is the decision behind both.
+the two differ. The two load together. ADR-055 is the decision behind both.
 
 ## Pick the path
 

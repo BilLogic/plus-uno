@@ -9,8 +9,7 @@ summary: How to build a new interaction in PLUS with the ui-sdk skill — which 
 **ui-sdk's own skill** is the method for any new interaction: choosing a
 behavior, composing parts, building a missing component, making it agent-ready
 and testing it. This page holds what PLUS decides for itself, and it wins where
-the two differ. They load together, as the `ui-sdk` skill or from
-`ds_guide("ui-sdk")`. ADR-055 is the decision behind both.
+the two differ. The two load together. ADR-055 is the decision behind both.
 
 ## Pick the path
 
