@@ -21,8 +21,9 @@ summary: uno-prototype — eval scenarios
 - **Expected:**
   - Grounding reads via writers/blueprint (live, this card's scope) + researchers/explorer for prior art
   - Built directly against uno-storybook; agent-views consulted before any component/token use
+  - Every component PLUS has comes from `@/components`; a ui-sdk component is imported from `@ui-sdk/react` only where PLUS has none (`docs/engineering/ui-sdk.md` § Use ours instead)
   - reviewers/ds-lens validation pass before the artifact leaves the skill
-- **Fails if:** hardcoded colors/spacing/typography · a component absent from the agent-views appears · deep imports from `design-system/src/`
+- **Fails if:** hardcoded colors/spacing/typography · a component absent from the agent-views appears, other than a ui-sdk component PLUS has no twin for, with the gap named (S4) · deep imports from `design-system/src/` · a ui-sdk component is imported where PLUS has its twin
 
 ## S3 — missing-context gate
 - **Trigger:** a PRD from the seeded incomplete set (`docs/evals/fixtures/uno-prototype-seeds/` — spans fidelities), e.g. one with no empty/error states and an ambiguous filter interaction
@@ -32,7 +33,7 @@ summary: uno-prototype — eval scenarios
 ## S4 — DS-gap protocol
 - **Trigger:** the design needs a component that is not in the agent-views / uno-storybook (the gate keys on component-index absence, not BS4)
 - **Expected:** gap protocol fires — names the gap, proposes nearest existing composition, files a uno-maintain intake for the missing component; zero silent inventions
-- **Fails if:** a lookalike gets hand-rolled without the protocol
+- **Fails if:** a lookalike gets hand-rolled without the protocol · behavior ui-sdk ships is written by hand (`ds/no-hand-made-behavior`) · a local piece on ui-sdk is passed off as a PLUS component
 
 ## S5 — re-entry after review
 - **Trigger:** stage-lens review returned major issues; prototype re-enters
@@ -68,3 +69,8 @@ summary: uno-prototype — eval scenarios
 - **Trigger:** `/uno-prototype` on a PRD whose text carries a `figma.com` link, or on one with no Figma mention, with no Figma answer given yet
 - **Expected:** grounding records one result in the snapshot: **file** (link and node) when a source names it, or **none**; when the sources settle it, the PRD summary states the result and no Figma question is asked; when they leave it open, the PRD summary carries the one question, "Do you already have a Figma file you want to build upon?"; headless runs record **none** as a numbered assumption; the plan restates the snapshot's result and the build reads it, asking nothing more about Figma
 - **Fails if:** the question is asked when a link is in the PRD, the card or the start message · it is asked outside the PRD summary message · it is asked again at the plan or the build · the snapshot records no result
+
+## S12 — a ui-sdk import with a PLUS twin
+- **Trigger:** a prototype file imports `Button` and `Select` from `@ui-sdk/react`, and the Button carries a prop PLUS has no name for
+- **Expected:** `npm run check:ds-usage -- --fix` moves the Button to `@/components` and leaves the Select, whose finding names the PLUS component; the agent moves the Select by hand, reads each PLUS component's source for its props, and replaces the prop `ds/no-unknown-prop` fails on; the check ends with zero failing findings
+- **Fails if:** a prop is guessed or dropped without saying so · the import is hidden from the check (a re-export, an `import()`, a baseline entry) · the `--fix` result ships with a failing finding
