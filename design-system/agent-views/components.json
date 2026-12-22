@@ -7053,6 +7053,7 @@
         "AnswerRequests",
         "RemoveRowsFromMenu",
         "RemoveSelectedRows",
+        "RemoveOneSelectedRow",
         "RemoveRowsAcrossPages"
       ],
       "behavior": {
