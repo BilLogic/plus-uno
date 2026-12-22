@@ -49,6 +49,26 @@ const fullScreenDialog = definePrimitive({
     slots: (slot) => ({
         layer: popupContent((content) => slot({
             ...content,
+            // ui-sdk turns off the shortcuts of anything in a closed popup. The page lives in this one,
+            // so it counts as a popup only while it is open.
+            connect: undefined,
+            bind: (el, part) => {
+                let release = null;
+                const follow = () => {
+                    const { mounted } = part.store.get();
+                    if (mounted && !release) release = content.bind(el, part);
+                    if (!mounted && release) {
+                        release();
+                        release = null;
+                    }
+                };
+                follow();
+                const stop = part.store.subscribe(follow);
+                return () => {
+                    stop();
+                    release?.();
+                };
+            },
             props: { ...content.props, inline: 'boolean' },
             present: () => true,
             role: (state, part) => (state.mounted ? content.role(state, part) : undefined),

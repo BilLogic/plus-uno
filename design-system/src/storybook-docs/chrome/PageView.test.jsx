@@ -1,6 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import React, { useEffect, useRef } from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { registerShortcut } from '@ui-sdk/core/shortcuts';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { PageView } from './PageView';
 
 const PageUnderTest = ({ onKeyDown }) => (
@@ -70,6 +72,28 @@ describe('PageView, full screen', () => {
         expect(screen.getByLabelText('Note')).toBe(note);
         expect(note).toHaveValue('draft');
         expect(note).toBeVisible();
+    });
+
+    it('leaves the page its own shortcuts: before, in and after full screen', async () => {
+        const onShortcut = vi.fn();
+        const Page = () => {
+            const ref = useRef(null);
+            useEffect(() => registerShortcut('ctrl+[', onShortcut, { layer: () => ref.current }), []);
+            return <div ref={ref}>Page</div>;
+        };
+        const user = userEvent.setup();
+        render(<PageView mode="always"><Page /></PageView>);
+        const press = () => fireEvent.keyDown(document.body, { key: '[', ctrlKey: true });
+        press();
+        expect(onShortcut).toHaveBeenCalledTimes(1);
+        await user.click(screen.getByRole('button', { name: 'Full screen' }));
+        await screen.findByRole('dialog');
+        press();
+        expect(onShortcut).toHaveBeenCalledTimes(2);
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        press();
+        expect(onShortcut).toHaveBeenCalledTimes(3);
     });
 
     it('is no dialog, and hides nothing, until it opens', () => {
