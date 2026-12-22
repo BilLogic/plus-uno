@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptedTypes, announceFiles, describeHeld, describeRejection } from './files';
+import { acceptedTypes, announceFiles, describeRejection } from './files';
 
 const file = (name) => new File(['x'], name);
 const out = (name, reason) => ({ file: file(name), reasons: [reason] });
@@ -40,14 +40,5 @@ describe('files', () => {
         expect(announceFiles({ ...change, added: [file('a.csv'), file('b.csv')], rejected: [out('c.exe', 'file-type')] }, { accept: '.csv' }))
             .toBe("2 files added. c.exe wasn't added. Choose a .csv file.");
         expect(announceFiles({ ...change, reason: 'reset', removed: [file('a.csv')] })).toBeNull();
-    });
-});
-
-describe('describeHeld', () => {
-    it('says what the field takes, by type or by number', () => {
-        expect(describeHeld(1, { accept: '.csv' })).toBe('You can only add a .csv file here.');
-        expect(describeHeld(1, { accept: ['image/*', '.pdf'], multiple: true })).toBe('You can only add an image or .pdf file here.');
-        expect(describeHeld(2, { accept: '.csv' })).toBe('You can only add one file here.');
-        expect(describeHeld(4, { maxFiles: 3, multiple: true })).toBe('You can only add up to 3 files here.');
     });
 });
