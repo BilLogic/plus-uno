@@ -12,7 +12,7 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 **Used in:** Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`); Search (`ds guide search`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/containers/Popup/Popup.jsx`
 
