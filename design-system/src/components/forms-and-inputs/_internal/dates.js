@@ -21,12 +21,15 @@ export const parseDate = (value) => {
     return Number.isNaN(date.getTime()) ? null : date;
 };
 
-/** The ways to type a date: `10/21/2026`, `10-21-2026`, `10212026`, `2026-10-21`, `Oct 21, 2026`. */
+/** A month's full name or its short one. Listed, so `Octopus` is no month. */
+const MONTH = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+
+/** The ways to type a date: `10/21/2026`, `10-21-2026`, `10212026`, `2026-10-21`, `Oct 21, 2026` or `October 21, 2026`. */
 const TYPED = [
     /^\d{1,2}([/-])\d{1,2}\1\d{4}$/,
     /^\d{8}$/,
     /^\d{4}-\d{2}-\d{2}$/,
-    /^[a-z]{3} \d{1,2}, \d{4}$/i,
+    new RegExp(`^(?:${MONTH}) \\d{1,2}, \\d{4}$`, 'i'),
 ];
 
 /**
