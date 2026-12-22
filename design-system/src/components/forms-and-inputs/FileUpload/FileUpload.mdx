@@ -63,11 +63,11 @@ A file upload lets a person choose or drop files and folders from their device a
 
 ## State
 
-<ComponentExample of={FileUploadStories.DragOver} title="Drag-over" description="Dragging files or a folder over the drop zone highlights its border and background." />
+<ComponentExample of={FileUploadStories.DragOver} title="Drag-over" description="Dragging files or a folder it takes over the drop zone draws the focus ring, on the resting fill." />
 
-<ComponentExample of={FileUploadStories.DragRejected} title="Drag-over, wrong type" description="The drop zone looks turned off while a file it doesn't take is over it, and a line below says what it takes. The error comes only after a drop." />
+<ComponentExample of={FileUploadStories.DragRejected} title="Drag-over, wrong type" description="The whole drop zone looks turned off while a file it doesn't take is over it. Dropping it there does nothing." />
 
-<ComponentExample of={FileUploadStories.WrongFile} title="Wrong file" description="A file of another type is left out, and the field names it and says what to choose. The message goes when the next file is accepted." />
+<ComponentExample of={FileUploadStories.WrongFile} title="Wrong file" description="A file refused after a drag that looked fine, for its size or a type the browser couldn't tell, is named, with what to choose. The message goes when the next file is accepted." />
 
 <ComponentExample of={FileUploadStories.Required} title="Required" description="A marker follows the label, and a screen reader hears &quot;Required&quot; in the button's description." />
 
@@ -156,8 +156,8 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 </thead>
 <tbody>
 <tr><td>Rest</td><td>1px <code>--ds-border</code> edge around the drop zone at <code>--card-radius</code>.</td></tr>
-<tr><td>Drag-over</td><td><code>--ds-background-brand-subtlest</code> fill and <code>--ds-border-brand</code> edge while dragged items hover over the drop zone.</td></tr>
-<tr><td>Drag-over, wrong type</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge and <code>--ds-text-subtle</code> text, with the buttons in their disabled look, while files the field doesn't take are over it. A <code>--ds-text-subtle</code> line below says what it takes, in place of any message.</td></tr>
+<tr><td>Drag-over</td><td>The resting fill, with the edge and ring in <code>--ds-border-focused</code>, while files the field takes are over the drop zone.</td></tr>
+<tr><td>Drag-over, wrong type</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge and <code>--ds-text-disabled</code> text, with the buttons in their disabled look, while files the field doesn't take are over it. No focus ring shows meanwhile; focus stays where it was. Dropping them there does nothing and says nothing.</td></tr>
 <tr><td>Focused</td><td><code>--ds-border-focused</code> edge and a <code>--focus-ring-width</code> ring in the same color when a picker button holds focus.</td></tr>
 <tr><td>Invalid</td><td><code>--ds-border-danger</code> edge and a <code>--ds-background-danger-subtler</code> ring; the message takes <code>--ds-text-danger</code>, and the button sets <code>aria-invalid</code>.</td></tr>
 <tr><td>Valid</td><td><code>--ds-border-success</code> edge and a <code>--ds-background-success-subtler</code> ring; the message takes <code>--ds-text-success</code>.</td></tr>
@@ -174,7 +174,7 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 </thead>
 <tbody>
 <tr><td>Label, minority marker, and batch status</td><td><code>--ds-text</code> in <code>--body-default</code>; batch status in <code>--body-sm</code> and <code>--ds-text-subtle</code>; disabled <code>--ds-text-subtle</code>.</td></tr>
-<tr><td>Drop zone container</td><td>Padding <code>--card-pad</code>; radius <code>--card-radius</code>; border <code>--ds-border</code>; drag-over <code>--ds-background-brand-subtlest</code> and <code>--ds-border-brand</code>, or <code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> for files it doesn't take.</td></tr>
+<tr><td>Drop zone container</td><td>Padding <code>--card-pad</code>; radius <code>--card-radius</code>; border <code>--ds-border</code>; drag-over <code>--ds-border-focused</code> edge and ring, or <code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> for files it doesn't take.</td></tr>
 <tr><td>Error message</td><td><code>--ds-text-danger</code>, <code>--ds-icon-danger</code>.</td></tr>
 <tr><td>Success message</td><td><code>--ds-text-success</code>, <code>--ds-icon-success</code>.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code>.</td></tr>

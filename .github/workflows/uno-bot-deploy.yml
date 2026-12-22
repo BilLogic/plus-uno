@@ -70,10 +70,16 @@ name: uno-bot — deploy Worker
 # under docs/ or skills/ changes the prompt just as much as a change under src/,
 # and a path filter is the exact mechanism that would reintroduce this bug.
 #
-# `concurrency` cancels a superseded in-flight run: two pushes landing close
-# together would otherwise race two `wrangler deploy`s at the same Worker, and
-# the health check below could then verify the build stamp of whichever finished
-# first rather than of the newest commit.
+# `concurrency` runs one deploy at a time: two pushes landing close together
+# would otherwise race two `wrangler deploy`s at the same Worker, and the health
+# check below could then verify the build stamp of whichever finished first
+# rather than of the newest commit.
+#
+# A running deploy finishes (Bill's call, 2026-12-22). It used to be canceled by
+# the next push, so on a day when main merged every few minutes, at least nine in
+# a row were canceled and only one reached the Worker, its health check cut off.
+# GitHub keeps only the newest waiting run, so the Worker still ends on the
+# newest commit; an urgent fix waits for the deploy ahead of it.
 #
 # Required secrets:
 #   CLOUDFLARE_API_TOKEN     API token with the "Edit Cloudflare Workers" template
@@ -115,15 +121,17 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
-# One deploy at a time. Superseded runs are canceled rather than queued: an
-# older commit finishing last would leave the Worker behind main.
+# One deploy at a time, and each one finishes. See the header.
 concurrency:
   group: uno-bot-deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # A deploy takes about five minutes. A newer push cannot cancel a hung one,
+    # so this does.
+    timeout-minutes: 20
     # Holds CLOUDFLARE_API_TOKEN, admitted from `main` only. See the header.
     environment: uno-bot-production
     # Hoisted so a STEP can branch on whether the token exists.

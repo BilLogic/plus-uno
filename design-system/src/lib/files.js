@@ -38,19 +38,6 @@ export function acceptedTypes(accept) {
 
 const oneOf = (types) => `${/^(audio|image|excel|mp3)/i.test(types) ? 'an' : 'a'} ${types} file`;
 
-/**
- * Why files held over a field would be left out. A browser gives their number and
- * types before the drop, never their names.
- *
- * @param {number} held how many files are over the field
- * @param {{ accept?: string | string[], maxFiles?: number, multiple?: boolean }} rules
- */
-export function describeHeld(held, { accept, maxFiles, multiple } = {}) {
-    const limit = multiple ? maxFiles ?? Infinity : 1;
-    if (held > limit) return limit === 1 ? 'You can only add one file here.' : `You can only add up to ${limit} files here.`;
-    return `You can only add ${oneOf(listOf(acceptedTypes(accept), 'or'))} here.`;
-}
-
 /** Files the system leaves in a folder. A dropped folder skips them in ui-sdk; a picked one doesn't. */
 export const isSystemFile = (file) => ['.DS_Store', 'Thumbs.db', 'desktop.ini'].includes(file.name);
 

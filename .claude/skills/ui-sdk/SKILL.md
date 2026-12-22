@@ -33,7 +33,7 @@ underneath wherever it has the behavior. Take the first that fits:
    names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
    component, § Use ours instead names it. Use it through its props.
    `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
-   like `Pagination`, are written by hand.
+   like `ProgressRing`, are written by hand.
 2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
    directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
@@ -67,6 +67,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 |---|---|---|
 | `accordion` | `Accordion` | |
 | `autocomplete` | `SearchField` | |
+| `avatar` | `Avatar`, `Tag` | |
 | `button` | `Button` | |
 | `calendar` | `Calendar`, `DatePicker` | |
 | `carousel` | `Carousel` | |
@@ -78,7 +79,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
-| `file-input` | `FileUpload` | |
+| `file-input` | `FileUpload`, `PromptInput` | |
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
@@ -89,6 +90,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `navigation-menu` | `NavigationMenu` | |
 | `number-input` | `TextField` | |
 | `otp-input` | `OneTimeCode` | |
+| `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
 | `progress` | `ProgressBar` | |
@@ -148,16 +150,17 @@ the two large files by heading.
 | The skill says | In PLUS |
 |---|---|
 | Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
-| Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. Icons are Font Awesome Free |
+| Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. `main.scss` names the `ui-sdk` layer first instead, which keeps ui-sdk's own rules under every PLUS style. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
-| Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
+| Call `createAgent()` | Call `startAgentBridge({ ask: askPerson })` from `@/lib/agentBridge`, with `askPerson` from `@/components`, in Storybook and prototypes only. The prototype scaffold already does. It answers for `data-agent-confirm`: a PLUS Modal asks the person |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
 | Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
 | Any value and change prop names | `docs/engineering/coding.md` § Prop names |
 
 `design-system/src/storybook-docs/tech-stack/UiSdk.mdx` documents the shared
-helpers in full. Working examples of a ui-sdk primitive: `treeTableBehavior.js`
+helpers in full. `design-system/src/storybook-docs/tech-stack/building-on-ui-sdk/`
+is a working example of path 2, with its tests. Working examples of a ui-sdk primitive: `treeTableBehavior.js`
 and `tableBehavior.js`, beside their components.
 
 ## Done when
@@ -173,11 +176,19 @@ and `tableBehavior.js`, beside their components.
   state and actions. An action that affects someone else in a way they would
   notice, or that can't be undone, carries `data-agent-confirm`: sending a
   message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
-  your own draft or clearing a filter runs without it. With nobody there to
-  answer, a marked action is refused.
+  your own draft or clearing a filter runs without it. A marked
+  action asks the person in a Modal, and is refused with nobody there.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
-  component, so does `npm run check:agent-layer`.
+  component, so does `npm run check:agent-layer`. That check also needs an
+  agent test for every interactive component: a test under
+  `design-system/src` that renders it, creates an agent with `createAgent`
+  from `@ui-sdk/react/agent`, finds each control by name in `snapshot()` and
+  drives one with `act`. A component that only displays gets a
+  `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
+  reason.
+- `npm run check:storybook` reports how many stories list a control with no
+  name for an agent. The count is a report, not a gate, until it reaches zero.
 - The report says what you could not check.
 
 # What a person needs to do → the PLUS component
@@ -252,14 +263,12 @@ differs from the rest of its component's.
 | ui-sdk component | Use |
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
-| `avatar` | `Avatar`, written by hand |
 | `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel`, on ui-sdk's `dialog`: a drawer leaves the `Frame` for the window's edge, takes the window's full height and slides in, and all it adds is a swipe to close on touch |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
 | `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
-| `pagination` | `Pagination`, written by hand |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |

@@ -9,7 +9,7 @@
  * This is the main entry point for PLUS design system styles.
  * Import all design tokens and component styles here.
  */
-@layer base, tokens, components;
+@layer ui-sdk, base, tokens, components;
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
@@ -125,14 +125,16 @@
     font-weight: inherit;
     line-height: inherit;
   }
-  /* Every PLUS component uses the product font family; non-inline component roots default to body-default. */
+  /* Every PLUS component uses the product font family, except inside code, which keeps the code family; non-inline component roots default to body-default. */
   :where([class^=plus-], [class*=" plus-"]):not(.plus-icon,
   .fa-solid,
   .fa-regular,
   .fa-brands,
   .fas,
   .far,
-  .fab) {
+  .fab,
+  pre *,
+  code *) {
     font-family: var(--type-family-body);
   }
   :where(:where([class^=plus-], [class*=" plus-"]):not(:where([class^=plus-] *, [class*=" plus-"] *)),
@@ -6112,6 +6114,9 @@
     max-height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
     box-sizing: border-box;
   }
+  .plus-dialog > [hidden] {
+    display: none;
+  }
   .plus-dialog-width-4-col {
     --plus-overlay-span: 4;
   }
@@ -7025,6 +7030,11 @@
     letter-spacing: var(--body-default-tracking);
     font-weight: var(--type-weight-medium);
     text-decoration: none;
+  }
+  .plus-pagination__page,
+  .plus-pagination__gap {
+    width: max(var(--_pagination-height) - 2 * var(--border-width-default), var(--_pagination-digits, 1) * (1ch + var(--body-default-tracking)) + 2 * var(--_pagination-pad));
+    font-variant-numeric: tabular-nums;
   }
   .plus-pagination__page,
   .plus-pagination__navigator {
@@ -10226,7 +10236,6 @@
    */
   .plus-prompt-input {
     --plus-prompt-input-max-height: calc(var(--prompt-input-line) * 5 + var(--pad-y-md) * 2);
-    position: relative;
     display: block;
     min-width: 0;
   }
@@ -10289,17 +10298,22 @@
   .plus-prompt-input__trailing-group {
     margin-inline-start: auto;
   }
-  .plus-prompt-input__drop {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    border: var(--border-width-default) dashed var(--ds-border-selected);
-    border-radius: var(--radius-control-lg);
-    background-color: var(--ds-background-selected);
-    color: var(--ds-text);
-    font: var(--body-default);
-    pointer-events: none;
+  .plus-prompt-input__zone[data-drag-reject] .plus-field,
+  .plus-prompt-input__zone[data-drag-reject] .plus-field :focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-prompt-input__zone[data-drag-reject] .plus-btn {
+    --_button-fg: var(--ds-text-disabled);
+    --_button-icon: var(--ds-icon-disabled);
+    border-color: transparent;
+    color: var(--ds-text-disabled);
+  }
+  .plus-prompt-input__zone[data-drag-reject] .plus-btn:not(.plus-btn--subtle) {
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-prompt-input__zone[data-drag-reject] .plus-tag__remove {
+    color: var(--ds-icon-disabled);
   }
   .plus-prompt-input__refusal {
     margin: var(--stack-sm) 0 0;
@@ -13183,22 +13197,26 @@
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-background-success-subtler);
   }
   .plus-file-upload-container[data-dragging] {
-    background-color: var(--ds-background-brand-subtlest);
-    border-color: var(--ds-border-brand);
+    border-color: var(--ds-border-focused);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
   }
   .plus-file-upload-container[data-drag-reject] {
     background-color: var(--ds-background-disabled);
     border-color: var(--ds-border-disabled);
     box-shadow: none;
   }
+  .plus-file-upload-container[data-drag-reject] :focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
   .plus-file-upload-container[data-drag-reject] .plus-file-upload-description,
   .plus-file-upload-container[data-drag-reject] .plus-file-upload-drop-line {
-    color: var(--ds-text-subtle);
+    color: var(--ds-text-disabled);
   }
-  .plus-file-upload-container.plus-file-upload-focused {
+  .plus-file-upload-container.plus-file-upload-focused:not([data-drag-reject]) {
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
   }
-  .plus-file-upload-container.plus-file-upload-focused:not(.plus-file-upload-invalid):not(.plus-file-upload-valid) {
+  .plus-file-upload-container.plus-file-upload-focused:not([data-drag-reject]):not(.plus-file-upload-invalid):not(.plus-file-upload-valid) {
     border-color: var(--ds-border-focused);
   }
   .plus-file-upload-container.plus-file-upload-disabled {
@@ -13282,17 +13300,6 @@
   .plus-file-upload-validation i {
     font-size: var(--icon-sm);
     flex-shrink: 0;
-  }
-  .plus-file-upload-held {
-    visibility: hidden;
-    color: var(--ds-text-subtle);
-  }
-  [data-drag-reject] ~ .plus-file-upload-held {
-    visibility: visible;
-  }
-  [data-drag-reject] ~ .plus-file-upload-held ~ .plus-file-upload-validation,
-  .plus-file-upload-container:not([data-drag-reject]) ~ .plus-file-upload-held:has(~ .plus-file-upload-validation) {
-    display: none;
   }
   .plus-file-upload-validation-invalid {
     color: var(--ds-text-danger);
@@ -15032,8 +15039,13 @@
    * the last tag and wraps with them.
    */
   .plus-tag-input__content--expanded {
+    /* Room for a tag's focus ring and its gap, which the scroll would clip. The margin takes it back. */
+    --plus-tag-input-ring-room: calc(2 * var(--focus-ring-width));
     flex-wrap: wrap;
-    max-height: var(--plus-tag-input-max-height);
+    width: calc(100% + 2 * var(--plus-tag-input-ring-room));
+    max-height: calc(var(--plus-tag-input-max-height) + 2 * var(--plus-tag-input-ring-room));
+    margin: calc(-1 * var(--plus-tag-input-ring-room));
+    padding: var(--plus-tag-input-ring-room);
     overflow-y: auto;
   }
   .plus-tag-input__content--expanded .plus-tag-input__tags {
@@ -19376,8 +19388,9 @@
   .plus-tag--person {
     border-radius: var(--radius-full);
   }
-  /* The 16 avatar in the swatch's place. */
+  /* The 16 avatar in the swatch's place. It holds the image that is still loading. */
   .plus-tag__avatar {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -19408,6 +19421,9 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .plus-tag__avatar--saving > .plus-tag__avatar-img {
+    display: none;
   }
   /*
    * Initials: Google Sans Flex Medium 7. No text style is that small; 7 is

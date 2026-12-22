@@ -68,7 +68,7 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
                 label="Rate this answer"
                 value={rating ? [rating] : []}
                 onValueChange={([next = null]) => rate(next)}
-                data-agent-confirm="Rates this answer in the person's name"
+                data-agent-confirm="Rates this answer in your name"
             >
                 <Toggle
                     value="up"

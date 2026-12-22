@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { createFileInputController } from '@ui-sdk/react/file-input';
 import FileUpload from './FileUpload';
@@ -201,7 +201,7 @@ describe('FileUpload', () => {
             expect(zone).toHaveAttribute('data-drag-reject');
         });
 
-        it('turns away a dropped file of another type and says so, until a good one arrives', () => {
+        it('turns away a dropped file the drag could not tell was wrong and says so, until a good one arrives', () => {
             const onValueChange = vi.fn();
             const onReject = vi.fn();
             const { container } = render(
@@ -209,7 +209,12 @@ describe('FileUpload', () => {
             );
             const zone = zoneOf(container);
 
-            fireEvent.drop(zone, drag(file('roster.pdf', 'application/pdf')));
+            // The drag looked fine: a browser gives no type for a file it doesn't know.
+            const unknown = new File(['x'], 'roster.pdf');
+            fireEvent.dragEnter(zone, drag(unknown));
+            fireEvent.dragOver(zone, drag(unknown));
+            expect(zone).toHaveAttribute('data-drag-accept');
+            fireEvent.drop(zone, drag(unknown));
             expect(onValueChange).not.toHaveBeenCalled();
             expect(onReject.mock.calls[0][0]).toMatchObject([{ reasons: ['file-type'] }]);
             expect(screen.getByText("roster.pdf wasn't added. Choose a .csv file.")).toBeInTheDocument();
@@ -221,6 +226,57 @@ describe('FileUpload', () => {
             fireEvent.drop(zone, drag(good));
             expect(onValueChange.mock.calls[0][0]).toEqual([good]);
             expect(screen.queryByText(/wasn't added/)).toBeNull();
+        });
+
+        it('looks turned off while it holds a wrong file, and does nothing when it is dropped', async () => {
+            const onValueChange = vi.fn();
+            const { container } = render(<FileUpload label="Roster" description="A .csv file." accept=".csv" onValueChange={onValueChange} />);
+            const zone = zoneOf(container);
+            const button = screen.getByRole('button');
+            button.focus();
+            const { textContent } = container;
+            const bad = drag(file('wrong.pdf', 'application/pdf'));
+            const settle = () => act(() => new Promise((done) => { setTimeout(done, 200); }));
+
+            fireEvent.dragEnter(zone, bad);
+            fireEvent.dragOver(zone, bad);
+            expect(button).toHaveAttribute('data-disabled');
+            expect(screen.getByText('A .csv file.')).toHaveAttribute('aria-disabled', 'true');
+            expect(container.textContent).toBe(textContent);
+            // False means the drop was stopped, so the browser never opens the file.
+            expect(fireEvent.drop(zone, bad)).toBe(false);
+            await settle();
+            expect(onValueChange).not.toHaveBeenCalled();
+            expect(container.textContent).toBe(textContent);
+            // Nothing for a screen reader either.
+            expect(document.body).not.toHaveTextContent('wrong.pdf');
+            expect(button).not.toHaveAttribute('aria-invalid');
+            expect(button).not.toHaveAttribute('data-disabled');
+            expect(button).toHaveFocus();
+        });
+
+        it('says why a file over the size limit is refused, since the drag looked fine', () => {
+            const { container } = render(<FileUpload label="Roster" accept=".csv" maxSize={2} />);
+            const zone = zoneOf(container);
+            const big = drag(new File(['too big'], 'roster.csv', { type: 'text/csv' }));
+            fireEvent.dragEnter(zone, big);
+            fireEvent.dragOver(zone, big);
+            expect(zone).toHaveAttribute('data-drag-accept');
+            fireEvent.drop(zone, big);
+            expect(screen.getByText(/^roster\.csv wasn't added\. Choose a file up to/)).toBeInTheDocument();
+        });
+
+        it('takes the right files of a mixed drag and names the wrong ones', () => {
+            const onValueChange = vi.fn();
+            const { container } = render(<FileUpload label="Rosters" multiple accept=".csv" onValueChange={onValueChange} />);
+            const zone = zoneOf(container);
+            const good = file('a.csv', 'text/csv');
+            const mixed = drag(good, file('b.pdf', 'application/pdf'));
+            fireEvent.dragEnter(zone, mixed);
+            fireEvent.dragOver(zone, mixed);
+            fireEvent.drop(zone, mixed);
+            expect(onValueChange.mock.calls[0][0]).toEqual([good]);
+            expect(screen.getByText("b.pdf wasn't added. Choose a .csv file.")).toBeInTheDocument();
         });
 
         it('checks files from the picker too, where a person can override the filter', () => {

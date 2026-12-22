@@ -62,14 +62,14 @@ const nameAndTag = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', co
  * A field's StatusTag menu: the value in its tone, or "Not set", opening the
  * field's choices, each drawn as the tag it stands for.
  */
-const FieldMenu = ({ field, student, value, options, disabled = false, onPick, cell }) => (
+const FieldMenu = ({ field, student, value, options, disabled = false, onPick, cell, confirmFor }) => (
     <StatusTag
         appearance={TONE[value] ?? 'neutral'}
         aria-label={`${field} for ${student.name}: ${value ?? NOT_SET}`}
         disabled={disabled}
         data-cell={cell}
         menu={options.map((option) => (
-            <ButtonItem key={option} isSelected={option === value} onClick={() => onPick(option)}>
+            <ButtonItem key={option} isSelected={option === value} onClick={() => onPick(option)} data-agent-confirm={confirmFor?.(option)}>
                 <StatusTag appearance={TONE[option]}>{option}</StatusTag>
             </ButtonItem>
         ))}
@@ -86,6 +86,8 @@ FieldMenu.propTypes = {
     disabled: PropTypes.bool,
     onPick: PropTypes.func.isRequired,
     cell: PropTypes.string.isRequired,
+    /** What picking a value does, where only a person may let an agent do it. */
+    confirmFor: PropTypes.func,
 };
 
 /**
@@ -132,6 +134,7 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                         value={attendance}
                         options={ATTENDANCE_OPTIONS}
                         onPick={setAttendance}
+                        confirmFor={(value) => `Marks ${student.name} ${value}`}
                     />
                 ),
             },

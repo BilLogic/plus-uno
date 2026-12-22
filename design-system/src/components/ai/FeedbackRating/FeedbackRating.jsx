@@ -77,7 +77,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
                 label={label}
                 value={rating ? [rating] : []}
                 onValueChange={([next = null]) => rate(next)}
-                data-agent-confirm="Rates this item in the person's name"
+                data-agent-confirm="Rates this item in your name"
             >
                 {FEEDBACK_RATINGS.map((key) => (
                     <Toggle key={key} value={key} text={RATINGS[key].label} appearance="subtle" spacing="compact" />

@@ -187,11 +187,10 @@ export const webAppSourceSnippets = {
     ]),
     pagination: snippet([
         '<Pagination',
-        '  currentPage={5}',
-        '  totalPages={10}',
+        '  page={5}',
+        '  pageCount={10}',
         '  navigator="icon"',
         '  spacing="default"',
-        '  max={5}',
         '  onPageChange={(page) => setPage(page)}',
         '/>'
     ]),

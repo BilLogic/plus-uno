@@ -32,8 +32,13 @@ updates:
         # Playwright gets a PR of its own. Its version is also the tag of the
         # container the Storybook job runs in, and check:playwright-image fails
         # until that tag follows; alone, the red names one bump and its fix, and
-        # the rest of the batch is not held behind it.
-        exclude-patterns: ["playwright", "playwright-core", "@playwright/*"]
+        # the rest of the batch is not held behind it. ui-sdk has its own below.
+        exclude-patterns: ["playwright", "playwright-core", "@playwright/*", "@ui-sdk/*"]
+      # Every ui-sdk release is a pull request of its own, both packages together,
+      # since they share a version. check:skill-surfaces fails on it until someone
+      # reads what changed and restamps docs/engineering/ui-sdk.md § Updating ui-sdk.
+      ui-sdk:
+        patterns: ["@ui-sdk/*"]
       # Storybook moves as a fleet — the core and every addon share a version,
       # and upgrading one without the others is how the vitest addon's setup
       # graph broke before (#157). Keep them in one PR so they land together.

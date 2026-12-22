@@ -128,7 +128,7 @@ describe('FeedbackRating for an agent', () => {
         expect(others).toEqual([]);
         expect(entry).toMatchObject({ value: ['helpful'] });
         expect(entry.actions).toContain('setValue');
-        expect(entry.confirm).toBe("Rates this item in the person's name");
+        expect(entry.confirm).toBe('Rates this item in your name');
 
         const refused = await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: [['inaccurate']] }] });
         expect(refused.ok).toBe(false);
