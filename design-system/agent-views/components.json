@@ -1515,7 +1515,9 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu"
+          "core",
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "DropdownMenu"
@@ -6624,7 +6626,8 @@
       "behavior": {
         "parts": [
           "core",
-          "react/menu"
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "Button",
@@ -15960,7 +15963,9 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/menu",
+          "react/primitive",
           "react/toolbar"
         ],
         "uses": [
@@ -20274,7 +20279,9 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/menu",
+          "react/primitive",
           "react/tabs"
         ],
         "uses": [
@@ -20851,7 +20858,9 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu"
+          "core",
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "DropdownMenu",
