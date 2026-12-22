@@ -9,6 +9,22 @@ import { artifacts, run } from './generate-uno-skill-surfaces.mjs';
 const LINK = '.claude/skills/ui-sdk';
 const TARGET = '../../node_modules/@ui-sdk/core/skills/ui-sdk';
 
+/** The PLUS page, reviewed at a version, with the steps a new version asks for. */
+const page = (version) => `# Page
+
+1. A list from another section.
+
+## Updating ui-sdk
+
+Reviewed against ui-sdk \`${version}\`.
+
+1. Read the changes: diff <old> <new>,
+   both packages.
+2. Run the test.
+
+After the list.
+`;
+
 /** A repo with one uno skill and an installed `@ui-sdk/core`, its surfaces written and its skill linked. */
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-surfaces-'));
@@ -19,8 +35,9 @@ function fixture() {
   };
   write('skills/uno-a/SKILL.md', '---\nname: uno-a\ndescription: Does a.\n---\n\n# A\n');
   write('node_modules/@ui-sdk/core/package.json', '{"name":"@ui-sdk/core","version":"1.2.3"}');
+  write('node_modules/@ui-sdk/react/package.json', '{"name":"@ui-sdk/react","version":"1.2.3"}');
   write('node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md', '# Build\n');
-  write('docs/engineering/ui-sdk.md', 'Reviewed against ui-sdk `1.2.3`.\n');
+  write('docs/engineering/ui-sdk.md', page('1.2.3'));
   for (const { path: rel, content } of artifacts({ repoRoot: root })) write(rel, content);
   fs.symlinkSync(TARGET, path.join(root, LINK), 'junction');
   const files = () => run({ repoRoot: root }).map(({ file }) => file);
@@ -45,11 +62,27 @@ test('a copy in place of the link fails, and so does a link to somewhere else', 
 test('a new version fails until the PLUS page is reviewed against it', () => {
   const { root, write, files } = fixture();
   write('node_modules/@ui-sdk/core/package.json', '{"name":"@ui-sdk/core","version":"1.2.4"}');
+  write('node_modules/@ui-sdk/react/package.json', '{"name":"@ui-sdk/react","version":"1.2.4"}');
   assert.deepEqual(files(), ['docs/engineering/ui-sdk.md']);
   assert.match(run({ repoRoot: root })[0].message, /1\.2\.3, and 1\.2\.4 is installed/);
 
-  write('docs/engineering/ui-sdk.md', 'Reviewed against ui-sdk `1.2.4`.\n');
+  write('docs/engineering/ui-sdk.md', page('1.2.4'));
   assert.deepEqual(files(), []);
+});
+
+test("the failure lists the page's own steps, with both versions filled in", () => {
+  const { root, write } = fixture();
+  write('node_modules/@ui-sdk/core/package.json', '{"name":"@ui-sdk/core","version":"1.2.4"}');
+  write('node_modules/@ui-sdk/react/package.json', '{"name":"@ui-sdk/react","version":"1.2.4"}');
+  const [{ message }] = run({ repoRoot: root });
+  assert.deepEqual(message.split('\n').slice(1).map((line) => line.trim()), ['1. Read the changes: diff 1.2.3 1.2.4, both packages.', '2. Run the test.']);
+});
+
+test('ui-sdk packages at two versions fail once, naming both', () => {
+  const { root, write, files } = fixture();
+  write('node_modules/@ui-sdk/react/package.json', '{"name":"@ui-sdk/react","version":"1.2.4"}');
+  assert.deepEqual(files(), ['docs/engineering/ui-sdk.md']);
+  assert.match(run({ repoRoot: root })[0].message, /@ui-sdk\/core 1\.2\.3 and @ui-sdk\/react 1\.2\.4/);
 });
 
 test('an outdated uno stub fails by name', () => {
