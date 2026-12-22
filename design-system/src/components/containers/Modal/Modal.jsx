@@ -1,7 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 import { Dialog as UiDialog, DialogViewport, DialogContent } from '@ui-sdk/react/dialog';
 import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '../../messaging/Dialog';
+import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useOverlaySlot, reportFocusLost, useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, closeDetails } from '@/lib/overlay';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
@@ -14,17 +16,40 @@ export const MODAL_WIDTH_SCREENS = DIALOG_WIDTH_SCREENS;
 export const MODAL_HEIGHTS = DIALOG_HEIGHTS;
 export const MODAL_WIDTH_PX = DIALOG_WIDTH_PX;
 
+const warn = devWarn('Modal');
+
+/** Footer buttons that are never the safe choice: an action's emphasis, or a mark for a person. */
+const NOT_SAFE = '.plus-btn--primary, .plus-btn--warning, [class*="plus-btn--danger"], .plus-btn--discovery, .plus-btn--ai, [data-agent-confirm], [data-agent-confirm] *';
+
+/**
+ * Where focus starts in a confirm: the Modal's own `secondaryButton`, or in a
+ * custom `footer` the one button left beside an action. When that button is
+ * missing, disabled or not safe, or the footer leaves more than one, it is
+ * Close, then the panel. So Enter never presses a button drawn or marked as
+ * the action; a plain button that loses something is the caller's to draw as
+ * danger.
+ */
+const safeChoiceIn = (panel) => {
+    const buttons = [...(panel?.querySelectorAll('.plus-dialog-footer button') ?? [])];
+    const plain = buttons.filter((button) => !button.matches(NOT_SAFE));
+    const safe = buttons.find((button) => button.matches('.plus-dialog-button-secondary'))
+        ?? (plain.length === 1 && buttons.length > 1 ? plain[0] : undefined);
+    return (plain.includes(safe) && !safe.disabled ? safe : panel?.querySelector('.plus-dialog-close-btn')) ?? panel;
+};
+
 /**
  * Modal container (`@/components`): a Dialog on a Blanket with modal behavior on
  * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
- * blanket-press rule). It stays out of the browser's top layer, on the page's
- * `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`).
+ * blanket-press rule). `type="confirm"` gives it an alert dialog's role and
+ * rules. It stays out of the browser's top layer, on the page's `--layer-*`
+ * scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`).
  *
  * `inline` renders the Blanket + Dialog in flow for docs previews and static
  * stages without a portal, focus trap, Escape handling or scroll lock.
  */
 const Modal = ({
     id,
+    type,
     open = false,
     show: _show,
     blanket = true,
@@ -47,6 +72,15 @@ const Modal = ({
 }) => {
     const reduced = useMotionReduced();
     const isOpen = Boolean(open);
+    // Read only while open, so a caller that resets it as it closes the Modal doesn't cut the exit short.
+    const shownType = useRef(type);
+    if (isOpen) shownType.current = type;
+    // Not ui-sdk's alert dialog: that is a separate part, so asking in an open Modal would draw a new panel and lose what was typed.
+    const isConfirm = shownType.current === 'confirm';
+    const isUnsaid = isOpen && type === undefined && dialogProps.primaryButton?.appearance === 'danger';
+    useEffect(() => {
+        if (isUnsaid) warn('a danger primaryButton with no `type`: pass type="confirm" when it answers the title\'s question, or type="default" when it does not.');
+    }, [isUnsaid]);
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
     const onOpenChangeRef = useRef(onOpenChange);
@@ -68,7 +102,22 @@ const Modal = ({
     const present = useOverlayPresence(visible, panelRef);
     useOverlayOrigin(visible, panelRef, panelNode);
 
-    const blanketCloses = blanket !== false && blanket !== 'static';
+    // Asking in an open Modal keeps its panel, so nothing opens for assistive tech to read: say the question, and leave the action.
+    const wasConfirm = useRef(null);
+    useLayoutEffect(() => {
+        const before = wasConfirm.current;
+        wasConfirm.current = visible ? isConfirm : null;
+        const panel = panelRef.current;
+        if (!visible || !panel || before === null || before === isConfirm) return;
+        if (isConfirm) {
+            announce(panel.querySelector('.plus-dialog-title')?.textContent);
+            safeChoiceIn(panel).focus({ preventScroll: true });
+        } else if (!panel.contains(document.activeElement)) {
+            (panel.querySelector('.plus-dialog-close-btn') ?? panel).focus({ preventScroll: true });
+        }
+    }, [visible, isConfirm]);
+
+    const blanketCloses = !isConfirm && blanket !== false && blanket !== 'static';
     const requestClose = (details) => {
         onOpenChange?.(false, details);
         if (!details.canceled) onClose?.(details.event);
@@ -130,14 +179,17 @@ const Modal = ({
                 inline
                 screenWidth={screenWidth}
                 screenHeight={screenHeight}
+                // Escape is heard from inside the Modal, so a press that closes nothing must not send focus to the page.
+                onMouseDown={isConfirm ? (event) => { if (event.target === event.currentTarget) event.preventDefault(); } : undefined}
                 onBlanketClick={blanketCloses ? (event) => requestClose(closeDetails('outside-press', event)) : undefined}
             >
                 <Dialog
                     {...panelProps}
                     id={id}
                     ref={panelRef}
-                    role="dialog"
+                    role={isConfirm ? 'alertdialog' : 'dialog'}
                     aria-modal="false"
+                    tabIndex={isConfirm ? -1 : undefined}
                     data-reduced={reduced ? 'true' : undefined}
                     data-ending-style={!visible ? '' : undefined}
                 >
@@ -149,7 +201,7 @@ const Modal = ({
 
     // ui-sdk names the panel from its own title; the Dialog names itself from its title or `ariaLabel`.
     const drawPanel = ({ 'aria-labelledby': _labelledBy, 'aria-describedby': _describedBy, 'aria-label': _label, id: theirId, ...theirs }) => (
-        <Dialog {...theirs} {...panelProps} id={id ?? theirId}>
+        <Dialog {...theirs} {...panelProps} id={id ?? theirId} role={isConfirm ? 'alertdialog' : theirs.role}>
             {children}
         </Dialog>
     );
@@ -167,6 +219,7 @@ const Modal = ({
                 render={(viewportProps) => <Blanket {...viewportProps} show={visible} />}
             >
                 <DialogContent
+                    initialFocus={isConfirm ? () => safeChoiceIn(panelRef.current) : undefined}
                     finalFocus={finalFocus}
                     data-reduced={reduced ? 'true' : undefined}
                     ref={setPanel}
@@ -197,6 +250,8 @@ const tabShape = PropTypes.shape({
 Modal.propTypes = {
     /** The `id` attribute of the dialog panel. */
     id: PropTypes.string,
+    /** Left out, the same as `default`. `confirm` for a Modal that asks one question and waits for its answer: an alert dialog that a press on the Blanket never closes, with focus starting on the secondary button, or on Close when the footer leaves the safe choice in doubt. Switch an open Modal to `confirm` to ask about the Modal itself: its panel stays, with what was typed in it. Not the page's Types, such as Passive and Active, which are layouts. */
+    type: PropTypes.oneOf(['default', 'confirm']),
     /** The dialog's h1, and its accessible name.
      * @ds-context Used in: Modal.title (ds guide modal)
      */
@@ -245,7 +300,7 @@ Modal.propTypes = {
     loading: PropTypes.bool,
     /** Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. */
     open: PropTypes.bool,
-    /** `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. */
+    /** `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. A `confirm` always refuses. */
     blanket: PropTypes.oneOf([true, false, 'static']),
     /** Escape closes by default. `false` for a dialog that has to be answered. */
     keyboard: PropTypes.bool,

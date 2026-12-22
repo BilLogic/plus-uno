@@ -1113,7 +1113,6 @@
       "storyFile": "design-system/src/screens/toolkit/sessions/SignUpModal.stories.jsx",
       "builtFrom": {
         "components": [
-          "CloseButton",
           "Facts",
           "SectionMessage"
         ],

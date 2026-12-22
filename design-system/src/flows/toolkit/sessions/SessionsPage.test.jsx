@@ -646,7 +646,7 @@ describe('SessionsPageBody', () => {
 
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
 
-            expect(screen.queryByRole('dialog')).toBeNull();
+            expect(screen.queryByRole('alertdialog')).toBeNull();
             expect(onTakeSession).toHaveBeenCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'open' });
             expect(openHeading()).toHaveTextContent('6');
             expect(openDates()).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
@@ -955,7 +955,7 @@ describe('SessionsPageBody', () => {
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
 
-            const dialog = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Sign up for Tuesdays?' });
             expect(dialog).toHaveClass('plus-dialog-width-6-col');
             expect(dialog).toHaveTextContent('Westview K-8 · Ms. Adeyemi, period 6');
             expect(factsOf(dialog)).toEqual([
@@ -977,13 +977,13 @@ describe('SessionsPageBody', () => {
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} />);
 
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Not now' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Not now' }));
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             await waitFor(() => expect(screen.getByRole('button', { name: SIGN_UP_WESTVIEW })).toHaveFocus());
 
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Close' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Close' }));
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             await waitFor(() => expect(screen.getByRole('button', { name: SIGN_UP_WESTVIEW })).toHaveFocus());
 
             expect(onSignUp).not.toHaveBeenCalled();
@@ -996,10 +996,10 @@ describe('SessionsPageBody', () => {
             const onSignUp = vi.fn();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up' }));
+            await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sign up' }));
 
             expect(onSignUp).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }), { from: 'open' });
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             const flag = flagOf(SIGNED_UP);
             expect(flag).toHaveRole('listitem');
             expect(flag).toHaveTextContent('Westview K-8, 2:15–3:15 PM, from Dec 1. The sessions are in your schedule.');
@@ -1024,7 +1024,7 @@ describe('SessionsPageBody', () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up' }));
+            await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sign up' }));
             await user.click(within(flagOf(SIGNED_UP)).getByRole('button', { name: 'View in schedule' }));
 
             expect(screen.queryByText(SIGNED_UP)).toBeNull();
@@ -1053,7 +1053,7 @@ describe('SessionsPageBody', () => {
             const onAddToCalendar = vi.fn();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onAddToCalendar={onAddToCalendar} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up' }));
+            await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sign up' }));
             await user.click(within(flagOf(SIGNED_UP)).getByRole('button', { name: 'Add to calendar' }));
 
             expect(onAddToCalendar).toHaveBeenCalledTimes(1);
@@ -1073,7 +1073,7 @@ describe('SessionsPageBody', () => {
             const onSlotFilled = vi.fn();
             render(<SessionsPageBody state="slotFilled" now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} onSlotFilled={onSlotFilled} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            const dialog = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Sign up for Tuesdays?' });
             await user.click(within(dialog).getByRole('button', { name: 'Sign up' }));
 
             // The tutor is not signed up, so onSignUp stays quiet and the filled slot reports on its own.
@@ -1087,7 +1087,7 @@ describe('SessionsPageBody', () => {
             expect(screen.queryByText(SIGNED_UP)).toBeNull();
 
             await user.click(within(dialog).getByRole('button', { name: 'See other slots' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(openHeading()).toHaveTextContent('6');
             await waitFor(() => expect(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
             expect(screen.queryByText(SIGNED_UP)).toBeNull();
@@ -1103,11 +1103,11 @@ describe('SessionsPageBody', () => {
             const user = userEvent.setup();
             render(<SessionsPageBody state="slotFilled" now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            const dialog = await screen.findByRole('dialog');
+            const dialog = await screen.findByRole('alertdialog');
             await user.click(within(dialog).getByRole('button', { name: 'Sign up' }));
             await user.click(within(dialog).getByRole('button', { name: 'Not now' }));
 
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(within(openTable()).queryByRole('button', { name: SIGN_UP_WESTVIEW })).toBeNull();
             await waitFor(() => expect(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
         });
@@ -1119,7 +1119,7 @@ describe('SessionsPageBody', () => {
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
             await user.click(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed, from Dec 2' }));
 
-            const dialog = await screen.findByRole('dialog', { name: 'Sign up for Wednesdays?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Sign up for Wednesdays?' });
             expect(dialog).toHaveTextContent('Roosevelt Middle · Mr. Haddad, period 4');
             // The tutor has no other Wednesday sessions, so there is no fit line to draw.
             expect(factsOf(dialog)).toEqual([
@@ -1143,14 +1143,14 @@ describe('SessionsPageBody', () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sign up' }));
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 
             // Hawthorne Middle meets 1:40–2:40 PM on Tuesdays, over the Westview K-8 Tuesdays at 2:15.
             const pager = screen.getByRole('navigation', { name: 'Open to you pages' });
             await user.click(within(pager).getByRole('button', { name: /2/ }));
             await user.click(screen.getByRole('button', { name: 'Sign up, Hawthorne Middle, Tue from Dec 8' }));
-            const dialog = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Sign up for Tuesdays?' });
             expect(factsOf(dialog).map((fact) => fact.split(':')[0])).toEqual(['When', 'Dates', 'Tutors', 'Students and Zoom']);
             expect(dialog).not.toHaveTextContent('No overlap');
         });
@@ -1175,7 +1175,7 @@ describe('SessionsPageBody', () => {
             render(<Harness />);
             await user.click(screen.getByRole('button', { name: 'Sign up Westview' }));
             await user.click(screen.getByRole('button', { name: 'Open morning' }));
-            expect(factsOf(await screen.findByRole('dialog'))).toContain(
+            expect(factsOf(await screen.findByRole('alertdialog'))).toContain(
                 'Your Tuesdays: Westview K-8, 2:15–3:15 PM; Lincoln Middle, 3:30–4:30 PM. No overlap.',
             );
         });
@@ -1199,7 +1199,7 @@ describe('SessionsPageBody', () => {
             const winter = { ...westview, sortDate: '2027-01-05', lastDay: '2027-02-09' };
             const days = slotDays(winter);
             render(<SignUpModal slot={{ ...winter, sessions: days.length, skipsBreaks: false }} show />);
-            expect(factsOf(screen.getByRole('dialog'))).toContain(`Dates: Jan 5 to Feb 9 · ${days.length} sessions`);
+            expect(factsOf(screen.getByRole('alertdialog'))).toContain(`Dates: Jan 5 to Feb 9 · ${days.length} sessions`);
             expect(days).toHaveLength(6);
         });
 
@@ -1209,7 +1209,7 @@ describe('SessionsPageBody', () => {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
                 render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
                 await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-                await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up' }));
+                await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sign up' }));
                 expect(screen.getByText(SIGNED_UP)).toBeInTheDocument();
                 act(() => screen.getByRole('searchbox', { name: 'Search sessions' }).focus());
                 await act(async () => { vi.advanceTimersByTime(8100); });
@@ -1220,12 +1220,12 @@ describe('SessionsPageBody', () => {
             }
         });
 
-        it('focuses the Modal\'s first control, Close, on open', async () => {
+        it('focuses the Modal\'s safe choice, Not now, on open', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            const dialog = await screen.findByRole('dialog');
-            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
+            const dialog = await screen.findByRole('alertdialog');
+            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Not now' })).toHaveFocus());
         });
 
         it('Escape closes the Modal, signs no one up and hands focus back to the row\'s Sign up', async () => {
@@ -1233,12 +1233,27 @@ describe('SessionsPageBody', () => {
             const onSignUp = vi.fn();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} onSignUp={onSignUp} />);
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            await screen.findByRole('dialog');
+            await screen.findByRole('alertdialog');
             await user.keyboard('{Escape}');
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             await waitFor(() => expect(screen.getByRole('button', { name: SIGN_UP_WESTVIEW })).toHaveFocus());
             expect(onSignUp).not.toHaveBeenCalled();
             expect(openHeading()).toHaveTextContent('7');
+        });
+
+        it.each([
+            ['the Blanket', (dialog) => dialog.closest('.plus-modal-blanket')],
+            ['plain text in the Modal', (dialog) => within(dialog).getByRole('heading', { name: 'Sign up for Tuesdays?' })],
+        ])('a press on %s leaves the Modal open, and Escape still closes it', async (_, pressed) => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            const dialog = await screen.findByRole('alertdialog');
+            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Not now' })).toHaveFocus());
+            await user.click(pressed(dialog));
+            expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+            await user.keyboard('{Escape}');
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
         });
 
         it('makes the whole Frame behind the Modal inert while it is open, and live again once it closes', async () => {
@@ -1247,7 +1262,7 @@ describe('SessionsPageBody', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
             expect(nav.closest('[inert]')).toBeNull();
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            const dialog = await screen.findByRole('dialog');
+            const dialog = await screen.findByRole('alertdialog');
 
             expect(nav.closest('[inert]')).not.toBeNull();
             expect(nav.closest('[aria-hidden="true"]')).not.toBeNull();
@@ -1255,7 +1270,7 @@ describe('SessionsPageBody', () => {
             expect(dialog.closest('[inert]')).toBeNull();
 
             await user.click(within(dialog).getByRole('button', { name: 'Not now' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(nav.closest('[inert]')).toBeNull();
             await waitFor(() => expect(screen.getByRole('button', { name: SIGN_UP_WESTVIEW })).toHaveFocus());
         });
@@ -1265,7 +1280,7 @@ describe('SessionsPageBody', () => {
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
             await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
-            await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sign up' }));
+            await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Sign up' }));
 
             const titles = [...document.querySelectorAll('.plus-flag .plus-flag-title')].map((t) => t.textContent);
             expect(titles).toEqual([SIGNED_UP, 'You\'re on Lincoln Middle, Fri Nov 20']);
@@ -1303,7 +1318,7 @@ describe('SessionsPageBody', () => {
             expect(onTakeSession).toHaveBeenCalledTimes(2);
             // Sign up opens its Modal; the tutor is signed up, and onSignUp hears it, only from the Modal's primary Button.
             await user.click(within(all).getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed, from Dec 2' }));
-            expect(await screen.findByRole('dialog', { name: 'Sign up for Wednesdays?' })).toBeInTheDocument();
+            expect(await screen.findByRole('alertdialog', { name: 'Sign up for Wednesdays?' })).toBeInTheDocument();
             expect(onSignUp).not.toHaveBeenCalled();
         });
 
@@ -1843,10 +1858,10 @@ describe('Schedule, Calendar', () => {
         await user.click(within(schedule()).getByRole('button', { name: 'Next week' }));
 
         await user.click(within(day('Tue, Dec 1')).getByRole('button', { name: SIGN_UP_WESTVIEW }));
-        const dialog = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+        const dialog = await screen.findByRole('alertdialog', { name: 'Sign up for Tuesdays?' });
         await user.click(within(dialog).getByRole('button', { name: 'Sign up' }));
         expect(onSignUp).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'calendar' });
-        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 
         const tuesday = day('Tue, Dec 1');
         expect(within(tuesday).queryByRole('button', { name: SIGN_UP_WESTVIEW })).toBeNull();
@@ -1869,9 +1884,9 @@ describe('Schedule, Calendar', () => {
         render(<PageBody now={SESSIONS_DEFAULT_NOW} view="all" />);
         const signUp = async (name, title, confirm) => {
             await user.click(within(screen.getByTestId('sessions-open')).getByRole('button', { name }));
-            const dialog = await screen.findByRole('dialog', { name: title });
+            const dialog = await screen.findByRole('alertdialog', { name: title });
             await user.click(within(dialog).getByRole('button', { name: confirm }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
         };
         await signUp(SIGN_UP_WESTVIEW, 'Sign up for Tuesdays?', 'Sign up');
         await signUp(/^Sign up, Roosevelt Middle/, 'Sign up for Wednesdays?', 'Sign up');

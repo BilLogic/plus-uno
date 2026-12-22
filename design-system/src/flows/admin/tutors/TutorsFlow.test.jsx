@@ -383,7 +383,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             await user.click(removeMenuItem);
 
-            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
             expect(dialog).toBeInTheDocument();
 
             const confirmBtn = within(dialog).getByRole('button', { name: 'Remove tutor' });
@@ -415,7 +415,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             await user.click(removeMenuItem);
 
-            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
             expect(dialog).toBeInTheDocument();
 
             expect(

@@ -1295,7 +1295,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
             await user.click(removeMenuItem);
 
-            const dialog = await screen.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+            const dialog = await screen.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
             const confirmBtn = within(dialog).getByRole('button', { name: 'Remove tutor' });
             await user.click(confirmBtn);
 
@@ -1669,9 +1669,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6'));
 
             await user.click(await screen.findByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
-            const signUp = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
+            const signUp = await screen.findByRole('alertdialog', { name: 'Sign up for Tuesdays?' });
             await user.click(within(signUp).getByRole('button', { name: 'Sign up' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 5000 });
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), { timeout: 5000 });
             await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('5'));
 
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));

@@ -218,7 +218,7 @@ A caption stays after the person types and is read by a screen reader with the f
 
 <RuleTag kind="automatic" />
 
-Close, Discard, Cancel (on a page form) and navigating away raise a 4-col Modal: Back returns without losing anything typed; Discard is Danger. A form already in a Modal asks in that Modal's confirm view, so two layers never become three. A form with no edits leaves at once. In a multi-step task, Back in the inner sidebar asks first if anything is unsaved.
+Close, Discard, Cancel (on a page form) and navigating away raise a 4-col Modal: Back returns without losing anything typed; Discard is Danger. A form already in a Modal asks in the same Modal, which turns to `type="confirm"`, so two layers never become three. A form with no edits leaves at once. In a multi-step task, Back in the inner sidebar asks first if anything is unsaved.
 
 ### Prefer a bound input to a free one.
 
@@ -332,7 +332,7 @@ Editing a row opens a Panel so the person keeps the page in view. A Modal is for
 <tr><td>Choices</td><td>`RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker`</td><td>A control that cannot be wrong; pictured tiles for one big question per step.</td></tr>
 <tr><td>Settings rows</td><td>`SettingRow`, `Toggle`, `Select`, `StatusTag`, `Flag`</td><td>Divided rows under section headings with no card per row; flipping a toggle confirms via Flag.</td></tr>
 <tr><td>Hosts</td><td><a target="_top" href="./?path=/docs/components-containers-section--docs">Section</a>, <a target="_top" href="./?path=/docs/components-containers-panel--docs">Panel</a>, <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a>, <a target="_top" href="./?path=/docs/components-containers-frame--docs">Frame</a></td><td>A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer.</td></tr>
-<tr><td>Confirm view</td><td>Modal</td><td>Swapped in place today. <PlannedTag /> A confirm view prop is Planned.</td></tr>
+<tr><td>Confirm view</td><td>Modal</td><td>`type="confirm"`, with the title, body and footer swapped in place.</td></tr>
 </tbody>
 </DocsTable>
 

@@ -90,7 +90,7 @@ Where the buttons sit and in which look is each host's footer, and Common action
 | Choices | `RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker` | A control that cannot be wrong; pictured tiles for one big question per step. |
 | Settings rows | `SettingRow`, `Toggle`, `Select`, `StatusTag`, `Flag` | Divided rows under section headings with no card per row; flipping a toggle confirms via Flag. |
 | Hosts | Section, Panel, Modal, Frame | A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer. |
-| Confirm view | Modal | Swapped in place today. A confirm view prop is Planned. |
+| Confirm view | Modal | `type="confirm"`, with the title, body and footer swapped in place. |
 
 ## Related
 
@@ -160,7 +160,7 @@ Don't: Help only in a tooltip: gone on touch, gone after typing.
 
 **Checked:** Automatic
 
-Close, Discard, Cancel (on a page form) and navigating away raise a 4-col Modal: Back returns without losing anything typed; Discard is Danger. A form already in a Modal asks in that Modal's confirm view, so two layers never become three. A form with no edits leaves at once. In a multi-step task, Back in the inner sidebar asks first if anything is unsaved.
+Close, Discard, Cancel (on a page form) and navigating away raise a 4-col Modal: Back returns without losing anything typed; Discard is Danger. A form already in a Modal asks in the same Modal, which turns to `type="confirm"`, so two layers never become three. A form with no edits leaves at once. In a multi-step task, Back in the inner sidebar asks first if anything is unsaved.
 
 ### Prefer a bound input to a free one. {#prefer-a-bound-input-to-a-free-one}
 

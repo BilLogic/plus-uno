@@ -178,12 +178,15 @@ const Dialog = React.forwardRef(({
     const panelId = `${reactId}-panel`;
 
     const labelledBy = rest['aria-labelledby'] ?? (title && !header ? titleId : undefined);
-    const describedBy = rest['aria-describedby'] ?? (description && !header ? descriptionId : undefined);
+    // An alert dialog is read out whole when it opens: its question, then what hangs on the answer.
+    const bodyId = rest.role === 'alertdialog' && !tabState && (body || children) ? `${reactId}-body` : undefined;
+    const describedBy = rest['aria-describedby']
+        ?? ([description && !header && descriptionId, bodyId].filter(Boolean).join(' ') || undefined);
     const resolvedAriaLabel = rest['aria-label'] ?? ((!title || header) ? ariaLabel : undefined);
 
     const bodyAriaProps = tabState
         ? { role: 'tabpanel', id: panelId, 'aria-labelledby': tabId(tabState.current), tabIndex: 0 }
-        : { tabIndex: bodyScrolls ? 0 : undefined };
+        : { id: bodyId, tabIndex: bodyScrolls ? 0 : undefined };
 
     const headerRow = header ? (
         <div className="plus-dialog-header plus-dialog-header-custom">{header}</div>
