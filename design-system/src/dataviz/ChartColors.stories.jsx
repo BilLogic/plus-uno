@@ -1,5 +1,5 @@
-import React from 'react';
-import { expect, waitFor } from 'storybook/test';
+import React, { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Highcharts from '@/dataviz/highchartsModules';
 import {
     BarChart,
@@ -15,7 +15,7 @@ import {
 } from '@/components';
 import { ChartMotionArea } from '@/dataviz/chartMotion';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
+import { applyColorModes, inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 const { BRAND, CATEGORICAL, CHROME, HUES, NEUTRAL, SMART, STATUS, divergingRamp, sequentialRamp } = chartPalette;
@@ -262,5 +262,64 @@ export const Dark = {
     play: async ({ canvasElement }) => {
         await rendered(canvasElement);
         await expect(document.documentElement.getAttribute('data-color-mode')).toBe('dark');
+    },
+};
+
+/** The charts that resolve their colors per mode, late in an area of charts, so their entrances wait. */
+const RESOLVED_PER_MODE = ['HeatmapChart', 'PackedBubbleChart', 'StackedBarChart', 'TreemapChart'];
+
+const LateCharts = () => {
+    const [opened, setOpened] = useState(0);
+    return (
+        <>
+            <button type="button" onClick={() => setOpened((n) => n + 1)}>Open charts</button>
+            {opened > 0 && (
+                <ChartMotionArea key={opened}>
+                    {Array.from({ length: 18 }, (_, i) => <Sparkline key={i} label="Average score" data={[60, 66]} />)}
+                    {PLAYGROUNDS.filter(({ name }) => RESOLVED_PER_MODE.includes(name)).map(({ name, mod }) => (
+                        <section key={name} data-chart={name}><Playground mod={mod} /></section>
+                    ))}
+                    <section data-chart="diverging">
+                        <HeatmapChart height={220} xCategories={['Mon', 'Tue', 'Wed']} yCategories={['AM', 'PM']} data={heat} diverging={['orange', 'blue']} showLegend={false} />
+                    </section>
+                </ChartMotionArea>
+            )}
+        </>
+    );
+};
+
+/**
+ * A chart whose entrance is still waiting its turn when the mode switches ends
+ * in the same colors as one that opened in that mode.
+ */
+export const ModeSwitchBeforeEntrance = {
+    render: () => <LateCharts />,
+    play: async ({ canvasElement }) => {
+        const open = within(canvasElement).getByRole('button', { name: 'Open charts' });
+        // The last entrance waits under 500 ms and runs about 300 ms.
+        const entranceOver = () => new Promise((resolve) => { setTimeout(resolve, 1200); });
+        const colors = () => Object.fromEntries([...canvasElement.querySelectorAll('[data-chart]')].map((section) => [
+            section.dataset.chart,
+            [
+                ...markPaints(section).map(([what, paint]) => `${what} ${paint}`),
+                ...[...section.querySelectorAll('[class*="highcharts-data-label"] span')].map((label) => `label ${getComputedStyle(label).color}`),
+            ],
+        ]));
+        const root = document.documentElement;
+        const saved = ['data-color-mode', 'data-contrast-mode'].map((name) => root.getAttribute(name) ?? '');
+        try {
+            applyColorModes('light', 'no-preference');
+            await userEvent.click(open);
+            applyColorModes('dark', 'no-preference');
+            await entranceOver();
+            const switched = colors();
+
+            await userEvent.click(open);
+            await entranceOver();
+            await expect(Object.keys(switched).sort()).toEqual([...RESOLVED_PER_MODE, 'diverging'].sort());
+            await expect(switched).toEqual(colors());
+        } finally {
+            applyColorModes(saved[0] || 'light', saved[1] || 'no-preference');
+        }
     },
 };
