@@ -213,12 +213,14 @@ jobs:
         run: npm run test:design-system -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
       # <<< END GENERATED (design-system-checks)
 
-  # The check to wait on: red unless every part passed. `always()` runs it when a
-  # part failed, was cancelled or was skipped; without it this job would be skipped
-  # then, and a skipped check reads as a pass.
+  # The check to wait on: red unless every part passed. `!cancelled()` runs it when
+  # a part failed, timed out or was skipped; with no `if` this job would be skipped
+  # then, and a skipped check reads as a pass. When the whole run is canceled, by a
+  # newer push or by hand, GitHub marks this job canceled with the rest: no failure
+  # nobody caused, and still no pass, so the merge rule keeps waiting.
   design-system:
     needs: design-system-part
-    if: ${{ always() }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
 

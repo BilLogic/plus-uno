@@ -15,7 +15,7 @@ name: check:harness
 # caught on the second PR rather than on main.
 #
 # FOUR INSTALLS, ALL SCOPED. None is a root `npm ci` of every devDependency.
-#   1. `npm ci` in `agents/uno-bot` (14–15s), which the step below explains.
+#   1. `npm ci` in `agents/uno-bot`, which the step below explains.
 #   2. The stylesheet parser `check:focus-ring` and `check:text-contrast` read
 #      `@grounds` and `@contrast` with: postcss, postcss-scss and
 #      postcss-selector-parser plus their transitive dependencies, each at the
@@ -31,18 +31,7 @@ name: check:harness
 #   4. `@ui-sdk/core` and `@ui-sdk/react`, at the locked version: the skill and
 #      docs they ship, which `check:skill-surfaces` expects our link to reach and
 #      `ui-sdk-parts.test.mjs` compares the parts map with.
-# This header read "EXACTLY ONE `npm ci`" and 34–38s until the second install
-# landed, and before that "NO `npm ci`, DELIBERATELY" for three weeks after the
-# first one did — a file arguing for a number forty lines above the step that
-# changed it, twice. So the figure is re-measured rather than carried: the job
-# is 64–69s, of which the composite is 38–42s (runs 36616445040, 36617289152
-# and 36618392737, 2026-09-29). The second install is not where the time went
-# since the 34–38s reading; the composite grew. Earlier measurements: run
-# 35277835410 for 40s, runs 35279458463 and 35280023516 for 34s and 38s
-# (2026-09-17), after #587 moved the 4s workerd step out to its own job, whose
-# reason was legibility rather than seconds.
-#
-# The rule stands: a future sub-check that needs a package installs it in its
+# A sub-check that needs a package installs it in its
 # own step and says what it bought, rather than growing a blanket `npm ci` at
 # the root. A gate that costs ten minutes gets marked "not required" the first
 # busy week. A sub-check that would need a RUNTIME goes further out still — to
@@ -54,14 +43,10 @@ name: check:harness
 # generators themselves, so a filter narrow enough to be worth having is a filter
 # that misses the drift. The whole run is cheaper than reasoning about the filter.
 #
-# ONE CHECK FOR THE WHOLE COMPOSITE — and that is the limit of what a PR's check
-# list can say about a red here. `uno-bot-checks.yml` runs the Worker's
-# `typecheck`, its `test` suite and its `test:workerd` conformance suite as three
-# SEPARATELY NAMED jobs for that reason (#580, #587): the first two are composed
-# into the composite below and stay composed, so the pre-push command is whole,
-# and the named jobs are what make a type failure legible apart from a test
-# failure without opening this log. The third was never composed and is not a
-# step here any more either — see the note where that step used to be.
+# ONE CHECK FOR THE WHOLE COMPOSITE, MINUS THE uno-bot SUITES. The Worker's
+# typecheck, unit suite, script tests and conformance suite run in
+# `uno-bot-checks.yml` and only there, each red on its own name. Run by hand,
+# `npm run check:harness` still covers the first three.
 #
 # Spot-run: `gh workflow run check-harness.yml`.
 
@@ -113,17 +98,9 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      # BEFORE `check:harness`, not after, and the order is load-bearing:
-      # that composite now runs the Worker's `typecheck` and its unit suite, and
-      # both need this package's devDependencies. With the install below the
-      # check, CI failed on `Cannot find type definition file for
-      # '@cloudflare/workers-types'` while the same command passed on any
-      # machine that had ever installed them — a guard that is green only where
-      # it is not needed.
-      #
-      # `npm ci` is scoped to agents/uno-bot and these tests touch no network,
-      # no credential and no Worker; they are pure functions plus two files read
-      # off disk.
+      # `check:node-floor` reads the Node floor from the wrangler installed here, and
+      # compares nothing without it: it would pass, not fail. So this install stays
+      # though the uno-bot suites run in `uno-bot-checks.yml`.
       - name: Install uno-bot deps
         working-directory: agents/uno-bot
         run: npm ci
@@ -224,35 +201,17 @@ jobs:
       # One command, one exit code. The composite names every sub-check that
       # failed and prints each one's own diagnostic underneath — it does not stop
       # at the first, so one run reports everything wrong with the branch.
+      # `--ci` leaves out the uno-bot suites, which `uno-bot-checks.yml` runs, and
+      # prints where each one went.
       - name: npm run check:harness
         env:
           # Absent checkout: the pointer names nothing and the check skips the
           # blueprint pairings out loud.
           BLUEPRINT_REPO: ${{ github.workspace }}/.sibling-repos/plus-uno-blueprint
-        run: npm run check:harness
+        run: npm run check:harness -- --ci
 
       # The ds_find cold-start budget, measured alone: inside the harness its
       # wall clock measures the parallel test processes, not the lookup
       # (scripts/bench-ds-find.test.mjs says why).
       - name: ds_find cold-start timing
         run: npm run bench:ds-find:timing
-
-      # The bot's own script tests, which until now ran ONLY inside `npm run
-      # deploy` — that is, after merge to main. So a broken detector fixture or a
-      # drifted build-stamp derivation was caught while deploying rather than
-      # while reviewing, and a docs edit could block a production deploy on a
-      # sentence nobody had run the check against (#249).
-      #
-      - name: uno-bot script tests
-        working-directory: agents/uno-bot
-        run: npm run test:bundle
-
-      # The ThreadState conformance suite under workerd used to be spelled out
-      # here too, from #493 until #587. It is still uncomposed — a runtime in
-      # this gate is what the header above refuses — but it is a registry row
-      # now (`test:workerd`, in EXCLUDED, with its reason and its numbers) and a
-      # NAMED JOB of `uno-bot-checks.yml`, which runs concurrently with this one.
-      # A Durable Object regression is a line in the check list that says so,
-      # rather than a red `check:harness / harness` shared with 48 other
-      # sub-checks. This job is a few seconds shorter for it, and that was never
-      # the argument — see the header.

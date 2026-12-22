@@ -20,6 +20,7 @@ import test from 'node:test';
 import {
   ALL,
   CHECKS,
+  CI_FLAG,
   DEPLOY_CHAIN,
   EXCLUDED,
   WORKFLOW_STEPS,
@@ -33,6 +34,7 @@ import * as nodeFloor from './check-node-floor.mjs';
 import * as registryGenerator from './generate-check-scripts.mjs';
 import {
   checkFiles,
+  compositionFor,
   namedFiles,
   npmArgs,
   orphans,
@@ -558,6 +560,48 @@ test("a pull-request step whose row does not declare 'pull_request' fails", () =
   );
   assert.equal(found.length, 1);
   assert.match(found[0].message, /add 'pull_request'/);
+});
+
+// A row with a `workflow` runs there and nowhere else on a pull request.
+const HARNESS_YML = '.github/workflows/check-harness.yml';
+const BOT_YML = '.github/workflows/uno-bot-checks.yml';
+const harnessRow = { name: 'check:harness', pkg: 'root', trigger: 'pull_request' };
+const suite = { name: 'suite', pkg: 'bot', trigger: 'pull_request', workflow: BOT_YML };
+const suiteFindings = (runs, row = suite) =>
+  registryGenerator
+    .pullRequestFindings(new Map(runs), { rows: [harnessRow, row], composed: [row] })
+    .map((f) => f.message);
+
+test('a composed row with a workflow is reached by its step there, not by the composite', () => {
+  assert.deepEqual(suiteFindings([[HARNESS_YML, ['check:harness']], [BOT_YML, ['suite']]]), []);
+  const dropped = suiteFindings([[HARNESS_YML, ['check:harness']], [BOT_YML, []]]);
+  assert.equal(dropped.length, 1);
+  assert.match(dropped[0], /suite declares trigger 'pull_request' but no step/);
+});
+
+test('a suite that would run twice on a pull request fails', () => {
+  const both = suiteFindings([[HARNESS_YML, ['check:harness', 'suite']], [BOT_YML, ['suite']]]);
+  assert.ok(both.some((m) => /suite belongs to .*uno-bot-checks\.yml/.test(m)), both.join('\n'));
+  assert.ok(both.some((m) => /suite already runs in a step of/.test(m)), both.join('\n'));
+  const { workflow, ...composedOnly } = suite;
+  const twice = suiteFindings([[HARNESS_YML, ['check:harness']], [workflow, ['suite']]], composedOnly);
+  assert.equal(twice.length, 1);
+  assert.match(twice[0], /composed into check:harness, so this step runs it a second time/);
+});
+
+test('the harness job leaves out what another workflow runs, and a run by hand does not', () => {
+  const checks = [{ name: 'a' }, suite];
+  assert.deepEqual(compositionFor({ checks }), { rows: checks, elsewhere: [] });
+  assert.deepEqual(compositionFor({ ci: true, checks }), { rows: [checks[0]], elsewhere: [suite] });
+});
+
+test('the harness job passes the flag, so no uno-bot suite runs twice', () => {
+  const text = fs.readFileSync(path.join(REPO_ROOT, HARNESS_YML), 'utf8');
+  assert.ok(text.includes(`        run: npm run check:harness -- ${CI_FLAG}\n`));
+  assert.deepEqual(
+    ALL.filter((row) => row.workflow).map((row) => [row.name, row.workflow]),
+    ['typecheck', 'test:bundle', 'test', 'test:workerd'].map((name) => [name, BOT_YML]),
+  );
 });
 
 test('this repo\'s pull-request workflows and the trigger column agree', () => {
