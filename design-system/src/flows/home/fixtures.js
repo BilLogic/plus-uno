@@ -747,6 +747,7 @@ export const HOME_NOTICES = {
         title: 'Wed Nov 25, 10:00–11:00 AM',
         description: 'Fill-in open · Roosevelt Middle',
         actionText: 'Take fill-in',
+        actionConfirm: 'Takes the fill-in at Roosevelt Middle',
         dismissible: true,
     },
     filltaken: {

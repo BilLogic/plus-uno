@@ -49,12 +49,12 @@ const RosterRecapSection = ({
                                 <>
                                     <StatusTag appearance="warning">Pending</StatusTag>
                                     <Button appearance="subtle" spacing="compact" text="Edit" />
-                                    <Button appearance="subtle" spacing="compact" text="Withdraw" />
+                                    <Button appearance="subtle" spacing="compact" text="Withdraw" data-agent-confirm={`Withdraws the roster change for ${itemRow.student}`} />
                                 </>
                             ) : (
                                 <>
                                     <StatusTag appearance="success">Saved</StatusTag>
-                                    <Button appearance="subtle" spacing="compact" text="Undo" />
+                                    <Button appearance="subtle" spacing="compact" text="Undo" data-agent-confirm={`Undoes the roster change for ${itemRow.student}`} />
                                 </>
                             )}
                         </li>

@@ -172,7 +172,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `He
 | `selectedRowKeys` | arrayOf | — | The selected rows' keys, owned by the page. |
 | `defaultSelectedRowKeys` | arrayOf | `[]` | The rows selected at first when the table holds its own selection. |
 | `onSelectionChange` | func | — | Called with every selected key when the selection changes. |
-| `bulkActions` | arrayOf | `[]` | The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. |
+| `bulkActions` | arrayOf | `[]` | The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it. |
 | `stickyHeader` | bool | `false` | Pin the head row inside the table's own scroll region; needs `maxHeight`. |
 | `maxHeight` | number or string | — | Bound the scroll region's height (px or any CSS length). |
 | `isFrozen` | bool | `false` | Pin the first column (the title column too, beside the checkboxes). |

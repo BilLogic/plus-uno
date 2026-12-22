@@ -164,7 +164,7 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
                         }}
                     />
                     <div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
-                        <Button appearance="primary" text="Send reply" onClick={send} />
+                        <Button appearance="primary" text="Send reply" onClick={send} data-agent-confirm={`Sends your reply to ${supervisor}`} />
                         <Button appearance="subtle" text="Cancel" onClick={close} />
                     </div>
                 </div>
