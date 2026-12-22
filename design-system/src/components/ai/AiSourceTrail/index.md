@@ -101,7 +101,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `Icon`.
+No ui-sdk component of its own. Composes: `Icon`.
 
 ## Tokens touched
 

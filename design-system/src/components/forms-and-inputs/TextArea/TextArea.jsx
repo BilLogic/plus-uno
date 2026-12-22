@@ -11,8 +11,8 @@ export const TEXT_AREA_SPACINGS = ['default', 'compact'];
 /**
  * Text area — free text over several lines, on `_Field`.
  *
- * The field is 80 high at least, and `rows` grows it from there. With
- * `maxLength`, the caption counts characters on the right. With
+ * The field starts 80 high, or taller with `rows`, grows with its text to 10
+ * lines and then scrolls. It has no resize handle. With `maxLength`, the caption counts characters on the right. With
  * `appearance="subtle"`, it reads as plain text until hovered or edited, shows
  * Save and Cancel while editing, and stays open when it loses focus.
  */
@@ -136,6 +136,7 @@ const TextArea = ({
                     name={name}
                     placeholder={placeholder}
                     rows={rows}
+                    autoResize
                     {...valueProps}
                     ref={edit.enabled ? edit.controlRef : undefined}
                     disabled={disabled}
@@ -143,6 +144,7 @@ const TextArea = ({
                     required={required}
                     maxLength={maxLength}
                     className="plus-field__control plus-text-area__control"
+                    style={{ '--text-area-rows': rows }}
                     onValueChange={handleValueChange}
                     onChange={onChange}
                     onFocus={handleFocus}
@@ -210,7 +212,7 @@ TextArea.propTypes = {
     defaultValue: PropTypes.string,
     /** Hint text shown while the field is empty. */
     placeholder: PropTypes.string,
-    /** Visible lines of text. One row is the short textarea. */
+    /** Lines of text the field starts with. It grows from there to 10 lines, or to `rows` when that is more. */
     rows: PropTypes.number,
     /** `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. */
     spacing: PropTypes.oneOf(TEXT_AREA_SPACINGS),

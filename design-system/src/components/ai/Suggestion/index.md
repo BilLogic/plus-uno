@@ -160,7 +160,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own, agent layer only. Composes: `Icon`.
+No ui-sdk component of its own, agent layer only. Composes: `Icon`.
 Agent layer `suggestion`: state `type`, `text`, `disabled`; actions `accept`.
 States: `disabled`.
 Events: `onAccept`, `onClick`.

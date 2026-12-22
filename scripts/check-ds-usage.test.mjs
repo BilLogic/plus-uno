@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REPO_ROOT, contextOf, escapes, expandPaths, inScope, judge, scopeFiles, tally } from './check-ds-usage.mjs';
+import { REPO_ROOT, contextOf, escapes, expandPaths, fixFiles, inScope, judge, scopeFiles, tally } from './check-ds-usage.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import { RULES, escapesIn } from './lib/ds-usage.mjs';
@@ -35,7 +35,8 @@ test('a prototype with one escape per fail-level rule exits 1, naming file, line
   assert.equal(out.status, 1);
   const failRules = Object.entries(RULES).filter(([id, r]) => r.level === 'fail' && id !== 'ds/no-raw-motion').map(([id]) => id);
   for (const rule of failRules) {
-    assert.match(out.stderr, new RegExp(`escaping/src/App\\.jsx:\\d+:\\d+  ${rule}  `), rule);
+    const file = rule === 'ds/use-plus-twin' ? 'Mute' : 'App';
+    assert.match(out.stderr, new RegExp(`escaping/src/${file}\\.jsx:\\d+:\\d+  ${rule}  `), rule);
   }
   assert.match(out.stderr, /-> did you mean `Button`\?/);
   assert.match(out.stderr, /see docs\/engineering\/ds-usage-rules\.md#dsno-unknown-component/);
@@ -46,11 +47,34 @@ test('a prototype that stays inside the design system exits 0', () => {
   assert.equal(out.status, 0, out.stderr);
 });
 
+test('--fix rewrites a ui-sdk import to its PLUS twin in the file, and what it cannot map still fails by its ui-sdk name', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-usage-fix-'));
+  try {
+    fs.copyFileSync(path.join(ROOT, FIXTURES, 'escaping/src/Mute.jsx'), path.join(dir, 'Mute.jsx'));
+    fs.writeFileSync(path.join(dir, 'Bar.jsx'), "import { Toolbar } from '@ui-sdk/react/toolbar';\nexport const Bar = () => <Toolbar />;\n");
+    assert.deepEqual(fixFiles(dir, ['Bar.jsx', 'Mute.jsx'], ROOT), [{ file: 'Mute.jsx', sdk: 'toggle', name: 'Button', left: ['onPressedChange'] }]);
+    const text = fs.readFileSync(path.join(dir, 'Mute.jsx'), 'utf8');
+    assert.match(text, /^import \{ Button \} from '@\/components';$/m);
+    assert.match(text, /<Button isSelected=\{!isSoundOn\} onPressedChange=\{onMute\}>Mute<\/Button>/);
+    assert.deepEqual(escapes(dir, ['Bar.jsx', 'Mute.jsx'], ROOT).map((f) => f.message), ['`Button` has no prop `onPressedChange`']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the twins the checker knows are the real tables: one, several, some needs only, and none', () => {
+  const { twins } = contextOf(REPO_ROOT);
+  assert.deepEqual(twins.get('button'), { names: ['Button'], partly: false });
+  assert.ok(twins.get('dialog').names.length > 1);
+  assert.equal(twins.get('listbox').partly, true);
+  assert.equal(twins.has('toolbar'), false);
+});
+
 test('--json prints the same findings as data', () => {
   const out = cli(`${FIXTURES}/escaping`, '--json');
   assert.equal(out.status, 1);
   const data = JSON.parse(out.stdout);
-  assert.equal(data.files, 1);
+  assert.equal(data.files, 2);
   assert.ok(data.blocking.every((f) => f.file && f.line && f.col && f.rule && f.fix));
 });
 

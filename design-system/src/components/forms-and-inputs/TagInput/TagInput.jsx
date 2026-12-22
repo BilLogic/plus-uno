@@ -156,6 +156,7 @@ const TagInput = ({
     const labelText = typeof label === 'string' ? label : (props['aria-label'] || 'Tags');
 
     const inputRef = useRef(null);
+    const optionListRef = useRef(null);
     const anchorRef = useRef(null);
     const [anchorEl, setAnchorEl] = useState(null);
     const menuSurfaceRef = useRef(null);
@@ -940,13 +941,17 @@ const TagInput = ({
                 open={listOpen}
                 onOpenChange={layer.onOpenChange}
                 onValueChange={handleComboboxValueChange}
-                onHighlight={(val) => setHighlightedValue(val ?? undefined)}
+                onHighlight={(val, details) => {
+                    setHighlightedValue(val ?? undefined);
+                    optionListRef.current?.reveal(details.index);
+                }}
                 disabled={disabled}
                 container={layer.container}
             >
                 {agentAnchor}
                 <OptionListSurface Content={comboboxParts.Content} layer={layer} open={listOpen} data-agent-confirm={agentConfirm}>
                     <OptionList
+                        ref={optionListRef}
                         parts={comboboxParts}
                         id={listId}
                         aria-label={`${labelText} options`}

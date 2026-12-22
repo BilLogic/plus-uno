@@ -34,7 +34,10 @@ test('every component the installed ui-sdk ships has a twin or a row in the map,
   const placed = untold.flatMap((row) => codes(row[0]));
   const twins = new Set(plusTwins(ROOT).map((row) => row.sdk));
   assert.deepEqual(shipped.filter((name) => !twins.has(name) && !placed.includes(name)), [], 'place these in docs/engineering/ui-sdk-parts.md');
-  const named = [...placed, ...needs.flatMap((row) => codes(row[1])).filter(isSdkName)];
+  const isExport = (name) => /^[A-Z]/.test(name);
+  const types = shipped.map((name) => read(`node_modules/@ui-sdk/react/dist/${name}.d.ts`)).join('\n');
+  assert.deepEqual(placed.filter(isExport).filter((name) => !new RegExp(`\\b${name}\\b`).test(types)), []);
+  const named = [...placed.filter((name) => !isExport(name)), ...needs.flatMap((row) => codes(row[1])).filter(isSdkName)];
   assert.deepEqual(named.filter((name) => !shipped.includes(name)), []);
 });
 

@@ -82,7 +82,7 @@ export const MultiStepBar = () => <MultiStepTaskType start={1} />;
 
 /** A Modal footer with a side action: the leading danger link, then a secondary and the Primary in the filled tracks. */
 export const ModalLeading = () => (
-    <ModalStage title="Schedule this draft?" footer={<LeadingCells />}>
+    <ModalStage type="confirm" title="Schedule this draft?" footer={<LeadingCells />}>
         {text('The draft goes to Ana Ruiz and her parents on Thursday at 4:00 PM.')}
     </ModalStage>
 );
