@@ -16,6 +16,7 @@ import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-d
 import { applyColorModes, COLOR_SCHEME_QUERY, followHostColorModes, ownGlobalsHandler } from '../design-system/src/storybook-docs/lib/color-modes.js';
 import { askPerson } from '../design-system/src/components/containers/Modal/askPerson.jsx';
 import { startAgentBridge } from '../design-system/src/lib/agentBridge.js';
+import { reportAgentNames } from './agent-names.js';
 
 // Storybook and prototypes only: an agent can read and set ui-sdk components in the stories,
 // and a marked action asks the person looking at them.
@@ -344,6 +345,7 @@ const preview = {
   // Story animations settle before the a11y scan (afterEach runs in reverse order).
   afterEach: [
     assertContained,
+    reportAgentNames,
     // A story that draws its own BrowserWindow is a full page already: the toolbar chrome would make two windows.
     async ({ canvasElement }) => {
       if (!canvasElement) return;

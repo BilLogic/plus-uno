@@ -490,6 +490,12 @@
       ]
     },
     "check:agent-layer": {
+      "untested": [
+        {
+          "at": "ChangeTag",
+          "reason": "display only: it names onClick only to refuse it, so an agent has nothing in it to find or press"
+        }
+      ],
       "allowed": [
         {
           "at": "ChangeTag",

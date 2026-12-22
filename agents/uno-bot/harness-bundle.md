@@ -2718,7 +2718,15 @@ and `tableBehavior.js`, beside their components.
   action asks the person in a Modal, and is refused with nobody there.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
-  component, so does `npm run check:agent-layer`.
+  component, so does `npm run check:agent-layer`. That check also needs an
+  agent test for every interactive component: a test under
+  `design-system/src` that renders it, creates an agent with `createAgent`
+  from `@ui-sdk/react/agent`, finds each control by name in `snapshot()` and
+  drives one with `act`. A component that only displays gets a
+  `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
+  reason.
+- `npm run check:storybook` reports how many stories list a control with no
+  name for an agent. The count is a report, not a gate, until it reaches zero.
 - The report says what you could not check.
 
 ## Updating ui-sdk
@@ -2728,9 +2736,12 @@ Reviewed against ui-sdk `0.1.0-beta.26`.
 `.claude/skills/ui-sdk/package` links to the skill inside the installed
 `@ui-sdk/core`, so `npm ci` brings it and an update moves it. The `SKILL.md`
 beside the link is generated from this page and `ui-sdk-parts.md`; `npm run
-regenerate` refreshes it. `npm run check:skill-surfaces` fails by name when the
-link is broken, or when an update moves or renames the skill or a file these
-pages cite. With another version installed it fails and prints these steps:
+regenerate` refreshes it. `package.json` accepts newer versions, and each
+release arrives within a week as its own Dependabot pull request
+(`.github/dependabot.yml`, group `ui-sdk`). `npm run check:skill-surfaces`
+fails by name when the link is broken, or when an update moves or renames the
+skill or a file these pages cite. With another version installed it fails and
+prints these steps:
 
 1. Read what changed:
    `npm diff --diff=@ui-sdk/core@<old> --diff=@ui-sdk/core@<new> ./skills ./docs`,
