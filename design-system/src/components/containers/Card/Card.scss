@@ -56,9 +56,14 @@ button.plus-container-card {
     width: 100%;
     margin: 0;
     padding: 0;
-    font: inherit;
-    letter-spacing: inherit;
     text-align: start;
+}
+
+// The base styles set its type, as they do for a div: Body when it stands alone,
+// else what is around it. The browser gives a button letter-spacing of its own, so
+// inside another component it takes that component's.
+:where([class^='plus-'], [class*=' plus-']) button.plus-container-card {
+    letter-spacing: inherit;
 }
 
 // Keyboard focus draws the one focus ring, outside the card edge. Only

@@ -494,7 +494,7 @@ const PRESS_FIX = 'use `Button`, `IconButton`, `Link`, `Card` (with `role="butto
 /**
  * What is wrong with an element people press that is not a real button or
  * link, or null. A `role` typed as a string counts; one written as an
- * expression is not judged, and neither is a Card with a control inside it.
+ * expression is not judged. A Card is one button, or holds controls, never both.
  */
 function pressFault(text, el, elements, name, isSdkFile) {
   const attr = (key) => el.attributes.find((a) => a.name === key);
@@ -508,11 +508,12 @@ function pressFault(text, el, elements, name, isSdkFile) {
     if (TAKES_CLICKS.has(el.name) || (el.name === 'a' && (attr('href') || el.spread))) return null;
     return `click handler on a raw \`<${el.name}>\` is not an accessible control`;
   }
-  if (name !== 'Card' || attr('role') || el.spread) return null;
+  if (name !== 'Card' || (attr('role') && role !== 'button') || el.spread) return null;
   const close = el.selfClosing ? -1 : text.indexOf(`</${el.name}>`, el.end);
   const end = close === -1 ? el.end : close;
   const hasControl = elements.some((inner) => inner.index > el.index && inner.index < end
     && inner.attributes.some((a) => a.name === 'onClick' || a.name === 'href'));
+  if (role === 'button') return hasControl ? 'a `<Card role="button">` is one button, so the control inside it cannot be used' : null;
   return hasControl ? null : 'a `<Card>` with `onClick` and no `role="button"` cannot be reached by keyboard';
 }
 

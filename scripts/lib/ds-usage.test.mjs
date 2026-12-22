@@ -530,6 +530,9 @@ test('patterns: importing container and pattern motion helpers from @/components
     assert.deepEqual(inFlow('<StatusTag role="button" tabIndex={0} onClick={go}>Open</StatusTag>'), ['`<StatusTag>` with `role="button"` is not a real button']);
     assert.deepEqual(inFlow('<span role="link" onKeyDown={key}>Open</span>'), ['`<span>` with `role="link"` is not a real link']);
     assert.deepEqual(inFlow('<Card title="Ana" onClick={go} />'), ['a `<Card>` with `onClick` and no `role="button"` cannot be reached by keyboard']);
+    const nested = ['a `<Card role="button">` is one button, so the control inside it cannot be used'];
+    assert.deepEqual(inFlow('<Card role="button" onClick={go}><Button text="Edit" onClick={edit} /></Card>'), nested);
+    assert.deepEqual(inFlow('<Card role="button" onClick={go}><a href="/x">Edit</a></Card>'), nested);
     });
 
     test('ds/no-raw-control: real controls, delegation and keyboard-only handlers pass', () => {

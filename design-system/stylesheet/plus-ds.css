@@ -10705,9 +10705,10 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    font: inherit;
-    letter-spacing: inherit;
     text-align: start;
+  }
+  :where([class^=plus-], [class*=" plus-"]) button.plus-container-card {
+    letter-spacing: inherit;
   }
   .plus-container-card--clickable:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);

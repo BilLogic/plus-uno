@@ -614,6 +614,31 @@ export const ClickableFocus = {
     },
 };
 
+/** Plain text in a clickable card is set as in a static one, alone or inside a component with its own type. */
+export const ClickableText = {
+    render: () => (
+        <>
+            {['', 'plus-text-host'].map((host) => (
+                <div key={host} className={host || undefined} style={{ display: 'grid', gap: 'var(--stack-lg)', ...(host && typeStyle('heading-xxs')) }}>
+                    <Card>Reviewed two-step equations with Ava T.</Card>
+                    <Card role="button" onClick={() => {}}>Reviewed two-step equations with Ava T.</Card>
+                </div>
+            ))}
+        </>
+    ),
+    play: async ({ canvasElement }) => {
+        const cards = [...canvasElement.querySelectorAll('.plus-container-card')];
+        const type = (card) => {
+            const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing } = getComputedStyle(card);
+            return { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing };
+        };
+        await expect(cards.map((card) => card.tagName)).toEqual(['DIV', 'BUTTON', 'DIV', 'BUTTON']);
+        await expect(type(cards[1])).toEqual(type(cards[0]));
+        await expect(type(cards[3])).toEqual(type(cards[2]));
+        await expect(type(cards[3])).not.toEqual(type(cards[1]));
+    },
+};
+
 /** A dragged card keeps the overlay pair. */
 export const Dragging = {
     render: () => (

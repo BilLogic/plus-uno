@@ -988,10 +988,8 @@ export const LiftDemo = () => {
                     title="Session with Ana"
                     description={lifted ? 'Lifted: the overlay shadow' : 'At rest: the raised shadow'}
                     role="button"
-                    tabIndex={0}
                     aria-pressed={lifted}
                     onClick={() => setLifted((v) => !v)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLifted((v) => !v); } }}
                     // docs-literal: the fill springs from raised to overlay, a mix of the two tokens.
                     style={{ boxShadow: shadow, background: `color-mix(in srgb, var(--ds-surface-overlay) ${Math.round(t * 100)}%, var(--ds-surface-raised))`, transition: 'none' }}
                 />

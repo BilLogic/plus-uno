@@ -2615,6 +2615,7 @@
         "Static",
         "Clickable",
         "ClickableFocus",
+        "ClickableText",
         "Dragging",
         "ForcedColors",
         "LoadingCard",

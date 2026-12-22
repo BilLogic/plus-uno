@@ -107,9 +107,10 @@ Use the component the container names and read the guide the fix points to.
 
 - a click handler (`onClick`) on a raw element such as `<div>`, `<span>`, `<li>` or `<tr>`, or on an `<a>` with no `href`;
 - `role="button"` or `role="link"` typed on anything but a `Card`;
-- a `Card` with `onClick`, no `role="button"` and no control inside it.
+- a `Card` with `onClick`, no `role="button"` and no control inside it;
+- a control inside a `<Card role="button">`, which is one button already.
 
-`<Card role="button" onClick={…}>` draws a native button, so it needs no `tabIndex` or `onKeyDown`. A card or row that holds other controls gets one real `Button` or `Link` inside it for its main action, and may keep its own `onClick` as a larger press area. A list or table may catch clicks from the links inside it. A `role` written as an expression is not judged, and neither is a handler that arrives through a spread.
+`<Card role="button" onClick={…}>` draws a native button, so it needs no `tabIndex` or `onKeyDown`. A `Card` or PLUS table row that holds other controls gets one real `Button` or `Link` inside it for its main action, and may keep its own `onClick` as a larger press area. A list or table may catch clicks from the links inside it. A `role` written as an expression is not judged, and neither is a handler that arrives through a spread.
 
 Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@ui-sdk/react` by `docs/engineering/ui-sdk.md`.
 
