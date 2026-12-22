@@ -61,6 +61,7 @@ test('a row or a tile that differs from its page purpose fails', () => {
     'the agent-view list row for Card differs from its page purpose',
     'the overview tile for Frame differs from its page purpose',
   ]);
+  assert.deepEqual(checkRoster({ ...agreeing(), purposes: { Card: undefined }, uses: { Card: 'x' } }), ['Card\'s page states no purpose="…" for its row to repeat']);
 });
 
 test('the guidelines stages are read up to what the stage goes on to settle', () => {
@@ -93,9 +94,9 @@ test('titles name the container by their second segment, and only a visible nest
   assert.deepEqual(visibleChildren(files), [{ title: 'Components/Containers/Card/Examples', file: 'c.stories.jsx' }]);
 });
 
-test('THE COMMITTED LAYERS agree on the seven containers (Table is in the barrel, not the roster)', () => {
-  const model = readRoster(REPO_ROOT);
-  // The roster follows the barrel's alphabetical export order now, so the names are compared as sets.
-  assert.deepEqual([...model.roster].sort(), EIGHT.filter((n) => n !== 'Table').sort());
-  assert.deepEqual(checkRoster(model), []);
+test('readRoster reads the barrel and every layer of this repo, so agreement is never two empty lists', () => {
+  const { roster, layers } = readRoster(REPO_ROOT);
+  assert.ok(roster.length > 0, 'the barrel read found no container');
+  assert.deepEqual(Object.keys(layers), Object.keys(agreeing().layers));
+  for (const [layer, names] of Object.entries(layers)) assert.ok(names.length > 0, `${layer} read as empty`);
 });

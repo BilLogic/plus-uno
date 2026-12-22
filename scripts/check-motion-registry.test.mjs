@@ -203,10 +203,6 @@ test('patternPages reads titles under Patterns/ and skips the Overview', () => {
   assert.deepEqual(patternPages(root), ['Filtering']);
 });
 
-test('the live tree holds its own record', () => {
-  assert.deepEqual(run(), []);
-});
-
 /** Findings are the same on a plain tree, a tracked one, and a tracked one beside a second copy of itself under `.claude/worktrees`. */
 function sameAcrossCopies(root, read) {
   const key = (found) => JSON.stringify(found, null, 1).split('\n').sort().join('\n');

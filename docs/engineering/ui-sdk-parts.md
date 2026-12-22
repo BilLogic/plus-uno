@@ -1,5 +1,6 @@
 ---
-embodiment: ide
+embodiment: all
+disclosure: reference
 summary: The PLUS component to use for each thing a person needs to do, the needs PLUS has no component for, and what to use for a ui-sdk component no PLUS component is built on.
 ---
 
@@ -65,6 +66,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
 | Drag on a canvas, connect, draw or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
 
+<!-- ide-only -->
 ## What imports can't say
 
 These ui-sdk components have no twin in the generated table, or one that would
@@ -91,3 +93,4 @@ differs from the rest of its component's.
 
 `scripts/ui-sdk-parts.test.mjs` fails when a name here is not a PLUS component,
 or when the installed ui-sdk ships a component neither table places.
+<!-- /ide-only -->

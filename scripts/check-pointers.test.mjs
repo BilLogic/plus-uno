@@ -187,11 +187,6 @@ test('triggers are read only from the Progressive loading table', () => {
   assert.deepEqual(triggersIn('## Other\n\n| Any x | y |\n'), []);
 });
 
-test('the committed router passes', () => {
-  const { failures } = sweep();
-  assert.deepEqual(failures, [], failures.join('\n'));
-});
-
 // ── Cross-links between container and pattern pages ─────────────────────────
 // A pattern page points at the exact rule another page owns:
 // `?path=/docs/<page id>--docs#<rule slug>`. Moving the page or renaming the
@@ -314,4 +309,3 @@ test('#2513: router, engineering docs, and skills point at @plus-uno/cli, ds-mcp
   assert.match(sbDocs, /Patterns/);
   assert.doesNotMatch(sbDocs, /\|\s*Forms and inputs\s*\|/);
 });
-

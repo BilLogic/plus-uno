@@ -197,6 +197,24 @@ export function audit(files) {
   return { undefinedTokens, interpolated: [...interpolated].sort(), defined: defined.size };
 }
 
+const COMPONENT_STYLES = /^design-system\/src\/components\/.*\.scss$/;
+
+/**
+ * Bare reads in a shipped component stylesheet of a name only something outside
+ * the library defines: Storybook, a prototype or ui-sdk. The library ships
+ * without them, so the declaration is dropped. A name nothing defines is
+ * `audit`'s, and is left out here.
+ *
+ * @returns {{name: string, file: string, line: number}[]}
+ */
+export function definedOutsideLibrary(files) {
+  const shipped = definitions(files.filter((f) => f.path.startsWith(LIBRARY_PREFIX)));
+  const anywhere = definitions(files);
+  return usages(files.filter((f) => COMPONENT_STYLES.test(f.path)))
+    .filter(({ name, bare }) => bare && !isInterpolated(name) && !shipped.has(name) && (anywhere.has(name) || EXTERNAL.has(name)))
+    .map(({ name, file, line }) => ({ name, file, line }));
+}
+
 /**
  * The WORDING of the ratchet's four verdicts. Counts may FALL and must never
  * RISE, and a name that is no longer used at all is itself reported — a baseline

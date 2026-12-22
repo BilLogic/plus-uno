@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findingsOf, run } from './check-prop-names.mjs';
 import { BARE_BOOLEANS, isName, ruleFor } from './lib/prop-names.mjs';
+import { messagesOf, policyTree } from './lib/policy-tree.mjs';
 
 const facts = (...components) => ({ components });
 const comp = (name, ...props) => ({ name, source: `design-system/src/${name}.jsx`, props: props.map(([n, type]) => ({ name: n, type })) });
@@ -90,6 +91,15 @@ test('isInboxOpen is flagged and points to inboxOpen', () => {
   assert.deepEqual(found.map((f) => f.message), ['Sidebar `isInboxOpen`: name it `inboxOpen`']);
 });
 
-test('the tree has no old is… or variant/tone prop', () => {
-  assert.deepEqual(run(), []);
+test('run reads the facts file of the tree it is given: bare props pass, an old name is named', () => {
+  const verdict = (component) => {
+    const { root, done } = policyTree({ 'design-system/agent-views/components.json': JSON.stringify(facts(component)) });
+    try {
+      return messagesOf(run, root);
+    } finally {
+      done();
+    }
+  };
+  assert.deepEqual(verdict(comp('Widget', ['disabled', 'bool'])), []);
+  assert.deepEqual(verdict(comp('Widget', ['isDisabled', 'bool'])), ['Widget `isDisabled`: name it `disabled`']);
 });

@@ -30,7 +30,7 @@ export const DS_SECTIONS: readonly DsSection[] = ["props", "usage", "practices",
 export type DsMcpPost = (url: string, init: RequestInit, timeoutMs?: number) => Promise<Response>;
 
 /** Why the hosted answer was not used. */
-export type DsMcpMiss = "no-key" | "budget" | "timeout" | "http" | "error";
+export type DsMcpMiss = "no-key" | "budget" | "timeout" | "http" | "error" | "no-topic" | "no-file";
 
 export type DsMcpResult = { ok: true; text: string } | { ok: false; reason: DsMcpMiss; detail: string };
 
@@ -39,6 +39,8 @@ export interface DsMcpClient {
   find(query: string): Promise<DsMcpResult>;
   /** `ds_get`: the full record of one name, or one section of it. */
   get(name: string, section?: DsSection): Promise<DsMcpResult>;
+  /** `ds_guide`: one guide topic. */
+  guide(topic: string): Promise<DsMcpResult>;
 }
 
 export interface DsMcpDeps {
@@ -101,5 +103,15 @@ export function dsMcpClient(deps: DsMcpDeps): DsMcpClient {
   return {
     find: (query) => call("ds_find", { query }),
     get: (name, section) => call("ds_get", { names: [name], ...(section ? { section } : {}) }),
+    guide: async (topic) => {
+      const answer = await call("ds_guide", { topic });
+      if (!answer.ok) return answer;
+      // A release from before the topic existed lists the topics it has, or answers with another whose word it saw.
+      const opening = answer.text.slice(0, 300).toLowerCase();
+      const known = !opening.startsWith("no guideline ") && opening.includes(topic.split(" ")[0]!);
+      // `guideUiSdk` in scripts/lib/ui-sdk-skill.mjs words this answer.
+      if (answer.text.includes("'s skill has no file \"")) return miss("no-file", "the skill has no such file");
+      return known ? answer : miss("no-topic", "the released lookup has no such topic");
+    },
   };
 }
