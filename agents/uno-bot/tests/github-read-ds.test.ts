@@ -101,14 +101,16 @@ test("the query is classified from the built-in facts alone: a token role, a get
   assert.equal(classifyDsQuery("choose many options from a list", facts).kind, "find");
 });
 
-test("a section reaches ds_get as practices, under its old name examples too", async () => {
+test("a section reaches ds_get by name, practices under its old name examples too", async () => {
   const { calls, client } = fakeClient({ ok: true, text: "x" });
   const deps = { ds: client } as unknown as GithubReadDeps;
   await readGithub({ lookup: "Modal", section: "practices" }, deps);
   await readGithub({ lookup: "Modal", section: "examples" }, deps);
+  await readGithub({ lookup: "Modal", section: "behavior" }, deps);
   assert.deepEqual(calls, [
     { tool: "get", arg: "Modal", section: "practices" },
     { tool: "get", arg: "Modal", section: "practices" },
+    { tool: "get", arg: "Modal", section: "behavior" },
   ]);
 });
 

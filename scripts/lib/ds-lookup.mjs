@@ -56,6 +56,7 @@ import { componentContext, contextLines, contextList, guideSlug } from './compon
 import { contextOf, escapes, expandPaths } from '../check-ds-usage.mjs';
 import { BARRELS, loadFacts } from './ds-facts.mjs';
 import { createPageFinder, foldedViewOf, pageText, readDocsPage, sectionText, withoutFolded } from './docs-page.mjs';
+import { SDK_PART_DOCS, UNDERNEATH, gapFor, partLines, partsNamed, readUiSdkFacts } from './ui-sdk-behavior.mjs';
 import { FIND_TUNING, STOPWORDS, createRanker, rootOf, tokenize } from './ds-rank.mjs';
 import { INSTALL_FOLDER } from './ds-add.mjs';
 import { readIconLists } from './icon-lists.mjs';
@@ -283,13 +284,6 @@ export function speaksTokens(query) {
 }
 const SECTIONS = ['props', 'usage', 'practices', 'a11y', 'behavior', 'figma'];
 
-const SDK_PART_DOCS = 'node_modules/@ui-sdk/react/docs/components';
-
-/** The installed ui-sdk page of each `react/<part>` a Behavior block names; a part without a page of its own is left out. */
-const sdkDocsOf = (behavior, root) =>
-  [...new Set([...(behavior ?? '').matchAll(/`react\/([a-z-]+)`/g)].map((m) => `${SDK_PART_DOCS}/${m[1]}.md`))].filter((rel) =>
-    fs.existsSync(path.join(root, rel)),
-  );
 /** A page section as `get` prints it: its heading, then its text. */
 const headed = (page, title) => {
   const text = sectionText(page, title);
@@ -608,6 +602,7 @@ export function buildDsIndex(root) {
     topics,
     guides,
     rules,
+    uiSdk: readUiSdkFacts(root),
   };
 }
 
@@ -629,6 +624,8 @@ function loadDsIndex(root, { buildIndex = false } = {}) {
 export function createLookup(root, { readPaths = true, aliases = true, iconMetadata = null, consumerRoot = root, buildIndex = false } = {}) {
   const index = loadDsIndex(root, { buildIndex });
   const features = { ...featuresOf(index), uiSdk: fs.existsSync(path.join(root, PLUS_PAGES[0])) };
+  /** ui-sdk's facts, only where PLUS's rules for it are there to read them by. */
+  const sdk = features.uiSdk ? index.uiSdk ?? null : null;
   /** Whether a word an example call uses ("filter", "layout") resolves to a guide topic the index has. */
   const hasTopic = (word) => !!index.topics?.[TOPIC_ALIASES[word] ?? word];
   const records = index.entries;
@@ -1055,6 +1052,10 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     }
     for (const row of exact) push(row);
     for (const row of notHereLane(c)) push(row);
+    // PLUS has no component for it, and ui-sdk has the part: say so, unless the query is a PLUS name. An alias (context menu) can still leave a need open.
+    const isName = exact.some((r) => r.kind !== 'not-here' && tokenize(r.name).join(' ') === tokenize(q).join(' '));
+    const gap = sdk && !isName ? gapFor(c.ql, sdk.gaps) : null;
+    if (gap) push({ kind: 'ui-sdk', name: gap.names.join(', '), names: gap.names, need: gap.need, next: 'ds_guide("ui-sdk")' });
     // The band is scored before the token lane: its best score decides how many token steps lead.
     const { top, band } = rankedBand(c);
     for (const row of tokenLane(c, top)) push(row);
@@ -1142,6 +1143,21 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     return near.length ? `${owner.name}.${propName} takes no "${value}". Nearest: ${near.join(', ')}.` : `${owner.name}.${propName} takes ${(prop.values ?? []).join(', ') || 'another kind of value'}; ds_get("${owner.name}.${propName}") has it.`;
   }
 
+  /** A ui-sdk part PLUS has no component for, asked for by its own name: its facts. */
+  function uiSdkPart(name) {
+    const gap = sdk?.parts[name] && sdk.gaps.find((g) => !g.partly && g.names.includes(name));
+    if (!gap) return null;
+    const { version, parts } = sdk;
+    return {
+      name,
+      status: 'exists',
+      kind: 'ui-sdk',
+      import: null,
+      uiSdk: { version, parts: { [name]: parts[name] } },
+      text: `# ${name} (ui-sdk ${version})\n\nPLUS has no component for this. ${parts[name].summary} Build on \`@ui-sdk/react/${name}\`: ds_guide("ui-sdk").\n\n${partLines(name, sdk)}\n`,
+    };
+  }
+
   function getOne(name, section) {
     if (name.startsWith('--')) {
       const [token] = facts.tokens(name);
@@ -1149,7 +1165,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       return { ...token, use: token.replacement.map((r) => ({ name: r })), next: token.status === 'exists' ? null : 'Use the replacement; ds_tokens lists its role.' };
     }
     const a = resolveName(name);
-    if (a.status === 'unknown') return { name, status: 'unknown', next: unknownNext(name) };
+    if (a.status === 'unknown') return uiSdkPart(name) ?? { name, status: 'unknown', next: unknownNext(name) };
     if (a.status !== 'exists') {
       return { name: a.name, status: a.status, why: a.why, use: a.replacement.map(brief), next: 'Use the replacement: ds_get it for its props.' };
     }
@@ -1186,12 +1202,15 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       record.text = section
         ? [`# ${a.name}`, a.import, ...(section !== 'a11y' && usedIn ? [`**Used in:** ${usedIn}`] : []), ...(section !== 'a11y' && governedBy ? [`**Governed by:** ${governedBy}`] : []), sectionsOf(text, SECTION_TITLES[section]) ?? `## ${section}\n\n${section === 'behavior' ? 'No ui-sdk component and nothing interactive of its own.' : 'None in the generated doc.'}`].join('\n\n') + '\n'
         : text;
+      const named = partsNamed(homeName, record.behavior, sdk);
       if (section === 'behavior') {
-        const docs = sdkDocsOf(record.behavior, root);
-        if (docs.length) {
-          record.sdkDocs = docs;
-          record.text += `\n**How the ui-sdk component works:** ${docs.map((d) => `\`${d}\``).join(', ')}. Building on it: \`docs/engineering/ui-sdk.md\`.\n`;
+        if (named.length) {
+          record.uiSdk = { version: sdk.version, parts: Object.fromEntries(named.map((n) => [n, sdk.parts[n]])) };
+          record.sdkDocs = named.map((n) => `${SDK_PART_DOCS}/${n}.md`);
+          record.text += `\n${UNDERNEATH}\n\n${named.map((n) => partLines(n, sdk)).join('\n\n')}\n\n**How the ui-sdk component works:** ${record.sdkDocs.map((d) => `\`${d}\``).join(', ')}. Building on it: \`docs/engineering/ui-sdk.md\`.\n`;
         }
+      } else if (!section && named.length) {
+        record.text = `${record.text.trimEnd()}\n\nKeys, states and events of ${named.map((n) => `\`${n}\``).join(', ')}, from ui-sdk ${sdk.version}: section "behavior".\n`;
       }
     } else record.next = 'Next: ds_tokens for the roles you style; ds_check once the code is written.';
     return record;
@@ -1429,6 +1448,7 @@ function renderFind(r) {
     if (x.kind === 'token') return `${pad('token', 10)}${x.name}  ${shortSummary(x.intent) ?? ''}`.trimEnd();
     if (x.kind === 'reference') return `${pad('reference', 10)}${x.name}  → ${x.file}#${x.export}\n          ${x.url}`;
     if (['container', 'pattern'].includes(x.kind) && x.doc) return `${pad(x.kind, 10)}${x.name}  → ${x.next}`;
+    if (x.kind === 'ui-sdk') return `${pad('ui-sdk', 10)}${x.name}  not in PLUS: ${x.need} → ${x.next}`;
     if (x.kind === 'guide') return `${pad('guide', 10)}${x.name}  → ${x.next}`;
     if (x.kind === 'icon') return `${pad('icon', 10)}${x.name}${x.status === 'pro' ? `  PRO: ${x.why}` : ''}`;
     const { usedIn, governedBy } = r.backEdges?.[x.name] ?? {};
