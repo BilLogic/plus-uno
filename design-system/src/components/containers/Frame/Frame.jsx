@@ -216,14 +216,17 @@ const Frame = ({
     }, [defaultOpen]);
     const [peek, setPeek] = useState(false);
 
-    const layout = useMemo(() => resolveFrameLayout({
-        frameWidth,
-        panelWidth,
-        sidebar: hand === null ? { open: defaultOpen, setBy: 'default' } : { open: hand, setBy: 'hand' },
-        sidebarPeek: peek,
-        chatMode: panelOpen ? 'panel' : 'popup',
-        panelKind,
-    }), [frameWidth, panelWidth, hand, defaultOpen, peek, panelOpen, panelKind]);
+    const [layout, panelOpensAs] = useMemo(() => {
+        const resolve = (chatMode) => resolveFrameLayout({
+            frameWidth,
+            panelWidth,
+            sidebar: hand === null ? { open: defaultOpen, setBy: 'default' } : { open: hand, setBy: 'hand' },
+            sidebarPeek: peek,
+            chatMode,
+            panelKind,
+        });
+        return [resolve(panelOpen ? 'panel' : 'popup'), resolve('panel').panel];
+    }, [frameWidth, panelWidth, hand, defaultOpen, peek, panelOpen, panelKind]);
 
     const narrow = frameWidth < FRAME_LAYOUT.dockMin;
     // The page width everything inside reads for its narrow form (Tabs, and Section next).
@@ -600,9 +603,10 @@ const Frame = ({
         open: panelOpen,
         setOpen: setPanelOpen,
         state: panelOpen ? panelState : 'none',
+        opensAs: panelOpensAs,
         width: layout.panelWidth,
         panelId,
-    } : null), [hasPanel, panelOpen, setPanelOpen, panelState, layout.panelWidth, panelId]);
+    } : null), [hasPanel, panelOpen, setPanelOpen, panelState, panelOpensAs, layout.panelWidth, panelId]);
 
     const lastPanelLook = useRef({ mode: panelCanDock(panelKind) ? 'docked' : 'overlay', width: panelWidth, narrow });
     const prevPanelLiveRef = useRef(panelPeekShown ? 'peek' : panelState);

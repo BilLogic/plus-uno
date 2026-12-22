@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 
 import {
-    Button, Heading, Icon, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, SectionMessage, StatusTag, VisuallyHidden,
+    Button, Heading, Icon, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, SectionMessage, StatusTag, usePanelControl, VisuallyHidden,
 } from '@/components';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { PLAN_ENTRY } from '@/lib/agentReview';
@@ -26,26 +26,33 @@ const changeShape = PropTypes.shape({ id: PropTypes.string.isRequired });
 const NOT_SET = 'Not set';
 
 /**
- * Takes the agent's plan and says what each decision did. Draw it once, for as
+ * Takes the agent's plan and says what each decision did. Draw it once, in the
+ * Page of the Frame whose Panel has the list, for as
  * long as the page is open: it holds no picture, only the words a screen
  * reader hears.
  */
-export const AgentReviewStatus = ({ review }) => useAgentLayer(
-    {
-        name: PLAN_ENTRY,
-        state: {
-            isOpen: review.isReviewing,
-            isWaiting: review.isWaiting,
-            left: review.left.length,
-            saved: review.saved,
-            outOfDate: review.changes.filter((change) => change.state === 'outdated').length,
+export const AgentReviewStatus = ({ review }) => {
+    // How the list would open decides whether it can show beside what a person is typing.
+    const { panelRef } = review;
+    const panel = usePanelControl();
+    useEffect(() => { panelRef.current = panel; }, [panelRef, panel]);
+    return useAgentLayer(
+        {
+            name: PLAN_ENTRY,
+            state: {
+                isOpen: review.isReviewing,
+                isWaiting: review.isWaiting,
+                left: review.left.length,
+                saved: review.saved,
+                outOfDate: review.changes.filter((change) => change.state === 'outdated').length,
+            },
+            actions: { proposeChanges: (changes) => review.propose(changes) },
         },
-        actions: { proposeChanges: (changes) => review.propose(changes) },
-    },
-    <span role="status" aria-label="Changes to review" className="visually-hidden" data-agent-confirm="Opens changes for a person to review">
-        {review.said}
-    </span>,
-);
+        <span role="status" aria-label="Changes to review" className="visually-hidden" data-agent-confirm="Opens changes for a person to review">
+            {review.said}
+        </span>,
+    );
+};
 
 AgentReviewStatus.propTypes = { review: reviewShape.isRequired };
 

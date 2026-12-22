@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { askPerson, Button, ButtonItem, Modal, DropdownMenu } from '@/components';
+import { askPerson, Button, ButtonItem, Modal, DropdownMenu, PromptInput } from '@/components';
 import { startAgentBridge } from '@/lib/agentBridge';
 import { useAgentReview } from '@/lib/agentReview';
 import { ATTENDANCE_REVIEW } from './toolkit/session/attendanceReview.js';
@@ -353,6 +353,39 @@ describe.each(['table', 'list'])('a plan that arrives while a person is busy, fo
         expect(button('Elsewhere'), 'where they went').toHaveFocus();
     });
 
+    it('a question asked in a composer: the plan shows, and the next letter still lands there', async () => {
+        const agent = start();
+        const user = userEvent.setup();
+        let asked;
+        render(<><PromptInput label="Message" onSubmit={() => { asked = Promise.resolve().then(() => propose(agent)); }} /><Host view={view} /></>);
+        const box = screen.getByLabelText('Message');
+        await user.type(box, 'Mark who joined{Enter}');
+        await act(async () => { expect((await asked).ok).toBe(true); });
+        await waitFor(() => expect(isOpen()).toBe(true));
+        await act(() => new Promise((done) => { setTimeout(done, 400); }));
+        expect(box).toHaveFocus();
+        await user.keyboard('t');
+        expect(box).toHaveValue('t');
+    });
+
+    it('a half-written note: the plan shows after a pause, with the note and focus as they were', async () => {
+        const { user, held } = await arrive(typing);
+        await waitFor(() => expect(isOpen()).toBe(true), { timeout: 4000 });
+        await act(() => new Promise((done) => { setTimeout(done, 400); }));
+        expect(held).toHaveFocus();
+        await user.keyboard(' late');
+        expect(held).toHaveValue('Ben is late');
+    }, 10000);
+
+    it('never shows while they keep typing', async () => {
+        const { user } = await arrive(typing);
+        for (let i = 0; i < 7; i += 1) {
+            await act(() => new Promise((done) => { setTimeout(done, 500); }));
+            await user.keyboard('a');
+            expect(isOpen()).toBe(false);
+        }
+    }, 10000);
+
     it('waits while a menu is open', async () => {
         const { user } = await arrive((u) => u.click(button('More')));
         await stays();
@@ -417,6 +450,19 @@ describe.each(['table', 'list'])('a plan that arrives while a person is busy, fo
 });
 
 describe('focus as the table changes shape', () => {
+    it('a plan waits for as long as a field in that table has focus, even an empty one', async () => {
+        const agent = start();
+        render(<Host />);
+        const field = document.createElement('input');
+        screen.getByRole('table', { name: 'Students' }).rows[1].cells[0].append(field);
+        act(() => field.focus());
+        await act(async () => { await propose(agent); });
+        await act(() => new Promise((done) => { setTimeout(done, 2800); }));
+        expect(screen.queryByRole('button', { name: 'Undo all' })).toBeNull();
+        act(() => { field.remove(); });
+        await waitFor(() => expect(button('Undo all')).toBeInTheDocument());
+    }, 10000);
+
     it('goes to the first name when the control that had it is gone', async () => {
         const agent = start();
         render(<Host />);

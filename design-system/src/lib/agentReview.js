@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { assistantName } from './assistantName';
-import { isFocusNowhere, isPersonBusy, oncePersonIsFree } from './personBusy';
+import { isFocusNowhere, isPersonBusy, oncePersonIsFree, watchTyping } from './personBusy';
 
 /**
  * One plan of an agent's changes, and a person's decision on each. The table
@@ -171,7 +171,8 @@ const newsOf = (was, changes, valueOf) => {
  * `ReviewList`; the plan itself picks which of the two draws it.
  *
  * A plan never interrupts a person. While they type or have something open it
- * waits, then is checked again before it shows.
+ * waits, then is checked again before it shows. A pause ends typing, unless
+ * showing the plan would take the field they are in.
  *
  * Every function here answers for a person, so a control that calls one sits
  * inside `data-agent-hidden`: an agent can neither read it nor press it.
@@ -195,6 +196,20 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     // A plan that arrived while the person was busy.
     const waiting = useRef(null);
     const [isWaiting, setIsWaiting] = useState(false);
+    // The Frame's Panel around the list, which `AgentReviewStatus` fills in; null outside a Frame.
+    const panelRef = useRef(null);
+    useEffect(watchTyping, []);
+    /** Whether the person is busy, given where these changes would show. */
+    const isBusyFor = useCallback((changes) => {
+        const inTable = viewOf(changes, latest.current.tableIds) === 'table';
+        const panel = panelRef.current;
+        return isPersonBusy({
+            // The table changes shape around it.
+            removes: (field) => inTable && Boolean(field.closest('table')),
+            // The list floats over the page, or takes the place of what is in the Panel.
+            covers: (field) => !inTable && Boolean(panel) && (panel.opensAs === 'overlay' || Boolean(document.getElementById(panel.panelId)?.contains(field))),
+        });
+    }, []);
 
     // Focus moves once the change has drawn: to a change's name, or to the result.
     // When no press of theirs did it, focus moves only if it is on nothing.
@@ -240,11 +255,12 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         now.plan = { changes, view, takesFocus: isFocusNowhere() };
         setPlan(now.plan);
         setSaid(`${plural(left.length)} from ${assistant} to check. Nothing is saved yet.`);
-        // The list is in the Frame's Panel, which moves focus itself.
-        if (view === 'table') goTo.current = { id: left[0].id, onlyIfLost: true };
+        goTo.current = { id: left[0].id, onlyIfLost: true };
     }, [assistant]);
 
-    useEffect(() => (isWaiting ? oncePersonIsFree(() => show(waiting.current)) : undefined), [isWaiting, show]);
+    useEffect(() => (isWaiting
+        ? oncePersonIsFree(() => show(waiting.current), () => isBusyFor(waiting.current.changes))
+        : undefined), [isWaiting, show, isBusyFor]);
 
     const actions = useMemo(() => {
         const now = () => latest.current;
@@ -339,7 +355,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 if (now().plan?.changes.some(isOpen)) throw new Error('A person is already reviewing a plan. Wait until they finish.');
                 if (waiting.current) throw new Error('A plan is already waiting for the person. Wait until they have answered it.');
                 const next = readPlan(given, now());
-                if (isPersonBusy()) {
+                if (isBusyFor(next.changes)) {
                     waiting.current = next;
                     setIsWaiting(true);
                     return `The person is busy, so the plan is waiting for them. ${plural(next.changes.length)} will show when they finish. Nothing is saved until they keep it.`;
@@ -348,7 +364,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 return `The person is reviewing ${plural(next.changes.length)}. Nothing is saved until they keep it.`;
             },
         };
-    }, [settle, show]);
+    }, [settle, show, isBusyFor]);
 
     // A person's edit wins over the plan, open or waiting.
     useEffect(() => {
@@ -428,5 +444,6 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             ].filter(Boolean).join('. ');
         },
         refFor,
+        panelRef,
     };
 };

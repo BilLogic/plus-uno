@@ -73,6 +73,9 @@ export const BesidePageSmallScreen = {
     },
 };
 
+// docs-literal: a screen wide enough to dock the Panel, which no token holds.
+const WIDE = { options: { wide: { name: 'Wide', styles: { width: '1280px', height: '800px' } } } };
+
 const handOver = { current: null };
 const Arriving = () => (
     <>
@@ -80,6 +83,8 @@ const Arriving = () => (
         <BesideThePage initialChanges={null} proposeRef={handOver} />
     </>
 );
+/** The chat and the list take turns in the Panel, as they do where the person asks there. */
+const Asking = () => <BesideThePage initialChanges={null} proposeRef={handOver} chat={<TextField label="Message" />} />;
 const isListOpen = (page) => page.queryByRole('button', { name: 'Undo all' }) !== null;
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
@@ -87,7 +92,7 @@ const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 export const BesidePageLeavesFocus = {
     name: 'Beside the page, a person is elsewhere',
     tags: ['test'],
-    parameters: { layout: 'fullscreen', viewport: { options: { wide: { name: 'Wide', styles: { width: '1280px', height: '800px' } } } } }, // docs-literal: a screen wide enough to dock the Panel
+    parameters: { layout: 'fullscreen', viewport: WIDE },
     globals: { viewport: { value: 'wide' } },
     render: () => <Arriving />,
     play: async ({ canvasElement }) => {
@@ -113,12 +118,49 @@ export const BesidePageWaits = {
         const note = page.getByLabelText('Note');
         await userEvent.type(note, 'Ben is');
         handOver.current(CHANGES);
-        await wait(700);
+        // Longer than the pause that ends typing: the list would cover the note.
+        await wait(2800);
         await expect(isListOpen(page)).toBe(false);
+        await expect(note).toHaveFocus();
         await userEvent.type(note, ' late');
         await expect(note).toHaveValue('Ben is late');
         note.blur();
         await waitFor(() => expect(isListOpen(page)).toBe(true));
+        await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
+    },
+};
+
+/** On a small screen an empty box does not hold the plan back: they asked, so the list opens on the first name. */
+export const BesidePageAsked = {
+    name: 'Beside the page, a person has asked',
+    tags: ['test'],
+    parameters: { layout: 'fullscreen', viewport: SMALL },
+    globals: { viewport: { value: 'small' } },
+    render: () => <Arriving />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        page.getByLabelText('Note').focus();
+        handOver.current(CHANGES);
+        await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
+    },
+};
+
+/** Where the list takes the chat's place, a half-written message holds the plan back and an empty box does not. */
+export const BesidePageReplacesChat = {
+    name: 'Beside the page, in place of the chat',
+    tags: ['test'],
+    parameters: { layout: 'fullscreen', viewport: WIDE },
+    globals: { viewport: { value: 'wide' } },
+    render: () => <Asking />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        const box = await page.findByLabelText('Message');
+        await userEvent.type(box, 'And');
+        handOver.current(CHANGES);
+        await wait(2800);
+        await expect(isListOpen(page)).toBe(false);
+        await expect(box).toHaveFocus();
+        await userEvent.clear(box);
         await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
     },
 };

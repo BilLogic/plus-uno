@@ -9,15 +9,59 @@ const isTypedIn = (el) => {
     return el.localName === 'textarea' || Boolean(el.closest('[contenteditable]:not([contenteditable="false"])'));
 };
 
+const hasText = (field) => Boolean((field.value ?? field.textContent).trim());
+
+/** A pause this long after the last key ends typing. */
+const PAUSE = 2000;
+
+let lastKeyAt = -Infinity;
+let composedIn = null;
+const onKey = () => { lastKeyAt = Date.now(); };
+const onCompose = (event) => { composedIn = event.type === 'compositionstart' ? event.target : null; };
+const HEARD = { keydown: onKey, input: onKey, compositionstart: onCompose, compositionend: onCompose };
+let watchers = 0;
+
+/**
+ * Notes when a person last pressed a key, which `isPersonBusy` reads. What is
+ * in a field before anyone watched counts as just typed.
+ * @returns {() => void} stops watching
+ */
+export const watchTyping = () => {
+    if (watchers === 0) {
+        onKey();
+        Object.entries(HEARD).forEach(([type, listen]) => document.addEventListener(type, listen, true));
+    }
+    watchers += 1;
+    return () => {
+        watchers -= 1;
+        if (watchers === 0) Object.entries(HEARD).forEach(([type, listen]) => document.removeEventListener(type, listen, true));
+    };
+};
+
+const never = () => false;
+
+const isTyping = (field, { removes, covers }) => {
+    if (!isTypedIn(field)) return false;
+    if (field === composedIn || removes(field)) return true;
+    // An empty field is a message already sent, or not begun.
+    return hasText(field) && (covers(field) || Date.now() - lastKeyAt < PAUSE);
+};
+
 /**
  * Whether a person is in the middle of something an agent must not disturb:
- * focus in a text field, a menu, popup, floating Panel or Modal open, a press
- * under way, or a tab they are not looking at.
+ * typing, a menu, popup, floating Panel or Modal open, a press under way, or a
+ * tab they are not looking at.
+ *
+ * Typing ends with a 2-second pause, so what comes next must leave focus in
+ * the field. Where it can't, say so: `covers(field)` holds it back while the
+ * field has text, and `removes(field)` for as long as the field has focus.
+ *
+ * @param {{ removes?: (field: Element) => boolean, covers?: (field: Element) => boolean }} [effect] what showing it would do to the focused field
  */
-export const isPersonBusy = () => typeof document !== 'undefined' && (
+export const isPersonBusy = ({ removes = never, covers = never } = {}) => typeof document !== 'undefined' && (
     document.visibilityState === 'hidden'
     || isAnythingOpen()
-    || isTypedIn(document.activeElement)
+    || isTyping(document.activeElement, { removes, covers })
     || document.documentElement.matches(':active')
 );
 
@@ -29,12 +73,14 @@ const LOOK_EVERY = 200;
 /**
  * Calls `run` once the person has been free for two looks in a row: a press
  * has landed and a closed Modal has given focus back by then.
+ * @param {() => void} run
+ * @param {() => boolean} [isBusy]
  * @returns {() => void} stops waiting
  */
-export const oncePersonIsFree = (run) => {
+export const oncePersonIsFree = (run, isBusy = isPersonBusy) => {
     let wasFree = false;
     const timer = setInterval(() => {
-        const isFree = !isPersonBusy();
+        const isFree = !isBusy();
         if (isFree && wasFree) {
             clearInterval(timer);
             run();
