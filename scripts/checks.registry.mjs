@@ -843,7 +843,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-build-load.mjs',
-    guards: 'the total bytes of the always-loaded and mandatory docs on the coded-build path, ratcheted so the ceiling can only fall.',
+    guards: 'the docs a coded build starts from being there. It also reports how many bytes a coded build loads and which files grew, and passes.',
   },
   {
     name: 'test:scripts',

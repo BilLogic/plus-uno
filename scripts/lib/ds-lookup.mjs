@@ -1181,13 +1181,13 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     }
     if (text) {
       record.text = section
-        ? [`# ${a.name}`, a.import, ...(section !== 'a11y' && usedIn ? [`**Used in:** ${usedIn}`] : []), ...(section !== 'a11y' && governedBy ? [`**Governed by:** ${governedBy}`] : []), sectionsOf(text, SECTION_TITLES[section]) ?? `## ${section}\n\n${section === 'behavior' ? 'No ui-sdk part and nothing interactive of its own.' : 'None in the generated doc.'}`].join('\n\n') + '\n'
+        ? [`# ${a.name}`, a.import, ...(section !== 'a11y' && usedIn ? [`**Used in:** ${usedIn}`] : []), ...(section !== 'a11y' && governedBy ? [`**Governed by:** ${governedBy}`] : []), sectionsOf(text, SECTION_TITLES[section]) ?? `## ${section}\n\n${section === 'behavior' ? 'No ui-sdk component and nothing interactive of its own.' : 'None in the generated doc.'}`].join('\n\n') + '\n'
         : text;
       if (section === 'behavior') {
         const docs = sdkDocsOf(record.behavior, root);
         if (docs.length) {
           record.sdkDocs = docs;
-          record.text += `\n**How the ui-sdk part works:** ${docs.map((d) => `\`${d}\``).join(', ')}. Building on it: \`docs/engineering/ui-sdk.md\`.\n`;
+          record.text += `\n**How the ui-sdk component works:** ${docs.map((d) => `\`${d}\``).join(', ')}. Building on it: \`docs/engineering/ui-sdk.md\`.\n`;
         }
       }
     } else record.next = 'Next: ds_tokens for the roles you style; ds_check once the code is written.';

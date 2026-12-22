@@ -113,6 +113,20 @@ function endOfTemplate(text, start) {
   return -1;
 }
 
+/** A quote where a value can start; an apostrophe in JSX text is not one. */
+const VALUE_QUOTE = /["'`](?<=(?:[=(,:[{?+&|;]|=>|\breturn)\s*.)/g;
+
+/** The `[start, end)` of every string and template literal. */
+export function stringsOf(text) {
+  const out = [];
+  for (const { index, 0: quote } of text.matchAll(VALUE_QUOTE)) {
+    if (index < (out.at(-1)?.[1] ?? 0)) continue;
+    const end = quote === '`' ? endOfTemplate(text, index) : endOfString(text, index);
+    if (end !== -1) out.push([index, end]);
+  }
+  return out;
+}
+
 const TAG_START = /<([A-Za-z_$][\w$]*(?:\.[\w$]+)*)/g;
 const ATTR_NAME = /[A-Za-z_$][\w$:.-]*/y;
 const NUMBER = /^-?\d+(?:\.\d+)?$/;

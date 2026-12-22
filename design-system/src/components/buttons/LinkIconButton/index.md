@@ -164,7 +164,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `IconButton`.
+No ui-sdk component of its own. Composes: `IconButton`.
 States: `isSelected`.
 Events: `onClick`.
 

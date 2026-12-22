@@ -165,6 +165,7 @@ const RaisedModal = () => {
                 <Button text="Clear chat" onClick={() => setOpen(true)} />
             </Popup>
             <Modal
+                type="confirm"
                 open={open}
                 title="Clear this chat?"
                 body="The popup stays open under this Modal."

@@ -133,7 +133,7 @@ export const TutorRecordPageBody = ({
     }, [profileState]);
 
     // Modal focus management refs
-    const confirmButtonRef = useRef(null);
+    const keepButtonRef = useRef(null);
     const openerRef = useRef(null);
     const moreButtonRef = useRef(null);
 
@@ -703,8 +703,9 @@ export const TutorRecordPageBody = ({
 
             {/* Remove Tutor Confirmation Modal */}
             {isModalOpen && (
-                <FrameModalLayer onClose={handleKeepTutor} initialFocus={() => confirmButtonRef.current}>
+                <FrameModalLayer onClose={handleKeepTutor} initialFocus={() => keepButtonRef.current}>
                     <Modal
+                        type="confirm"
                         open
                         inline
                         screenWidth="100%"
@@ -716,12 +717,12 @@ export const TutorRecordPageBody = ({
                         footer={(
                             <FooterActions>
                                 <Button
+                                    ref={keepButtonRef}
                                     appearance="default"
                                     text="Keep tutor"
                                     onClick={handleKeepTutor}
                                 />
                                 <Button
-                                    ref={confirmButtonRef}
                                     appearance="danger"
                                     text={isRemoveFailed ? 'Try again' : 'Remove tutor'}
                                     onClick={handleConfirmRemove}

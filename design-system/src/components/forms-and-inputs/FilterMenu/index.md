@@ -151,7 +151,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `Button`, `Checkbox`, `Fieldset`, `IconButton`, `Popup`.
+No ui-sdk component of its own. Composes: `Button`, `Checkbox`, `Fieldset`, `IconButton`, `Popup`.
 States: `open`, `defaultOpen`.
 Events: `onApply`, `onOpenChange`.
 

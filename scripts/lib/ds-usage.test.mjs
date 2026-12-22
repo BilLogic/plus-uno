@@ -554,7 +554,7 @@ test('patterns: importing container and pattern motion helpers from @/components
     }
     });
 
-    test('ds/no-raw-control: raw form controls and clickable divs fail outside a ui-sdk part', () => {
+    test('ds/no-raw-control: raw form controls and clickable divs fail outside a ui-sdk component', () => {
     const found = escapesIn(
     {
       path: 'prototypes/x/src/App.jsx',

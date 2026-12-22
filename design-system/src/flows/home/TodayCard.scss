@@ -1,0 +1,4 @@
+// Back-to-back sessions touch. The focused pill is drawn over the next one, so its whole ring shows.
+.plus-today-session:focus-visible {
+    z-index: 1;
+}

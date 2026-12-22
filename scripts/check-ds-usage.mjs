@@ -33,6 +33,9 @@
  *                count may fall and never rise, and a file the baseline does
  *                not hold starts at zero. `check:harness` runs this way.
  *   --json       the same findings as data.
+ *   --fix        first rewrite each ui-sdk import that has one clear PLUS twin
+ *                (`lib/ds-twins.mjs`), then check. What it can't map stays in
+ *                the file and in the findings. Combines with any of the three.
  *   --update     re-record the baseline from `--all`; refuses to write a rise.
  *
  * A warn-level rule prints and never fails, and the baseline does not hold it.
@@ -48,6 +51,7 @@ import path from 'node:path';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT, SHARED_UI_ROOTS, SOURCE_ROOTS, loadFacts } from './lib/ds-facts.mjs';
+import { PARTS_TABLE, TWIN_TABLE, swapTwins, twinsFrom } from './lib/ds-twins.mjs';
 import { contextFrom, docLink, escapesIn, isDsStyle, pagesOf } from './lib/ds-usage.mjs';
 import { readIconLists } from './lib/icon-lists.mjs';
 import { byRoot, isEntry } from './lib/findings.mjs';
@@ -89,6 +93,12 @@ function freeIconLists(repoRoot) {
   return { freeRegular: regular, freeIcons: solid.size ? { solid, brands } : null };
 }
 
+/** The PLUS twins, from the two tables people read; a project without those pages has none to name. */
+function readTwins(repoRoot) {
+  const page = (rel) => (fs.existsSync(path.join(repoRoot, rel)) ? fs.readFileSync(path.join(repoRoot, rel), 'utf8') : '');
+  return twinsFrom(page(TWIN_TABLE), page(PARTS_TABLE));
+}
+
 /** The design-system facts and every declared custom property, read once per repo root. */
 export const contextOf = byRoot((repoRoot) => {
   const facts = loadFacts(repoRoot);
@@ -105,6 +115,7 @@ export const contextOf = byRoot((repoRoot) => {
     exported: facts.importable,
     barrels: facts.barrels,
     placements: facts.placements,
+    twins: readTwins(repoRoot),
     inventions: facts.notHere().filter((r) => r.kind === 'component').map((r) => ({ ...r, not: r.not.replace(/\s*\(.*$/, '') })),
   });
 });
@@ -216,6 +227,22 @@ function exampleEscapes(file, ctx) {
   });
 }
 
+/**
+ * Rewrite, in the files, each ui-sdk import that has one clear PLUS twin.
+ * @returns {{file: string, sdk: string, name: string, left: string[]}[]}
+ */
+export function fixFiles(repoRoot, files, factsRoot = repoRoot) {
+  const ctx = contextOf(factsRoot);
+  return files.flatMap((rel) => {
+    const { text, swaps } = swapTwins(read(repoRoot, rel), ctx);
+    if (swaps.length) fs.writeFileSync(path.join(repoRoot, rel), text);
+    return swaps.map((swap) => ({ file: rel, ...swap }));
+  });
+}
+
+/** A finding's fix, with the command that makes it. `ds check` and `ds_check` run where that command may not be. */
+export const fixOf = (f) => `${f.fix}${f.fixable ? ' (`npm run check:ds-usage -- --fix` makes the swap)' : ''}`;
+
 const keyOf = (f) => `${f.rule} ${f.file}`;
 
 /** `<rule> <path>` -> count of fail-level escapes. */
@@ -258,7 +285,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   const findings = verdict.blocking.map((f) => ({
     file: f.file,
     line: f.line,
-    message: `${f.rule}  ${f.message} -> ${f.fix} (${docLink(f.rule)})`,
+    message: `${f.rule}  ${f.message} -> ${fixOf(f)} (${docLink(f.rule)})`,
   }));
   if (verdict.absent) findings.push({ message: verdict.absent });
   for (const { key, recorded } of verdict.stale) {
@@ -299,7 +326,7 @@ function record(repoRoot) {
 }
 
 const print = (f) =>
-  `${f.file}:${f.line}:${f.col}  ${f.rule}  ${f.message}\n    -> ${f.fix}\n    see ${docLink(f.rule)}`;
+  `${f.file}:${f.line}:${f.col}  ${f.rule}  ${f.message}\n    -> ${fixOf(f)}\n    see ${docLink(f.rule)}`;
 
 function cli(argv) {
   const given = argv.filter((a) => !a.startsWith('--'));
@@ -307,16 +334,21 @@ function cli(argv) {
 
   const all = argv.includes('--all');
   const files = all ? scopeFiles(REPO_ROOT) : given.length ? expandPaths(REPO_ROOT, given) : changedFiles(REPO_ROOT);
+  const fixed = argv.includes('--fix') ? fixFiles(REPO_ROOT, files) : [];
   const found = escapes(REPO_ROOT, files);
   const verdict = judge(REPO_ROOT, found, { held: !all });
   const failed = verdict.blocking.length + verdict.stale.length + (verdict.absent ? 1 : 0);
 
   if (argv.includes('--json')) {
-    console.log(JSON.stringify({ files: files.length, blocking: verdict.blocking, warnings: verdict.warnings, stale: verdict.stale, absent: verdict.absent }, null, 2));
+    console.log(JSON.stringify({ files: files.length, ...(argv.includes('--fix') ? { fixed } : {}), blocking: verdict.blocking, warnings: verdict.warnings, stale: verdict.stale, absent: verdict.absent }, null, 2));
     process.exitCode = failed ? 1 : 0;
     return;
   }
 
+  for (const { file, sdk, name, left } of fixed) {
+    const rest = left.length ? `; no PLUS prop for ${left.map((p) => `\`${p}\``).join(', ')}` : '';
+    console.log(`${file}: the ui-sdk component \`${sdk}\` is now \`${name}\`${rest}`);
+  }
   for (const f of verdict.blocking) console.error(print(f));
   // On the whole scope the warnings are the estate's, not this change's: count them.
   if (!all) for (const f of verdict.warnings) console.log(`${print(f)}  (warning)`);

@@ -264,10 +264,10 @@ export function behaviorLines(b) {
   const list = (xs) => xs.map(code).join(', ');
   const lines = [];
   const uses = b.uses?.length ? `Composes: ${list(b.uses)}.` : '';
-  // An agent layer is not a part: say so, so "No ui-sdk part." never sits as a bare line above one.
+  // An agent layer is not a ui-sdk component: say so, so "No ui-sdk component." never sits as a bare line above one.
   const agentOnly = b.agent?.length ? ', agent layer only' : '';
   if (b.parts.length) lines.push(`ui-sdk: ${list(b.parts)}.${uses && ` ${uses}`}`);
-  else lines.push(uses ? `No ui-sdk part of its own${agentOnly}. ${uses}` : `No ui-sdk part${agentOnly}.`);
+  else lines.push(uses ? `No ui-sdk component of its own${agentOnly}. ${uses}` : `No ui-sdk component${agentOnly}.`);
   for (const a of b.agent ?? []) {
     const bits = [a.state && `state ${list(a.state)}`, a.actions && `actions ${list(a.actions)}`].filter(Boolean);
     lines.push(`Agent layer ${a.name === null ? '(name not static)' : code(a.name)}${bits.length ? `: ${bits.join('; ')}` : ''}.`);
