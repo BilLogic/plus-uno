@@ -30,7 +30,7 @@ export const DS_SECTIONS: readonly DsSection[] = ["props", "usage", "practices",
 export type DsMcpPost = (url: string, init: RequestInit, timeoutMs?: number) => Promise<Response>;
 
 /** Why the hosted answer was not used. */
-export type DsMcpMiss = "no-key" | "budget" | "timeout" | "http" | "error" | "no-topic";
+export type DsMcpMiss = "no-key" | "budget" | "timeout" | "http" | "error" | "no-topic" | "no-file";
 
 export type DsMcpResult = { ok: true; text: string } | { ok: false; reason: DsMcpMiss; detail: string };
 
@@ -109,6 +109,8 @@ export function dsMcpClient(deps: DsMcpDeps): DsMcpClient {
       // A release from before the topic existed lists the topics it has, or answers with another whose word it saw.
       const opening = answer.text.slice(0, 300).toLowerCase();
       const known = !opening.startsWith("no guideline ") && opening.includes(topic.split(" ")[0]!);
+      // `guideUiSdk` in scripts/lib/ui-sdk-skill.mjs words this answer.
+      if (answer.text.includes("'s skill has no file \"")) return miss("no-file", "the skill has no such file");
       return known ? answer : miss("no-topic", "the released lookup has no such topic");
     },
   };

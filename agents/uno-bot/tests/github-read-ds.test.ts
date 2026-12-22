@@ -120,6 +120,18 @@ test("ui-sdk, or one of its files, asks the hosted ds_guide", async () => {
   assert.deepEqual([out.source, out.tool, out.text], ["hosted", "ds_guide", "both"]);
 });
 
+test("a word after ui-sdk that is no file of its skill is a search, as any other", async () => {
+  const calls: string[] = [];
+  const client: DsMcpClient = {
+    find: async (query) => (calls.push(`find ${query}`), { ok: true, text: "DropdownMenu" }),
+    get: async () => ({ ok: false, reason: "error", detail: "" }),
+    guide: async (topic) => (calls.push(`guide ${topic}`), { ok: false, reason: "no-file", detail: "" }),
+  };
+  const out = await parse(lookupDesignSystem("ui-sdk menu", { ds: client }));
+  assert.deepEqual(calls, ["guide ui-sdk menu", "find ui-sdk menu"]);
+  assert.equal(out.text, "DropdownMenu");
+});
+
 test("when the hosted guide misses, PLUS's rules come from the bundle, with their version and where ui-sdk's own skill is", async () => {
   const { client } = fakeClient({ ok: false, reason: "no-key", detail: "" });
   const out = await parse(lookupDesignSystem("ui-sdk", { ds: client }));
@@ -130,4 +142,6 @@ test("when the hosted guide misses, PLUS's rules come from the bundle, with thei
   assert.match(out.version, /^\d+\.\d+\.\d+/);
   assert.equal(out.skill, `https://unpkg.com/@ui-sdk/core@${out.version}/skills/ui-sdk/SKILL.md`);
   assert.ok(out.text.includes(`Reviewed against ui-sdk \`${out.version}\``));
+  assert.match(out.note, /cut at 8,000 characters/);
+  assert.match(out.note, /What imports can't say/, "the section its rules point to, which the bundle leaves out");
 });

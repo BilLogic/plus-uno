@@ -140,6 +140,7 @@ the two large files by heading.
 | Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
+| Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
 | Any value and change prop names | `docs/engineering/coding.md` § Prop names |
 
 `design-system/src/storybook-docs/tech-stack/UiSdk.mdx` documents the shared

@@ -66,7 +66,7 @@ export function plusRules(root) {
   const page = plusPage(root);
   if (!page) return null;
   const parts = readIf(path.join(root, PLUS_PAGES[1]));
-  return [page.rules, parts && bodyOf(parts)].filter(Boolean).join('\n\n').replace(/^<!--.*-->\n/gm, '');
+  return [page.rules, parts && bodyOf(parts)].filter(Boolean).join('\n\n').replace(/^<!--.*-->(?:\n|$)/gm, '').trim();
 }
 
 /**
@@ -132,7 +132,7 @@ export function skillFindings(root) {
   const text = readIf(at(`${SDK_SKILL}/SKILL.md`));
   if (!text) {
     const shipped = fs.existsSync(at('skills')) ? fs.readdirSync(at('skills')).filter((d) => fs.existsSync(at(`skills/${d}/SKILL.md`))) : [];
-    return [{ file, message: `@ui-sdk/core ${version} has no skill at ${SDK_SKILL}. It ships ${shipped.length ? shipped.map((d) => `skills/${d}`).join(', ') : 'no skill under skills/'}. ${fix}` }];
+    return [{ file, message: `@ui-sdk/core ${version} has no skill at ${SDK_SKILL}. ${shipped.length ? `It ships ${shipped.map((d) => `skills/${d}`).join(', ')}. ${fix}` : 'It ships no skill under skills/. Find where its text for agents went, in its README or release notes, before taking this version'}` }];
   }
   const found = [];
   const { name } = frontmatter(text).meta;

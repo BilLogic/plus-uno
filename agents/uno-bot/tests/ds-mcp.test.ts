@@ -114,6 +114,7 @@ test("with no subrequest left, nothing is sent and the answer says why", async (
 
 test("a guide topic is one ds_guide call, and a release without the topic falls back", async () => {
   const answers: Record<string, string> = {
+    "ui-sdk menu": '(ui-sdk menu)\nui-sdk\'s skill has no file "menu". Its files: ds_guide("ui-sdk testing").',
     "ui-sdk": "(docs/engineering/ui-sdk.md)\nBuilding new behavior with ui-sdk 1.2.3",
     "ui-sdk testing": 'No guideline "ui-sdk testing". Pick a topic or rule listed.',
     "ui-sdk patterns": "(design-system/agent-views/patterns/PatternsOverview.md)\n# Patterns",
@@ -126,4 +127,6 @@ test("a guide topic is one ds_guide call, and a release without the topic falls 
     const out = await client.guide(topic);
     assert.equal(!out.ok && out.reason, "no-topic", topic);
   }
+  const menu = await client.guide("ui-sdk menu");
+  assert.equal(!menu.ok && menu.reason, "no-file");
 });

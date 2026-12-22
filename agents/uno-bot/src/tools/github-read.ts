@@ -54,14 +54,16 @@ const UI_SDK_NOTE =
  * `ui-sdk`, or `ui-sdk <file>`: the hosted `ds_guide`, which serves PLUS's rules and
  * ui-sdk's own skill together. When it misses, PLUS's rules as baked at build time, with
  * a link to ui-sdk's text at the version they were reviewed against: that text is not
- * committed to the repo, so the bundle cannot carry it.
+ * committed to the repo, so the bundle cannot carry it. Null when the word after
+ * `ui-sdk` is no file of the skill: `ui-sdk menu` is a search.
  */
-export async function lookupUiSdk(query: string, ds?: DsMcpClient, references: ReferenceMap = REFERENCES): Promise<string> {
+export async function lookupUiSdk(query: string, ds?: DsMcpClient, references: ReferenceMap = REFERENCES): Promise<string | null> {
   const topic = query.trim().toLowerCase().replace(/^@/, "");
   const hosted = await ds?.guide(topic);
   if (hosted?.ok) {
     return JSON.stringify({ ok: true, lookup: query, source: "hosted", tool: "ds_guide", text: hosted.text, note: UI_SDK_NOTE });
   }
+  if (hosted?.reason === "no-file") return null;
   const text = UI_SDK_PAGES.map((name) => references[name] ?? "").join("\n\n").trim();
   const version = /Reviewed against ui-sdk `([^`]+)`/.exec(text)?.[1];
   const skill = version ? `https://unpkg.com/@ui-sdk/core@${version}/skills/ui-sdk/` : null;
@@ -73,7 +75,7 @@ export async function lookupUiSdk(query: string, ds?: DsMcpClient, references: R
     version,
     skill: skill && `${skill}SKILL.md`,
     text,
-    note: `${UI_SDK_NOTE} These are PLUS's rules alone: ui-sdk's own skill did not arrive. source_read opens it at \`skill\`, and its files beside it, such as ${skill}references/testing.md.`,
+    note: `${UI_SDK_NOTE} These are PLUS's rules alone: ui-sdk's own skill did not arrive. source_read opens it at \`skill\`, and its files beside it, such as ${skill}references/testing.md; a file is cut at 8,000 characters. The section § What imports can't say is not in this text: read docs/engineering/ui-sdk-parts.md by path for it.`,
   });
 }
 
@@ -151,7 +153,10 @@ function answerFromFacts(query: string, asked: DsQuery, facts: Facts, fallback?:
  * `get` or `find` below (`integrations/ds-mcp.ts`).
  */
 export async function lookupDesignSystem(query: string, opts: DsLookupOptions = {}): Promise<string> {
-  if (/^@?ui-sdk(?:\s|$)/i.test(query.trim())) return lookupUiSdk(query, opts.ds);
+  if (/^@?ui-sdk(?:\s|$)/i.test(query.trim())) {
+    const sdk = await lookupUiSdk(query, opts.ds);
+    if (sdk) return sdk;
+  }
   const facts = dsFacts();
   const asked = classifyDsQuery(query.trim(), facts);
   let fallback: DsMcpMiss | undefined;

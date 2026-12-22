@@ -845,6 +845,7 @@ test("guide opens each of the skill's files by name, and a name it lacks lists t
   }
   assert.equal(lookup.guide('ui-sdk', { section: 'testing' }).topic, 'ui-sdk testing');
   assert.equal(lookup.guide('ui-sdk references/testing.md').topic, 'ui-sdk testing');
+  assert.doesNotMatch(lookup.guide('ui-sdk').text, /<!--/, 'no marker of ours shows');
   const miss = lookup.guide('ui-sdk nope');
   assert.equal(miss.status, 'unknown');
   assert.match(miss.next, /ds_guide\("ui-sdk testing"\)/);
