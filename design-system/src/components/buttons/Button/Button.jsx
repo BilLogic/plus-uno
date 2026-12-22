@@ -194,6 +194,8 @@ Button.propTypes = {
     onClick: PropTypes.func,
     /** Prevents interaction. Leave an action enabled and explain what is missing when it is pressed; disable only while the action is sending (`isLoading` blocks the press for you). A disabled button leaves the tab order and carries no tooltip. */
     disabled: PropTypes.bool,
+    /** Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. */
+    focusableWhenDisabled: PropTypes.bool,
     /** Marks the button selected and sets `aria-pressed`. For a link role it sets `aria-current` instead. Keep it a boolean while the button is on screen; leave it out on a button that is never selected. */
     isSelected: PropTypes.bool,
     /** Shows a spinner in place of the label, blocks interaction and sets `aria-busy`. The button keeps keyboard focus. */

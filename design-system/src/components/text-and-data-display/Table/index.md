@@ -2,7 +2,7 @@
 
 # Table
 
-Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).
+Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).
 
 How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
@@ -445,6 +445,7 @@ Row states are layered over each cell's fill, never swapped for it.
 | `format` | node | — | The format switch at the end of the views row (Table / Cards), a `SegmentedControl`; passed to the Section |
 | `search` | node | — | The Search field in the Section header, at compact spacing; passed to the Section |
 | `filters` | arrayOf | — | The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does |
+| `filterMenu` | node | — | One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section |
 | `count` | node | — | How many rows match, such as "12 sessions" or "3 of 12": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section |
 | `onClearAll` | func | — | Runs when "Reset filters" is pressed; the button shows once a filter is applied; passed to the Section |
 | `hasNoMatches` | bool | — | Hides the header's "Reset filters" while the empty state shows its own; passed to the Section |
