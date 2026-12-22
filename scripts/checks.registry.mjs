@@ -334,7 +334,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-container-roster.mjs',
-    guards: 'six layers and the barrel naming the same containers, tile text matching page purposes, and no visible child title.',
+    guards: 'six layers and the barrel naming the same containers, rows and tiles matching page purposes, rows in group and order, and no visible child title.',
   },
   {
     name: 'check:glossary',
@@ -847,7 +847,7 @@ export const CHECKS = [
   },
   {
     name: 'test:scripts',
-    script: 'node --test .cursor/hooks/ds-usage/*.test.mjs scripts/*.test.mjs scripts/lib/*.test.mjs scripts/lib/color/*.test.mjs scripts/lib/redline/*.test.mjs netlify/functions/docs-agent/*.test.mjs netlify/functions/ds-mcp/*.test.mjs',
+    script: 'node --test .cursor/hooks/ds-usage/*.test.mjs scripts/*.test.mjs scripts/lib/*.test.mjs scripts/lib/color/*.test.mjs scripts/lib/redline/*.test.mjs scripts/lib/tokens/*.test.mjs netlify/functions/docs-agent/*.test.mjs netlify/functions/ds-mcp/*.test.mjs',
     pkg: 'root',
     trigger: 'pull_request',
     kind: 'spawn',

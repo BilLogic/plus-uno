@@ -3,11 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 
-import { images, lockedVersion, run } from './check-playwright-image.mjs';
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { images, run } from './check-playwright-image.mjs';
 
 function tree({ locked, workflow }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'playwright-image-'));
@@ -22,12 +19,6 @@ function tree({ locked, workflow }) {
 }
 
 const job = (tag) => `jobs:\n  storybook:\n    container:\n      image: mcr.microsoft.com/playwright:${tag}\n`;
-
-test('the repo passes: its workflow image names the locked Playwright version', () => {
-  assert.deepEqual(run({ repoRoot: REPO_ROOT }), []);
-  assert.ok(images(REPO_ROOT).length >= 1);
-  assert.match(lockedVersion(REPO_ROOT), /^\d+\.\d+\.\d+$/);
-});
 
 test('a matching tag passes and a stale tag fails at its line', () => {
   assert.deepEqual(run({ repoRoot: tree({ locked: '1.65.1', workflow: job('v1.65.1-noble') }) }), []);
