@@ -35,7 +35,7 @@ border-width: var(--border-width-selected);
 border-width: var(--border-width-focused);
 ```
 
-Figma holds `Border/default`, `Border/selected` and `Border/focused` in `spacing / semantics`, paired with `color/border/*` in `color / semantics`.
+Figma holds `Border/width-default`, `Border/width-selected` and `Border/width-focused` in `spacing / semantics`, paired with `color/border/*` in `color / semantics`.
 
 <Callout title="Border rules">
 A card has no border: its edge comes from <a href="?path=/docs/foundations-visual-elevation-overview--docs" style={{ color: 'var(--ds-link)', textDecoration: 'underline' }}>Elevation</a>. A line between groups of content is a <a href="?path=/docs/components-utilities-separator--docs" style={{ color: 'var(--ds-link)', textDecoration: 'underline' }}>Separator</a>.
@@ -49,9 +49,9 @@ Three widths cover every border. Pick by what the line says, never by how heavy 
 
 <TokenTable
     rows={[
-        { token: '--border-width-default', figma: 'Border/default', use: 'Every standard border and divider: field edges, table lines, section rules.' },
-        { token: '--border-width-selected', figma: 'Border/selected', use: 'The chosen option in a group: an active tab, a selected tile or row.' },
-        { token: '--border-width-focused', figma: 'Border/focused', use: 'The focus ring that shows keyboard users where they are.' },
+        { token: '--border-width-default', figma: 'Border/width-default', use: 'Every standard border and divider: field edges, table lines, section rules.' },
+        { token: '--border-width-selected', figma: 'Border/width-selected', use: 'The chosen option in a group: an active tab, a selected tile or row.' },
+        { token: '--border-width-focused', figma: 'Border/width-focused', use: 'The focus ring that shows keyboard users where they are.' },
     ]}
     valueHeader="Value (px)"
 />
@@ -65,12 +65,12 @@ Take both width and color from this table.
 <RefTable
     head={['Width', 'Color', 'Where']}
     rows={[
-        [<C>Border/default</C>, <C>color/border/default</C>, 'Edges and dividers that only separate.'],
-        [<C>Border/default</C>, <C>color/border/input</C>, 'A field’s outline.'],
-        [<C>Border/default</C>, <C>color/border/danger</C>, 'An invalid field.'],
-        [<C>Border/default</C>, <C>color/border/disabled</C>, 'A disabled control.'],
-        [<C>Border/selected</C>, <C>color/border/selected</C>, 'The selected option in a group.'],
-        [<C>Border/focused</C>, <C>color/border/focused</C>, <>The focus ring. Use <C>color/border/focused/inverse</C> on a dark surface.</>],
+        [<C>Border/width-default</C>, <C>color/border/default</C>, 'Edges and dividers that only separate.'],
+        [<C>Border/width-default</C>, <C>color/border/input</C>, 'A field’s outline.'],
+        [<C>Border/width-default</C>, <C>color/border/danger</C>, 'An invalid field.'],
+        [<C>Border/width-default</C>, <C>color/border/disabled</C>, 'A disabled control.'],
+        [<C>Border/width-selected</C>, <C>color/border/selected</C>, 'The selected option in a group.'],
+        [<C>Border/width-focused</C>, <C>color/border/focused</C>, <>The focus ring. Use <C>color/border/focused/inverse</C> on a dark surface.</>],
     ]}
 />
 
@@ -101,13 +101,13 @@ The focus ring shows keyboard users where they are. It is a ring, never a fill: 
 
 <FoundationSection title="Selected states">
 
-A selected option, active tab or chosen tile takes `Border/selected` (2 px) in `color/border/selected` on every side, paired with a second cue such as a check or a fill. State and emphasis use the whole shape, never a colored stripe on one edge.
+A selected option, active tab or chosen tile takes `Border/width-selected` (2 px) in `color/border/selected` on every side, paired with a second cue such as a check or a fill. State and emphasis use the whole shape, never a colored stripe on one edge.
 
 </FoundationSection>
 
 <FoundationSection title="Dividers">
 
-- Space comes first. Add a <a href="?path=/docs/components-utilities-separator--docs">Separator</a>, a 1 px line (`Border/default` in `color/border/default`), only when spacing alone does not separate two groups.
+- Space comes first. Add a <a href="?path=/docs/components-utilities-separator--docs">Separator</a>, a 1 px line (`Border/width-default` in `color/border/default`), only when spacing alone does not separate two groups.
 - A horizontal rule spans the content width of its container. A vertical rule sits between controls and takes their height.
 - A heavier or colored line is a state, not a divider.
 
@@ -151,9 +151,9 @@ A selected row takes the 2 px selected border on every side, in `color/border/se
 
 <FoundationSubsection title="Use the selected width only for selection">
 
-`Border/default` is the width for everything that is not a state.
+`Border/width-default` is the width for everything that is not a state.
 
-<DoDontStory of={BorderStories.SelectedWidthOnlyForSelection} doCaption="Resting rows and cards keep Border/default." dontCaption="The 2 px width on a resting row reads as selected, so users cannot tell what is chosen." />
+<DoDontStory of={BorderStories.SelectedWidthOnlyForSelection} doCaption="Resting rows and cards keep Border/width-default." dontCaption="The 2 px width on a resting row reads as selected, so users cannot tell what is chosen." />
 
 </FoundationSubsection>
 

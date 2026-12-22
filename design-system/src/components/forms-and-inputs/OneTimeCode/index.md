@@ -183,6 +183,10 @@ Events: `onValueChange`, `onValueCommit`.
 
 From `design-system/src/components/forms-and-inputs/OneTimeCode/OneTimeCode.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "One-time code" node 25134:491 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

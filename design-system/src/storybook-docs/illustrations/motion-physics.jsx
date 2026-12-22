@@ -977,7 +977,7 @@ export const OneSpringFiveWays = () => {
         rows={[
           ['CSS', <><C>--ds-motion-spatial-default</C>: a generated <C>linear()</C> easing over its settle time</>],
           ['Motion (React)', <><C>{`{ type: 'spring', stiffness: ${c.stiffness}, damping: ${trim(c.damping)}, mass: ${mass} }`}</C>, for drag and interruption</>],
-          ['Figma', 'Nearest spring, prototype proxy only. Figma holds no motion tokens'],
+          ['Figma', 'The spatial/default variables in the motion collection: stiffness, damping, mass and duration'],
           ['SwiftUI', <C>{`.spring(response: ${response.toFixed(2)}, dampingFraction: ${ratioOf(c).toFixed(1)})`}</C>],
           ['Native web animation', <>The same generated <C>linear()</C></>],
         ]}

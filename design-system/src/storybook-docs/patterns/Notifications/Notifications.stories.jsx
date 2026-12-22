@@ -316,8 +316,8 @@ const Timers = () => {
     return (
         <div>
             <FlagGroup position="top-end" containerPosition="static">
-                <Flag appearance="success" title="Saved" delay={50} show={!gone.includes('ok')} onDismiss={drop('ok')} />
-                <Flag appearance="error" title="Couldn't save" delay={50} show={!gone.includes('bad')} onDismiss={drop('bad')} />
+                <Flag appearance="success" title="Saved" delay={50} open={!gone.includes('ok')} onDismiss={drop('ok')} />
+                <Flag appearance="error" title="Couldn't save" delay={50} open={!gone.includes('bad')} onDismiss={drop('bad')} />
             </FlagGroup>
         </div>
     );

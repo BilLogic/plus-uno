@@ -72,9 +72,9 @@ const AddSessionAction = () => (
 );
 
 const RecordTabs = ({ active, onSelect }) => (
-    <Tabs activeKey={active} onSelect={onSelect} aria-label="Student pages">
-        <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-        <Tabs.Tab eventKey="sessions">Sessions</Tabs.Tab>
+    <Tabs value={active} onValueChange={onSelect} aria-label="Student pages">
+        <Tabs.Tab value="overview">Overview</Tabs.Tab>
+        <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
     </Tabs>
 );
 
@@ -205,9 +205,9 @@ export const TwoTabSystems = () => {
             <Section
                 title="Sessions"
                 views={(
-                    <Tabs appearance="pill" defaultActiveKey="upcoming" aria-label="Views">
-                        <Tabs.Tab eventKey="upcoming">Upcoming</Tabs.Tab>
-                        <Tabs.Tab eventKey="past">Past</Tabs.Tab>
+                    <Tabs appearance="pill" defaultValue="upcoming" aria-label="Views">
+                        <Tabs.Tab value="upcoming">Upcoming</Tabs.Tab>
+                        <Tabs.Tab value="past">Past</Tabs.Tab>
                     </Tabs>
                 )}
             >
@@ -249,10 +249,10 @@ export const EveryHeaderPartOn = () => (
         title="Session plans"
         actions={<Button appearance="primary" text="New plan" />}
         bottomBar={(
-            <Tabs defaultActiveKey="all">
-                <Tabs.Tab eventKey="all">All</Tabs.Tab>
-                <Tabs.Tab eventKey="mine">Mine</Tabs.Tab>
-                <Tabs.Tab eventKey="shared">Shared</Tabs.Tab>
+            <Tabs defaultValue="all">
+                <Tabs.Tab value="all">All</Tabs.Tab>
+                <Tabs.Tab value="mine">Mine</Tabs.Tab>
+                <Tabs.Tab value="shared">Shared</Tabs.Tab>
             </Tabs>
         )}
     />

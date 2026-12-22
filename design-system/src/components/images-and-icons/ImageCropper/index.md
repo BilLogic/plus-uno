@@ -177,6 +177,10 @@ Events: `onCropChange`, `onCropCommit`.
 
 From `design-system/src/components/images-and-icons/ImageCropper/ImageCropper.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Image cropper" node 25145:613 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

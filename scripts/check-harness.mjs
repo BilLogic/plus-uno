@@ -100,7 +100,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CHECKS, EXCLUDED, triggersOf } from './checks.registry.mjs';
-import { ORPHAN_REMEDY, orphansInRepo, runAll } from './harness-runner.mjs';
+import { ORPHAN_REMEDY, exitDrained, orphansInRepo, runAll } from './harness-runner.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -145,6 +145,11 @@ const { failures, warned, seconds, total } = await runAll({
 });
 const elapsed = seconds.toFixed(1);
 
+// The names come before any detail, so the top of a red report is the answer.
+if (failures.length) {
+  console.error(`\n✗ ${failures.length} of ${total} FAILED: ${failures.map((f) => f.name).join(', ')}`);
+}
+
 // A passing check's warnings — the constitution's soft budget among them — are
 // printed whether or not anything failed: they do not block, and they are the
 // only place the overrun is said.
@@ -155,7 +160,7 @@ for (const check of warned) {
 
 if (!failures.length) {
   console.log(`\n✓ check:harness — ${total}/${total} sub-checks passed in ${elapsed}s`);
-  process.exit(0);
+  await exitDrained(0);
 }
 
 for (const failure of failures) {
@@ -175,4 +180,4 @@ console.error(
     '\n       npm run generate:check-registry' +
     '\n       npm --prefix agents/uno-bot run bundle:harness',
 );
-process.exit(1);
+await exitDrained(1);

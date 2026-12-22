@@ -208,7 +208,6 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |
 | `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |
 | `open` | bool | — | Whether the flag is open. Defaults to true; false closes it. |
-| `show` | bool | — | Deprecated alias for `open`. |
 | `onDismiss` | func | — | Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. |
 | `delay` | number | — | How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. |
 | `autohide` | bool | — | Close itself after `delay`. Defaults to true for normal, information and success; warning and error never close themselves. |
@@ -233,7 +232,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `core/toast`, `react/primitive`. Composes: `Button`, `CloseButton`, `Icon`, `IconButton`, `ProgressBar`.
 Agent layer (name not static).
-States: `defaultExpanded`, `open`, `show`.
+States: `defaultExpanded`, `open`.
 Events: `onDismiss`, `onExited`.
 
 ## Tokens touched

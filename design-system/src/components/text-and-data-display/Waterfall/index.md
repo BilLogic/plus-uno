@@ -161,6 +161,10 @@ Events: `onValueChange`, `onExpandedChange`.
 
 From `design-system/src/components/text-and-data-display/Waterfall/Waterfall.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Waterfall" node 25140:1236 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

@@ -5,7 +5,7 @@
 # Component Figma Links
 
 Consolidated reference of every component design system Figma node.
-103 docs-page links + 106 style/variant entries across 103 components.
+113 docs-page links + 117 style/variant entries across 113 components.
 Links may span multiple Figma files — see the Figma link column per row.
 
 ## Docs pages (Resources → Figma)
@@ -39,6 +39,8 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Components | CloseButton | `20310:28260` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-28260) |
 | Components | Code | `20455:6347` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-6347) |
 | Components | CodeBlock | `20455:6787` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-6787) |
+| Components | ColorPicker | `25139:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25139-156) |
+| Components | CommandMenu | `25142:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25142-156) |
 | Components | Comment | `20627:28` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20627-28) |
 | Components | CompetencyTag | `20455:8547` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8547) |
 | Components | CountTag | `20454:869` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20454-869) |
@@ -64,14 +66,17 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Components | Icon | `19592:513` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-513) |
 | Components | IconButton | `20299:5105` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-5105) |
 | Components | Image | `19592:514` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-514) |
+| Components | ImageCropper | `25143:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25143-156) |
 | Components | InlineEdit | `20455:7667` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-7667) |
 | Components | InlineMessage | `20455:4147` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-4147) |
 | Components | LabelAndCaption | `13616:10876` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13616-10876) |
 | Components | Link | `20455:4587` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-4587) |
 | Components | LinkButton | `20303:76277` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20303-76277) |
 | Components | LinkIconButton | `20304:2513` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20304-2513) |
+| Components | NavigationMenu | `25146:159` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25146-159) |
 | Components | NotificationItem | `22315:128` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22315-128) |
 | Components | Object | `20630:28` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-28) |
+| Components | OneTimeCode | `25134:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25134-156) |
 | Components | PageHeader | `20455:2827` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2827) |
 | Components | Pagination | `3497:19505` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19505) |
 | Components | Popup | `3497:19506` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506) |
@@ -93,10 +98,12 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Components | SectionMessage | `3496:1444` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3496-1444) |
 | Components | SegmentedControl | `22590:380` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-380) |
 | Components | Select | `9094:10266` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=9094-10266) |
+| Components | Separator | `25129:169613` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25129-169613) |
 | Components | SettingRow | `22307:128` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22307-128) |
 | Components | Sidebar | `19393:46573` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46573) |
 | Components | SidebarTab | `17118:120` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17118-120) |
 | Components | Skeleton | `20455:854` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-854) |
+| Components | SortableList | `25133:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25133-156) |
 | Components | Spinner | `20455:56` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-56) |
 | Components | SplitButton | `20307:5918` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20307-5918) |
 | Components | Spotlight | `20630:66` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-66) |
@@ -110,12 +117,15 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Components | TextArea | `13338:2290` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13338-2290) |
 | Components | TextField | `13611:6957` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13611-6957) |
 | Components | Tile | `19592:516` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-516) |
+| Components | Timeline | `25130:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-156) |
 | Components | TimePicker | `20593:28` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20593-28) |
 | Components | Toggle | `14876:12006` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=14876-12006) |
 | Components | Tooltip | `3497:19486` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19486) |
+| Components | Tree | `25138:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-156) |
 | Components | TreeSelect | `13265:5904` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13265-5904) |
 | Components | TreeTable | `19685:27043` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043) |
 | Components | VisuallyHidden | `20455:8107` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8107) |
+| Components | Waterfall | `25140:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25140-156) |
 | Other | Logo | `19592:515` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-515) |
 
 ## Styles / variants
@@ -149,6 +159,8 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | CloseButton | Close button | `20310:35541` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-35541) | mapped |
 | Components | Code | Code | `20684:92` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-92) | mapped |
 | Components | CodeBlock | Code block | `20684:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-156) | mapped |
+| Components | ColorPicker | Color picker | `25139:578` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25139-578) | mapped |
+| Components | CommandMenu | Command menu | `25142:467` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25142-467) | mapped |
 | Components | Comment | Comment | `20627:36` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20627-36) | verified |
 | Components | CompetencyTag | Competency tag | `21203:532` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21203-532) | mapped |
 | Components | CountTag | Count tag | `20095:199` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-199) | verified |
@@ -157,6 +169,7 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | DateTimePicker | Date time picker | `20067:8922` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20067-8922) | verified |
 | Components | Dialog | Dialog | `20701:48348` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348) | verified |
 | Components | DropdownMenu | Dropdown menu | `20065:12262` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20065-12262) | mapped |
+| Components | DropdownMenu | Menubar | `25147:2123` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25147-2123) | mapped |
 | Components | DynamicTable | Dynamic table | `20095:14282` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-14282) | verified |
 | Components | EmptyState | Empty state | `20685:5002` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-5002) | mapped |
 | Components | EvidenceBlock | Evidence block | `23209:634` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-634) | mapped |
@@ -174,6 +187,7 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | Icon | Icon | `19595:49` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19595-49) | mapped |
 | Components | IconButton | Icon button | `20299:9069` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-9069) | verified |
 | Components | Image | Image | `20094:220` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20094-220) | verified |
+| Components | ImageCropper | Image cropper | `25145:613` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25145-613) | mapped |
 | Components | InlineEdit | Inline edit | `21259:523` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21259-523) | verified |
 | Components | InlineMessage | Inline message | `21221:781` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-781) | mapped |
 | Components | LabelAndCaption | Field message | `20319:262` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20319-262) | verified |
@@ -181,8 +195,10 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | Link | Link | `20624:87` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20624-87) | verified |
 | Components | LinkButton | Link button | `20303:77826` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20303-77826) | verified |
 | Components | LinkIconButton | Link icon button | `20304:2570` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20304-2570) | verified |
+| Components | NavigationMenu | Navigation menu | `25146:741` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25146-741) | mapped |
 | Components | NotificationItem | Notification item | `22315:138` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/?node-id=22315-138) | verified |
 | Components | Object | Object | `20630:40` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-40) | verified |
+| Components | OneTimeCode | One-time code | `25134:491` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25134-491) | mapped |
 | Components | PageHeader | Page header | `20622:81` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20622-81) | verified |
 | Components | Pagination | Pagination | `20095:11283` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11283) | verified |
 | Components | Popup | Popup | `20871:3153` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20871-3153) | verified |
@@ -205,10 +221,12 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | SectionMessage | Section message | `20967:3641` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20967-3641) | verified |
 | Components | SegmentedControl | Segmented control | `22590:820` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-820) | mapped |
 | Components | Select | Select | `20325:67189` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-67189) | mapped |
+| Components | Separator | Separator | `25129:169620` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25129-169620) | mapped |
 | Components | SettingRow | Setting row | `22307:158` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/?node-id=22307-158) | verified |
 | Components | Sidebar | Sidebar | `19393:46573` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46573) | verified |
 | Components | SidebarTab | Sidebar tab | `21008:2420` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21008-2420) | mapped |
 | Components | Skeleton | Skeleton | `20095:8179` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-8179) | verified |
+| Components | SortableList | Sortable list | `25133:474` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25133-474) | mapped |
 | Components | Spinner | Spinner | `20117:5249` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20117-5249) | verified |
 | Components | SplitButton | Split button | `20308:10410` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-10410) | mapped |
 | Components | Spotlight | Spotlight | `20630:74` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20630-74) | verified |
@@ -223,10 +241,13 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | TextArea | Text area | `20324:924` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20324-924) | verified |
 | Components | TextField | Text field | `20316:150478` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20316-150478) | verified |
 | Components | Tile | Tile | `17878:1928` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17878-1928) | verified |
+| Components | Timeline | Timeline | `25130:309` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-309) | mapped |
 | Components | TimePicker | Time picker / Variant matrix | `20009:77903` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-77903) | verified |
 | Components | Toggle | Toggle | `20328:89241` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241) | verified |
 | Components | Tooltip | Tooltip | `20871:3142` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20871-3142) | verified |
+| Components | Tree | Tree | `25138:650` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-650) | mapped |
 | Components | TreeSelect | Tree select | `20076:3599` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20076-3599) | mapped |
 | Components | TreeTable | Tree table | `20095:15470` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-15470) | verified |
 | Components | VisuallyHidden | Visually hidden | `20685:98` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-98) | mapped |
+| Components | Waterfall | Waterfall | `25140:1236` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25140-1236) | mapped |
 | Other | Logo | Logo | `21004:1217` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21004-1217) | verified |

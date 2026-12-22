@@ -31,6 +31,7 @@ import { pathToFileURL } from 'node:url';
 
 import { ALL, CHECKS, declaredNames } from './checks.registry.mjs';
 import { exitCodeFor, isError, renderFindings } from './lib/findings.mjs';
+import { failuresOnly } from './lib/tap.mjs';
 
 /** The two manifests the completeness assertion scans. */
 export const MANIFESTS = [
@@ -264,12 +265,26 @@ export async function runCheck(row, { repoRoot, spawn = defaultSpawn, load = def
 function runSpawn(row, { repoRoot, spawn, since }) {
   const args = npmArgs(row);
   const result = spawn(args, repoRoot);
+  const ok = result.status === 0;
+  const stdout = result.stdout ?? '';
   return {
-    ok: result.status === 0,
+    ok,
     seconds: since(),
-    output: `${result.stdout ?? ''}${result.stderr ?? ''}`.trimEnd(),
+    // A red suite prints every green test too: keep the failing ones.
+    output: `${ok ? stdout : failuresOnly(stdout)}${result.stderr ?? ''}`.trimEnd(),
     invocation: `npm ${args.join(' ')}`,
   };
+}
+
+/**
+ * Exit once everything written has left the process. A piped stream drains
+ * after `process.exit` would have ended it, which cut long red reports short.
+ *
+ * @param {number} code
+ */
+export async function exitDrained(code) {
+  await Promise.all([process.stdout, process.stderr].map((stream) => new Promise((done) => { stream.write('', done); })));
+  process.exit(code);
 }
 
 /**

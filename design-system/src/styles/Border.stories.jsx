@@ -40,7 +40,7 @@ export const PairWidthWithColor = {
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 <TextField id="border-pair-default" label="Session" defaultValue="Lincoln Middle" />
-                <span style={captionStyle}>Default: Border/default + color/border/input</span>
+                <span style={captionStyle}>Default: Border/width-default + color/border/input</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 <TextField
@@ -50,7 +50,7 @@ export const PairWidthWithColor = {
                     invalid
                     errorMessage="Validation message"
                 />
-                <span style={captionStyle}>Invalid: Border/default + color/border/danger</span>
+                <span style={captionStyle}>Invalid: Border/width-default + color/border/danger</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 <div style={fieldStackStyle}>
@@ -59,11 +59,11 @@ export const PairWidthWithColor = {
                         <TextField id="border-pair-focused" label="Session" isLabelHidden defaultValue="Lincoln Middle" />
                     </RingDemo>
                 </div>
-                <span style={captionStyle}>Focused: Border/focused + color/border/focused</span>
+                <span style={captionStyle}>Focused: Border/width-focused + color/border/focused</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 <TextField id="border-pair-disabled" label="Session" defaultValue="Lincoln Middle" disabled />
-                <span style={captionStyle}>Disabled: Border/default + color/border/disabled</span>
+                <span style={captionStyle}>Disabled: Border/width-default + color/border/disabled</span>
             </div>
         </div>
     ),
@@ -192,11 +192,11 @@ export const WholeSelectionOutline = {
     },
 };
 
-/** Resting controls keep Border/default; Border/selected is reserved for selection. */
+/** Resting controls keep Border/width-default; Border/width-selected is reserved for selection. */
 export const SelectedWidthOnlyForSelection = {
     render: () => (
         <DoDont>
-            <Do caption="Resting rows and cards keep Border/default.">
+            <Do caption="Resting rows and cards keep Border/width-default.">
                 <Radio
                     appearance="tile"
                     name="border-rest-do"

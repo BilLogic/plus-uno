@@ -71,8 +71,8 @@ const DropdownMenu = ({
     const fillsByClass = trigger.type === Button;
     // ui-sdk opens on pointer down, before a disabled or loading button refuses
     // the click, so it is told here. How the trigger looks stays its own.
-    const { disabled, isDisabled, isLoading: triggerLoading } = trigger.props;
-    const cannotOpen = Boolean(disabled ?? isDisabled) || (isComponent && Boolean(triggerLoading));
+    const { disabled, isLoading: triggerLoading } = trigger.props;
+    const cannotOpen = Boolean(disabled) || (isComponent && Boolean(triggerLoading));
     const drawTrigger = renderTrigger(trigger, {
         ref: setTriggerNode,
         disabled,

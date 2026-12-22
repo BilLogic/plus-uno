@@ -27,8 +27,6 @@ const Accordion = ({
     children,
     defaultValue,
     value,
-    defaultActiveKey,
-    activeKey,
 
     // Design
     appearance = 'separated',
@@ -37,7 +35,6 @@ const Accordion = ({
     // Behavior
     alwaysOpen = false,
     onValueChange,
-    onSelect,
 
     // Development
     className = '',
@@ -56,26 +53,23 @@ const Accordion = ({
     if (children) {
         React.Children.forEach(children, (child) => {
             if (!React.isValidElement(child)) return;
-            const rawKey = child.props.value !== undefined ? child.props.value : child.props.eventKey;
+            const rawKey = child.props.value;
             if (rawKey !== undefined && rawKey !== null) {
                 keyMap.set(String(rawKey), rawKey);
             }
         });
     } else {
         items.forEach((item, index) => {
-            const rawKey = item.value !== undefined ? item.value : (item.eventKey !== undefined ? item.eventKey : String(index));
+            const rawKey = item.value !== undefined ? item.value : String(index);
             keyMap.set(String(rawKey), rawKey);
         });
     }
-
-    const rawValue = value !== undefined ? value : activeKey;
-    const rawDefaultValue = defaultValue !== undefined ? defaultValue : defaultActiveKey;
 
     const renderItems = () => {
         if (children) return children;
 
         return items.map((item, index) => {
-            const rawKey = item.value !== undefined ? item.value : (item.eventKey !== undefined ? item.eventKey : String(index));
+            const rawKey = item.value !== undefined ? item.value : String(index);
             return (
                 <AccordionItem
                     key={String(rawKey)}
@@ -92,18 +86,17 @@ const Accordion = ({
     };
 
     const handleValueChange = (nextValues, details) => {
-        if (!onValueChange && !onSelect) return;
+        if (!onValueChange) return;
         const mappedList = nextValues.map((k) => (keyMap.has(k) ? keyMap.get(k) : k));
         const mapped = alwaysOpen ? mappedList : (mappedList[0] ?? null);
-        onValueChange?.(mapped, details);
-        onSelect?.(mapped);
+        onValueChange(mapped, details);
     };
 
     return (
         <SdkAccordion
             id={id}
-            defaultValue={toValueArray(rawDefaultValue)}
-            value={toValueArray(rawValue)}
+            defaultValue={toValueArray(defaultValue)}
+            value={toValueArray(value)}
             onValueChange={handleValueChange}
             multiple={alwaysOpen}
             className={accordionClasses}
@@ -120,7 +113,6 @@ const Accordion = ({
  */
 const AccordionItem = ({
     value,
-    eventKey,
     header,
     summary,
     elemBefore,
@@ -131,7 +123,6 @@ const AccordionItem = ({
 }) => {
     // The header's heading is one level below the section the accordion sits in.
     const Heading = headingTag(useHeadingLevel() + 1);
-    const rawKey = value !== undefined ? value : eventKey;
     const itemClasses = [
         'plus-accordion-item',
         disabled ? 'plus-accordion-item--disabled' : '',
@@ -141,7 +132,7 @@ const AccordionItem = ({
 
     return (
         <SdkAccordionItem
-            value={rawKey !== undefined && rawKey !== null ? String(rawKey) : undefined}
+            value={value !== undefined && value !== null ? String(value) : undefined}
             disabled={disabled}
             className={itemClasses}
             {...props}
@@ -178,8 +169,6 @@ const AccordionItem = ({
 AccordionItem.propTypes = {
     /** Unique key for this accordion item */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Deprecated alias for `value`. */
-    eventKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Header content (title text or node) */
     header: PropTypes.node.isRequired,
     /** One line of subtle text under the title, such as a status or a count. A longer line is cut with an ellipsis. */
@@ -202,7 +191,6 @@ Accordion.propTypes = {
     /** Array of accordion item configurations */
     items: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-        eventKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         header: PropTypes.node.isRequired,
         summary: PropTypes.node,
         elemBefore: PropTypes.node,
@@ -213,12 +201,8 @@ Accordion.propTypes = {
     children: PropTypes.node,
     /** Initially expanded item(s) - single key or array for alwaysOpen */
     defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.array]),
-    /** Deprecated alias for `defaultValue`. */
-    defaultActiveKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.array]),
     /** Controlled open item key(s), or `null` for none */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.array]),
-    /** Deprecated alias for `value`. */
-    activeKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.array]),
 
     // Design
     /** `separated` (default) gives each item its own container with a gap between; `grouped` is one bordered box with dividers, for an accordion inside a card or panel. */
@@ -231,8 +215,6 @@ Accordion.propTypes = {
     alwaysOpen: PropTypes.bool,
     /** Callback `(value, details)` when open items change */
     onValueChange: PropTypes.func,
-    /** Deprecated alias for `onValueChange`. */
-    onSelect: PropTypes.func,
 
     // Development
     /** Additional CSS classes */

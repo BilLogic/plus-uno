@@ -50,7 +50,7 @@ const TopRight = ({ padded = true, children }) => (
 /** One passing notice: the title names the event, one line gives the next step. */
 export const FlagTopRight = () => (
     <TopRight>
-        <Flag icon="circle-check" title="Session logged" autohide={false} show>
+        <Flag icon="circle-check" title="Session logged" autohide={false} open>
             Maya's supervisor will see it Friday.
         </Flag>
     </TopRight>
@@ -59,10 +59,10 @@ export const FlagTopRight = () => (
 /** Several Flags, newest on top, each its own message. A stack is all default flags, each with its ×. */
 export const FlagStack = () => (
     <TopRight>
-        <Flag icon="circle-check" title="Note saved" autohide={false} show>
+        <Flag icon="circle-check" title="Note saved" autohide={false} open>
             Maya can read it now.
         </Flag>
-        <Flag title="Schedule updated" autohide={false} show>
+        <Flag title="Schedule updated" autohide={false} open>
             Thursday moved to 4:30 PM.
         </Flag>
     </TopRight>
@@ -75,7 +75,7 @@ export const FlagWithActions = () => (
             icon="circle-check"
             title="Session deleted"
             autohide={false}
-            show
+            open
             actions={[{ text: 'Undo', onClick: noop }, { text: 'View sessions', onClick: noop }]}
         >
             Lincoln Middle on Tuesday.
@@ -86,8 +86,8 @@ export const FlagWithActions = () => (
 /** Undo: a timed Flag with Undo first, then the plain Flag that replaces it once Undo is pressed. */
 export const FlagUndo = () => (
     <TopRight>
-        <Flag title="Session deleted" timer delay={60000} show actions={[{ text: 'Undo', onClick: noop }]} />
-        <Flag icon="circle-check" title="Session restored" autohide={false} show />
+        <Flag title="Session deleted" timer delay={60000} open actions={[{ text: 'Undo', onClick: noop }]} />
+        <Flag icon="circle-check" title="Session restored" autohide={false} open />
     </TopRight>
 );
 
@@ -147,7 +147,7 @@ export const FlagOnPage = () => (
     <BrowserWindow address="app.plus.org/sessions" height={WINDOW}>
         <Page header={<DemoPageHeader title="Sessions" description="This week" />}>
             <TopRight padded={false}>
-                <Flag icon="circle-check" title="Session logged" autohide={false} show>
+                <Flag icon="circle-check" title="Session logged" autohide={false} open>
                     Maya's supervisor will see it Friday.
                 </Flag>
             </TopRight>

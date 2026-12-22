@@ -375,7 +375,7 @@ const tipItem = (tip, index, idPrefix) => {
     const icon = KIND_ICON[tip.kind];
     const level = confidenceOf(tip);
     return {
-        eventKey: String(index),
+        value: String(index),
         // The icon sits in the Accordion's own leading slot, so its room and its gap to the text are the system's.
         elemBefore: <Icon name={icon.name} color={icon.color} />,
         header: (
@@ -725,7 +725,7 @@ const StudentModal = ({
                 {hasTips ? (
                     <Accordion
                         alwaysOpen
-                        defaultActiveKey={initialOpenTips}
+                        defaultValue={initialOpenTips}
                         items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}
                     />
                 ) : (

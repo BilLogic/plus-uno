@@ -249,10 +249,10 @@ TooltipSize.play = async ({ canvasElement }) => {
 
 export const FlagsStack = () => (
     <FlagGroup data-testid="pf-flags">
-        <Flag appearance="success" title="Changes saved" show autohide={false} data-testid="pf-flag-1">
+        <Flag appearance="success" title="Changes saved" open autohide={false} data-testid="pf-flag-1">
             Your session notes are saved.
         </Flag>
-        <Flag appearance="error" title="Upload failed" show data-testid="pf-flag-2">
+        <Flag appearance="error" title="Upload failed" open data-testid="pf-flag-2">
             The file was larger than 10 MB.
         </Flag>
     </FlagGroup>

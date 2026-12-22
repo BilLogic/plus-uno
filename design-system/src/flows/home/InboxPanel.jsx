@@ -123,25 +123,25 @@ const InboxPanel = ({
                 <div style={{ paddingInline: 'var(--pad-x-md)', paddingTop: 'var(--pad-y-sm)' }}>
                     <Tabs
                         appearance="pill"
-                        activeKey={activeTab}
-                        onSelect={setActiveTab}
+                        value={activeTab}
+                        onValueChange={setActiveTab}
                         style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, width: '100%' }}
                     >
-                        <Tabs.Tab eventKey="unread">
+                        <Tabs.Tab value="unread">
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                                 <span>Unread</span>
                                 {unreadCount > 0 ? <CountTag value={unreadCount} /> : null}
                             </span>
                         </Tabs.Tab>
-                        <Tabs.Tab eventKey="all">All</Tabs.Tab>
+                        <Tabs.Tab value="all">All</Tabs.Tab>
 
-                        <Tabs.Panel eventKey="unread" style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column' }}>
+                        <Tabs.Panel value="unread" style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column' }}>
                             <PanelBody style={{ paddingInline: 'var(--pad-x-xs)', paddingBlock: 'var(--pad-y-md)' }}>
                                 {renderList(unreadItems)}
                             </PanelBody>
                         </Tabs.Panel>
 
-                        <Tabs.Panel eventKey="all" style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column' }}>
+                        <Tabs.Panel value="all" style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column' }}>
                             <PanelBody style={{ paddingInline: 'var(--pad-x-xs)', paddingBlock: 'var(--pad-y-md)' }}>
                                 {renderList(items)}
                             </PanelBody>

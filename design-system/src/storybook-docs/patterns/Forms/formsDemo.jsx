@@ -183,7 +183,7 @@ export const SettingsPage = () => {
                     <Flag
                         appearance="success"
                         title={savedTitle}
-                        show={Boolean(savedTitle)}
+                        open={Boolean(savedTitle)}
                         onDismiss={() => setSavedTitle(null)}
                     />
                 </FlagGroup>

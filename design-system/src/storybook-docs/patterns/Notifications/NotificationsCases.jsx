@@ -37,7 +37,7 @@ export const FlagTopRightCase = () => {
     const [show, setShow] = useState(true);
     return (
         <TopRight>
-            <Flag icon="circle-check" title="Session logged" autohide={false} show={show} onDismiss={() => setShow(false)}>
+            <Flag icon="circle-check" title="Session logged" autohide={false} open={show} onDismiss={() => setShow(false)}>
                 Maya&apos;s supervisor will see it Friday.
             </Flag>
         </TopRight>
@@ -50,10 +50,10 @@ export const FlagStackCase = () => {
     const dismiss = (id) => () => setGone((prev) => [...prev, id]);
     return (
         <TopRight>
-            <Flag icon="circle-check" title="Note saved" autohide={false} show={!gone.includes('note')} onDismiss={dismiss('note')}>
+            <Flag icon="circle-check" title="Note saved" autohide={false} open={!gone.includes('note')} onDismiss={dismiss('note')}>
                 Maya can read it now.
             </Flag>
-            <Flag title="Schedule updated" autohide={false} show={!gone.includes('schedule')} onDismiss={dismiss('schedule')}>
+            <Flag title="Schedule updated" autohide={false} open={!gone.includes('schedule')} onDismiss={dismiss('schedule')}>
                 Thursday moved to 4:30 PM.
             </Flag>
         </TopRight>
@@ -67,13 +67,13 @@ export const FlagWithActionsCase = () => {
     return (
         <TopRight>
             {restored ? (
-                <Flag icon="circle-check" title="Session restored" autohide={false} show={show} onDismiss={() => setShow(false)} />
+                <Flag icon="circle-check" title="Session restored" autohide={false} open={show} onDismiss={() => setShow(false)} />
             ) : (
                 <Flag
                     icon="circle-check"
                     title="Session deleted"
                     autohide={false}
-                    show={show}
+                    open={show}
                     onDismiss={() => setShow(false)}
                     actions={[
                         { text: 'Undo', onClick: () => setRestored(true) },
@@ -97,7 +97,7 @@ export const FlagUndoCase = () => {
                 title="Session deleted"
                 timer
                 delay={60000}
-                show={!undone}
+                open={!undone}
                 onDismiss={() => setUndone(true)}
                 actions={[{ text: 'Undo', onClick: () => setUndone(true) }]}
             />
@@ -105,7 +105,7 @@ export const FlagUndoCase = () => {
                 icon="circle-check"
                 title="Session restored"
                 autohide={false}
-                show={showRestored}
+                open={showRestored}
                 onDismiss={() => setShowRestored(false)}
             />
         </TopRight>
@@ -119,7 +119,7 @@ export const FlagOnPageCase = () => {
         <BrowserWindow address="app.plus.org/sessions" height={WINDOW}>
             <Page header={<DemoPageHeader title="Sessions" description="This week" />}>
                 <TopRight padded={false}>
-                    <Flag icon="circle-check" title="Session logged" autohide={false} show={show} onDismiss={() => setShow(false)}>
+                    <Flag icon="circle-check" title="Session logged" autohide={false} open={show} onDismiss={() => setShow(false)}>
                         Maya&apos;s supervisor will see it Friday.
                     </Flag>
                 </TopRight>

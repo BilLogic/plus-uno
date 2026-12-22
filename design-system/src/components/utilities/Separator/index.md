@@ -113,4 +113,8 @@ ui-sdk: `react/separator`.
 
 From `design-system/src/components/utilities/Separator/Separator.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Separator" node 25129:169620 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

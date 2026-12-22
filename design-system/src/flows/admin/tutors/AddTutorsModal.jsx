@@ -591,16 +591,16 @@ export default function AddTutorsModal({
             <Tabs
                 appearance="pill"
                 aria-label="Add method"
-                activeKey={activeTab}
-                onSelect={(key) => setActiveTab(key)}
+                value={activeTab}
+                onValueChange={(key) => setActiveTab(key)}
                 style={{ width: '100%' }}
             >
-                <Tabs.Tab eventKey="individual">Individual tutor</Tabs.Tab>
-                <Tabs.Tab eventKey="multiple">Multiple tutors</Tabs.Tab>
-                <Tabs.Panel eventKey="individual" style={{ width: '100%' }}>
+                <Tabs.Tab value="individual">Individual tutor</Tabs.Tab>
+                <Tabs.Tab value="multiple">Multiple tutors</Tabs.Tab>
+                <Tabs.Panel value="individual" style={{ width: '100%' }}>
                     {renderIndividualTab()}
                 </Tabs.Panel>
-                <Tabs.Panel eventKey="multiple" style={{ width: '100%' }}>
+                <Tabs.Panel value="multiple" style={{ width: '100%' }}>
                     {renderMultipleTab()}
                 </Tabs.Panel>
             </Tabs>

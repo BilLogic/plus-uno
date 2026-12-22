@@ -38,7 +38,7 @@ Sits inside the Page, after the Sidebar, a docked Panel and the Page pad. Cards,
 | --- | --- | --- | --- |
 | `--grid-columns` | `Grid/columns` | `space-075` | Both grids |
 | `--grid-gutter` | `Grid/gutter` | `space-100` | Both grids, every width |
-| `--content-width` | `Content/width-content` | 720 · 736 · 1152 | Per mode |
+| `--content-width` | `Content/width` | 720 · 736 · 1152 | Per mode |
 | `--grid-width-column` | `Grid/width-column` | 45.33 · 46.67 · 81.33 | Computed |
 
 ### Screen grid: overlays only
@@ -47,8 +47,8 @@ Spans the whole screen inside the screen pad and ignores the Sidebar. Only modal
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
-| `--screen-width` | `Screen/width-screen` | 768 · 1024 · 1440 | Per mode |
-| `--screen-pad-x` | `Screen/pad-x-screen` | `space-150 · space-150 · space-200` | The screen grid’s margin |
+| `--screen-width` | `Screen/width` | 768 · 1024 · 1440 | Per mode |
+| `--screen-pad-x` | `Screen/pad-x` | `space-150 · space-150 · space-200` | The screen grid’s margin |
 | `--grid-width-column-screen` | `Grid/width-column-screen` | 45.33 · 66.67 · 88 | Computed |
 
 Column widths are computed, not dimension primitives: the gutter and the pads are the steps.
@@ -70,10 +70,10 @@ Sidebar 240, Page pad 24. The Page runs to the top of the screen. A Panel opens 
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
-| `--frame-sidebar-width` | `Sidebar/width-sidebar` | 240 | Docked from 1024 |
+| `--frame-sidebar-width` | `Frame/sidebar-width` | 240 | Docked from 1024 |
 | `--page-pad` | `Page/pad` | `space-150` | Every side of the Page |
-| `--panel-width-default` | — | 400 | Where a Panel opens |
-| `--panel-min-width · max-width` | — | 320 · 640 | The splitter’s reach |
+| `--panel-width-default` | `Panel/width-default` | 400 | Where a Panel opens |
+| `--panel-min-width · max-width` | `Panel/min-width · max-width` | 320 · 640 | The splitter’s reach |
 
 ## Column spans
 
@@ -91,9 +91,9 @@ A card size sets a minimum width, and each row holds as many cards as stay at or
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
-| `--card-min-width-sm` | — | 224 | Small cards, four per row at X-Large |
-| `--card-min-width-md` | — | 304 | Most cards |
-| `--card-min-width-lg` | — | 480 | A featured card; side images start here |
+| `--card-min-width-sm` | `Card/min-width-sm` | 224 | Small cards, four per row at X-Large |
+| `--card-min-width-md` | `Card/min-width-md` | 304 | Most cards |
+| `--card-min-width-lg` | `Card/min-width-lg` | 480 | A featured card; side images start here |
 
 Between breakpoints the content width is fluid, so a card lands anywhere from its minimum up to the next count’s switch point.
 
@@ -107,7 +107,7 @@ A modal’s content area spans 4, 6, 8 or 10 screen-grid columns, and its pad (-
 | `--modal-width-6-col` | `Modal/width-6-col` | 392 · 520 · 648 | 6 columns |
 | `--modal-width-8-col` | `Modal/width-8-col` | 515 · 685 · 856 | 8 columns |
 | `--modal-width-10-col` | `Modal/width-10-col` | 637 · 851 · 1064 | 10 columns |
-| `--popup-width-3-col · 4-col` | — | 200 · 264 · 328 · 261 · 347 · 432 | Popups on the screen grid |
+| `--popup-width-3-col · 4-col` | `Popup/width-3-col · 4-col` | 200 · 264 · 328 · 261 · 347 · 432 | Popups on the screen grid |
 
 ## Hug and fill
 

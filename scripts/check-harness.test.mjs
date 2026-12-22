@@ -108,6 +108,16 @@ test("a kind: 'spawn' check is spawned and read by its exit code", async () => {
   assert.deepEqual(npmArgs(bot), ['--prefix', 'agents/uno-bot', 'run', '--silent', 'check:browser']);
 });
 
+test('a red suite reaches the report without its green tests, and with its stderr', async () => {
+  const stdout = "TAP version 13\nok 1 - green\nnot ok 2 - broken\n  ---\n  error: 'why'\n  ...\n# fail 1\n";
+  const row = { name: 'test:x', pkg: 'root', kind: 'spawn', guards: 'nothing' };
+  const run = (status) => runCheck(row, { repoRoot: REPO_ROOT, spawn: () => ({ status, stdout, stderr: 'on stderr' }) });
+  const red = await run(1);
+  assert.doesNotMatch(red.output, /green/);
+  assert.match(red.output, /broken[\s\S]*why[\s\S]*on stderr/);
+  assert.match((await run(0)).output, /green/);
+});
+
 test('a row that declares neither kind fails, rather than being spawned by default', async () => {
   // This is the whole of what #509 removed. While the runner spawned an
   // undeclared row, the registry's silence carried a decision — and a reader

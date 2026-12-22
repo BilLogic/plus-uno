@@ -286,8 +286,8 @@ export const ClipLibrarySection = ({
                 title="Clip library"
                 layout={isReady && isGrouped && !hasNoMatches ? 'subsections' : 'single'}
                 views={(
-                    <Tabs appearance="pill" activeKey={view} onSelect={setView} aria-label="Clips">
-                        {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
+                    <Tabs appearance="pill" value={view} onValueChange={setView} aria-label="Clips">
+                        {VIEWS.map((v) => <Tabs.Tab key={v.key} value={v.key}>{v.label}</Tabs.Tab>)}
                     </Tabs>
                 )}
                 search={<SearchField placeholder="Search clips" spacing="compact" value={search} onValueChange={setSearch} />}

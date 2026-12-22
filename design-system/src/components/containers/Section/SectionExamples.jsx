@@ -52,16 +52,16 @@ const studentRows = [
 const studentTable = <DynamicTable head={studentHead} rows={studentRows} label="Students" isFixedSize />;
 
 const studentViews = (
-    <Tabs appearance="pill" defaultActiveKey="All students" aria-label="Views">
-        <Tabs.Tab eventKey="All students">All students</Tabs.Tab>
-        <Tabs.Tab eventKey="Needs follow-up">Needs follow-up</Tabs.Tab>
+    <Tabs appearance="pill" defaultValue="All students" aria-label="Views">
+        <Tabs.Tab value="All students">All students</Tabs.Tab>
+        <Tabs.Tab value="Needs follow-up">Needs follow-up</Tabs.Tab>
     </Tabs>
 );
 
 const sessionViews = (
-    <Tabs appearance="pill" defaultActiveKey="Upcoming" aria-label="Views">
-        <Tabs.Tab eventKey="Upcoming">Upcoming</Tabs.Tab>
-        <Tabs.Tab eventKey="Past">Past</Tabs.Tab>
+    <Tabs appearance="pill" defaultValue="Upcoming" aria-label="Views">
+        <Tabs.Tab value="Upcoming">Upcoming</Tabs.Tab>
+        <Tabs.Tab value="Past">Past</Tabs.Tab>
     </Tabs>
 );
 
@@ -188,9 +188,9 @@ export const RightSideCrowded = () => (
             </>
         )}
         views={(
-            <Tabs appearance="pill" defaultActiveKey="Upcoming" aria-label="Views">
-                <Tabs.Tab eventKey="Upcoming">Upcoming</Tabs.Tab>
-                <Tabs.Tab eventKey="Past">Past</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="Upcoming" aria-label="Views">
+                <Tabs.Tab value="Upcoming">Upcoming</Tabs.Tab>
+                <Tabs.Tab value="Past">Past</Tabs.Tab>
             </Tabs>
         )}
         format={formatSwitch}
@@ -355,10 +355,10 @@ const fullHeader = {
     title: 'Sessions',
     actions: signUpActions,
     views: (
-        <Tabs appearance="pill" defaultActiveKey="Upcoming" aria-label="Views">
-            <Tabs.Tab eventKey="Upcoming">Upcoming</Tabs.Tab>
-            <Tabs.Tab eventKey="Past">Past</Tabs.Tab>
-            <Tabs.Tab eventKey="All">All</Tabs.Tab>
+        <Tabs appearance="pill" defaultValue="Upcoming" aria-label="Views">
+            <Tabs.Tab value="Upcoming">Upcoming</Tabs.Tab>
+            <Tabs.Tab value="Past">Past</Tabs.Tab>
+            <Tabs.Tab value="All">All</Tabs.Tab>
         </Tabs>
     ),
     format: formatSwitch,
@@ -404,9 +404,9 @@ export const ViewsOnly = () => (
     <Section
         title="Reflections"
         views={(
-            <Tabs appearance="pill" defaultActiveKey="Owed" aria-label="Views">
-                <Tabs.Tab eventKey="Owed">Owed</Tabs.Tab>
-                <Tabs.Tab eventKey="Submitted">Submitted</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="Owed" aria-label="Views">
+                <Tabs.Tab value="Owed">Owed</Tabs.Tab>
+                <Tabs.Tab value="Submitted">Submitted</Tabs.Tab>
             </Tabs>
         )}
     >
@@ -420,9 +420,9 @@ export const TitleHidden = () => (
         isTitleHidden
         named
         views={(
-            <Tabs appearance="pill" defaultActiveKey="Owed" aria-label="Views">
-                <Tabs.Tab eventKey="Owed">Owed</Tabs.Tab>
-                <Tabs.Tab eventKey="Submitted">Submitted</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="Owed" aria-label="Views">
+                <Tabs.Tab value="Owed">Owed</Tabs.Tab>
+                <Tabs.Tab value="Submitted">Submitted</Tabs.Tab>
             </Tabs>
         )}
     >
@@ -557,10 +557,10 @@ export const SectionAnatomy = () => (
             </>
         )}
         views={(
-            <Tabs appearance="pill" defaultActiveKey="All students" aria-label="Views">
-                <Tabs.Tab eventKey="All students">All students</Tabs.Tab>
-                <Tabs.Tab eventKey="Active">Active</Tabs.Tab>
-                <Tabs.Tab eventKey="Paused">Paused</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="All students" aria-label="Views">
+                <Tabs.Tab value="All students">All students</Tabs.Tab>
+                <Tabs.Tab value="Active">Active</Tabs.Tab>
+                <Tabs.Tab value="Paused">Paused</Tabs.Tab>
             </Tabs>
         )}
         layout="split"
@@ -620,9 +620,9 @@ export const ListType = () => {
                 </>
             )}
             views={(
-                <Tabs appearance="pill" activeKey={view} onSelect={setView} aria-label="Views">
-                    <Tabs.Tab eventKey="All students">All students</Tabs.Tab>
-                    <Tabs.Tab eventKey="Needs follow-up">Needs follow-up</Tabs.Tab>
+                <Tabs appearance="pill" value={view} onValueChange={setView} aria-label="Views">
+                    <Tabs.Tab value="All students">All students</Tabs.Tab>
+                    <Tabs.Tab value="Needs follow-up">Needs follow-up</Tabs.Tab>
                 </Tabs>
             )}
         >
@@ -746,9 +746,9 @@ export const DetailExpand = () => (
         title="Reflections"
         description="Week of Oct 20"
         views={(
-            <Tabs appearance="pill" defaultActiveKey="All reflections" aria-label="Views">
-                <Tabs.Tab eventKey="All reflections">All reflections</Tabs.Tab>
-                <Tabs.Tab eventKey="Needs follow-up">Needs follow-up</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="All reflections" aria-label="Views">
+                <Tabs.Tab value="All reflections">All reflections</Tabs.Tab>
+                <Tabs.Tab value="Needs follow-up">Needs follow-up</Tabs.Tab>
             </Tabs>
         )}
         detailTitle="Ava Thompson"
@@ -773,9 +773,9 @@ export const ReflectionsAnatomy = () => (
         title="Reflections"
         description="Week of Oct 20"
         views={(
-            <Tabs appearance="pill" defaultActiveKey="All reflections" aria-label="Views">
-                <Tabs.Tab eventKey="All reflections">All reflections</Tabs.Tab>
-                <Tabs.Tab eventKey="Needs follow-up">Needs follow-up</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="All reflections" aria-label="Views">
+                <Tabs.Tab value="All reflections">All reflections</Tabs.Tab>
+                <Tabs.Tab value="Needs follow-up">Needs follow-up</Tabs.Tab>
             </Tabs>
         )}
         detailTitle="Ava Thompson"
@@ -855,9 +855,9 @@ const NoStudentsMatch = ({ onReset }) => (
 );
 
 const filterSideViews = (
-    <Tabs appearance="pill" defaultActiveKey="All students" aria-label="Views">
-        <Tabs.Tab eventKey="All students">All students</Tabs.Tab>
-        <Tabs.Tab eventKey="Needs follow-up">Needs follow-up</Tabs.Tab>
+    <Tabs appearance="pill" defaultValue="All students" aria-label="Views">
+        <Tabs.Tab value="All students">All students</Tabs.Tab>
+        <Tabs.Tab value="Needs follow-up">Needs follow-up</Tabs.Tab>
     </Tabs>
 );
 
