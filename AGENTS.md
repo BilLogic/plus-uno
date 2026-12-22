@@ -57,7 +57,7 @@ Every embodiment, including Slack.
 7. **Containers** (`containers-first`): a screen starts from a container (ADR-056), each choice from its pattern, built in stages (`design-system/guidelines/overview.md`).
 8. **Figma work** (`Figma-registries-are-law`) — a link, implement-design, design-to-code or code write-back to Figma — loads `design-system/figma/component-registry.json` and `token-registry.json` first (`design-system/guidelines/figma/registry-load-gate.md`), then `mcp-guide.md` beside it.
 9. **Packages** (`never-install-without-approval`): ask before installing one.
-11. **Generated files** (`no-hand-edited-generated-files`) come from source: edit the source, then `npm run regenerate` refreshes every stale one (`docs/engineering/setup.md` § The harness gate).
+11. **Generated files** (`no-hand-edited-generated-files`) are regenerated from source; `npm run check:harness` names the stale one (`docs/engineering/setup.md` § The harness gate).
 12. **Storybook** (`Storybook-validation`) validates a component behavior change through its story and tests: `docs/connectors/storybook-mcp.md`.
 13. **Large or risky edits**: confirm the plan and touched files first.
 14. **Intake** runs one step per message when the hook points at the brief card: `skills/uno-prototype/references/intake.md` § One step per turn.

@@ -1300,8 +1300,6 @@ const DOCS_SOURCE = [
   'design-system/src/**/*.js',
   'design-system/src/lib/tokens*.mjs',
 ];
-/** The Motion library's links, which every reader of the motion docs imports. */
-const MOTION_LINKS = 'scripts/lib/tokens/motion-library-links.generated.mjs';
 const TOKEN_FILES = 'design-system/src/tokens/**/*.scss';
 const TOKEN_PLAN = ['scripts/lib/tokens/*.mjs', '!scripts/lib/tokens/*.generated.mjs'];
 
@@ -1320,9 +1318,11 @@ const TOKEN_PLAN = ['scripts/lib/tokens/*.mjs', '!scripts/lib/tokens/*.generated
  *   generator  the script. `--check` on it compares and writes nothing.
  *   check      the registry row that fails when the files are stale.
  *   inputs     globs of the files it is built from. The generator's own code is
- *              left out; `scripts/check-generated-files.test.mjs` traces each
- *              generator and fails on a read that is missing here.
+ *              left out; `check:generated-files` traces each generator and fails on
+ *              a read or a write that is missing here.
  *   outputs    globs of the files it writes. `!` takes files back out.
+ *   keeps      why the generator can leave one of its outputs unwritten. Without
+ *              it, an output the generator never writes fails.
  *   manual     why the refresh skips it: it needs something a checkout does not have.
  *
  * ORDER IS RUN ORDER: a record goes after every record whose output it reads,
@@ -1330,11 +1330,28 @@ const TOKEN_PLAN = ['scripts/lib/tokens/*.mjs', '!scripts/lib/tokens/*.generated
  */
 export const GENERATED = [
   {
+    name: 'Figma variables snapshot',
+    generator: 'scripts/snapshot-figma-variables.mjs',
+    check: 'check:figma-snapshots',
+    inputs: [],
+    outputs: ['scripts/figma-variables-snapshot.json'],
+    manual: 'it is read from the live Figma library: `npm run snapshot:figma-variables`.',
+  },
+  {
+    name: 'Figma components snapshot',
+    generator: 'scripts/snapshot-figma-components.mjs',
+    check: 'check:figma-snapshots',
+    inputs: [],
+    outputs: ['scripts/figma-component-snapshot.json'],
+    manual: 'it is read from the live Figma library: `npm run snapshot:figma-components`.',
+  },
+  {
     name: 'Font Awesome name lists',
     generator: 'scripts/generate-icon-lists.mjs',
     check: 'check:icon-lists',
     inputs: ['scripts/lib/icon-lists.mjs'],
     outputs: ['design-system/src/lib/icon-*.generated.js'],
+    keeps: 'it writes only where the Font Awesome metadata is installed.',
   },
   {
     name: 'Storybook brand image',
@@ -1446,7 +1463,7 @@ export const GENERATED = [
     generator: 'scripts/generate-motion-library.mjs',
     check: 'check:agent',
     inputs: [...DOCS_SOURCE, ...TOKEN_PLAN],
-    outputs: ['design-system/agent-views/motion/library.md', MOTION_LINKS],
+    outputs: ['design-system/agent-views/motion/library.md', 'scripts/lib/tokens/motion-library-links.generated.mjs'],
   },
   {
     name: 'Component docs',
@@ -1464,7 +1481,6 @@ export const GENERATED = [
       'docs/conventions/*.md',
       'storybook.taxonomy.json',
       'scripts/baselines/component-docs.json',
-      MOTION_LINKS,
     ],
     outputs: [
       'design-system/src/components/**/*.md',
@@ -1493,7 +1509,7 @@ export const GENERATED = [
     name: 'Container, pattern and foundation pages for agents',
     generator: 'scripts/generate-docs-agent-files.mjs',
     check: 'check:agent',
-    inputs: [...DOCS_SOURCE, MOTION_LINKS],
+    inputs: DOCS_SOURCE,
     outputs: [
       'design-system/agent-views/ai/*.md',
       'design-system/agent-views/containers/*.md',
@@ -1519,7 +1535,7 @@ export const GENERATED = [
     name: 'Flow parts',
     generator: 'scripts/generate-flow-parts.mjs',
     check: 'check:flow-parts',
-    inputs: [...DOCS_SOURCE, MOTION_LINKS],
+    inputs: DOCS_SOURCE,
     outputs: ['design-system/src/flows/flow-parts.json'],
   },
   {
@@ -1532,7 +1548,6 @@ export const GENERATED = [
       'design-system/agent-views/*.json',
       '!design-system/agent-views/ds-index.json',
       'docs/conventions/*.md',
-      MOTION_LINKS,
     ],
     outputs: ['design-system/agent-views/flows/**'],
   },
@@ -1550,7 +1565,6 @@ export const GENERATED = [
       'design-system/guidelines/**/*.md',
       'docs/conventions/*.md',
       'docs/engineering/*.md',
-      MOTION_LINKS,
     ],
     outputs: ['design-system/agent-views/ds-index.json'],
   },
@@ -1559,7 +1573,7 @@ export const GENERATED = [
     generator: 'scripts/generate-uno-skill-surfaces.mjs',
     check: 'check:skill-surfaces',
     inputs: ['skills/*/SKILL.md'],
-    outputs: ['.claude/skills/uno-*/SKILL.md'],
+    outputs: ['.claude/skills/uno-*/SKILL.md', '.claude/skills/ui-sdk'],
   },
   {
     name: 'uno-bot Storybook links',
@@ -1609,8 +1623,9 @@ export const GENERATED = [
     name: 'Check scripts and Storybook gate steps',
     generator: 'scripts/generate-check-scripts.mjs',
     check: 'check:check-registry',
-    inputs: ['scripts/checks.registry.mjs', 'scripts/baselines/*.json', '.github/workflows/*.yml', 'agents/uno-bot/package.json', 'design-system/src/lib/tokens*.mjs', MOTION_LINKS],
+    inputs: ['scripts/checks.registry.mjs', 'scripts/baselines/*.json', '.github/workflows/*.yml', 'agents/uno-bot/package.json', 'design-system/src/lib/tokens*.mjs'],
     outputs: ['package.json', '.github/workflows/storybook-gate.yml'],
+    keeps: 'it owns marked blocks inside files people edit, and writes a file only when its block differs.',
   },
   {
     name: 'Social preview card',
