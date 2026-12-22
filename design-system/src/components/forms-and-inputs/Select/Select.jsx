@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { isComposing } from '@ui-sdk/core';
-import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
-import { Select as SdkSelect, SelectTrigger } from '@ui-sdk/react/select';
+import { announce, isComposing } from '@ui-sdk/core';
+import { Combobox, ComboboxClear, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
+import { Select as SdkSelect, SelectClear, SelectTrigger } from '@ui-sdk/react/select';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useLayer } from '@/lib/overlay';
-import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
 import OptionList, { OptionListSurface, comboboxParts, selectParts, toListItems } from '../_internal/OptionList';
@@ -123,6 +122,7 @@ const Select = ({
     };
     const picked = useStagedValue({ multi, value, defaultValue, onChange: emit, staged: multi && commitOnClose });
     const { empty, committed, committedList, current, commit } = picked;
+    const [initialValue] = useState(() => (isEmpty(defaultValue) ? (multi ? [] : null) : defaultValue));
 
     /* ---------- open, filter ---------- */
     // The text typed since the list opened; null when the field shows the value.
@@ -133,7 +133,6 @@ const Select = ({
     const [focused, setFocused] = useState(false);
     // Set when the form blocked a submit because this required field was empty.
     const [missing, setMissing] = useState(false);
-    const standInRef = useRef(null);
 
     useEffect(() => { setTyped(defaultSearchTerm || null); }, [defaultSearchTerm]);
 
@@ -186,21 +185,6 @@ const Select = ({
     const [controller] = useState(() => createComboboxController());
     // The anchor must be the element, so it is held in state.
     const [fieldEl, setFieldEl] = useState(null);
-    // Whether the list was open when the current press began, before ui-sdk answered it.
-    const openAtPress = useRef(false);
-    // Whether ui-sdk already asked to open or close during this press, so the click does not ask again.
-    const askedAtPress = useRef(false);
-    const isOpenRef = useRef(isOpen);
-    isOpenRef.current = isOpen;
-    useEffect(() => {
-        const note = (event) => {
-            if (!fieldEl?.contains(event.target)) return;
-            openAtPress.current = isOpenRef.current;
-            askedAtPress.current = false;
-        };
-        window.addEventListener('pointerdown', note, true);
-        return () => window.removeEventListener('pointerdown', note, true);
-    }, [fieldEl]);
 
     const insideWidget = (node) => Boolean(node) && (
         fieldEl?.closest('.plus-select-wrapper')?.contains(node) || layer.surfaceNode?.contains(node)
@@ -212,11 +196,18 @@ const Select = ({
         anchor: fieldEl,
         layer: '--layer-popup',
         open: shown,
-        onOpenChange: (next, details) => {
-            askedAtPress.current = true;
-            setOpen(next, details);
-        },
+        onOpenChange: setOpen,
     });
+    const handleOpenChange = (next, details) => {
+        // The box around the control answers its own press (`handleFieldClick`), so ui-sdk
+        // must not close the list first: the click would open it again.
+        const target = details.event?.target;
+        if (details.reason === 'outside-press' && fieldEl?.contains(target) && !target.closest('button')) {
+            details.cancel();
+            return;
+        }
+        layer.onOpenChange(next, details);
+    };
 
     /* ---------- choosing ---------- */
     // ui-sdk closes a single list after a pick, so nothing here asks to close.
@@ -240,6 +231,10 @@ const Select = ({
             return;
         }
         reasonRef.current = details;
+        if (details.reason === 'reset') {
+            picked.dropStaging();
+            setMissing(false);
+        }
         try {
             choose(multi ? (next ?? []) : (next ?? ''));
         } finally {
@@ -263,8 +258,12 @@ const Select = ({
         because('item-press', () => choose(multi ? [...current, option.value] : option.value));
     };
 
+    // A Tag's × leaves the page with its Tag, so focus goes to the field, and the removal is
+    // announced in the words ui-sdk uses for a Tag removed by key.
     const removeValue = (optionValue) => {
         because('remove-press', () => picked.change(current.filter((v) => v !== optionValue)));
+        announce(`${textFor(optionValue)} removed`);
+        controlRef.current?.focus();
     };
 
     const clear = () => {
@@ -327,24 +326,9 @@ const Select = ({
     };
 
     const handleFieldClick = (event) => {
-        if (!live) return;
-        const target = event.target;
-        // A Tag's ×, the clear button and "+n" are their own buttons.
-        if (target.closest('button')) return;
-        if (askedAtPress.current) {
-            controlRef.current?.focus();
-            return;
-        }
-        const inControl = controlRef.current?.contains(target);
-        // ui-sdk's trigger answers its own press: one press must never open and close.
-        if (inControl && !typeable) return;
-        const caret = target.closest('.plus-select-caret');
-        if (caret || !typeable) {
-            if (openAtPress.current) closeList(); else openList();
-        } else if (!openAtPress.current) {
-            openList();
-        }
-        openAtPress.current = false;
+        // A Tag's ×, the clear button and "+n" are their own buttons, and ui-sdk answers a press on the control.
+        if (!live || event.target.closest('button') || controlRef.current?.contains(event.target)) return;
+        if (isOpen) closeList(); else openList();
         controlRef.current?.focus();
     };
 
@@ -425,20 +409,6 @@ const Select = ({
                 />
             );
         }
-        if (readOnly) {
-            // Nothing to open: the value is text to read, and the field stays focusable.
-            return (
-                <div
-                    {...comboProps}
-                    role="combobox"
-                    aria-expanded="false"
-                    className="plus-select-combobox"
-                    tabIndex={0}
-                >
-                    {triggerText(measureRef)}
-                </div>
-            );
-        }
         return (
             <SelectTrigger
                 {...comboProps}
@@ -465,6 +435,7 @@ const Select = ({
             values={current}
             textFor={textFor}
             onRemove={removeValue}
+            navigable={typeable && live}
             live={live}
             disabled={disabled}
             label={typeof label === 'string' ? label : props['aria-label']}
@@ -473,18 +444,21 @@ const Select = ({
         />
     ) : null;
 
+    const Clear = typeable ? ComboboxClear : SelectClear;
     const trailing = (
         <>
             {canClear && hasValue && live && (
-                <IconButton
-                    icon="xmark"
-                    label={clearName}
-                    appearance="subtle"
-                    spacing={spacing}
-                    tabIndex={-1}
-                    className="plus-field-clear"
-                    onMouseDown={pressKeepsFocus}
-                    onClick={() => { clear(); controlRef.current?.focus(); }}
+                <Clear
+                    render={(
+                        <IconButton
+                            icon="xmark"
+                            label={clearName}
+                            appearance="subtle"
+                            spacing={spacing}
+                            tabIndex={-1}
+                            className="plus-field-clear"
+                        />
+                    )}
                 />
             )}
             {!readOnly && (
@@ -551,17 +525,23 @@ const Select = ({
     ].filter(Boolean).join(' ');
 
     // The ui-sdk root: a Combobox when typed in, a Select (focus stays on its trigger) when only picked from.
-    // `name` and `required` stay off it: it would submit the draft and show a second message.
     const Root = typeable ? Combobox : SdkSelect;
     const parts = typeable ? comboboxParts : selectParts;
     const rootProps = {
         value: multi ? current : (hasValue ? current : null),
+        // What a form reset goes back to; a parent that controls the value answers a reset itself.
+        defaultValue: value === undefined ? initialValue : defaultValue,
         multiple: multi,
+        // A form gets the committed value, never the draft `commitOnClose` holds while the list is open, and nothing when empty.
+        name: picked.staging || isEmpty(current) ? undefined : name,
+        required: required && live,
+        readOnly,
         itemToValue: (v) => String(v),
         itemToLabel: textFor,
-        items: toListItems(visible),
+        // Given rows and no list part, ui-sdk draws a list of its own, and a read-only field has no list.
+        items: readOnly ? undefined : toListItems(visible),
         open: shown,
-        onOpenChange: layer.onOpenChange,
+        onOpenChange: handleOpenChange,
         onValueChange: handleValueChange,
         onLoadMore: paging.loadMore,
         // ui-sdk marks the list busy and waits for the rows before it says how many there are.
@@ -608,24 +588,27 @@ const Select = ({
     );
 
     const field = (
-        <div className="plus-select-field" onFocus={handleFocus} onBlur={handleBlur}>
-            <FieldBox
-                ref={setFieldEl}
-                spacing={spacing}
-                grow={(multi && lineWrap) || readOnly}
-                disabled={disabled}
-                readOnly={readOnly}
-                {...tones.field}
-                invalidIcon
-                elemAfter={trailing}
-                // A press on the box's own padding must not pull focus off the control.
-                onMouseDown={(event) => { if (!event.target.closest('input, button, [role="combobox"]')) event.preventDefault(); }}
-                onClick={handleFieldClick}
-            >
-                {tags}
-                {control}
-            </FieldBox>
-            {surface}
+        // ui-sdk's own input reports a submit blocked because this required field was empty.
+        <div className="plus-select-field" onFocus={handleFocus} onBlur={handleBlur} onInvalidCapture={() => setMissing(true)}>
+            <Root {...rootProps}>
+                <FieldBox
+                    ref={setFieldEl}
+                    spacing={spacing}
+                    grow={(multi && lineWrap) || readOnly}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    {...tones.field}
+                    invalidIcon
+                    elemAfter={trailing}
+                    // A press on the box's own padding must not pull focus off the control.
+                    onMouseDown={(event) => { if (!event.target.closest('input, button, [role="combobox"]')) event.preventDefault(); }}
+                    onClick={handleFieldClick}
+                >
+                    {tags}
+                    {control}
+                </FieldBox>
+                {surface}
+            </Root>
         </div>
     );
 
@@ -637,30 +620,8 @@ const Select = ({
                     {label}
                 </FieldLabel>
             )}
-            {readOnly ? field : <Root {...rootProps}>{field}</Root>}
-            {required && live && (
-                // The combobox is not a form control, so a stand-in carries the check: the form
-                // sees an empty required input until something is picked, and focus moves back here.
-                <input
-                    type="text"
-                    className="visually-hidden"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    required
-                    ref={standInRef}
-                    value={isEmpty(committedList) ? '' : 'picked'}
-                    onChange={() => {}}
-                    onInvalid={() => {
-                        setMissing(true);
-                        // The browser focuses the first invalid control after this event, which
-                        // can be the stand-in: once it has, hand focus on to the combobox.
-                        requestAnimationFrame(() => {
-                            if (document.activeElement === standInRef.current) controlRef.current?.focus();
-                        });
-                    }}
-                />
-            )}
-            {name && (multi ? committedList : (isEmpty(committedList) ? [] : [committedList])).map((v) => (
+            {field}
+            {name && picked.staging && committedList.map((v) => (
                 <input key={v} type="hidden" name={name} value={v} disabled={disabled} />
             ))}
             <FieldCaption messageId={messageId} message={message} tone={tone} />

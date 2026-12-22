@@ -155,7 +155,9 @@ Use `SearchField` to find a record by typing. In `active` and `basic` modes, mat
 
 In `focused`, pass `recent` (a list of strings) for the searches shown on focus while the field is empty, and `results` (groups of `{ value, label, count?, items }`) for the matches; feed `results` from `onResults` or filter your own rows. A `SearchFieldAction` child, whose `onSelect` receives the text, adds one last row such as "Create student". Matches appear in the panel only in `focused` mode.
 
-`name` is the input's form key: a plain form submits the text under it.
+`name` is the input's form key: a plain form submits the text under it, and resetting the form brings back `defaultValue`.
+
+`loadResults` gets a `signal` that aborts when newer text or another scope replaces the request. Pass it to `fetch`.
 
 `isCollapsible` starts the field as an icon button (`defaultOpen` starts it open). Default strings can be overridden via `clearLabel` ("Clear search"), `panelLabel` ("Suggestions"), `recentLabel` ("Recent searches"), `noMatchesLabel` ("No matches for") and `seeAllLabel` ("See all results for").
 
@@ -206,7 +208,7 @@ In `focused`, pass `recent` (a list of strings) for the searches shown on focus 
 <tr><th>Key</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>Esc</td><td>Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. In <code>focused</code>, an open panel closes first and keeps the text; the next Esc clears.</td></tr>
+<tr><td>Esc</td><td>Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. An open panel closes first and keeps the text; the next Esc clears.</td></tr>
 <tr><td>Enter</td><td>In <code>basic</code>, runs <code>onSearch</code> with the text (or chooses the highlighted suggestion). In <code>focused</code>, chooses the highlighted row; with no row highlighted, runs <code>onSearch</code> when there is text.</td></tr>
 <tr><td>Arrow down and up</td><td>Inside the scope list, move and choose. In <code>focused</code> or when <code>suggestions</code> are open, open the panel and move through its rows.</td></tr>
 <tr><td>Tab</td><td>In <code>focused</code>, leaves the field and closes the panel; the panel is not a tab stop.</td></tr>

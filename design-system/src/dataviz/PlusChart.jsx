@@ -190,7 +190,12 @@ const PlusChart = forwardRef(function PlusChart(
                   }
                 : baseEntrance;
 
-            chartEntranceAnim = resolvedEntrance;
+            // On the first draw, Highcharts sets each color-axis cell's fill twice,
+            // the second time through `chart.animation`. A `defer` there is a timer
+            // nothing cancels: it paints the first color back over a newer one (a
+            // mode switch, new data) that arrived while the chart waited its turn.
+            // The entrance itself waits on the series animation, which keeps it.
+            chartEntranceAnim = options.colorAxis === undefined ? resolvedEntrance : { ...resolvedEntrance, defer: 0 };
             // Under reduced motion, marks draw immediately at their final geometry
             // (`series.animation: false`) while the chart container fades opacity 0 -> 1.
             seriesEntranceAnim = reduced ? false : resolvedEntrance;

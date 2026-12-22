@@ -170,11 +170,11 @@ describe('SearchField, loadResults', () => {
         const onResults = vi.fn();
         render(<SearchField placeholder="Search students" loadResults={loadResults} onResults={onResults} />);
         await waitFor(() => expect(onResults).toHaveBeenCalledTimes(1));
-        expect(loadResults).toHaveBeenLastCalledWith('', { offset: 0, limit: 50 });
+        expect(loadResults).toHaveBeenLastCalledWith('', { offset: 0, limit: 50, signal: expect.any(AbortSignal) });
         await user.type(search(), 'abc');
         await waitFor(() => expect(onResults).toHaveBeenLastCalledWith({ results: ['abc'], total: 3 }), { timeout: 2000 });
         expect(loadResults).toHaveBeenCalledTimes(2);
-        expect(loadResults).toHaveBeenLastCalledWith('abc', { offset: 0, limit: 50 });
+        expect(loadResults).toHaveBeenLastCalledWith('abc', { offset: 0, limit: 50, signal: expect.any(AbortSignal) });
     });
 
     it('shows the spinner while a request runs and hides it after the answer', async () => {
@@ -328,7 +328,7 @@ describe('SearchField, scopes', () => {
         const loadResults = vi.fn(async () => ({ results: [], total: 0 }));
         render(<SearchField placeholder="Search" scopes={SCOPES} loadResults={loadResults} />);
         expect(screen.getByRole('combobox', { name: 'Search scope' })).toHaveTextContent('All');
-        await waitFor(() => expect(loadResults).toHaveBeenCalledWith('', { offset: 0, limit: 50, scope: 'all' }));
+        await waitFor(() => expect(loadResults).toHaveBeenCalledWith('', { offset: 0, limit: 50, scope: 'all', signal: expect.any(AbortSignal) }));
     });
 
     it('reports a scope the user picks', async () => {

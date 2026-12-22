@@ -11,6 +11,7 @@ import {
     AutocompleteItem,
     AutocompleteList,
 } from '@ui-sdk/react/autocomplete';
+import { useAsyncOptions } from '@ui-sdk/react/async-options';
 import { isComposing } from '@ui-sdk/core';
 import { matchRanges } from '@ui-sdk/core/text-match';
 import Select from '../Select/Select';
@@ -107,6 +108,8 @@ const SearchField = ({
     const fieldId = useFieldId();
     const controlled = valueProp !== undefined;
     const [ownValue, setOwnValue] = useState(defaultValue);
+    // What a form reset goes back to. A page that holds the text keeps it.
+    const [startingText] = useState(controlled ? undefined : defaultValue);
     const value = controlled ? valueProp : ownValue;
     const hasText = value !== '';
 
@@ -250,14 +253,8 @@ const SearchField = ({
             return;
         }
         if (event.key !== 'Escape') return;
-        if (activePanelShown) {
-            // Close the panel and stop Escape from bubbling to a Modal behind it.
-            event.preventDefault();
-            event.stopPropagation();
-            setPanelOpen(false);
-            setSuggestionsOpen(false);
-            return;
-        }
+        // First the panel: ui-sdk closes it, and keeps the key from a Modal behind it.
+        if (activePanelShown) return;
         // Nothing to clear or close: the key stays with the page.
         if (!hasText && !isCollapsible) return;
         // The browser's own Esc on a search input would clear without telling us.
@@ -272,52 +269,42 @@ const SearchField = ({
     };
 
     const handleBlur = (event) => {
-        if (event.relatedTarget?.closest?.('.plus-search-field__panel')) return;
-        if (focusedMode && !rootRef.current?.contains(event.relatedTarget)) setPanelOpen(false);
-        if (hasSuggestions && !rootRef.current?.contains(event.relatedTarget)) setSuggestionsOpen(false);
-        if (hasText || !isCollapsible) return;
+        if (hasText) return;
         if (rootRef.current?.contains(event.relatedTarget)) return;
         // The scope list renders in a popup layer outside the root; focus inside it is not leaving.
-        if (event.relatedTarget?.closest?.('.plus-listbox')) return;
+        if (event.relatedTarget?.closest?.('.plus-listbox, .plus-search-field__panel')) return;
         collapse();
     };
 
     /* ---------- loadResults ---------- */
-    const [busy, setBusy] = useState(false);
-    const request = useRef(0);
-    const loadRef = useRef(loadResults);
-    loadRef.current = loadResults;
-    const resultsRef = useRef(onResults);
-    resultsRef.current = onResults;
     // Basic mode does no work as you type, so a loader is never asked.
     const hasLoader = Boolean(loadResults) && mode !== 'basic';
-    const first = useRef(true);
+    const [composing, setComposing] = useState(false);
+    // ui-sdk's helper waits for the pause, and aborts a request that newer text replaces.
+    // Its own `loading` starts with the pause; the spinner shows only while a request runs.
+    const [asking, setAsking] = useState(false);
+    const { setQuery, reload } = useAsyncOptions(async (text, { signal }) => {
+        setAsking(true);
+        try {
+            const result = await loadResults(text, { offset: 0, limit: PAGE_SIZE, ...(scopes ? { scope } : {}), signal });
+            if (!signal.aborted) onResults?.(result);
+        } finally {
+            if (!signal.aborted) setAsking(false);
+        }
+        return [];
+    }, { debounce: SEARCH_DEBOUNCE_MS });
+    const askedScope = useRef(null);
     useEffect(() => {
-        if (!hasLoader) return undefined;
-        // The first request goes at once; later ones wait for a pause in typing.
-        const wait = first.current ? 0 : SEARCH_DEBOUNCE_MS;
-        first.current = false;
-        // A new keystroke retires any request still in flight.
-        const ticket = ++request.current;
-        const timer = setTimeout(() => {
-            setBusy(true);
-            const options = { offset: 0, limit: PAGE_SIZE, ...(scopes ? { scope } : {}) };
-            Promise.resolve(loadRef.current(value, options)).then((result) => {
-                if (ticket !== request.current) return;
-                setBusy(false);
-                if (resultsRef.current) resultsRef.current(result);
-            }, () => {
-                if (ticket === request.current) setBusy(false);
-            });
-        }, wait);
-        return () => {
-            clearTimeout(timer);
-            // Unmount: a late answer must not set state or call `onResults`.
-            request.current += 1;
-        };
-    }, [value, scope, hasLoader, Boolean(scopes)]); // eslint-disable-line react-hooks/exhaustive-deps
+        if (!hasLoader || composing) return;
+        const scopeKey = scopes ? scope : '';
+        const atOnce = askedScope.current !== scopeKey;
+        askedScope.current = scopeKey;
+        setQuery(value);
+        // The first request and a new scope don't wait: neither is typing.
+        if (atOnce) reload();
+    }, [value, scope, composing, hasLoader, Boolean(scopes), setQuery, reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const loading = isLoading || busy;
+    const loading = isLoading || (hasLoader && asking);
     const name = label ?? placeholder;
 
     /* ---------- parts ---------- */
@@ -443,6 +430,7 @@ const SearchField = ({
     const field = useAutocomplete ? (
         <SdkAutocomplete
             value={value}
+            defaultValue={startingText}
             open={activePanelShown}
             filter={false}
             openOnFocus={focusedMode}
@@ -472,7 +460,9 @@ const SearchField = ({
                     details.cancel();
                     return;
                 }
+                setComposing(Boolean(details.composing));
                 setValue(next);
+                if (details.reason === 'reset') return;
                 if (focusedMode) setPanelOpen(true);
                 else setSuggestionsOpen(next.trim() !== '');
             }}
@@ -523,6 +513,7 @@ const SearchField = ({
         <SdkInput
             {...controlProps}
             value={value}
+            defaultValue={startingText}
             onValueChange={(next) => setValue(next)}
         />,
     );
@@ -537,7 +528,7 @@ const SearchField = ({
                 motion && `plus-search-field--${motion}`,
                 className,
             )}
-            onBlur={open && (isCollapsible || useAutocomplete) ? handleBlur : undefined}
+            onBlur={open && isCollapsible ? handleBlur : undefined}
             data-mode={mode}
             {...props}
         >
@@ -591,7 +582,7 @@ SearchField.propTypes = {
     defaultValue: PropTypes.string,
     /** `(text)`: called on every edit, on Esc and on the clear button. */
     onValueChange: PropTypes.func,
-    /** `(text, { offset, limit, scope })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing) and after a short pause in typing; an older answer never replaces a newer one. `scope` is sent when `scopes` is set. */
+    /** `(text, { offset, limit, scope, signal })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing), at once for a new scope, and after a short pause in typing. `signal` aborts when a newer request replaces this one: pass it to `fetch`. `scope` is sent when `scopes` is set. */
     loadResults: PropTypes.func,
     /** `({ results, total })`: called with each answer of `loadResults`. */
     onResults: PropTypes.func,

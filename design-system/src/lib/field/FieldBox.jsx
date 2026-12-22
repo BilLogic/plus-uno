@@ -25,6 +25,10 @@ import './FieldBox.scss';
  * `:focus-within`, so a host never tracks them. `state` exists only to draw
  * them still, for documentation; the Figma set has them as variants.
  *
+ * One focus ring at a time. The box rings while the cursor is in its control.
+ * While a tag, button or link inside it has keyboard focus, only that part
+ * rings and the box looks as it does at rest.
+ *
  * The chrome half of the field split (A7): label, caption and error live in
  * `FieldFrame` instead. It is a part: not exported from the barrel, never
  * placed on a screen alone.

@@ -150,6 +150,12 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
   Tab closes the list and moves on); Backspace removes the last Tag in a
   multi-select with an empty filter; Delete clears the field when
   `clearable`.
+- **Tags have their own keys.** In a multi-select you type in, Left from an
+  empty input moves to the last Tag, and Left and Right move between the Tags
+  and the input. Delete or Backspace removes the focused Tag and moves focus to
+  its neighbor. Pressing a Tag's × puts focus back in the field.
+- **Pressing the label focuses the field** and leaves the list closed.
+- **A form reset** puts back `defaultValue`. A parent that passes `value` answers a reset itself.
 - **`required` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.
 - **Clearing by keyboard and screen reader.** When a live field is `clearable`
   (on by default except on a required single `Select`) and holds a value, the
@@ -188,7 +194,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | The input fill with a `--border-width-default` input edge; the placeholder until a value is picked. |
 | Hovered | The edge turns `--ds-border-focused`. |
 | Pressed | No step of its own. The hovered edge holds while the pointer is down, and the press opens the list. |
-| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. |
+| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. While a tag or button inside has keyboard focus, only it shows a ring. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
 | Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
 | Valid | With `isValid`, the edge takes `--ds-border-success` and `successMessage` shows under the field. |
