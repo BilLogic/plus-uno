@@ -68,7 +68,8 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 ## What imports can't say
 
 These ui-sdk components have no twin in the generated table, or one that would
-mislead: use what this table names.
+mislead: use what this table names. A capitalized name is one export whose need
+differs from the rest of its component's.
 
 | ui-sdk component | Use |
 |---|---|
@@ -76,13 +77,17 @@ mislead: use what this table names.
 | `avatar` | `Avatar`, written by hand |
 | `date-input`, `date-picker` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |
-| `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group |
+| `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
+| `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
+| `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
 | `pagination` | `Pagination`, written by hand |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker` |
+| `ToggleGroup` | `SegmentedControl` to choose one; several at once is **not wrapped** |
 | `token-input` | `TagInput` |
+| `trigger-menu` | `PromptInput` for writing to the AI; in any other text, **not wrapped** |
 
 `scripts/ui-sdk-parts.test.mjs` fails when a name here is not a PLUS component,
 or when the installed ui-sdk ships a component neither table places.

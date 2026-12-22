@@ -187,7 +187,7 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 
 ## Behavior
 
-No ui-sdk part of its own, agent layer only. Composes: `DropdownMenu`, `IconButton`.
+No ui-sdk component of its own, agent layer only. Composes: `DropdownMenu`, `IconButton`.
 Agent layer `breadcrumb`: state `levels`, `current`; actions `open`.
 
 ## Tokens touched

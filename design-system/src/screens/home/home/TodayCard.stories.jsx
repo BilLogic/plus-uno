@@ -217,6 +217,14 @@ export const TwoSessionsToday = {
         session: HOME_SESSION_TWO_SESSIONS,
     },
     render: (args) => <TodayCard {...args} />,
+    play: async ({ canvas }) => {
+        // Sessions can touch, so the focused pill is drawn over the next one and its whole ring shows.
+        const pill = canvas.getByRole('button', { name: 'Alvarez' });
+        pill.focus();
+        await expect(pill).toHaveFocus();
+        await expect(getComputedStyle(pill).zIndex, 'focused pill').toBe('1');
+        await expect(getComputedStyle(canvas.getByRole('button', { name: 'Whitaker' })).zIndex, 'the other pill').toBe('auto');
+    },
 };
 
 export const FreeDay = {
