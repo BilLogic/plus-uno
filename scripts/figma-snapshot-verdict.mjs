@@ -9,8 +9,8 @@
  *
  * When `--pr-body <path>` is passed and `verdict === 'changed'`, writes the PR
  * body naming every changed component; if the list exceeds the PR body limit
- * and `--report-file <path>` is passed, writes the full list there and links
- * to it in the PR body.
+ * the body names the first ones, and `--report-file <path>` gets the full list
+ * for the workflow to upload as an artifact.
  *
  * A file that is missing or is not JSON throws, so the step fails instead of
  * reading as a change and pushing a malformed snapshot.
@@ -68,13 +68,11 @@ if (isEntry(import.meta.url)) {
       snapshotPath: flags.snapshot || 'scripts/figma-component-snapshot.json',
       runUrl: flags['run-url'] || '',
       maxChars: Number.isFinite(maxChars) ? maxChars : MAX_PR_BODY_CHARS,
-      reportPath: reportFile || undefined,
-      reportUrl: flags['report-url'] || '',
     });
     fs.writeFileSync(flags['pr-body'], body);
     if (report && reportFile) {
       fs.mkdirSync(path.dirname(reportFile), { recursive: true });
-      fs.writeFileSync(reportFile, report.content);
+      fs.writeFileSync(reportFile, report);
     } else if (reportFile && fs.existsSync(reportFile)) {
       fs.rmSync(reportFile, { force: true });
     }
