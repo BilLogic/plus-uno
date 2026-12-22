@@ -1,7 +1,7 @@
 /**
- * Toggle — a track and a thumb, in a 24 row with the label. Built on
- * ui-sdk's Switch: the track is the `role="switch"` button (`.plus-toggle`), and
- * the thumb is its own span (`.plus-toggle-thumb`), not a pseudo-element.
+ * Switch — a track and a thumb, in a 24 row with the label. Built on
+ * ui-sdk's Switch: the track is the `role="switch"` button (`.plus-switch`), and
+ * the thumb is its own span (`.plus-switch-thumb`), not a pseudo-element.
  * 16: track 32×16, thumb 12. 20: track 40×20, thumb 16. Pad 2 on both.
  * Off: neutral bold track. On: selected bold track. The thumb is `icon.inverse`.
  * Keyboard focus is the state mixin's 2px ring on `border.focused`, 2px off
@@ -10,11 +10,11 @@
 @use '../../../styles/state' as *;
 @use '../../../styles/reduced-motion' as *;
 
-.plus-toggle-wrapper {
-    --_toggle-track-h: var(--toggle-track-height-16);
-    --_toggle-track-w: var(--toggle-track-width-16);
-    --_toggle-pad: var(--toggle-pad);
-    --_toggle-thumb: calc(var(--_toggle-track-h) - 2 * var(--_toggle-pad));
+.plus-switch-wrapper {
+    --_switch-track-h: var(--toggle-track-height-16);
+    --_switch-track-w: var(--toggle-track-width-16);
+    --_switch-pad: var(--toggle-pad);
+    --_switch-thumb: calc(var(--_switch-track-h) - 2 * var(--_switch-pad));
 
     display: flex;
     // The row's text style, which the label and the line box both take.
@@ -26,21 +26,21 @@
 
     // A choice row is 24 (`--control-sm`); a bare track with no label
     // keeps its own, smaller height.
-    &.plus-toggle-row {
+    &.plus-switch-row {
         min-height: var(--control-sm);
     }
 }
 
-.plus-toggle-20 {
-    --_toggle-track-h: var(--toggle-track-height-20);
-    --_toggle-track-w: var(--toggle-track-width-20);
+.plus-switch-20 {
+    --_switch-track-h: var(--toggle-track-height-20);
+    --_switch-track-w: var(--toggle-track-width-20);
 }
 
-.plus-toggle {
-    width: var(--_toggle-track-w);
-    height: var(--_toggle-track-h);
-    min-width: var(--_toggle-track-w);
-    min-height: var(--_toggle-track-h);
+.plus-switch {
+    width: var(--_switch-track-w);
+    height: var(--_switch-track-h);
+    min-width: var(--_switch-track-w);
+    min-height: var(--_switch-track-h);
     flex-shrink: 0;
     padding: 0;
     margin: 0;
@@ -84,29 +84,29 @@
     );
 }
 
-.plus-toggle-thumb {
+.plus-switch-thumb {
     position: absolute;
-    top: var(--_toggle-pad);
-    left: var(--_toggle-pad);
-    width: var(--_toggle-thumb);
-    height: var(--_toggle-thumb);
+    top: var(--_switch-pad);
+    left: var(--_switch-pad);
+    width: var(--_switch-thumb);
+    height: var(--_switch-thumb);
     border-radius: var(--radius-full);
     background-color: var(--ds-icon-inverse);
     transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
-    @include no-travel('.plus-toggle[data-checked] .plus-toggle-thumb');
+    @include no-travel('.plus-switch[data-checked] .plus-switch-thumb');
     display: block;
     pointer-events: none;
 
-    .plus-toggle[data-checked] & {
-        transform: translateX(calc(var(--_toggle-track-w) - var(--_toggle-track-h)));
+    .plus-switch[data-checked] & {
+        transform: translateX(calc(var(--_switch-track-w) - var(--_switch-track-h)));
     }
 
-    .plus-toggle[data-disabled] & {
+    .plus-switch[data-disabled] & {
         background-color: var(--ds-icon-disabled);
     }
 }
 
-.plus-toggle-label {
+.plus-switch-label {
     color: var(--ds-text);
     cursor: pointer;
     user-select: none;
@@ -118,21 +118,21 @@
     align-items: center;
 }
 
-// Read from the switch, so a disabled fieldset around the toggle counts too.
-.plus-toggle[data-disabled] ~ .plus-toggle-label {
+// Read from the switch, so a disabled fieldset around the switch counts too.
+.plus-switch[data-disabled] ~ .plus-switch-label {
     color: var(--ds-text-disabled);
     cursor: not-allowed;
 }
 
 // Read-only keeps full contrast, has no hover and drops the pointer affordance.
 .plus-choice-readonly {
-    .plus-toggle,
-    .plus-toggle-label {
+    .plus-switch,
+    .plus-switch-label {
         cursor: default;
     }
 }
 
 // Loading: the spinner sits between the track and the label and does not shrink.
-.plus-toggle-spinner {
+.plus-switch-spinner {
     flex-shrink: 0;
 }

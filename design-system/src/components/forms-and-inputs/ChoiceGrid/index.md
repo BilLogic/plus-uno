@@ -107,7 +107,7 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 - `CheckboxGroup`: use when asking a single multi-select question.
 - `Table`: use when displaying data rather than collecting answers.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 

@@ -105,7 +105,7 @@ The name and the count keep their places, and the Tooltip is on only while the v
 - `Tag`: use when displaying an applied filter value as a removable tag.
 - `Button`: use when the control triggers a general action rather than a filter.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 

@@ -106,7 +106,7 @@ The buttons keep their height and the footer keeps to its well. See [Overflow](?
 - `Modal`: use when a blocking dialog needs `FooterActions` for its bottom action bar.
 - `Panel`: use when pairing `PanelFooter` with `FooterActions` while editing or confirming in a Panel.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 

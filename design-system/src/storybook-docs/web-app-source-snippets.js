@@ -101,6 +101,21 @@ export const webAppSourceSnippets = {
         '  <Button text="Archive" />',
         '</ButtonGroup>'
     ]),
+    toggle: snippet([
+        '<Toggle',
+        '  text="Pin"',
+        '  iconBefore="thumbtack"',
+        '  pressed={isPinned}',
+        '  onPressedChange={setPinned}',
+        '/>'
+    ]),
+    toggleGroup: snippet([
+        '<ToggleGroup label="Lesson difficulty" value={answer} onValueChange={setAnswer}>',
+        '  <Toggle value="easy" text="Too easy" />',
+        '  <Toggle value="right" text="About right" />',
+        '  <Toggle value="hard" text="Too hard" />',
+        '</ToggleGroup>'
+    ]),
     card: snippet([
         '<Card',
         '  title="Card Title"',
@@ -252,10 +267,10 @@ export const webAppSourceSnippets = {
         '  <Radio id="radio-overview-2" name="radio-overview" label="Option 2" value="option2"/>',
         '</>'
     ]),
-    formToggle: snippet([
-        '<Toggle',
-        '  id="toggle-overview"',
-        '  name="toggle-overview"',
+    formSwitch: snippet([
+        '<Switch',
+        '  id="switch-overview"',
+        '  name="switch-overview"',
         '  label="Wi-Fi"',
         '  defaultChecked',
         '/>'

@@ -2,7 +2,7 @@ import React from 'react';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { PageWidthContext } from '@/lib/pageWidth';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Button, Card, EmptyState, PANEL_STORAGE_KEY, SearchField, Toggle } from '@/components';
+import { Button, Card, EmptyState, PANEL_STORAGE_KEY, SearchField, Switch } from '@/components';
 import Section, { SECTION_DETAIL_FLOOR } from './';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
 import { useOwnWidth } from '../Frame/useOwnWidth';
@@ -794,10 +794,10 @@ export const TypeSubsections = {
     render: () => (
         <Section title="Notifications" layout="subsections">
             <Section title="Email">
-                <Toggle label="Session reminders" defaultChecked />
+                <Switch label="Session reminders" defaultChecked />
             </Section>
             <Section title="Text messages">
-                <Toggle label="Schedule changes" />
+                <Switch label="Schedule changes" />
             </Section>
         </Section>
     ),

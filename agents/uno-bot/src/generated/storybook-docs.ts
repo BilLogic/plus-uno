@@ -273,6 +273,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-setting-row--docs"
   ],
   [
+    "design-system/src/components/forms-and-inputs/Switch/",
+    "Switch",
+    "components-forms-and-inputs-switch--docs"
+  ],
+  [
     "design-system/src/components/forms-and-inputs/TagInput/",
     "TagInput",
     "components-forms-and-inputs-tag-input--docs"
@@ -291,11 +296,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/forms-and-inputs/TimePicker/",
     "TimePicker",
     "components-forms-and-inputs-date-time-picker-time-picker--docs"
-  ],
-  [
-    "design-system/src/components/forms-and-inputs/Toggle/",
-    "Toggle",
-    "components-forms-and-inputs-toggle--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/TreeSelect/",

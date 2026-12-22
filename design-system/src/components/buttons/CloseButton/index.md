@@ -81,7 +81,7 @@ A close control stays available even while the surface it closes is loading or i
 - `SectionMessage`: use when an in-page notice can be dismissed.
 - `Flag`: use when a corner notification can be dismissed.
 
-Same group: `Button` · `ButtonGroup` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton`
+Same group: `Button` · `ButtonGroup` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 

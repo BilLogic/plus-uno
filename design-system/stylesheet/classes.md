@@ -123,6 +123,7 @@ and markup come from the component's source and docs
 | `StaticTable` | no class of its own: built from other components | | |
 | `StatusTag` | `.plus-status` | `--danger` `--discovery` `--info` `--loading` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--menu` `--neutral` `--spacious` `--success` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
 | `Suggestion` | `.plus-suggestion` |  | `__icon` `__label` |
+| `Switch` | `.plus-switch` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tabs` | `.plus-tabs` | `--appearance-default` `--appearance-pill` `--collapse` `--justified` `--menu` `--scroll` | `-ghosts` `-indicator` `-list` `-list--center` `-list--justified` `-list--right` `-menu-check` `-panel` |
 | `Tag` | `.plus-tag` | `--agent` `--blue` `--brown` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--person` `--purple` `--selectable` `--selected` `--split` `--teal` `--team` `--yellow` | `__avatar` `__avatar--agent` `__avatar--person` `__avatar--saving` `__avatar--team` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
 | `TagGroup` | `.plus-tag-group` | `--collapse` `--end` `--wrap` | `__item` `__item--hidden` `__item--squeezed` |
@@ -132,7 +133,8 @@ and markup come from the component's source and docs
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
 | `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |
 | `TimePicker` | `.plus-time-picker` |  |  |
-| `Toggle` | `.plus-toggle` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
+| `Toggle` | no class of its own: built from other components | | |
+| `ToggleGroup` | `.plus-toggle-group` |  |  |
 | `Tooltip` | `.plus-tooltip` |  |  |
 | `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |

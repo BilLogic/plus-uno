@@ -2,7 +2,7 @@
 
 # SettingRow
 
-SettingRow — puts a setting's name and one-line description at the start and its control (`Toggle`, compact `Select`, or `Button`) at the end, top-aligned to the label. Any `status` (`StatusTag`) sits beside the label so the end slot holds only the action. The row's `label` names `control` through `aria-labelledby`; controls that carry their own visible action text (such as a `Disconnect` `Button`) combine their own id with the row label id so both the action and the setting name are announced.
+SettingRow — puts a setting's name and one-line description at the start and its control (`Switch`, compact `Select`, or `Button`) at the end, top-aligned to the label. Any `status` (`StatusTag`) sits beside the label so the end slot holds only the action. The row's `label` names `control` through `aria-labelledby`; controls that carry their own visible action text (such as a `Disconnect` `Button`) combine their own id with the row label id so both the action and the setting name are announced.
 
 **Import:** `import { SettingRow } from '@/components';`
 
@@ -10,7 +10,7 @@ SettingRow — puts a setting's name and one-line description at the start and i
 
 **Source:** `design-system/src/components/forms-and-inputs/SettingRow/SettingRow.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/SettingRow/SettingRow.stories.jsx` — Overview, ToggleControl, SelectControl, ConnectionRow, Rest, Saving, Saved, ErrorState, DisabledWithReason, ReadOnly, Motion, Interactive, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/SettingRow/SettingRow.stories.jsx` — Overview, SwitchControl, SelectControl, ConnectionRow, Rest, Saving, Saved, ErrorState, DisabledWithReason, ReadOnly, Motion, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/SettingRow/SettingRow.mdx`
 
@@ -31,17 +31,17 @@ SettingRow reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see Forms).
-- For an option inside a submitted form, use `Checkbox` rather than `Toggle` or `SettingRow`.
+- For an option inside a submitted form, use `Checkbox` rather than `Switch` or `SettingRow`.
 - For one value on a record page read far more often than edited, use `InlineEdit`.
 
 ## Best practices
 
-### Omit Toggle's own label inside SettingRow. {#omit-toggle-s-own-label-inside-settingrow}
+### Omit Switch's own label inside SettingRow. {#omit-switch-s-own-label-inside-settingrow}
 
-`SettingRow` wires its `label` to `control` through `aria-labelledby`. Passing a second `label` on `Toggle` repeats the text visually and at the end of the row.
+`SettingRow` wires its `label` to `control` through `aria-labelledby`. Passing a second `label` on `Switch` repeats the text visually and at the end of the row.
 
-Do: Row label at the start names the bare Toggle at the end.
-Don't: Toggle repeats its own label in the end slot.
+Do: Row label at the start names the bare Switch at the end.
+Don't: Switch repeats its own label in the end slot.
 
 ### Put connection status beside the label, never in the control slot. {#put-connection-status-beside-the-label-never-in-the-control-slot}
 
@@ -63,33 +63,33 @@ The control keeps its size and place at the end of the row. See [Overflow](?path
 
 ## Accessibility
 
-- **Label names the control.** `SettingRow` links its `label` span to `control` via `aria-labelledby`, so a `Toggle` announces `"Session reminders, switch, on"` without needing its own visible label, and `status` text beside the label does not pollute the switch's accessible name.
+- **Label names the control.** `SettingRow` links its `label` span to `control` via `aria-labelledby`, so a `Switch` announces `"Session reminders, switch, on"` without needing its own visible label, and `status` text beside the label does not pollute the switch's accessible name.
 - **Self-describing action buttons.** When `control` carries visible action text (such as a `Disconnect` `Button`), `SettingRow` combines the button's own id with the row label id in `aria-labelledby` (`"Disconnect Google Calendar"`), keeping multiple connection rows distinct for screen-reader users while satisfying WCAG 2.5.3 Label in Name.
 - **Readable descriptions and announced errors.** `description` and `error` link to `control` via `aria-describedby`; `error` renders with `role="alert"` and sets `aria-invalid="true"`.
 - **DOM order matches reading order.** Label, status, description, and inline error precede the end control in the DOM so Tab and virtual-cursor order match visual reading order.
 
 ## Related
 
-- `Toggle`: use when a setting turns on or off and applies immediately; pass it as `control`.
+- `Switch`: use when a setting turns on or off and applies immediately; pass it as `control`.
 - `Select`: use when a setting picks one option from a short list; pass it as `control` with `spacing="compact"`.
 - `StatusTag`: use when connection or feature state shows beside the setting name; pass it to `status`.
 - `Flag`: use when a background save on a settings page needs confirming; place it in `FlagGroup`.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
 1. **Label (`label`) and status (`status`).** Strong `--body-default` setting name at the start, with an optional `StatusTag` beside it so the end slot holds only the interactive control.
 2. **Description (`description`).** One line of `--body-sm` subtle context under the label, or the visible prerequisite/permission reason when disabled or read-only.
 3. **Inline error (`error`).** Optional danger error message rendered directly under `description` when a background save fails.
-4. **Control (`control` at `end`).** Top-aligned to the label row: a `Toggle` (with no `label` prop), a compact `Select` (`spacing="compact"`), or a compact `Button`.
+4. **Control (`control` at `end`).** Top-aligned to the label row: a `Switch` (with no `label` prop), a compact `Select` (`spacing="compact"`), or a compact `Button`.
 
 ### States
 
 | State | What changes |
 | --- | --- |
 | Rest | `--body-default` medium label in `--ds-text`, `--body-sm` description in `--ds-text-subtle`, and control at the end. |
-| Saving | `Toggle` sets `isLoading`, showing its saving spinner and `aria-busy="true"` while the request completes. |
+| Saving | `Switch` sets `isLoading`, showing its saving spinner and `aria-busy="true"` while the request completes. |
 | Saved | Change takes effect immediately and confirms via a `Flag` in `FlagGroup`. |
 | Error | `error` renders under `description` with `role="alert"` in `--ds-text-danger` and sets `aria-invalid="true"` on the control. |
 | Disabled | Label dims to `--ds-text-disabled` and the control disables; `description` keeps `--ds-text-subtle` so the reason stays readable. |
@@ -118,7 +118,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 |------|------|---------|-------------|
 | `label` | node (required) | — | The setting's name. Names `control` through `aria-labelledby`. |
 | `description` | node | — | One line of context under the label, or the visible reason when disabled or read-only. |
-| `control` | node | — | The setting's control at the end: a `Toggle` (with no own label), a compact `Select`, or a `Button`. |
+| `control` | node | — | The setting's control at the end: a `Switch` (with no own label), a compact `Select`, or a `Button`. |
 | `status` | node | — | Optional `StatusTag` shown beside `label`, never inside the control slot. |
 | `error` | node | — | Inline error message shown under `description` when saving or changing the setting fails. |
 | `disabled` | bool | — | Dims the setting label and forwards `disabled` to `control` while keeping `description` readable as the reason. |

@@ -85,7 +85,7 @@ Don't: One link glyph for two destinations.
 - `IconButton`: use when the icon performs an action on the current page.
 - `LinkButton`: use when navigating with a visible text label.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `SplitButton`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 

@@ -62,17 +62,17 @@ describe('componentIdentity', () => {
   it('reads a flat component, whose generated doc is <Name>.md beside the source', () => {
     expect(
       componentIdentity({
-        title: 'Components/Forms and inputs/Toggle',
-        importPath: './design-system/src/components/forms-and-inputs/Toggle.stories.jsx',
+        title: 'Components/Forms and inputs/Switch',
+        importPath: './design-system/src/components/forms-and-inputs/Switch.stories.jsx',
       }),
     ).toEqual({
-      name: 'Toggle',
+      name: 'Switch',
       group: 'forms-and-inputs',
       dir: 'design-system/src/components/forms-and-inputs',
-      source: 'design-system/src/components/forms-and-inputs/Toggle.jsx',
-      generatedDoc: 'design-system/src/components/forms-and-inputs/Toggle.md',
+      source: 'design-system/src/components/forms-and-inputs/Switch.jsx',
+      generatedDoc: 'design-system/src/components/forms-and-inputs/Switch.md',
       groupIndex: 'design-system/src/components/forms-and-inputs/index.md',
-      entryFile: 'design-system/src/components/forms-and-inputs/Toggle.stories.jsx',
+      entryFile: 'design-system/src/components/forms-and-inputs/Switch.stories.jsx',
     });
   });
 

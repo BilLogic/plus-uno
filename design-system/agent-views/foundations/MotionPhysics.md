@@ -43,7 +43,7 @@ Inside an Expressive container, controls, fields, page transitions and data mark
 
 | Speed | For | Examples |
 | --- | --- | --- |
-| `fast` | Small things, short distances | Toggle thumb, Popup, a row, a tab indicator |
+| `fast` | Small things, short distances | Switch thumb, Popup, a row, a tab indicator |
 | `default` | Mid-size layers, short travel | Modal, Flag, content changing in place, the Sidebar opening, a row growing into its record (Drill, because it repeats all day) |
 | `slow` | Large layers, long travel | A floating Panel, a docking Panel, a whole page that slides; anything traveling more than about 600 px |
 

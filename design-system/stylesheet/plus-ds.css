@@ -143,7 +143,7 @@
   .plus-select-wrapper,
   .plus-form-checkbox-wrapper,
   .plus-form-radio-wrapper,
-  .plus-toggle-wrapper):not(.plus-link,
+  .plus-switch-wrapper):not(.plus-link,
   .plus-icon,
   .fa-solid,
   .fa-regular,
@@ -10737,6 +10737,18 @@
     border-inline-start: var(--border-width-default) solid var(--ds-border-inverse);
     margin-inline-start: 0;
   }
+  /*
+   * Toggle group: a plain row of Toggle buttons. The group paints nothing; each
+   * toggle keeps its own look. The toggles are one set, so they sit closer than
+   * separate actions in a Button group.
+   */
+  .plus-toggle-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inline-sm);
+    max-width: 100%;
+  }
   /* PLUS card: sunken, default, or raised surface, full-bleed image, padded content. */
   .plus-container-card {
     --ds-utility-elevation-surface-current: var(--card-surface-sunken);
@@ -14776,7 +14788,7 @@
    */
   /**
    * SettingRow — puts a setting's name and one-line description at the start and
-   * its control (`Toggle`, compact `Select`, or `Button`) at the end, top-aligned
+   * its control (`Switch`, compact `Select`, or `Button`) at the end, top-aligned
    * to the label.
    *
    * Rows sit directly under a group heading with no card per row, dividing
@@ -14850,7 +14862,7 @@
     margin-inline-start: auto;
     min-height: var(--setting-row-end-min-height);
   }
-  .plus-setting-row__end > .plus-toggle-wrapper {
+  .plus-setting-row__end > .plus-switch-wrapper {
     width: auto;
   }
   .plus-setting-row__end > .plus-field-stack,
@@ -14858,6 +14870,140 @@
     width: auto;
     min-width: var(--setting-row-select-min-width);
     max-width: var(--listbox-max-width);
+  }
+  @keyframes plus-reduced-fade-off {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes plus-reduced-fade-on {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /**
+   * Switch — a track and a thumb, in a 24 row with the label. Built on
+   * ui-sdk's Switch: the track is the `role="switch"` button (`.plus-switch`), and
+   * the thumb is its own span (`.plus-switch-thumb`), not a pseudo-element.
+   * 16: track 32×16, thumb 12. 20: track 40×20, thumb 16. Pad 2 on both.
+   * Off: neutral bold track. On: selected bold track. The thumb is `icon.inverse`.
+   * Keyboard focus is the state mixin's 2px ring on `border.focused`, 2px off
+   * the track.
+   */
+  .plus-switch-wrapper {
+    --_switch-track-h: var(--toggle-track-height-16);
+    --_switch-track-w: var(--toggle-track-width-16);
+    --_switch-pad: var(--toggle-pad);
+    --_switch-thumb: calc(var(--_switch-track-h) - 2 * var(--_switch-pad));
+    display: flex;
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    align-items: center;
+    width: 100%;
+    gap: var(--stack-md);
+  }
+  .plus-switch-wrapper.plus-switch-row {
+    min-height: var(--control-sm);
+  }
+  .plus-switch-20 {
+    --_switch-track-h: var(--toggle-track-height-20);
+    --_switch-track-w: var(--toggle-track-width-20);
+  }
+  .plus-switch {
+    width: var(--_switch-track-w);
+    height: var(--_switch-track-h);
+    min-width: var(--_switch-track-w);
+    min-height: var(--_switch-track-h);
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    background-color: var(--ds-background-neutral-bold);
+  }
+  .plus-switch[data-checked] {
+    background-color: var(--ds-background-selected-bold);
+  }
+  .plus-switch:hover:not([data-disabled]):not([data-readonly]):not([data-checked]) {
+    background-color: var(--ds-background-neutral-bold-hovered);
+  }
+  .plus-switch[data-disabled] {
+    background-color: var(--ds-background-disabled);
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  .plus-switch:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-switch:focus-visible, .plus-switch[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-switch[data-checked]:hover:not([data-disabled]):not([data-readonly]) {
+    background-color: var(--ds-background-selected-bold-hovered);
+  }
+  .plus-switch-thumb {
+    position: absolute;
+    top: var(--_switch-pad);
+    left: var(--_switch-pad);
+    width: var(--_switch-thumb);
+    height: var(--_switch-thumb);
+    border-radius: var(--radius-full);
+    background-color: var(--ds-icon-inverse);
+    transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plus-switch-thumb {
+      transition-property: none;
+      animation: plus-reduced-fade-off var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    }
+    .plus-switch[data-checked] .plus-switch-thumb {
+      animation-name: plus-reduced-fade-on;
+    }
+  }
+  .plus-switch-thumb {
+    display: block;
+    pointer-events: none;
+  }
+  .plus-switch[data-checked] .plus-switch-thumb {
+    transform: translateX(calc(var(--_switch-track-w) - var(--_switch-track-h)));
+  }
+  .plus-switch[data-disabled] .plus-switch-thumb {
+    background-color: var(--ds-icon-disabled);
+  }
+  .plus-switch-label {
+    color: var(--ds-text);
+    cursor: pointer;
+    user-select: none;
+    flex: 1;
+    margin: 0;
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    display: flex;
+    align-items: center;
+  }
+  .plus-switch[data-disabled] ~ .plus-switch-label {
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
+  }
+  .plus-choice-readonly .plus-switch,
+  .plus-choice-readonly .plus-switch-label {
+    cursor: default;
+  }
+  .plus-switch-spinner {
+    flex-shrink: 0;
   }
   /*
    * Label heights — written down once, for the labels and their skeletons.
@@ -14973,140 +15119,6 @@
    */
   .plus-time-picker {
     width: 100%;
-  }
-  @keyframes plus-reduced-fade-off {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes plus-reduced-fade-on {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  /**
-   * Toggle — a track and a thumb, in a 24 row with the label. Built on
-   * ui-sdk's Switch: the track is the `role="switch"` button (`.plus-toggle`), and
-   * the thumb is its own span (`.plus-toggle-thumb`), not a pseudo-element.
-   * 16: track 32×16, thumb 12. 20: track 40×20, thumb 16. Pad 2 on both.
-   * Off: neutral bold track. On: selected bold track. The thumb is `icon.inverse`.
-   * Keyboard focus is the state mixin's 2px ring on `border.focused`, 2px off
-   * the track.
-   */
-  .plus-toggle-wrapper {
-    --_toggle-track-h: var(--toggle-track-height-16);
-    --_toggle-track-w: var(--toggle-track-width-16);
-    --_toggle-pad: var(--toggle-pad);
-    --_toggle-thumb: calc(var(--_toggle-track-h) - 2 * var(--_toggle-pad));
-    display: flex;
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    align-items: center;
-    width: 100%;
-    gap: var(--stack-md);
-  }
-  .plus-toggle-wrapper.plus-toggle-row {
-    min-height: var(--control-sm);
-  }
-  .plus-toggle-20 {
-    --_toggle-track-h: var(--toggle-track-height-20);
-    --_toggle-track-w: var(--toggle-track-width-20);
-  }
-  .plus-toggle {
-    width: var(--_toggle-track-w);
-    height: var(--_toggle-track-h);
-    min-width: var(--_toggle-track-w);
-    min-height: var(--_toggle-track-h);
-    flex-shrink: 0;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    border-radius: var(--radius-full);
-    cursor: pointer;
-    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    position: relative;
-    display: inline-block;
-    box-sizing: border-box;
-    background-color: var(--ds-background-neutral-bold);
-  }
-  .plus-toggle[data-checked] {
-    background-color: var(--ds-background-selected-bold);
-  }
-  .plus-toggle:hover:not([data-disabled]):not([data-readonly]):not([data-checked]) {
-    background-color: var(--ds-background-neutral-bold-hovered);
-  }
-  .plus-toggle[data-disabled] {
-    background-color: var(--ds-background-disabled);
-    pointer-events: none;
-    cursor: not-allowed;
-  }
-  .plus-toggle:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-toggle:focus-visible, .plus-toggle[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  .plus-toggle[data-checked]:hover:not([data-disabled]):not([data-readonly]) {
-    background-color: var(--ds-background-selected-bold-hovered);
-  }
-  .plus-toggle-thumb {
-    position: absolute;
-    top: var(--_toggle-pad);
-    left: var(--_toggle-pad);
-    width: var(--_toggle-thumb);
-    height: var(--_toggle-thumb);
-    border-radius: var(--radius-full);
-    background-color: var(--ds-icon-inverse);
-    transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .plus-toggle-thumb {
-      transition-property: none;
-      animation: plus-reduced-fade-off var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    }
-    .plus-toggle[data-checked] .plus-toggle-thumb {
-      animation-name: plus-reduced-fade-on;
-    }
-  }
-  .plus-toggle-thumb {
-    display: block;
-    pointer-events: none;
-  }
-  .plus-toggle[data-checked] .plus-toggle-thumb {
-    transform: translateX(calc(var(--_toggle-track-w) - var(--_toggle-track-h)));
-  }
-  .plus-toggle[data-disabled] .plus-toggle-thumb {
-    background-color: var(--ds-icon-disabled);
-  }
-  .plus-toggle-label {
-    color: var(--ds-text);
-    cursor: pointer;
-    user-select: none;
-    flex: 1;
-    margin: 0;
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    display: flex;
-    align-items: center;
-  }
-  .plus-toggle[data-disabled] ~ .plus-toggle-label {
-    color: var(--ds-text-disabled);
-    cursor: not-allowed;
-  }
-  .plus-choice-readonly .plus-toggle,
-  .plus-choice-readonly .plus-toggle-label {
-    cursor: default;
-  }
-  .plus-toggle-spinner {
-    flex-shrink: 0;
   }
   @keyframes plus-reduced-fade-off {
     from {

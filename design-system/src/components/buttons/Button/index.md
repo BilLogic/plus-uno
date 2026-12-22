@@ -104,7 +104,7 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 - `DropdownMenu`: use when a trigger opens a list of actions.
 - `ProgressBar`: use when showing progress on the page rather than inside the button.
 
-Same group: `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton`
+Same group: `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 
@@ -189,7 +189,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/button`, `react/toggle`. Composes: `AiIcon`, `Icon`, `Spinner`.
+ui-sdk: `react/button`, `react/toggle`. Composes: `AiIcon`, `Spinner`.
 States: `disabled`, `isSelected`, `isLoading`.
 Events: `onClick`.
 
