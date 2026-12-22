@@ -12451,7 +12451,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing` and `icon`.",
+					"description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
 					"deprecated": null
 				},
 				{
@@ -12460,7 +12460,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing` and `icon`.",
+					"description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
 					"deprecated": null
 				},
 				{
@@ -12687,8 +12687,8 @@
 					"| `height` | enum | — | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |\n",
 					"| `showBottomButtons` | bool | — | Show the footer: `footer`, or the secondary and primary buttons. |\n",
 					"| `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |\n",
-					"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing` and `icon`. |\n",
-					"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing` and `icon`. |\n",
+					"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. |\n",
+					"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. |\n",
 					"| `dividers` | bool | — | A rule under the header and over the footer. |\n",
 					"| `loading` | bool | — | Skeleton bars in place of the body while its content loads. |\n",
 					"| `onClose` | func | — | Called when the close button is clicked. |\n",
@@ -13639,7 +13639,7 @@
 					"required": false,
 					"default": "[]",
 					"values": null,
-					"description": "The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu.",
+					"description": "The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it.",
 					"deprecated": null
 				},
 				{
@@ -13895,7 +13895,7 @@
 					"| `selectedRowKeys` | arrayOf | — | The selected rows' keys, owned by the page. |\n",
 					"| `defaultSelectedRowKeys` | arrayOf | `[]` | The rows selected at first when the table holds its own selection. |\n",
 					"| `onSelectionChange` | func | — | Called with every selected key when the selection changes. |\n",
-					"| `bulkActions` | arrayOf | `[]` | The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. |\n",
+					"| `bulkActions` | arrayOf | `[]` | The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it. |\n",
 					"| `stickyHeader` | bool | `false` | Pin the head row inside the table's own scroll region; needs `maxHeight`. |\n",
 					"| `maxHeight` | number or string | — | Bound the scroll region's height (px or any CSS length). |\n",
 					"| `isFrozen` | bool | `false` | Pin the first column (the title column too, beside the checkboxes). |\n",
@@ -17158,7 +17158,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button.",
+					"description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. `data-agent-confirm` says what an action does when only a person may press it.",
 					"deprecated": null
 				},
 				{
@@ -17518,7 +17518,7 @@
 					"| `appearance` | enum | — | `normal` (default), `information`, `warning`, `error` or `success`. |\n",
 					"| `title` | node (required) | — | What happened, in a few words. |\n",
 					"| `children` | node | — | An optional description under the title. |\n",
-					"| `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. |\n",
+					"| `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. `data-agent-confirm` says what an action does when only a person may press it. |\n",
 					"| `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |\n",
 					"| `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |\n",
 					"| `open` | bool | — | Whether the flag is open. Defaults to true; false closes it. |\n",
@@ -23306,7 +23306,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing` and `icon`.",
+					"description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
 					"deprecated": null
 				},
 				{
@@ -23315,7 +23315,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing` and `icon`.",
+					"description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
 					"deprecated": null
 				},
 				{
@@ -23818,8 +23818,8 @@
 					"| `height` | enum | `'hug'` | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |\n",
 					"| `showBottomButtons` | bool | `true` | Show the footer: `footer`, or the secondary and primary buttons. |\n",
 					"| `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |\n",
-					"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing` and `icon`. |\n",
-					"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing` and `icon`. |\n",
+					"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. |\n",
+					"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. |\n",
 					"| `dividers` | bool | `false` | A rule under the header and over the footer. |\n",
 					"| `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |\n",
 					"| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. |\n",
@@ -34834,7 +34834,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Link-button actions after the body, in the order given. Avoid more than two.",
+					"description": "Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it.",
 					"deprecated": null
 				},
 				{
@@ -35053,7 +35053,7 @@
 					"| `headingLevel` | enum | — | Heading level the title renders as, 1 through 6. Defaults to `h2`. |\n",
 					"| `children` | node (required) | — | Message content - supports text, JSX, or React components |\n",
 					"| `icon` | bool or string or node | `true` | Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. |\n",
-					"| `actions` | arrayOf | — | Link-button actions after the body, in the order given. Avoid more than two. |\n",
+					"| `actions` | arrayOf | — | Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. |\n",
 					"| `dismissible` | bool | `true` | Whether the message can be dismissed |\n",
 					"| `onDismiss` | func | — | Callback when the message is dismissed |\n",
 					"| `className` | string | `''` | Additional CSS classes |\n",
@@ -38021,7 +38021,7 @@
 					"required": true,
 					"default": null,
 					"values": null,
-					"description": "Items shown in the list.",
+					"description": "Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item.",
 					"deprecated": null
 				},
 				{
@@ -38201,7 +38201,7 @@
 					"\n",
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
-					"| `items` | arrayOf (required) | — | Items shown in the list. |\n",
+					"| `items` | arrayOf (required) | — | Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. |\n",
 					"| `value` | arrayOf | — | Controlled order of item ids. |\n",
 					"| `defaultValue` | arrayOf | — | Initial order of item ids when uncontrolled. |\n",
 					"| `onValueChange` | func | — | Called when the order changes. |\n",
@@ -42981,6 +42981,15 @@
 					"values": null,
 					"description": null,
 					"deprecated": null
+				},
+				{
+					"name": "data-agent-confirm",
+					"type": "string",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu.",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -43254,6 +43263,7 @@
 					"| `onReorder` | func | — | `(fromIndex, toIndex)`: an option was moved by its handle, by drag or by the keyboard. Both are places in `options`; move the option there. |\n",
 					"| `className` | string | `''` | — |\n",
 					"| `style` | object | — | — |\n",
+					"| `data-agent-confirm` | string | — | What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -90692,8 +90702,8 @@
 				"| `height` | enum | `'hug'` | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |\n",
 				"| `showBottomButtons` | bool | `true` | Show the footer: `footer`, or the secondary and primary buttons. |\n",
 				"| `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |\n",
-				"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing` and `icon`. |\n",
-				"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing` and `icon`. |\n",
+				"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. |\n",
+				"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. |\n",
 				"| `dividers` | bool | `false` | A rule under the header and over the footer. |\n",
 				"| `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |\n",
 				"| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. |\n",

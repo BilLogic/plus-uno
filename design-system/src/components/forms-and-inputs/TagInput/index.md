@@ -263,6 +263,7 @@ The tags take Tag's own tokens.
 | `onReorder` | func | — | `(fromIndex, toIndex)`: an option was moved by its handle, by drag or by the keyboard. Both are places in `options`; move the option there. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
+| `data-agent-confirm` | string | — | What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. |
 
 ## Variants
 

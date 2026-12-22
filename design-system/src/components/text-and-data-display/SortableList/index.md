@@ -96,7 +96,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `items` | arrayOf (required) | — | Items shown in the list. |
+| `items` | arrayOf (required) | — | Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. |
 | `value` | arrayOf | — | Controlled order of item ids. |
 | `defaultValue` | arrayOf | — | Initial order of item ids when uncontrolled. |
 | `onValueChange` | func | — | Called when the order changes. |
