@@ -66,23 +66,22 @@ const runningFiniteAnimations = (element) => {
 };
 
 /**
- * A PresenceSlot still entering. Its opacity and height run on motion's
- * JavaScript timeline and its fade starts on a timer after the room opens, so
- * between those phases `getAnimations()` is empty while the content is still
- * at opacity 0. The slot's phase attribute is the one signal that covers the
- * whole entrance.
+ * Something still moving that `getAnimations()` misses. A PresenceSlot's
+ * opacity and height run on motion's JavaScript timeline, and so do a table
+ * row's; each starts its fade on a timer after the room opens, so between
+ * those phases nothing is running while the content is still at opacity 0.
+ * The attribute each one carries for its whole motion is the signal.
  */
-const enteringPresenceSlots = (element) => {
-    if (!element?.querySelectorAll) return false;
-    return element.querySelector('[data-presence-phase="entering"]') != null;
+const midMotion = (element) => {
+    if (!element?.querySelector) return false;
+    return element.querySelector('[data-presence-phase="entering"], tr[data-row-motion]') != null;
 };
 
 /**
  * Geometry, hit testing, and the a11y scan read a settled surface rather than
  * an entrance frame. Loops until no finite running animations remain (so
- * multi-phase animations finish their follow-up) and while a PresenceSlot is
- * still entering, capped
- * at `timeoutMs` so a looping or stuck animation cannot hang.
+ * multi-phase animations finish their follow-up) and no PresenceSlot or table row
+ * is mid-motion, capped at `timeoutMs` so a looping or stuck animation cannot hang.
  */
 export async function settleAnimations(element, timeoutMs = DEFAULT_SETTLE_TIMEOUT_MS) {
     if (!element?.getAnimations) return;
@@ -91,7 +90,7 @@ export async function settleAnimations(element, timeoutMs = DEFAULT_SETTLE_TIMEO
         const animations = runningFiniteAnimations(element);
         const remaining = deadline - Date.now();
         if (animations.length === 0) {
-            if (!enteringPresenceSlots(element) || remaining <= 0) break;
+            if (!midMotion(element) || remaining <= 0) break;
             await new Promise((resolve) => setTimeout(resolve, Math.min(16, remaining)));
             continue;
         }

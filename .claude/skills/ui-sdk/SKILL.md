@@ -41,7 +41,7 @@ underneath wherever it has the behavior. Take the first that fits:
    following the skill's `references/create-component.md`. Name the gap in the
    PR or the artifact manifest.
 
-A piece built on path 2 or 3 stays beside its first user. On its second use,
+A piece built on path 2 or 3 stays beside its first user. When a second screen needs it,
 propose it for the design system; Bill approves the move
 (`docs/engineering/local-components.md`, rung 4).
 
@@ -254,7 +254,7 @@ differs from the rest of its component's.
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `date-input` | `DatePicker`, `DateTimePicker` |
-| `drawer` | `Panel` |
+| `drawer` | `Panel`, on ui-sdk's `dialog`: a drawer leaves the `Frame` for the window's edge, takes the window's full height and slides in, and all it adds is a swipe to close on touch |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |

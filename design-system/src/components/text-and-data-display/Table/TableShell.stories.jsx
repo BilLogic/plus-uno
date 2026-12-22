@@ -1,5 +1,6 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { RowIconButton, expectNameUnseen } from '../../_internal/removeRows.play';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { alpha, computedShadow, tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
@@ -512,7 +513,7 @@ const AddRemoveTableDemo = ({ mode }) => {
                         <th>Student</th>
                         <th>School</th>
                         <th>Sessions</th>
-                        {mode === 'remove' && <th>Action</th>}
+                        {mode === 'remove' && <th style={{ textAlign: 'end' }}>Action</th>}
                     </tr>
                 </thead>
                 <tbody>
@@ -522,11 +523,10 @@ const AddRemoveTableDemo = ({ mode }) => {
                             <td>{row.school}</td>
                             <td>{row.sessions}</td>
                             {mode === 'remove' && (
-                                <td>
-                                    <Button
-                                        text={`Remove ${row.name}`}
-                                        appearance="subtle"
-                                        spacing="compact"
+                                <td style={{ textAlign: 'end' }}>
+                                    <RowIconButton
+                                        icon="trash"
+                                        label={`Remove ${row.name}`}
                                         onClick={() => setRows((current) => current.filter((item) => item.id !== row.id))}
                                     />
                                 </td>
@@ -582,6 +582,7 @@ const playRemoveRow = (reduced = false) => async ({ canvasElement }) => {
     const caseyTopBefore = caseyRow.getBoundingClientRect().top;
     const morganTopBefore = morganRow.getBoundingClientRect().top;
 
+    for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Casey Rivera' }));
 
     // Exit before reflow: the leaving row stays in place fading out before rows below move into its space.

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settleAnimations } from './overlay-motion-plays';
 
@@ -49,6 +50,22 @@ describe('settleAnimations', () => {
         await run;
         expect(settled).toBe(true);
         expect(Date.now() - start).toBeLessThan(1000);
+    });
+
+    it.each(['enter', 'exit-fade', 'reorder'])('waits for a table row in its "%s" motion between two of its phases', async (phase) => {
+        const table = document.createElement('table');
+        table.innerHTML = `<tbody><tr data-row-motion="${phase}"><td>No lead</td></tr></tbody>`;
+        table.getAnimations = () => [];
+        let settled = false;
+        const run = settleAnimations(table, 1000).then(() => {
+            settled = true;
+        });
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        expect(settled).toBe(false);
+
+        delete table.querySelector('tr').dataset.rowMotion;
+        await run;
+        expect(settled).toBe(true);
     });
 
     it('ignores infinite-iteration and paused animations', async () => {
