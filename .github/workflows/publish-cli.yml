@@ -31,6 +31,8 @@ on:
       - scripts/check-cli-snapshot.mjs
       - design-system/src/components/index.js
       - design-system/agent-views/components.json
+      - scripts/lib/ui-sdk-skill.mjs
+      - .github/actions/install-ui-sdk/**
       - .github/workflows/publish-cli.yml
 
 permissions:
@@ -51,6 +53,9 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           registry-url: https://registry.npmjs.org
+      # The package carries ui-sdk's own skill, for `ds guide ui-sdk`.
+      - name: Install ui-sdk's files
+        uses: ./.github/actions/install-ui-sdk
       - name: Bake the CLI snapshot
         run: node scripts/build-cli-package.mjs
       - name: Verify CLI snapshot and barrel exports
@@ -75,6 +80,9 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           registry-url: https://registry.npmjs.org
+      # The package carries ui-sdk's own skill, for `ds guide ui-sdk`.
+      - name: Install ui-sdk's files
+        uses: ./.github/actions/install-ui-sdk
       - name: Bake the CLI snapshot
         run: node scripts/build-cli-package.mjs
       - name: Verify CLI snapshot and barrel exports
