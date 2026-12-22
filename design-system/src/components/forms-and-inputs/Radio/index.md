@@ -35,7 +35,7 @@ Radio reads these motion tokens and no literal duration or curve.
 - For a standard radio question with a shared legend and error, use `RadioGroup`.
 - For a question where several options may be chosen, use `CheckboxGroup` or `Checkbox`.
 - For a list of six or more options, use `Select`.
-- For a setting that turns on or off immediately, use `Toggle`.
+- For a setting that turns on or off immediately, use `Switch`.
 
 ## Best practices
 
@@ -102,9 +102,9 @@ The circle keeps its size at the top of the row, and the label is never clipped.
 - `RadioGroup`: use when asking a complete radio question with a legend, value and error.
 - `CheckboxGroup`: use when any number of options may be chosen.
 - `Select`: use when choosing one option from a list of six or more.
-- `Toggle`: use when flipping a single setting on or off immediately.
+- `Switch`: use when flipping a single setting on or off immediately.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 

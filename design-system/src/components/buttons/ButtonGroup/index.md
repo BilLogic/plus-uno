@@ -82,7 +82,7 @@ The group keeps one row inside its slot. A clipped label has no Tooltip, so keep
 - `SplitButton`: use when one primary action pairs with an angle menu.
 - `ChoiceGrid`: use when offering illustrated choices (or `RadioGroup` / `CheckboxGroup` with `appearance="tile"`).
 
-Same group: `Button` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton`
+Same group: `Button` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 

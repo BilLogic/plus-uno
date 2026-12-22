@@ -105,7 +105,7 @@ Don't: The same two views as loose buttons read as unrelated actions.
 - `ButtonGroup`: use when setting related icon buttons in one spaced row.
 - `SegmentedControl`: use when the icons switch between views of the same content.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `LinkButton` · `LinkIconButton` · `SplitButton`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 

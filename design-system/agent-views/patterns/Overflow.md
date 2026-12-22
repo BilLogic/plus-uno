@@ -57,7 +57,7 @@ A field answers a value longer than its room with one of four rules, chosen by w
 
 | Rule | Use it when | What happens | Components |
 | --- | --- | --- | --- |
-| Grow | The value is written or read whole: notes, labels, descriptions, a set of tags being edited. | The box grows by whole lines or rows, with no blank line under the last. Past its maximum height it scrolls inside itself. | Text area, Rich text editor, Tag input with focus, multiple Select (wrap), and the labels of Fieldset, Checkbox, Radio, Toggle, Choice grid, Setting row, Comment and Filter menu. |
+| Grow | The value is written or read whole: notes, labels, descriptions, a set of tags being edited. | The box grows by whole lines or rows, with no blank line under the last. Past its maximum height it scrolls inside itself. | Text area, Rich text editor, Tag input with focus, multiple Select (wrap), and the labels of Fieldset, Checkbox, Radio, Switch, Choice grid, Setting row, Comment and Filter menu. |
 | Truncate | The box has one fixed line and the value is a name, a date or a choice. | One line ending in an ellipsis. The slots keep their places and the box keeps its height. | Text field, Search field, Select, Popup select, Tree select, Cascader, Date, Time and Date time pickers, Filter button (one value), Dropdown menu items, File item (mid-name), and Button family labels without a Tooltip. |
 | Collapse | The value is a list the field shows as tags. | One line with a +n count of what is hidden; focus or a click on +n shows every item. | Tag input at rest, multiple Select (truncate), Tag group. |
 | Scroll | The value is a list that must stay on one line and every item must stay reachable. | One row that scrolls sideways inside the field. | Multiple Select (no wrap). |

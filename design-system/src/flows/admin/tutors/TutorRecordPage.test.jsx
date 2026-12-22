@@ -296,7 +296,7 @@ describe('Flows › Admin › Tutor record', () => {
             fireEvent.click(removeMenuItem);
 
             await screen.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
-            fireEvent.keyDown(window, { key: 'Escape' });
+            fireEvent.keyDown(document.activeElement, { key: 'Escape' });
 
             await waitFor(() => {
                 expect(screen.queryByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' })).toBeNull();

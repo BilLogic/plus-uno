@@ -6,7 +6,7 @@ import FileUpload from './FileUpload';
 import RadioGroup from './RadioGroup';
 import RichTextEditor from './RichTextEditor';
 import Select from './Select';
-import Toggle from './Toggle';
+import Switch from './Switch';
 import Radio from './Radio';
 import Rating from './Rating';
 import TagInput from './TagInput';
@@ -348,7 +348,7 @@ export const PressingALabel = () => (
         <Select label="School" isSearchable={false} options={reminderOptions} />
         <Rating label="Overall rating" value={3} />
         <RichTextEditor label="Session notes" />
-        <Toggle label="Send reminders" />
+        <Switch label="Send reminders" />
     </div>
 );
 

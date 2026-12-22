@@ -130,6 +130,8 @@ Loading.play = async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await expect(await body.findByText('Loading options')).toBeInTheDocument();
     await expect(body.getByRole('menu', { hidden: true })).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(body.queryAllByRole('menuitem')).toHaveLength(0));
+    await expect(within(canvasElement).getByRole('button', { name: 'Assignees' })).toHaveAttribute('aria-expanded', 'true');
 };
 
 /** After a failed load the menu says so and offers Retry, which leaves the menu open. */
@@ -359,11 +361,6 @@ export const KeyboardFocus = {
     play: async ({ canvasElement }) => {
         await expectFocusRing(canvasElement, within(canvasElement).getByRole('button', { name: 'Actions' }), 'trigger');
     },
-};
-
-Loading.play = async ({ canvasElement }) => {
-    await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryAllByRole('menuitem')).toHaveLength(0));
-    await expect(within(canvasElement).getByRole('button', { name: 'Assignees' })).toHaveAttribute('aria-expanded', 'true');
 };
 
 WithSections.play = async ({ canvasElement }) => {

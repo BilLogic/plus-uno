@@ -158,7 +158,11 @@ const UNEXCUSED = [request('amelia-blue'), request('nina-becker')];
 export const CountSeveralAsUnexcused = {
     tags: ['!dev'],
     name: 'Count several as Unexcused',
-    render: () => <UnexcusedModal requests={UNEXCUSED} onConfirm={fn()} onCancel={fn()} />,
+    render: () => (
+        <div inert style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 2)', width: '100%' }}>
+            <UnexcusedModal requests={UNEXCUSED} onConfirm={fn()} onCancel={fn()} />
+        </div>
+    ),
 };
 
 export const Decided = {

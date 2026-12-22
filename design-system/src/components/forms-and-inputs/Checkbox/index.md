@@ -34,7 +34,7 @@ Checkbox reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a question offering a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
-- For a setting that takes effect immediately without submitting a form, use `Toggle`.
+- For a setting that takes effect immediately without submitting a form, use `Switch`.
 - For mutually exclusive answers where only one may be chosen, use `RadioGroup` or `Radio`.
 - For a long list of multi-select options, use `Select` with `isMulti`.
 - For a rows-by-columns matrix of checkboxes, use `ChoiceGrid`.
@@ -117,12 +117,12 @@ The box keeps its size at the top of the row, and the label is never clipped. Se
 ## Related
 
 - `CheckboxGroup`: use when grouping checkboxes under a shared legend, value array and error.
-- `Toggle`: use when turning a setting on or off takes effect immediately.
+- `Switch`: use when turning a setting on or off takes effect immediately.
 - `RadioGroup`: use when only one option may be chosen from a short list.
 - `ChoiceGrid`: use when asking the same checkbox question across multiple rows.
 - `Select`: use when choosing from a long list of options (`isMulti`).
 
-Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 

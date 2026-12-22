@@ -2195,9 +2195,13 @@ _Avoid_: "toast", "snackbar"
 A message that sits in the page flow inside a **Section** or form, colored by its meaning.
 _Avoid_: "alert", "callout"
 
+**Switch**:
+A track and thumb that turns one setting on or off and applies at once.
+_Avoid_: "toggle" for an on/off setting
+
 **Toggle**:
-An on/off control that applies at once.
-_Avoid_: "switch" as a name
+A button that stays pressed until it is pressed again.
+_Avoid_: "switch" for a pressed button
 
 **Status tag**:
 A label that shows the state of one thing, with a color for its meaning.
@@ -2406,8 +2410,7 @@ _Avoid_: "open" for a deeper level
 The transition that makes the Breadcrumb shorter: the detail returns to the place it came from, the reverse of **Drill in**.
 _Avoid_: "go back", "close"
 
-<!-- retired-names-ok: the Switch transition is a motion name; the retired Switch component is Toggle -->
-**Switch**:
+**Switch transition**:
 The transition between Tabs or views of one place, with the Breadcrumb unchanged.
 _Avoid_: "toggle" for a view change
 
@@ -2569,7 +2572,7 @@ underneath wherever it has the behavior. Take the first that fits:
    names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
    component, § Use ours instead names it. Use it through its props.
    `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
-   like `Pagination`, are written by hand.
+   like `ProgressRing`, are written by hand.
 2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
    directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
@@ -2604,6 +2607,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 |---|---|---|
 | `accordion` | `Accordion` | |
 | `autocomplete` | `SearchField` | |
+| `avatar` | `Avatar`, `Tag` | |
 | `button` | `Button` | |
 | `calendar` | `Calendar`, `DatePicker` | |
 | `carousel` | `Carousel` | |
@@ -2615,11 +2619,11 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
-| `file-input` | `FileUpload` | |
+| `file-input` | `FileUpload`, `PromptInput` | |
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
-| `label` | `AiNoteCleanup`, `DateTimePicker`, `FileUpload`, `Rating`, `RichTextEditor`, `Toggle` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Fieldset`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `label` | `AiNoteCleanup`, `DateTimePicker`, `FileUpload`, `Rating`, `RichTextEditor`, `Switch` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Fieldset`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
 | `listbox` | `Cascader`, `PopupSelect`, `TagInput` | `Select` |
 | `menu` | `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
 | `menubar` | `Menubar` | |
@@ -2627,6 +2631,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `navigation-menu` | `NavigationMenu` | |
 | `number-input` | `TextField` | |
 | `otp-input` | `OneTimeCode` | |
+| `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
 | `progress` | `ProgressBar` | |
@@ -2638,12 +2643,12 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `separator` | `Separator` | |
 | `slider` | `Range` | |
 | `stepper` | `ProgressTracker` | |
-| `switch` | `Toggle` | |
+| `switch` | `Switch` | |
 | `tabs` | `Tabs` | |
 | `textarea` | `TextArea` | |
 | `timeline` | `Timeline` | |
 | `toast` | `Flag` | |
-| `toggle` | `Button` | |
+| `toggle` | `Button`, `Toggle`, `ToggleGroup` | |
 | `toolbar` | `RichTextEditor` | |
 | `tooltip` | `Tooltip` | |
 | `tree` | `Tree`, `TreeSelect` | |
@@ -2689,7 +2694,7 @@ the two large files by heading.
 | Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. `main.scss` names the `ui-sdk` layer first instead, which keeps ui-sdk's own rules under every PLUS style. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
-| Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
+| Call `createAgent()` | Call `startAgentBridge({ ask: askPerson })` from `@/lib/agentBridge`, with `askPerson` from `@/components`, in Storybook and prototypes only. The prototype scaffold already does. It answers for `data-agent-confirm`: a PLUS Modal asks the person |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
 | Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
@@ -2713,11 +2718,19 @@ and `tableBehavior.js`, beside their components.
   state and actions. An action that affects someone else in a way they would
   notice, or that can't be undone, carries `data-agent-confirm`: sending a
   message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
-  your own draft or clearing a filter runs without it. With nobody there to
-  answer, a marked action is refused.
+  your own draft or clearing a filter runs without it. A marked
+  action asks the person in a Modal, and is refused with nobody there.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
-  component, so does `npm run check:agent-layer`.
+  component, so does `npm run check:agent-layer`. That check also needs an
+  agent test for every interactive component: a test under
+  `design-system/src` that renders it, creates an agent with `createAgent`
+  from `@ui-sdk/react/agent`, finds each control by name in `snapshot()` and
+  drives one with `act`. A component that only displays gets a
+  `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
+  reason.
+- `npm run check:storybook` reports how many stories list a control with no
+  name for an agent. The count is a report, not a gate, until it reaches zero.
 - The report says what you could not check.
 
 ## Updating ui-sdk
@@ -2727,9 +2740,12 @@ Reviewed against ui-sdk `0.1.0-beta.26`.
 `.claude/skills/ui-sdk/package` links to the skill inside the installed
 `@ui-sdk/core`, so `npm ci` brings it and an update moves it. The `SKILL.md`
 beside the link is generated from this page and `ui-sdk-parts.md`; `npm run
-regenerate` refreshes it. `npm run check:skill-surfaces` fails by name when the
-link is broken, or when an update moves or renames the skill or a file these
-pages cite. With another version installed it fails and prints these steps:
+regenerate` refreshes it. `package.json` accepts newer versions, and each
+release arrives within a week as its own Dependabot pull request
+(`.github/dependabot.yml`, group `ui-sdk`). `npm run check:skill-surfaces`
+fails by name when the link is broken, or when an update moves or renames the
+skill or a file these pages cite. With another version installed it fails and
+prints these steps:
 
 1. Read what changed:
    `npm diff --diff=@ui-sdk/core@<old> --diff=@ui-sdk/core@<new> ./skills ./docs`,
@@ -2737,9 +2753,9 @@ pages cite. With another version installed it fails and prints these steps:
 2. Correct this page where it no longer holds, § What PLUS does differently first.
 3. Run `node --test scripts/ui-sdk-parts.test.mjs`, and place each new ui-sdk
    component it names in `docs/engineering/ui-sdk-parts.md`.
-4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx`: an agent
-   is still refused every action marked `data-agent-confirm`. The marks inside a
-   component rest on ui-sdk's keyed parts (`kind: "key"`).
+4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx src/components/containers/Modal/askPerson.test.jsx`: an agent
+   still can't run an action marked `data-agent-confirm` without a person's yes.
+   The marks inside a component rest on ui-sdk's keyed parts (`kind: "key"`).
 5. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
    `npm run check:harness` and `cd design-system && npx vitest run`.
 
@@ -2760,11 +2776,12 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 
 | The person needs to | PLUS component |
 |---|---|
-| Run an action, or keep a button pressed | `Button`, `IconButton` |
+| Run an action | `Button`, `IconButton` |
 | Choose an action from a button | `DropdownMenu`, `SplitButton` |
 | Use an application menu bar | Menubar, on the `DropdownMenu` page |
 | Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
-| Turn a setting on or off | `Toggle` |
+| Turn a setting on or off | `Switch` |
+| Keep a button pressed, alone or in a row | `Toggle`, `ToggleGroup` |
 | Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` |
 | Choose one of a few options, all visible | `RadioGroup`, `ChoiceGrid`, `SegmentedControl` |
 | Choose from a list that opens | `Select`, `PopupSelect` |

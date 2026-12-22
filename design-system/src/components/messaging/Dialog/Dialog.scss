@@ -26,6 +26,11 @@
     box-sizing: border-box;
 }
 
+// While the panel asks a question in place, its own content waits here, mounted.
+.plus-dialog > [hidden] {
+    display: none;
+}
+
 .plus-dialog-width-4-col {
     --plus-overlay-span: 4;
 }

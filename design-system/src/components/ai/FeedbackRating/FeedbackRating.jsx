@@ -85,7 +85,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
         <div
             role="group"
             aria-label={label}
-            data-agent-confirm="Rates this item in the person's name"
+            data-agent-confirm="Rates this item in your name"
             className="plus-feedback-rating__buttons"
         >
             {FEEDBACK_RATINGS.map((key) => (

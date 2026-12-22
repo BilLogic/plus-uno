@@ -20,7 +20,7 @@ Nearly everything a tutor does in a day is Productive; one moment in a term is E
 
 **Keep up, never hold up.**
 
-Every press answers in the same frame through its color or press state (90% done by about ). A moving part, such as a Toggle thumb, follows on `spatial.fast`. Any motion can be interrupted mid-way, switched to Reduced mode by the system setting, and paused if it runs longer than 5 s.
+Every press answers in the same frame through its color or press state (90% done by about ). A moving part, such as a Switch thumb, follows on `spatial.fast`. Any motion can be interrupted mid-way, switched to Reduced mode by the system setting, and paused if it runs longer than 5 s.
 
 ### Build understanding
 

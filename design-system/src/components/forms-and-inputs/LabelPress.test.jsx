@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { FieldLabel } from '@/lib/field';
 import {
     Cascader, Checkbox, ColorPicker, DateTimePicker, FileUpload, OneTimeCode, Radio, Rating,
-    RichTextEditor, Select, TagInput, TextArea, TextField, Toggle, TreeSelect,
+    RichTextEditor, Select, Switch, TagInput, TextArea, TextField, TreeSelect,
 } from '@/components';
 
 /** Pressing a field's label puts focus in the field, whatever the field is made of. */
@@ -29,7 +29,7 @@ const FIELDS = [
     ['File upload', <FileUpload label="Name it" />, () => screen.getByRole('button', { name: /Name it/ })],
     ['Checkbox', <Checkbox label="Name it" />, () => screen.getByRole('checkbox')],
     ['Radio', <Radio label="Name it" name="r" value="r" />, () => screen.getByRole('radio')],
-    ['Toggle', <Toggle label="Name it" />, () => screen.getByRole('switch')],
+    ['Switch', <Switch label="Name it" />, () => screen.getByRole('switch')],
     ['Rating, scored', <Rating label="Name it" value={3} onValueChange={() => {}} />, () => screen.getAllByRole('radio')[2]],
     ['Rating, empty', <Rating label="Name it" value={0} onValueChange={() => {}} />, () => screen.getAllByRole('radio')[0]],
     ['Rich text editor', <RichTextEditor label="Name it" />, () => screen.getByRole('textbox')],
@@ -65,10 +65,10 @@ describe('pressing a label', () => {
         await waitFor(() => expect(control()).toHaveFocus());
     });
 
-    it('toggles a checkbox and a toggle once, and picks a radio', async () => {
+    it('toggles a checkbox and a switch once, and picks a radio', async () => {
         const user = userEvent.setup();
         const changed = vi.fn();
-        render(<><Checkbox label="Check" onCheckedChange={changed} /><Toggle label="Turn on" onCheckedChange={changed} /><Radio label="Pick" name="p" value="p" onCheckedChange={changed} /></>);
+        render(<><Checkbox label="Check" onCheckedChange={changed} /><Switch label="Turn on" onCheckedChange={changed} /><Radio label="Pick" name="p" value="p" onCheckedChange={changed} /></>);
         await user.click(screen.getByText('Check'));
         await user.click(screen.getByText('Turn on'));
         await user.click(screen.getByText('Pick'));
@@ -90,7 +90,7 @@ describe('pressing a label', () => {
         ['Select', <Select label="Name it" options={OPTIONS} isSearchable={false} disabled />],
         ['Rating', <Rating label="Name it" value={2} disabled />],
         ['Rich text editor', <RichTextEditor label="Name it" disabled />],
-        ['Toggle', <Toggle label="Name it" disabled />],
+        ['Switch', <Switch label="Name it" disabled />],
     ])('does nothing for a disabled field: %s', async (_, field) => {
         const user = userEvent.setup();
         render(field);

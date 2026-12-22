@@ -3,12 +3,14 @@ import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { Dialog as UiDialog, DialogViewport, DialogContent } from '@ui-sdk/react/dialog';
 import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '../../messaging/Dialog';
+import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, closeDetails } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useSurfaceLayer, useTooltipEscapeClaim, pageLayerProps, getOverlayPortalRoot, closeDetails, hostModalStep } from '@/lib/overlay';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
+import { inertBehind } from './inertBehind';
 import './Modal.scss';
 
 /** The Dialog's `width` steps, screens, `height` modes and pixel table, which the Modal shares. */
@@ -38,15 +40,82 @@ const safeChoiceIn = (panel) => {
     return (plain.includes(safe) && !safe.disabled ? safe : panel?.querySelector('.plus-dialog-close-btn')) ?? panel;
 };
 
+const CONTROLS = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
+
+/** Where an in-place Modal starts focus: a question on its safe choice, else the control marked `data-autofocus`, else the first one. */
+const startOf = (panel, isConfirm) => (isConfirm
+    ? safeChoiceIn(panel)
+    : panel?.querySelector('[data-autofocus]') ?? panel?.querySelector(CONTROLS) ?? panel);
+
+/** The control the page itself focused as the Modal closed, so ui-sdk's later hand-back keeps it. Nothing when focus is still inside, or lost. */
+const movedOutOf = (panel) => {
+    const now = document.activeElement;
+    return now && now !== document.body && !panel?.contains(now) ? now : undefined;
+};
+
+/**
+ * A question asked in the open Modal in place of its content (`showModalStep`).
+ * Answering brings the content back first, then focus, then reports the
+ * answer, so an allowed action finds its control on screen.
+ */
+const useStep = (canHost, panelRef) => {
+    const [step, setStep] = useState(null);
+    const asked = useRef(null);
+    const answered = useRef(null);
+    const answer = useCallback((isAllowed) => {
+        if (!asked.current) return;
+        answered.current = { step: asked.current, isAllowed };
+        asked.current = null;
+        setStep(null);
+    }, []);
+
+    useLayoutEffect(() => {
+        if (step) {
+            announce(`${step.title}. ${step.text}`);
+            panelRef.current?.querySelector('.plus-dialog-step-refuse')?.focus({ preventScroll: true });
+            return;
+        }
+        const last = answered.current;
+        answered.current = null;
+        if (!last) return;
+        last.step.returnFocus?.focus?.();
+        last.step.onAnswer(last.isAllowed);
+    }, [step, panelRef]);
+
+    useEffect(() => {
+        if (!canHost) return undefined;
+        const withdraw = hostModalStep((next) => {
+            answer(false);
+            asked.current = next;
+            setStep({ ...next, onAnswer: answer });
+            return () => { if (asked.current === next) answer(false); };
+        });
+        return () => {
+            withdraw();
+            // The Modal closed or left the page with the question open.
+            const left = asked.current ?? answered.current?.step;
+            asked.current = null;
+            answered.current = null;
+            setStep(null);
+            left?.onAnswer(false);
+        };
+    }, [canHost, answer]);
+
+    return [step, answer];
+};
+
 /**
  * Modal container (`@/components`): a Dialog on a Blanket with modal behavior on
  * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
  * blanket-press rule). `type="confirm"` gives it an alert dialog's role and
  * rules. It stays out of the browser's top layer, on the page's `--layer-*`
- * scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`).
+ * scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so
+ * an agent's question about a control in it is a step inside it (`useStep`).
  *
- * `inline` renders the Blanket + Dialog in flow for docs previews and static
- * stages without a portal, focus trap, Escape handling or scroll lock.
+ * `inline` keeps it where it is in the page: it covers its nearest positioned
+ * ancestor and works as any Modal does inside it, with what is behind it out of
+ * reach and the page around it still usable. `inline="static"` draws a picture
+ * of a Modal in flow, for docs and stories: it takes no focus and hears no key.
  */
 const Modal = ({
     id,
@@ -87,6 +156,8 @@ const Modal = ({
     const onOpenChangeRef = useRef(onOpenChange);
     onOpenChangeRef.current = onOpenChange;
 
+    const isPicture = inline === 'static';
+    const inPlace = Boolean(inline) && !isPicture;
     const slotOpen = !inline && isOpen;
     const [placed, triggerRef] = useOverlaySlot(slotOpen, () => {
         onOpenChangeRef.current?.(false, closeDetails('refused'));
@@ -118,20 +189,27 @@ const Modal = ({
         }
     }, [visible, isConfirm]);
 
-    const blanketCloses = !isConfirm && blanket !== false && blanket !== 'static';
+    const blanketRef = useRef(null);
+    useLayoutEffect(() => (inPlace && visible && blanketRef.current ? inertBehind(blanketRef.current) : undefined), [inPlace, visible]);
+
+    const [step, answerStep] = useStep(visible && !isPicture, panelRef);
+    const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
     const requestClose = (details) => {
         onOpenChange?.(false, details);
         if (!details.canceled) onClose?.(details.event);
     };
+    const closeOnEscape = (event) => {
+        if (step) answerStep(false);
+        else if (keyboard) requestClose(closeDetails('escape-key', event));
+    };
+    useTooltipEscapeClaim(blanketRef, inPlace && visible && (keyboard || Boolean(step)), closeOnEscape);
     useSurfaceLayer({
-        open: visible && !inline,
+        open: visible && !isPicture,
         // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.
         owner: triggerRef.current,
         // Popups mount in the blanket beside the panel.
         surface: panelNode?.closest?.('.plus-modal-blanket') ?? null,
-        onEscape: (event) => {
-            if (keyboard) requestClose(closeDetails('escape-key', event));
-        },
+        onEscape: closeOnEscape,
     });
 
     // ui-sdk captures focus before opening and returns it to the trigger on close.
@@ -164,6 +242,11 @@ const Modal = ({
 
     const handleOpenChange = (nextOpen, details) => {
         if (nextOpen) return;
+        if (step) {
+            details?.cancel?.();
+            answerStep(false);
+            return;
+        }
         if (details?.reason === 'escape-key' && !keyboard) {
             details.cancel?.();
             return;
@@ -175,7 +258,7 @@ const Modal = ({
 
     const panelProps = { ...dialogProps, width, height, showCloseButton, showBottomButtons, dividers, loading, onClose: (event) => requestClose(closeDetails('close-press', event)), className: modalClassName };
 
-    if (inline) {
+    if (isPicture) {
         if (!present && !visible) return null;
         return (
             <Blanket
@@ -183,8 +266,6 @@ const Modal = ({
                 inline
                 screenWidth={screenWidth}
                 screenHeight={screenHeight}
-                // Escape is heard from inside the Modal, so a press that closes nothing must not send focus to the page.
-                onMouseDown={isConfirm ? (event) => { if (event.target === event.currentTarget) event.preventDefault(); } : undefined}
                 onBlanketClick={blanketCloses ? (event) => requestClose(closeDetails('outside-press', event)) : undefined}
             >
                 <Dialog
@@ -205,16 +286,48 @@ const Modal = ({
 
     // ui-sdk names the panel from its own title; the Dialog names itself from its title or `ariaLabel`.
     const drawPanel = ({ 'aria-labelledby': _labelledBy, 'aria-describedby': _describedBy, 'aria-label': _label, id: theirId, ...theirs }) => (
-        <Dialog {...theirs} {...panelProps} id={id ?? theirId} role={isConfirm ? 'alertdialog' : theirs.role}>
-            {children}
-        </Dialog>
+        <DialogStepContext.Provider value={step}>
+            <Dialog {...theirs} {...panelProps} id={id ?? theirId} role={step || isConfirm ? 'alertdialog' : theirs.role}>
+                {children}
+            </Dialog>
+        </DialogStepContext.Provider>
     );
+
+    if (inPlace) {
+        return (
+            // A press outside the container is the page's own, so only the Blanket hears one.
+            <UiDialog open={visible} onOpenChange={handleOpenChange} modal="trap-focus" dismissible={keyboard || Boolean(step)} closeOnOutsidePress={false}>
+                {(present || visible) && (
+                    <Blanket
+                        ref={blanketRef}
+                        show={visible}
+                        inline
+                        className="plus-modal-blanket-in-place"
+                        screenWidth={screenWidth ?? '100%'}
+                        screenHeight={screenHeight ?? '100%'}
+                        // A press that closes nothing must not send focus to the page.
+                        onMouseDown={blanketCloses ? undefined : (event) => { if (event.target === event.currentTarget) event.preventDefault(); }}
+                        onBlanketClick={blanketCloses ? (event) => requestClose(closeDetails('outside-press', event)) : undefined}
+                    >
+                        <DialogContent
+                            inline
+                            initialFocus={() => startOf(panelRef.current, isConfirm)}
+                            finalFocus={() => movedOutOf(panelRef.current)}
+                            data-reduced={reduced ? 'true' : undefined}
+                            ref={setPanel}
+                            render={drawPanel}
+                        />
+                    </Blanket>
+                )}
+            </UiDialog>
+        );
+    }
 
     return (
         <UiDialog
             open={visible}
             onOpenChange={handleOpenChange}
-            dismissible={keyboard || blanketCloses}
+            dismissible={Boolean(step) || keyboard || blanketCloses}
             closeOnOutsidePress={blanketCloses}
             container={getOverlayPortalRoot()}
         >
@@ -308,11 +421,11 @@ Modal.propTypes = {
     blanket: PropTypes.oneOf([true, false, 'static']),
     /** Escape closes by default. `false` for a dialog that has to be answered. */
     keyboard: PropTypes.bool,
-    /** Renders Blanket and Dialog inline in flow for docs previews and mockups, without portal, focus trap, Escape or scroll lock. */
-    inline: PropTypes.bool,
-    /** Stand-in screen width when `inline` is true. */
+    /** `true` keeps the Modal in its nearest positioned ancestor, which it covers: focus stays in it, Escape closes it, and what is behind it there is out of reach. `static` draws a picture of a Modal in flow for docs and stories, with no focus or keyboard behavior. */
+    inline: PropTypes.oneOf([true, false, 'static']),
+    /** Stand-in screen width when `inline` is set. In place, it is the container's. */
     screenWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    /** Stand-in screen height when `inline` is true. */
+    /** Stand-in screen height when `inline` is set. In place, it is the container's. */
     screenHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). */
     onClose: PropTypes.func,

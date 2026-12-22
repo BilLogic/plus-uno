@@ -81,7 +81,7 @@ export const expectFieldReadOnly = async (host, box, name = 'field') => {
 
 /**
  * Read-only on a choice control (the box of a Checkbox or Radio, the track of a
- * Toggle): at full contrast, in the tab order, no hover, and, unchecked, the
+ * Switch): at full contrast, in the tab order, no hover, and, unchecked, the
  * neutral fill. A checked control keeps its selected fill.
  */
 export const expectChoiceReadOnly = async (host, control, name = 'choice') => {
@@ -97,7 +97,7 @@ export const expectChoiceReadOnly = async (host, control, name = 'choice') => {
         return [style.backgroundColor, style.borderTopColor];
     });
     await expect(hovered, `${name} has no hover`).toEqual([fill, edge]);
-    if (!control.hasAttribute('data-checked') && !control.hasAttribute('data-indeterminate') && !control.classList.contains('plus-toggle')) {
+    if (!control.hasAttribute('data-checked') && !control.hasAttribute('data-indeterminate') && !control.classList.contains('plus-switch')) {
         await expect(fill, `${name} read-only fill`).toBe(tokenColor(host, '--ds-background-neutral'));
     }
 };

@@ -1,8 +1,8 @@
 import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 
-import * as ToggleStories from './Toggle.stories.jsx';
-import { Toggle } from '@/components';
+import * as SwitchStories from './Switch.stories.jsx';
+import { Switch } from '@/components';
 import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -22,18 +22,18 @@ export const figmaMeta = {
   ]
 };
 
-<Meta of={ToggleStories} tags={['dev']} />
+<Meta of={SwitchStories} tags={['dev']} />
 
 <Title />
-A toggle turns one setting on or off, and the change takes effect at once.
+A switch turns one setting on or off, and the change takes effect at once.
 
-<DocsTabs of={ToggleStories}>
+<DocsTabs of={SwitchStories}>
 
 <DocsTab tab="examples">
 
 <ResourcesBlock 
     figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=14876-12006"
-    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Toggle"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Switch"
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -42,9 +42,9 @@ A toggle turns one setting on or off, and the change takes effect at once.
 
 ## Content
 
-<ComponentExample of={ToggleStories.Overview} title="Label" description="The label names the setting and stays the same in both positions." />
+<ComponentExample of={SwitchStories.Overview} title="Label" description="The label names the setting and stays the same in both positions." />
 
-<ComponentExample of={ToggleStories.Content} title="Short and long labels" description="Name the setting in a few words. A long label wraps beside the track." />
+<ComponentExample of={SwitchStories.Content} title="Short and long labels" description="Name the setting in a few words. A long label wraps beside the track." />
 
 </div>
 
@@ -52,7 +52,7 @@ A toggle turns one setting on or off, and the change takes effect at once.
 
 ## Size
 
-<ComponentExample of={ToggleStories.Sizes} title="Sizes" description="16 is the default for pages with many toggles. 20 calls attention to one setting." />
+<ComponentExample of={SwitchStories.Sizes} title="Sizes" description="16 is the default for pages with many switches. 20 calls attention to one setting." />
 
 </div>
 
@@ -60,23 +60,23 @@ A toggle turns one setting on or off, and the change takes effect at once.
 
 ## State
 
-<ComponentExample of={ToggleStories.Unchecked} title="Off" description="The neutral bold track with the thumb at the start." />
+<ComponentExample of={SwitchStories.Unchecked} title="Off" description="The neutral bold track with the thumb at the start." />
 
-<ComponentExample of={ToggleStories.Checked} title="On" description="The selected bold track with the thumb at the end." />
+<ComponentExample of={SwitchStories.Checked} title="On" description="The selected bold track with the thumb at the end." />
 
-<ComponentExample of={ToggleStories.Hovered} title="Hovered" description="The track steps to its named hovered step, off or on." />
+<ComponentExample of={SwitchStories.Hovered} title="Hovered" description="The track steps to its named hovered step, off or on." />
 
-<ComponentExample of={ToggleStories.HoveredOn} title="Hovered, on" description="The on track steps to its hovered step." />
+<ComponentExample of={SwitchStories.HoveredOn} title="Hovered, on" description="The on track steps to its hovered step." />
 
-<ComponentExample of={ToggleStories.Focused} title="Focused" description="A 2px ring, 2px off the track, for keyboard focus only." />
+<ComponentExample of={SwitchStories.Focused} title="Focused" description="A 2px ring, 2px off the track, for keyboard focus only." />
 
-<ComponentExample of={ToggleStories.Loading} title="Loading" description="A change is being saved. A spinner shows, input is ignored and the toggle sets aria-busy." />
+<ComponentExample of={SwitchStories.Loading} title="Loading" description="A change is being saved. A spinner shows, input is ignored and the switch sets aria-busy." />
 
-<ComponentExample of={ToggleStories.ReadOnly} title="Read-only" description="Focusable, full contrast, and the setting does not change." />
+<ComponentExample of={SwitchStories.ReadOnly} title="Read-only" description="Focusable, full contrast, and the setting does not change." />
 
-<ComponentExample of={ToggleStories.DisabledWithReason} title="Disabled with a reason" description="The reason is visible text beside the toggle, never a tooltip." />
+<ComponentExample of={SwitchStories.DisabledWithReason} title="Disabled with a reason" description="The reason is visible text beside the switch, never a tooltip." />
 
-<ComponentExample of={ToggleStories.Disabled} title="Disabled" description="The disabled fill in both positions, with an `--ds-icon-disabled` thumb. The toggle leaves the tab order." />
+<ComponentExample of={SwitchStories.Disabled} title="Disabled" description="The disabled fill in both positions, with an `--ds-icon-disabled` thumb. The switch leaves the tab order." />
 
 </div>
 
@@ -84,7 +84,7 @@ A toggle turns one setting on or off, and the change takes effect at once.
 
 ## Overflow
 
-<ComponentExample of={ToggleStories.Overflow} title="Wrap" description="A label longer than its line takes more lines beside the switch, which keeps its size." />
+<ComponentExample of={SwitchStories.Overflow} title="Wrap" description="A label longer than its line takes more lines beside the switch, which keeps its size." />
 
 </div>
 
@@ -92,7 +92,7 @@ A toggle turns one setting on or off, and the change takes effect at once.
 
 ## Motion
 
-<MotionSection component="Toggle" />
+<MotionSection component="Switch" />
 
 </div>
 
@@ -101,7 +101,7 @@ A toggle turns one setting on or off, and the change takes effect at once.
 ## Interactive playground
 
 <DocsInteractivePlayground
-    of={ToggleStories.Interactive}
+    of={SwitchStories.Interactive}
     description="Use the table below to change props."
 />
 
@@ -119,9 +119,9 @@ A toggle turns one setting on or off, and the change takes effect at once.
 
 ## Usage
 
-Use `Toggle` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
+Use `Switch` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
 
-Pick the size by the page: `size={16}` (default) where a page has many toggles, such as a settings list, and `size={20}` to call attention to a single prominent setting.
+Pick the size by the page: `size={16}` (default) where a page has many switches, such as a settings list, and `size={20}` to call attention to a single prominent setting.
 
 </div>
 
@@ -140,7 +140,7 @@ Pick the size by the page: `size={16}` (default) where a page has many toggles, 
 ## Parts
 
 1. **Track.** A pill, 32 by 16 or 40 by 20. Off it is the neutral bold fill; on it is the selected bold fill.
-2. **Thumb.** An inverse circle inset 2 from the track. It slides to the end when the toggle is on.
+2. **Thumb.** An inverse circle inset 2 from the track. It slides to the end when the switch is on.
 3. **Label.** 14/20 text beside the track in a 24 row. It names the setting and stays the same in both states.
 4. **Spinner.** Optional, between the track and the label while a change is saved.
 
@@ -184,50 +184,50 @@ Pick the size by the page: `size={16}` (default) where a page has many toggles, 
 
 ### Label what turns on.
 
-The label names the setting, not the toggle position. It stays the same whether the toggle is on or off.
+The label names the setting, not the switch position. It stays the same whether the switch is on or off.
 
 <DoDontPair
-    doExample={<div><Toggle label="Session reminders" defaultChecked /></div>}
+    doExample={<div><Switch label="Session reminders" defaultChecked /></div>}
     doCaption="The label names the setting."
-    dontExample={<div><Toggle label="On" defaultChecked /></div>}
+    dontExample={<div><Switch label="On" defaultChecked /></div>}
     dontCaption={'"On" says nothing about what is on.'}
 />
 
 ### Keep the label neutral across both positions.
 
-A label that reads as a state, such as "Reminders on", contradicts the control when the toggle is off; a noun phrase such as "Session reminders" reads accurately in both positions.
+A label that reads as a state, such as "Reminders on", contradicts the control when the switch is off; a noun phrase such as "Session reminders" reads accurately in both positions.
 
 <DoDontPair
-    doExample={<div><Toggle label="Session reminders" /></div>}
+    doExample={<div><Switch label="Session reminders" /></div>}
     doCaption="Off, and the setting's name still reads right."
-    dontExample={<div><Toggle label="Reminders on" /></div>}
+    dontExample={<div><Switch label="Reminders on" /></div>}
     dontCaption="Off, but the label says on."
 />
 
-### Say why a toggle is disabled.
+### Say why a switch is disabled.
 
-Disable a toggle only for something the person can fix on the same screen, and state the reason in text next to it, never in a tooltip. A setting a role can never use is hidden. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+Disable a switch only for something the person can fix on the same screen, and state the reason in text next to it, never in a tooltip. A setting a role can never use is hidden. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
-    doExample={<div><Toggle label="Share notes" disabled /><p>Add a co-tutor to share notes.</p></div>}
+    doExample={<div><Switch label="Share notes" disabled /><p>Add a co-tutor to share notes.</p></div>}
     doCaption="Disabled, with the reason beside it."
-    dontExample={<div><Toggle label="Share notes" disabled /></div>}
+    dontExample={<div><Switch label="Share notes" disabled /></div>}
     dontCaption="Disabled with no reason, so nothing says what to fix."
 />
 
 ### Apply the change immediately.
 
-A toggle changes the setting as soon as it is flipped. If the change needs confirming or saving with a form button, use `Checkbox`.
+A switch changes the setting as soon as it is flipped. If the change needs confirming or saving with a form button, use `Checkbox`.
 
 ### Name, value and id.
 
-`name` is a form key, not an id; two toggles may share a name. `checked` controls the value and needs an `onCheckedChange`; `defaultChecked` sets the start.
+`name` is a form key, not an id; two switches may share a name. `checked` controls the value and needs an `onCheckedChange`; `defaultChecked` sets the start.
 
 ### Use read-only for fixed settings and disabled for unavailable ones.
 
-`readOnly` shows a setting the person may read but not change: the toggle stays in the tab order at full contrast, has no hover, says `aria-readonly` and ignores clicks. Say why beside it. `disabled` takes it out of the tab order and grays it, for a setting that does not apply right now. See [Read-only](?path=/docs/patterns-states-read-only--docs).
+`readOnly` shows a setting the person may read but not change: the switch stays in the tab order at full contrast, has no hover, says `aria-readonly` and ignores clicks. Say why beside it. `disabled` takes it out of the tab order and grays it, for a setting that does not apply right now. See [Read-only](?path=/docs/patterns-states-read-only--docs).
 
-### Let a `Toggle` label longer than its line wrap.
+### Let a `Switch` label longer than its line wrap.
 
 The switch keeps its size, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
@@ -255,11 +255,11 @@ The switch keeps its size, and the label is never clipped. See [Overflow](?path=
 
 ## Accessibility
 
-- **Label every toggle.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.
-- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form. A `role` prop on the toggle replaces the role.
-- **Space flips the toggle.** Enter submits the form around it, as on a Checkbox.
+- **Label every switch.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.
+- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form. A `role` prop on the switch replaces the role.
+- **Space flips the switch.** Enter submits the form around it, as on a Checkbox.
 - **Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the track.**
-- **Explain a disabled toggle** in visible text beside it rather than a tooltip.
+- **Explain a disabled switch** in visible text beside it rather than a tooltip.
 
 </div>
 
@@ -270,7 +270,7 @@ The switch keeps its size, and the label is never clipped. See [Overflow](?path=
 - `Checkbox`: use when an option requires a form button press to apply.
 - `RadioGroup`: use when choosing one option from a short visible set.
 - `Select`: use when choosing one option from a longer list.
-- `Tooltip`: use when flipping a toggle needs an explanation.
+- `Tooltip`: use when flipping a switch needs an explanation.
 
 </div>
 

@@ -7,7 +7,7 @@ import {
     Select,
     TextArea,
     TextField,
-    Toggle,
+    Switch,
     Page,
     Section,
 } from '@/components';
@@ -22,7 +22,7 @@ import { typeStyle } from '../../lib/type-style.js';
  *
  *   ReadOnlyField    a TextField set by someone else, the reason in its caption
  *   ReadOnlyPickers  a Select and a DatePicker without their angle and calendar
- *   ReadOnlyChoices  a Checkbox, a RadioGroup and a Toggle holding their state
+ *   ReadOnlyChoices  a Checkbox, a RadioGroup and a Switch holding their state
  *   OwnedForm        a whole form someone else owns: every field read-only, one caption on the group
  *   LongValue        a long value in a TextArea whose rows show all of it
  *   PlainText        a value nobody changes here: a label and a value, not a field
@@ -53,12 +53,12 @@ export const ReadOnlyPickers = () => (
     </div>
 );
 
-/** A Checkbox, a RadioGroup and a Toggle keep their state at full contrast and ignore clicks. */
+/** A Checkbox, a RadioGroup and a Switch keep their state at full contrast and ignore clicks. */
 export const ReadOnlyChoices = () => (
     <div style={paddedColumn}>
         <Checkbox label="Parent notified" checked onChange={noop} readOnly />
         <RadioGroup legend="Format" value="video" onChange={noop} readOnly options={[{ value: 'person', label: 'In person' }, { value: 'video', label: 'Video' }]} />
-        <Toggle label="Send a reminder" checked onChange={noop} readOnly />
+        <Switch label="Send a reminder" checked onChange={noop} readOnly />
     </div>
 );
 

@@ -15,11 +15,12 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 
 | The person needs to | PLUS component |
 |---|---|
-| Run an action, or keep a button pressed | `Button`, `IconButton` |
+| Run an action | `Button`, `IconButton` |
 | Choose an action from a button | `DropdownMenu`, `SplitButton` |
 | Use an application menu bar | Menubar, on the `DropdownMenu` page |
 | Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
-| Turn a setting on or off | `Toggle` |
+| Turn a setting on or off | `Switch` |
+| Keep a button pressed, alone or in a row | `Toggle`, `ToggleGroup` |
 | Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` |
 | Choose one of a few options, all visible | `RadioGroup`, `ChoiceGrid`, `SegmentedControl` |
 | Choose from a list that opens | `Select`, `PopupSelect` |
@@ -76,18 +77,17 @@ differs from the rest of its component's.
 | ui-sdk component | Use |
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
-| `avatar` | `Avatar`, written by hand |
 | `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel`, on ui-sdk's `dialog`: a drawer leaves the `Frame` for the window's edge, takes the window's full height and slides in, and all it adds is a swipe to close on touch |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
 | `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
-| `pagination` | `Pagination`, written by hand |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |
-| `ToggleGroup` | `SegmentedControl` to choose one; several at once is **not wrapped** |
+| `toggle` | `Toggle` |
+| `ToggleGroup` | `ToggleGroup` |
 | `token-input` | `TagInput` |
 | `trigger-menu` | `PromptInput` for writing to the AI; in any other text, **not wrapped** |
 

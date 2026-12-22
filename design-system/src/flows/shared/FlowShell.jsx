@@ -139,7 +139,6 @@ const FlowShell = ({
     hasOwnFrame = true,
     ...rest
 }) => {
-    const covered = Boolean(overlay);
     const hasBand = Boolean(context || trailing);
 
     const body = (
@@ -158,7 +157,7 @@ const FlowShell = ({
     if (!hasOwnFrame) {
         return (
             <div ref={ref} {...rest} style={{ position: 'relative', blockSize: '100%', minBlockSize: 0, display: 'flex', flexDirection: 'column', flex: '1 1 auto' }}>
-                <div inert={covered ? true : undefined} aria-hidden={covered ? true : undefined} style={{ blockSize: '100%', minBlockSize: 0, display: 'flex', flexDirection: 'column', flex: '1 1 auto' }}>
+                <div style={{ blockSize: '100%', minBlockSize: 0, display: 'flex', flexDirection: 'column', flex: '1 1 auto' }}>
                     {body}
                 </div>
                 {overlay}
@@ -168,7 +167,7 @@ const FlowShell = ({
 
     return (
         <div ref={ref} {...rest} style={{ position: 'relative', blockSize: '100%' }}>
-            <div inert={covered ? true : undefined} aria-hidden={covered ? true : undefined} style={{ blockSize: '100%' }}>
+            <div style={{ blockSize: '100%' }}>
                 <Frame surfaceDirect toggleInPage={hasBand} sidebarDocked sidebar={sidebar}>
                     {body}
                 </Frame>

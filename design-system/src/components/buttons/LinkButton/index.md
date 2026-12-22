@@ -79,7 +79,7 @@ The link keeps its height and never leaves its slot. A clipped label has no Tool
 - `Link`: use when linking inline within text.
 - `ButtonGroup`: use when grouping related link buttons.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkIconButton` · `SplitButton`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
 ## Parts
 
