@@ -76,4 +76,4 @@ A foundation file here that has a Storybook page (`design-system/src/styles/*.md
 1. Move every sentence the page lacks into it, in `FoundationSection` and `FoundationSubsection`, with tables as `RefTable` or `TokenTable`. Write PLUS rules only, in current component names; a sentence that no longer matches the code is fixed or dropped, never carried.
 2. Delete the twin. `ds guide <topic>` then reads the page through the page model (`scripts/lib/docs-page.mjs`), locally and on the hosted server alike.
 3. Repoint every reference: `git grep` the file name and its path, including `AGENTS.md`, skills, agent docs, script comments and `netlify.toml`. Edits to `AGENTS.md` go to Bill for review.
-4. Regenerate (`npm run generate:index`, then whatever `npm run check:harness` names) and run `npm run ds -- guide <topic>`: the answer is the page's text with no JSX.
+4. Regenerate (`npm run regenerate`) and run `npm run ds -- guide <topic>`: the answer is the page's text with no JSX.

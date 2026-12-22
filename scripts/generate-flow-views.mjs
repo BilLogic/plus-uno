@@ -33,7 +33,7 @@ export function patternNamesFrom(root) {
   return pages.filter((p) => p.kind === 'pattern' && p.name !== 'Overview').map((p) => p.name);
 }
 
-const DRIFT = 'Run `node scripts/generate-flow-views.mjs` (or `npm run regenerate`).';
+const DRIFT = 'Run `npm run regenerate`.';
 
 /** The flows, their files and their problems, read once. */
 function read(repoRoot, patternNames) {

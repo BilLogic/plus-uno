@@ -276,7 +276,7 @@ test('#2513: router, engineering docs, and skills point at @plus-uno/cli, ds-mcp
   const setup = read('docs/engineering/setup.md');
   assert.match(setup, /npm run ds/);
   assert.match(setup, /@plus-uno\/cli/);
-  assert.match(setup, /generate:docs-agent-files/);
+  assert.match(setup, /npm run regenerate[^\n]*agent copies/);
 
   const coding = read('docs/engineering/coding.md');
   assert.match(coding, /check:ds-usage/);

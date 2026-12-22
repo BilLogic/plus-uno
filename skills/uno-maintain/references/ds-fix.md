@@ -27,7 +27,7 @@ How to draft a design-system fix once the intake routes there. Harness maintenan
 ## Workflow A — token sync & regeneration
 
 1. Confirm `.env` Figma values (`FIGMA_FILE_KEY`, `FIGMA_ACCESS_TOKEN`).
-2. Re-export the Figma JSON under `design-system/src/tokens/source/` → `npm run generate:tokens`.
+2. Re-export the Figma JSON under `design-system/src/tokens/source/` → `npm run regenerate`, which writes the SCSS and everything built from it.
 3. Inspect the diff in `design-system/src/tokens/*.scss` — never hand-edit generated token files (`AGENTS.md` § Hard rules, `no-hand-edited-generated-files`).
 4. Run Storybook; inspect token-dependent stories.
 5. Naming/values changed → update the token docs in the same branch.
@@ -38,7 +38,7 @@ How to draft a design-system fix once the intake routes there. Harness maintenan
 2. A new component, or a change to keys, focus, selection, popups or drag, is built with the `ui-sdk` skill by `docs/engineering/ui-sdk.md`; a new component also takes its row in `docs/engineering/ui-sdk-parts.md`.
 3. Update the API and usage; follow existing prop-naming conventions (`appearance`, `spacing`).
 4. Update the co-located stories (controls + examples) in the same change.
-5. Regenerate the barrel (`npm run generate:component-barrel` → `design-system/src/components/index.js`) if the surface changed.
+5. Refresh the barrel, docs and indexes: `npm run regenerate`.
 6. Validate stories and any affected specs in Storybook.
 
 ## Workflow C — Figma ↔ DS reconcile
@@ -62,12 +62,10 @@ Files to modify: {paths}
 
 | Script | Entrypoint | When |
 |---|---|---|
-| `scripts/generate-all-tokens.js` | `npm run generate:tokens` | regenerate SCSS from token source |
+| `scripts/regenerate.mjs` | `npm run regenerate` | refresh every stale generated file: token SCSS, the barrel, component docs, both Figma registries |
 | `scripts/storybook-networkinterfaces-fix.cjs` | auto via `npm run storybook` | Storybook startup stability |
 | `scripts/snapshot-figma-components.mjs` | `npm run snapshot:figma-components` | Figma library change detection: re-record the published-component snapshot (the PR diff is the change list); needs `FIGMA_ACCESS_TOKEN`, publishes nothing. Without the token locally, dispatch `figma-snapshot-refresh.yml`, which runs it with the repo secret and opens a draft PR |
 | `scripts/snapshot-figma-variables.mjs` | `npm run snapshot:figma-variables` | re-record the Figma-variable snapshot; prints a probe to run in Figma, then `-- --write <probe.json>` |
-| `scripts/generate-component-registry-from-storybook.js` | `npm run generate:component-registry` | regenerate the Figma component registry from MDX `figmaMeta` |
-| `scripts/generate-token-registry.mjs` | `npm run generate:token-registry` / `check:token-registry` | regenerate / drift-check the Figma token registry |
 
 Investigative one-offs (`inspect_nodes.js`, `debug_token_values.js`, `compare_*_tokens.js`, `fix_*`, `refactor_*`) may carry stale paths — read the source before running, prefer `package.json` scripts, and run on a clean branch so the diff is legible.
 

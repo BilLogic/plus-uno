@@ -186,7 +186,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     const abs = path.join(repoRoot, file);
     const current = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
     if (current !== content) {
-      found.push({ file, message: `${file} is stale. Run \`npm run generate:component-barrel\`.` });
+      found.push({ file, message: `${file} is stale. Run \`npm run regenerate\`.` });
     }
   }
   return found;
