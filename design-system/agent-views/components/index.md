@@ -19,7 +19,6 @@ Names agents reach for that this system does not have, or has retired. Write the
 | `Alert` | `SectionMessage`, `Flag` (SectionMessage in the page; Flag for a passing notice) |
 | `Toast` | `Flag` (renamed) |
 | `ToastContainer` | `Flag` (folded into Flag) |
-| `Switch` | `Toggle` (renamed) |
 | `NavTabs` | `Tabs` (one tab component) |
 | `NavPills` | `Tabs` |
 | `Badge` | `StatusTag`, `CountTag` (StatusTag for a state, CountTag for a number) |
@@ -97,7 +96,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (110)
+## UI components (112)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -193,6 +192,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [StaticTable](../../src/components/text-and-data-display/StaticTable/index.md)
 - [StatusTag](../../src/components/tags/StatusTag/index.md)
 - [Suggestion](../../src/components/ai/Suggestion/index.md)
+- [Switch](../../src/components/forms-and-inputs/Switch/index.md)
 - [Tabs](../../src/components/navigation/Tabs/index.md)
 - [Tag](../../src/components/tags/Tag/index.md)
 - [TagGroup](../../src/components/tags/TagGroup/index.md)
@@ -202,7 +202,8 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [Tile](../../src/components/images-and-icons/Tile/index.md)
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
 - [Timeline](../../src/components/text-and-data-display/Timeline/index.md)
-- [Toggle](../../src/components/forms-and-inputs/Toggle/index.md)
+- [Toggle](../../src/components/buttons/Toggle/index.md)
+- [ToggleGroup](../../src/components/buttons/ToggleGroup/index.md)
 - [Tooltip](../../src/components/messaging/Tooltip/index.md)
 - [Tree](../../src/components/text-and-data-display/Tree/index.md)
 - [TreeSelect](../../src/components/forms-and-inputs/TreeSelect/index.md)

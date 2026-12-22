@@ -11,7 +11,7 @@ import {
     SettingRow,
     StatusTag,
     TextField,
-    Toggle,
+    Switch,
     Frame,
     Page,
     Section,
@@ -77,7 +77,7 @@ const REMINDER_LEAD_OPTIONS = [
 
 /**
  * Instant settings on a page: grouped SettingRows under section headings, with
- * no card per row and no page Save button. Flipping a Toggle or choosing an
+ * no card per row and no page Save button. Flipping a Switch or choosing an
  * option applies at once and confirms with a Flag; connection rows put their
  * StatusTag beside the label and the action Button at the end.
  */
@@ -115,7 +115,7 @@ export const SettingsPage = () => {
                                 label="Session reminders"
                                 description="Send an email before each scheduled tutoring session."
                                 control={(
-                                    <Toggle
+                                    <Switch
                                         checked={reminders}
                                         onCheckedChange={(checked) => handleToggle('Session reminders', checked, setReminders)}
                                     />
@@ -145,7 +145,7 @@ export const SettingsPage = () => {
                                 label="Weekly digest"
                                 description="Receive a Monday summary of completed sessions."
                                 control={(
-                                    <Toggle
+                                    <Switch
                                         checked={digest}
                                         onCheckedChange={(checked) => handleToggle('Weekly digest', checked, setDigest)}
                                     />

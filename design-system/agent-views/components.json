@@ -2020,7 +2020,6 @@
         ],
         "uses": [
           "AiIcon",
-          "Icon",
           "Spinner"
         ],
         "agent": [],
@@ -17653,7 +17652,7 @@
       "import": "import { SettingRow } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/SettingRow/SettingRow.jsx",
-      "summary": "SettingRow — puts a setting's name and one-line description at the start and its control (`Toggle`, compact `Select`, or `Button`) at the end, top-aligned to the label. Any `status` (`StatusTag`) sits beside the label so the end slot holds only the action. The row's `label` names `control` through `aria-labelledby`; controls that carry their own visible action text (such as a `Disconnect` `Button`) combine their own id with the row label id so both the action and the setting name are announced.",
+      "summary": "SettingRow — puts a setting's name and one-line description at the start and its control (`Switch`, compact `Select`, or `Button`) at the end, top-aligned to the label. Any `status` (`StatusTag`) sits beside the label so the end slot holds only the action. The row's `label` names `control` through `aria-labelledby`; controls that carry their own visible action text (such as a `Disconnect` `Button`) combine their own id with the row label id so both the action and the setting name are announced.",
       "props": [
         {
           "name": "label",
@@ -17679,7 +17678,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The setting's control at the end: a `Toggle` (with no own label), a compact `Select`, or a `Button`.",
+          "description": "The setting's control at the end: a `Switch` (with no own label), a compact `Select`, or a `Button`.",
           "deprecated": null
         },
         {
@@ -17757,7 +17756,7 @@
       ],
       "stories": [
         "Overview",
-        "ToggleControl",
+        "SwitchControl",
         "SelectControl",
         "ConnectionRow",
         "Rest",
@@ -19510,6 +19509,259 @@
         "events": [
           "onAccept",
           "onClick"
+        ]
+      }
+    },
+    {
+      "name": "Switch",
+      "kind": "component",
+      "import": "import { Switch } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/Switch/Switch.jsx",
+      "summary": "Switch — turns one setting on or off, and the change takes effect at once. Controlled with `checked` or uncontrolled with `defaultChecked`. Built on ui-sdk's Switch: a `role=\"switch\"` button with a hidden checkbox beside it for form submission. Space switches it; Enter submits the form around it, as on a Checkbox. Extra attributes (`aria-label`, `aria-describedby`) go to the switch button.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the switch, which the label points at. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Form key sent with the hidden checkbox.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string or number",
+          "required": false,
+          "default": "'on'",
+          "values": null,
+          "description": "Form value sent when the switch is on. Defaults to `on`.",
+          "deprecated": null
+        },
+        {
+          "name": "checked",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultChecked",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Starting state of an uncontrolled switch.",
+          "deprecated": null
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "required": false,
+          "default": "16",
+          "values": [
+            "16",
+            "20"
+          ],
+          "description": "Track height in pixels: `16` (default) or `20`.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Prevents interaction and dims the switch.",
+          "deprecated": null
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Shows a spinner while a change is being saved and ignores input.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Shows the state without letting the user switch it.",
+          "deprecated": null
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(checked, details)` when the switch is switched. Not called while it is read-only or loading.",
+          "deprecated": null
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Replaces the `switch` role, such as `checkbox` where that is how people know the setting.",
+          "deprecated": null
+        },
+        {
+          "name": "onFocus",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the focus event when the switch gains focus.",
+          "deprecated": null
+        },
+        {
+          "name": "onBlur",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the blur event when the switch loses focus.",
+          "deprecated": null
+        },
+        {
+          "name": "onClick",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the click event on the switch.",
+          "deprecated": null
+        },
+        {
+          "name": "onKeyDown",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the key event on the switch, before the switch handles it.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class on the wrapper around the track and label.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the wrapper around the track and label.",
+          "deprecated": null
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Maps to `data-testid`, for test queries.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Motion",
+        "Overview",
+        "Sizes",
+        "States",
+        "Loading",
+        "Content",
+        "Interactive",
+        "ReadOnly",
+        "KeyboardSwitch",
+        "KeyboardFocus",
+        "TrackColors",
+        "Unchecked",
+        "Checked",
+        "Hovered",
+        "HoveredOn",
+        "Focused",
+        "Disabled",
+        "DisabledWithReason",
+        "Overflow"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--control-sm",
+        "--ds-background-disabled",
+        "--ds-background-neutral-bold",
+        "--ds-background-neutral-bold-hovered",
+        "--ds-background-selected-bold",
+        "--ds-background-selected-bold-hovered",
+        "--ds-icon-disabled",
+        "--ds-icon-inverse",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-motion-spatial-fast",
+        "--ds-motion-spatial-fast-duration",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--radius-full",
+        "--stack-md",
+        "--toggle-pad",
+        "--toggle-track-height-16",
+        "--toggle-track-height-20",
+        "--toggle-track-width-16",
+        "--toggle-track-width-20"
+      ],
+      "behavior": {
+        "parts": [
+          "react/switch"
+        ],
+        "uses": [
+          "Spinner"
+        ],
+        "agent": [],
+        "states": [
+          "checked",
+          "defaultChecked",
+          "disabled",
+          "isLoading",
+          "readOnly"
+        ],
+        "events": [
+          "onCheckedChange",
+          "onFocus",
+          "onBlur",
+          "onClick",
+          "onKeyDown"
         ]
       }
     },
@@ -22262,74 +22514,104 @@
       "name": "Toggle",
       "kind": "component",
       "import": "import { Toggle } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/Toggle/Toggle.jsx",
-      "summary": "Toggle — turns one setting on or off, and the change takes effect at once. Controlled with `checked` or uncontrolled with `defaultChecked`. Built on ui-sdk's Switch: a `role=\"switch\"` button with a hidden checkbox beside it for form submission. Space switches it; Enter submits the form around it, as on a Checkbox. Extra attributes (`aria-label`, `aria-describedby`) go to the switch button.",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/Toggle/Toggle.jsx",
+      "summary": "Toggle: a button that stays pressed until it is pressed again, such as Bold or Pin. Controlled with `pressed` or uncontrolled with `defaultPressed`. Inside a `ToggleGroup`, give it a `value` and the group holds the state. Built on ui-sdk's Toggle and drawn as a Button: `aria-pressed` says whether it is pressed, and Enter or Space presses it.",
       "props": [
         {
-          "name": "id",
+          "name": "text",
           "type": "string",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Id of the switch, which the label points at. A generated id is used when omitted.",
+          "description": "The label. It names what the button turns on and stays the same while pressed. `children` works too; `text` wins when both are given.",
           "deprecated": null
         },
         {
-          "name": "name",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Form key sent with the hidden checkbox.",
-          "deprecated": null
-        },
-        {
-          "name": "label",
+          "name": "children",
           "type": "node",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`.",
+          "description": "The label, used when `text` is not given. Omit both for an icon-only toggle and pass `aria-label`.",
+          "deprecated": null
+        },
+        {
+          "name": "iconBefore",
+          "type": "string or node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "An icon before the label: a Font Awesome Free name (`star`) or a node.",
+          "deprecated": null
+        },
+        {
+          "name": "iconAfter",
+          "type": "string or node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "An icon after the label: a Font Awesome Free name or a node.",
+          "deprecated": null
+        },
+        {
+          "name": "appearance",
+          "type": "enum",
+          "required": false,
+          "default": "'default'",
+          "values": [
+            "default",
+            "subtle"
+          ],
+          "description": "The look at rest. `default` has a fill; `subtle` has none, for toolbars. Both take the selected fill while pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": "'default'",
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` draws 32. `compact` draws 24.",
+          "deprecated": null
+        },
+        {
+          "name": "pressed",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether it is pressed, when the page holds the state. Pair it with `onPressedChange`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultPressed",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether it starts pressed, when it holds its own state.",
+          "deprecated": null
+        },
+        {
+          "name": "onPressedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(pressed, details)` when a press changes it.",
           "deprecated": null
         },
         {
           "name": "value",
-          "type": "string or number",
-          "required": false,
-          "default": "'on'",
-          "values": null,
-          "description": "Form value sent when the toggle is on. Defaults to `on`.",
-          "deprecated": null
-        },
-        {
-          "name": "checked",
-          "type": "bool",
+          "type": "string",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored.",
-          "deprecated": null
-        },
-        {
-          "name": "defaultChecked",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Starting state of an uncontrolled toggle.",
-          "deprecated": null
-        },
-        {
-          "name": "size",
-          "type": "enum",
-          "required": false,
-          "default": "16",
-          "values": [
-            "16",
-            "20"
-          ],
-          "description": "Track height in pixels: `16` (default) or `20`.",
+          "description": "Its name in a `ToggleGroup`, unique in the group.",
           "deprecated": null
         },
         {
@@ -22338,61 +22620,16 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Prevents interaction and dims the toggle.",
+          "description": "Prevents interaction and drops the `title`. Say why in visible text beside it.",
           "deprecated": null
         },
         {
-          "name": "isLoading",
-          "type": "bool",
-          "required": false,
-          "default": "false",
-          "values": null,
-          "description": "Shows a spinner while a change is being saved and ignores input.",
-          "deprecated": null
-        },
-        {
-          "name": "readOnly",
-          "type": "bool",
-          "required": false,
-          "default": "false",
-          "values": null,
-          "description": "Shows the state without letting the user switch it.",
-          "deprecated": null
-        },
-        {
-          "name": "onCheckedChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading.",
-          "deprecated": null
-        },
-        {
-          "name": "role",
+          "name": "title",
           "type": "string",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Replaces the `switch` role, such as `checkbox` where that is how people know the setting.",
-          "deprecated": null
-        },
-        {
-          "name": "onFocus",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Called with the focus event when the switch gains focus.",
-          "deprecated": null
-        },
-        {
-          "name": "onBlur",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Called with the blur event when the switch loses focus.",
+          "description": "The native tooltip on hover, for an icon-only toggle.",
           "deprecated": null
         },
         {
@@ -22401,34 +22638,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the click event on the switch.",
-          "deprecated": null
-        },
-        {
-          "name": "onKeyDown",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Called with the key event on the switch, before the switch handles it.",
+          "description": "Called with the click event. Use `onPressedChange` for the state.",
           "deprecated": null
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
-          "values": null,
-          "description": "Extra class on the wrapper around the track and label.",
-          "deprecated": null
-        },
-        {
-          "name": "style",
-          "type": "object",
-          "required": false,
           "default": null,
           "values": null,
-          "description": "Inline style on the wrapper around the track and label.",
+          "description": "Extra class names added to the button.",
           "deprecated": null
         },
         {
@@ -22442,72 +22661,144 @@
         }
       ],
       "stories": [
-        "Motion",
         "Overview",
-        "Sizes",
-        "States",
-        "Loading",
-        "Content",
-        "Interactive",
-        "ReadOnly",
-        "KeyboardToggle",
-        "KeyboardFocus",
-        "TrackColors",
-        "Unchecked",
-        "Checked",
-        "Hovered",
-        "HoveredOn",
-        "Focused",
+        "Appearances",
+        "Spacing",
+        "IconOnly",
         "Disabled",
-        "DisabledWithReason",
-        "Overflow"
-      ],
-      "tokens": [
-        "--body-default",
-        "--body-default-tracking",
-        "--control-sm",
-        "--ds-background-disabled",
-        "--ds-background-neutral-bold",
-        "--ds-background-neutral-bold-hovered",
-        "--ds-background-selected-bold",
-        "--ds-background-selected-bold-hovered",
-        "--ds-icon-disabled",
-        "--ds-icon-inverse",
-        "--ds-motion-appearance-fast",
-        "--ds-motion-appearance-fast-duration",
-        "--ds-motion-spatial-fast",
-        "--ds-motion-spatial-fast-duration",
-        "--ds-text",
-        "--ds-text-disabled",
-        "--radius-full",
-        "--stack-md",
-        "--toggle-pad",
-        "--toggle-track-height-16",
-        "--toggle-track-height-20",
-        "--toggle-track-width-16",
-        "--toggle-track-width-20"
+        "Overflow",
+        "Interactive",
+        "States"
       ],
       "behavior": {
         "parts": [
-          "react/switch"
+          "react/toggle"
         ],
-        "uses": [
-          "Spinner"
-        ],
+        "uses": [],
         "agent": [],
         "states": [
-          "checked",
-          "defaultChecked",
-          "disabled",
-          "isLoading",
-          "readOnly"
+          "pressed",
+          "defaultPressed",
+          "disabled"
         ],
         "events": [
-          "onCheckedChange",
-          "onFocus",
-          "onBlur",
-          "onClick",
-          "onKeyDown"
+          "onPressedChange",
+          "onClick"
+        ]
+      }
+    },
+    {
+      "name": "ToggleGroup",
+      "kind": "component",
+      "import": "import { ToggleGroup } from '@/components';",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/ToggleGroup/ToggleGroup.jsx",
+      "summary": "Toggle group: a row of `Toggle` buttons that share one value. At most one is pressed, or several with `multiple`. Built on ui-sdk's ToggleGroup: a named `group` with one tab stop. Arrow keys move between the buttons without pressing them, and wrap at the ends.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The group's accessible name, such as \"Text format\". Required: the row has no visible title of its own.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The `Toggle` buttons, each with its own `value`.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The pressed toggles' values, when the page holds the state. Always a list, with one entry at most unless `multiple` is set.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The toggles pressed at first, when the group holds its own state.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)`: the list of pressed values after the press.",
+          "deprecated": null
+        },
+        {
+          "name": "multiple",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Lets several toggles stay pressed at once.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Stops every press. The toggles stay in the tab order, so a person can still read them.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names added to the group.",
+          "deprecated": null
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Maps to `data-testid`, for test queries.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "Multiple",
+        "Disabled",
+        "Overflow",
+        "Interactive",
+        "Keyboard"
+      ],
+      "tokens": [
+        "--inline-sm"
+      ],
+      "behavior": {
+        "parts": [
+          "react/toggle"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange"
         ]
       }
     },

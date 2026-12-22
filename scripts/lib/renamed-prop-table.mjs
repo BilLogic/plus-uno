@@ -23,8 +23,8 @@ export const RENAMED_PROPS = {
   SegmentedControl: { onChange: 'onValueChange' },
   Select: { onChange: 'onValueChange', defaultSearchTerm: 'defaultQuery', isMulti: 'multiple' },
   Spotlight: { onDismiss: 'onOpenChange' },
+  Switch: { onChange: 'onCheckedChange' },
   TagInput: { tags: 'value', defaultTags: 'defaultValue', onChange: 'onValueChange' },
-  Toggle: { onChange: 'onCheckedChange' },
   TreeSelect: { onChange: 'onValueChange', isMulti: 'multiple' },
   TreeTable: { expandedIds: 'expanded', defaultExpandedIds: 'defaultExpanded' },
 };

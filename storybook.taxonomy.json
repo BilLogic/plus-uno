@@ -31,6 +31,8 @@
       "Split button",
       "Filter button",
       "Button group",
+      "Toggle",
+      "Toggle group",
       "Close button",
       "Footer actions",
       "Dropdown menu"
@@ -64,10 +66,10 @@
       "Cascader",
       "Tree select",
       "Setting row",
+      "Switch",
       "Tag input",
       "Text area",
-      "Text field",
-      "Toggle"
+      "Text field"
     ],
     "Images and icons": [
       "Avatar",
@@ -327,6 +329,8 @@
         "Split button",
         "Filter button",
         "Button group",
+        "Toggle",
+        "Toggle group",
         "Close button",
         "Footer actions",
         "Dropdown menu"
@@ -376,10 +380,10 @@
           "Tree select"
         ],
         "Setting row",
+        "Switch",
         "Tag input",
         "Text area",
-        "Text field",
-        "Toggle"
+        "Text field"
       ],
       "Images and icons",
       [

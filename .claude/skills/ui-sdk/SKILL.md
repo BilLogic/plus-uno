@@ -102,12 +102,12 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `separator` | `Separator` | |
 | `slider` | `Range` | |
 | `stepper` | `ProgressTracker` | |
-| `switch` | `Toggle` | |
+| `switch` | `Switch` | |
 | `tabs` | `Tabs` | |
 | `textarea` | `TextArea` | |
 | `timeline` | `Timeline` | |
 | `toast` | `Flag` | |
-| `toggle` | `Button` | |
+| `toggle` | `Button`, `Toggle`, `ToggleGroup` | |
 | `toolbar` | `RichTextEditor` | |
 | `tooltip` | `Tooltip` | |
 | `tree` | `Tree`, `TreeSelect` | |
@@ -202,11 +202,12 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 
 | The person needs to | PLUS component |
 |---|---|
-| Run an action, or keep a button pressed | `Button`, `IconButton` |
+| Run an action | `Button`, `IconButton` |
 | Choose an action from a button | `DropdownMenu`, `SplitButton` |
 | Use an application menu bar | Menubar, on the `DropdownMenu` page |
 | Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
-| Turn a setting on or off | `Toggle` |
+| Turn a setting on or off | `Switch` |
+| Keep a button pressed, alone or in a row | `Toggle`, `ToggleGroup` |
 | Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` |
 | Choose one of a few options, all visible | `RadioGroup`, `ChoiceGrid`, `SegmentedControl` |
 | Choose from a list that opens | `Select`, `PopupSelect` |
@@ -271,7 +272,8 @@ differs from the rest of its component's.
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |
-| `ToggleGroup` | `SegmentedControl` to choose one; several at once is **not wrapped** |
+| `toggle` | `Toggle` |
+| `ToggleGroup` | `ToggleGroup` |
 | `token-input` | `TagInput` |
 | `trigger-menu` | `PromptInput` for writing to the AI; in any other text, **not wrapped** |
 

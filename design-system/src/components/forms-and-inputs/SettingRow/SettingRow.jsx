@@ -7,7 +7,7 @@ import './SettingRow.scss';
 
 /**
  * SettingRow — puts a setting's name and one-line description at the start and
- * its control (`Toggle`, compact `Select`, or `Button`) at the end, top-aligned
+ * its control (`Switch`, compact `Select`, or `Button`) at the end, top-aligned
  * to the label.
  *
  * Any `status` (`StatusTag`) sits beside the label so the end slot holds only
@@ -145,7 +145,7 @@ SettingRow.propTypes = {
     label: PropTypes.node.isRequired,
     /** One line of context under the label, or the visible reason when disabled or read-only. */
     description: PropTypes.node,
-    /** The setting's control at the end: a `Toggle` (with no own label), a compact `Select`, or a `Button`. */
+    /** The setting's control at the end: a `Switch` (with no own label), a compact `Select`, or a `Button`. */
     control: PropTypes.node,
     /** Optional `StatusTag` shown beside `label`, never inside the control slot. */
     status: PropTypes.node,

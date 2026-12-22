@@ -27,7 +27,7 @@ const TARGETS = [
     'design-system/src/components/forms-and-inputs/RichTextEditor/RichTextEditor.jsx',
     'design-system/src/components/forms-and-inputs/Select/Select.scss',
     'design-system/src/components/forms-and-inputs/TagInput/TagInput.scss',
-    'design-system/src/components/forms-and-inputs/Toggle/Toggle.scss',
+    'design-system/src/components/forms-and-inputs/Switch/Switch.scss',
     'design-system/src/components/forms-and-inputs/_internal/Calendar.scss',
     'design-system/src/lib/field/FieldBox.scss',
     'design-system/src/components/ai/AiMessage/AiMessage.scss',

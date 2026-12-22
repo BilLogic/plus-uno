@@ -22,17 +22,18 @@ const PARTS = `
 | \`alert-dialog\` | \`Modal\` |
 | \`listbox\` | \`PopupSelect\` for a list that opens; otherwise **not wrapped** |
 | \`MenuContextTrigger\` | **not wrapped** |
-| \`ToggleGroup\` | \`SegmentedControl\` to choose one; otherwise **not wrapped** |
+| \`toggle\` | \`Toggle\` |
+| \`ToggleGroup\` | \`ToggleGroup\` |
 | \`resizable\`, \`toolbar\` | **not wrapped**, as the rows above say |
 `;
 const twins = twinsFrom(GUIDE, PARTS);
 const prop = (name) => ({ name, values: null, deprecated: null });
-const NAMES = ['Button', 'Card', 'DropdownMenu', 'Modal', 'PopupSelect', 'RichTextEditor', 'SegmentedControl', 'Select', 'Separator', 'TagInput'];
+const NAMES = ['Button', 'Card', 'DropdownMenu', 'Modal', 'PopupSelect', 'RichTextEditor', 'SegmentedControl', 'Select', 'Separator', 'TagInput', 'Toggle', 'ToggleGroup'];
 const ctx = contextFrom({
   components: {
     components: NAMES.map((name) => ({
       name,
-      props: { Button: ['children', 'className', 'disabled', 'href', 'isSelected', 'onClick', 'role', 'text', 'title', 'type'], Separator: ['children', 'orientation', 'decorative'] }[name]?.map(prop) ?? [],
+      props: { Button: ['children', 'className', 'disabled', 'href', 'isSelected', 'onClick', 'role', 'text', 'title', 'type'], Separator: ['children', 'orientation', 'decorative'], Toggle: ['children', 'className', 'defaultPressed', 'disabled', 'onClick', 'onPressedChange', 'pressed', 'text', 'title', 'value'] }[name]?.map(prop) ?? [],
     })),
   },
   tokens: { tokens: [] },
@@ -169,32 +170,31 @@ test('a separator with children is left: the PLUS one drops them or changes role
   assert.match(swap(x('<Sdk orientation="vertical" />')).text, /<Separator orientation="vertical" \/>/);
 });
 
-test('a toggle is swapped only when it is always pressed or not pressed', () => {
-  const x = (props) => `${TOGGLE}export const X = () => <Toggle ${props}>Mute</Toggle>;\n`;
-  for (const props of ['', 'pressed={undefined}', 'pressed={on}', 'pressed="mixed"', "pressed={on ? 'mixed' : true}", 'pressed={!on && off}']) isRefused(x(props), /always `true` or `false`/);
-  isRefused(x('pressed={!off} role="link"'), /`role`/);
-  isRefused(x('pressed type="submit"'), /`type` is a prop of its own/);
-  for (const props of ['pressed', 'pressed={false}', 'pressed={!off}', 'pressed={!!on}', 'pressed={Boolean(on)}', "pressed={view === 'grid'}", 'pressed={a.id === b.id}']) {
-    assert.equal(swap(x(props)).swaps.length, 1, props);
+test('a toggle is swapped with its props as they are, unless its children may be a function', () => {
+  const x = (jsx) => `${TOGGLE}export const X = () => ${jsx};\n`;
+  isRefused(x('<Toggle>{(state) => state.pressed}</Toggle>'), /children may be a function/);
+  isRefused(x('<Toggle disabled title="Mute">Mute</Toggle>'), /drops its `title` while disabled/);
+  for (const props of ['', ' pressed={on} onPressedChange={setOn}', ' defaultPressed', ' value="mute"']) {
+    assert.deepEqual(swap(x(`<Toggle${props}>Mute</Toggle>`)), {
+      text: `import { Toggle } from '@/components';\nexport const X = () => <Toggle${props}>Mute</Toggle>;\n`,
+      swaps: [{ sdk: 'toggle', name: 'Toggle', left: [] }],
+    });
   }
 });
 
-test('a prop with a known PLUS name is renamed; one without is named and left for a person', () => {
-  const text = "import { Toggle } from '@ui-sdk/react/toggle';\nexport const X = () => <Toggle pressed={!off} onPressedChange={setOn}>Mute</Toggle>;\n";
-  const [f] = found(text);
-  assert.match(f.fix, /`pressed` becomes `isSelected`/);
-  assert.match(f.fix, /no PLUS prop for `onPressedChange`/);
-  assert.doesNotMatch(f.fix, /onPressedChange` becomes/);
+test('a prop with no PLUS name is named and left for a person', () => {
+  const text = `${BUTTON}export const X = () => <Sdk pending={busy}>Save</Sdk>;\n`;
+  assert.match(found(text)[0].fix, /no PLUS prop for `pending`/);
   const out = swap(text);
-  assert.match(out.text, /<Button isSelected=\{!off\} onPressedChange=\{setOn\}>Mute<\/Button>/);
-  assert.deepEqual(out.swaps, [{ sdk: 'toggle', name: 'Button', left: ['onPressedChange'] }]);
+  assert.match(out.text, /<Button pending=\{busy\}>Save<\/Button>/);
+  assert.deepEqual(out.swaps, [{ sdk: 'button', name: 'Button', left: ['pending'] }]);
   // What is left still fails, by the ui-sdk name.
-  assert.deepEqual(escapesIn({ path: FILE, text: out.text }, ctx).map((e) => e.message), ['`Button` has no prop `onPressedChange`']);
+  assert.deepEqual(escapesIn({ path: FILE, text: out.text }, ctx).map((e) => e.message), ['`Button` has no prop `pending`']);
 });
 
-test('two ui-sdk components with the same twin are both swapped', () => {
+test('two ui-sdk components in one file are both swapped', () => {
   const text = "import { Button as A } from '@ui-sdk/react/button';\nimport { Toggle as B } from '@ui-sdk/react/toggle';\nexport const X = () => <><A /><B pressed={!off} /></>;\n";
-  assert.equal(swap(text).text, "import { Button } from '@/components';\nexport const X = () => <><Button /><Button isSelected={!off} /></>;\n");
+  assert.equal(swap(text).text.replace('{ Toggle, Button }', '{ Button, Toggle }'), "import { Button, Toggle } from '@/components';\nexport const X = () => <><Button /><Toggle pressed={!off} /></>;\n");
 });
 
 test('several twins: the choices are named, never picked', () => {
@@ -236,13 +236,13 @@ test('the other ways to take a component count as an import, and are never swapp
   ]) assert.deepEqual(found(`${line}\n`), [], line);
 });
 
-test('one export can have needs of its own: a right-click menu passes, and a toggle group warns', () => {
+test('one export can have needs of its own: a right-click menu passes, and a toggle group has a twin of its own', () => {
   assert.deepEqual(found("import { Menu, MenuContextTrigger } from '@ui-sdk/react/menu';\nexport const X = () => <Menu><MenuContextTrigger /></Menu>;\n"), []);
   assert.equal(found("import { Menu } from '@ui-sdk/react/menu';\nexport const X = () => <Menu />;\n")[0].level, 'fail');
   const [f, ...rest] = found("import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle';\nexport const X = () => <ToggleGroup><Toggle /></ToggleGroup>;\n");
   assert.deepEqual(rest, []);
-  assert.equal(f.level, 'warn');
-  assert.match(f.fix, /`SegmentedControl`/);
+  assert.equal(f.level, 'fail');
+  assert.match(f.fix, /`import \{ ToggleGroup \} from '@\/components';`/);
 });
 
 test('importing ui-sdk directly stays clean where PLUS has no twin, and for what is not a component', () => {

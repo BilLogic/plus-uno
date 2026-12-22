@@ -58,7 +58,7 @@ Where the buttons sit and in which look is each host's footer, and Common action
 ## Alternatives
 
 - For one value on a record page, use `InlineEdit`; it saves on its own.
-- For settings that apply at once, group `SettingRow` items under section headings on the page; a `Toggle` never waits for Save.
+- For settings that apply at once, group `SettingRow` items under section headings on the page; a `Switch` never waits for Save.
 - For a filter, follow Filtering: filters are not a form.
 - For a decision with no fields, use Modal · Active.
 
@@ -88,7 +88,7 @@ Where the buttons sit and in which look is each host's footer, and Common action
 | Fields | `Fieldset` | There is no Form component: a Fieldset groups the fields inside a host. |
 | Rejection at the top | `SectionMessage` | A danger message; scrolling it into view is Planned . |
 | Choices | `RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker` | A control that cannot be wrong; pictured tiles for one big question per step. |
-| Settings rows | `SettingRow`, `Toggle`, `Select`, `StatusTag`, `Flag` | Divided rows under section headings with no card per row; flipping a toggle confirms via Flag. |
+| Settings rows | `SettingRow`, `Switch`, `Select`, `StatusTag`, `Flag` | Divided rows under section headings with no card per row; flipping a switch confirms via Flag. |
 | Hosts | Section, Panel, Modal, Frame | A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer. |
 | Confirm view | Modal | `type="confirm"`, with the title, body and footer swapped in place. |
 
@@ -166,7 +166,7 @@ Close, Discard, Cancel (on a page form) and navigating away raise a 4-col Modal:
 
 **Checked:** Review
 
-Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `Select`. A date: `DatePicker`. A number: min and max. A radio group starts unanswered and never falls back to its first option. A `Toggle` applies at once, so anything that waits for Save is a `Checkbox`.
+Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `Select`. A date: `DatePicker`. A number: min and max. A radio group starts unanswered and never falls back to its first option. A `Switch` applies at once, so anything that waits for Save is a `Checkbox`.
 
 ### Give the form a title from its host and a legend for each group. {#give-the-form-a-title-from-its-host-and-a-legend-for-each-group}
 

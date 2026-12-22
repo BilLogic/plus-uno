@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import Fieldset from './Fieldset';
 import Checkbox from './Checkbox';
 import Radio from './Radio';
-import Toggle from './Toggle';
+import Switch from './Switch';
 import Range from './Range';
 import TextField from './TextField';
 
@@ -30,37 +30,37 @@ describe('Fieldset', () => {
         expect(input.closest('.plus-field')).toHaveClass('plus-field--disabled');
     });
 
-    it('disables a Checkbox, Radio, Toggle and Range inside a disabled Fieldset', async () => {
+    it('disables a Checkbox, Radio, Switch and Range inside a disabled Fieldset', async () => {
         const user = userEvent.setup();
         const onCheck = vi.fn();
         const onRadio = vi.fn();
-        const onToggle = vi.fn();
+        const onSwitch = vi.fn();
 
         render(
             <Fieldset legend="Disabled group" disabled>
                 <Checkbox label="Accept" onCheckedChange={onCheck} />
                 <Radio name="choice" value="a" label="Option A" onCheckedChange={onRadio} />
-                <Toggle label="Alerts" onCheckedChange={onToggle} />
+                <Switch label="Alerts" onCheckedChange={onSwitch} />
                 <Range label="Volume" />
             </Fieldset>,
         );
 
         const checkbox = screen.getByRole('checkbox', { name: 'Accept' });
         const radio = screen.getByRole('radio', { name: 'Option A' });
-        const toggle = screen.getByRole('switch', { name: 'Alerts' });
+        const control = screen.getByRole('switch', { name: 'Alerts' });
         const slider = screen.getByRole('slider', { name: 'Volume' });
 
         expect(checkbox).toHaveAttribute('aria-disabled', 'true');
         expect(radio).toHaveAttribute('aria-disabled', 'true');
-        expect(toggle).toHaveAttribute('aria-disabled', 'true');
+        expect(control).toHaveAttribute('aria-disabled', 'true');
         expect(slider).toBeDisabled();
 
         await user.click(checkbox);
         await user.click(radio);
-        await user.click(toggle);
+        await user.click(control);
 
         expect(onCheck).not.toHaveBeenCalled();
         expect(onRadio).not.toHaveBeenCalled();
-        expect(onToggle).not.toHaveBeenCalled();
+        expect(onSwitch).not.toHaveBeenCalled();
     });
 });

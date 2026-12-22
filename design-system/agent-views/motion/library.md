@@ -200,6 +200,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Spotlight | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Suggestion | component | enter | Swap content in place | `--ds-motion-appearance-fast` |  |
 | Suggestion | component | exit | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| Switch | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Tabs | component | change | Switch views | `--ds-motion-spatial-fast` |  |
 | Tabs | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Tabs | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
@@ -210,7 +211,8 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | TimePicker | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TimePicker | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TimePicker | component | change | Step to the next or previous | `--ds-motion-spatial-default` |  |
-| Toggle | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| Toggle | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| ToggleGroup | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Tooltip | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Tooltip | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Tree | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |

@@ -23,7 +23,7 @@ Most of these callbacks now get `details` as an extra last argument. A handler w
 
 | Component | Old | New |
 |---|---|---|
-| `Checkbox`, `Toggle` | `onChange({ target: { name, value, checked } })` | `onCheckedChange(checked, details)` |
+| `Checkbox`, `Switch` | `onChange({ target: { name, value, checked } })` | `onCheckedChange(checked, details)` |
 | `Radio` | `onChange({ target })`, only when chosen | `onCheckedChange(checked, details)`, also `false` when a form reset clears it |
 | `Range` | `onChange(value, event)` | `onValueChange(value, details)`; the event is `details.event` |
 | `Rating` | `onChange(value)`, `0` when cleared | `onValueChange(value, details)`, `null` when cleared |

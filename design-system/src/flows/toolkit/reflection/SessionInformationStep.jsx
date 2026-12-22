@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Fieldset, Heading, Icon, Tile, Toggle, Card } from '@/components';
+import { Fieldset, Heading, Icon, Tile, Switch, Card } from '@/components';
 
 import RecordingUploadSection from './RecordingUploadSection.jsx';
 import SessionInfoCard, {
@@ -88,7 +88,7 @@ const RecordingSection = ({ session, recording, onChange, showErrors }) => {
                     disabled={notRecorded}
                     validation={invalid ? 'invalid' : 'none'}
                 >
-                    <Toggle
+                    <Switch
                         label="I did not record this session"
                         checked={notRecorded}
                         onCheckedChange={(checked) => onChange(checked ? { state: 'not-recorded', percent: 0 } : { state: 'none', percent: 0 })}

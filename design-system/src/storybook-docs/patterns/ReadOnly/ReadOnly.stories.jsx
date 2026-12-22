@@ -63,7 +63,7 @@ export const KeyPickers = {
     },
 };
 
-/** Checkbox, RadioGroup and Toggle keep their state and ignore a click. */
+/** Checkbox, RadioGroup and Switch keep their state and ignore a click. */
 export const KeyChoices = {
     name: 'Key case: Choices',
     render: () => staged(<ReadOnlyChoices />),

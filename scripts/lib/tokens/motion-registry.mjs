@@ -308,6 +308,20 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'Toggle',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'As Button; pressing swaps to the selected fill on the same fade.' },
+    },
+  },
+  {
+    name: 'ToggleGroup',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Each Toggle fades to its own fill; nothing moves between them.' },
+    },
+  },
+  {
     name: 'SplitButton',
     tier: 'component',
     events: {
@@ -360,7 +374,7 @@ export const MOTION_REGISTRY = [
     },
   },
   {
-    name: 'Toggle',
+    name: 'Switch',
     tier: 'component',
     events: {
       change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Color carries the feedback; the thumb follows.' },

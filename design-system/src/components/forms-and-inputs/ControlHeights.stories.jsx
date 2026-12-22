@@ -1,7 +1,7 @@
 import React from 'react';
 import { expect, within } from 'storybook/test';
 
-import { Breadcrumb, ButtonGroup, Checkbox, CloseButton, Radio, Range, Rating, Tabs as TabsComponent, Toggle, Button, IconButton } from '@/components';
+import { Breadcrumb, ButtonGroup, Checkbox, CloseButton, Radio, Range, Rating, Tabs as TabsComponent, Switch, Button, IconButton } from '@/components';
 
 /**
  * Control heights: 32 by default, 24 compact for buttons in table rows
@@ -10,7 +10,7 @@ import { Breadcrumb, ButtonGroup, Checkbox, CloseButton, Radio, Range, Rating, T
  *
  * Button takes `spacing`: default draws 32, compact draws 24, and spacious draws 48.
  *
- * Checkbox, Radio and Toggle rows are 24. Range, Rating,
+ * Checkbox, Radio and Switch rows are 24. Range, Rating,
  * Breadcrumb and Close button are 32. Button group, Nav pills and Nav tabs
  * follow the button.
  */
@@ -121,15 +121,15 @@ Close.play = async ({ canvasElement }) => {
 
 const TOGGLE_SIZES = [16, 20];
 
-/** Checkbox, Radio and Toggle rows are 24, labels 14/20. */
+/** Checkbox, Radio and Switch rows are 24, labels 14/20. */
 export const ChoiceRows = () => (
     <div style={stack}>
         <Checkbox label="Checkbox"/>
         <Radio name="radio-row" label="Radio"/>
         {TOGGLE_SIZES.map((size) => (
-            <Toggle key={size} size={size} label={`Toggle ${size}`}/>
+            <Switch key={size} size={size} label={`Switch ${size}`}/>
         ))}
-        <Toggle aria-label="Bare toggle"/>
+        <Switch aria-label="Bare switch"/>
     </div>
 );
 
@@ -144,15 +144,15 @@ ChoiceRows.play = async ({ canvasElement }) => {
         await expect(heightOf(line), `${name} row`).toBe(24);
         await expectLabel(line.querySelector(labelClass), name, '400');
     }
-    for (const name of ['Toggle 16', 'Toggle 20']) {
-        const toggle = canvas.getByRole('switch', { name });
-        const line = toggle.closest('.plus-toggle-wrapper');
+    for (const name of ['Switch 16', 'Switch 20']) {
+        const control = canvas.getByRole('switch', { name });
+        const line = control.closest('.plus-switch-wrapper');
         await expect(heightOf(line), `${name} row`).toBe(24);
-        await expectLabel(line.querySelector('.plus-toggle-label'), name, '400');
+        await expectLabel(line.querySelector('.plus-switch-label'), name, '400');
     }
     // Without a label it is not a row: the bare track keeps its own height.
-    const bare = canvas.getByRole('switch', { name: 'Bare toggle' });
-    await expect(heightOf(bare.closest('.plus-toggle-wrapper'))).toBeLessThan(24);
+    const bare = canvas.getByRole('switch', { name: 'Bare switch' });
+    await expect(heightOf(bare.closest('.plus-switch-wrapper'))).toBeLessThan(24);
 };
 
 /** Range is 32, label 14/20. */

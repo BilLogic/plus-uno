@@ -526,7 +526,7 @@ are pure state machines and had no interaction cover.
 
 The absences are as deliberate as the set. `Button` has unit tests beside its
 source, so a second assertion in a browser buys nothing; `DropdownMenu` and
-`Toggle` are covered by `DeclaredApi` (#207); `Table` and `ButtonGroup` render
+`Switch` are covered by `DeclaredApi` (#207); `Table` and `ButtonGroup` render
 and do not act. Below the top of the ranking usage falls away fast, so behavior
 alone does not earn a slot. Adding to the set is fine; adding without a usage number and a
 sentence saying what breaks is how a four-minute gate becomes a ten-minute one.

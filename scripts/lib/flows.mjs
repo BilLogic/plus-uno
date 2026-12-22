@@ -926,7 +926,7 @@ const FLOW_WORDS_NEAR = 0.9;
 /**
  * How many of the brief's words the flow must answer with what it says about itself: its area, name, purpose
  * and Screens. A word answered only by a part or pattern name is the kit's reading taken twice, so a brief
- * for toggles got whichever flow draws a Toggle. Set on the same briefs, between a brief labeled for no flow
+ * for toggles got whichever flow draws a Switch. Set on the same briefs, between a brief labeled for no flow
  * that reached `FLOW_FIT` this way (0) and the fewest of any right pick (2), as measured with 23 flows.
  */
 const FLOW_WORDS_OWN = 1;

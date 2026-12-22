@@ -8,7 +8,7 @@ import {
     Icon,
     TextArea,
     Tile,
-    Toggle,
+    Switch,
     Tooltip,
 } from '@/components';
 
@@ -227,7 +227,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                                 onChange={(event) => change({ support: event.target.value })}
                             />
                             {blank(a.support) ? null : (
-                                <Toggle
+                                <Switch
                                     label="Escalate this request to tutor supervisors for immediate attention."
                                     checked={a.escalateSupport}
                                     onCheckedChange={(checked) => change({ escalateSupport: checked })}
