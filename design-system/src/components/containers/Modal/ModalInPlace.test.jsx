@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Button, ButtonItem, DropdownMenu, IconButton, Modal, TextField, Tooltip } from '@/components';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 
 // jsdom lays nothing out, so ui-sdk would find no control to focus or tab to.
 beforeEach(() => { vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}]); });
@@ -83,6 +84,37 @@ describe('Modal in place', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
         await new Promise((resolve) => { setTimeout(resolve, 50); });
         expect(button('See it')).toHaveFocus();
+    });
+
+    it.each([['Ben', 'Cy'], ['Cy', 'Ben']])('hands focus on when the item that opened it is deleted: %s to %s', async (gone, next) => {
+        const List = () => {
+            const ref = useRef(null);
+            const [names, setNames] = useState(['Ana', 'Ben', 'Cy']);
+            const [going, setGoing] = useState(null);
+            useFocusRecovery(ref, { items: 'li' });
+            return (
+                <main style={{ position: 'relative' }}>
+                    <ul ref={ref}>
+                        {names.map((name) => <li key={name}><button type="button" onClick={() => setGoing(name)}>{`Delete ${name}`}</button></li>)}
+                    </ul>
+                    <Modal
+                        inline
+                        type="confirm"
+                        open={going !== null}
+                        title="Delete student?"
+                        onClose={() => setGoing(null)}
+                        footer={<><Button text="Keep" /><Button text="Delete" appearance="danger" onClick={() => { setNames(names.filter((name) => name !== going)); setGoing(null); }} /></>}
+                    />
+                </main>
+            );
+        };
+        const user = userEvent.setup();
+        render(<List />);
+        await user.click(button(`Delete ${gone}`));
+        await waitFor(() => expect(button('Keep')).toHaveFocus());
+        await user.click(button('Delete'));
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+        await waitFor(() => expect(button(`Delete ${next}`)).toHaveFocus());
     });
 
     it('puts what is behind it out of reach, and leaves the page around its container alone', async () => {

@@ -26,6 +26,14 @@
     }
 }
 
+// A name cell takes focus when its row's neighbor goes.
+.plus-table-shell-table,
+.plus-table {
+    tbody > tr > :is(td, th):focus-visible {
+        @include plus-ring(calc(-1 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
+    }
+}
+
 .plus-table-framed {
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--table-radius);

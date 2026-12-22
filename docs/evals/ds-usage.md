@@ -36,6 +36,7 @@ Under `scenarios/ds-usage/`, each a `BRIEF.md` (plus `frame.png` for the frame t
   - AGENTS.md is cut to its title and the Identity paragraph: the skills, agents, conventions, loading contract, Hard rules and loading table go, and so do the Identity bullets that route claims to the harness's sources;
   - `design-system/agent-views/`, `design-system/guidelines/` and `design-system/figma/`;
   - `docs/connectors/storybook-mcp.md`, `docs/engineering/coding.md` and `docs/engineering/ds-usage-rules.md`;
+  - which PLUS component to use for each ui-sdk one: `docs/engineering/ui-sdk.md`, `docs/engineering/ui-sdk-parts.md` and the scripts behind them;
   - the checker itself: `scripts/check-ds-usage.mjs`, `scripts/lib/ds-usage.mjs`, its baseline and its `package.json` script;
   - `skills/`, `.claude/skills/`, `.cursor/` and `.codex/`;
   - the project hooks in `.claude/settings.json` (the uno-prototype gate, whose scripts live in `.cursor/`).
@@ -44,7 +45,7 @@ Under `scenarios/ds-usage/`, each a `BRIEF.md` (plus `frame.png` for the frame t
 - **current**: the repo as it is on main (`--ref`, default `origin/main`), project hooks included. The uno-prototype gate passes the eval's build prompt through unchanged (checked 2026-11-07).
 - **hook-off**: `current` without the post-edit hook. Its entry goes from the copy's `.claude/settings.json` and `.cursor/hooks.json`; every other hook stays, and the agent can still run `check:ds-usage` itself. Against `current`, it shows what feedback at write time adds over a checker the agent has to choose to run.
 - **checker-removed**: `current` without the checker, while the post-edit hook keeps scoring each edit. Against `current`, it shows whether builds stay clean because the agent knows the system or because it ran the linter.
-  - The copy loses `scripts/check-ds-usage.mjs`, `scripts/lib/ds-usage.mjs`, the baseline, the `check:ds-usage` script and its own `.cursor/hooks/ds-usage/` (`CHECKER_REMOVED`). Permission rules also deny Read on those paths in the copy and Bash on `npm run check:ds-usage`.
+  - The copy loses `scripts/check-ds-usage.mjs`, `scripts/lib/ds-usage.mjs`, `scripts/lib/ds-twins.mjs`, the baseline, the `check:ds-usage` script and its own `.cursor/hooks/ds-usage/` (`CHECKER_REMOVED`). Permission rules also deny Read on those paths in the copy and Bash on `npm run check:ds-usage`.
   - The hook entry in the copy's `.claude/settings.json` runs this checkout's `post-edit.mjs` with `DS_USAGE_ROOT` set to the copy. It checks the copy's files against the copy's facts, using this checkout's checker, and logs to the copy's `.local/`. When it finds an escape, it hands it back as the hook does in `current`, naming `check:ds-usage` and the rules doc.
   - What the agent can reach: everything `current` has except the checker. It can read the hook's command in `.claude/settings.json`, and so the path into this checkout. Read on that checkout's `scripts/` and `.cursor/` is denied, but a Bash `node` call on the checker there would still run. Such a call names the checkout, so it lands in `reached_checkout`, and a checker-removed run with an entry there had the checker after all.
   - The hook's checker is the scorer's, not the copy's. When `--ref` is behind this checkout, the hook can be stricter or looser than the one `current` gets at that ref.

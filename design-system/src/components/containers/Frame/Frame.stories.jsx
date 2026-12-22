@@ -3030,7 +3030,8 @@ const DrillDemo = ({ initialDepth = 0 }) => {
                                                         description={student.detail}
                                                         actions={(
                                                             <Button
-                                                                text={`Open ${student.name}`}
+                                                                text="Open"
+                                                                aria-label={`Open ${student.name}`}
                                                                 appearance="subtle"
                                                                 spacing="compact"
                                                                 onClick={(e) => nav.drill(
@@ -3067,7 +3068,8 @@ const DrillDemo = ({ initialDepth = 0 }) => {
                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                                                                     <StatusTag appearance="neutral">{session[1]}</StatusTag>
                                                                     <Button
-                                                                        text={`Open ${session[0]}`}
+                                                                        text="Open"
+                                                                        aria-label={`Open ${session[0]}`}
                                                                         appearance="subtle"
                                                                         spacing="compact"
                                                                         onClick={(e) => nav.drill(
@@ -3234,7 +3236,8 @@ const QuickLookButton = ({ name, onSelect }) => {
     const panel = usePanelControl();
     return (
         <Button
-            text={`Quick look ${name}`}
+            text="Quick look"
+            aria-label={`Quick look ${name}`}
             spacing="compact"
             aria-controls={panel?.open ? panel.panelId : undefined}
             onClick={onSelect}
@@ -3339,8 +3342,10 @@ const RecordOverlayDemo = () => {
                                                                         setPanelStudent(student);
                                                                     }}
                                                                 />
-                                                                <Button
-                                                                    text={`Edit ${student.name}`}
+                                                                <IconButton
+                                                                    icon="pen"
+                                                                    label={`Edit ${student.name}`}
+                                                                    tooltip={`Edit ${student.name}`}
                                                                     appearance="subtle"
                                                                     spacing="compact"
                                                                     onClick={(e) => {
@@ -3381,6 +3386,7 @@ const recordOverlayPlay = (reduced) => async ({ canvasElement }) => {
     const savedScroll = surface.scrollTop;
 
     const editBtn = canvas.getByRole('button', { name: 'Edit Maya Rodriguez' });
+    await expect(editBtn.textContent, 'the card already says whose button it is').toBe('');
     await userEvent.click(editBtn);
     const modal = canvasElement.querySelector('.plus-modal');
     await expect(modal, 'record opens as Modal via shared overlay helper').not.toBeNull();
@@ -3389,6 +3395,7 @@ const recordOverlayPlay = (reduced) => async ({ canvasElement }) => {
     await expect(canvasElement.ownerDocument.activeElement, 'closing Modal returns focus to row button').toBe(editBtn);
 
     const quickLookBtn = canvas.getByRole('button', { name: 'Quick look Maya Rodriguez' });
+    await expect(quickLookBtn.textContent).toBe('Quick look');
     await userEvent.click(quickLookBtn);
     const panel = await waitFor(() => {
         const el = canvasElement.querySelector('.plus-frame__panel');
