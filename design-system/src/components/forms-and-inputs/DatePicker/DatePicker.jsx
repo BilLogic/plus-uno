@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Radio as SdkRadio, RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
-import Popup from '@/components/overlays-and-layering/Popup/Popup';
+import Popup from '@/components/containers/Popup/Popup';
 import { FieldBox } from '@/lib/field';
 import Calendar from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';

@@ -4,11 +4,11 @@ import { Meta } from '@storybook/addon-docs/blocks';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 
 import * as PopupStories from './Popup.stories.jsx';
-import * as PopupComponentStories from '../../overlays-and-layering/Popup/Popup.stories.jsx';
-import * as PopupDismissalStories from '../../overlays-and-layering/PopupDismissal.stories.jsx';
-import * as PopupBehaviorStories from '../../overlays-and-layering/PopupFamily.stories.jsx';
+import * as PopupComponentStories from './PopupComponent.stories.jsx';
+import * as PopupDismissalStories from './PopupDismissal.stories.jsx';
+import * as PopupBehaviorStories from './PopupFamily.stories.jsx';
 import * as HeadingOutlineStories from '../HeadingOutline.stories.jsx';
-import { POPUP_WIDTH_PX } from '../../overlays-and-layering/Popup';
+import { POPUP_WIDTH_PX } from './Popup';
 import { MODAL_WIDTH_SCREENS } from '../Modal';
 import { DocsCanvasShell, DsCanvasQuiet } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
@@ -43,8 +43,8 @@ import {
 
 export const foldedFigmaMeta = {
   "Popup": {
-    "source": "design-system/src/components/overlays-and-layering/Popup/Popup.jsx",
-    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/overlays-and-layering/Popup",
+    "source": "design-system/src/components/containers/Popup/Popup.jsx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/containers/Popup",
     "figma": {
       "fileKey": "PHmUnivNcuL93FFbW41iQO",
       "sets": [
@@ -61,16 +61,6 @@ export const foldedFigmaMeta = {
         }
       ],
       "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506"
-    },
-    "view": {
-      "prefix": "Popup component",
-      "rules": [
-        "Let Popup dismissal work by default unless you drive `open` manually.",
-        "Pass a Popup a control or a string as `trigger`, never a `div`.",
-        "Pair Popup hover triggers with focus or click.",
-        "Keep the Popup body short, and keep forms out.",
-        "Name the Popup trigger for what it opens."
-      ]
     }
   }
 };

@@ -80,7 +80,7 @@ test('every floating layer takes the overlay pair, and only the Modal blocks', (
  */
 const SURFACES = [
   { file: 'design-system/src/components/containers/Card/Card.scss', rule: '.plus-container-card--dragging {', shadow: '--ds-shadow-overlay' },
-  { file: 'design-system/src/components/overlays-and-layering/Popup/Popup.scss', rule: '.plus-popup {', shadow: '--ds-shadow-overlay' },
+  { file: 'design-system/src/components/containers/Popup/Popup.scss', rule: '.plus-popup {', shadow: '--ds-shadow-overlay' },
   { file: 'design-system/src/components/messaging/Flag/Flag.scss', rule: '.plus-flag', shadow: '--ds-shadow-overlay', fill: '--ds-surface-overlay' },
   // The floating Sidebar floats, so it takes the overlay pair; the docked one stays on the sunken fill.
   { file: 'design-system/src/components/containers/Frame/Frame.scss', rule: '.plus-frame__sidebar--raised {', shadow: '--ds-shadow-overlay', fill: '--ds-surface-material-overlay' },

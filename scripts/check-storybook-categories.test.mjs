@@ -218,7 +218,7 @@ test('a docs page under a root the sidebar does not list goes red', () => {
 
 test('a component story under Patterns goes red: components are titled under their category', () => {
   const root = fixture({
-    'design-system/src/components/layout-and-structure/Panel.stories.jsx': story('Patterns/Panel'),
+    'design-system/src/components/text-and-data-display/Panel.stories.jsx': story('Patterns/Panel'),
   });
   assert.ok(messages(root).some((m) => m.includes('Panel.stories.jsx')));
 });

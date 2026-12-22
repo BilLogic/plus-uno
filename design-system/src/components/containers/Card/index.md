@@ -119,7 +119,7 @@ A card's footer actions hug the start, under the content. One action that goes s
 - Page: use when setting the content area's own fill, header and elevation.
 - Modal: use when something must be decided before the page can continue.
 
-Same group: `Frame` · `Modal` · `Page` · `Panel` · `Section`
+Same group: `Frame` · `Modal` · `Page` · `Panel` · `Popup` · `Section`
 
 ## Parts
 

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import Modal, { MODAL_HEIGHTS, MODAL_WIDTHS, MODAL_WIDTH_PX, MODAL_WIDTH_SCREENS } from './Modal';
 import { createAgent } from '@ui-sdk/react/agent';
 import { Button, ButtonItem, DropdownMenu, IconButton, Select, Tooltip } from '@/components';
-import Popup from '@/components/overlays-and-layering/Popup/Popup';
+import Popup from '@/components/containers/Popup/Popup';
 import { subscribeOverlays } from '@/lib/overlay';
 import { CODE as MODAL_CODE, FooterPinnedModal, ButtonInBodyModal, StepsFooterModal, TabsForStepsModal, ConfirmNarrow, ConfirmWide, ConfirmsInside, ModalOnModal } from './ModalCases';
 

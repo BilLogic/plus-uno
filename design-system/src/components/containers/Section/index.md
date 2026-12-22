@@ -163,7 +163,7 @@ Don't: Two tables share one Section and one header; search and filters no longer
 - Filtering: use when picking a filter tier for the header.
 - Patterns: use when the question is the search field's behavior (Search) or an empty body (Empty).
 
-Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel`
+Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Popup`
 
 ## Types
 

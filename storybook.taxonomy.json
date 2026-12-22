@@ -163,9 +163,7 @@
   "rootSources": {
     "Components/Containers": [
       "design-system/src/components/containers/",
-      "design-system/src/components/layout-and-structure/PageHeader/",
       "design-system/src/components/messaging/Dialog/",
-      "design-system/src/components/overlays-and-layering/",
       "design-system/src/storybook-docs/containers/"
     ],
     "Patterns": [

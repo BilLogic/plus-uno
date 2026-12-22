@@ -133,6 +133,16 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-buttons-split-button--docs"
   ],
   [
+    "design-system/src/components/containers/Page/PageHeader/",
+    "PageHeader",
+    "components-containers-page--docs"
+  ],
+  [
+    "design-system/src/components/containers/Popup/",
+    "Popup",
+    "components-containers-popup--docs"
+  ],
+  [
     "design-system/src/components/forms-and-inputs/Calendar/",
     "Calendar",
     "components-forms-and-inputs-calendar--docs"
@@ -313,11 +323,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-images-and-icons-tile--docs"
   ],
   [
-    "design-system/src/components/layout-and-structure/PageHeader/",
-    "PageHeader",
-    "components-containers-page--docs"
-  ],
-  [
     "design-system/src/components/messaging/Banner/",
     "Banner",
     "components-messaging-banner--docs"
@@ -391,11 +396,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/navigation/Tabs/",
     "Tabs",
     "components-navigation-tabs--docs"
-  ],
-  [
-    "design-system/src/components/overlays-and-layering/Popup/",
-    "Popup",
-    "components-containers-popup--docs"
   ],
   [
     "design-system/src/components/progress-and-loading/ProgressBar/",

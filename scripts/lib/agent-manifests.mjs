@@ -64,7 +64,8 @@ export function buildComponentsManifest({ exports, components, containers, parse
   const records = [
     ...[...componentNames].map((name) => {
       const parsed = parsedComponents.get(name);
-      const kind = !extraContainers.length && parsed?.group === 'containers' ? 'container' : 'component';
+      // A container is the component in its own folder under containers/; a part filed inside a container's folder (Page header in Page) is a component.
+      const kind = !extraContainers.length && parsed?.group === 'containers' && parsed.source?.endsWith(`/containers/${name}/${name}.jsx`) ? 'container' : 'component';
       return recordOf(name, parsed, kind, '@/components');
     }),
     ...extraContainers.map(({ name, from }) => recordOf(name, parsedContainer.get(name), 'container', from)),

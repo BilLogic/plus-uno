@@ -6,7 +6,7 @@ import TextArea from '../../forms-and-inputs/TextArea';
 import Icon from '../../images-and-icons/Icon';
 import GenerativeBorder from '../GenerativeBorder';
 import AiIcon from '../AiIcon';
-import Popup from '../../overlays-and-layering/Popup';
+import Popup from '../../containers/Popup';
 import './AiNoteCleanup.scss';
 
 export const AI_NOTE_STATUSES = ['idle', 'working', 'review'];

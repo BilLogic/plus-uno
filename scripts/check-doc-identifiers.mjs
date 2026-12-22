@@ -258,7 +258,7 @@ function check(repoRoot = REPO_ROOT) {
     for (const s of c.subComponents) allSubComponents.add(s.name);
   }
 
-  // `forms-and-inputs`, `layout-and-structure` — the group a page belongs to is
+  // `forms-and-inputs`, `text-and-data-display` — the group a page belongs to is
   // a real name in this repo, spelled exactly like a kebab-case enum value.
   const folderNames = new Set();
   for (const root of [dsSrc(repoRoot), guidelines(repoRoot)]) {
