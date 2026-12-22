@@ -25,6 +25,8 @@ import { isComposing } from '@ui-sdk/core';
  *   the page's `--layer-*` scale (`pageLayerProps`).
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
+ *   A question about a control in the open Modal is a step inside it
+ *   (`showModalStep`), so there is only ever one Modal and one Blanket.
  * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes to
  *   `subscribeOverlays` and closes a peeking sidebar when the count leaves zero.
  * - **A Modal never dismisses what raised it.** `isPressInRaisedOverlay` and
@@ -50,9 +52,10 @@ const emit = (type, extra) => {
 
 /**
  * Takes the Modal slot if it is free.
+ * @param {{ keepsSidebar?: boolean }} [options] `keepsSidebar` leaves a floating Sidebar open
  * @returns {{ release: () => void } | null} null when a Modal is already open
  */
-export function openOverlay() {
+export function openOverlay({ keepsSidebar = false } = {}) {
     if (count > 0) {
         if (process.env.NODE_ENV !== 'production') {
             // eslint-disable-next-line no-console
@@ -61,20 +64,43 @@ export function openOverlay() {
         return null;
     }
     count += 1;
-    emit('open');
+    // A floating Sidebar closes on 'open'.
+    emit(keepsSidebar ? 'open-beside' : 'open');
     let released = false;
     return {
         release: () => {
             if (released) return;
             released = true;
             count -= 1;
-            emit('close');
+            emit(keepsSidebar ? 'close-beside' : 'close');
         },
     };
 }
 
 /** How many Modals are open: zero or one. */
 export const openOverlayCount = () => count;
+
+let stepHost = null;
+
+/**
+ * The open Modal offers to show a step in place of its content.
+ * @param {(step: object) => (() => void)} show shows the step and returns what takes it away
+ * @returns {() => void} withdraws the offer
+ */
+export function hostModalStep(show) {
+    stepHost = show;
+    return () => {
+        if (stepHost === show) stepHost = null;
+    };
+}
+
+/**
+ * Asks inside the open Modal: its content gives way to the question and comes
+ * back, with what was typed in it, once `onAnswer` is called.
+ * @param {{ title: string, text: string, tone: 'primary' | 'danger', returnFocus?: Element | null, onAnswer: (isAllowed: boolean) => void }} step
+ * @returns {(() => void) | null} takes the question away as a no; null when no Modal is open
+ */
+export const showModalStep = (step) => stepHost?.(step) ?? null;
 
 /**
  * A closed overlay could not hand focus back, because its trigger left the
@@ -126,7 +152,7 @@ export function useTooltipEscapeClaim(ref, active, onEscape) {
 /**
  * Hears overlays open and close, a closed one that lost its trigger, and an
  * Escape that only closed a Tooltip (with its `keyEvent`).
- * @param {(event: { type: 'open' | 'close' | 'focus-lost' | 'tooltip-escape', count: number, keyEvent?: KeyboardEvent }) => void} listener
+ * @param {(event: { type: 'open' | 'close' | 'open-beside' | 'close-beside' | 'focus-lost' | 'tooltip-escape', count: number, keyEvent?: KeyboardEvent }) => void} listener
  * @returns {() => void} unsubscribe
  */
 export function subscribeOverlays(listener) {
@@ -195,6 +221,11 @@ export function useBoundedOverlay({ container, fromNode } = {}) {
     };
 }
 
+const KeepsSidebarContext = createContext(false);
+
+/** Leaves a floating Sidebar open under the Modal inside it, for a question about a control that may be in that Sidebar. */
+export const KeepsSidebar = ({ children }) => createElement(KeepsSidebarContext.Provider, { value: true }, children);
+
 /**
  * Takes the Modal slot while `active`. Opening tells any `subscribeOverlays` listener (`Frame`
  * closes a floating sidebar); a second Modal gets no slot and stays closed, calling
@@ -212,13 +243,14 @@ export function useBoundedOverlay({ container, fromNode } = {}) {
  */
 export function useOverlaySlot(active, onRefused) {
     const [placed, setPlaced] = useState(false);
+    const keepsSidebar = useContext(KeepsSidebarContext);
     const trigger = useRef(null);
     const refused = useRef(onRefused);
     refused.current = onRefused;
     useLayoutEffect(() => {
         if (!active) return undefined;
         trigger.current = typeof document === 'undefined' ? null : document.activeElement;
-        const handle = openOverlay();
+        const handle = openOverlay({ keepsSidebar });
         if (!handle) {
             refused.current?.();
             return undefined;
@@ -228,7 +260,7 @@ export function useOverlaySlot(active, onRefused) {
             handle.release();
             setPlaced(false);
         };
-    }, [active]);
+    }, [active, keepsSidebar]);
     return [placed, trigger];
 }
 
