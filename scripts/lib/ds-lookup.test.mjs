@@ -439,7 +439,7 @@ test('a get section is that part of the same text', () => {
 
 test('get --section behavior returns the ui-sdk parts, states and events, and a component with nothing to say has no block', () => {
   const modal = render('get', lookup.get(['Modal'], 'behavior'));
-  assert.match(modal, /^# Modal\n\nimport \{ Modal \} from '@\/components';\n\n[\s\S]*## Behavior\n\nui-sdk: `core`, `react\/alert-dialog`, `react\/dialog`\. Composes: `Dialog`\./);
+  assert.match(modal, /^# Modal\n\nimport \{ Modal \} from '@\/components';\n\n[\s\S]*## Behavior\n\nui-sdk: `core`, `react\/dialog`\. Composes: `Dialog`\./);
   assert.match(modal, /\nStates: .*`open`/);
   assert.match(modal, /\nEvents: .*`onOpenChange`/);
   assert.match(modal, /node_modules\/@ui-sdk\/react\/docs\/components\/dialog\.md`\. Building on it: `docs\/engineering\/ui-sdk\.md`/);

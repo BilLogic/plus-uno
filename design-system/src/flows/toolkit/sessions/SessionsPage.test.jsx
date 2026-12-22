@@ -1241,6 +1241,21 @@ describe('SessionsPageBody', () => {
             expect(openHeading()).toHaveTextContent('7');
         });
 
+        it.each([
+            ['the Blanket', (dialog) => dialog.closest('.plus-modal-blanket')],
+            ['plain text in the Modal', (dialog) => within(dialog).getByRole('heading', { name: 'Sign up for Tuesdays?' })],
+        ])('a press on %s leaves the Modal open, and Escape still closes it', async (_, pressed) => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: SIGN_UP_WESTVIEW }));
+            const dialog = await screen.findByRole('alertdialog');
+            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Not now' })).toHaveFocus());
+            await user.click(pressed(dialog));
+            expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+            await user.keyboard('{Escape}');
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+        });
+
         it('makes the whole Frame behind the Modal inert while it is open, and live again once it closes', async () => {
             const user = userEvent.setup();
             render(<SessionsPage now={SESSIONS_DEFAULT_NOW} />);

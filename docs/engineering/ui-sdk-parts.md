@@ -39,7 +39,8 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Crop a picture | `ImageCropper` |
 | Search for a command and run it | `CommandMenu` |
 | Write to the AI, with `/` and `@` lists | `PromptInput` |
-| Confirm, or finish a short task, before going on | `Modal` |
+| Confirm before going on | `Modal` with `type="confirm"` |
+| Finish a short task before going on | `Modal` |
 | Work beside the page | `Panel` |
 | See or edit something beside its trigger | `Popup` |
 | Read a short hint | `Tooltip` |
@@ -70,6 +71,7 @@ mislead: use what this table names.
 
 | ui-sdk component | Use |
 |---|---|
+| `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `avatar` | `Avatar`, written by hand |
 | `date-input`, `date-picker` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |

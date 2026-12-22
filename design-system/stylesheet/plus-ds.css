@@ -6312,12 +6312,6 @@
     position: relative;
     margin: auto;
   }
-  .plus-modal-blanket[data-swapped=true]:not([data-ending-style]) {
-    animation: none;
-  }
-  .plus-modal-blanket[data-swapped=true]:not([data-ending-style]) > .plus-modal {
-    animation: none;
-  }
   .plus-modal-blanket-inline {
     position: relative;
     inset: auto;

@@ -83,7 +83,7 @@ The component (`@/components`) for the dialog panel itself: header (title, close
 _Avoid_: "PatternModal"
 
 **Modal**:
-The container (`@/components`) for content that takes over the screen until it is closed: a **Dialog** on the **Blanket** with modal behavior on ui-sdk (portal, focus trap, Escape, scroll lock). A Modal that asks a question is a confirm (`type="confirm"`), on ui-sdk's alert dialog. A follow-up decision turns the open Modal into its own confirm, and one Modal is open at a time.
+The container (`@/components`) for content that takes over the screen until it is closed: a **Dialog** on the **Blanket** with modal behavior on ui-sdk (portal, focus trap, Escape, scroll lock). A Modal that asks a question is a confirm (`type="confirm"`), with an alert dialog's role and rules. A follow-up decision turns the open Modal into its own confirm, and one Modal is open at a time.
 _Avoid_: "Modal dialog" for the container, "ModalDialog", "PatternModal", "popup" for a blocking dialog
 
 **Part**:

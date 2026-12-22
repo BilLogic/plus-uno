@@ -94,7 +94,7 @@ describe('data-agent-confirm survives', () => {
             const onDelete = vi.fn();
             render(<Notes onDelete={onDelete} inFooter={inFooter} />);
             await open(agent);
-            expect(agent.snapshot().find((entry) => entry.component === 'alert-dialog')).toMatchObject({ label: 'Delete note?', open: true });
+            expect(agent.snapshot().find((entry) => entry.component === 'dialog')).toMatchObject({ label: 'Delete note?', open: true });
             await expectRefused(agent, [refNamed(agent, 'Delete it'), 'press'], onDelete);
             expect(screen.getByRole('alertdialog')).toBeInTheDocument();
             fireEvent.click(screen.getByRole('button', { name: 'Delete it' }));
@@ -103,7 +103,7 @@ describe('data-agent-confirm survives', () => {
 
         it.each([
             ['the safe choice', (agent) => run(agent, refNamed(agent, 'Keep note'), 'press')],
-            ['setOpen', (agent) => run(agent, refOf(agent, 'alert-dialog'), 'setOpen', false)],
+            ['setOpen', (agent) => run(agent, refOf(agent, 'dialog'), 'setOpen', false)],
         ])('an agent cancels it with %s', async (__, cancel) => {
             const agent = createAgent();
             const onDelete = vi.fn();

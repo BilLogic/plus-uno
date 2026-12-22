@@ -3,7 +3,7 @@ import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Modal, { MODAL_HEIGHTS, MODAL_WIDTHS, MODAL_WIDTH_PX } from './Modal';
-import { Button, ButtonItem, ColorPicker, DatePicker, DropdownMenu, FlagGroup, FooterActions, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Popup, Select, Tooltip, useFlagQueue } from '@/components';
+import { Button, ButtonItem, ColorPicker, DatePicker, DropdownMenu, FlagGroup, FooterActions, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Popup, Select, TextField, Tooltip, useFlagQueue } from '@/components';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { probe, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -998,7 +998,9 @@ const ConfirmFromDetails = () => {
                 onClose={close}
                 secondaryButton={{ text: asking ? 'Back' : 'Keep session', onClick: asking ? () => setAsking(false) : close }}
                 primaryButton={{ text: 'Delete session', appearance: 'danger', onClick: asking ? close : () => setAsking(true) }}
-            />
+            >
+                <TextField label="Note" />
+            </Modal>
         </>
     );
 };
@@ -1036,7 +1038,7 @@ export const ConfirmKeys = {
     },
 };
 
-/** Asking in an open Modal: the panel is not played in again, focus leaves the action, and what opened the Modal gets focus back. */
+/** Asking in an open Modal: one panel keeps what was typed in it, focus leaves the action, and what opened the Modal gets focus back. */
 export const ConfirmSwapped = {
     name: 'Test: Confirm swapped into an open Modal',
     tags: ['!dev'],
@@ -1048,16 +1050,19 @@ export const ConfirmSwapped = {
         await userEvent.click(opener);
         const details = await page.findByRole('dialog', { name: 'Session details' });
         await settleAnimations(canvasElement.ownerDocument.body);
+        const note = within(details).getByRole('textbox', { name: 'Note' });
+        await userEvent.type(note, 'Fractions');
         within(details).getByRole('button', { name: 'Delete session' }).focus();
         await userEvent.keyboard('{Enter}');
         const confirm = await page.findByRole('alertdialog', { name: 'Delete session?' });
         await expect(page.queryAllByRole('dialog'), 'one Modal').toHaveLength(0);
-        for (const layer of [confirm, confirm.closest('.plus-modal-blanket')]) {
-            await expect(getComputedStyle(layer).animationName, 'nothing enters again').toBe('none');
-        }
+        await expect(confirm, 'the same panel').toBe(details);
+        await expect(note, 'what was typed stays').toHaveValue('Fractions');
+        await expect(confirm.getAnimations().length, 'nothing enters again').toBe(0);
         await waitFor(() => expect(within(confirm).getByRole('button', { name: 'Back' })).toHaveFocus());
         await userEvent.keyboard('{Enter}');
         await expect(await page.findByRole('dialog', { name: 'Session details' })).toBeVisible();
+        await expect(note, 'and after Back').toHaveValue('Fractions');
         await userEvent.click(page.getByRole('button', { name: 'Delete session' }));
         await userEvent.click(within(await page.findByRole('alertdialog')).getByRole('button', { name: 'Delete session' }));
         await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('.plus-modal')).toBeNull());
@@ -1287,6 +1292,15 @@ export const StackConfirmOverPanel = {
         await userEvent.click(canvas.getByRole('button', { name: 'Archive instead' }));
         await waitFor(() => expect(canvas.queryByRole('alertdialog', { name: 'Delete student?' })).toBeNull());
         await expect(canvasElement.ownerDocument.activeElement, 'focus returns to the Panel').toBe(canvas.getByRole('button', { name: 'Delete student' }));
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Delete student' }));
+        const confirm = await canvas.findByRole('alertdialog', { name: 'Delete student?' });
+        for (const pressed of [confirm.closest('.plus-modal-blanket'), within(confirm).getByText(/This cannot be undone/)]) {
+            await userEvent.click(pressed);
+            await expect(confirm.contains(canvasElement.ownerDocument.activeElement), 'a press keeps focus in the confirm').toBe(true);
+        }
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(canvas.queryByRole('alertdialog', { name: 'Delete student?' })).toBeNull());
     },
 };
 

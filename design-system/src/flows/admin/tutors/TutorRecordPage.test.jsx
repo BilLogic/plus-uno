@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import userEvent from '@testing-library/user-event';
 import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -303,6 +304,20 @@ describe('Flows › Admin › Tutor record', () => {
             await waitFor(() => {
                 expect(moreBtn).toHaveFocus();
             });
+        });
+
+        it.each([
+            ['the Blanket', (dialog) => dialog.closest('.plus-modal-blanket')],
+            ['plain text in the Modal', (dialog) => within(dialog).getByRole('heading', { name: 'Remove Ben Carter from PLUS?' })],
+        ])('a press on %s leaves the Remove modal open, and Escape still closes it', async (_, pressed) => {
+            const user = userEvent.setup();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+            await user.click(screen.getByRole('button', { name: /More actions/i }));
+            await user.click(await screen.findByRole('menuitem', { name: 'Remove from PLUS' }));
+            await user.click(pressed(await screen.findByRole('alertdialog')));
+            expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+            await user.keyboard('{Escape}');
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
         });
 
         it('displays danger error in Remove modal on remove failure with Try again button keeping danger appearance', () => {

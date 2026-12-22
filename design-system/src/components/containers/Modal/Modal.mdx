@@ -102,7 +102,7 @@ export const foldedFigmaMeta = {
 
 ## Types
 
-Picked by what the person has to do. A Modal is a Dialog over a Blanket; the inline type is below.
+Picked by what the person has to do. A Modal is a Dialog over a Blanket; the inline type is below. These are layouts, made with the title, body and footer, not values of the `type` prop. That prop has one job: `type="confirm"` says the Modal asks a question, as many Active ones do.
 
 <TypeGrid>
 <TypeCard of={ModalStories.TypePassive} to="#passive" title="Passive">Information only, with Close. No footer.</TypeCard>
@@ -219,7 +219,7 @@ The rule for 4-track placement, real actions and Close: <DocsLink id="patterns-c
 
 <ComponentExample of={ModalStories.KeyWithForm} title="With a form" description={<>The fields in the body and the Modal's own footer. A blocked submit keeps the Modal open and marks the field: <DocsLink id="patterns-forms">Forms</DocsLink>.</>} />
 
-A Modal that confirms inside itself is under Stacking. Every one of these passes `type="confirm"`.
+A Modal that confirms inside itself is under Stacking. The three above are not confirms, so they leave `type` out.
 
 </div>
 
@@ -231,7 +231,7 @@ A confirm Modal may open over a Panel, a Popup or a multi-step task, and brings 
 
 <ComponentExample of={ModalStories.StackConfirmOverPanel} title="A confirm over a Panel" description="The Panel stays open under the confirm's own Blanket. Archive instead or Close returns focus to the Panel." />
 
-<ComponentExample of={ModalStories.StackModalOnModalRefused} title="Confirm inside the Modal" description="A Modal that needs a confirm holds it inside itself: `type` turns to `confirm`, with a warning SectionMessage in the body and the action in Danger. A second Modal never opens on it." />
+<ComponentExample of={ModalStories.StackModalOnModalRefused} title="Confirm inside the Modal" description="A Modal that needs a confirm holds it inside itself: `type` turns to `confirm`, with a warning SectionMessage in the body and the action in Danger. The panel stays, so what was typed in it is there after Back. A second Modal never opens on it." />
 
 </div>
 
@@ -453,7 +453,7 @@ The width examples are drawn at the 1024 screen.
 import { Button, Modal } from '@/components';
 ```
 
-`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return. It runs on ui-sdk's `dialog`, or its `alert-dialog` when `type` is `confirm`.
+`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return. A confirm runs on the same ui-sdk `dialog`, with the `alertdialog` role and its rules, so an open Modal can turn into one and keep its content. `inline` draws the same panel without ui-sdk: it has the confirm's role and rules, and the page adds Escape and the focus it starts with.
 
 <DocsTable>
 <thead>
@@ -468,7 +468,7 @@ import { Button, Modal } from '@/components';
 <tr><td><code>blanket</code> · <code>keyboard</code></td><td>Whether a Blanket press or Escape closes the Modal (`true` by default; <code>blanket="static"</code> keeps it open). A confirm never closes on a Blanket press.</td></tr>
 <tr><td>Full-bleed footer <PlannedTag /></td><td>Planned. Cells that fill the footer edge to edge and never change the Modal's height, with the inner corners squared. Today the page composes it from Button.</td></tr>
 <tr><td><code>tabs</code></td><td>Two to five views of one thing under the title.</td></tr>
-<tr><td><code>type</code></td><td>`confirm` for a Modal that asks one question and waits for its answer. For a confirm about the Modal itself, turn an open Modal's `type` to `confirm` and swap its title, body and footer.</td></tr>
+<tr><td><code>type</code></td><td>`confirm` for a Modal that asks one question and waits for its answer. For a confirm about the Modal itself, turn an open Modal's `type` to `confirm` and swap its title, body and footer. Content you keep in place keeps what was typed in it. In development, a Danger `primaryButton` with no `type` logs a warning: pass `default` when it doesn't answer the title.</td></tr>
 <tr><td>Blocked-submit shake <PlannedTag /></td><td>Planned. The Modal's single shake when a submit is blocked.</td></tr>
 </tbody>
 </DocsTable>
@@ -767,7 +767,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 ## Accessibility
 
 - The Modal is a dialog named by its title, which is its h1; a Section inside opens at h2. A Modal with a custom header needs its own name.
-- Focus moves into the Dialog on open (to the first input or control) and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. A confirm (`type="confirm"`) is an `alertdialog`: a screen reader reads its title, then its description and body, as it opens. Its focus starts on the safe choice, which is the first footer button that is neither the action nor Danger, or Close when there is none, so Enter never confirms by accident. Escape and Close cancel it; a press on the Blanket does nothing. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
+- Focus moves into the Dialog on open (to the first input or control) and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. A confirm (`type="confirm"`) is an `alertdialog`: a screen reader reads its title, then its description and body, as it opens. Its focus starts on `secondaryButton`, or in a custom footer on the one button that isn't drawn as an action (Primary, Warning, Danger) or marked with `data-agent-confirm`. When more than one is left, or none, it starts on Close. Enter then never presses the button drawn as the action, but it does press the secondary: draw a secondary that loses something, such as "Leave without saving", in Danger, and focus starts on Close. Escape and Close cancel it; a press on the Blanket does nothing. When an open Modal turns into a confirm, its title is announced and focus moves to the safe choice. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
 - Set `type="confirm"` on every Modal whose buttons answer the question in its title. A question an agent must not answer also marks its action with `data-agent-confirm`: an agent can read the confirm and cancel it, and is refused the action.
 - A body that scrolls is a tab stop. With tabs, Left and Right move between tabs and the panel is named by its tab.
 - A blocked submit announces the first error; the color, icon, message and focus move carry it.

@@ -42,15 +42,6 @@
     }
 }
 
-// The Modal is already on the screen when it asks in place: its new panel, and a Blanket drawn with it, don't enter again.
-.plus-modal-blanket[data-swapped='true']:not([data-ending-style]) {
-    animation: none;
-
-    > .plus-modal {
-        animation: none;
-    }
-}
-
 .plus-modal-blanket-inline {
     position: relative;
     inset: auto;

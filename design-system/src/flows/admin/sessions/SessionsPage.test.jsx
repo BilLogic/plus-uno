@@ -624,6 +624,19 @@ describe('Flows › Admin › Sessions page', () => {
             expect(panel().closest('[inert]')).toBeNull();
         });
 
+        it.each([
+            ['the Blanket', (modal) => modal.closest('.plus-modal-blanket')],
+            ['plain text in the Modal', (modal) => within(modal).getByText('Each tutor gets your decision in their Inbox.')],
+        ])('a press on %s leaves the Modal open, and Escape still closes it', async (_, pressed) => {
+            const user = userEvent.setup();
+            render(<SessionsPage defaultSelectedIds={['nina-becker']} />);
+            await user.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }));
+            await user.click(pressed(confirmModal()));
+            expect(confirmModal()).toBeInTheDocument();
+            await user.keyboard('{Escape}');
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+        });
+
         it('excuses five at once: each Flag shows in turn, and each is reported once', async () => {
             const user = userEvent.setup();
             const onDecide = vi.fn();

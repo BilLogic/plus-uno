@@ -54,7 +54,6 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | ui-sdk component | Use ours | Also inside |
 |---|---|---|
 | `accordion` | `Accordion` | |
-| `alert-dialog` | `Modal` | |
 | `autocomplete` | `SearchField` | |
 | `button` | `Button` | |
 | `calendar` | `Calendar`, `DatePicker` | |

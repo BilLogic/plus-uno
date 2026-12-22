@@ -404,7 +404,7 @@ describe('Modal on ui-sdk Dialog', () => {
     });
 });
 
-describe('Modal type="confirm" on ui-sdk alert dialog', () => {
+describe('Modal type="confirm"', () => {
     const Confirm = ({ opener = true, initial = false, onDelete, onClose, onOpenChange, ...props }) => {
         const [isOpen, setOpen] = React.useState(initial);
         const [hasOpener, setHasOpener] = React.useState(true);
@@ -440,6 +440,9 @@ describe('Modal type="confirm" on ui-sdk alert dialog', () => {
         return { user, trigger, dialog };
     };
     const button = (name) => screen.getByRole('button', { name });
+    const footerOf = (...buttons) => ({
+        footer: <FooterActions>{buttons.map(([text, appearance]) => <Button key={text} text={text} appearance={appearance} />)}</FooterActions>,
+    });
     const gone = () => waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     const describedText = (dialog) => (dialog.getAttribute('aria-describedby') ?? '')
         .split(' ').filter(Boolean).map((id) => document.getElementById(id)?.textContent).join(' | ');
@@ -461,17 +464,22 @@ describe('Modal type="confirm" on ui-sdk alert dialog', () => {
 
     it.each([
         ['the secondary button', {}, 'Keep note'],
-        ['the first footer button that is not danger', {
-            footer: (
-                <FooterActions>
-                    <Button text="Delete all" appearance="danger" />
-                    <Button text="Archive instead" />
-                    <Button text="Delete note" appearance="danger" />
-                </FooterActions>
-            ),
-        }, 'Archive instead'],
+        ['the secondary button beside a plain primary', { primaryButton: { text: 'Delete note', appearance: 'default' } }, 'Keep note'],
+        ['the one footer button beside the action', footerOf(['Archive instead'], ['Delete note', 'danger']), 'Archive instead'],
+        ['it when it comes last', footerOf(['Delete note', 'primary'], ['Cancel']), 'Cancel'],
+        ['it past a leading danger action', footerOf(['Delete all', 'danger'], ['Archive instead'], ['Delete note', 'danger']), 'Archive instead'],
+        ['Close when two buttons could be the safe one', footerOf(['Leave without saving'], ['Keep editing'], ['Save', 'primary']), 'Close'],
+        ['Close when one of those two is disabled', { footer: (
+            <FooterActions>
+                <Button text="Keep editing" disabled />
+                <Button text="Leave without saving" />
+                <Button text="Save" appearance="primary" />
+            </FooterActions>
+        ) }, 'Close'],
+        ['Close when nothing says which button is the action', footerOf(['Move session']), 'Close'],
         ['Close when the only button is the action', { secondaryButton: undefined }, 'Close'],
-        ['a button no agent mark sets aside', {
+        ['Close when the secondary loses something too', { secondaryButton: { text: 'Leave without saving', appearance: 'danger' } }, 'Close'],
+        ['Close when the secondary is marked for a person', {
             secondaryButton: { text: 'Archive instead', 'data-agent-confirm': 'Archives the note for everyone' },
         }, 'Close'],
     ])('starts focus on %s', async (_, props, name) => {
@@ -557,6 +565,18 @@ describe('Modal type="confirm" on ui-sdk alert dialog', () => {
         expect(document.body).toHaveFocus();
     });
 
+    it('drawn in place keeps focus inside after a press on the Blanket or on plain text', async () => {
+        const user = userEvent.setup();
+        const { container } = render(
+            <Modal type="confirm" inline open title="Delete note?" body="This cannot be undone." secondaryButton={{ text: 'Keep note' }} primaryButton={{ text: 'Delete note' }} />,
+        );
+        button('Keep note').focus();
+        await user.click(container.querySelector('.plus-modal-blanket'));
+        expect(button('Keep note')).toHaveFocus();
+        await user.click(screen.getByText('This cannot be undone.'));
+        expect(screen.getByRole('alertdialog')).toHaveFocus();
+    });
+
     describe('swapped into an open Modal', () => {
         const Details = ({ onDelete, inline }) => {
             const [isOpen, setOpen] = React.useState(false);
@@ -596,6 +616,53 @@ describe('Modal type="confirm" on ui-sdk alert dialog', () => {
             await screen.findByRole('alertdialog', { name: 'Delete session?' });
             return user;
         };
+
+        it.each([['over the page', false], ['in place', true]])('%s: asking and going back keep one panel, what was typed in it, and focus inside', async (_, inline) => {
+            const user = userEvent.setup();
+            const Notes = () => {
+                const [isAsking, setAsking] = React.useState(false);
+                return (
+                    <Modal
+                        type={isAsking ? 'confirm' : 'default'}
+                        inline={inline}
+                        open
+                        title={isAsking ? 'Discard note?' : 'Edit note'}
+                        description={isAsking ? 'Ana Ruiz' : undefined}
+                        secondaryButton={{ text: isAsking ? 'Back' : 'Close it', onClick: () => setAsking(false) }}
+                        primaryButton={{ text: 'Discard', appearance: 'danger', onClick: () => setAsking(true) }}
+                    >
+                        <input aria-label="Note" />
+                    </Modal>
+                );
+            };
+            render(<Notes />);
+            const panel = await screen.findByRole('dialog', { name: 'Edit note' });
+            await user.type(screen.getByRole('textbox', { name: 'Note' }), 'Fractions');
+            button('Discard').focus();
+            const moves = [];
+            const onFocusIn = (event) => moves.push(event.target);
+            document.addEventListener('focusin', onFocusIn);
+            try {
+                await user.keyboard('{Enter}');
+                expect(screen.getByRole('alertdialog', { name: 'Discard note?' })).toBe(panel);
+                expect(describedText(panel)).toMatch(/^Ana Ruiz/);
+                expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('Fractions');
+                await new Promise((resolve) => { setTimeout(resolve, 50); });
+                expect(moves).toEqual([button('Back')]);
+                expect(button('Back')).toHaveFocus();
+                await user.keyboard('{Enter}');
+                expect(screen.getByRole('dialog', { name: 'Edit note' })).toBe(panel);
+                expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('Fractions');
+                expect(panel).toContainElement(document.activeElement);
+            } finally {
+                document.removeEventListener('focusin', onFocusIn);
+            }
+        });
+
+        it('says the question, since nothing new opens for a screen reader to read', async () => {
+            await ask();
+            await waitFor(() => expect(document.querySelector('[data-ui-sdk-announcer=""]')).toHaveTextContent('Delete session?'));
+        });
 
         it('moves focus off the action, so a second Enter does not run it', async () => {
             const onDelete = vi.fn();
@@ -643,6 +710,25 @@ describe('Modal type="confirm" on ui-sdk alert dialog', () => {
                 cleanup();
             }
         });
+    });
+
+    it('warns in development when a danger primary button comes with no type, and only then', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const danger = { text: 'Delete note', appearance: 'danger' };
+        const warnings = (props) => {
+            warn.mockClear();
+            render(<Modal inline open title="Delete note?" primaryButton={danger} {...props} />).unmount();
+            return warn.mock.calls.filter(([message]) => message.startsWith('[Modal]')).length;
+        };
+        try {
+            expect(warnings({})).toBe(1);
+            expect(warnings({ type: 'confirm' })).toBe(0);
+            expect(warnings({ type: 'default' })).toBe(0);
+            expect(warnings({ open: false })).toBe(0);
+            expect(warnings({ primaryButton: { text: 'Save' } })).toBe(0);
+        } finally {
+            warn.mockRestore();
+        }
     });
 
     it('is refused while another Modal is open', async () => {
