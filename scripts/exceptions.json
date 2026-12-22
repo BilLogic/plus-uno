@@ -492,6 +492,10 @@
           "reason": "draws Button, Close button, Tabs and Footer actions, which have the agent layer; the check reads only its own files"
         },
         {
+          "at": "FeedbackRating",
+          "reason": "draws Toggle group, which has the agent layer; the check reads only its own files"
+        },
+        {
           "at": "FilterButton",
           "reason": "draws Button, which has the agent layer; the check reads only its own files"
         },
