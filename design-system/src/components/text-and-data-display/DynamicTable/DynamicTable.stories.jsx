@@ -5,15 +5,21 @@ import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.j
 import {
     Avatar,
     Button,
+    ButtonGroup,
+    ButtonItem,
+    DropdownMenu,
     DynamicTable,
     EmptyState,
     HeadCell,
+    Modal,
     StaticTable,
     StatusTag,
     Section,
+    VisuallyHidden,
 } from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
+import { RowIconButton, expectNameUnseen, nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { heard } from '@/lib/heard';
 import { LONG_TUTOR, LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
@@ -1183,5 +1189,229 @@ export const ErrorView = {
         const tableBox = table.getBoundingClientRect();
         const box = message.getBoundingClientRect();
         await expect(Math.abs((box.left + box.right) / 2 - (tableBox.left + tableBox.right) / 2), 'centered across the table').toBeLessThanOrEqual(1);
+    }
+};
+
+const actionHead = { cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions', isLabelHidden: true }] };
+
+const RemovableRows = ({ asks = false, inMenu = false }) => {
+    const { names, remove, editAndRemove, modalProps } = useRemovable({ asks });
+    return (
+        <>
+            <DynamicTable
+                label="Team members"
+                head={actionHead}
+                rows={names.map((name) => ({
+                    key: name,
+                    cells: [
+                        { content: name },
+                        {
+                            align: 'end',
+                            content: inMenu ? (
+                                <DropdownMenu placement="bottom-end" trigger={<RowIconButton icon="ellipsis" label={`Actions for ${name}`} />}>
+                                    <ButtonItem onClick={() => {}}>Edit</ButtonItem>
+                                    <ButtonItem onClick={() => {}}>Message</ButtonItem>
+                                    <ButtonItem onClick={() => remove(name)}>Remove</ButtonItem>
+                                </DropdownMenu>
+                            ) : editAndRemove(name)
+                        }
+                    ]
+                }))}
+                emptyView="No team members"
+            />
+            {asks && <Modal {...modalProps} />}
+        </>
+    );
+};
+
+const emptyBox = (canvas) => canvas.getByRole('region', { name: 'Team members' });
+
+/** Removing a row by keyboard: focus goes to the next row's name, never to one of its controls. The row before takes it at the end, then the empty state. */
+export const RemoveRows = {
+    render: () => <RemovableRows />,
+    play: async (context) => {
+        await removeRowsPlay({ whenEmpty: emptyBox })(context);
+        const { canvasElement } = context;
+        const box = emptyBox(within(canvasElement));
+        await expect(getComputedStyle(box).outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await userEvent.tab();
+        await expect(box, 'the empty state is no tab stop').not.toHaveAttribute('tabindex');
+    }
+};
+
+/** The same after a Modal asks first. */
+export const RemoveRowsAfterModal = {
+    render: () => <RemovableRows asks />,
+    play: removeRowsPlay({ asks: true, whenEmpty: emptyBox })
+};
+
+const Requests = () => {
+    const { names, remove } = useRemovable();
+    return (
+        <DynamicTable
+            label="Requests to join"
+            head={actionHead}
+            rows={names.map((name) => ({
+                key: name,
+                cells: [
+                    { content: name },
+                    {
+                        align: 'end',
+                        content: (
+                            <ButtonGroup>
+                                {['Decline', 'Approve'].map((action) => (
+                                    <Button key={action} spacing="compact" onClick={() => remove(name)}>
+                                        {action}{' '}
+                                        <VisuallyHidden>{name}</VisuallyHidden>
+                                    </Button>
+                                ))}
+                            </ButtonGroup>
+                        ),
+                    },
+                ],
+            }))}
+        />
+    );
+};
+
+/** Both buttons take the row away. Focus lands on neither, so approving one person cannot decline the next. */
+export const AnswerRequests = {
+    render: () => <Requests />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
+        canvas.getByRole('button', { name: 'Approve Casey Rivera' }).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus());
+        await userEvent.keyboard('{Enter}');
+        await expect(canvas.getAllByRole('button', { name: /^Approve/ })).toHaveLength(3);
+        await userEvent.tab();
+        await expect(document.activeElement, 'the row\'s first control is one Tab away').toHaveAccessibleName(/ Morgan Lee$/);
+    }
+};
+
+/** Removing a row from its own menu: focus goes to the next row's name, then the empty state. */
+export const RemoveRowsFromMenu = {
+    render: () => <RemovableRows inMenu />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const actions = (name) => canvas.getByRole('button', { name: `Actions for ${name}` });
+        const removeFromMenu = async () => {
+            await userEvent.keyboard('{Enter}');
+            const item = await within(document.body).findByRole('menuitem', { name: 'Remove' });
+            await userEvent.keyboard('{End}');
+            await waitFor(() => expect(item).toHaveFocus());
+            await userEvent.keyboard('{Enter>5/}');
+        };
+        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
+        actions('Casey Rivera').focus();
+        await removeFromMenu();
+        for (const name of ['Morgan Lee', 'Priya Shah', 'Jordan Blake']) {
+            await waitFor(() => expect(nameCellOf(canvas, name)).toHaveFocus());
+            await expect(within(document.body).queryByRole('menu'), 'a held key opens no menu').toBeNull();
+            await userEvent.tab();
+            await expect(actions(name), 'the menu is one Tab away').toHaveFocus();
+            await removeFromMenu();
+        }
+        await waitFor(() => expect(emptyBox(canvas)).toHaveFocus());
+    }
+};
+
+const BulkRemovable = () => {
+    const { names, setNames, removeButton } = useRemovable();
+    const [chosen, setChosen] = React.useState([]);
+    return (
+        <DynamicTable
+            label="Team members"
+            head={actionHead}
+            rows={names.map((name) => ({ key: name, cells: [{ content: name }, { align: 'end', content: removeButton(name) }] }))}
+            isSelectable
+            selectedRowKeys={chosen.filter((name) => names.includes(name))}
+            onSelectionChange={setChosen}
+            bulkActions={[{
+                label: 'Remove selected',
+                onClick: () => {
+                    setNames((rest) => rest.filter((name) => !chosen.includes(name)));
+                    setChosen([]);
+                },
+            }]}
+            emptyView="No team members"
+        />
+    );
+};
+
+/** Removing the selected rows takes the bulk bar away too: focus goes to the nearest row left, then the empty state. */
+export const RemoveSelectedRows = {
+    render: () => <BulkRemovable />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const box = (name) => within(canvas.getByText(name).closest('tr')).getByRole('checkbox');
+        await userEvent.click(box('Casey Rivera'));
+        await userEvent.click(box('Morgan Lee'));
+        canvas.getByRole('button', { name: 'Remove selected' }).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(nameCellOf(canvas, 'Priya Shah'), 'the name, not the checkbox').toHaveFocus());
+        await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all rows' }));
+        canvas.getByRole('button', { name: 'Remove selected' }).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(emptyBox(canvas)).toHaveFocus());
+    }
+};
+
+/** Removing one selected row from its own button: focus goes to the next row's name, and the new count is announced once. */
+export const RemoveOneSelectedRow = {
+    render: () => <BulkRemovable />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
+        await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all rows' }));
+        await waitFor(() => expect(heard()).toBe('4 selected'));
+        const said = [];
+        const listener = new MutationObserver(() => { if (heard()) said.push(heard()); });
+        listener.observe(document.querySelector('[data-ui-sdk-announcer][aria-live="polite"]'), { childList: true, characterData: true, subtree: true });
+        canvas.getByRole('button', { name: 'Remove Casey Rivera' }).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus());
+        await waitFor(() => expect(said).toEqual(['3 selected']));
+        await new Promise((done) => { setTimeout(done, 600); });
+        listener.disconnect();
+        await expect(said, 'announced once').toEqual(['3 selected']);
+        await expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus();
+    }
+};
+
+const PagedRemovable = () => {
+    const { names, removeButton } = useRemovable({ initial: ['Ana', 'Ben', 'Cam', 'Dee', 'Eli'] });
+    return (
+        <DynamicTable
+            label="Team members"
+            head={actionHead}
+            rows={names.map((name) => ({ key: name, cells: [{ content: name }, { align: 'end', content: removeButton(name) }] }))}
+            rowsPerPage={2}
+        />
+    );
+};
+
+/** Removing the last row of a page: focus goes to the row that fills its place, and to the last row of the page before when the page is gone. */
+export const RemoveRowsAcrossPages = {
+    render: () => <PagedRemovable />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const removeByKey = async (name) => {
+            canvas.getByRole('button', { name: `Remove ${name}` }).focus();
+            await userEvent.keyboard('{Enter}');
+        };
+        const expectHeld = async (name) => {
+            await waitFor(() => expect(nameCellOf(canvas, name)).toHaveFocus());
+            await new Promise((done) => { setTimeout(done, 900); });
+            await expect(nameCellOf(canvas, name), 'focus stays once the new rows have opened').toHaveFocus();
+        };
+        await removeByKey('Ben');
+        await expectHeld('Cam');
+        await userEvent.click(canvas.getByRole('button', { name: /next/i }));
+        await removeByKey('Dee');
+        await expectHeld('Eli');
+        await removeByKey('Eli');
+        await expectHeld('Cam');
     }
 };

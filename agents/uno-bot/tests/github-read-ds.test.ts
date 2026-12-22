@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 
 import { classifyDsQuery, lookupDesignSystem, readGithub, type GithubReadDeps } from "../src/tools/github-read";
 import { dsFacts } from "../src/integrations/ds-facts";
-import type { DsMcpClient, DsMcpResult, DsSection } from "../src/integrations/ds-mcp";
+import { dsMcpClient, type DsMcpClient, type DsMcpResult, type DsSection } from "../src/integrations/ds-mcp";
 
 function fakeClient(answer: DsMcpResult) {
   const calls: Array<{ tool: "find" | "get" | "guide"; arg: string; section?: DsSection }> = [];
@@ -43,6 +43,20 @@ test("a name in any case, a prop or a token goes to ds_get under its baked name,
     { tool: "get", arg: "--stack-md" },
     { tool: "get", arg: "Modal", section: "usage" },
   ]);
+});
+
+test("asking for a component's behavior costs one request, like any other section", async () => {
+  const sent: unknown[] = [];
+  const ds = dsMcpClient({
+    key: "k1",
+    post: async (_url, init) => {
+      sent.push(JSON.parse(String(init.body)).params);
+      return Response.json({ jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: "Modal runs on dialog" }] } });
+    },
+  });
+  const out = await parse(readGithub({ lookup: "Modal", section: "behavior" }, { ds } as GithubReadDeps));
+  assert.equal(out.source, "hosted");
+  assert.deepEqual(sent, [{ name: "ds_get", arguments: { names: ["Modal"], section: "behavior" } }]);
 });
 
 test("a task in words asks the hosted ds_find", async () => {
@@ -101,14 +115,16 @@ test("the query is classified from the built-in facts alone: a token role, a get
   assert.equal(classifyDsQuery("choose many options from a list", facts).kind, "find");
 });
 
-test("a section reaches ds_get as practices, under its old name examples too", async () => {
+test("a section reaches ds_get by name, practices under its old name examples too", async () => {
   const { calls, client } = fakeClient({ ok: true, text: "x" });
   const deps = { ds: client } as unknown as GithubReadDeps;
   await readGithub({ lookup: "Modal", section: "practices" }, deps);
   await readGithub({ lookup: "Modal", section: "examples" }, deps);
+  await readGithub({ lookup: "Modal", section: "behavior" }, deps);
   assert.deepEqual(calls, [
     { tool: "get", arg: "Modal", section: "practices" },
     { tool: "get", arg: "Modal", section: "practices" },
+    { tool: "get", arg: "Modal", section: "behavior" },
   ]);
 });
 

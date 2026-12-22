@@ -20,7 +20,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive
+**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RowActions, RemoveRows, RemoveRowsAfterModal
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Table/Table.mdx`
 
@@ -41,6 +41,19 @@ Choose by what people do with the rows. Read the questions in order and stop at 
 | Otherwise, people only read it. | Static table |
 
 Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). When columns do not fit, the table scrolls sideways, each column keeps its width, and the first column can be frozen to keep it in view. Pass the table as `children` instead of `kind` when you build it yourself.
+
+### Row actions
+
+Put a row's actions in its last cell, at the end of the row.
+
+- Use icon buttons for one or two actions whose icons are plain, such as a pencil to edit and a trash can to remove.
+- Use one "…" menu when there are three or more actions, or when the row is already crowded.
+- The count is a guide. How busy the screen is decides.
+- Never put the same action in both an icon button and the menu.
+- Put the row's name in the button's accessible name and Tooltip ("Edit Jordan Blake", "Actions for Marcus Lee"), never in its visible words.
+- A row's single main step, such as Start or Reflect, stays a compact button in words.
+
+Both use a subtle, compact `IconButton`. The menu is a `DropdownMenu` whose trigger has the `ellipsis` icon.
 
 ### Static table usage
 
@@ -228,7 +241,9 @@ Don't: A link in the row, where a press means two things.
 - Mark the sorted column with `aria-sort`, and give every icon-only control a name, such as "Actions for Ava Thompson".
 - Mark a selected row with `aria-selected="true"`. That attribute belongs to a row of a table with `role="grid"`.
 - Selection is never color alone. The row's checkbox is checked, and the head row says "2 selected".
-- While its rows overflow it, sideways or past `maxHeight`, the scroll region takes a name from the table's label. It is a tab stop when it holds no control.
+- While its rows overflow it, sideways or past `maxHeight`, the scroll region takes a name from the table's label. It is a tab stop when it holds no control. It keeps its name while it holds focus after the last row goes.
+- When the row with focus is removed, focus moves to the next row, or to the previous row at the end. When the last row goes, it moves to the empty state, or to the table's scroll region if there is none.
+- In that row, focus lands on the name cell, never on a control, so removing or answering another row takes a deliberate move. The row's first control is one Tab away. In a Tree table, focus that was on a row itself goes to the next row itself. A key held down does nothing more until it is let go.
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
 - Name the table with its `label`, or `label` on the Table for the empty state box, when no caption names it.
 
@@ -462,7 +477,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/scroll-area`. Composes: `DynamicTable`, `Section`, `StaticTable`, `TreeTable`.
+ui-sdk: `core`, `react/scroll-area`. Composes: `DynamicTable`, `Section`, `StaticTable`, `TreeTable`.
 Events: `onClearAll`.
 
 ## Tokens touched

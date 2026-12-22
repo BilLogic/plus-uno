@@ -7068,7 +7068,14 @@
         "ResizableColumns",
         "WrappedRows",
         "FocusRingInCells",
-        "ErrorView"
+        "ErrorView",
+        "RemoveRows",
+        "RemoveRowsAfterModal",
+        "AnswerRequests",
+        "RemoveRowsFromMenu",
+        "RemoveSelectedRows",
+        "RemoveOneSelectedRow",
+        "RemoveRowsAcrossPages"
       ],
       "behavior": {
         "parts": [
@@ -19312,6 +19319,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/scroll-area"
         ],
         "uses": [],
@@ -19973,7 +19981,10 @@
         "EmptyState",
         "EmptyHiddenByFilter",
         "EmptyNothingToCreate",
-        "Interactive"
+        "Interactive",
+        "RowActions",
+        "RemoveRows",
+        "RemoveRowsAfterModal"
       ],
       "tokens": [
         "--body-default",
@@ -20018,6 +20029,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/scroll-area"
         ],
         "uses": [
@@ -20157,7 +20169,8 @@
         "Overflow",
         "OverflowMore",
         "NarrowScroll",
-        "NarrowMenu"
+        "NarrowMenu",
+        "TabsInsideAPanel"
       ],
       "tokens": [
         "--body-default",
@@ -23487,7 +23500,11 @@
         "Focused",
         "Interactive",
         "MotionOpenClose",
-        "MotionReduced"
+        "MotionReduced",
+        "RemoveFocusedRow",
+        "RemoveRows",
+        "RemoveRowsAfterModal",
+        "RemoveRowsAfterPopup"
       ],
       "tokens": [
         "--control-sm",

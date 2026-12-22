@@ -29,10 +29,10 @@ test('TextField: three input parts of its own, and core and react/field through 
   assert.deepEqual(behavior('components/forms-and-inputs/TextField/TextField.jsx').parts, ['core', 'react/field', 'react/input', 'react/number-input', 'react/password-input']);
 });
 
-test('StaticTable: react/scroll-area through TableParts and the scroll region it takes', () => {
-  // StaticTable.jsx imports TableBase from ../Table/TableParts; TableParts.jsx imports ScrollRegion from @/lib, which imports react/scroll-area. tableBehavior.js is not imported by it.
+test('StaticTable: core and react/scroll-area through TableParts, its focus recovery and its scroll region', () => {
+  // StaticTable.jsx imports TableBase from ../Table/TableParts; TableParts.jsx imports useFocusRecovery and ScrollRegion from @/lib, which import core and react/scroll-area. tableBehavior.js is not imported by it.
   const b = behavior('components/text-and-data-display/StaticTable/StaticTable.jsx');
-  assert.deepEqual(b.parts, ['react/scroll-area']);
+  assert.deepEqual(b.parts, ['core', 'react/scroll-area']);
   assert.deepEqual(b.agent, []);
 });
 

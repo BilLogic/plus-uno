@@ -445,6 +445,7 @@ test('get --section behavior returns the ui-sdk components, states and events, a
   assert.match(modal, /node_modules\/@ui-sdk\/react\/docs\/components\/dialog\.md`\. Building on it: `docs\/engineering\/ui-sdk\.md`/);
   assert.doesNotMatch(modal, /## (Props|Usage)/);
   assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## behavior\n\nNo ui-sdk component and nothing interactive of its own\./);
+  assert.match(render('get', lookup.get(['StaticTable'], 'behavior')), /## Behavior\n\nui-sdk: `core`, `react\/scroll-area`\./);
   assert.match(render('get', lookup.get(['Skeleton'], 'behavior')), /## behavior\n\nNo ui-sdk component and nothing interactive of its own\./);
   assert.equal(lookup.get(['Modal'], 'behavior').records[0].behavior, sectionsOf(lookup.get(['Modal']).records[0].text, ['Behavior']));
 });
