@@ -128,6 +128,8 @@ const Select = ({
     // The text typed since the list opened; null when the field shows the value.
     const [typed, setTyped] = useState(defaultSearchTerm || null);
     const filter = typed ?? '';
+    // An input method is still writing the word: a loader waits for the finished one.
+    const [composing, setComposing] = useState(false);
     const [focused, setFocused] = useState(false);
     // Set when the form blocked a submit because this required field was empty.
     const [missing, setMissing] = useState(false);
@@ -151,7 +153,7 @@ const Select = ({
     const shown = isOpen && live;
 
     /* ---------- options: given, created, loaded ---------- */
-    const source = useOptionSource({ options, loadOptions, filter, shown });
+    const source = useOptionSource({ options, loadOptions, filter, composing, shown });
     const { all, optionFor, textFor, paging } = source;
 
     /* ---------- what the list shows ---------- */
@@ -248,6 +250,7 @@ const Select = ({
     const handleQueryChange = (text, details) => {
         // Only typing is the user's text; every other reason is ui-sdk putting the value's text back.
         setTyped(details.reason === 'input-change' ? text : null);
+        setComposing(Boolean(details.composing));
     };
 
     const create = (text) => {
@@ -763,8 +766,9 @@ Select.propTypes = {
     /** The options are on their way: the list shows a loading row. */
     isLoading: PropTypes.bool,
     /**
-     * `(text, { offset, limit })` → `Promise<{ options, total }>`. Options load
-     * as the list opens, as you type and as you scroll, 50 at a time.
+     * `(text, { offset, limit, signal })` → `Promise<{ options, total }>`. Options
+     * load as the list opens, as you type and as you scroll, 50 at a time. `signal`
+     * aborts when a newer request replaces this one.
      */
     loadOptions: PropTypes.func,
     /** Ids shown under "Recent" before typing, in a list of more than 50. */

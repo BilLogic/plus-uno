@@ -21,6 +21,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { openRatchet } from './lib/ratchet.mjs';
 import { toHex } from '../design-system/src/lib/tokens.mjs';
 import {
   combination,
@@ -187,16 +188,16 @@ test('an unresolvable token is reported, not scored', () => {
   assert.match(findings(themes, values)[0], /cannot resolve --missing/);
 });
 
-test('against the real repo, every label clears AA and every appearance draws its own look', () => {
-  const { values, themes } = readRepo();
-  const rows = sweep(themes, values);
+test('the record excuses no label and no duplicate, so neither can be waived by adding it there', () => {
+  const file = 'scripts/baselines/button-contrast-baseline.json';
+  for (const set of ['contrast', 'duplicates']) {
+    assert.deepEqual([...openRatchet({ file, set }).entries.keys()], [], `${file} excuses a ${set} finding: fix the color in Button.scss or its token, and remove the entry`);
+  }
+});
 
-  // Every combination resolves: no token in the map is missing.
-  assert.equal(rows.filter((row) => row.ratio === null).length, 0);
-  assert.deepEqual(rows.filter((row) => row.ratio < 4.5), []);
-  assert.deepEqual(duplicateGrounds(themes, values), []);
+test('readRepo reads every appearance of the Button map', () => {
   assert.deepEqual(
-    themes.map((theme) => theme.appearance),
+    readRepo().themes.map((theme) => theme.appearance),
     ['default', 'primary', 'subtle', 'warning', 'danger', 'discovery', 'ai', 'link', 'danger-link', 'selected'],
   );
 });

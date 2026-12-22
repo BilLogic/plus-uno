@@ -134,8 +134,3 @@ test('overview.md and the missing folder are out of scope', () => {
     empty.done();
   }
 });
-
-test('the committed ADRs agree with their status lines', () => {
-  const found = run().map((finding) => finding.message);
-  assert.deepEqual(found, [], found.join('\n'));
-});

@@ -4,7 +4,7 @@
  * Over a FIXTURE ROOT and a made-up manifest, like `check:harness-budgets`: a
  * bot skill that breaks each rule cannot be arranged in this repo without
  * writing one, so `run` takes `repoRoot` and `manifest` and the mutations
- * happen in a temp directory. The real repo is asserted once, at the end.
+ * happen in a temp directory. The real repo is the check's own to report.
  */
 
 import assert from 'node:assert/strict';
@@ -14,8 +14,6 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { run, retiredFaceHits, summary } from './check-bot-skills.mjs';
-
-const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
 const TOOLS = [{ name: 'notion_create' }, { name: 'read_reference' }, { name: 'dm_relay' }];
 
@@ -134,8 +132,4 @@ test('a live line naming a retired face is a finding with its file and line', ()
   assert.equal(findings[0].file, 'agents/uno-bot/AGENT.md');
   assert.equal(findings[0].line, 3);
   assert.match(findings[0].message, /retired/);
-});
-
-test('this repo passes', () => {
-  assert.deepEqual(run({ repoRoot: REPO_ROOT }), []);
 });
