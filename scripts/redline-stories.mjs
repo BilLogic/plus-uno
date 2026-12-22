@@ -41,8 +41,8 @@
  * Each worker page loads the preview once and then switches stories inside it
  * (`scripts/lib/redline/load.mjs`), which skips reloading the bundle for every
  * story. A switch that fails loads that story fresh and measures it. `--load
- * fresh` loads every story fresh; a story listed under `redline:stories`
- * `fresh-load` in `scripts/exceptions.json` is always loaded fresh.
+ * fresh` loads every story fresh; a story listed in
+ * `scripts/lib/redline/fresh-load.json` is always loaded fresh.
  *
  * ## Exit code
  *
@@ -68,9 +68,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadExceptions } from './lib/exceptions.mjs';
 import { summarize } from './lib/redline/judge.mjs';
-import { LOAD_MODES, SWITCH_TIMEOUT_MS, countProblem, loadMethod, staleFreshLoad, switchStory } from './lib/redline/load.mjs';
+import { LOAD_MODES, SWITCH_TIMEOUT_MS, countProblem, loadMethod, readFreshLoad, staleFreshLoad, switchStory } from './lib/redline/load.mjs';
 import { RULES } from './lib/redline/rules/index.mjs';
 import {
   DEFAULT_HEIGHT,
@@ -540,8 +539,8 @@ const openStorybook = async ({ dir, url }) => {
   return { index, base, close };
 };
 
-/** Story ids always loaded fresh: `redline:stories` `fresh-load` in `scripts/exceptions.json`. */
-export const freshLoadList = () => loadExceptions('redline:stories', 'fresh-load').map((entry) => entry.at);
+/** Story ids always loaded fresh: `scripts/lib/redline/fresh-load.json`. */
+export const freshLoadList = () => readFreshLoad();
 
 /** How many stories were switched to, loaded fresh, or loaded fresh after a failed switch. */
 export const loadCounts = (results) =>
@@ -706,7 +705,7 @@ export const runStories = async ({
     const { switch: switched = 0, fresh = 0, fallback = 0 } = summary.loads;
     console.log(`[redline:stories] loads: ${switched} switched, ${fresh} fresh, ${fallback} fell back to fresh after a failed switch`);
     if (lost) console.log(`[redline:stories] FAIL: ${lost}`);
-    if (stale.length) console.log(`[redline:stories] FAIL: no story matches these redline:stories fresh-load entries in scripts/exceptions.json; remove them: ${stale.join(', ')}`);
+    if (stale.length) console.log(`[redline:stories] FAIL: no story matches these entries in scripts/lib/redline/fresh-load.json; remove them: ${stale.join(', ')}`);
   }
 
   return { summary, elapsedSeconds, outDir };

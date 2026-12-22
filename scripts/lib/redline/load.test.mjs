@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 
-import { countProblem, loadMethod, renderFinished, staleFreshLoad } from './load.mjs';
+import { countProblem, loadMethod, readFreshLoad, renderFinished, staleFreshLoad } from './load.mjs';
 
 const base = { mode: 'switch', freshLoad: new Set(), storyId: 'a--b', onPreview: true, dirty: false };
 
@@ -50,4 +53,26 @@ test('a story counts as rendered only once its play function has finished', () =
 test('a fresh-load entry that names no story is stale', () => {
   assert.deepEqual(staleFreshLoad([{ id: 'a' }, { id: 'b' }], ['b', 'gone']), ['gone']);
   assert.deepEqual(staleFreshLoad([{ id: 'a' }], []), []);
+});
+
+test('the live fresh-load list reads, and every entry says which story and why', () => {
+  assert.ok(readFreshLoad().length > 0);
+});
+
+test('a fresh-load entry without a story, without a reason, or listed twice is refused', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fresh-load-'));
+  const read = (stories) => {
+    const file = path.join(dir, 'fresh-load.json');
+    fs.writeFileSync(file, JSON.stringify({ why: 'x', stories }));
+    return readFreshLoad(file);
+  };
+  try {
+    const reason = 'its findings differed after a switch';
+    assert.deepEqual(read([{ at: 'a--b', reason }]), ['a--b']);
+    assert.throws(() => read([{ reason }]), /names no story/);
+    assert.throws(() => read([{ at: 'a--b', reason: 'flaky' }]), /at least 20 characters/);
+    assert.throws(() => read([{ at: 'a--b', reason }, { at: 'a--b', reason }]), /twice/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

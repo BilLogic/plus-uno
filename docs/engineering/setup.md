@@ -366,11 +366,11 @@ corpus:
   `dist/redline/overlays/` (`--overlays all|fail`, `--filter <substr>`,
   `--widths <list>`, `--fail-rule <id>`). Exits 1 when any story errors or has
   an unaccepted fail-severity finding, when it measured a different number of
-  stories than it selected, or when a `redline:stories` `fresh-load` entry in
-  `scripts/exceptions.json` names no story.
+  stories than it selected, or when an entry in
+  `scripts/lib/redline/fresh-load.json` names no story.
 - **How a story loads:** each worker page loads the preview once, then switches
   stories inside it, which halves the run. A switch that fails loads that story
-  fresh and measures it. A story listed under `fresh-load` always loads fresh:
+  fresh and measures it. A story in `fresh-load.json` always loads fresh:
   those are the stories whose findings differed between switching and fresh loads,
   or between two runs, when the switch was introduced. `--load fresh` loads every
   story fresh, for comparing the two.

@@ -15,7 +15,11 @@
  *   renderFinished()                                           runs in the page
  *   countProblem(stories, results)                             the reason a run measured the wrong stories, or null
  *   staleFreshLoad(stories, freshLoad)                         fresh-load entries that name no story the run selected
+ *   readFreshLoad(file)                                        the ids in fresh-load.json, each with a reason, or an error
  */
+
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 /** Valid `--load` modes. */
 export const LOAD_MODES = new Set(['switch', 'fresh']);
@@ -104,4 +108,28 @@ export const countProblem = (stories, results) => {
 export const staleFreshLoad = (stories, freshLoad) => {
   const ids = new Set(stories.map((story) => story.id));
   return [...freshLoad].filter((id) => !ids.has(id));
+};
+
+/** The stories loaded fresh, beside this module. */
+export const FRESH_LOAD_FILE = fileURLToPath(new URL('./fresh-load.json', import.meta.url));
+
+/**
+ * @param {string} [file] - a fresh-load list; defaults to the live one
+ * @returns {string[]} the story ids it names, in file order
+ * @throws when an entry has no story id, a reason under 20 characters, or repeats an id
+ */
+export const readFreshLoad = (file = FRESH_LOAD_FILE) => {
+  const { stories } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!Array.isArray(stories)) throw new Error(`${file} has no \`stories\` list`);
+  const seen = new Set();
+  return stories.map((entry, i) => {
+    const where = `${file} entry ${i + 1}`;
+    if (typeof entry?.at !== 'string' || !entry.at) throw new Error(`${where} names no story in \`at\``);
+    if (typeof entry.reason !== 'string' || entry.reason.trim().length < 20) {
+      throw new Error(`${where} ("${entry.at}") needs a reason of at least 20 characters`);
+    }
+    if (seen.has(entry.at)) throw new Error(`${where} lists "${entry.at}" twice`);
+    seen.add(entry.at);
+    return entry.at;
+  });
 };
