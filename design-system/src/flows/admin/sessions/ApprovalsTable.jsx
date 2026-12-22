@@ -36,6 +36,7 @@ import {
 } from '@/components';
 
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
+import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { formatTime } from '../../shared/sessionTimes.js';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -578,7 +579,7 @@ const ApprovalsTable = ({
         hold();
     });
 
-    // The Modal covers the page: the page behind it is put out of reach, and focus starts on its safe choice, Not now.
+    // The Modal covers the page: the page behind it is put out of reach.
     const covered = Boolean(confirming);
     // Read by handlers that run before the next render: a Flag's timer, the Panel's dismissal.
     const coveredRef = useRef(covered);
@@ -632,7 +633,6 @@ const ApprovalsTable = ({
     useEffect(() => {
         onCoverChange?.(covered);
         if (covered) {
-            modalRef.current?.querySelector('.plus-dialog-button-secondary')?.focus();
             return;
         }
         const ids = held.current;
@@ -1101,17 +1101,16 @@ const ApprovalsTable = ({
     const modal = confirming && (
         // The Modal is drawn in place over the page. Escape closes it as Not now does, and is spent there:
         // the Panel under it stays open.
-        <div
-            ref={modalRef}
-            style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
-            onKeyDown={(event) => {
-                if (event.key !== 'Escape') return;
-                event.preventDefault();
-                cancelUnexcused();
-            }}
+        <InPlaceModalLayer
+            show
+            onClose={cancelUnexcused}
+            initialFocus={() => modalRef.current?.querySelector('.plus-dialog-button-secondary')}
+            finalFocus="none"
         >
-            <UnexcusedModal requests={confirming} onConfirm={confirmUnexcused} onCancel={cancelUnexcused} />
-        </div>
+            <div ref={modalRef} style={{ display: 'contents' }}>
+                <UnexcusedModal requests={confirming} onConfirm={confirmUnexcused} onCancel={cancelUnexcused} />
+            </div>
+        </InPlaceModalLayer>
     );
 
     // The Flags and the Panel float in one layer that adds no box of its own, out of reach with the page under the Modal.

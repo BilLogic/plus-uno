@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,9 +89,9 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(within(dialog).getByRole('button', { name: 'Start goal check-in' })).toBeInTheDocument();
     });
 
-    it('focuses Today’s note on open, empty, with its placeholder and caption', () => {
+    it('focuses Today’s note on open, empty, with its placeholder and caption', async () => {
         render(<Harness />);
-        expect(field()).toHaveFocus();
+        await waitFor(() => expect(field()).toHaveFocus());
         expect(field()).toHaveValue('');
         expect(field()).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
         expect(field()).toHaveAttribute('rows', '3');

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -48,10 +48,6 @@ export const FrameModalLayer = ({ onClose, initialFocus, children }) => {
     const host = overlay?.host;
     const setCovered = overlay?.setCovered;
     const layer = useRef(null);
-    const close = useRef(onClose);
-    close.current = onClose;
-    const focusFrom = useRef(initialFocus);
-    focusFrom.current = initialFocus;
     const isDrawn = !overlay || Boolean(host);
 
     useLayoutEffect(() => {
@@ -59,24 +55,10 @@ export const FrameModalLayer = ({ onClose, initialFocus, children }) => {
         return () => setCovered?.(false);
     }, [setCovered]);
 
-    useEffect(() => {
-        if (isDrawn) focusFrom.current?.(layer.current)?.focus();
-    }, [isDrawn]);
-
-    // A press on plain text or the Blanket leaves focus on the page, outside the layer's own Escape.
-    useEffect(() => {
-        const handleKeyDown = (event) => {
-            const isInside = event.target instanceof Node && layer.current?.contains(event.target);
-            if (event.key === 'Escape' && !isInside && !event.defaultPrevented) close.current?.(event);
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
-
     if (!isDrawn) return null;
     const drawn = (
         <div ref={layer}>
-            <InPlaceModalLayer show onClose={onClose}>{children}</InPlaceModalLayer>
+            <InPlaceModalLayer show onClose={onClose} initialFocus={() => initialFocus(layer.current)} finalFocus="none">{children}</InPlaceModalLayer>
         </div>
     );
     return host ? createPortal(drawn, host) : drawn;

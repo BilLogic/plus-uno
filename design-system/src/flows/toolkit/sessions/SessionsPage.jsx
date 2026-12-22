@@ -416,15 +416,16 @@ export const SessionsPageBody = ({
         overlay?.setCovered(true);
     };
 
-    // Focus goes back to what opened it; a Flag that left meanwhile hands it to the header Button.
     const closeSync = () => {
         setSyncOpen(false);
         overlay?.setCovered(false);
-        requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : headerButton.current)?.focus());
     };
 
+    // Focus goes back to what opened it; a Flag that left meanwhile hands it to the header Button.
+    const syncOpener = () => (opener.current?.isConnected ? opener.current : headerButton.current);
+
     const syncModal = (
-        <CalendarSyncModal show={syncOpen} feedHref={calendarFeedHref} helpHref={calendarHelpHref} onClose={closeSync} {...calendarSync} />
+        <CalendarSyncModal show={syncOpen} feedHref={calendarFeedHref} helpHref={calendarHelpHref} onClose={closeSync} finalFocus={syncOpener} {...calendarSync} />
     );
     const contentProps = { ...props, onOpenCalendarSync: openSync };
 

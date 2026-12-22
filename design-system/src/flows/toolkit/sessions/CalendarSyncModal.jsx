@@ -136,6 +136,7 @@ CalendarTile.propTypes = {
 const CalendarSyncModal = ({
     show = false,
     onClose,
+    finalFocus,
     feedHref,
     helpHref,
     copy = defaultCopy,
@@ -152,8 +153,7 @@ const CalendarSyncModal = ({
 
     useEffect(() => {
         opening.current += 1;
-        if (show) closeButton.current?.focus();
-        else setMessage(initialMessage);
+        if (!show) setMessage(initialMessage);
     }, [show, initialMessage]);
 
     const copyLink = async (names) => {
@@ -188,7 +188,7 @@ const CalendarSyncModal = ({
     const shown = MESSAGES[message];
 
     return (
-        <InPlaceModalLayer show={show} onClose={onClose}>
+        <InPlaceModalLayer show={show} onClose={onClose} initialFocus={() => closeButton.current} finalFocus={finalFocus}>
             <Modal
                 open={show}
                 inline
@@ -258,6 +258,8 @@ CalendarSyncModal.propTypes = {
     show: PropTypes.bool,
     /** Close and Escape. */
     onClose: PropTypes.func,
+    /** Where focus goes on close: a function returning the element. Unset, what opened it. */
+    finalFocus: PropTypes.func,
     /** The tutor's calendar feed link, over HTTPS. Apple gets the same link as `webcal://`. */
     feedHref: PropTypes.string.isRequired,
     /** The help article Learn more opens. */

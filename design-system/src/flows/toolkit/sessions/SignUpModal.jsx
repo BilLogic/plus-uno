@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 
 import { Facts, SectionMessage, Modal } from '@/components';
@@ -93,15 +93,13 @@ const SignUpModal = ({
 }) => {
     const facts = useRef(null);
 
-    useEffect(() => {
-        if (show) facts.current?.closest('.plus-dialog').querySelector('.plus-dialog-button-secondary')?.focus();
-    }, [show]);
+    const notNow = () => facts.current?.closest('.plus-dialog').querySelector('.plus-dialog-button-secondary');
 
     if (!slot) return null;
     const days = weekdaysOf(slot);
 
     return (
-        <InPlaceModalLayer show={show} onClose={onClose}>
+        <InPlaceModalLayer show={show} onClose={onClose} initialFocus={notNow} finalFocus="none">
             <Modal
                 type="confirm"
                 open={show}

@@ -1,7 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, FooterActions, Modal } from '@/components';
+
+import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 
 /**
  * The confirmation after Submit: the Reflection flow's confirmation Modal,
@@ -16,16 +18,12 @@ import { Button, FooterActions, Modal } from '@/components';
 const ReportSent = ({ session, onLeave }) => {
     const leaveButton = useRef(null);
 
-    useEffect(() => {
-        leaveButton.current?.focus();
-    }, []);
-
     const supervisor = session.supervisor?.name ?? 'your supervisor';
     // "Sam R." ends its own sentence: no second period.
     const body = `Your report went to ${supervisor.endsWith('.') ? supervisor : `${supervisor}.`}`;
 
     return (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
+        <InPlaceModalLayer show dismissible={false} initialFocus={() => leaveButton.current} finalFocus="none">
             <Modal
                 open
                 inline
@@ -43,7 +41,7 @@ const ReportSent = ({ session, onLeave }) => {
                     </FooterActions>
                 )}
             />
-        </div>
+        </InPlaceModalLayer>
     );
 };
 

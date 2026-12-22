@@ -1,7 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, FooterActions, Modal } from '@/components';
+
+import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 
 import { escalationsOf } from './escalations.js';
 
@@ -44,14 +46,10 @@ export const SCREEN_PATTERNS = [];
 const SubmittedModal = ({ session, flowAnswers, leaveLabel, onEdit, onLeave }) => {
     const leaveButton = useRef(null);
 
-    useEffect(() => {
-        leaveButton.current?.focus();
-    }, []);
-
     const body = bodyOf({ session, flowAnswers });
 
     return (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
+        <InPlaceModalLayer show dismissible={false} initialFocus={() => leaveButton.current} finalFocus="none">
             <Modal
                 open
                 inline
@@ -70,7 +68,7 @@ const SubmittedModal = ({ session, flowAnswers, leaveLabel, onEdit, onLeave }) =
                     </FooterActions>
                 )}
             />
-        </div>
+        </InPlaceModalLayer>
     );
 };
 

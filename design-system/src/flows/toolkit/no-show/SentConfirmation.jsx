@@ -1,7 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, FooterActions, Modal } from '@/components';
+
+import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 
 /**
  * The confirmation after a complete Submit: a Modal over the sent form that
@@ -20,12 +22,8 @@ export const SCREEN_PATTERNS = [];
 const SentConfirmation = ({ supervisor, onLeave }) => {
     const backButton = useRef(null);
 
-    useEffect(() => {
-        backButton.current?.focus();
-    }, []);
-
     return (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
+        <InPlaceModalLayer show dismissible={false} initialFocus={() => backButton.current} finalFocus="none">
             <Modal
                 open
                 inline
@@ -43,7 +41,7 @@ const SentConfirmation = ({ supervisor, onLeave }) => {
                     </FooterActions>
                 )}
             />
-        </div>
+        </InPlaceModalLayer>
     );
 };
 

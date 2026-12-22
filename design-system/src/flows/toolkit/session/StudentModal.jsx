@@ -540,11 +540,7 @@ const StudentModal = ({
     };
 
     // Open, focus goes to Today's note, the first field; a story that opens on the name editor or the More menu keeps focus there.
-    useEffect(() => {
-        if (show && !initialNameEdit && !initialMoreOpen) tipsPanel.current?.querySelector('textarea')?.focus();
-        // Read on opening only.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [show]);
+    const firstField = initialNameEdit || initialMoreOpen ? 'none' : () => tipsPanel.current?.querySelector('textarea');
 
     // Focus follows a move between Tips and notes and All notes once the view it names is drawn.
     useEffect(() => {
@@ -831,7 +827,7 @@ const StudentModal = ({
     }
 
     return (
-        <InPlaceModalLayer show={show} onClose={inCheckin ? leaveCheckin : handleClose}>
+        <InPlaceModalLayer show={show} onClose={inCheckin ? leaveCheckin : handleClose} initialFocus={firstField} finalFocus="none">
             <Modal
                 open={show}
                 inline

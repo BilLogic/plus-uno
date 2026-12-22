@@ -71,12 +71,8 @@ const CallOffModal = ({
         setReasonError(null);
     }, [show, sessionId, initialMode, defaultReason]);
 
-    // Focus the first input on open: the option of What do you need? the tutor picked from the menu.
-    useEffect(() => {
-        if (!show) return;
-        const radios = body.current?.querySelectorAll('[role="radio"]') ?? [];
-        radios[Math.max(0, CALL_OFF_MODES.indexOf(initialMode))]?.focus();
-    }, [show, sessionId, initialMode]);
+    // The first input: the option of What do you need? the tutor picked from the menu.
+    const firstInput = () => body.current?.querySelectorAll('[role="radio"]')[Math.max(0, CALL_OFF_MODES.indexOf(initialMode))];
 
     if (!session) return null;
     const late = Boolean(now) && isLate(session, now);
@@ -96,7 +92,7 @@ const CallOffModal = ({
     };
 
     return (
-        <InPlaceModalLayer show={show} onClose={onClose}>
+        <InPlaceModalLayer show={show} onClose={onClose} initialFocus={firstInput} finalFocus="none">
             <Modal
                 open={show}
                 inline
