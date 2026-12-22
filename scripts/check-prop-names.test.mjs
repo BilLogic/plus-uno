@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { findingsOf, run } from './check-prop-names.mjs';
 import { BARE_BOOLEANS, isName, ruleFor } from './lib/prop-names.mjs';
 import { messagesOf, policyTree } from './lib/policy-tree.mjs';
+import { RENAMED_PROPS, renamedUses } from './lib/renamed-props.mjs';
 
 const facts = (...components) => ({ components });
 const comp = (name, ...props) => ({ name, source: `design-system/src/${name}.jsx`, props: props.map(([n, type]) => ({ name: n, type })) });
@@ -102,4 +103,103 @@ test('run reads the facts file of the tree it is given: bare props pass, an old 
   };
   assert.deepEqual(verdict(comp('Widget', ['disabled', 'bool'])), []);
   assert.deepEqual(verdict(comp('Widget', ['isDisabled', 'bool'])), ['Widget `isDisabled`: name it `disabled`']);
+});
+
+const uses = (path, text) => renamedUses({ path, text }).map((f) => `${f.line} ${f.message}`);
+const select = '`Select` no longer takes `onChange`: name it `onValueChange`';
+
+test('a component that declares a renamed prop again is a finding, and the same name on another component is not', () => {
+  const clean = comp('Select', ['onValueChange', 'func'], ['defaultQuery', 'string']);
+  const text = comp('TextField', ['onChange', 'func']);
+  assert.deepEqual(findingsOf(facts(clean, text)), []);
+  assert.deepEqual(
+    findingsOf(facts({ ...clean, props: [...clean.props, { name: 'onChange', type: 'func' }] })).map((f) => f.message),
+    [select],
+  );
+});
+
+test('a row whose component lost the new prop is a finding, so the table cannot go stale', () => {
+  assert.deepEqual(findingsOf(facts(comp('Radio', ['checked', 'bool']))).map((f) => f.message), [
+    '`Radio` has no `onCheckedChange`, the new name scripts/lib/renamed-prop-table.mjs gives for `onChange`',
+  ]);
+});
+
+test('every row gives a new name that differs from the old one', () => {
+  for (const [component, rows] of Object.entries(RENAMED_PROPS)) {
+    for (const [old, use] of Object.entries(rows)) assert.ok(use && use !== old && !(use in rows), `${component}.${old}`);
+  }
+});
+
+test('an old name on a tag fails with its line, through an alias, a namespace and a component\'s own test', () => {
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', "import { Select } from '@/components';\n<Select\n  onChange={pick} />;"), [`3 ${select}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', "import { Select as Pick } from '@/components';\n<Pick onChange={pick} />;"), [`2 ${select}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', "import * as DS from '@/components';\n<DS.Select onChange={pick} />;"), [`2 ${select}`]);
+  assert.deepEqual(uses('design-system/src/components/forms-and-inputs/Select/Select.test.jsx', "import Select from './Select';\n<Select onChange={pick} />;"), [`2 ${select}`]);
+  assert.deepEqual(uses('design-system/src/components/forms-and-inputs/Range/Range.test.jsx', "import Select from '../Select';\n<Select onChange={pick} />;"), [`2 ${select}`]);
+});
+
+test('the same prop on a DOM element, another component, ui-sdk\'s part or a local component passes', () => {
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', "import { Select, TextField } from '@/components';\n<><input onChange={x} /><TextField onChange={x} /><Select onValueChange={x} /></>;"), []);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', "import { Select } from '@ui-sdk/react';\n<Select onChange={x} />;"), []);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', 'const Select = () => null;\n<Select onChange={x} />;'), []);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', "import { Select } from '@/components';\n// <Select onChange={x} />\n"), []);
+});
+
+test('an old name reaches a component through spread objects and createElement', () => {
+  const head = "import { Select } from '@/components';\n";
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${head}const shared = { label: 'A', onChange: pick };\n<Select {...shared} />;`), [`2 ${select}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${head}<Select {...{ onChange }} />;`), [`2 ${select}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${head}<Select {...(on ? { value, onChange } : { defaultValue: { onChange: 1 } })} />;`), [`2 ${select}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${head}createElement(Select, { onChange() {} });`), [`2 ${select}`]);
+});
+
+test('a file\'s own helper that hands its props on is held to the same names; a prop it takes itself is not', () => {
+  const helper = (params) => `import { Select } from '@/components';\nconst Held = (${params}) => <Select {...props} />;\n<Held onChange={x} />;`;
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', helper('{ text, ...props }')), [`3 ${select}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', helper('{ onChange, ...props }')), []);
+});
+
+test('a tag that is one of two components is held to both', () => {
+  const either = "import { Select, TextField } from '@/components';\nconst Pick = many ? TextField : Select;\n<Pick onChange={x} />;";
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', either), [`3 ${select}`]);
+});
+
+test('a lowercase helper is followed to what each call passes', () => {
+  const helper = "import { Select } from '@/components';\nconst setup = (props) => render(<Select {...props} />);\n";
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${helper}setup({ onChange: pick });`), [`3 ${select}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${helper}setup({ label: 'A' });\nother({ onChange: pick });`), []);
+});
+
+test('a name only one prop ever had fails as any object key', () => {
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', "import { Table } from '@/components';\n<Table kind=\"tree\" tableProps={{ defaultExpandedIds: ['a'] }} />;"), [
+    '2 `TreeTable` no longer takes `defaultExpandedIds`: name it `defaultExpanded`',
+  ]);
+});
+
+test('a story\'s args and argTypes are read for the component they are given to', () => {
+  const at = 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx';
+  const story = (args) => `import Select from './Select';\nexport default { component: Select, args: ${args} };`;
+  assert.deepEqual(uses(at, story('{ onChange: fn() }')), [`2 ${select}`]);
+  assert.deepEqual(uses(at, story('{ onValueChange: fn(), options: [{ onChange: 1 }] }')), []);
+  assert.deepEqual(uses(at, "import Select from './Select';\nexport const A = { argTypes: { onChange: {} }, render: (args) => <Select {...args} /> };"), [`2 ${select}`]);
+});
+
+test('examples in Markdown, MDX and strings are read; prose is not', () => {
+  assert.deepEqual(uses('docs/a.md', 'Text\n\n```jsx\n<Select onChange={x} />\n```\n'), [`4 ${select}`]);
+  assert.deepEqual(uses('docs/a.md', '`<Select onChange>` is the old name.\n'), []);
+  assert.deepEqual(uses('design-system/src/a.mdx', "import { Select } from '@/components';\n\n<Select onChange={x} />\n"), [`3 ${select}`]);
+  assert.deepEqual(uses('design-system/src/a.jsx', 'export const code = `<Select onChange={x} />`;'), [`1 ${select}`]);
+});
+
+test('run reads the tree and names the file', () => {
+  const { root, done } = policyTree({
+    'design-system/agent-views/components.json': JSON.stringify(facts()),
+    'prototypes/a/src/App.jsx': "import { Select } from '@/components';\n<Select onChange={pick} />;",
+    'docs/adr/ADR-001.md': '```jsx\n<Select onChange={x} />\n```\n',
+  });
+  try {
+    assert.deepEqual(run({ repoRoot: root }), [{ file: 'prototypes/a/src/App.jsx', line: 2, message: select }]);
+  } finally {
+    done();
+  }
 });

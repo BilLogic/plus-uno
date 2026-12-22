@@ -126,7 +126,16 @@ A component names a before or after slot by what the slot accepts, so the right 
 
 ## Prop names
 
-Boolean state props use ui-sdk's bare names (`disabled`, `readOnly`, `required`, `open`, `checked`, `invalid`), and a component's look or kind is `appearance` or `type`; `variant` and `tone` are retired. Old `is…` names are gone, and so are `show`, `defaultShow` and `onToggle` on `Modal`, `Popup` and `Tooltip`: they take `open`, `defaultOpen` and `onOpenChange` only, and `npm run check:ds-usage` fails on the old ones. `isLoading` and `isSelected` stay because ui-sdk takes no such prop. `npm run check:prop-names` reads the generated component facts and fails on any old `is…` name; the rules are in `scripts/lib/prop-names.mjs`. For the shared `ui-sdk` helpers (agent layer, bridge, floating layers and announcer), see `design-system/src/storybook-docs/tech-stack/UiSdk.mdx`.
+Boolean state props use ui-sdk's bare names (`disabled`, `readOnly`, `required`, `open`, `checked`, `invalid`), and a component's look or kind is `appearance` or `type`; `variant` and `tone` are retired. Old `is…` names are gone, and so are `show`, `defaultShow` and `onToggle` on `Modal`, `Popup` and `Tooltip`: they take `open`, `defaultOpen` and `onOpenChange` only, and `npm run check:ds-usage` fails on the old ones. `isLoading` and `isSelected` stay because ui-sdk takes no such prop.
+
+A prop that does a job ui-sdk names takes ui-sdk's name and its arguments: `value`, `defaultValue` and `onValueChange(value, details)`; `checked`, `defaultChecked` and `onCheckedChange(checked, details)`; `open`, `defaultOpen` and `onOpenChange(open, details)`; `expanded`, `page` and `onPageChange` the same way. Two cases keep their own name:
+
+- `TextField` and `TextArea` take the native `onChange` too, because they pass native input props through, as ui-sdk's `Input` and `Textarea` do.
+- A component with a second value says which part it is: `defaultPanelOpen`, `onSelectionChange`, `activeTab`.
+
+An old name has no alias, and React ignores a prop a component does not take, so a leftover would do nothing. `npm run check:prop-names` fails on it instead and gives the new name, in components, stories, tests, prototypes, docs and skills. A spread whose object is built in another file is out of its reach. Its rules are in `scripts/lib/prop-names.mjs` and `scripts/lib/renamed-prop-table.mjs`; a rename adds its row there.
+
+For the shared `ui-sdk` helpers (agent layer, bridge, floating layers and announcer), see `design-system/src/storybook-docs/tech-stack/UiSdk.mdx`.
 
 ## Token usage
 

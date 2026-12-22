@@ -19,6 +19,7 @@ import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tok
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
 import { handMadeEscapes, twinEscapes } from './ds-twins.mjs';
 import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
+import { newNameOf } from './renamed-prop-table.mjs';
 
 export const RULES_DOC = 'docs/engineering/ds-usage-rules.md';
 
@@ -432,7 +433,7 @@ function scriptEscapes(text, ctx, add, fragment, path) {
           'ds/no-unknown-prop',
           attr.index,
           `\`${record.name}\` has no prop \`${attr.name}\``,
-          didYouMean(attr.name, [...props.keys()], `see the props in design-system/agent-views/components.json (${record.name})`),
+          newNameOf(record.name, attr.name) ? `name it \`${newNameOf(record.name, attr.name)}\`` : didYouMean(attr.name, [...props.keys()], `see the props in design-system/agent-views/components.json (${record.name})`),
         );
         continue;
       }

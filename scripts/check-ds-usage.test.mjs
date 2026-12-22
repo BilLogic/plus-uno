@@ -8,7 +8,7 @@ import { REPO_ROOT, contextOf, escapes, expandPaths, fixFiles, inScope, judge, s
 import { loadExceptions } from './lib/exceptions.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
-import { RULES, escapesIn } from './lib/ds-usage.mjs';
+import { RULES, contextFrom, escapesIn } from './lib/ds-usage.mjs';
 import { withLatestJudging } from './eval-ds-usage.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -383,6 +383,14 @@ export const Good = { render: () => <Page /> };
 export const Bad = { render: () => <div className="shell" /> };`;
   const found = escapesIn({ path: 'Reference.stories.jsx', text: code, page: true }, contextOf(ROOT));
   assert.ok(found.some((f) => f.rule === 'ds/page-starts-from-pattern' && f.level === 'fail' && f.line === 3));
+});
+
+test('a renamed prop fails with its new name', () => {
+  const code = "import { Rating } from '@/components';\nexport default () => <Rating onChange={() => {}} />;";
+  const ctx = contextFrom({ components: { components: [{ name: 'Rating', props: [{ name: 'value' }, { name: 'onValueChange' }] }] }, tokens: { tokens: [] } });
+  const [found] = escapesIn({ path: 'prototypes/demo/src/App.jsx', text: code }, ctx).filter((f) => f.rule === 'ds/no-unknown-prop');
+  assert.equal(found.message, '`Rating` has no prop `onChange`');
+  assert.equal(found.fix, 'name it `onValueChange`');
 });
 
 test('flags old open/close prop names passed to Modal, Popup, and Tooltip, and stays quiet on valid parts', () => {
