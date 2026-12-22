@@ -6,7 +6,7 @@ import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_W
 import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useSurfaceLayer, useTooltipEscapeClaim, pageLayerProps, getOverlayPortalRoot, closeDetails, hostModalStep } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useSurfaceLayer, useTooltipEscapeClaim, pageLayerProps, getOverlayPortalRoot, changeDetails, hostModalStep } from '@/lib/overlay';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -160,7 +160,7 @@ const Modal = ({
     const inPlace = Boolean(inline) && !isPicture;
     const slotOpen = !inline && isOpen;
     const [placed, triggerRef] = useOverlaySlot(slotOpen, () => {
-        onOpenChangeRef.current?.(false, closeDetails('refused'));
+        onOpenChangeRef.current?.(false, changeDetails('refused'));
         onCloseRef.current?.();
     });
     const visible = inline ? isOpen : (isOpen && placed);
@@ -200,7 +200,7 @@ const Modal = ({
     };
     const closeOnEscape = (event) => {
         if (step) answerStep(false);
-        else if (keyboard) requestClose(closeDetails('escape-key', event));
+        else if (keyboard) requestClose(changeDetails('escape-key', event));
     };
     useTooltipEscapeClaim(blanketRef, inPlace && visible && (keyboard || Boolean(step)), closeOnEscape);
     useSurfaceLayer({
@@ -256,7 +256,7 @@ const Modal = ({
 
     const modalClassName = ['plus-modal', className].filter(Boolean).join(' ');
 
-    const panelProps = { ...dialogProps, width, height, showCloseButton, showBottomButtons, dividers, loading, onClose: (event) => requestClose(closeDetails('close-press', event)), className: modalClassName };
+    const panelProps = { ...dialogProps, width, height, showCloseButton, showBottomButtons, dividers, loading, onClose: (event) => requestClose(changeDetails('close-press', event)), className: modalClassName };
 
     if (isPicture) {
         if (!present && !visible) return null;
@@ -266,7 +266,7 @@ const Modal = ({
                 inline
                 screenWidth={screenWidth}
                 screenHeight={screenHeight}
-                onBlanketClick={blanketCloses ? (event) => requestClose(closeDetails('outside-press', event)) : undefined}
+                onBlanketClick={blanketCloses ? (event) => requestClose(changeDetails('outside-press', event)) : undefined}
             >
                 <Dialog
                     {...panelProps}
@@ -307,7 +307,7 @@ const Modal = ({
                         screenHeight={screenHeight ?? '100%'}
                         // A press that closes nothing must not send focus to the page.
                         onMouseDown={blanketCloses ? undefined : (event) => { if (event.target === event.currentTarget) event.preventDefault(); }}
-                        onBlanketClick={blanketCloses ? (event) => requestClose(closeDetails('outside-press', event)) : undefined}
+                        onBlanketClick={blanketCloses ? (event) => requestClose(changeDetails('outside-press', event)) : undefined}
                     >
                         <DialogContent
                             inline

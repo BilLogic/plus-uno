@@ -406,8 +406,8 @@ function layerTakesEscape(event, surface, skip) {
             || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
 }
 
-/** Details for a close that ui-sdk did not report: a Close button, an Escape the layer heard itself. */
-export const closeDetails = (reason, event) => {
+/** Details for a change that ui-sdk did not report: a Close button, an Escape the layer heard itself, typed text. */
+export const changeDetails = (reason, event) => {
     const details = {
         reason,
         event,

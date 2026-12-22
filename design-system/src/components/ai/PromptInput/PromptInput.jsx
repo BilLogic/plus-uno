@@ -10,6 +10,7 @@ import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { announceFiles, describeRejection } from '@/lib/files';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { changeDetails } from '@/lib/overlay';
 import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import GenerativeBorder from '../GenerativeBorder';
@@ -63,7 +64,7 @@ const PromptInput = ({
     label,
     value,
     defaultValue = '',
-    onChange,
+    onValueChange,
     onSubmit,
     isLoading = false,
     onStop,
@@ -191,8 +192,10 @@ const PromptInput = ({
     };
 
     const handleChange = (event) => {
-        if (!isControlled) setTyped(event.target.value);
-        onChange?.(event);
+        const next = event.target.value;
+        const details = changeDetails('input-change', event.nativeEvent);
+        onValueChange?.(next, details);
+        if (!isControlled && !details.canceled) setTyped(next);
     };
 
     const handleKeyDown = (event) => {
@@ -405,8 +408,8 @@ PromptInput.propTypes = {
     value: PropTypes.string,
     /** The starting text of an uncontrolled field. */
     defaultValue: PropTypes.string,
-    /** Called with the change event as the text changes. */
-    onChange: PropTypes.func,
+    /** Called with `(text, details)` as the text changes; the event is `details.event`. */
+    onValueChange: PropTypes.func,
     /** Called with the text and `{ skill, attachments }` on Enter or the send button. */
     onSubmit: PropTypes.func,
     /** A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder. */
