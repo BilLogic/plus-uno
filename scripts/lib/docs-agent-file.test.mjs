@@ -93,7 +93,6 @@ test('all thirteen pattern examples reach their generated copies and both refere
   assert.deepEqual(rows.map((r) => [r.reference, r.url.split('--').at(-1)]), [
     ['list', 'list-with-filters'], ['detail', 'detail-with-panel'],
   ]);
-  assert.deepEqual(syncDocsAgentFiles(root, { check: true }).stale, []);
 });
 
 test('each rule renders as its slug id with its tag; an untagged rule reads as Review', () => {

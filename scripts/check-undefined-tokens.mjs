@@ -22,6 +22,10 @@
  * and is a regression, so the bare count is held down on its own: the record
  * keeps `uses` and `bare` as two sets keyed by name.
  *
+ * A COMPONENT STYLESHEET IS HELD TO THE LIBRARY. Its bare reads resolve against
+ * `design-system/src` alone: a token only Storybook or a prototype defines is not
+ * there where the component ships. This half has no baseline.
+ *
  * THE RECORD IS `scripts/lib/ratchet.mjs`'s. This file reads it through the
  * module rather than parsing it, and `--update` is the module's MERGE rather
  * than a rewrite of its own: every key the module does not own — the envelope,
@@ -39,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { CONSUMER_ROOTS, LIBRARY_ROOT, STORYBOOK_ROOT } from './lib/ds-facts.mjs';
 import { byRoot, main } from './lib/findings.mjs';
 import { acrossSets, openRatchet } from './lib/ratchet.mjs';
-import { audit, ratchetFailures, tokenCorpus } from './undefined-tokens.mjs';
+import { audit, definedOutsideLibrary, ratchetFailures, tokenCorpus } from './undefined-tokens.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -75,7 +79,7 @@ const inputs = byRoot((repoRoot) => {
   const names = Object.keys(undefinedTokens);
   const uses = names.reduce((n, k) => n + undefinedTokens[k].uses, 0);
   const bare = names.reduce((n, k) => n + undefinedTokens[k].bare, 0);
-  return { files, undefinedTokens, interpolated, defined, names, uses, bare };
+  return { files, undefinedTokens, interpolated, defined, names, uses, bare, outside: definedOutsideLibrary(files) };
 });
 
 /**
@@ -92,7 +96,7 @@ const measured = (undefinedTokens, field) =>
 
 /** @returns {import('./lib/findings.mjs').Finding[]} */
 export function run({ repoRoot = REPO_ROOT } = {}) {
-  const { files, undefinedTokens, names, uses, bare } = inputs(repoRoot);
+  const { files, undefinedTokens, names, uses, bare, outside } = inputs(repoRoot);
   const entries = gate(repoRoot, 'uses');
 
   // ONE stated absent-record error mode, the module's — said once, before the
@@ -115,6 +119,16 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
       message:
         `ROSE totals.${rise.key} — ${rise.recorded} recorded, ${rise.count} now. ` +
         'The whole population may fall, never rise.',
+    });
+  }
+
+  for (const { name, file, line } of outside) {
+    found.push({
+      file,
+      line,
+      message:
+        `reads var(${name}), which nothing in ${LIBRARY_ROOT} defines, so the shipped stylesheet drops the declaration. ` +
+        `Define it in ${LIBRARY_ROOT}, read a token that is, or give the read a fallback.`,
     });
   }
 

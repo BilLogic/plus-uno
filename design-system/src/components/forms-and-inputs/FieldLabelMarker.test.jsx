@@ -101,7 +101,8 @@ describe('Form label minority markers', () => {
         expect(screen.getByRole('checkbox', { name: 'Agree' })).toHaveAttribute('aria-required', 'true');
         expect(screen.getByRole('radiogroup', { name: /Format/ })).toHaveAttribute('aria-required', 'true');
         expect(screen.getByRole('radiogroup', { name: 'Session rating' })).toHaveAttribute('aria-required', 'true');
-        expect(container.querySelector('#fu')).toHaveAttribute('aria-required', 'true');
+        // `aria-required` isn't allowed on a button, so the file field says it in its description.
+        expect(container.querySelector('#fu')).toHaveAccessibleDescription('Required.');
         expect(container.querySelector('#dt-date')).toHaveAttribute('aria-required', 'true');
         expect(container.querySelector('#dt-time')).toHaveAttribute('aria-required', 'true');
     });

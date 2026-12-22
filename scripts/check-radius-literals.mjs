@@ -40,7 +40,7 @@ import { fileURLToPath } from 'node:url';
 
 import { documents } from './lib/corpus.mjs';
 import { SHARED_UI_ROOTS } from './lib/ds-facts.mjs';
-import { loadExceptions } from './lib/exceptions.mjs';
+import { EXCEPTIONS, loadExceptions } from './lib/exceptions.mjs';
 import { byRoot, main } from './lib/findings.mjs';
 import { absentMessage, openRatchet } from './lib/ratchet.mjs';
 
@@ -88,6 +88,13 @@ export function roleRadii(files, { exceptions = radiusExceptions(), ratchet = op
     ...ratchet.stale(counts).map((s) => stale(s.key, s.recorded, 0)),
   ];
   const held = new Set(exceptions.map((e) => heldKey(e.at, e.token)));
+  for (const { at, token } of exceptions) {
+    const key = heldKey(at, token);
+    // A read with no held count is reported on its own line below.
+    if (!ratchet.entries.has(key) && !counts[key]) {
+      findings.push({ message: `${EXCEPTIONS} excepts ${at} for ${token}, but the file reads none and ${RADIUS_RECORD} holds no count; remove the exception` });
+    }
+  }
   for (const read of reads) {
     const key = heldKey(read.file, read.token);
     const recorded = ratchet.entries.get(key)?.count;

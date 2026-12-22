@@ -3,12 +3,14 @@
  *
  * Each red case hands the check a deliberately broken page or registry and
  * asserts the specific complaint; each has a green twin, so a check that simply
- * always failed would not pass this file. The last case runs the real tree.
+ * always failed would not pass this file. The real tree is the check's own to
+ * report; what it covers is counted here.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { PAGES, REGISTRY, checkPage, checkRegistry, heroIds, run } from './check-docs-landing.mjs';
+import { policyTree } from './lib/policy-tree.mjs';
 
 const COLOR = 'design-system/src/styles/Colors.mdx';
 const landing = (id = 'foundations-visual-color') =>
@@ -60,7 +62,7 @@ test('a hero with no description fails', () => {
   assert.ok(found.some((m) => /no description/.test(m)), found.join('\n'));
 });
 
-test('the real tree passes, and covers Color, the 21 other Foundations pages, the 6 Motion pages, the 5 Sound pages, all 14 Patterns pages and all 8 Containers pages and Table', () => {
+test('coverage of the real tree: Color, the 21 other Foundations pages, the 6 Motion pages, the 5 Sound pages, all 14 Patterns pages and all 8 Containers pages and Table', () => {
   const ids = PAGES.map((p) => p.id);
   assert.equal(ids.filter((id) => id.startsWith('patterns-')).length, 14);
   assert.equal(ids.filter((id) => id.startsWith('components-containers-')).length, 8);
@@ -70,7 +72,27 @@ test('the real tree passes, and covers Color, the 21 other Foundations pages, th
   assert.equal(ids.filter((id) => id.startsWith('foundations-expression-sound-')).length, 5);
   assert.ok(ids.includes('foundations-visual-color'));
   assert.ok(REGISTRY.endsWith('hero-registry.jsx'));
-  assert.deepEqual(run(), []);
+});
+
+test('run passes a tree whose page opens with its landing, and names the page that does not', () => {
+  const page = 'design-system/src/storybook-docs/patterns/New.mdx';
+  const verdict = (opener) => {
+    const { root, done } = policyTree({
+      'storybook.taxonomy.json': JSON.stringify({ rootSources: { Patterns: ['design-system/src/storybook-docs/patterns/'] } }),
+      [REGISTRY]: "export const HEROES = {\n  'patterns-new': {\n    Hero: A,\n    description: 'x',\n  },\n};\n",
+      [page]: `<Meta title="Patterns/New" />\n\n${opener}\n`,
+    });
+    try {
+      return run({ repoRoot: root });
+    } finally {
+      done();
+    }
+  };
+  assert.deepEqual(verdict('<DocsLanding page="patterns-new" />'), []);
+  const found = verdict('# New');
+  assert.equal(found.length, 1);
+  assert.equal(found[0].file, page);
+  assert.match(found[0].message, /has no <DocsLanding>/);
 });
 
 test('a Patterns page still opening with <Title> fails', () => {

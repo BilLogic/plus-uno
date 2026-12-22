@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { relativePath } from '@ui-sdk/react/file-input';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { expect, fireEvent, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { FileItem } from '@/components';
+import { FileItem, Modal } from '@/components';
 import FileUpload from './FileUpload';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_FILE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
@@ -26,8 +27,12 @@ export default {
             control: false,
             table: { category: 'Content' },
         },
-        onChange: { table: { disable: true } },
-        onDrop: { table: { disable: true } },
+        onValueChange: { table: { disable: true } },
+        onReject: { table: { disable: true } },
+        controller: { table: { disable: true } },
+        validate: { table: { disable: true } },
+        value: { table: { disable: true } },
+        defaultValue: { table: { disable: true } },
         onFocus: { table: { disable: true } },
         onBlur: { table: { disable: true } },
         style: { table: { disable: true } },
@@ -80,7 +85,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' },
         },
-        acceptedFormats: {
+        accept: {
             table: { disable: true, category: 'Development' },
         },
     },
@@ -91,7 +96,7 @@ export const Overview = () => (
         <FileUpload
             id="file-upload-overview"
             label="Upload files"
-            acceptedFormats={formats}
+            accept={formats}
             buttonText="Choose a file"
         />
     </div>
@@ -111,7 +116,7 @@ export const Content = () => (
             id="file-upload-content"
             label="Upload files"
             labelMarker="optional"
-            acceptedFormats={formats}
+            accept={formats}
             buttonText="Choose a file"
         />
     </div>
@@ -125,7 +130,7 @@ export const Styles = () => (
                 id="file-upload-error"
                 label="Upload files"
                 required
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
                 validation="invalid"
                 validationMessage="That file is too large. Choose one under 10 MB."
@@ -137,7 +142,7 @@ export const Styles = () => (
                 id="file-upload-valid"
                 label="Upload files"
                 required
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
                 validation="valid"
                 validationMessage="Session recording added."
@@ -154,7 +159,7 @@ export const InteractionStates = () => (
                 id="file-upload-default"
                 label="Upload files"
                 required
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
             />
         </div>
@@ -164,7 +169,7 @@ export const InteractionStates = () => (
                 id="file-upload-focus"
                 label="Upload files"
                 required
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
             />
         </div>
@@ -174,7 +179,7 @@ export const InteractionStates = () => (
                 id="file-upload-disabled"
                 label="Upload files"
                 required
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
                 disabled
             />
@@ -192,117 +197,90 @@ export const Default = {
             <FileUpload
                 id="file-upload-ex-default"
                 label="Upload files"
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
             />
         </div>
     ),
     play: async ({ canvasElement }) => {
         await expect(fileInput(canvasElement)).toHaveAttribute('accept', formats.join(','));
-        await expect(within(canvasElement).getByRole('button', { name: 'Choose a file' })).toBeEnabled();
+        await expect(within(canvasElement).getByRole('button', { name: /Choose a file$/ })).toBeEnabled();
     },
 };
+
+const megabytes = (files) => `${Math.max(0.1, files.reduce((sum, f) => sum + f.size, 0) / 1e6).toFixed(1)} MB`;
+
+/** A folder shows as one row, whether it was chosen or dropped; every other file has its own. */
+const rowsOf = (files) => {
+    const rows = new Map();
+    for (const file of files) {
+        const path = relativePath(file).split('/');
+        const name = path[0];
+        const row = rows.get(name) ?? { name, kind: path.length > 1 ? 'folder' : 'file', files: [] };
+        row.files.push(file);
+        rows.set(name, row);
+    }
+    return [...rows.values()];
+};
+
+/** A drag event the browser would send, over real files or, for a folder, hand-made items (a page can't make those). */
+const drag = (zone, type, { files = [], items }) => {
+    const transfer = new DataTransfer();
+    files.forEach((file) => transfer.items.add(file));
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'dataTransfer', { value: items ? { types: ['Files'], items, files: [] } : transfer });
+    zone.dispatchEvent(event);
+};
+const dropOn = (zone, carried) => {
+    drag(zone, 'dragenter', carried);
+    drag(zone, 'drop', carried);
+};
+const folderItem = (name, files) => ({
+    kind: 'file',
+    type: '',
+    getAsFile: () => null,
+    webkitGetAsEntry: () => {
+        let read = false;
+        return {
+            isFile: false,
+            isDirectory: true,
+            name,
+            fullPath: `/${name}`,
+            createReader: () => ({
+                readEntries: (done) => {
+                    const batch = read ? [] : files.map((file) => ({ isFile: true, isDirectory: false, name: file.name, fullPath: `/${name}/${file.name}`, file: (give) => give(file) }));
+                    read = true;
+                    done(batch);
+                },
+            }),
+        };
+    },
+});
 
 export const AllowFolders = {
     render: () => {
         const Demo = () => {
-            const [items, setItems] = useState([
-                { id: 'folder-1', name: 'Week 4 recordings', kind: 'folder', status: 'done', meta: '6 files · 142 MB' },
-                { id: 'zip-1', name: 'session_export.zip', kind: 'file', fileType: 'archive', status: 'done', meta: '38.4 MB' },
-            ]);
-
-            const handleDrop = (event) => {
-                const droppedEntries = Array.from(event.dataTransfer?.items ?? [])
-                    .map((item) => item.webkitGetAsEntry?.())
-                    .filter(Boolean);
-
-                if (droppedEntries.some((entry) => entry.isDirectory)) {
-                    const next = droppedEntries.map((entry, idx) => (
-                        entry.isDirectory
-                            ? {
-                                id: `drop-folder-${Date.now()}-${idx}`,
-                                name: entry.name,
-                                kind: 'folder',
-                                status: 'done',
-                                meta: `${entry.fileCount ?? 4} files`,
-                            }
-                            : {
-                                id: `drop-file-${Date.now()}-${idx}`,
-                                name: entry.name,
-                                kind: 'file',
-                                status: 'done',
-                                meta: 'Uploaded',
-                            }
-                    ));
-                    setItems((prev) => [...prev, ...next]);
-                    return;
-                }
-
-                const files = Array.from(event.dataTransfer?.files ?? []);
-                if (files.length > 0) {
-                    setItems((prev) => [
-                        ...prev,
-                        ...files.map((f, idx) => ({
-                            id: `drop-${Date.now()}-${idx}`,
-                            name: f.name,
-                            kind: 'file',
-                            status: 'done',
-                            meta: 'Uploaded',
-                        })),
-                    ]);
-                }
-            };
-
-            const handleChange = (event) => {
-                const files = Array.from(event.target?.files ?? []);
-                if (files.length === 0) return;
-                const relativeRoot = files[0]?.webkitRelativePath?.split('/')[0];
-                if (relativeRoot) {
-                    setItems((prev) => [
-                        ...prev,
-                        {
-                            id: `folder-${Date.now()}`,
-                            name: relativeRoot,
-                            kind: 'folder',
-                            status: 'done',
-                            meta: `${files.length} files`,
-                        },
-                    ]);
-                    return;
-                }
-                setItems((prev) => [
-                    ...prev,
-                    ...files.map((f, idx) => ({
-                        id: `file-${Date.now()}-${idx}`,
-                        name: f.name,
-                        kind: 'file',
-                        status: 'done',
-                        meta: 'Uploaded',
-                    })),
-                ]);
-            };
-
+            const [files, setFiles] = useState([]);
             return (
                 <div style={wrap}>
                     <FileUpload
                         id="file-upload-allow-folders"
                         label="Session recordings"
                         description="Upload Zoom recordings, a folder of recordings, or a .zip export."
-                        acceptedFormats={formats}
+                        accept={formats}
                         allowFolders
-                        onDrop={handleDrop}
-                        onChange={handleChange}
+                        value={files}
+                        onValueChange={(next) => setFiles(next)}
                     >
-                        {items.map((item) => (
+                        {files.length > 0 && rowsOf(files).map((row) => (
                             <FileItem
-                                key={item.id}
-                                name={item.name}
-                                kind={item.kind}
-                                fileType={item.fileType}
-                                status={item.status}
-                                meta={item.meta}
+                                key={row.name}
+                                name={row.name}
+                                kind={row.kind}
+                                status="done"
+                                meta={row.kind === 'folder' ? `${row.files.length} files · ${megabytes(row.files)}` : megabytes(row.files)}
                                 removal="remove"
-                                onRemove={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
+                                onRemove={() => setFiles((held) => held.filter((file) => !row.files.includes(file)))}
                             />
                         ))}
                     </FileUpload>
@@ -314,29 +292,19 @@ export const AllowFolders = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvasElement.textContent).toContain('Choose files or a folder, or drop them here');
-        await expect(canvas.getByRole('button', { name: 'Choose files' })).toBeEnabled();
+        await expect(canvas.getByRole('button', { name: /Choose files$/ })).toBeEnabled();
         await expect(canvas.getByRole('button', { name: 'a folder' })).toBeEnabled();
         await expect(canvasElement.querySelector('input[type="file"][webkitdirectory]')).toBeInTheDocument();
 
-        // Dropping a folder adds a single folder row.
-        const dropEvent = new Event('drop', { bubbles: true, cancelable: true });
-        Object.defineProperty(dropEvent, 'dataTransfer', {
-            value: {
-                items: [
-                    {
-                        webkitGetAsEntry: () => ({
-                            isDirectory: true,
-                            name: 'Week 5 recordings',
-                            fileCount: 3,
-                        }),
-                    },
-                ],
-                files: [],
-            },
-        });
-        container(canvasElement).dispatchEvent(dropEvent);
+        // A dropped folder is read and shows as one row; what the field doesn't take is left out and named.
+        dropOn(container(canvasElement), { items: [folderItem('Week 5 recordings', [
+            new File(['x'], 'zoom_0.mp4', { type: 'video/mp4' }),
+            new File(['x'], 'audio_only.m4a'),
+            new File(['x'], 'recording.conf'),
+        ])] });
         await expect(await canvas.findByText('Week 5 recordings')).toBeInTheDocument();
-        await expect(canvas.getByText('3 files')).toBeInTheDocument();
+        await expect(canvas.getByText(/^2 files/)).toBeInTheDocument();
+        await expect(canvas.getByText(/^recording\.conf wasn't added\./)).toBeInTheDocument();
     },
 };
 
@@ -348,7 +316,7 @@ export const WithFiles = {
                 label="Upload session recording"
                 required
                 description="Upload this session’s Zoom recording. Single files and .zip work too."
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
             >
                 <FileItem
@@ -397,7 +365,7 @@ export const UploadingBatch = {
                 id="file-upload-batch"
                 label="Session recordings"
                 description="MP4, M4A, TXT or ZIP, up to 500 MB per file."
-                acceptedFormats={formats}
+                accept={formats}
                 allowFolders
             >
                 <FileItem name="session_1_zoom.mp4" status="done" fileType="video" meta="42.1 MB" />
@@ -418,36 +386,129 @@ export const UploadingBatch = {
     },
 };
 
+/** A browser repeats `dragover` for as long as files stay over the zone, so one lands after the zone has reacted. */
+const hold = async (zone, carried) => {
+    drag(zone, 'dragenter', carried);
+    await waitFor(() => expect(zone).toHaveAttribute('data-dragging'));
+    drag(zone, 'dragover', carried);
+};
+
+/** Holds a drag over the drop zone, as a person's pointer would. */
+const DragHeld = ({ file, ...props }) => {
+    const root = useRef(null);
+    useEffect(() => {
+        hold(container(root.current), { files: [file] });
+    }, []);
+    return <div ref={root} style={wrap}><FileUpload {...props} /></div>;
+};
+
 export const DragOver = {
-    render: () => {
-        const Demo = () => {
-            const rootRef = useRef(null);
-            useEffect(() => {
-                const dropZone = rootRef.current?.querySelector('.plus-file-upload-container');
-                if (dropZone) {
-                    fireEvent.dragEnter(dropZone);
-                }
-            }, []);
-            return (
-                <div ref={rootRef} style={wrap}>
-                    <FileUpload
-                        id="file-upload-drag-over"
-                        label="Session recordings"
-                        description="MP4, M4A, TXT or ZIP, up to 500 MB."
-                        acceptedFormats={formats}
-                        allowFolders
-                    />
-                </div>
-            );
-        };
-        return <Demo />;
-    },
+    render: () => (
+        <DragHeld
+            file={new File(['x'], 'zoom_0.mp4', { type: 'video/mp4' })}
+            id="file-upload-drag-over"
+            label="Session recordings"
+            description="MP4, M4A, TXT or ZIP, up to 500 MB."
+            accept={formats}
+            allowFolders
+        />
+    ),
     play: async ({ canvasElement }) => {
         const zone = container(canvasElement);
         zone.style.transition = 'none';
-        fireEvent.dragEnter(zone);
-        await expect(zone).toHaveClass('plus-file-upload-drag-over');
+        await waitFor(() => expect(zone).toHaveAttribute('data-drag-accept'));
         await expect(getComputedStyle(zone).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-brand'));
+    },
+};
+
+export const DragRejected = {
+    render: () => (
+        <DragHeld
+            file={new File(['x'], 'roster.pdf', { type: 'application/pdf' })}
+            id="file-upload-drag-rejected"
+            label="Tutor list"
+            description="A .csv file, up to 200 rows."
+            accept=".csv"
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        const zone = container(canvasElement);
+        zone.style.transition = 'none';
+        await waitFor(() => expect(zone).toHaveAttribute('data-drag-reject'));
+        await expect(getComputedStyle(zone).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-disabled'));
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('You can only add a .csv file here.')).toBeVisible();
+        await expect(canvas.getByRole('button')).toBeEnabled();
+    },
+};
+
+/** An earlier error steps aside while a wrong file is held, and nothing above the line moves. */
+export const DragRejectedAfterError = {
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <div style={wrap}>
+            <FileUpload id="file-upload-drag-after-error" label="Tutor list" description="A .csv file, up to 200 rows." accept=".csv" />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const zone = container(canvasElement);
+        const files = [new File(['x'], 'roster.pdf', { type: 'application/pdf' })];
+        dropOn(zone, { files });
+        const error = await canvas.findByText("roster.pdf wasn't added. Choose a .csv file.");
+        const { top } = zone.getBoundingClientRect();
+        await hold(zone, { files });
+        const why = await canvas.findByText('You can only add a .csv file here.');
+        await waitFor(() => expect(why).toBeVisible());
+        await expect(error).not.toBeVisible();
+        await expect(zone.getBoundingClientRect().top).toBe(top);
+        drag(zone, 'dragleave', { files });
+        await waitFor(() => expect(error).toBeVisible());
+        await expect(why).not.toBeVisible();
+    },
+};
+
+/** In a centered Modal the line is inside the window, and leaving the drop zone doesn't move it mid-drag. */
+export const DragRejectedInModal = {
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <Modal open onOpenChange={() => {}} title="Add tutors">
+            <FileUpload id="file-upload-drag-in-modal" label="Tutor list" description="A .csv file, up to 200 rows." accept=".csv" />
+        </Modal>
+    ),
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        const zone = container(await page.findByRole('dialog'));
+        const files = [new File(['x'], 'roster.pdf', { type: 'application/pdf' })];
+        const top = () => Math.round(zone.getBoundingClientRect().top);
+        const atRest = top();
+        await hold(zone, { files });
+        const why = await page.findByText('You can only add a .csv file here.');
+        await waitFor(() => expect(why).toBeVisible());
+        const { left, top: y, height } = why.getBoundingClientRect();
+        await expect(why.contains(document.elementFromPoint(left + 4, y + height / 2))).toBe(true);
+        const held = top();
+        drag(zone, 'dragleave', { files });
+        await waitFor(() => expect(why).not.toBeVisible());
+        await expect(top()).toBe(held);
+        document.dispatchEvent(new PointerEvent('pointermove'));
+        await waitFor(() => expect(top()).toBe(atRest));
+    },
+};
+
+export const WrongFile = {
+    render: () => (
+        <div style={wrap}>
+            <FileUpload id="file-upload-wrong-file" label="Tutor list" description="A .csv file, up to 200 rows." accept=".csv" />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        dropOn(container(canvasElement), { files: [new File(['x'], 'roster.pdf', { type: 'application/pdf' })] });
+        const message = await canvas.findByText("roster.pdf wasn't added. Choose a .csv file.");
+        await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
+        await expect(canvas.getByRole('button')).toHaveAttribute('aria-invalid', 'true');
+        await expect(container(canvasElement)).not.toHaveAttribute('data-dragging');
     },
 };
 
@@ -480,11 +541,11 @@ export const ReadOnly = {
 export const Required = {
     render: () => (
         <div style={wrap}>
-            <FileUpload id="file-upload-ex-required" label="Upload files" required labelMarker="required" acceptedFormats={formats} buttonText="Choose a file" />
+            <FileUpload id="file-upload-ex-required" label="Upload files" required labelMarker="required" accept={formats} buttonText="Choose a file" />
         </div>
     ),
     play: async ({ canvasElement }) => {
-        await expect(fileInput(canvasElement)).toHaveAttribute('aria-required', 'true');
+        await expect(within(canvasElement).getByRole('button')).toHaveAccessibleDescription(/^Required\./);
         await expect(within(canvasElement).getByText('(required)')).toBeInTheDocument();
         await expect(within(canvasElement).getByText('(required)')).toHaveAttribute('aria-hidden', 'true');
     },
@@ -496,7 +557,7 @@ export const Invalid = {
             <FileUpload
                 id="file-upload-ex-invalid"
                 label="Upload files"
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
                 validation="invalid"
                 validationMessage="That file is too large. Choose one under 10 MB."
@@ -504,7 +565,7 @@ export const Invalid = {
         </div>
     ),
     play: async ({ canvasElement }) => {
-        await expect(fileInput(canvasElement)).toHaveAttribute('aria-invalid', 'true');
+        await expect(within(canvasElement).getByRole('button')).toHaveAttribute('aria-invalid', 'true');
         const message = within(canvasElement).getByText('That file is too large. Choose one under 10 MB.');
         await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
     },
@@ -516,7 +577,7 @@ export const Valid = {
             <FileUpload
                 id="file-upload-ex-valid"
                 label="Upload files"
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
                 validation="valid"
                 validationMessage="File added."
@@ -535,7 +596,7 @@ export const Disabled = {
             <FileUpload
                 id="file-upload-ex-disabled"
                 label="Upload files"
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
                 disabled
             >
@@ -546,7 +607,7 @@ export const Disabled = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(fileInput(canvasElement)).toBeDisabled();
-        await expect(canvas.getByRole('button', { name: 'Choose a file' })).toBeDisabled();
+        await expect(canvas.getByRole('button', { name: /Choose a file$/ })).toBeDisabled();
         await expect(container(canvasElement)).toHaveClass('plus-file-upload-disabled');
         await expect(canvas.queryByRole('button', { name: /remove/i })).toBeNull();
     },
@@ -557,7 +618,7 @@ export const KeyboardFocus = {
     parameters: { docs: { disable: true } },
     render: () => (
         <div style={wrap}>
-            <FileUpload id="file-upload-ex-focus" label="Upload files" acceptedFormats={formats} buttonText="Choose a file" />
+            <FileUpload id="file-upload-ex-focus" label="Upload files" accept={formats} buttonText="Choose a file" />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -576,7 +637,7 @@ export const InvalidFocus = {
             <FileUpload
                 id="file-upload-ex-invalid-focus"
                 label="Upload files"
-                acceptedFormats={formats}
+                accept={formats}
                 buttonText="Choose a file"
                 validation="invalid"
                 validationMessage="Choose a smaller file."
@@ -596,7 +657,7 @@ export const Interactive = (args) => (
     <div style={wrap}>
         <FileUpload
             {...args}
-            acceptedFormats={formats}
+            accept={formats}
         />
     </div>
 );
@@ -622,7 +683,7 @@ Overview.play = async ({ canvasElement }) => {
 export const Overflow = {
     render: () => (
         <div style={{ width: '320px' /* demo frame */ }}>
-            <FileUpload id="file-upload-overflow" label="Upload files" buttonText="Choose a file" acceptedFormats={['PDF', 'DOCX']}>
+            <FileUpload id="file-upload-overflow" label="Upload files" buttonText="Choose a file" accept={['.pdf', '.docx']}>
                 <FileItem name={LONG_FILE} status="done" fileType="pdf" meta="2.4 MB" removal="remove" />
                 <FileItem name="reflection.pdf" status="done" fileType="pdf" meta="120 KB" removal="remove" />
             </FileUpload>
