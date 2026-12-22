@@ -169,6 +169,11 @@
     &:not(:has(> .plus-empty-state)) {
         padding: var(--table-pad-y-cell) var(--table-pad-x-cell);
     }
+
+    // Focus lands here when the last row goes: the ring sits inside, where a card cannot clip it.
+    &:focus-visible {
+        @include plus-ring(calc(-1 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
+    }
 }
 
 .plus-table-shell-footer {
