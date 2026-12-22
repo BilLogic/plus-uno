@@ -442,7 +442,7 @@ export const StickyHeaderNeedsMaxHeight = {
     play: async ({ canvasElement }) => {
         const scroller = canvasElement.querySelector('.plus-table-shell-scroll');
         await expect(getComputedStyle(within(canvasElement).getByText('Role')).position, 'an unbounded header is not pinned').not.toBe('sticky');
-        await expect(scroller.hasAttribute('tabindex'), 'an unbounded region takes no tab stop').toBe(false);
+        await waitFor(() => expect(scroller.tabIndex, 'an unbounded region takes no tab stop').toBe(-1));
     },
 };
 

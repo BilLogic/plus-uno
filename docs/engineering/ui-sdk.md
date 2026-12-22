@@ -85,7 +85,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `progress` | `ProgressBar` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
-| `scroll-area` | `AiChat` | |
+| `scroll-area` | `AiChat` | `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `ScrollBar`, `StaticTable`, `Table`, `TreeTable` |
 | `segmented-control` | `SegmentedControl` | |
 | `select` | `Select` | `PopupSelect`, `TagInput` |
 | `separator` | `Separator` | |

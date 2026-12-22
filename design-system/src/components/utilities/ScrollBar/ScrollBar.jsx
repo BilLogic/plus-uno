@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { ScrollRegion } from '@/lib/ScrollRegion';
 import './ScrollBar.scss';
 
 /**
@@ -29,20 +30,17 @@ const ScrollBar = ({
     };
 
     return (
-        <div
+        <ScrollRegion
             id={id}
             className={classes}
             style={inlineStyles}
-            // Makes the scroll container keyboard-focusable (arrow keys scroll
-            // it) so it satisfies the "scrollable-region-focusable" a11y rule.
-            // (No `role="region"` — that creates a landmark, and multiple
-            // ScrollBars on one page would collide under "landmark-unique".)
-            tabIndex={0}
+            // No `role="region"`: that creates a landmark, and several
+            // ScrollBars on one page would collide under "landmark-unique".
             aria-label={ariaLabel}
             {...props}
         >
             {children}
-        </div>
+        </ScrollRegion>
     );
 };
 

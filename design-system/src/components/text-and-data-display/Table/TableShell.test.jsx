@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, within, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TableShell } from './TableParts';
 
@@ -161,6 +161,7 @@ describe('TableShell scroll region', () => {
         vi.stubGlobal('ResizeObserver', class {
             constructor(callback) { this.callback = callback; observers.push(this); }
             observe() {}
+            unobserve() {}
             disconnect() {}
         });
     });
@@ -170,6 +171,7 @@ describe('TableShell scroll region', () => {
         vi.unstubAllGlobals();
     });
 
+    // ui-sdk measures when the browser reports a size, first after the region mounts.
     const resize = (next) => {
         Object.assign(size, next);
         act(() => observers.forEach((observer) => observer.callback([])));
@@ -181,8 +183,9 @@ describe('TableShell scroll region', () => {
         const { container } = render(
             <TableShell tableProps={{ 'aria-label': 'Members' }}>{head}{body}</TableShell>
         );
+        resize();
         const region = scrollRegion(container);
-        expect(region).not.toHaveAttribute('tabindex');
+        expect(region.tabIndex).toBe(-1);
         expect(region).not.toHaveAttribute('role');
         expect(region).not.toHaveAttribute('aria-label');
     });
@@ -192,6 +195,7 @@ describe('TableShell scroll region', () => {
         const { container } = render(
             <TableShell tableProps={{ 'aria-label': 'Members' }}>{head}{body}</TableShell>
         );
+        resize();
         const region = screen.getByRole('region', { name: 'Members' });
         expect(region).toBe(scrollRegion(container));
         expect(region).toHaveAttribute('tabindex', '0');
@@ -200,6 +204,7 @@ describe('TableShell scroll region', () => {
     it('takes the name from the caption when the table has no label', () => {
         size.scrollWidth = 720;
         render(<TableShell><caption>Roster</caption>{head}{body}</TableShell>);
+        resize();
         expect(screen.getByRole('region', { name: 'Roster' })).toHaveAttribute('tabindex', '0');
     });
 
@@ -211,33 +216,34 @@ describe('TableShell scroll region', () => {
                 <TableShell tableProps={{ 'aria-labelledby': 'members-title' }}>{head}{body}</TableShell>
             </>
         );
+        resize();
         expect(scrollRegion(container)).toHaveAttribute('aria-labelledby', 'members-title');
         expect(screen.getByRole('region', { name: 'Members' })).toBe(scrollRegion(container));
     });
 
-    it('counts height overflow only when maxHeight bounds the region', () => {
+    it('is a named, focusable region while maxHeight bounds rows taller than it', () => {
         size.scrollHeight = 600;
-        const { container, rerender } = render(
-            <TableShell tableProps={{ 'aria-label': 'Members' }}>{head}{body}</TableShell>
+        const { container } = render(
+            <TableShell maxHeight={200} tableProps={{ 'aria-label': 'Members' }}>{head}{body}</TableShell>
         );
-        expect(scrollRegion(container)).not.toHaveAttribute('tabindex');
-        rerender(<TableShell maxHeight={200} tableProps={{ 'aria-label': 'Members' }}>{head}{body}</TableShell>);
+        resize();
         expect(screen.getByRole('region', { name: 'Members' })).toHaveAttribute('tabindex', '0');
         expect(scrollRegion(container)).toHaveStyle({ maxHeight: '200px' });
     });
 
-    it('drops the tab stop, role and name when a resize makes the table fit', () => {
+    it('drops the tab stop, role and name when a resize makes the table fit', async () => {
         size.scrollWidth = 720;
         const { container } = render(
             <TableShell stickyColumn tableProps={{ 'aria-label': 'Members' }}>{head}{body}</TableShell>
         );
+        resize();
         expect(scrollRegion(container)).toHaveAttribute('tabindex', '0');
         resize({ clientWidth: 800, scrollWidth: 800 });
         const region = scrollRegion(container);
-        expect(region).not.toHaveAttribute('tabindex');
+        await waitFor(() => expect(region.tabIndex).toBe(-1));
         expect(region).not.toHaveAttribute('role');
         expect(region).not.toHaveAttribute('aria-label');
         resize({ clientWidth: 375 });
-        expect(screen.getByRole('region', { name: 'Members' })).toHaveAttribute('tabindex', '0');
+        await waitFor(() => expect(screen.getByRole('region', { name: 'Members' })).toHaveAttribute('tabindex', '0'));
     });
 });

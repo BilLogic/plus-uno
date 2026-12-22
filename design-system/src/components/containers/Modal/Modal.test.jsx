@@ -574,7 +574,7 @@ describe('Modal type="confirm"', () => {
         await user.click(container.querySelector('.plus-modal-blanket'));
         expect(button('Keep note')).toHaveFocus();
         await user.click(screen.getByText('This cannot be undone.'));
-        expect(screen.getByRole('alertdialog')).toHaveFocus();
+        expect(screen.getByRole('alertdialog')).toContainElement(document.activeElement);
     });
 
     describe('swapped into an open Modal', () => {

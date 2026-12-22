@@ -12,7 +12,7 @@ Also asked as: table tree, nested table.
 
 **Source:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced
+**Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, NarrowPage, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced
 
 **Motion:** expand `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -71,7 +71,7 @@ Don't: A link in the row, where a press means two things.
 ## Accessibility
 
 - **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
-- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, so a keyboard can scroll it.
+- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
 - **An agent can open and close rows.** It finds the table by its name, reads which rows show and which are open, and runs `expand` and `collapse` with a row's id.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.
@@ -133,7 +133,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/primitive`. Composes: `Icon`, `Spinner`.
+ui-sdk: `core`, `react/primitive`, `react/scroll-area`. Composes: `Icon`, `Spinner`.
 Events: `onExpandedChange`.
 
 ## Tokens touched

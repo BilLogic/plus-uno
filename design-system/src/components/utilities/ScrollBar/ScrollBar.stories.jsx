@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, userEvent } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 import { ScrollBar } from '@/components';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
@@ -202,7 +202,7 @@ const Subject = (props) => (
         {sessionRows.map((row, i) => <p key={i}>{row}</p>)}
     </ScrollBar>
 );
-const root = (canvasElement) => canvasElement.firstElementChild;
+const root = (canvasElement) => canvasElement.querySelector('.plus-scrollbar');
 
 /** Rest: scroll region. */
 export const Rest = {
@@ -234,7 +234,29 @@ export const Pressed = {
 export const Focused = {
     render: () => <Subject />,
     play: async ({ canvasElement }) => {
+        await waitFor(() => expect(root(canvasElement).tabIndex).toBe(0));
         await userEvent.tab();
         await expect(root(canvasElement)).toHaveFocus();
+    },
+};
+
+/** Tab stop: only a region that scrolls and holds no control takes one. */
+export const TabStop = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <>
+            <Subject id="text" />
+            <ScrollBar id="fits" aria-label="Short list"><p>{sessionRows[0]}</p></ScrollBar>
+            <ScrollBar id="controls" maxHeight="160px" /* demo frame */ aria-label="Session links">
+                {sessionRows.map((row, i) => <p key={i}><a href="#session">{row}</a></p>)}
+            </ScrollBar>
+        </>
+    ),
+    play: async ({ canvasElement }) => {
+        const at = (id) => canvasElement.querySelector(`#${id}`);
+        await waitFor(() => expect(at('text').tabIndex, 'text that scrolls').toBe(0));
+        at('text').focus();
+        await userEvent.tab();
+        await expect(at('controls').querySelector('a'), 'Tab goes to the first link, past the region that fits').toHaveFocus();
     },
 };
