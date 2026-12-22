@@ -58,10 +58,11 @@ const minutesOf = (value) => {
  * TimePicker — a time field: type a time, or pick one from the list of the
  * day's times under it (Figma `Time picker`).
  *
- * It is the PLUS Select, searchable: the field is the shared `FieldBox`, the
- * list is the shared `OptionList`, so the box, the list, the keyboard and every
- * state are Select's, and an agent can read, open and set it as it can a
- * Select. There is no separate AM/PM control: each time in the list carries its
+ * It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard,
+ * the focus, the list and what an agent can do. ui-sdk's time input is typed
+ * one part at a time and has no list, so it is not used here. What this file
+ * adds is reading a typed time and keeping the list in the order of the day.
+ * The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its
  * own period, and typing "2:30p" or "1430" finds it.
  *
  * - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default,
@@ -93,7 +94,6 @@ readOnly = false,
 invalid = false,
 isValid = false,
 onValueChange,
-onChange,
 onFocus,
 onBlur,
 className = '',
@@ -122,16 +122,15 @@ style,
         setCurrent(next);
         setTypedInvalid(false);
         onValueChange?.(next);
-        onChange?.(next);
     };
 
-    const createOption = (text) => {
+    // Picks the typed time itself and gives Select no option to keep: `options`
+    // already adds the picked time, and a second copy would list it twice.
+    const pickTyped = (text) => {
         const parsed = parseTime(text);
-        if (!parsed) {
-            setTypedInvalid(true);
-            return null;
-        }
-        return { value: parsed, label: labelFor(parsed) };
+        if (parsed) commit(parsed);
+        else setTypedInvalid(true);
+        return null;
     };
 
     return (
@@ -146,13 +145,13 @@ style,
             placeholder={placeholder}
             isSearchable
             isCreatable={timeIsEditable}
-            createOption={createOption}
+            createOption={pickTyped}
             spacing={spacing}
             disabled={disabled}
             readOnly={readOnly}
             invalid={invalid || typedInvalid}
             isValid={isValid}
-            onValueChange={(next) => commit(next ?? null)}
+            onValueChange={(next) => commit(next || null)}
             onFocus={onFocus}
             onBlur={onBlur}
         />
@@ -184,8 +183,6 @@ TimePicker.propTypes = {
     isValid: PropTypes.bool,
     /** `(value)` — a 12-hour string, "02:30 PM", or null once cleared. */
     onValueChange: PropTypes.func,
-    /** Deprecated: use `onValueChange`. */
-    onChange: PropTypes.func,
     /** Focus entering the field from outside it. */
     onFocus: PropTypes.func,
     /** Focus leaving the field and its list. */
