@@ -84,8 +84,11 @@ their components.
   setup: press each line in the running preview and record the result beside it
   in the note.
 - `window.agent.snapshot()` lists every new control by a unique name, with its
-  state and actions. Anything that sends, deletes or acts in the person's name
-  carries `data-agent-confirm`.
+  state and actions. An action that affects someone else in a way they would
+  notice, or that can't be undone, carries `data-agent-confirm`: sending a
+  message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
+  your own draft or clearing a filter runs without it. With nobody there to
+  answer, a marked action is refused.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
   component, so does `npm run check:agent-layer`.
