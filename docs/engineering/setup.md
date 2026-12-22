@@ -234,7 +234,7 @@ same comparison as `isEntry(import.meta.url)`.
 `scripts/generate-check-scripts.mjs` the shape for a generator whose `--check`
 is one half of it. Each registry row declares its `module`; the few checks whose
 result is an exit code by nature — a browser suite, `tsc`, a test runner, the
-seven-generator composite `check:agent` — declare `kind: 'spawn'` and the reason
+generator composite `check:agent` — declare `kind: 'spawn'` and the reason
 in the same row, and a row declaring neither fails the gate rather than being
 run on a guess (#509).
 
@@ -244,25 +244,31 @@ its `actions` scope) and of the harness name sweep (the Worker's
 `harness-blueprint-names` test), listed by where they live because they carry
 no `embodiment:` and sit outside the bundle (#425).
 
-When it reports a generated artifact as stale, the fix is always to regenerate
-and commit. `npm run regenerate` (`scripts/regenerate.mjs`) runs every
-generator and every ratchet's `--update` in the order each step's inputs
-demand — generators first, `agents/uno-bot`'s harness bundle once its own
-deps are installed, then the ratchets, which record what the generators just
-produced:
+When it reports a generated file as stale, the fix is one command, then commit:
 
 ```bash
 npm run regenerate
 ```
 
+It asks every generated file's own check, rewrites only the stale ones, and
+goes on to the files built from those, the harness docs' copies and the uno-bot
+bundle included. A ratchet baseline that is out of date is re-recorded when it
+only tightens; one that would let more through is left as it was and named.
+Baselines measured in a real browser take minutes, so they have their own
+command, `npm run regenerate:browser`.
+
+Each generated file has one record in `GENERATED`
+(`scripts/checks.registry.mjs`): its inputs, outputs, generator and check. A new
+generator gets a record there, after the ones it reads from.
+`check:generated-files` fails a generated file with no record, by name.
+
 - **uno-bot bundle (`agents/uno-bot/harness-bundle.md`):** sections, order, `ide-only` stripping and char budgets (`BUDGETS` in `agents/uno-bot/scripts/bundle-harness.mjs`) are exposed in-process through `scripts/lib/bundled-set.mjs` and held by `check:harness-budgets` (cite budgets by key, such as `BUDGETS.constitution`, rather than by number). Rebuild with `node agents/uno-bot/scripts/bundle-harness.mjs` (included in `npm run regenerate`).
 
-`regenerate` stops at the first step that exits non-zero and names it; the
-steps before it have already written their files. When it stops at
-`check:storybook -- --update` on a failing story, that step has still written
-its record, and it refuses to lower the suite-size floor
-([§ The Storybook gate](#the-storybook-gate)): fix the story and re-run that
-step alone.
+When something needs a fix rather than a refresh, `regenerate` finishes the
+rest, then names it with its check's own report and exits non-zero. When
+`regenerate:browser` stops on a failing story, `check:storybook -- --update` has
+still written its record, and it refuses to lower the suite-size floor
+([§ The Storybook gate](#the-storybook-gate)): fix the story and re-run it.
 
 ### Harness seams
 

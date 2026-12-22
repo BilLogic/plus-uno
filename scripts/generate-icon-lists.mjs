@@ -107,7 +107,7 @@ const sourceFile = (root = ROOT) => process.env.FA_ICONS_JSON ?? META.map((m) =>
 /** The drift check: a hand edit shows without the metadata, drift from it when the metadata is here. Reports and never writes. */
 export function run({ repoRoot = ROOT } = {}) {
   const found = [];
-  const fix = 'Run `npm run generate:icon-lists`.';
+  const fix = 'Run `npm run regenerate`.';
   const committed = { [OUT]: readFileSync(join(repoRoot, OUT), 'utf8'), [OUT_FREE]: readFileSync(join(repoRoot, OUT_FREE), 'utf8') };
   const sets = readCommitted(repoRoot);
   const again = {

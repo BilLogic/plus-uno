@@ -160,7 +160,7 @@ export function run({ repoRoot = ROOT } = {}) {
   }
   return rendered
     .filter(({ path, content }) => !matches(join(repoRoot, path), content))
-    .map(({ path }) => ({ file: path, message: "is stale — run: npm run generate:skill-surfaces" }));
+    .map(({ path }) => ({ file: path, message: "is stale — run: npm run regenerate" }));
 }
 
 /** The green line, which carries how many surfaces were compared. */

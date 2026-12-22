@@ -66,7 +66,7 @@ export default { id: 'one', patterns: ['Forms'], Screen: () => <><TextField labe
 `);
   const found = run(opts(root));
   assert.deepEqual(found.map((f) => f.file), [VIEW]);
-  assert.match(found[0].message, /Stale generated view.*generate-flow-views/);
+  assert.match(found[0].message, /Stale generated view.*npm run regenerate/);
   write(opts(root));
   assert.deepEqual(run(opts(root)), []);
   assert.match(fs.readFileSync(path.join(root, VIEW), 'utf8'), /`Select`/);

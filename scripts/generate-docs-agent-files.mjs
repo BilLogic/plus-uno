@@ -25,7 +25,7 @@ if (unserved.length) {
 const { stale, count } = syncDocsAgentFiles(REPO_ROOT, { check });
 
 if (check && stale.length) {
-  console.error(`✗ ${stale.length} container/pattern agent file(s) stale — run \`npm run generate:docs-agent-files\`:\n${stale.map((f) => `  ${f}`).join('\n')}`);
+  console.error(`✗ ${stale.length} container/pattern agent file(s) stale — run \`npm run regenerate\`:\n${stale.map((f) => `  ${f}`).join('\n')}`);
   process.exit(1);
 }
 console.log(`✓ docs agent files (${count} pages)${check ? ' up to date' : ''}`);

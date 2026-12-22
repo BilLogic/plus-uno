@@ -87,7 +87,7 @@ export function run({ repoRoot = ROOT } = {}) {
     })
     .map(({ path }) => ({
       file: path,
-      message: "is stale or missing — run: npm --prefix agents/uno-bot run generate:storybook-docs",
+      message: "is stale or missing — run: npm run regenerate",
     }));
 }
 
