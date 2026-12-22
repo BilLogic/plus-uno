@@ -1,21 +1,32 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Button } from '@/components';
+import { ButtonGroup, IconButton } from '@/components';
 
 /**
  * Rows a person can remove, and the plays that press through removing them.
  * Stories only: the Static, Dynamic and Tree tables all keep focus the same way.
  */
 
+/** An icon button for a row. The row already shows its name, so it goes in the accessible name and the Tooltip only. */
+export const RowIconButton = ({ label, ...props }) => (
+    <IconButton label={label} tooltip={label} appearance="subtle" spacing="compact" {...props} />
+);
+
 const NAMES = ['Jordan Blake', 'Casey Rivera', 'Morgan Lee', 'Priya Shah'];
 
-/** The names left, a Remove button for one, and the props of the Modal that asks first when `asks`. */
+/** The names left, an Edit and a Remove button for one, and the props of the Modal that asks first when `asks`. */
 export const useRemovable = ({ asks = false, initial = NAMES } = {}) => {
     const [names, setNames] = React.useState(initial);
     const [asking, setAsking] = React.useState(null);
     const remove = (name) => setNames((rest) => rest.filter((other) => other !== name));
     const removeButton = (name) => (
-        <Button key="remove" text={`Remove ${name}`} appearance="subtle" spacing="compact" onClick={() => (asks ? setAsking(name) : remove(name))} />
+        <RowIconButton icon="trash" label={`Remove ${name}`} onClick={() => (asks ? setAsking(name) : remove(name))} />
+    );
+    const editAndRemove = (name) => (
+        <ButtonGroup>
+            <RowIconButton icon="pen" label={`Edit ${name}`} onClick={() => {}} />
+            {removeButton(name)}
+        </ButtonGroup>
     );
     const modalProps = {
         type: 'confirm',
@@ -24,7 +35,7 @@ export const useRemovable = ({ asks = false, initial = NAMES } = {}) => {
         onClose: () => setAsking(null),
         primaryButton: { text: 'Yes, remove', onClick: () => { remove(asking); setAsking(null); } },
     };
-    return { names, setNames, remove, removeButton, modalProps };
+    return { names, setNames, remove, removeButton, editAndRemove, modalProps };
 };
 
 const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });
@@ -59,6 +70,7 @@ export const removeRowsPlay = ({ asks = false, whenEmpty }) => async ({ canvasEl
         await expect(page.queryByRole('alertdialog'), 'and asks about no one').toBeNull();
     };
 
+    for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
     await press('Casey Rivera');
     await expectOn('Morgan Lee', 3);
     await press('Priya Shah');
@@ -70,4 +82,15 @@ export const removeRowsPlay = ({ asks = false, whenEmpty }) => async ({ canvasEl
 };
 
 /** The cell that names a person. */
-export const nameCellOf = (canvas, name) => canvas.getByText(name).closest('td');
+export const nameCellOf = (canvas, name) => canvas.getByText(name, { ignore: '.visually-hidden, script, style' }).closest('td');
+
+/** A row button says whose it is in its accessible name, not in its drawn words, and sits in the row's last cell. */
+export const expectNameUnseen = async (button) => {
+    const row = button.closest('tr');
+    const name = [...row.cells].map((cell) => cell.textContent.trim()).find(Boolean); // a checkbox cell has no words
+    const drawn = button.cloneNode(true);
+    drawn.querySelectorAll('.visually-hidden').forEach((hidden) => hidden.remove());
+    await expect(button).toHaveAccessibleName(expect.stringContaining(name));
+    await expect(drawn.textContent, 'the row already says whose button it is').not.toContain(name);
+    await expect(button.closest('td')).toBe(row.cells[row.cells.length - 1]);
+};

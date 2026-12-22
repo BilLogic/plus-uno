@@ -5,6 +5,7 @@ import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.j
 import {
     Avatar,
     Button,
+    ButtonGroup,
     ButtonItem,
     DropdownMenu,
     DynamicTable,
@@ -14,10 +15,11 @@ import {
     StaticTable,
     StatusTag,
     Section,
+    VisuallyHidden,
 } from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
-import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
+import { RowIconButton, expectNameUnseen, nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { heard } from '@/lib/heard';
 import { LONG_TUTOR, LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
@@ -1196,7 +1198,7 @@ export const ErrorView = {
 const actionHead = { cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions', isLabelHidden: true }] };
 
 const RemovableRows = ({ asks = false, inMenu = false }) => {
-    const { names, remove, removeButton, modalProps } = useRemovable({ asks });
+    const { names, remove, editAndRemove, modalProps } = useRemovable({ asks });
     return (
         <>
             <DynamicTable
@@ -1207,16 +1209,14 @@ const RemovableRows = ({ asks = false, inMenu = false }) => {
                     cells: [
                         { content: name },
                         {
+                            align: 'end',
                             content: inMenu ? (
-                                <DropdownMenu trigger={<Button text={`Actions for ${name}`} appearance="subtle" spacing="compact" />}>
+                                <DropdownMenu placement="bottom-end" trigger={<RowIconButton icon="ellipsis" label={`Actions for ${name}`} />}>
+                                    <ButtonItem onClick={() => {}}>Edit</ButtonItem>
+                                    <ButtonItem onClick={() => {}}>Message</ButtonItem>
                                     <ButtonItem onClick={() => remove(name)}>Remove</ButtonItem>
                                 </DropdownMenu>
-                            ) : (
-                                <>
-                                    <Button text={`Edit ${name}`} appearance="subtle" spacing="compact" onClick={() => {}} />
-                                    {removeButton(name)}
-                                </>
-                            )
+                            ) : editAndRemove(name)
                         }
                     ]
                 }))}
@@ -1254,22 +1254,35 @@ const Requests = () => {
         <DynamicTable
             label="Requests to join"
             head={actionHead}
-            rows={names.map((name, index) => {
-                const buttons = ['Decline', 'Approve'].map((action) => (
-                    <Button key={action} text={`${action} ${name}`} appearance="subtle" spacing="compact" onClick={() => remove(name)} />
-                ));
-                // Every other row has its buttons the other way around.
-                return { key: name, cells: [{ content: name }, { content: index % 2 ? buttons : buttons.reverse() }] };
-            })}
+            rows={names.map((name) => ({
+                key: name,
+                cells: [
+                    { content: name },
+                    {
+                        align: 'end',
+                        content: (
+                            <ButtonGroup>
+                                {['Decline', 'Approve'].map((action) => (
+                                    <Button key={action} spacing="compact" onClick={() => remove(name)}>
+                                        {action}{' '}
+                                        <VisuallyHidden>{name}</VisuallyHidden>
+                                    </Button>
+                                ))}
+                            </ButtonGroup>
+                        ),
+                    },
+                ],
+            }))}
         />
     );
 };
 
-/** Both buttons take the row away, and their order differs from row to row. Focus still lands on neither, so approving one person cannot decline the next. */
+/** Both buttons take the row away. Focus lands on neither, so approving one person cannot decline the next. */
 export const AnswerRequests = {
     render: () => <Requests />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
         canvas.getByRole('button', { name: 'Approve Casey Rivera' }).focus();
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus());
@@ -1289,9 +1302,11 @@ export const RemoveRowsFromMenu = {
         const removeFromMenu = async () => {
             await userEvent.keyboard('{Enter}');
             const item = await within(document.body).findByRole('menuitem', { name: 'Remove' });
+            await userEvent.keyboard('{End}');
             await waitFor(() => expect(item).toHaveFocus());
             await userEvent.keyboard('{Enter>5/}');
         };
+        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
         actions('Casey Rivera').focus();
         await removeFromMenu();
         for (const name of ['Morgan Lee', 'Priya Shah', 'Jordan Blake']) {
@@ -1312,7 +1327,7 @@ const BulkRemovable = () => {
         <DynamicTable
             label="Team members"
             head={actionHead}
-            rows={names.map((name) => ({ key: name, cells: [{ content: name }, { content: removeButton(name) }] }))}
+            rows={names.map((name) => ({ key: name, cells: [{ content: name }, { align: 'end', content: removeButton(name) }] }))}
             isSelectable
             selectedRowKeys={chosen.filter((name) => names.includes(name))}
             onSelectionChange={setChosen}
@@ -1351,6 +1366,7 @@ export const RemoveOneSelectedRow = {
     render: () => <BulkRemovable />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
         await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all rows' }));
         await waitFor(() => expect(heard()).toBe('4 selected'));
         const said = [];
@@ -1373,7 +1389,7 @@ const PagedRemovable = () => {
         <DynamicTable
             label="Team members"
             head={actionHead}
-            rows={names.map((name) => ({ key: name, cells: [{ content: name }, { content: removeButton(name) }] }))}
+            rows={names.map((name) => ({ key: name, cells: [{ content: name }, { align: 'end', content: removeButton(name) }] }))}
             rowsPerPage={2}
         />
     );

@@ -19994,6 +19994,7 @@
         "EmptyHiddenByFilter",
         "EmptyNothingToCreate",
         "Interactive",
+        "RowActions",
         "RemoveRows",
         "RemoveRowsAfterModal"
       ],

@@ -2,7 +2,7 @@ import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button, Modal, Popup, TreeTable } from '@/components';
-import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
+import { RowIconButton, expectNameUnseen, nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 
 /**
@@ -246,8 +246,8 @@ const RemovableRows = ({ asks = false }) => {
         <>
             <TreeTable
                 label="Students"
-                head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions' }] }}
-                items={names.map((name) => ({ id: name, cells: [{ content: name }, { content: removeButton(name) }] }))}
+                head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions', align: 'number' }] }}
+                items={names.map((name) => ({ id: name, cells: [{ content: name }, { align: 'end', content: removeButton(name) }] }))}
             />
             {asks && <Modal {...modalProps} />}
         </>
@@ -267,12 +267,13 @@ const PopupRows = () => {
     return (
         <TreeTable
             label="Students"
-            head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions' }] }}
+            head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions', align: 'number' }] }}
             items={names.map((name) => ({
                 id: name,
                 cells: [{ content: name }, {
+                    align: 'end',
                     content: (
-                        <Popup title="Remove this person?" trigger={<Button text={`Remove ${name}`} appearance="subtle" spacing="compact" />}>
+                        <Popup title="Remove this person?" trigger={<RowIconButton icon="trash" label={`Remove ${name}`} />}>
                             <Button text="Yes, remove" onClick={() => remove(name)} />
                         </Popup>
                     ),
@@ -287,6 +288,7 @@ export const RemoveRowsAfterPopup = {
     render: () => <PopupRows />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
         canvas.getByRole('button', { name: 'Remove Casey Rivera' }).focus();
         await userEvent.keyboard('{Enter}');
         (await within(document.body).findByRole('button', { name: 'Yes, remove' })).focus();

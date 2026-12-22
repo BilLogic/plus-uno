@@ -20,7 +20,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RemoveRows, RemoveRowsAfterModal
+**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RowActions, RemoveRows, RemoveRowsAfterModal
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Table/Table.mdx`
 
@@ -41,6 +41,19 @@ Choose by what people do with the rows. Read the questions in order and stop at 
 | Otherwise, people only read it. | Static table |
 
 Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). When columns do not fit, the table scrolls sideways, each column keeps its width, and the first column can be frozen to keep it in view. Pass the table as `children` instead of `kind` when you build it yourself.
+
+### Row actions
+
+Put a row's actions in its last cell, at the end of the row.
+
+- Use icon buttons for one or two actions whose icons are plain, such as a pencil to edit and a trash can to remove.
+- Use one "…" menu when there are three or more actions, or when the row is already crowded.
+- The count is a guide. How busy the screen is decides.
+- Never put the same action in both an icon button and the menu.
+- Put the row's name in the button's accessible name and Tooltip ("Edit Jordan Blake", "Actions for Marcus Lee"), never in its visible words.
+- A row's single main step, such as Start or Reflect, stays a compact button in words.
+
+Both use a subtle, compact `IconButton`. The menu is a `DropdownMenu` whose trigger has the `ellipsis` icon.
 
 ### Static table usage
 
