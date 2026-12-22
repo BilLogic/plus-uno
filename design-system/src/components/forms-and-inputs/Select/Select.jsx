@@ -412,9 +412,9 @@ const Select = ({
         return (
             <SelectTrigger
                 {...comboProps}
-                render={<div />}
+                render={<button type="button" />}
                 className="plus-select-combobox"
-                tabIndex={disabled ? undefined : 0}
+                tabIndex={disabled ? -1 : undefined}
                 aria-disabled={disabled || undefined}
             >
                 {triggerText(measureRef)}

@@ -778,7 +778,7 @@ const ApprovalsTable = ({
                     <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                         <span style={rowStyle}>
                             {r.type === 'weekly' && (
-                                <Tooltip text="Weekly change"><span><Icon name="repeat" label="Weekly change" /></span></Tooltip>
+                                <Tooltip text="Weekly change"><Icon name="repeat" label="Weekly change" /></Tooltip>
                             )}
                             <span>{r.type === 'weekly' ? `${weekdaysOf(r)} ${timeOf(r)}` : r.when}</span>
                         </span>

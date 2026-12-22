@@ -39,6 +39,17 @@
 .plus-select-combobox {
     flex: 1 1 auto;
     min-width: 0;
+    // A native button, so it takes focus and keys by itself; it keeps the look of the field's text.
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: inherit;
 
     &:focus {
         @include plus-ring-reset;
