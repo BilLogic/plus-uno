@@ -87,6 +87,22 @@ describe('PopupSelect, without search', () => {
         expect(await screen.findByRole('option', { name: 'Row 299' })).toBeInTheDocument();
     });
 
+    it('points at the first match of a long list as typing changes its rows', async () => {
+        const user = userEvent.setup();
+        const many = Array.from({ length: 1000 }, (_, i) => ({ value: `r${i}`, label: `Row ${i}` }));
+        render(<PopupSelect label="Row" options={many} />);
+        await user.click(screen.getByRole('button', { name: 'Row' }));
+        const search = await screen.findByRole('combobox', { name: 'Search row' });
+        const active = () => document.getElementById(search.getAttribute('aria-activedescendant'));
+        await waitFor(() => expect(active()).toHaveTextContent('Row 0'));
+        await user.type(search, 'Row 5');
+        await waitFor(() => expect(active()).toHaveTextContent('Row 5'));
+        expect(active()).toHaveAttribute('aria-posinset', '1');
+        expect(active()).toHaveAttribute('aria-setsize', '111');
+        await user.keyboard('{ArrowDown}');
+        await waitFor(() => expect(active()).toHaveTextContent('Row 50'));
+    });
+
     it('closes when the row already picked is pressed', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();

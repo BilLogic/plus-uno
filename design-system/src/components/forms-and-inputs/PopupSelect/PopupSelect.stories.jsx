@@ -246,6 +246,87 @@ export const Searchable = {
     },
 };
 
+const STUDENTS = Array.from({ length: 1000 }, (_, i) => ({
+    value: `student-${i + 1}`,
+    label: `Student ${i + 1}`,
+    description: i % 3 === 0 ? 'Joined this week' : undefined,
+}));
+
+/** The row the list points a screen reader at, once it is drawn. */
+const activeRow = (list) => list.ownerDocument.getElementById(list.getAttribute('aria-activedescendant'));
+
+/** Row `number` is highlighted, drawn, in view and announced with its place in the whole list. */
+const expectActive = async (list, number) => {
+    await waitFor(() => expect(activeRow(list)).toHaveAttribute('data-value', `student-${number}`));
+    const row = activeRow(list);
+    await expect(row).toHaveAttribute('aria-posinset', String(number));
+    await expect(row).toHaveAttribute('aria-setsize', String(STUDENTS.length));
+    await waitFor(() => {
+        const view = list.getBoundingClientRect();
+        const box = row.getBoundingClientRect();
+        expect(box.top, 'the row starts in view').toBeGreaterThanOrEqual(view.top - 1);
+        expect(box.bottom, 'the row ends in view').toBeLessThanOrEqual(view.bottom + 1);
+    });
+};
+
+/** The rows on screen meet edge to edge, whatever their heights. */
+const expectNoGaps = (list) => waitFor(() => {
+    const view = list.getBoundingClientRect();
+    const boxes = within(list).getAllByRole('option').map((row) => row.getBoundingClientRect())
+        .filter((box) => box.bottom > view.top && box.top < view.bottom);
+    expect(boxes[0].top, 'rows reach the top').toBeLessThanOrEqual(view.top + 1);
+    expect(boxes.at(-1).bottom, 'rows reach the bottom').toBeGreaterThanOrEqual(view.bottom - 1);
+    boxes.slice(1).forEach((box, i) => expect(box.top).toBeCloseTo(boxes[i].bottom, 0));
+});
+
+/** 1,000 options: only the rows in view are drawn, and the list opens at the current value. */
+export const LongList = {
+    render: () => (
+        <div style={pad}>
+            <PopupSelect label="Student" options={STUDENTS} defaultValue="student-701" isSearchable={false} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Student: Student 701' }));
+        const menu = await openMenu(canvasElement);
+        const list = within(menu).getByRole('listbox', { name: 'Student' });
+        await expect(within(list).getAllByRole('option').length, 'only the rows near the view').toBeLessThan(50);
+        await expectActive(list, 701);
+        await expectNoGaps(list);
+
+        const scroller = list.querySelector('.plus-listbox-options');
+        /** Scrolled out of view, the highlighted row is still there to be read. */
+        const expectActiveKept = async (number) => {
+            scroller.scrollTop = 0;
+            await waitFor(() => expect(list.querySelector('[data-value="student-1"]')).not.toBeNull());
+            await expect(activeRow(list)).toHaveAttribute('data-value', `student-${number}`);
+            await expectNoGaps(list);
+        };
+        await expectActiveKept(701);
+
+        await userEvent.keyboard('{Home}');
+        await expectActive(list, 1);
+        // A page is 10 rows, further than the rows drawn past the edge.
+        await userEvent.keyboard('{PageDown}{PageDown}{PageDown}');
+        await expectActive(list, 31);
+        await expectNoGaps(list);
+        await userEvent.keyboard('{PageUp}');
+        await expectActive(list, 21);
+        await userEvent.keyboard('{End}');
+        await expectActive(list, 1000);
+        await userEvent.keyboard('Student 742');
+        await expectActive(list, 742);
+
+        await expectActiveKept(742);
+        // The arrows go on from it.
+        await userEvent.keyboard('{ArrowDown}');
+        await expectActive(list, 743);
+        await userEvent.keyboard('{Enter}');
+        await menuClosed(canvasElement);
+        await expect(within(canvasElement).getByRole('button', { name: 'Student: Student 743' })).toHaveFocus();
+    },
+};
+
 /** Compact draws a 24 trigger and 32 rows, for a dense bar. */
 export const Spacing = {
     parameters: {
