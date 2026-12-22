@@ -14,7 +14,7 @@
     min-width: 0;
 }
 
-.plus-prompt-input__zone {
+.plus-prompt-input__box {
     position: relative;
 }
 
@@ -88,28 +88,49 @@
     margin-inline-start: auto;
 }
 
-// While files are dragged over it. The fills are see-through, so they lie on the field's own fill: the words never land on the text.
+// While files it takes are held over it. The words are in the caption below.
 .plus-prompt-input__drop {
-    --plus-prompt-input-drop-fill: var(--ds-background-selected);
-
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
     border: var(--border-width-default) dashed var(--ds-border-selected);
     border-radius: var(--radius-control-lg);
-    background: linear-gradient(var(--plus-prompt-input-drop-fill) 0 0) var(--ds-background-input);
-    color: var(--ds-text);
-    font: var(--body-default);
+    background-color: var(--ds-background-selected);
     pointer-events: none;
 }
 
-// Files it would turn away: the drop zone looks off and says what it takes, as in FileUpload.
-.plus-prompt-input__drop--reject {
-    --plus-prompt-input-drop-fill: var(--ds-background-disabled);
+// While files it would turn away are held over it, it looks disabled: no ring, and every button in its disabled colors.
+.plus-prompt-input__zone[data-drag-reject] {
+    .plus-field,
+    .plus-field :focus-visible {
+        outline: none;
+    }
 
-    border-color: var(--ds-border-disabled);
+    .plus-btn {
+        --_button-fg: var(--ds-text-disabled);
+        --_button-icon: var(--ds-icon-disabled);
+
+        border-color: transparent;
+        color: var(--ds-text-disabled);
+
+        &:not(.plus-btn--subtle) {
+            background-color: var(--ds-background-disabled);
+        }
+    }
+
+    .plus-tag__remove {
+        color: var(--ds-icon-disabled);
+    }
+}
+
+.plus-prompt-input__held {
+    margin: var(--stack-sm) 0 0;
+    font: var(--body-sm);
     color: var(--ds-text-subtle);
+}
+
+// The line keeps its room until the pointer moves; see `useHeldFiles`.
+.plus-prompt-input__held--over {
+    visibility: hidden;
 }
 
 .plus-prompt-input__refusal {

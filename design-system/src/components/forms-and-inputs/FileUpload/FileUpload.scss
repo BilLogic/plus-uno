@@ -58,11 +58,16 @@
         border-color: var(--ds-border-brand);
     }
 
-    // Files this field would turn away are over it: it looks turned off, and the line below says why.
+    // Files this field would turn away are over it: it looks turned off, with no ring here or on a button inside,
+    // and the line below says why.
     &[data-drag-reject] {
         background-color: var(--ds-background-disabled);
         border-color: var(--ds-border-disabled);
         box-shadow: none;
+
+        :focus-visible {
+            outline: none;
+        }
 
         .plus-file-upload-description,
         .plus-file-upload-drop-line {
@@ -72,7 +77,7 @@
 
     // Focus comes last so the ring stays visible on an invalid or valid field;
     // the status keeps the border.
-    &.plus-file-upload-focused {
+    &.plus-file-upload-focused:not([data-drag-reject]) {
         box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
 
         &:not(.plus-file-upload-invalid):not(.plus-file-upload-valid) {

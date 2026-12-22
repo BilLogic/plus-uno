@@ -439,6 +439,12 @@ export const DragRejected = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByText('You can only add a .csv file here.')).toBeVisible();
         await expect(canvas.getByRole('button')).toBeEnabled();
+        // No ring while it looks turned off, and focus stays put.
+        canvas.getByRole('button').focus();
+        await waitFor(() => expect(getComputedStyle(zone).boxShadow).toBe('none'));
+        await expect(getComputedStyle(zone).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-disabled'));
+        await expect(getComputedStyle(canvas.getByRole('button')).outlineStyle).toBe('none');
+        await expect(canvas.getByRole('button')).toHaveFocus();
     },
 };
 

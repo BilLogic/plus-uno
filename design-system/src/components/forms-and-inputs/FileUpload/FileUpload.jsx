@@ -11,6 +11,7 @@ import { acceptedTypes, announceFiles, describeHeld, describeRejection, isSystem
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
+import useHeldFiles from '@/lib/useHeldFiles';
 import Icon from '../../images-and-icons/Icon';
 import FileUploadContext from '../_internal/FileUploadContext';
 import './FileUpload.scss';
@@ -62,7 +63,7 @@ const FileUpload = ({
 }) => {
     const [isFocused, setIsFocused] = useState(false);
     const [refusal, setRefusal] = useState(null);
-    const [held, setHeld] = useState(0);
+    const drag = useHeldFiles();
     const [ownController] = useState(createFileInputController);
     const files = controller ?? ownController;
     const folderInput = useRef(null);
@@ -89,15 +90,6 @@ const FileUpload = ({
         document.addEventListener('reset', onReset);
         return () => document.removeEventListener('reset', onReset);
     }, [fieldId, props.form]);
-
-    // The line about held files keeps its room until the drag is over, which is when the pointer moves again. In a
-    // centered Modal, giving the room back sooner would slide the drop zone under the drag and back, over and over.
-    useEffect(() => {
-        if (!held) return undefined;
-        const over = () => setHeld(0);
-        document.addEventListener('pointermove', over, { once: true });
-        return () => document.removeEventListener('pointermove', over);
-    }, [held]);
 
     // A file the field turned away is the newest thing that happened, so it shows until the next files are taken.
     const state = refusal ? 'invalid' : validation;
@@ -189,9 +181,9 @@ const FileUpload = ({
 
     const Label = readOnly ? 'span' : 'label';
     const Zone = readOnly ? 'div' : FileInputDropzone;
+
     const noteHeld = (event) => {
-        if (!event.currentTarget.hasAttribute('data-drag-reject')) return;
-        setHeld([...event.dataTransfer.items].filter((item) => item.kind === 'file').length);
+        if (event.currentTarget.hasAttribute('data-drag-reject')) drag.note(event);
     };
 
     // While it holds files it would turn away, the buttons look off and say so. They stay enabled, so focus stays put.
@@ -268,7 +260,7 @@ const FileUpload = ({
         <Zone
             {...readOnlyZone}
             onDragOver={readOnly ? readOnlyZone.onDragOver : noteHeld}
-            onDrop={() => setHeld(0)}
+            onDrop={drag.clear}
             onFocus={handleFocus}
             onBlur={handleBlur}
             className={[
@@ -327,8 +319,8 @@ const FileUpload = ({
                 )}
 
                 {/* ui-sdk marks the drop zone while it holds a file it would turn away; the stylesheet shows this line for that long. */}
-                {held > 0 && (
-                    <div className="plus-file-upload-validation plus-file-upload-held">{describeHeld(held, rules)}</div>
+                {drag.held > 0 && (
+                    <div className="plus-file-upload-validation plus-file-upload-held">{describeHeld(drag.held, rules)}</div>
                 )}
 
                 {message && (

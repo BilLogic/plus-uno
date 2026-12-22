@@ -98,7 +98,7 @@ and markup come from the component's source and docs
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |
 | `ProgressTracker` | `.plus-progress-tracker` | `--compact` `--default` `--horizontal` `--spacious` `--vertical` | `__dot` `__icon` `__icon--visited` `__item` `__item--current` `__item--disabled` `__item--reachable` `__item--visited-current` `__item-wrap` `__label` `__list` |
-| `PromptInput` | `.plus-prompt-input` |  | `__attachments` `__composer` `__control` `__drop` `__drop--reject` `__field` `__frame` `__refusal` `__skill` `__toolbar` `__tools` `__trailing-group` `__zone` |
+| `PromptInput` | `.plus-prompt-input` |  | `__attachments` `__box` `__composer` `__control` `__drop` `__field` `__frame` `__held` `__held--over` `__refusal` `__skill` `__toolbar` `__tools` `__trailing-group` `__zone` |
 | `PromptStarters` | `.plus-prompt-starters` |  |  |
 | `ProvenanceIndicator` | `.plus-provenance` |  | `__source` |
 | `Radio` | `.plus-form-radio` |  | `-alone` `-indicator` `-invalid` `-label` `-row` `-wrapper` |

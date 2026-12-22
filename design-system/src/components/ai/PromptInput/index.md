@@ -115,7 +115,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 5. **Actions** (optional). Extra controls beside the send button.
 6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
 7. **Skill list** (while open). Icon, name and description, above the composer. It closes when nothing matches. The `@` list has the same rows, and the icon is optional there.
-8. **Drop target** (while files are dragged over). "Drop files to attach", over the whole field, or what it takes when it would turn the files away.
+8. **Drop line** (while files are dragged over). Below the field: "Drop files to attach", or what it takes when it would turn the files away.
 9. **Refusal** (after files are turned away). Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
 
 ### States
@@ -127,6 +127,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Pressed | No step of its own on the field; the send button takes its own pressed fill. |
 | Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and nothing sends. |
+| Files held over it | A dashed `--ds-border-selected` edge. For files it doesn't take, the disabled colors on the field and everything in it, with no focus ring. The draft stays in view either way. |
 | Loading | Send becomes Stop, and a GenerativeBorder rings the field and sets `aria-busy`. Stop is never held back by `disabled`. |
 
 ### Tokens
@@ -139,7 +140,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Attachments | `--stack-sm` between files. |
 | Skill list | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--radius-control-lg`; the highlighted row `--ds-background-neutral-subtle-hovered`. |
-| Drop target | `--ds-background-selected` with a dashed `--ds-border-selected` edge, or `--ds-background-disabled`, `--ds-border-disabled` and `--ds-text-subtle` for files it doesn't take, on the field's fill. |
+| Drop target | `--ds-background-selected` with a dashed `--ds-border-selected` edge, or the field's own disabled tokens for files it doesn't take. The line below is `--ds-text-subtle`. |
 | Actions and send | `--stack-sm` between them. |
 | Loading ring | GenerativeBorder at `radius-control-lg`, the field's own radius. |
 
@@ -194,7 +195,7 @@ Events: `onChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyD
 
 ## Tokens touched
 
-`--body-default` · `--body-sm` · `--border-width-default` · `--control-md` · `--ds-background-disabled` · `--ds-background-input` · `--ds-background-selected` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-danger` · `--ds-text-subtle` · `--inline-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-prompt-input-drop-fill` · `--plus-prompt-input-max-height` · `--prompt-input-line` · `--prompt-input-min-height` · `--radius-control-lg` · `--stack-sm`
+`--body-sm` · `--border-width-default` · `--control-md` · `--ds-background-disabled` · `--ds-background-selected` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--inline-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-prompt-input-max-height` · `--prompt-input-line` · `--prompt-input-min-height` · `--radius-control-lg` · `--stack-sm`
 
 From `design-system/src/components/ai/PromptInput/PromptInput.scss`. Override these through the token layer, never with a literal.
 

@@ -375,12 +375,29 @@ describe('PromptInput attachments', () => {
         hold([pdf('a.pdf')]);
         expect(screen.getByText('Drop files to attach')).toBeInTheDocument();
         fireEvent.dragLeave(field(), { dataTransfer: carry([]) });
+        // The line keeps its room until the pointer moves, which ends the drag.
+        fireEvent.pointerMove(document.body);
         expect(screen.queryByText('Drop files to attach')).toBeNull();
         hold([png('a.png')]);
-        expect(screen.getByText('You can only add a .pdf file here.')).toBeInTheDocument();
+        const why = screen.getByText('You can only add a .pdf file here.');
+        // Under the box, never in the writing field.
+        expect(document.querySelector('.plus-field')).not.toContainElement(why);
         fireEvent.dragLeave(field(), { dataTransfer: carry([]) });
         hold([pdf('a.pdf'), pdf('b.pdf')]);
         expect(screen.getByText('You can only add up to 2 files here.')).toBeInTheDocument();
+    });
+
+    it('only looks disabled while it holds a wrong file, so focus and the draft stay', () => {
+        render(<PromptInput label="Message" accept=".pdf" defaultValue="Read these notes" onAddFiles={vi.fn()} />);
+        act(() => field().focus());
+        fireEvent.dragEnter(field(), { dataTransfer: carry([png('a.png')]) });
+        fireEvent.dragOver(field(), { dataTransfer: carry([png('a.png')]) });
+        expect(document.querySelector('.plus-field')).toHaveClass('plus-field--disabled');
+        expect(field()).toBeEnabled();
+        expect(field()).toHaveFocus();
+        expect(field()).toHaveValue('Read these notes');
+        fireEvent.dragLeave(field(), { dataTransfer: carry([]) });
+        expect(document.querySelector('.plus-field')).not.toHaveClass('plus-field--disabled');
     });
 
     it('takes no files while disabled, or without a page to hold them', () => {

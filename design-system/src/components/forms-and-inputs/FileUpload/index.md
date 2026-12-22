@@ -109,7 +109,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Rest | 1px `--ds-border` edge around the drop zone at `--card-radius`. |
 | Drag-over | `--ds-background-brand-subtlest` fill and `--ds-border-brand` edge while dragged items hover over the drop zone. |
-| Drag-over, wrong type | `--ds-background-disabled` fill, `--ds-border-disabled` edge and `--ds-text-subtle` text, with the buttons in their disabled look, while files the field doesn't take are over it. A `--ds-text-subtle` line below says what it takes, in place of any message. |
+| Drag-over, wrong type | `--ds-background-disabled` fill, `--ds-border-disabled` edge and `--ds-text-subtle` text, with the buttons in their disabled look, while files the field doesn't take are over it. A `--ds-text-subtle` line below says what it takes, in place of any message. No focus ring shows meanwhile; focus stays where it was. |
 | Focused | `--ds-border-focused` edge and a `--focus-ring-width` ring in the same color when a picker button holds focus. |
 | Invalid | `--ds-border-danger` edge and a `--ds-background-danger-subtler` ring; the message takes `--ds-text-danger`, and the button sets `aria-invalid`. |
 | Valid | `--ds-border-success` edge and a `--ds-background-success-subtler` ring; the message takes `--ds-text-success`. |

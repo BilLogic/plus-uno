@@ -10183,7 +10183,7 @@
     display: block;
     min-width: 0;
   }
-  .plus-prompt-input__zone {
+  .plus-prompt-input__box {
     position: relative;
   }
   .plus-prompt-input__frame {
@@ -10246,22 +10246,36 @@
     margin-inline-start: auto;
   }
   .plus-prompt-input__drop {
-    --plus-prompt-input-drop-fill: var(--ds-background-selected);
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
     border: var(--border-width-default) dashed var(--ds-border-selected);
     border-radius: var(--radius-control-lg);
-    background: linear-gradient(var(--plus-prompt-input-drop-fill) 0 0) var(--ds-background-input);
-    color: var(--ds-text);
-    font: var(--body-default);
+    background-color: var(--ds-background-selected);
     pointer-events: none;
   }
-  .plus-prompt-input__drop--reject {
-    --plus-prompt-input-drop-fill: var(--ds-background-disabled);
-    border-color: var(--ds-border-disabled);
+  .plus-prompt-input__zone[data-drag-reject] .plus-field,
+  .plus-prompt-input__zone[data-drag-reject] .plus-field :focus-visible {
+    outline: none;
+  }
+  .plus-prompt-input__zone[data-drag-reject] .plus-btn {
+    --_button-fg: var(--ds-text-disabled);
+    --_button-icon: var(--ds-icon-disabled);
+    border-color: transparent;
+    color: var(--ds-text-disabled);
+  }
+  .plus-prompt-input__zone[data-drag-reject] .plus-btn:not(.plus-btn--subtle) {
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-prompt-input__zone[data-drag-reject] .plus-tag__remove {
+    color: var(--ds-icon-disabled);
+  }
+  .plus-prompt-input__held {
+    margin: var(--stack-sm) 0 0;
+    font: var(--body-sm);
     color: var(--ds-text-subtle);
+  }
+  .plus-prompt-input__held--over {
+    visibility: hidden;
   }
   .plus-prompt-input__refusal {
     margin: var(--stack-sm) 0 0;
@@ -13141,14 +13155,17 @@
     border-color: var(--ds-border-disabled);
     box-shadow: none;
   }
+  .plus-file-upload-container[data-drag-reject] :focus-visible {
+    outline: none;
+  }
   .plus-file-upload-container[data-drag-reject] .plus-file-upload-description,
   .plus-file-upload-container[data-drag-reject] .plus-file-upload-drop-line {
     color: var(--ds-text-subtle);
   }
-  .plus-file-upload-container.plus-file-upload-focused {
+  .plus-file-upload-container.plus-file-upload-focused:not([data-drag-reject]) {
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
   }
-  .plus-file-upload-container.plus-file-upload-focused:not(.plus-file-upload-invalid):not(.plus-file-upload-valid) {
+  .plus-file-upload-container.plus-file-upload-focused:not([data-drag-reject]):not(.plus-file-upload-invalid):not(.plus-file-upload-valid) {
     border-color: var(--ds-border-focused);
   }
   .plus-file-upload-container.plus-file-upload-disabled {

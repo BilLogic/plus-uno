@@ -10,6 +10,7 @@ import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { announceFiles, describeHeld, describeRejection } from '@/lib/files';
 import { useAgentLayer } from '@/lib/agentLayer';
+import useHeldFiles from '@/lib/useHeldFiles';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import GenerativeBorder from '../GenerativeBorder';
 import TriggerList from './TriggerList';
@@ -112,7 +113,7 @@ const PromptInput = ({
     const takesFiles = Boolean(onAddFiles);
     const fileRules = { accept, maxFiles, multiple: true };
     const [refusal, setRefusal] = useState(null);
-    const [held, setHeld] = useState(0);
+    const drag = useHeldFiles();
     // A file taken away makes room, so what was said about the last files is out of date.
     const [seenCount, setSeenCount] = useState(attachments.length);
     if (seenCount !== attachments.length) {
@@ -162,12 +163,15 @@ const PromptInput = ({
             details.cancel();
             return;
         }
+        drag.clear();
         setRefusal(null);
         onAddFiles(details.added, SOURCES[details.reason]);
     };
 
     const handleReject = (rejected, details) => {
-        if (details.source !== 'agent') setRefusal(describeRejection(rejected, fileRules));
+        if (details.source === 'agent') return;
+        drag.clear();
+        setRefusal(describeRejection(rejected, fileRules));
     };
 
     // The text area is as tall as its text, up to the max-height the stylesheet sets.
@@ -288,7 +292,8 @@ const PromptInput = ({
         },
     };
 
-    const composer = (
+    // `off` is the disabled look while files it would turn away are held over it. Only a look: focus and the draft stay.
+    const composer = (off) => (
         <>
             {hasLists && editor && (
                 <TriggerList
@@ -308,14 +313,16 @@ const PromptInput = ({
                     <FieldBox
                         multiline
                         disabled={disabled}
+                        // The field marks its whole box inactive this way when it is disabled, so its colors read as inactive.
+                        aria-disabled={disabled || off || undefined}
                         state={state === 'focus' ? 'focus' : undefined}
-                        className="plus-prompt-input__field"
+                        className={`plus-prompt-input__field${off ? ' plus-field--disabled' : ''}`}
                     >
                         <div className="plus-prompt-input__composer">
                             {attachments.length > 0 && (
                                 <div className="plus-prompt-input__attachments">
                                     {attachments.map((item) => (
-                                        <FileItem key={item.id ?? item.name} {...item} />
+                                        <FileItem key={item.id ?? item.name} {...item} className={[item.className, off && 'plus-file-item--disabled'].filter(Boolean).join(' ')} />
                                     ))}
                                 </div>
                             )}
@@ -327,6 +334,7 @@ const PromptInput = ({
                                         removeButtonLabel={`Remove skill ${skill.label}`}
                                         onAfterRemoveAction={removeSkill}
                                         text={skill.label}
+                                        className={off ? 'plus-tag--disabled' : undefined}
                                     />
                                 </div>
                             )}
@@ -357,25 +365,33 @@ const PromptInput = ({
         </>
     );
 
+    // One line under the box, never over what the person wrote.
+    const caption = (dragging, dragReject) => {
+        if (refusal && !dragging) return <p className="plus-prompt-input__refusal">{refusal}</p>;
+        if (!drag.held) return null;
+        return (
+            <p className={`plus-prompt-input__held${dragging ? '' : ' plus-prompt-input__held--over'}`}>
+                {/* The files already there count toward the limit. */}
+                {dragReject ? describeHeld(drag.held + attachments.length, fileRules) : 'Drop files to attach'}
+            </p>
+        );
+    };
+
     const Zone = takesFiles ? FileInputDropzone : 'div';
-    const zoneProps = takesFiles ? {
-        onDragOver: (event) => setHeld([...event.dataTransfer.items].filter((item) => item.kind === 'file').length),
-    } : {};
+    const zoneProps = takesFiles ? { onDragOver: drag.note } : {};
 
     const zone = useAgentLayer(
         { name: 'prompt-input', state: agentState, actions: agentActions },
         <Zone className="plus-prompt-input__zone" {...zoneProps}>
             {takesFiles ? ({ dragging, dragReject }) => (
                 <>
-                    {composer}
-                    {dragging && (
-                        <div className={`plus-prompt-input__drop${dragReject ? ' plus-prompt-input__drop--reject' : ''}`} aria-hidden="true">
-                            {/* The files already there count toward the limit. */}
-                            {dragReject ? describeHeld(held + attachments.length, fileRules) : 'Drop files to attach'}
-                        </div>
-                    )}
+                    <div className="plus-prompt-input__box">
+                        {composer(dragReject)}
+                        {dragging && !dragReject && <div className="plus-prompt-input__drop" aria-hidden="true" />}
+                    </div>
+                    {caption(dragging, dragReject)}
                 </>
-            ) : composer}
+            ) : composer(false)}
         </Zone>,
     );
 
@@ -396,7 +412,6 @@ const PromptInput = ({
             announcement={(change) => announceFiles(change, fileRules)}
         >
             {zone}
-            {refusal && <p className="plus-prompt-input__refusal">{refusal}</p>}
         </FileInput>
     );
 };

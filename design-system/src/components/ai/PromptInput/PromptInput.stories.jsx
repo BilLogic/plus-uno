@@ -5,7 +5,7 @@ import { heard } from '@/lib/heard';
 import { keys, type } from '@/lib/trustedInput';
 import { iconClass } from '../../../lib/icon';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
-import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 /**
@@ -267,7 +267,7 @@ const transfer = (...files) => {
     return data;
 };
 
-/** Files it would turn away, held over it: it looks turned off and says what it takes. */
+/** Files it would turn away, held over it: it looks disabled, keeps the draft, and says what it takes in the line below. */
 export const DragRejected = () => (
     <div style={wrap}>
         <PromptInput label="Message to AI chat" accept=".pdf" defaultValue="Read these notes" onAddFiles={fn()} onSubmit={fn()} />
@@ -277,10 +277,23 @@ export const DragRejected = () => (
 DragRejected.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const area = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+    area.focus();
     const held = transfer(file('photo.png', 'image/png'));
     drag('dragenter', area, held);
     drag('dragover', area, held);
-    await expect(await canvas.findByText('You can only add a .pdf file here.')).toBeVisible();
+    const why = await canvas.findByText('You can only add a .pdf file here.');
+    await expect(why).toBeVisible();
+    const box = canvasElement.querySelector('.plus-field');
+    await expect(why.getBoundingClientRect().top, 'the reason is under the box').toBeGreaterThanOrEqual(box.getBoundingClientRect().bottom);
+    // Read once: the probe changes the page, which would run `waitFor` again and never let the transition end.
+    const edge = tokenColor(canvasElement, '--ds-border-disabled');
+    await waitFor(() => expect(getComputedStyle(box).borderTopColor).toBe(edge));
+    await expect(getComputedStyle(box).borderTopStyle).toBe('solid');
+    await expect(getComputedStyle(box).outlineStyle, 'no focus ring').toBe('none');
+    await expect(getComputedStyle(area).color).toBe(tokenColor(canvasElement, '--ds-text-disabled'));
+    // Only a look: focus and the draft stay.
+    await expect(area).toHaveFocus();
+    await expect(area).toHaveValue('Read these notes');
 };
 
 export const AddsFiles = () => (
