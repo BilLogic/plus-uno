@@ -10,7 +10,7 @@ Also asked as: attach file, dropzone, drag and drop file.
 
 **Source:** `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.stories.jsx` — Overview, Content, Styles, InteractionStates, Default, AllowFolders, WithFiles, UploadingBatch, DragOver, DragRejected, DragRejectedAfterError, WrongFile, ReadOnly, Required, Invalid, Valid, Disabled, KeyboardFocus, InvalidFocus, Interactive, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.stories.jsx` — Overview, Content, Styles, InteractionStates, Default, AllowFolders, WithFiles, UploadingBatch, DragOver, DragRejected, DragRejectedAfterError, DragRejectedInModal, WrongFile, ReadOnly, Required, Invalid, Valid, Disabled, KeyboardFocus, InvalidFocus, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.mdx`
 

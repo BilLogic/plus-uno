@@ -8177,6 +8177,7 @@
         "DragOver",
         "DragRejected",
         "DragRejectedAfterError",
+        "DragRejectedInModal",
         "WrongFile",
         "ReadOnly",
         "Required",
@@ -20239,7 +20240,8 @@
         "Overflow",
         "OverflowMore",
         "NarrowScroll",
-        "NarrowMenu"
+        "NarrowMenu",
+        "TabsInsideAPanel"
       ],
       "tokens": [
         "--body-default",

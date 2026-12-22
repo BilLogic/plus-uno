@@ -3,10 +3,11 @@ import { relativePath } from '@ui-sdk/react/file-input';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { FileItem } from '@/components';
+import { FileItem, Modal } from '@/components';
 import FileUpload from './FileUpload';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_FILE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 
 const formats = ['.zip', '.mp4', '.m4a', '.txt'];
 
@@ -472,6 +473,33 @@ export const DragRejectedAfterError = {
         await waitFor(() => expect(zone).not.toHaveAttribute('data-dragging'));
         await expect(error).toBeVisible();
         await expect(canvas.queryByText(/roster\.pdf/)).toBeNull();
+    },
+};
+
+/** A centered Modal stays where it is while a wrong file is held and dropped. */
+export const DragRejectedInModal = {
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <Modal open onOpenChange={() => {}} title="Add tutors">
+            <FileUpload id="file-upload-drag-in-modal" label="Tutor list" description="A .csv file, up to 200 rows." accept=".csv" />
+        </Modal>
+    ),
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        const dialog = await page.findByRole('dialog');
+        const zone = container(dialog);
+        const files = [new File(['x'], 'roster.pdf', { type: 'application/pdf' })];
+        const top = () => Math.round(zone.getBoundingClientRect().top);
+        // The Modal moves as it opens, so its place is read once it stops.
+        await settleAnimations(dialog);
+        const atRest = top();
+        await hold(zone, { files });
+        await settleAnimations(dialog);
+        await expect(top()).toBe(atRest);
+        drag(zone, 'drop', { files });
+        await waitFor(() => expect(zone).not.toHaveAttribute('data-dragging'));
+        await settleAnimations(dialog);
+        await expect(top()).toBe(atRest);
     },
 };
 
