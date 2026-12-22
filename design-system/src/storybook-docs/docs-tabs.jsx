@@ -29,10 +29,10 @@
  * is passed through by Storybook and simply deselects its toolbar tabs, so old
  * links keep working after the retirement rather than erroring.
  */
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArgTypes, Markdown, useOf } from '@storybook/addon-docs/blocks';
 
-import { Button, CodeBlock, LinkButton } from '@/components';
+import { Button, CodeBlock, LinkButton, Tabs } from '@/components';
 import { useScrollsSideways } from './ds-docs-layout.jsx';
 import {
   TABS,
@@ -393,61 +393,31 @@ export function DocsTabs({ of, examplesTitle, children }) {
   }, [active, present]);
 
   const select = useCallback(
-    (tab) => {
-      setActive(tab.key);
+    (key) => {
+      const tab = present.find((entry) => entry.key === key);
+      if (!tab) return;
+      setActive(key);
       writeTabParam(win, tab.id);
     },
-    [win],
+    [present, win],
   );
-
-  const baseId = useId();
-  const tabRefs = useRef({});
-
-  /** Left/Right move between tabs, Home/End to the ends — WAI-ARIA tabs pattern. */
-  const onKeyDown = (event) => {
-    const index = present.findIndex((tab) => tab.key === active);
-    const last = present.length - 1;
-    let next = null;
-    if (event.key === 'ArrowRight') next = index === last ? 0 : index + 1;
-    else if (event.key === 'ArrowLeft') next = index === 0 ? last : index - 1;
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = last;
-    if (next === null) return;
-    event.preventDefault();
-    select(present[next]);
-    tabRefs.current[present[next].key]?.focus();
-  };
 
   if (present.length <= 1) return <>{authored.examples ?? null}</>;
 
   const activeTab = present.find((tab) => tab.key === active) ?? present[0];
 
   return (
-    <div className="sb-ds-docs-tabs">
-      <div className="sb-ds-docs-tabs__strip" role="tablist" onKeyDown={onKeyDown}>
-        {present.map((tab) => {
-          const selected = tab.key === activeTab.key;
-          return (
-            <button
-              type="button"
-              key={tab.key}
-              id={`${baseId}-tab-${tab.key}`}
-              ref={(el) => {
-                tabRefs.current[tab.key] = el;
-              }}
-              role="tab"
-              aria-selected={selected}
-              aria-controls={`${baseId}-panel-${tab.key}`}
-              // Roving tabindex: one stop for the whole strip, arrows move within it.
-              tabIndex={selected ? 0 : -1}
-              className={`sb-ds-docs-tabs__tab${selected ? ' sb-ds-docs-tabs__tab--active' : ''}`}
-              onClick={() => select(tab)}
-            >
-              {tab.title}
-            </button>
-          );
-        })}
-      </div>
+    <Tabs
+      className="sb-ds-docs-tabs"
+      overflow="scroll"
+      value={activeTab.key}
+      onValueChange={select}
+    >
+      {present.map((tab) => (
+        <Tabs.Tab key={tab.key} value={tab.key}>
+          {tab.title}
+        </Tabs.Tab>
+      ))}
 
       {/*
         Only the active panel is rendered. Keeping the others behind `display:
@@ -455,13 +425,7 @@ export function DocsTabs({ of, examplesTitle, children }) {
         the outline, colliding ids between tabs, and filling the "On this page"
         TOC with headings the reader cannot see.
       */}
-      <div
-        role="tabpanel"
-        id={`${baseId}-panel-${activeTab.key}`}
-        aria-labelledby={`${baseId}-tab-${activeTab.key}`}
-        tabIndex={0}
-        className="sb-ds-docs-tabs__panel"
-      >
+      <Tabs.Panel key={activeTab.key} value={activeTab.key} tabIndex={0} className="sb-ds-docs-tabs__panel">
         {activeTab.key === 'code' ? (
           <CodeTabPanel
             of={of}
@@ -475,7 +439,7 @@ export function DocsTabs({ of, examplesTitle, children }) {
         ) : (
           (authored[activeTab.key] ?? null)
         )}
-      </div>
-    </div>
+      </Tabs.Panel>
+    </Tabs>
   );
 }

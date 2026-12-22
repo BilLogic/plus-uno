@@ -56,6 +56,7 @@ import { contextFrom, docLink, escapesIn, isDsStyle, pagesOf } from './lib/ds-us
 import { readIconLists } from './lib/icon-lists.mjs';
 import { byRoot, isEntry } from './lib/findings.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
+import { EXCEPTIONS, loadExceptions } from './lib/exceptions.mjs';
 import { inCheckout, trackedFiles } from './lib/tracked-sources.mjs';
 import { TOKEN_LADDER } from './lib/tokens/plan.mjs';
 import { definitions } from './undefined-tokens.mjs';
@@ -99,6 +100,13 @@ function readTwins(repoRoot) {
   return twinsFrom(page(TWIN_TABLE), page(PARTS_TABLE));
 }
 
+/**
+ * The colors a design-system stylesheet keeps on purpose, from the harness's
+ * own exception file. The packaged `ds check` ships without that file and
+ * checks no design-system stylesheet, so it reads none.
+ */
+const keptColors = () => (fs.existsSync(path.join(REPO_ROOT, EXCEPTIONS)) ? loadExceptions('check:ds-usage', 'kept-colors') : []);
+
 /** The design-system facts and every declared custom property, read once per repo root. */
 export const contextOf = byRoot((repoRoot) => {
   const facts = loadFacts(repoRoot);
@@ -116,6 +124,7 @@ export const contextOf = byRoot((repoRoot) => {
     barrels: facts.barrels,
     placements: facts.placements,
     twins: readTwins(repoRoot),
+    keptColors: keptColors(),
     inventions: facts.notHere().filter((r) => r.kind === 'component').map((r) => ({ ...r, not: r.not.replace(/\s*\(.*$/, '') })),
   });
 });
@@ -196,11 +205,11 @@ const UNTAGGED_STORY_RULES = new Set(['ds/frame-sidebar']);
  * that is not `repoRoot`: the packaged `ds check` reads the consumer's files from their project
  * and the facts from its baked snapshot.
  */
-export function escapes(repoRoot, files, factsRoot = repoRoot) {
+export function escapes(repoRoot, files, factsRoot = repoRoot, { whole = false } = {}) {
   const ctx = contextOf(factsRoot);
   const texts = files.map((rel) => read(repoRoot, rel));
   const pages = pagesOf([...texts, ...entriesBeside(repoRoot, files)]);
-  return texts.flatMap((file) => {
+  const found = texts.flatMap((file) => {
     const shelfStory = SHELF_STORY.test(file.path);
     if (docsPage(file.path)) return exampleEscapes(file, ctx);
     if (docsStory(file.path) && !shelfStory && !REFERENCE_TAG.test(file.text)) {
@@ -210,6 +219,29 @@ export function escapes(repoRoot, files, factsRoot = repoRoot) {
     // A shelf story renders a Part (a Card, a Modal), not a page, so it is exempt from ds/page-starts-from-pattern.
     return escapesIn({ ...file, page: !shelfStory && (docsStory(file.path) || pages.has(file.path)) }, ctx);
   });
+  return [...found.filter((f) => f.level !== 'kept'), ...unusedKept(repoRoot, files, found, whole)];
+}
+
+/**
+ * Kept-colors entries that keep nothing: one whose file was checked and held
+ * no color it matches, or, on the whole scope, one whose file is gone.
+ */
+export function unusedKept(repoRoot, files, found, whole = false, kept = keptColors()) {
+  const checked = new Set(files);
+  const keyOfEntry = (entry) => `${entry.at}\n${entry.property}\n${entry.value}`;
+  const used = new Set(found.filter((f) => f.kept).map((f) => keyOfEntry(f.kept)));
+  return kept
+    .filter((entry) => !used.has(keyOfEntry(entry)))
+    .filter((entry) => checked.has(entry.at) || (whole && !fs.existsSync(path.join(repoRoot, entry.at))))
+    .map((entry) => ({
+      rule: 'ds/no-raw-literal',
+      level: 'fail',
+      file: entry.at,
+      line: 1,
+      col: 1,
+      message: `the kept color \`${entry.property}: ${entry.value}\` is no longer in this file`,
+      fix: `remove its entry from check:ds-usage kept-colors in ${EXCEPTIONS}`,
+    }));
 }
 
 function exampleEscapes(file, ctx) {
@@ -281,7 +313,7 @@ export function judge(repoRoot, found, { held }) {
 
 /** The findings interface `check:harness` calls: the whole scope against the baseline. */
 export function run({ repoRoot = REPO_ROOT } = {}) {
-  const verdict = judge(repoRoot, escapes(repoRoot, scopeFiles(repoRoot)), { held: false });
+  const verdict = judge(repoRoot, escapes(repoRoot, scopeFiles(repoRoot), repoRoot, { whole: true }), { held: false });
   const findings = verdict.blocking.map((f) => ({
     file: f.file,
     line: f.line,
@@ -335,7 +367,7 @@ function cli(argv) {
   const all = argv.includes('--all');
   const files = all ? scopeFiles(REPO_ROOT) : given.length ? expandPaths(REPO_ROOT, given) : changedFiles(REPO_ROOT);
   const fixed = argv.includes('--fix') ? fixFiles(REPO_ROOT, files) : [];
-  const found = escapes(REPO_ROOT, files);
+  const found = escapes(REPO_ROOT, files, REPO_ROOT, { whole: all });
   const verdict = judge(REPO_ROOT, found, { held: !all });
   const failed = verdict.blocking.length + verdict.stale.length + (verdict.absent ? 1 : 0);
 

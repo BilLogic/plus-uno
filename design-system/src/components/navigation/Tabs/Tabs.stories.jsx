@@ -594,3 +594,29 @@ export const NarrowMenu = {
         await waitFor(() => expect(body.queryAllByRole('menuitemradio')).toHaveLength(0));
     },
 };
+
+/** Tabs inside a panel keep their own look: a pill strip under an underline strip draws no underline. */
+export const TabsInsideAPanel = {
+    render: () => (
+        <Tabs defaultValue="work" overflow="scroll">
+            <Tabs.Tab value="work">Work</Tabs.Tab>
+            <Tabs.Tab value="notes">Notes</Tabs.Tab>
+            <Tabs.Panel value="work">
+                <Tabs appearance="pill" defaultValue="open" aria-label="Work">
+                    <Tabs.Tab value="open">Open</Tabs.Tab>
+                    <Tabs.Tab value="done">Done</Tabs.Tab>
+                    <Tabs.Panel value="open">Open work</Tabs.Panel>
+                </Tabs>
+            </Tabs.Panel>
+        </Tabs>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const edge = (name) => px(getComputedStyle(canvas.getByRole('tab', { name })).borderBottomWidth);
+        await expect(edge('Work'), 'the outer strip keeps its underline').toBe(tokenLength(canvasElement, '--border-width-selected'));
+        await expect(edge('Open'), 'the pill inside draws none').toBe(0);
+        const list = canvas.getByRole('tablist', { name: 'Work' });
+        await expect(px(getComputedStyle(list).borderBottomWidth), 'nor does its strip').toBe(0);
+        await expect(getComputedStyle(list).boxShadow).toBe('none');
+    },
+};

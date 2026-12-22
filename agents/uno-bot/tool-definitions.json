@@ -169,8 +169,8 @@
         },
         "section": {
           "type": "string",
-          "enum": ["props", "usage", "examples", "a11y", "figma"],
-          "description": "With a named `lookup` only: one part of the record. Leave it out for the whole record."
+          "enum": ["props", "usage", "examples", "a11y", "behavior", "figma"],
+          "description": "With a named `lookup` only: one part of the record. 'behavior' is its keys, states and events, from ui-sdk. Leave it out for the whole record."
         },
         "path": {
           "type": "string",

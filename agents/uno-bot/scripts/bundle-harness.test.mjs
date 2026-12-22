@@ -69,16 +69,13 @@ before(() => {
 
 after(() => rmSync(repoRoot, { recursive: true, force: true }));
 
-/** The baked reference map: name → text, the second output of the same assembly (#423). */
-const references = () => {
-  const ts = readFileSync(referencesTs, "utf8");
-  return JSON.parse(ts.slice(ts.indexOf("= ") + 2, ts.lastIndexOf(";")));
-};
+/** The value a generated .ts exports, evaluated as the Worker would: one literal after the `=`. */
+const exported = (ts) => new Function(`return ${ts.slice(ts.indexOf("= ") + 2)}`)();
 
-const assembled = () => {
-  const ts = readFileSync(harnessTs, "utf8");
-  return JSON.parse(ts.slice(ts.indexOf("= ") + 2, ts.lastIndexOf(";")));
-};
+/** The baked reference map: name → text, the second output of the same assembly (#423). */
+const references = () => exported(readFileSync(referencesTs, "utf8"));
+
+const assembled = () => exported(readFileSync(harnessTs, "utf8"));
 
 /** Member paths, in bundle order. The first member carries no path comment. */
 const memberOrder = (text) => [...text.matchAll(/<!-- ([\w/.-]+\.md) -->/g)].map((m) => m[1]);
@@ -502,8 +499,23 @@ test("the committed bundle is above its active floor today", () => {
 
 test("the manifest states the active floor, its cache and its region beside the budget", () => {
   const md = readFileSync(companionMd, "utf8");
-  assert.ok(md.includes(`a floor of ${activeFloor().label}, `), "the manifest must carry the floor line");
-  assert.match(md, /a floor of [\d,]+ \+ [\d,]+ \((?:implicit|explicit) cache, GEMINI_REGION [\w-]+\), [\d,]+ above it\./);
+  assert.ok(md.includes(`a floor of ${activeFloor().label}.`), "the manifest must carry the floor line");
+  assert.match(md, /a budget of [\d,]+ chars and a floor of [\d,]+ \+ [\d,]+ \((?:implicit|explicit) cache, GEMINI_REGION [\w-]+\)\./);
+});
+
+test("the bundler prints every size the companion leaves out", () => {
+  const { code, out } = runBundler();
+  assert.equal(code, 0, out);
+  const { assembled: total, floor, members } = manifestOf();
+  const n = (x) => x.toLocaleString("en-US");
+  const has = (text) => assert.ok(out.includes(text), `the bundler must print "${text}":\n${out}`);
+  has(`prompt: ${n(total.chars)} chars against a budget of ${n(total.budget)} (${n(total.budget - total.chars)} to spare)`);
+  has(`(${n(total.chars - floor.line)} above it)`);
+  for (const m of members.filter(({ delivery }) => delivery === "bundled")) {
+    has(`${m.path}: ${n(m.shippedChars)} chars`);
+    if (m.budget && m.chars <= m.budget.limit) has(`budget ${n(m.budget.limit)} (${n(m.budget.limit - m.chars)} to spare)`);
+  }
+  for (const m of members.filter(({ delivery }) => delivery === "disclosed")) has(`${m.name} ${n(m.chars)} chars`);
 });
 
 test("the committed harness passes every hard budget today", () => {
@@ -513,8 +525,8 @@ test("the committed harness passes every hard budget today", () => {
 
 // ── The readable companion (#160) ────────────────────────────────────────────
 //
-// harness.ts can only hold the prompt as one escaped string, so the companion is
-// the half a reviewer can actually read. These tests hold it to the same bar as
+// harness.ts holds the prompt escaped, so the companion is the half a reviewer
+// reads. These tests hold it to the same bar as
 // the .ts: same assembly, and the same staleness guard — a companion that could
 // rot while the guard stayed green would be worse than no companion, because it
 // would be quoted.
@@ -531,32 +543,11 @@ test("the companion is headed so nobody hand-edits it", () => {
   assert.match(md, /npm run bundle:harness/, "the companion must name the command that regenerates it");
 });
 
-test("the manifest lists every member in load order, ending at the assembled length", () => {
+test("the manifest lists every member in load order", () => {
   const md = readFileSync(companionMd, "utf8");
-  const manifest = md.slice(md.indexOf("## Manifest"), md.indexOf("## The assembled prompt"));
-  const rows = [...manifest.matchAll(/^\| (\d+) \| \S+ \| \[`([\w/.-]+\.md)`\]\([^)]+\) \|(.*)\|$/gm)];
-
-  const order = ["AGENTS.md", ...memberOrder(assembled())];
-  assert.equal(rows.length, order.length, "the manifest must carry one row per bundled file");
-  // A section's pointer block is a numbered row too, with no file to name, so
-  // the file rows' numbers rise in load order with a gap where one sits.
-  rows.forEach((row, i) => {
-    assert.ok(i === 0 ? Number(row[1]) === 1 : Number(row[1]) > Number(rows[i - 1][1]), "manifest rows must be numbered in load order");
-    assert.equal(row[2], order[i], `manifest row ${i + 1} must name the file loaded in that position`);
-  });
-
-  // The running total is the assembled prompt's length through that row, so the
-  // last one is the whole prompt. That is what ties the manifest to the text
-  // below it: a manifest whose arithmetic did not land on the real total would
-  // be a table of plausible numbers. The last row may be a section's pointer
-  // block rather than a file, so it is read from every numbered row.
-  const numbered = [...manifest.matchAll(/^\| \d+ \| \S+ \| [^|]+ \|(.*)\|$/gm)];
-  const cells = numbered[numbered.length - 1][1].split("|").map((c) => c.trim());
-  assert.equal(
-    Number(cells[1].replace(/,/g, "")),
-    assembled().length,
-    "the last running total must equal the assembled prompt's length",
-  );
+  const manifest = md.slice(md.indexOf("## Manifest"), md.indexOf("## Disclosed references"));
+  const rows = [...manifest.matchAll(/^\| \S+ \| \[`([\w/.-]+\.md)`\]\([^)]+\) \|/gm)].map((m) => m[1]);
+  assert.deepEqual(rows, ["AGENTS.md", ...memberOrder(assembled())], "one row per bundled file, in the order it loads");
 });
 
 test("--check fails on a stale companion, names it, and writes nothing", () => {
@@ -606,11 +597,11 @@ test("file-a-ticket is disclosed: absent from the prompt, present in the map by 
   assert.ok(map["file-a-ticket"].includes("## Exit"), "the map carries the whole skill");
 });
 
-test("the manifest lists disclosed references in their own table with chars", () => {
+test("the manifest lists disclosed references in their own table", () => {
   const md = readFileSync(companionMd, "utf8");
   const section = md.slice(md.indexOf("## Disclosed references"), md.indexOf("## The assembled prompt"));
   assert.ok(section.length > 0, "the manifest must carry a disclosed-references section");
-  assert.match(section, /^\| `file-a-ticket` \| \[`agents\/uno-bot\/skills\/file-a-ticket\/SKILL\.md`\]\([^)]+\) \| [\d,]+ \|$/m);
+  assert.match(section, /^\| `file-a-ticket` \| \[`agents\/uno-bot\/skills\/file-a-ticket\/SKILL\.md`\]\([^)]+\) \|$/m);
 });
 
 test("the companion carries each disclosed reference verbatim, after the prompt", () => {
@@ -912,10 +903,7 @@ const docSource = (fields, body) =>
   `---\n${Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n\n${body}`;
 
 /** The two baked strings out of an in-process assembly. */
-const bakedOf = (assembly, rel) => {
-  const ts = assembly.artifacts[rel];
-  return JSON.parse(ts.slice(ts.indexOf("= ") + 2, ts.lastIndexOf(";")));
-};
+const bakedOf = (assembly, rel) => exported(assembly.artifacts[rel]);
 const promptOf = (assembly) => bakedOf(assembly, "agents/uno-bot/src/generated/harness.ts");
 const mapOf = (assembly) => bakedOf(assembly, "agents/uno-bot/src/generated/references.ts");
 
@@ -1075,3 +1063,91 @@ test("the Figma overview carries the REST reach table", () => {
     assert.match(body, new RegExp(`\\| ${row}`), `the reach table has a ${row} row`);
   }
 });
+
+test("a baked string is the doc's text exactly, whatever characters it holds", () => {
+  const body = "# Probe\n\n`code` \\n C:\\dir \\` ${notAValue} $ {x} \"q\" \u2028 \r é 🎉\n\n  indented  \n\nends in a backslash \\";
+  const doc = (fields) => (abs) => writeIn(abs, docSource(fields, body));
+  const { prompt, map } = withFile("docs/conventions/zz-literal.md", doc({ embodiment: "uno-bot", disclosure: "reference" }), () =>
+    withFile("docs/conventions/zz-literal-loaded.md", doc({ embodiment: "uno-bot" }), () => {
+      const assembly = assemble({ repoRoot });
+      return { prompt: promptOf(assembly), map: mapOf(assembly) };
+    }),
+  );
+  assert.equal(map["docs/conventions/zz-literal"].trimStart(), body);
+  assert.ok(prompt.endsWith(body), "the prompt must end with the loaded probe's body");
+});
+
+// ── Two branches merge ───────────────────────────────────────────────────────
+//
+// Two pull requests that edit different docs, or different parts of one, each
+// regenerate all three artifacts. Git merges those files line by line, so each
+// line must depend on one place in the sources: no shared line, no total. Every
+// case here builds the base and both branches from the real docs, merges each
+// artifact with git's own three-way merge, and compares the result with what
+// the bundler writes for a tree holding both edits.
+
+/** Git's three-way file merge, the one a pull request's merge runs. */
+function threeWay(base, ours, theirs) {
+  const dir = mkdtempSync(path.join(tmpdir(), "harness-merge-"));
+  try {
+    const [o, b, t] = [["ours", ours], ["base", base], ["theirs", theirs]].map(([name, text]) => {
+      const abs = path.join(dir, name);
+      writeFileSync(abs, text);
+      return abs;
+    });
+    const merged = spawnSync("git", ["merge-file", "-p", o, b, t], { encoding: "utf8", maxBuffer: 1 << 26 });
+    assert.ok(merged.status !== null && merged.status >= 0 && merged.status < 128, `git merge-file failed: ${merged.stderr}`);
+    return { conflicts: merged.status, text: merged.stdout };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** An edit is `{ rel, mutate(original) }`; the artifacts of the copy with every edit made. */
+function artifactsWith(edits) {
+  if (edits.length) {
+    const [{ rel, mutate }, ...rest] = edits;
+    const write = (abs, original) => {
+      const edited = mutate(original);
+      assert.notEqual(edited, original, `the edit to ${rel} must change it`);
+      writeIn(abs, edited);
+    };
+    return withFile(rel, write, () => artifactsWith(rest));
+  }
+  const { artifacts, findings } = assemble({ repoRoot });
+  assert.deepEqual(findings.filter((f) => f.severity !== "warning"), [], "the edited tree must assemble");
+  return artifacts;
+}
+
+const appendTo = (rel) => ({ rel, mutate: (text) => `${text.trimEnd()}\n\nA line one branch adds.\n` });
+const openWith = (rel) => ({ rel, mutate: (text) => text.replace(/^##? .*$/m, (title) => `${title}, retitled`) });
+const add = (rel, fields) => ({ rel, mutate: () => docSource(fields, "# A new doc\n\nIts `body`.\n") });
+
+const SCHEMA = "docs/connectors/supabase/blueprint-schema.md";
+const SHAPES = "docs/connectors/slack/shapes.md";
+const NEW_REFERENCE = add("docs/conventions/zz-merge-probe.md", { embodiment: "uno-bot", disclosure: "reference" });
+const NEW_MEMBER = add("docs/connectors/figma/aa-merge-probe.md", { embodiment: "uno-bot" });
+
+for (const [what, ours, theirs] of [
+  ["edit two different disclosed docs", appendTo(SCHEMA), appendTo(SHAPES)],
+  ["edit the end of one disclosed doc and the start of the next", appendTo(SHAPES), openWith(SCHEMA)],
+  ["edit two far-apart parts of one disclosed doc", openWith(SCHEMA), appendTo(SCHEMA)],
+  ["edit one disclosed doc and add another", appendTo(SCHEMA), NEW_REFERENCE],
+  ["edit two different always-loaded docs", appendTo("docs/connectors/figma/overview.md"), openWith("docs/connectors/notion/overview.md")],
+  ["edit two far-apart parts of one always-loaded doc", openWith("docs/connectors/slack/overview.md"), appendTo("docs/connectors/slack/overview.md")],
+  ["edit one always-loaded doc and add another before it", appendTo("docs/connectors/slack/overview.md"), NEW_MEMBER],
+]) {
+  test(`two branches that ${what} merge into exactly what the bundler writes`, () => {
+    const [base, a, b] = [[], [ours], [theirs]].map(artifactsWith);
+    const both = ours.rel === theirs.rel
+      ? artifactsWith([{ rel: ours.rel, mutate: (text) => theirs.mutate(ours.mutate(text)) }])
+      : artifactsWith([ours, theirs]);
+    const conflicted = [];
+    for (const { rel } of ARTIFACTS) {
+      const { conflicts, text } = threeWay(base[rel], a[rel], b[rel]);
+      if (conflicts) conflicted.push(rel);
+      else assert.ok(text === both[rel], `${rel} merged into something the bundler would not write`);
+    }
+    assert.deepEqual(conflicted, []);
+  });
+}
