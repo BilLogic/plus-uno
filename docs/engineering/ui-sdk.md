@@ -181,9 +181,12 @@ Reviewed against ui-sdk `0.1.0-beta.26`.
 `.claude/skills/ui-sdk/package` links to the skill inside the installed
 `@ui-sdk/core`, so `npm ci` brings it and an update moves it. The `SKILL.md`
 beside the link is generated from this page and `ui-sdk-parts.md`; `npm run
-regenerate` refreshes it. `npm run check:skill-surfaces` fails by name when the
-link is broken, or when an update moves or renames the skill or a file these
-pages cite. With another version installed it fails and prints these steps:
+regenerate` refreshes it. `package.json` accepts newer versions, and each
+release arrives within a week as its own Dependabot pull request
+(`.github/dependabot.yml`, group `ui-sdk`). `npm run check:skill-surfaces`
+fails by name when the link is broken, or when an update moves or renames the
+skill or a file these pages cite. With another version installed it fails and
+prints these steps:
 
 1. Read what changed:
    `npm diff --diff=@ui-sdk/core@<old> --diff=@ui-sdk/core@<new> ./skills ./docs`,
