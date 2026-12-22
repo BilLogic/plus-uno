@@ -6329,6 +6329,11 @@
   .plus-modal-blanket-inline > .plus-modal {
     isolation: isolate;
   }
+  .plus-modal-blanket-in-place {
+    position: absolute;
+    inset: 0;
+    z-index: var(--layer-blanket);
+  }
   .plus-modal {
     --modal-max-height: var(--blanket-max-height-modal);
     box-shadow: var(--modal-shadow);

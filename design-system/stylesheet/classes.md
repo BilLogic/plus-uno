@@ -83,7 +83,7 @@ and markup come from the component's source and docs
 | `Link` | `.plus-link` | `--default` `--inverse` `--subtle` | `-icon` |
 | `LinkButton` | no class of its own: built from other components | | |
 | `LinkIconButton` | no class of its own: built from other components | | |
-| `Modal` | `.plus-modal` |  | `-blanket` `-blanket-inline` |
+| `Modal` | `.plus-modal` |  | `-blanket` `-blanket-in-place` `-blanket-inline` |
 | `NavigationMenu` | `.plus-navigation-menu` | `--collapsed` | `__after` `__before` `__content` `__group` `__item` `__link` `__link--current` `__link--described` `__link-description` `__link-label` `__list` `__menu-button` `__nav` `__panel` `__small` `__sublinks` |
 | `NotificationItem` | `.plus-notification-item` | `--actionable` `--unread` | `__actions` `__body` `__description` `__dot` `__end` `__label` `__link` `__link--unread` `__start` |
 | `Object` | `.plus-object` | `--12` `--16` `--blue` `--green` `--magenta` `--orange` `--teal` `--yellow` |  |
