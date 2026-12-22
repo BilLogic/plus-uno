@@ -366,8 +366,8 @@ export const Tag = ({
             {label}
         </span>
     );
-    // The span around a removable tag has no name of its own, so its words name it to an agent.
-    const isNamedByLabel = isRemovable && !isControl;
+    // The span around a removable tag, or a disabled link, has no name of its own, so its words name it to an agent.
+    const isNamedByLabel = !isControl && (isRemovable || isLink);
     const labelNode = isControl ? labelSpan : withTooltip(isNamedByLabel ? <AgentLabel render={labelSpan} /> : labelSpan);
 
     /*

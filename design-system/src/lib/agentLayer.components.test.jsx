@@ -256,6 +256,7 @@ describe('agent layer across PLUS components', () => {
             <div>
                 <Tag href="/subjects/art" isRemovable onClick={onOpen}>Art</Tag>
                 <Tag isRemovable disabled>Music</Tag>
+                <Tag href="/subjects/drama" disabled>Drama</Tag>
             </div>
         );
         const both = agent.snapshot();
@@ -263,7 +264,8 @@ describe('agent layer across PLUS components', () => {
         expect(link).toMatchObject({ component: 'tag', href: '/subjects/art', actions: ['press', 'remove'] });
         await agent.act({ steps: [{ ref: link.ref, action: 'press', args: [] }] });
         expect(onOpen).toHaveBeenCalledTimes(1);
-        expect(both.find((item) => item.text === 'Music')).toMatchObject({ disabled: true, actions: [] });
+        expect(both.find((item) => item.label === 'Music')).toMatchObject({ disabled: true, actions: [] });
+        expect(both.find((item) => item.label === 'Drama')).toMatchObject({ href: '/subjects/drama', disabled: true, actions: [] });
     });
 
     it('FileItem exposes state, remove/retry actions, delete confirmation, and disabled behavior', async () => {
