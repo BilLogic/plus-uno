@@ -267,7 +267,7 @@ The Frame decides what docks from its own width, not the window's, through one l
 - **Narrow Frames** hold one layer open at a time: opening the Sidebar closes the panel, and opening the panel closes the Sidebar.
 - **Modals.** Opening a Modal closes a peeking or floating Sidebar, and a docked Sidebar stays. While a Modal is open the Sidebar does not peek, and Escape closes the Modal only. A Modal leaves the panel open under its Blanket.
 
-Docked, the panel meets the Page at a hairline. Its splitter resizes it from 320 to 640, but never past what keeps 720 beside a docked Sidebar. The width and whether the panel is open are kept for the tab.
+Docked, the panel meets the Page at a hairline. Its splitter resizes it from 320 to 640, but never past what keeps 720 beside a docked Sidebar. Escape cancels a resize and leaves the panel open. The width and whether the panel is open are kept for the tab.
 
 </div>
 
@@ -377,7 +377,7 @@ Elevation and fills follow <DocsLink id="foundations-visual-elevation-overview">
 - A peeking or floating Sidebar closes on Escape, and focus returns to the toggle. An overlay Panel closes on Escape too; focus returns to what opened it if focus was in the Panel or nowhere, and otherwise stays where it is. A docked AI panel takes focus when it opens and closes on Escape from inside it; it leaves the Page's own Escape alone, and focus returns to what opened it. One press is enough while a Tooltip inside the Frame shows: a press from inside the Panel closes the Panel, any other closes the Sidebar, or the Panel when no Sidebar floats. A menu, popup or inline detail the user opened closes on the first press, and the Sidebar or Panel on the next.
 - Docked, the AI panel is a complementary landmark named by `panelLabel`, after the Page in reading order. It takes focus when it opens, in its prompt field first, except when it was already open as the Frame mounted. Below `FRAME_LAYOUT.dockMin` it is a Modal-style layer: focus moves to its first control, Tab stays inside it, the Page and the Sidebar under it are inert, and closing returns focus to what opened it.
 - A page that scrolls but holds nothing to focus is itself a tab stop, so a keyboard can scroll it. It draws the focus ring inside its edge, and gives the stop up as soon as the page holds a control.
-- The splitter is a vertical separator named "Resize panel" that reports its width. The left arrow widens the panel by 16 and the right arrow narrows it, 64 with Shift; Home and End go to the narrowest and the widest.
+- The splitter is a vertical separator named "Resize panel" that reports its width. The left arrow widens the panel by 16 and the right arrow narrows it, 64 with Shift; Home and End go to the narrowest and the widest. Escape during a drag, or while one of these keys is held, puts the width back and keeps the panel open. Once the pointer or key is up, the width stays and Escape closes the panel.
 - A multi-step task's steps are a list named "Steps" in the Sidebar's navigation; the current step is marked, a done step is named "Done", and an off step is not pressable. The footer's buttons follow the body in the tab order.
 
 </div>
