@@ -8,7 +8,7 @@ import { SESSIONS_PAGE, SUPERVISOR } from '@/flows/toolkit/fixtures.js';
 import { callOffShape, callOffTag } from '@/flows/toolkit/sessions/callOff.js';
 import CallOffMenu from '@/flows/toolkit/sessions/CallOffMenu.jsx';
 import CallOffModal from '@/flows/toolkit/sessions/CallOffModal.jsx';
-import { TipTag } from '@/flows/toolkit/sessions/describedControls.jsx';
+import { TipTag } from '@/flows/shared/describedControls.jsx';
 import FillInFlag, { TAKE_FILL_IN_FLAGS } from '@/flows/toolkit/sessions/FillInFlag.jsx';
 import * as stories from './CallOffModal.stories.jsx';
 

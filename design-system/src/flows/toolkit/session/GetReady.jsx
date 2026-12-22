@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Icon, Section } from '@/components';
 
 import { JOIN_AND_RECORD_STEPS } from '../fixtures.js';
-import { DescribedButton, DescribedText } from '../sessions/describedControls.jsx';
+import { DescribedButton, DescribedText } from '@/flows/shared/describedControls.jsx';
 import ChecklistRow from './ChecklistRow.jsx';
 
 const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });

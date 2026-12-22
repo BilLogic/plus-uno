@@ -23,7 +23,7 @@ import { dayOf, toDate } from './slotDates.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
-import { DescribedButton, DescribedText, TipTag } from './describedControls.jsx';
+import { DescribedButton, DescribedText, TipTag } from '@/flows/shared/describedControls.jsx';
 import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
 import { scheduleOf, shiftWeek, weekOfNow } from './weekGrid.js';
 

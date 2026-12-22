@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Button, ButtonItem, DropdownMenu, Heading, IconButton, PageHeader, Popup } from '@/components';
 
-import { TipTag } from '../sessions/describedControls.jsx';
+import { TipTag } from '@/flows/shared/describedControls.jsx';
 
 /** The ways to get help the Need help? popup lists, in its order: where to ask, and what each route does. */
 export const HELP_ROWS = [

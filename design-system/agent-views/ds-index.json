@@ -47004,6 +47004,15 @@
 					"values": null,
 					"description": "Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0.",
 					"deprecated": null
+				},
+				{
+					"name": "toggleable",
+					"type": "bool",
+					"required": false,
+					"default": "false",
+					"values": null,
+					"description": "A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button.",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -47028,7 +47037,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/messaging/Tooltip/Tooltip.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/messaging/Tooltip/Tooltip.stories.jsx` — Placements, Interactive, Overview, Rest, Hovered, Pressed, Focused, Disabled, ShowHandedBack, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, Overflow, MotionOpenClose, MotionReduced, SayWhatControlDoes, KeepToOneLine, InteractiveContentInPopup\n",
+					"**Stories:** `design-system/src/components/messaging/Tooltip/Tooltip.stories.jsx` — Placements, Interactive, Overview, Rest, Hovered, Pressed, Focused, Disabled, ShowHandedBack, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, Overflow, MotionOpenClose, MotionReduced, SayWhatControlDoes, Toggletip, KeepToOneLine, InteractiveContentInPopup\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/messaging/Tooltip/Tooltip.mdx`\n",
 					"\n",
@@ -47120,7 +47129,12 @@
 					"  it. That is a description, which is why an `IconButton` still needs its own\n",
 					"  `label`.\n",
 					"- **Touch has no hover.** On a touch device the tooltip is absent, so never let\n",
-					"  it carry the only copy of anything.\n",
+					"  it carry the only copy of anything. A toggletip (below) opens on a press, so\n",
+					"  a tablet shows it.\n",
+					"- **The trigger is named.** ui-sdk warns when a trigger has no role or name: a\n",
+					"  plain `<span>` or `<div>` is never named by the text inside it, so a screen\n",
+					"  reader is told of no tip. Put the tooltip on the control, or on the `Icon`\n",
+					"  with its `label`, not on a wrapper around them.\n",
 					"- **No Escape or focus stop.** There is no way to move focus into the tooltip,\n",
 					"  so its content must stay non-interactive.\n",
 					"\n",
@@ -47136,6 +47150,22 @@
 					"// Correct — name the control, then describe it.\n",
 					"<Tooltip text=\"Moves this session out of the active list\">\n",
 					"  <IconButton appearance=\"primary\" icon=\"box-archive\" label=\"Archive session\" />\n",
+					"</Tooltip>\n",
+					"```\n",
+					"\n",
+					"### Text or a tag that says more is a toggletip.\n",
+					"\n",
+					"```jsx\n",
+					"// Incorrect — a span that takes focus has no role, so a screen reader reads\n",
+					"// neither its name nor the tip.\n",
+					"<Tooltip text=\"No need to call off. It does not count against you.\">\n",
+					"  <span tabIndex={0}><StatusTag>Canceled by the school</StatusTag></span>\n",
+					"</Tooltip>\n",
+					"\n",
+					"// Correct — toggleable draws a button around the tag that keeps its look. Its\n",
+					"// press only shows the tip, and reaches no row or card around it.\n",
+					"<Tooltip text=\"No need to call off. It does not count against you.\" toggleable>\n",
+					"  <StatusTag>Canceled by the school</StatusTag>\n",
 					"</Tooltip>\n",
 					"```\n",
 					"\n",
@@ -47208,6 +47238,7 @@
 					"| `open` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |\n",
 					"| `delayShow` | number | `600` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. |\n",
 					"| `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |\n",
+					"| `toggleable` | bool | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -55806,6 +55837,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -55996,6 +56028,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -56158,6 +56191,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -56372,6 +56406,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -56526,6 +56561,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -56735,6 +56771,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -56921,6 +56958,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -57111,6 +57149,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -57270,6 +57309,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -57407,6 +57447,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -57597,6 +57638,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -57811,6 +57853,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -72142,6 +72185,7 @@
 				"Tag",
 				"TextArea",
 				"TextField",
+				"Tooltip",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -72316,7 +72360,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`, `Table`\n",
-					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`\n"
+					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},

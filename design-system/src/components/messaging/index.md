@@ -54,7 +54,7 @@ authored half, counted rather than assumed.
 | [NotificationItem](NotificationItem/index.md) | 13 | ✅ | ✅ | ✅ |
 | [SectionMessage](SectionMessage/index.md) | 10 | ✅ | ✅ | ✅ |
 | [Spotlight](Spotlight/index.md) | 12 | ✅ | ✅ | ✅ |
-| [Tooltip](Tooltip/index.md) | 9 | ✅ | ✅ | ✅ |
+| [Tooltip](Tooltip/index.md) | 10 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 9/9 (100%) · Correct/incorrect 9/9 (100%) · Accessibility 9/9 (100%)
 
