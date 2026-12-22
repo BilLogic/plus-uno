@@ -809,7 +809,9 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   for (const rel of tracked) {
     if (self.has(rel) || history.some((root) => rel.startsWith(root))) continue;
     const abs = path.join(repoRoot, rel);
-    if (!fs.existsSync(abs) || fs.statSync(abs).size > 2_000_000) continue;
+    // A link is skipped: what it leads to is tracked under its own path, or belongs to a package.
+    const stat = fs.lstatSync(abs, { throwIfNoEntry: false });
+    if (!stat?.isFile() || stat.size > 2_000_000) continue;
     const src = fs.readFileSync(abs, 'utf8');
     if (src.includes('\u0000')) continue;
     for (const { folder, re } of paths) {

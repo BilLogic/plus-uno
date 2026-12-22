@@ -85,7 +85,7 @@ A block with nothing to show prints a gap row ("No states declared") rather than
 3. If you think it is a container, it must pass both halves of the container check (ADR-056): it draws its own box, and it takes different kinds of things. Otherwise it goes by its main job, and a group of one kind sits with that kind.
 4. One docs page per part. A sub-part (Menubar, Link preview) is a section of its parent's page, not a page of its own.
 5. No component shares a name with a chart, a pattern or an AI part. "Waterfall" beside "Waterfall chart" is two names; the same word twice is a clash, unless `sharedNames` in `scripts/exceptions.json` records why.
-6. Add its search words to `design-system/agent-views/_aliases.json`.
+6. Add its search words to `design-system/agent-views/_aliases.json`, and if it is interactive, its row to `docs/engineering/ui-sdk-parts.md`.
 7. Run `npm run regenerate`, never hand-edit a generated file, and pass `npm run check:harness`. `check:storybook-categories` enforces steps 2 and 5 and names each miss.
 
 ### Adding a Flow

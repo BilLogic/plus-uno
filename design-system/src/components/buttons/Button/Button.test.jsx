@@ -97,6 +97,18 @@ describe('Button', () => {
         expect(onClick).not.toHaveBeenCalled();
     });
 
+    it('stays focusable while disabled when focusableWhenDisabled is set, and still takes no press', () => {
+        const onClick = vi.fn();
+        render(<Button disabled focusableWhenDisabled text="Off" onClick={onClick} />);
+        const button = screen.getByRole('button');
+        expect(button).not.toHaveAttribute('disabled');
+        expect(button).toHaveAttribute('aria-disabled', 'true');
+        button.focus();
+        expect(button).toHaveFocus();
+        fireEvent.click(button);
+        expect(onClick).not.toHaveBeenCalled();
+    });
+
     it('marks the button selected and pressed when isSelected is set', () => {
         render(<Button isSelected text="Grid" />);
         const button = screen.getByRole('button');
