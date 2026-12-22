@@ -1,6 +1,9 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import { describe, expect, it, vi } from 'vitest';
+import { Modal } from '@/components';
 import InlineEdit, { INLINE_EDIT_SPACINGS } from '.';
 import InlineEditableTextfield from '@/components/forms-and-inputs/InlineEditableTextfield';
 
@@ -44,8 +47,6 @@ describe('InlineEdit spacing', () => {
     });
 });
 
-// The editor's keys and blur are hand-written: ui-sdk has no inline-edit
-// part. These hold them.
 describe('InlineEdit keyboard', () => {
     const setup = (props = {}) => {
         const onConfirm = vi.fn();
@@ -91,8 +92,9 @@ describe('InlineEdit keyboard', () => {
 
     it('confirms when focus leaves the editor, unless keepEditViewOpenOnBlur', async () => {
         const { onConfirm, input } = setup();
+        fireEvent.change(input, { target: { value: 'Grace' } });
         fireEvent.blur(input, { relatedTarget: document.body });
-        await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('Ada'));
+        await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('Grace'));
     });
 
     it('keeps focus in the field when a button is pressed, so the press is not a blur', () => {
@@ -127,5 +129,166 @@ describe('InlineEdit while an input method is composing', () => {
         expect(fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter', ...init })).toBe(true);
         await Promise.resolve();
         expect(onConfirm).not.toHaveBeenCalled();
+    });
+});
+
+describe('InlineEdit on ui-sdk', () => {
+    const name = (text) => screen.getByRole('button', { name: `Display name ${text}` });
+    const Field = ({ onConfirm, ...props }) => {
+        const [value, setValue] = React.useState('Ada');
+        return (
+            <InlineEdit
+                label="Display name"
+                defaultValue={value}
+                readView={() => value}
+                editView={({ id, value: draft, onChange, validationMessage }) => (
+                    <>
+                        <input id={id} value={draft ?? ''} onChange={onChange} />
+                        {validationMessage && <p role="alert">{validationMessage}</p>}
+                    </>
+                )}
+                onConfirm={async (next) => { await onConfirm?.(next); setValue(next); }}
+                {...props}
+            />
+        );
+    };
+
+    it.each(['{Enter}', '{F2}', ' '])('opens from the keyboard with %s, the text selected', async (key) => {
+        const user = userEvent.setup();
+        const onEdit = vi.fn();
+        render(<Field onEdit={onEdit} />);
+        await user.tab();
+        expect(name('Ada')).toHaveFocus();
+        await user.keyboard(key);
+        const input = screen.getByRole('textbox');
+        expect(input).toHaveFocus();
+        expect(input).toHaveValue('Ada');
+        expect([input.selectionStart, input.selectionEnd]).toEqual([0, 3]);
+        expect(onEdit).toHaveBeenCalledTimes(1);
+    });
+
+    it('a letter typed on the read view does not open it or replace the text', async () => {
+        const user = userEvent.setup();
+        render(<Field />);
+        await user.tab();
+        await user.keyboard('g');
+        expect(name('Ada')).toHaveFocus();
+    });
+
+    it.each([['Enter', '{Enter}'], ['leaving', '{Tab}{Tab}{Tab}']])('ends an unchanged edit on %s without saving it again', async (_, keys) => {
+        const user = userEvent.setup();
+        const onConfirm = vi.fn();
+        const validate = vi.fn(() => 'No.');
+        render(<Field onConfirm={onConfirm} validate={validate} />);
+        await user.click(name('Ada'));
+        await user.keyboard(keys);
+        await waitFor(() => expect(name('Ada')).toBeInTheDocument());
+        expect(onConfirm).not.toHaveBeenCalled();
+        expect(validate).not.toHaveBeenCalled();
+    });
+
+    it('Tab reaches Confirm and Cancel, then leaves and saves', async () => {
+        const user = userEvent.setup();
+        const onConfirm = vi.fn();
+        render(<><Field onConfirm={onConfirm} /><button type="button">Next</button></>);
+        await user.click(name('Ada'));
+        await user.keyboard('Grace{Tab}');
+        expect(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+        expect(onConfirm).not.toHaveBeenCalled();
+        await user.tab();
+        await waitFor(() => expect(name('Grace')).toBeInTheDocument());
+        expect(onConfirm.mock.calls).toEqual([['Grace']]);
+        expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+    });
+
+    it('keeps a refused value, says why, and puts focus back in the field', async () => {
+        const user = userEvent.setup();
+        const onConfirm = vi.fn();
+        render(<Field onConfirm={onConfirm} validate={(next) => (next.trim() ? undefined : 'Enter a name.')} />);
+        await user.click(name('Ada'));
+        await user.clear(screen.getByRole('textbox'));
+        await user.click(screen.getByRole('button', { name: 'Confirm' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Enter a name.');
+        expect(screen.getByRole('textbox')).toHaveFocus();
+        await user.keyboard('Grace');
+        expect(screen.queryByRole('alert')).toBeNull();
+        await user.keyboard('{Enter}');
+        await waitFor(() => expect(name('Grace')).toHaveFocus());
+        expect(onConfirm.mock.calls).toEqual([['Grace']]);
+    });
+
+    it('saves once while a save is on its way, and Escape waits for it', async () => {
+        const user = userEvent.setup();
+        let finish;
+        const onConfirm = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+        const onCancel = vi.fn();
+        render(<Field onConfirm={onConfirm} onCancel={onCancel} />);
+        await user.click(name('Ada'));
+        await user.keyboard('Grace{Enter}{Enter}{Escape}');
+        expect(onConfirm).toHaveBeenCalledTimes(1);
+        expect(onCancel).not.toHaveBeenCalled();
+        expect(screen.getByRole('textbox')).toBeInTheDocument();
+        finish();
+        await waitFor(() => expect(name('Grace')).toHaveFocus());
+    });
+
+    it('leaves focus where the person moved it while a save was on its way', async () => {
+        const user = userEvent.setup();
+        let finish;
+        render(<><Field onConfirm={() => new Promise((resolve) => { finish = resolve; })} /><button type="button">Next</button></>);
+        await user.click(name('Ada'));
+        await user.keyboard('Grace{Enter}');
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        finish();
+        await waitFor(() => expect(name('Grace')).toBeInTheDocument());
+        expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+    });
+
+    it('stays open with the reason when saving fails', async () => {
+        const user = userEvent.setup();
+        render(<Field onConfirm={() => Promise.reject(new Error('That name is taken.'))} />);
+        await user.click(name('Ada'));
+        await user.keyboard('Grace{Enter}');
+        expect(await screen.findByRole('alert')).toHaveTextContent('That name is taken.');
+        expect(screen.getByRole('textbox')).toHaveValue('Grace');
+    });
+
+    it('Escape cancels the edit and leaves the Modal around it open', async () => {
+        const user = userEvent.setup();
+        const onOpenChange = vi.fn();
+        render(<Modal open onOpenChange={onOpenChange} title="Profile"><Field /></Modal>);
+        await user.click(await screen.findByRole('button', { name: 'Display name Ada' }));
+        await user.keyboard('Grace{Escape}');
+        await waitFor(() => expect(name('Ada')).toHaveFocus());
+        expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('starts open in the field, and Enter there saves', async () => {
+        const user = userEvent.setup();
+        const onConfirm = vi.fn();
+        render(<Field startWithEditViewOpen onConfirm={onConfirm} />);
+        expect(screen.getByRole('textbox')).toHaveFocus();
+        await user.keyboard('Grace{Enter}');
+        await waitFor(() => expect(name('Grace')).toHaveFocus());
+        expect(onConfirm.mock.calls).toEqual([['Grace']]);
+    });
+});
+
+describe('InlineEdit for an agent', () => {
+    it('is found by its label, whatever its value says', async () => {
+        const agent = createAgent();
+        const names = vi.fn();
+        render(
+            <>
+                <InlineEditableTextfield label="Nickname" defaultValue="Name" onConfirm={(next) => names('nickname', next)} />
+                <InlineEditableTextfield label="Name" defaultValue="Nickname" onConfirm={(next) => names('name', next)} />
+            </>,
+        );
+        const steps = [['change', ['Grace']], ['confirm', []]].map(([action, args]) => ({ ref: 'Name', action, args }));
+        const result = await agent.act({ steps });
+        expect(result.ok, JSON.stringify(result.error)).toBe(true);
+        await waitFor(() => expect(names.mock.calls).toEqual([['name', 'Grace']]));
     });
 });
