@@ -189,7 +189,7 @@ Use `DatePicker` for a single date or a date range typed or chosen from a popup 
 
 ### Let the field check what people type.
 
-People can type the date in five ways: 10/21/2026, 10-21-2026, 10212026, 2026-10-21 or Oct 21, 2026, with the year in four digits. 10.11.2026 is refused: people who write dots mean November 10, not October 11. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
+People can type the date in five ways: 10/21/2026, 10-21-2026, 10212026, 2026-10-21 or Oct 21, 2026, with the year in four digits. A date with dots is refused, because people who write dots put the day first. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
 
 ```jsx
 <DatePicker
