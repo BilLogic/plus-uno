@@ -784,7 +784,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 - The Modal is a dialog named by its title, which is its h1; a Section inside opens at h2. A Modal with a custom header needs its own name.
 - Focus moves into the Dialog on open (to the first input or control) and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. A confirm (`type="confirm"`) is an `alertdialog`: a screen reader reads its title, then its description and body, as it opens. Its focus starts on `secondaryButton`, or in a custom footer on the one button that isn't drawn as an action (Primary, Warning, Danger) or marked with `data-agent-confirm`. When more than one is left, or none, it starts on Close. Enter then never presses the button drawn as the action, but it does press the secondary: draw a secondary that loses something, such as "Leave without saving", in Danger, and focus starts on Close. Escape and Close cancel it; a press on the Blanket does nothing. When an open Modal turns into a confirm, its title is announced and focus moves to the safe choice. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
 - Set `type="confirm"` on every Modal whose buttons answer the question in its title. A question an agent must not answer also marks its action with `data-agent-confirm`: an agent can read the confirm and cancel it, and runs the action only when a person allows it.
-- A body that scrolls is a tab stop. With tabs, Left and Right move between tabs and the panel is named by its tab.
+- A body that scrolls and holds no control is a tab stop; otherwise Tab goes to its controls. With tabs, Left and Right move between tabs and the panel is named by its tab.
 - A blocked submit announces the first error; the color, icon, message and focus move carry it.
 - Close is named "Close". The Danger button in a type-the-name confirm stays disabled until the name matches, and the caption carries the reason.
 
@@ -796,8 +796,9 @@ Don't: Render a bare `Dialog` over page content on your own.
   `aria-labelledby`: the panel reads as its own page. The `description`
   describes it, through `aria-describedby`. A `Dialog` with no title takes
   `ariaLabel`.
-- **A body that scrolls is focusable.** Once the content runs past the cap, the
-  body gets `tabIndex={0}` so a keyboard user can scroll it.
+- **A keyboard can scroll the body.** Once the content runs past the cap, Tab
+  goes to the controls in the body and the arrow keys scroll from there. A body
+  with no control is a tab stop itself.
 - **Loading is announced as busy.** `loading` sets `aria-busy` on the body while
   the skeleton bars stand in for it.
 - **`Dialog` has no Blanket, focus trap or Escape handling.** Use

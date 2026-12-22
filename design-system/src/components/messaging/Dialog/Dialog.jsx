@@ -6,6 +6,7 @@ import FooterActions from '@/components/buttons/FooterActions';
 import Skeleton from '@/components/progress-and-loading/Skeleton';
 import Tabs from '@/components/navigation/Tabs';
 import { HeadingLevelContext } from '@/lib/headingLevel';
+import { ScrollRegion } from '@/lib/ScrollRegion';
 import DialogStep, { DialogStepContext } from './DialogStep';
 // The body scrolls on the system's own thin scrollbar.
 import '@/components/utilities/ScrollBar/ScrollBar.scss';
@@ -61,25 +62,6 @@ const resolveDialogWidth = (width) => {
 
     return null;
 };
-
-/**
- * True while an element's content is taller than its box.
- * A body that scrolls has to be a tab stop so a keyboard can scroll it.
- */
-function useOverflows(el, loading, tabKey) {
-    const [overflows, setOverflows] = useState(false);
-    useLayoutEffect(() => {
-        if (!el) return undefined;
-        const measure = () => setOverflows(el.scrollHeight > el.clientHeight);
-        measure();
-        if (typeof ResizeObserver === 'undefined') return undefined;
-        const observer = new ResizeObserver(measure);
-        observer.observe(el);
-        if (el.firstElementChild) observer.observe(el.firstElementChild);
-        return () => observer.disconnect();
-    }, [el, loading, tabKey]);
-    return overflows;
-}
 
 /**
  * Controlled/uncontrolled tab state when `tabs` is supplied.
@@ -145,13 +127,7 @@ const Dialog = React.forwardRef(({
     const bodyRef = useRef(null);
     const step = useContext(DialogStepContext);
     const isAsking = Boolean(step);
-    const [bodyEl, setBodyEl] = useState(null);
     const tabState = useDialogTabs(tabs, { activeTab, defaultActiveTab, onTabChange });
-
-    const setRefs = (node) => {
-        bodyRef.current = node;
-        setBodyEl(node);
-    };
 
     useLayoutEffect(() => {
         if (bodyRef.current) bodyRef.current.scrollTop = 0;
@@ -165,8 +141,6 @@ const Dialog = React.forwardRef(({
 
     const hasFooter = showBottomButtons && Boolean(footer || primaryButton || secondaryButton);
     const bodyOnly = !header && !title && !description && !headerActions && !tabState && !showBottomButtons;
-    const overflows = useOverflows(bodyEl, loading, tabState?.current);
-    const bodyScrolls = height === 'fill' || overflows;
 
     const classes = [
         'plus-dialog',
@@ -197,7 +171,7 @@ const Dialog = React.forwardRef(({
 
     const bodyAriaProps = tabState
         ? { role: 'tabpanel', id: panelId, 'aria-labelledby': tabId(tabState.current), tabIndex: 0 }
-        : { id: bodyId, tabIndex: bodyScrolls ? 0 : undefined };
+        : { id: bodyId };
 
     const headerRow = header ? (
         <div className="plus-dialog-header plus-dialog-header-custom" hidden={isAsking}>{header}</div>
@@ -292,8 +266,8 @@ const Dialog = React.forwardRef(({
                     </>
                 )}
 
-                <div
-                    ref={setRefs}
+                <ScrollRegion
+                    ref={bodyRef}
                     className="plus-dialog-body plus-scrollbar"
                     hidden={isAsking}
                     onScroll={(event) => { if (event.target === event.currentTarget) scrolledTo.current = event.currentTarget.scrollTop; }}
@@ -318,7 +292,7 @@ const Dialog = React.forwardRef(({
                             )}
                         </div>
                     )}
-                </div>
+                </ScrollRegion>
 
                 {hasFooter && (
                     <>

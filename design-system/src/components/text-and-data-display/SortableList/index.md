@@ -36,7 +36,7 @@ Write concise labels that scan quickly while dragging or counting positions.
 ## Accessibility
 
 - **Keyboard announcements.** Each step of picking up, moving, dropping, or canceling announces the item label and position through ui-sdk's live region.
-- **Removal announcement and focus.** Removing a row announces that the item was removed and moves focus to the next enabled remove button (or previous, or the list itself if none remain).
+- **Removal announcement and focus.** Removing a row announces that the item was removed and moves focus to the next enabled remove button (or previous, or the list itself if none remain). A key held down removes one row.
 - **Agents.** The `sortable-list` agent entry exposes the list label, `value` (ordered ids), `items` (`value`, `label`, `disabled`), and `move` and `remove` actions.
 
 ## Related

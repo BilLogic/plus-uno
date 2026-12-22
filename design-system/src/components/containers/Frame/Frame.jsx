@@ -16,7 +16,7 @@ import { PageWidthContext } from '@/lib/pageWidth';
 import { PanelControlContext } from './PanelControl';
 import PanelSplitter from './PanelSplitter';
 import { useOwnWidth } from './useOwnWidth';
-import { useScrollTabStop } from './useScrollTabStop';
+import { ScrollRegion } from '@/lib/ScrollRegion';
 import { FRAME_LAYOUT, clamp, dockedPanelMax, panelCanDock, resolveFrameLayout } from './frameLayout';
 import './Frame.scss';
 
@@ -153,7 +153,6 @@ const Frame = ({
     ...props
 }) => {
     const frameRef = useRef(null);
-    const surfaceRef = useRef(null);
     const toggleRef = useRef(null);
     const closeRef = useRef(null);
     // Set by a toggle press or the shortcut: focus follows to the toggle that is left.
@@ -170,8 +169,6 @@ const Frame = ({
     const panelOpenerRef = useRef(null);
     const panelLeaveTimer = useRef(null);
     const frameWidth = useOwnWidth(frameRef);
-    // A page that scrolls and holds nothing to Tab to is itself a tab stop.
-    const surfaceTabIndex = useScrollTabStop(surfaceRef, surfaceDirect);
     const setPanelNode = useCallback((el) => {
         panelRef.current = el;
         setPanelNodeState(el);
@@ -738,8 +735,6 @@ const Frame = ({
         </div>
     ) : null;
 
-    const SurfaceTag = surfaceDirect ? 'main' : 'div';
-
     const panelDrawer = makePanelDrawer();
     const drawSidebar = (theirs) => sidebarPanel(true, !raised, raisedEnteringRef.current, theirs);
 
@@ -782,7 +777,7 @@ const Frame = ({
                 <div className="plus-frame__row">
                     {dockedPresent && hasSidebar ? sidebarPanel(false, !docked, dockedEnteringRef.current) : null}
                     {/* With an overlay Panel open the Page is out of reach for keyboards too. */}
-                    <SurfaceTag ref={surfaceRef} tabIndex={surfaceTabIndex} className="plus-frame__surface" inert={panelModal}>
+                    <ScrollRegion as={surfaceDirect ? 'main' : 'div'} className="plus-frame__surface" inert={panelModal}>
                         {(() => {
                             const body = surfaceDirect ? children : (
                                 <Content
@@ -800,7 +795,7 @@ const Frame = ({
                             if (ownToggle) return <>{pageHead}<AreaStage areaKey={areaKey}>{body}</AreaStage></>;
                             return <AreaStage areaKey={areaKey}>{pageHead}{body}</AreaStage>;
                         })()}
-                    </SurfaceTag>
+                    </ScrollRegion>
                     {/* The row's last child in every state, so docking or overlaying never remounts the Panel's content. */}
                     <Dialog
                         open={panelShown || panelPeekShown}

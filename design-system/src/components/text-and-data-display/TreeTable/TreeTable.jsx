@@ -173,6 +173,8 @@ const TreeTable = ({
         const { id: ignoredId, className: rootClass, ...tableAttrs } = rootProps;
         return (
             <TableShell
+            // Right and Left open and close rows, so the scroll region needs a stop where they scroll.
+            ownTabStop
                 tableProps={{
                     ...tableAttrs,
                     role: 'treegrid',

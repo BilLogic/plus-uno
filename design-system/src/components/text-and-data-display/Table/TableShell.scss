@@ -47,6 +47,8 @@
     --plus-table-shell-row-state: transparent;
 
     width: 100%;
+    // A cell's content that reaches past the last row must not make the region scroll up and down.
+    overflow-y: clip;
     // Separate borders, so a sticky cell carries its own rule as it moves; a
     // collapsed border belongs to the table and stays behind.
     border-collapse: separate;
