@@ -1,6 +1,6 @@
 ---
 embodiment: ide
-summary: ui-sdk (@ui-sdk/core and @ui-sdk/react, pinned) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; supersedes ADR-037 and ADR-046 (2026-12-19)
+summary: ui-sdk (@ui-sdk/core and @ui-sdk/react) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; supersedes ADR-037 and ADR-046 (2026-12-19)
 status: active
 verified: 2026-12-21
 ---
@@ -22,5 +22,7 @@ verified: 2026-12-21
 **Amendment (2026-12-22): hand-written behavior moves too.** An audit found components that still carry their own behavior where ui-sdk ships it, among them `FileUpload`, `Pagination` and the Panel splitter in `Frame`. Bill decided that all of it moves, including what works today, so the library has one behavior layer to maintain. The cost accepted is rework, and some risk, on parts nobody has complained about. Custom code stays where ui-sdk has no equivalent, or where a recorded decision needs it, such as overlays staying out of the browser's top layer.
 
 **Amendment (2026-12-22): the same order at every level.** Everything is PLUS-branded, with ui-sdk as the foundation underneath wherever it applies: components, patterns, Screens, Flows and prototypes. In order: the PLUS component, a PLUS-styled piece on a ui-sdk part where PLUS has none, a primitive from `@ui-sdk/core` where neither has it. This replaces the rule that product code never imports ui-sdk. A piece built this way joins the design system on its second use, with Bill's approval. During the migration, where ui-sdk's version is worse than PLUS's (a person loses something they can do today, or meets a bug with no workaround), PLUS's stays, the PR records why and the work carries on; that replaces "stop and ask" above. The cost accepted is that a one-off piece can be copied before its second use is noticed.
+
+**Amendment (2026-12-22): everyone building here uses ui-sdk, and PLUS wins on conflict.** One rule covers the design system, Parts, Screens, Flows and prototypes, for people and agents: use the PLUS component if one exists; otherwise use ui-sdk directly, styled as PLUS. ui-sdk's own skill is the method for everyone, and where it and PLUS disagree, PLUS wins. The rule is stated in full in `docs/engineering/ui-sdk.md` § Pick the path, and other docs point there, because they had come to disagree. Newer versions of ui-sdk are accepted: each arrives as its own pull request, is verified, and then merges. That replaces keeping one exact version between migration stages, in the Decision and the Trade-off above. The cost accepted is reviewing ui-sdk's changes more often.
 
 — Bill, Dec 2026, approving ui-sdk after the Calendar gate.
