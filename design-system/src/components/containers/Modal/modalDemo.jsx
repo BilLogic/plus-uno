@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { Button, FooterActions, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, ProgressTracker, Section, SectionMessage, Skeleton, TextField } from '@/components';
 import Modal from './Modal.jsx';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { stepItems } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { FormFields, FILLED } from '@/storybook-docs/patterns/Forms/formHosts.jsx';
 import { typeStyle } from '../../../storybook-docs/lib/type-style.js';

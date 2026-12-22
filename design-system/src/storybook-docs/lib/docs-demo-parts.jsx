@@ -3,10 +3,10 @@ import { Breadcrumb, Sidebar, Frame } from '@/components';
 import { typeStyle } from './type-style.js';
 
 /**
- * Story chrome shared by the template stories: a demo caption, a dashed
+ * Story chrome shared by the container stories: a demo caption, a dashed
  * content slot, and the app frame with the PLUS Sidebar and a breadcrumb in it.
  * Every color is a `--ds-*` token, so the chrome follows the color modes
- * with the templates it frames.
+ * with the containers it frames.
  */
 
 /** A demo's caption: a group name above an example, in the subtle text color. */

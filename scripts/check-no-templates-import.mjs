@@ -34,7 +34,7 @@ export const HISTORICAL_EXEMPTIONS = Object.freeze({
 const SEARCHED = /\.(?:jsx?|tsx?|mjs|cjs|mdx?|scss|css|sh|json|jsonl|ts|yml|yaml|html)$/;
 const RETIRED_SPEC = `@/${'templates'}`;
 const RETIRED_DIR = `src/${'templates'}`;
-// The alias (as an import or in prose) and the old folder path. `storybook-docs/templates` and `agent-views/templates` are other folders and do not match.
+// The alias (as an import or in prose) and the old folder path. `agent-views/templates` is another folder and does not match.
 const TEMPLATES_REF = new RegExp(`(?<![\\w/.-])${RETIRED_SPEC}(?![\\w-])|(?<![\\w-])${RETIRED_DIR}(?![\\w-])`, 'g');
 const NL = String.fromCharCode(10);
 

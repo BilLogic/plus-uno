@@ -163,7 +163,7 @@ function renderTokensDoc() {
     tokensDoc += `The Size and Border scales (spacing / foundations): heights, widths, and the Icon, Image, Item, Row, Label and Field sizes.\n\n`;
     tokensDoc += "```css\n" + scaleFoundations + "\n```\n\n";
     tokensDoc += `## Frame and Layer Tokens\n`;
-    tokensDoc += `The templates on the page frame, per breakpoint: page, section, card, table, overlay, modal, popup.\n\n`;
+    tokensDoc += `The containers on the page frame, per breakpoint: page, section, card, table, overlay, modal, popup.\n\n`;
     tokensDoc += "```css\n" + frameLayerTokens + "\n```\n\n";
     tokensDoc += `## Type Scale\n`;
     tokensDoc += `The text styles, generated from Figma: \`font: var(--heading-lg)\`. A button or tab label is \`--body-default\` with \`font-weight: var(--type-weight-medium)\`; there is no button style.\n\n`;

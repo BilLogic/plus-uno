@@ -10,7 +10,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import { Button } from '@/components';
 import SectionMessage, { SECTION_MESSAGE_ICONS, SECTION_MESSAGE_APPEARANCES } from './SectionMessage';
 import { iconClass } from '../../../lib/icon';
-import { DemoLabel } from '@/storybook-docs/lib/template-demo';
+import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_TUTOR, LONG_TOPIC, LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 const ICON_TOKEN = {

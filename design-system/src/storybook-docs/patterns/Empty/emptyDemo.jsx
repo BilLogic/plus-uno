@@ -4,7 +4,7 @@ import { Button, EmptyState, Page, Card, Section } from '@/components';
 import { DemoPageHeader, SessionsTable } from '../../../components/containers/Page/pageDemo.jsx';
 import { GonePanel } from '../../../components/containers/Panel/panelDemo.jsx';
 import { ResetExampleButton } from '@/storybook-docs/lib/reset-example.jsx';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { HeaderSearch, SectionActions, categoryFilters } from '@/storybook-docs/lib/section-header.jsx';
 import { StudentsTable, ViewPills } from '@/storybook-docs/lib/view-bar.jsx';
 import { CATEGORIES } from '../Filtering/filteringDemo.jsx';

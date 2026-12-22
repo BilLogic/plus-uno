@@ -27,7 +27,7 @@ function writeFixtureFacts(root, components) {
   );
   writeFileSync(
     join(views, "_inventions.json"),
-    JSON.stringify({ components: [{ not: "Tile", use: ["Card"], why: "a template" }], props: [], tokens: [] }),
+    JSON.stringify({ components: [{ not: "Tile", use: ["Card"], why: "a container" }], props: [], tokens: [] }),
     "utf8",
   );
 }
@@ -36,7 +36,7 @@ function writeFixtureFacts(root, components) {
 function fakeFacts() {
   const answers = {
     Button: { kind: "component", import: "import { Button } from '@/components';", group: "forms", source: "x/Button.jsx", summary: null, aliasOf: null, props: [{ name: "appearance", type: "enum", required: false, default: "primary", values: ["primary", "subtle"], description: "long words", deprecated: null }] },
-    Card: { kind: "template", import: "import { Card } from '@/components';", group: "Card", source: "p/Card.jsx", summary: "A raised container.", aliasOf: null, props: null },
+    Card: { kind: "container", import: "import { Card } from '@/components';", group: "Card", source: "p/Card.jsx", summary: "A raised container.", aliasOf: null, props: null },
   };
   return {
     manifests: {
@@ -49,7 +49,7 @@ function fakeFacts() {
   };
 }
 
-const INVENTIONS = { components: [{ not: "Tile", use: ["Card"], why: "a template" }], props: [], tokens: [] };
+const INVENTIONS = { components: [{ not: "Tile", use: ["Card"], why: "a container" }], props: [], tokens: [] };
 
 describe("the baked DS facts", () => {
   it("keeps what the bot answers with and drops prop descriptions and empty fields", () => {
@@ -63,12 +63,12 @@ describe("the baked DS facts", () => {
         doc: "design-system/src/components/forms/Button/index.md",
         props: [{ name: "appearance", type: "enum", values: ["primary", "subtle"], default: "primary" }],
       },
-      { name: "Card", kind: "template", group: "Card", source: "p/Card.jsx", summary: "A raised container." },
+      { name: "Card", kind: "container", group: "Card", source: "p/Card.jsx", summary: "A raised container." },
     ]);
     assert.deepEqual(baked.barrels, { "@/components": ["BUTTON_SIZES", "Button", "Card"] });
     assert.deepEqual(baked.tokens, [["--stack-md", "semantic", 0, "var(--space-050)", "Gap between items."]]);
     assert.deepEqual(baked.tokenGroups, ["Ladder Semantics"]);
-    assert.deepEqual(baked.inventions.components, [{ not: "Tile", use: ["Card"], why: "a template" }]);
+    assert.deepEqual(baked.inventions.components, [{ not: "Tile", use: ["Card"], why: "a container" }]);
     assert.deepEqual(baked.retired, [["--stack-xl", "--stack-lg"]]);
   });
 

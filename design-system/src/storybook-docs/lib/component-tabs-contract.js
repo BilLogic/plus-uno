@@ -79,7 +79,7 @@ const PATTERNS_ROOT = 'design-system/src/components/containers';
  * `generate:docs-agent-files` writes their Harness files under `agent-views/`.
  */
 const PATTERN_PAGES_ROOT = 'design-system/src/storybook-docs/patterns';
-const CONTAINER_PAGES_ROOT = 'design-system/src/storybook-docs/templates';
+const CONTAINER_PAGES_ROOT = 'design-system/src/storybook-docs/containers';
 const STYLES_ROOT = 'design-system/src/styles';
 const CONTAINER_AGENT_FILES = 'design-system/agent-views/containers';
 const PATTERN_AGENT_FILES = 'design-system/agent-views/patterns';

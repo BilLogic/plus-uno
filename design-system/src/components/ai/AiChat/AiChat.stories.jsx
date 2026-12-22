@@ -11,7 +11,7 @@ import {
     PANEL_STORAGE_KEY,
 } from '@/components';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
-import { slotContent } from '@/storybook-docs/lib/template-demo.jsx';
+import { slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import DocsAiAgent from '@/storybook-docs/chrome/DocsAiAgent';
 import { buildDocsEntries } from '@/storybook-docs/chrome/docsSearch';
 import { MotionPreferenceContext } from '@/lib/motionPreference';

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { render, screen, within } from '@testing-library/react';
 import { expect } from 'vitest';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';
+import { TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
 
 /**
  * Verifies every `<TypeCard to="#..." title="...">` in `mdxPath` resolves to a

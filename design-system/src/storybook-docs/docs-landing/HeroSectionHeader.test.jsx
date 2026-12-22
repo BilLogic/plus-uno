@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { PAINT } from '../illustrations/paint.js';
 import { FilteringHero } from './PatternHeroes.jsx';
-import { SectionHero } from './TemplateHeroes.jsx';
+import { SectionHero } from './ContainerHeroes.jsx';
 
 /**
  * The heroes that draw a Section header draw the three-row header: the title

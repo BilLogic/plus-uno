@@ -8,7 +8,7 @@ import { usePanelControl } from './PanelControl';
 import { useSidebarControl } from '@/lib/sidebarControl';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { FRAME_LAYOUT } from './frameLayout';
-import { BrowserWindow, LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
+import { BrowserWindow, LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { FitStage, ScreenStage, ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { DemoPageHeader } from '../Page/pageDemo.jsx';
 import { expectOverlayExit } from '@/storybook-docs/lib/overlay-motion-plays.js';
@@ -19,7 +19,7 @@ import { MultiStepTask, MultiStepTaskType, TASK_BAR_TOKEN, TASK_STEPS, WINDOW_HE
 import { computedShadow, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
-import { InAppFrame, RECORD_CRUMBS } from '@/storybook-docs/lib/template-demo.jsx';
+import { InAppFrame, RECORD_CRUMBS } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './FrameCases.jsx';

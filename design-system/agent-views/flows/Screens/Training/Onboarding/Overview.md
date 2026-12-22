@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, behind one progress gate. Once all 15 steps are done the certificate takes the gate's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.
 
-**Summary:** main template `Frame`; 6 states; 3 parts.
+**Summary:** main container `Frame`; 6 states; 3 parts.
 
 **Source:** `design-system/src/flows/training/onboarding/`
 
@@ -31,5 +31,5 @@ Onboarding, Loading, Done, DoneModulesOpen, LeadTutor, FinishedModule
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
+- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`
 - **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`

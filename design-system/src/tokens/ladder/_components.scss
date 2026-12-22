@@ -53,7 +53,7 @@
     --modal-pad: var(--space-125);
     --modal-radius: var(--radius-xxl);
     --modal-width-4-col: 269px; /* 4 screen-grid columns plus 2 × 20 modal pad at 768 · 1024 · 1440 */
-    --modal-width-6-col: 392px; /* lifted out of spacing / layout, beside the template’s pad/stack tokens */
+    --modal-width-6-col: 392px; /* lifted out of spacing / layout, beside the container’s pad/stack tokens */
     --modal-width-8-col: 515px;
     --modal-width-10-col: 637px;
     --modal-body-min-height: var(--height-500);

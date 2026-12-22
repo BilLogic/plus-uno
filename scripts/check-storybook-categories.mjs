@@ -89,20 +89,16 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 /**
  * The Components categories, in sidebar order, each named for its parts' main
  * job (ADR-056): Containers first, then Buttons, then the rest alphabetically,
- * Utilities last. Layout and structure and Overlays and layering hold only the
- * pages still to fold into a container page.
+ * Utilities last.
  */
 export const COMPONENT_CATEGORIES = [
   'Containers',
   'Buttons',
   'Forms and inputs',
   'Images and icons',
-  'Layout and structure',
   'Progress and loading',
   'Messaging',
   'Navigation',
-  'Overlays and layering',
-  'Primitives',
   'Tags',
   'Text and data display',
   'Utilities',
@@ -468,7 +464,7 @@ const unitKey = (name) => name.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
  * story) is listed in `componentGroups` under that category, and every listed name has a story:
  * a page titled `Components/<category>/<name>`, or a story file or folder named for it
  * under the category's folder (a part such as Sidebar tab sits in its parent's folder).
- * Containers' pages sit in the templates source until their folder moves, so a title is enough there.
+ * Containers' pages sit beside their components and in the Containers overview, so a title is enough there.
  *
  * @returns {string[]}
  */

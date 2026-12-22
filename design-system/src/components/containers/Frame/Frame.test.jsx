@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Breadcrumb, ButtonItem, DropdownMenu, PanelOverlay } from '@/components';
 import { reportTooltipEscape } from '@/lib/overlay';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';
+import { TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { BarInOrder, BarScrambled, BareColumn, BareWithSidebar, CODE, MultiStepInnerSidebar, MultiStepStepsInPage } from './FrameCases.jsx';
 import Frame, { FrameToggle } from './Frame.jsx';
 import { usePanelControl } from './PanelControl.js';

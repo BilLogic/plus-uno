@@ -13,15 +13,15 @@ import { HeroCard } from '../docs-landing/HeroCard.jsx';
 import { typeStyle } from './type-style.js';
 
 /**
- * The blocks a template page is built from (Section first; Frame, Page, Form,
- * Modal, Panel and Popup copy it). Every picture on a template page is a live
+ * The blocks a docs page is built from (Section first; Frame, Page, Form,
+ * Modal, Panel and Popup copy it). Every picture on a docs page is a live
  * story of real PLUS components; these only frame and label it.
  *
- *   <TypeGrid>       the opening grid of a template's types
+ *   <TypeGrid>       the opening grid of a page's types
  *   <TypeCard>       one type: a live story, its name and one line
  *   <ScaledStory>    a live story laid out at a stage width, drawn to fit
  *   <LiveAnatomy>    a live story with numbered markers on its parts
- *   <PlannedTag>     marks a slot the template does not build yet
+ *   <PlannedTag>     marks a slot the container does not build yet
  *
  * The page model (`scripts/lib/docs-page.mjs`) reads each `TypeCard` as one
  * line, `- **Title.** line`, so the type grid reaches the generated agent file
@@ -69,7 +69,7 @@ ScaledStory.propTypes = {
 const TYPE_STAGE = 1024;
 
 /**
- * The opening grid of a template's types: two across, a Section group apart.
+ * the opening grid of a page's types: two across, a Section group apart.
  * `wide` puts one type per row, for types that each show a whole screen, so
  * the screen draws at a size that reads.
  */
@@ -510,7 +510,7 @@ LiveAnatomy.propTypes = {
     /** The width the Part is designed at: it lays out at this width and scales down to fit the figure, so no part reflows narrower or is cut off. */
     width: PropTypes.number,
     live: PropTypes.bool,
-    /** Lay the figure out at its width and scroll it, never scale it: a template anatomy renders at scale 1. */
+    /** Lay the figure out at its width and scroll it, never scale it: a container anatomy renders at scale 1. */
     scrollable: PropTypes.bool,
     parts: PropTypes.arrayOf(PropTypes.shape({
         selector: PropTypes.string.isRequired,
@@ -523,7 +523,7 @@ LiveAnatomy.propTypes = {
     children: PropTypes.node,
 };
 
-/** Marks a slot or prop the template does not build yet, in a Code tab's Slots table. */
+/** Marks a slot or prop the container does not build yet, in a Code tab's Slots table. */
 export const PlannedTag = () => <Tag text="Planned" color="gray" />;
 
 /**

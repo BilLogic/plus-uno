@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Report what happened: the form a tutor sends instead of a reflection when the session did not happen and no attendance was recorded.
 
-**Summary:** main template `Frame`; 6 states; 1 part.
+**Summary:** main container `Frame`; 6 states; 1 part.
 
 **Source:** `design-system/src/flows/toolkit/report/`
 
@@ -28,5 +28,5 @@ WholeFlow, ReportWhatHappened, RecordingYes, SubmitWithGaps, RecordingMissingOnS
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`
+- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`
 - **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`, `Tooltip`

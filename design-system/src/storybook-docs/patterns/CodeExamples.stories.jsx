@@ -20,7 +20,7 @@ import {
     Table,
 } from '@/components';
 import { expect } from 'storybook/test';
-import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 
 export default {
     title: 'Patterns/Overview/Code examples',

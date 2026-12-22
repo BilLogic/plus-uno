@@ -6,7 +6,7 @@ A container holds and arranges other components, with rules about what goes insi
 
 **Kind:** Container
 
-**Storybook page:** `design-system/src/storybook-docs/templates/TemplatesOverview.mdx`
+**Storybook page:** `design-system/src/storybook-docs/containers/ContainersOverview.mdx`
 
 ## What makes a container
 

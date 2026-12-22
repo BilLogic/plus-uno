@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button, ButtonItem, POPUP_WIDTH_PX, Popup } from '@/components';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
-import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
+import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { fitsCanvas, leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';

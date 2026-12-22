@@ -28,7 +28,7 @@ const CONTAINERS_DIR = 'design-system/src/components/containers';
 const AGENT_VIEWS = 'design-system/agent-views';
 const BARREL = 'design-system/src/components/index.js';
 const GLOSSARY = 'docs/conventions/design-system-glossary.md';
-const OVERVIEW = 'design-system/src/storybook-docs/templates/TemplatesOverview.mdx';
+const OVERVIEW = 'design-system/src/storybook-docs/containers/ContainersOverview.mdx';
 const AGENT_LIST = 'design-system/agent-views/_containers.json';
 const INDEX = 'design-system/agent-views/components/index.md';
 
@@ -121,7 +121,7 @@ export function readRoster(root) {
   const index = read(INDEX);
   const overview = read(OVERVIEW);
   const data = JSON.parse(read(AGENT_LIST));
-  const rows = data.containers ?? data.templates;
+  const rows = data.containers;
   const byLower = Object.fromEntries(roster.map((n) => [n.toLowerCase(), n]));
   const purpose = (n) => fs.readFileSync(path.join(root, CONTAINERS_DIR, n, `${n}.mdx`), 'utf8').match(/purpose="([^"]+)"/)?.[1];
   const section = index.slice(index.indexOf('## Containers'), index.indexOf('## UI components'));
@@ -140,7 +140,7 @@ export function readRoster(root) {
     tiles: tileTexts(overview),
     children: visibleChildren(files),
     agentFiles: Object.fromEntries(
-      roster.map((n) => [n, [`${CONTAINERS_DIR}/${n}/index.md`, `${AGENT_VIEWS}/containers/${n}.md`, `${AGENT_VIEWS}/templates/${n}.md`].filter((f) => fs.existsSync(path.join(root, f)))]),
+      roster.map((n) => [n, [`${CONTAINERS_DIR}/${n}/index.md`, `${AGENT_VIEWS}/containers/${n}.md`].filter((f) => fs.existsSync(path.join(root, f)))]),
     ),
   };
 }

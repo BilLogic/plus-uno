@@ -14,7 +14,7 @@
  * WHAT IT READS. Consumer code under `prototypes/`, the coded Flows under
  * `design-system/src/flows/`, and the coded Screens shelf under
  * `design-system/src/screens/`, plus CSS/SCSS under
- * design-system/src/{components,patterns,templates} for the motion rule only.
+ * design-system/src/{components,patterns} for the motion rule only.
  * MDX examples and reference-screen stories (tagged `reference:<kind>`) are checked too; other
  * stories are held to `ds/frame-sidebar` alone (a docs Frame is copied as a
  * page shell), and tests are skipped. The

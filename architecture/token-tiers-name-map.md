@@ -165,7 +165,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Containers | Modal | `--modal-inline-lg` (declared elsewhere) |  |
 | Containers | Modal | `--modal-radius` |  |
 | Containers | Modal | `--modal-width-4-col` | 4 screen-grid columns plus 2 × 20 modal pad at 768 · 1024 · 1440 |
-| Containers | Modal | `--modal-width-6-col` | lifted out of spacing / layout, beside the template’s pad/stack tokens |
+| Containers | Modal | `--modal-width-6-col` | lifted out of spacing / layout, beside the container’s pad/stack tokens |
 | Containers | Modal | `--modal-width-8-col` |  |
 | Containers | Modal | `--modal-width-10-col` |  |
 | Containers | Modal | `--modal-body-min-height` |  |

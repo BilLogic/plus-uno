@@ -15,7 +15,7 @@ import {
     PanelContainer,
     PanelHeader,
 } from '@/components';
-import { InAppFrame } from '@/storybook-docs/lib/template-demo.jsx';
+import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { Do, Dont, DoDont, C } from '@/storybook-docs/foundation-blocks.jsx';
 import { Illustration } from '@/storybook-docs/illustrations/Illustration.jsx';
@@ -960,7 +960,7 @@ export const Ramp = {
 };
 
 /** Within-the-page summary grouped by Section, Table, and Card inside the shared panel container. */
-export const ByTemplate = {
+export const ByContainer = {
     render: () => <ByContainerGrid />,
     play: async ({ canvasElement }) => {
         const panel = canvasElement.querySelector('[data-elevation-panel]');
@@ -969,7 +969,7 @@ export const ByTemplate = {
         const svgs = [...panel.querySelectorAll('svg')];
         await expect(svgs.length).toBe(11);
         for (const svg of svgs) {
-            await expect(svg.querySelector('text'), 'template tiles draw no words').toBeNull();
+            await expect(svg.querySelector('text'), 'container tiles draw no words').toBeNull();
         }
     },
 };

@@ -8,7 +8,7 @@ A Screen in Login: what one page in the app shows across all its states.
 
 Login › Try a demo: visitors choose between Supervisor and Tutor demo views. Covers the two choice tiles, validation, and continuing with a choice.
 
-**Summary:** main template `Card`; 2 states; 0 parts.
+**Summary:** main container `Card`; 2 states; 0 parts.
 
 **Source:** `design-system/src/flows/login/`
 
@@ -28,5 +28,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Page`
+- **Container:** `Card`, `Page`
 - **Components:** `Button`, `Heading`, `Illustration`, `Link`, `Logo`, `RadioGroup`, `VisuallyHidden`

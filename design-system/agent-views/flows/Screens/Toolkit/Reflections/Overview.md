@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Reflections: the tutor's own reflections on one page.
 
-**Summary:** main template `Frame`; 3 states; 3 parts.
+**Summary:** main container `Frame`; 3 states; 3 parts.
 
 **Source:** `design-system/src/flows/toolkit/reflections/`
 
@@ -36,5 +36,5 @@ Owed, Submitted, WholeFlow
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
+- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`
 - **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `PageHeader`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`

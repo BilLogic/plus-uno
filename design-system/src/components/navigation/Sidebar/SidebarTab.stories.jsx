@@ -5,7 +5,7 @@ import { CountTag, IconButton } from '@/components';
 import SidebarTab from './SidebarTab';
 
 /**
- * `SidebarTab` — one row of the Navigation system: a 32 row with a 16 icon
+ * `SidebarTab` — one row of the Sidebar: a 32 row with a 16 icon
  * and a label that truncates, plus a description, a trailing slot and
  * controls on hover.
  *

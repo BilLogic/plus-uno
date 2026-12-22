@@ -14,7 +14,7 @@ import {
     Section,
 } from '@/components';
 import { DemoPageHeader, SessionsTable } from '../../../components/containers/Page/pageDemo.jsx';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { HeaderSearch } from '@/storybook-docs/lib/section-header.jsx';
 import { ViewPills, useLayerMount } from '@/storybook-docs/lib/view-bar.jsx';
 

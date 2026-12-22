@@ -8,7 +8,7 @@
 import React from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button, Sidebar, Frame, Page } from "@/components";
-import { ACCOUNT } from "@/storybook-docs/lib/template-demo.jsx";
+import { ACCOUNT } from "@/storybook-docs/lib/docs-demo-parts.jsx";
 
 export default {
   // A test harness, not a page: `!dev` keeps it out of the sidebar while the

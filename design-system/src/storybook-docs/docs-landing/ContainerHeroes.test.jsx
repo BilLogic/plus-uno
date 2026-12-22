@@ -2,7 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { HEROES } from './hero-registry.jsx';
-import { PLATES } from './TemplateHeroes.jsx';
+import { PLATES } from './ContainerHeroes.jsx';
 import { PAINT } from '../illustrations/paint.js';
 
 const CONTAINER_IDS = [
