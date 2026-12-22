@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { heard } from '@/lib/heard';
 import Pagination from './Pagination';
 
 const Pages = ({ start = 1, onPageChange, ...props }) => {
@@ -106,5 +107,57 @@ describe('Pagination', () => {
         expect(screen.getByRole('navigation', { name: 'Sessions pages' })).toBeInTheDocument();
         expect(button('Back')).toHaveTextContent('Back');
         expect(button('On')).toHaveTextContent('On');
+    });
+});
+
+describe('Pagination below 768', () => {
+    let widen;
+
+    beforeEach(() => {
+        const query = {
+            matches: true,
+            addEventListener: (type, listener) => { widen = () => act(() => { query.matches = false; listener(); }); },
+            removeEventListener: () => {},
+        };
+        vi.stubGlobal('matchMedia', (media) => (media === '(max-width: 767.98px)' ? query : { ...query, matches: false }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each(['icon', 'text'])('shows Previous, the page in words and Next with the %s navigator', (navigator) => {
+        render(<Pagination page={3} pageCount={10} navigator={navigator} />);
+        expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Previous', 'Page 3 of 10', 'Next']);
+        expect(screen.getAllByRole('button')).toHaveLength(2);
+    });
+
+    it.each([
+        ['Next', 9, 'Page 10 of 10'],
+        ['Previous', 2, 'Page 1 of 10'],
+    ])('%s keeps focus, says the new page, then is disabled at the end', async (name, start, words) => {
+        const user = userEvent.setup();
+        render(<Pages start={start} pageCount={10} />);
+        button(name).focus();
+        await user.keyboard('{Enter}');
+        expect(screen.getByText(words)).toBeInTheDocument();
+        expect(button(name)).toHaveFocus();
+        expect(button(name)).toHaveAttribute('aria-disabled', 'true');
+        await waitFor(() => expect(heard()).toBe(words));
+    });
+
+    it('says nothing when the caller moves the page, or keeps it', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<Pagination page={4} pageCount={10} />);
+        const before = heard();
+        await user.click(button('Next'));
+        rerender(<Pagination page={1} pageCount={3} />);
+        expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+        await new Promise((resolve) => { setTimeout(resolve, 150); });
+        expect(heard()).toBe(before);
+    });
+
+    it('goes back to the numbers at 768', () => {
+        render(<Pagination page={5} pageCount={10} />);
+        widen();
+        expect(row()).toEqual(['1', '…', '4', '5', '6', '…', '10']);
+        expect(button('Next')).toHaveTextContent('');
     });
 });

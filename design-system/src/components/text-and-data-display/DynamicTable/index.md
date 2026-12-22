@@ -14,7 +14,7 @@ Also asked as: data table, interactive table.
 
 **Source:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, RemoveRowsAcrossPages
+**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, RemoveRowsAcrossPages
 
 **Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 

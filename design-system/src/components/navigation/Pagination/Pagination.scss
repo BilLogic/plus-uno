@@ -48,7 +48,8 @@
 
 .plus-pagination__page,
 .plus-pagination__navigator,
-.plus-pagination__gap {
+.plus-pagination__gap,
+.plus-pagination__words {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -78,6 +79,21 @@
         calc(var(--_pagination-digits, 1) * (1ch + var(--body-default-tracking)) + 2 * var(--_pagination-pad))
     );
     font-variant-numeric: tabular-nums;
+}
+
+// The page in words, below 768. A hidden copy of its longest form, with no
+// height, holds the width, so Next stays put when the number gains a digit.
+.plus-pagination__words {
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &::after {
+        content: attr(data-widest);
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+    }
 }
 
 .plus-pagination__page,

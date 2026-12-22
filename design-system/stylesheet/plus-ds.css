@@ -7018,7 +7018,8 @@
   }
   .plus-pagination__page,
   .plus-pagination__navigator,
-  .plus-pagination__gap {
+  .plus-pagination__gap,
+  .plus-pagination__words {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -7040,6 +7041,17 @@
   .plus-pagination__gap {
     width: max(var(--_pagination-height) - 2 * var(--border-width-default), var(--_pagination-digits, 1) * (1ch + var(--body-default-tracking)) + 2 * var(--_pagination-pad));
     font-variant-numeric: tabular-nums;
+  }
+  .plus-pagination__words {
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .plus-pagination__words::after {
+    content: attr(data-widest);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
   .plus-pagination__page,
   .plus-pagination__navigator {

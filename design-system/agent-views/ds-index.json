@@ -13766,7 +13766,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, RemoveRowsAcrossPages\n",
+					"**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, RemoveRowsAcrossPages\n",
 					"\n",
 					"**Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.\n",
 					"\n",
@@ -26349,7 +26349,7 @@
 			"import": "import { Pagination } from '@/components';",
 			"source": "design-system/src/components/navigation/Pagination/Pagination.jsx",
 			"aliasOf": null,
-			"summary": "A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last.",
+			"summary": "A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last. Below 768 it shows Previous, \"Page 1 of 10\" and Next.",
 			"aliases": [
 				"paging",
 				"pager",
@@ -26473,7 +26473,7 @@
 					"\n",
 					"# Pagination\n",
 					"\n",
-					"A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last.\n",
+					"A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last. Below 768 it shows Previous, \"Page 1 of 10\" and Next.\n",
 					"\n",
 					"Also asked as: paging, pager, next page, page numbers.\n",
 					"\n",
@@ -26483,7 +26483,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/navigation/Pagination/Pagination.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/navigation/Pagination/Pagination.stories.jsx` — Content, Spacing, InteractionStates, Overview, Interactive, Accessibility, Rest, Hovered, Pressed, Focused, Current, Disabled, OuterHeight, StepsInPlace\n",
+					"**Stories:** `design-system/src/components/navigation/Pagination/Pagination.stories.jsx` — Content, Spacing, InteractionStates, Overview, Interactive, Accessibility, Rest, Hovered, Pressed, Focused, Current, Disabled, OuterHeight, StepsInPlace, PhoneWidth\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/navigation/Pagination/Pagination.mdx`\n",
 					"\n",
@@ -26503,6 +26503,8 @@
 					"the first and last page, with an ellipsis for each gap. The row keeps its length\n",
 					"on every page, so Previous and Next hold their places and people can press\n",
 					"either one repeatedly.\n",
+					"\n",
+					"Below 768 the row shows Previous, \"Page 1 of 10\" and Next instead of the numbers, so it fits a phone.\n",
 					"\n",
 					"## Motion\n",
 					"\n",
@@ -26664,7 +26666,7 @@
 					"\n",
 					"## Behavior\n",
 					"\n",
-					"ui-sdk: `react/pagination`. Composes: `Icon`.\n",
+					"ui-sdk: `core`, `react/pagination`. Composes: `Icon`.\n",
 					"Events: `onPageChange`.\n",
 					"\n",
 					"## Tokens touched\n",
@@ -26706,7 +26708,9 @@
 						"The numbers are computed for you: the current page, one page either side, and\n",
 						"the first and last page, with an ellipsis for each gap. The row keeps its length\n",
 						"on every page, so Previous and Next hold their places and people can press\n",
-						"either one repeatedly."
+						"either one repeatedly.\n",
+						"\n",
+						"Below 768 the row shows Previous, \"Page 1 of 10\" and Next instead of the numbers, so it fits a phone."
 					]
 				},
 				"best": {
@@ -44396,7 +44400,7 @@
 					"\n",
 					"### Let a `TextArea` note longer than its rows wrap and scroll inside the field. {#let-a-textarea-note-longer-than-its-rows-wrap-and-scroll-inside-the-field}\n",
 					"\n",
-					"The field keeps its width, scrolls vertically past `rows` and can be resized from its corner; it does not autosize. A field that grows to a maximum is the Prompt input. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
+					"The field keeps its width, grows to 10 lines, then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -44578,7 +44582,7 @@
 						"\n",
 						"### Let a `TextArea` note longer than its rows wrap and scroll inside the field.\n",
 						"\n",
-						"The field keeps its width, scrolls vertically past `rows` and can be resized from its corner; it does not autosize. A field that grows to a maximum is the Prompt input. See [Overflow](?path=/docs/patterns-states-overflow--docs)."
+						"The field keeps its width, grows to 10 lines, then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs)."
 					]
 				},
 				"related": {
