@@ -162,7 +162,7 @@ For the step up when the quick look is not enough.
 
 - Floating over the Page, Details is a dialog (`role="dialog"`) named by its title: focus moves inside it, Tab stays inside it, and Escape, a press outside or Close closes it and returns focus to what opened it.
 - The start-side Inbox (`PanelOverlay`) is a complementary landmark named by its title beside the Sidebar; Escape, a press outside or Close closes it. Escape and Close return focus to the bell; a press outside leaves it where it landed. The page stays usable while it is open.
-- The Frame closes the Panel on Escape unless an inner control handles it, such as an open menu. An overlay Panel closes on one press even while a Tooltip in it shows.
+- The Frame closes the Panel on Escape unless an inner control handles it, such as an open menu or a resize under way. An overlay Panel closes on one press even while a Tooltip in it shows.
 - Up and Down are named "Previous" and "Next" and announce the record that opens.
 - An unread dot is paired with the text "unread" for a screen reader.
 
@@ -286,7 +286,7 @@ The Panel components are the parts: header with its fixed actions, subheader, bo
 | `--ds-surface-material-overlay`, `--ds-border-material`, `--ds-shadow-overlay` | pair | The floating Panel's fill, edge and elevation. The fill is translucent with no blur, and turns solid under reduced transparency and increased contrast. Standalone parts outside a Frame use `--ds-surface` and an edge line. |
 | `--ds-border`, `--border-width-default` | color, 1 | The edge line on a standalone Panel (and a docked AI panel inside Frame): the color and its width. |
 
-Details resizes from 320 to 640 by drag or keys at 1024 and above, is capped at 320 under 1024, and is full width under 768.
+Details resizes from 320 to 640 by drag or keys at 1024 and above, with Escape canceling a resize, is capped at 320 under 1024, and is full width under 768.
 
 ## Content guidelines
 
