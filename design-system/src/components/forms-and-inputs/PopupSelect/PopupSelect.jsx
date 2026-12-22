@@ -47,7 +47,6 @@ const PopupSelect = ({
     value,
     defaultValue,
     onValueChange,
-    onChange,
     label,
     trigger,
     placement = 'bottom-start',
@@ -129,7 +128,6 @@ const PopupSelect = ({
         if (!option) return;
         if (value === undefined) setInternalValue(next);
         onValueChange?.(next, option.source, details);
-        onChange?.(next, option.source);
     };
 
     /** Gives the trigger focus after a close, unless the person has already moved to another control. */
@@ -277,8 +275,6 @@ PopupSelect.propTypes = {
     defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** `(value, option, details)`, called the moment a row is picked. */
     onValueChange: PropTypes.func,
-    /** Deprecated: use `onValueChange`. `(value, option)`, called the moment a row is picked. */
-    onChange: PropTypes.func,
     /** What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". */
     label: PropTypes.string,
     /** A trigger of your own, or `({ open, option }) => node`. Without it the labeled trigger is drawn. */

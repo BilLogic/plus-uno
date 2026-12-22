@@ -50,7 +50,6 @@ const Radio = ({
     /** Set by `RadioGroup`: renders bare inside its ambient ui-sdk RadioGroup instead of a private one. Not for direct use. */
     grouped = false,
     onCheckedChange,
-    onChange,
     onFocus,
     onBlur,
     onClick,
@@ -81,11 +80,7 @@ const Radio = ({
     });
 
     const handleValueChange = (nextStr, details) => {
-        const nextChecked = nextStr !== null;
-        onCheckedChange?.(nextChecked, details);
-        if (nextChecked) {
-            onChange?.({ target: { name, value, checked: true } });
-        }
+        onCheckedChange?.(nextStr !== null, details);
     };
 
     const wrapperClasses = [
@@ -178,11 +173,11 @@ const Radio = ({
 Radio.propTypes = {
     /** Id of the radio button, which the label points at. A generated id is used when omitted. */
     id: PropTypes.string,
-    /** Form key of the radio group. Options that belong together share it, and it is reported in `onChange`. */
+    /** Form key of the radio group. Options that belong together share it. */
     name: PropTypes.string.isRequired,
     /** The text that names this option. */
     label: PropTypes.node,
-    /** Form value of this option, and the `target.value` that `onChange` reports when it is chosen. */
+    /** Form value of this option. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
     checked: PropTypes.bool,
@@ -208,8 +203,6 @@ Radio.propTypes = {
     grouped: PropTypes.bool,
     /** Called with `(checked, details)` when the option's checked state changes. */
     onCheckedChange: PropTypes.func,
-    /** Deprecated. Called with `{ target: { name, value, checked: true } }` when the option is chosen; use `onCheckedChange`. */
-    onChange: PropTypes.func,
     /** Called with the focus event when the radio gains focus. */
     onFocus: PropTypes.func,
     /** Called with the blur event when the radio loses focus. */

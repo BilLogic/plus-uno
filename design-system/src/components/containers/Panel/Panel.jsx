@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
-import { useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, useResolvedElement, openOverlayCount, closeDetails } from '@/lib/overlay';
+import { useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, useResolvedElement, openOverlayCount, changeDetails } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import Heading from '../../text-and-data-display/Heading';
@@ -122,7 +122,7 @@ export const PanelOverlay = ({
         anywhere: true,
         onEscape: (event) => {
             if (openOverlayCount() > 0) return;
-            onOpenChange?.(false, closeDetails('escape-key', event));
+            onOpenChange?.(false, changeDetails('escape-key', event));
         },
     });
 

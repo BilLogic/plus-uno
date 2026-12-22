@@ -133,7 +133,7 @@ export const BackgroundJob = ({ padded = true }) => {
                         title="Session note saved"
                         autohide={false}
                         open={show}
-                        onDismiss={() => setShow(false)}
+                        onOpenChange={(open) => !open && setShow(false)}
                     >
                         Your note is now synced.
                     </Flag>

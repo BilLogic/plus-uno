@@ -99,7 +99,7 @@ const SignUpModal = ({
             width="6-col"
             title={`Sign up for ${days}?`}
             description={`${slot.school} · ${slot.period}`}
-            onClose={onClose}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
             secondaryButton={{ text: 'Not now', onClick: onClose }}
             primaryButton={filled
                 ? { text: 'See other slots', onClick: onSeeOtherSlots }

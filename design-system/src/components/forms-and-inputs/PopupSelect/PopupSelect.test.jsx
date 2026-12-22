@@ -64,14 +64,12 @@ describe('PopupSelect, without search', () => {
     it('takes focus on open, picks with Enter, closes and returns focus', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onChange = vi.fn();
-        render(<PopupSelect label="Status" options={STATUS} isSearchable={false} onValueChange={onValueChange} onChange={onChange} />);
+        render(<PopupSelect label="Status" options={STATUS} isSearchable={false} onValueChange={onValueChange} />);
         await user.click(screen.getByRole('button', { name: 'Status' }));
         const list = await screen.findByRole('listbox', { name: 'Status' });
         await waitFor(() => expect(list).toHaveFocus());
         await user.keyboard('{ArrowDown}{Enter}');
         expect(onValueChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledTimes(1);
         await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
         await waitFor(() => expect(screen.getByRole('button', { name: /Status: / })).toHaveFocus());
     });

@@ -101,7 +101,7 @@ const RichTextEditor = ({
     toolbarPreset = 'compact',
     className = '',
     style,
-    onChange,
+    onValueChange: onChange,
     onFocus,
     onBlur,
     ...props
@@ -441,7 +441,8 @@ RichTextEditor.propTypes = {
     toolbarPreset: PropTypes.oneOf(['compact', 'full']),
     className: PropTypes.string,
     style: PropTypes.object,
-    onChange: PropTypes.func,
+    /** Called with the new content as HTML after each edit. */
+    onValueChange: PropTypes.func,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func
 };

@@ -31,8 +31,8 @@ export default {
         emptyMessage: { control: 'text', table: { category: 'Content' } },
         loadChildren: { control: false, table: { category: 'Behavior' } },
         shouldExpandOnClick: { control: 'boolean', table: { category: 'Behavior' } },
-        expandedIds: { control: false, table: { category: 'Behavior' } },
-        defaultExpandedIds: { control: 'object', table: { category: 'Behavior' } },
+        expanded: { control: false, table: { category: 'Behavior' } },
+        defaultExpanded: { control: 'object', table: { category: 'Behavior' } },
         onExpandedChange: { control: false, table: { category: 'Behavior' } },
         size: { control: 'inline-radio', options: [32, 40, 48], table: { category: 'Appearance' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
@@ -74,7 +74,7 @@ const items = [
 const row = (canvas, name) => canvas.getByText(name).closest('tr');
 
 export const Overview = {
-    args: { head, items, label: 'Schools', defaultExpandedIds: ['lincoln', 'g7', 'g8'] },
+    args: { head, items, label: 'Schools', defaultExpanded: ['lincoln', 'g7', 'g8'] },
     parameters: { docs: { description: { story: 'Each level indents one step and keeps the columns. A parent shows its count; an open parent with nothing in it shows a message row at the child level.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -174,7 +174,7 @@ export const ExpandOnRowPress = {
 
 /** Rest: rows are clear; a parent carries the chevron and a leaf keeps the empty box. */
 export const Rest = {
-    args: { head, items, label: 'Schools', defaultExpandedIds: ['lincoln'] },
+    args: { head, items, label: 'Schools', defaultExpanded: ['lincoln'] },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const parent = row(canvas, 'Lincoln Middle');

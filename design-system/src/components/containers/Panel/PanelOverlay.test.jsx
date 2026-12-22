@@ -135,7 +135,7 @@ describe('PanelOverlay', () => {
             return (
                 <Host initialOpen>
                     <button type="button" onClick={() => setModal(true)}>Raise</button>
-                    <Modal open={modal} title="Confirm" body="Sure?" onClose={() => setModal(false)} />
+                    <Modal open={modal} title="Confirm" body="Sure?" onOpenChange={(open) => !open && setModal(false)} />
                 </Host>
             );
         }

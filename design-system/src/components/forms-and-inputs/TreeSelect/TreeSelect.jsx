@@ -76,9 +76,8 @@ const TreeSelect = ({
     info,
     value,
     options = [],
-    onChange,
     onValueChange,
-    isMulti = false,
+    multiple = false,
     placeholder = 'Please select',
     spacing = 'default',
     disabled = false,
@@ -105,13 +104,13 @@ const TreeSelect = ({
 
     const { controller, checkProps, collection, enabled } = useTreeChecks({
         nodes,
-        checkable: isMulti,
+        checkable: multiple,
     });
 
     const selectedValues = useMemo(() => {
-        if (isMulti) return Array.isArray(value) ? value : [];
+        if (multiple) return Array.isArray(value) ? value : [];
         return value === undefined || value === null || value === '' ? [] : [value];
-    }, [value, isMulti]);
+    }, [value, multiple]);
 
     const selectedKeys = useMemo(() => selectedValues.map(String), [selectedValues]);
     const selectedKeySet = useMemo(() => new Set(selectedKeys), [selectedKeys]);
@@ -128,15 +127,14 @@ const TreeSelect = ({
 
     const emitChange = useCallback((nextValue, details) => {
         onValueChange?.(nextValue, details);
-        onChange?.(nextValue);
-    }, [onValueChange, onChange]);
+    }, [onValueChange]);
 
-    // Trigger text: single shows the node label; isMulti shows the top-most
+    // Trigger text: single shows the node label; multiple shows the top-most
     // checked nodes (a fully-checked parent stands in for its children).
     const displayText = useMemo(() => {
         if (selectedValues.length === 0) return '';
 
-        if (!isMulti) {
+        if (!multiple) {
             const option = byKey.get(selectedKeys[0]);
             return option !== undefined ? getOptionText(option) : String(selectedValues[0]);
         }
@@ -154,7 +152,7 @@ const TreeSelect = ({
         };
         walk(options);
         return labels.join(', ');
-    }, [options, byKey, selectedValues, selectedKeys, selectedKeySet, isMulti]);
+    }, [options, byKey, selectedValues, selectedKeys, selectedKeySet, multiple]);
 
     const openTree = useCallback(() => {
         if (disabled) return;
@@ -187,7 +185,7 @@ const TreeSelect = ({
         }
     };
 
-    const modeProps = isMulti
+    const modeProps = multiple
         ? {
             ...checkProps,
             checked: selectedKeys,
@@ -210,21 +208,21 @@ const TreeSelect = ({
     };
 
     const agentState = useMemo(() => ({
-        value: selectedValues.length === 0 ? null : (isMulti ? selectedValues : selectedValues[0]),
+        value: selectedValues.length === 0 ? null : (multiple ? selectedValues : selectedValues[0]),
         options: agentOptions,
         open: isOpen,
-        multiple: isMulti,
+        multiple,
         disabled,
         invalid,
         required,
-    }), [selectedValues, isMulti, agentOptions, isOpen, disabled, invalid, required]);
+    }), [selectedValues, multiple, agentOptions, isOpen, disabled, invalid, required]);
 
     const agentActions = useMemo(() => ({
         // Not `open` and `close`: with a list as the value, ui-sdk reads those as "open which item?".
         setOpen: (next) => (next ? openTree() : setIsOpen(false)),
         setValue: (next) => {
             if (disabled) return;
-            if (!isMulti) {
+            if (!multiple) {
                 if (next === null || next === undefined || next === '') return;
                 const option = byKey.get(String(next));
                 if (!option || isOptionDisabled(option)) return;
@@ -249,7 +247,7 @@ const TreeSelect = ({
                 }), []);
             emitChange(checkedKeys.map(toOriginal), { reason: 'agent', event: null });
         },
-    }), [disabled, isMulti, openTree, byKey, emitChange, collection, enabled, toOriginal]);
+    }), [disabled, multiple, openTree, byKey, emitChange, collection, enabled, toOriginal]);
 
     const tone = invalid ? 'invalid' : 'help';
     const tones = toneProps(tone);
@@ -343,9 +341,9 @@ const TreeSelect = ({
                                 nodes={nodes}
                                 expanded={expanded}
                                 draw={draw}
-                                check={!isMulti}
+                                check={!multiple}
                                 fillChecked
-                                checkable={isMulti}
+                                checkable={multiple}
                                 spacing={spacing}
                             />
                         </SdkTree>
@@ -388,12 +386,10 @@ TreeSelect.propTypes = {
         PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
     ]),
     options: PropTypes.arrayOf(optionShape),
-    /** Use `onValueChange`. Still called with the new value. */
-    onChange: PropTypes.func,
     /** Called with the new value and ui-sdk's details when a person or an agent picks. */
     onValueChange: PropTypes.func,
     /** Several values, shown as checkboxes beside the toggle. */
-    isMulti: PropTypes.bool,
+    multiple: PropTypes.bool,
     /** Hint text shown in the field while nothing is selected. Defaults to `Please select`. */
     placeholder: PropTypes.string,
     /** `default` draws 40 and `compact` draws 32. */

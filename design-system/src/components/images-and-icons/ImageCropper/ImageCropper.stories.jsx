@@ -72,7 +72,7 @@ export const InUse = {
             width="6-col"
             screenWidth={720}
             screenHeight={640}
-            onClose={() => {}}
+            onOpenChange={() => {}}
             primaryButton={{ text: 'Save photo' }}
             secondaryButton={{ text: 'Cancel' }}
             body={(

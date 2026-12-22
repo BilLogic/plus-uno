@@ -230,7 +230,7 @@ export const MultiAccumulatesAndRemoves = () => {
     const [value, setValue] = useState([]);
     return (
         <div style={stack}>
-            <Select id="scommit-multi" label="Schools" isMulti options={schools} value={value} onValueChange={setValue} />
+            <Select id="scommit-multi" label="Schools" multiple options={schools} value={value} onValueChange={setValue} />
             <p data-testid="chosen">{value.join(',')}</p>
         </div>
     );
@@ -270,7 +270,7 @@ export const CommitOnClose = () => {
             <Select
                 id="scommit-close"
                 label="Schools"
-                isMulti
+                multiple
                 options={schools}
                 commitOnClose
                 onValueChange={(next) => setLog((prev) => [...prev, next.join('+')])}
@@ -307,7 +307,7 @@ export const SelectAllHiddenPast50 = () => {
     const [value, setValue] = useState([]);
     return (
         <div style={stack}>
-            <Select id="scommit-all" label="Tutors" isMulti selectAll options={manyOptions} value={value} onValueChange={setValue} />
+            <Select id="scommit-all" label="Tutors" multiple selectAll options={manyOptions} value={value} onValueChange={setValue} />
             <p data-testid="count">{value.length}</p>
         </div>
     );
@@ -335,7 +335,7 @@ SelectAllHiddenPast50.play = async ({ canvasElement }) => {
 /** With a pick limit, the rest of the rows are disabled and the list says why. */
 export const PickLimitDisablesRows = () => (
     <div style={stack}>
-        <Select id="scommit-limit" label="Schools" isMulti maxSelections={2} options={schools} />
+        <Select id="scommit-limit" label="Schools" multiple maxSelections={2} options={schools} />
     </div>
 );
 
@@ -362,7 +362,7 @@ export const CollapsedTagsShowPlusN = () => (
         <Select
             id="scommit-collapse"
             label="Sites"
-            isMulti
+            multiple
             truncate
             options={[
                 { value: 'lincoln', label: 'Lincoln Middle' },
@@ -405,7 +405,7 @@ export const ClearButton = (args) => {
             <Select
                 id="scommit-clear-multi"
                 label="Districts"
-                isMulti
+                multiple
                 options={schools}
                 value={multiValue}
                 onValueChange={(next) => { setMultiValue(next); args.onMultiChange(next); }}
@@ -609,13 +609,13 @@ LongListSearchFirst.play = async ({ canvasElement }) => {
 /* -------------------------------------------------------------- clearable */
 
 /**
- * `clearable` decides whether the clear × shows. `isMulti` defaults to true; a
+ * `clearable` decides whether the clear × shows. `multiple` defaults to true; a
  * single field defaults to `!required`, so a required pick cannot be emptied;
  * a sort passes `clearable={false}`.
  */
 export const ClearableDefaults = () => (
     <div style={stack}>
-        <Select id="sclear-multi" label="Sites" isMulti options={schools} defaultValue={['north']} />
+        <Select id="sclear-multi" label="Sites" multiple options={schools} defaultValue={['north']} />
         <Select id="sclear-single" label="School" options={schools} defaultValue="north" />
         <Select id="sclear-required" label="Home school" options={schools} defaultValue="north" required />
         <Select id="sclear-sort" label="Sort" options={schools} defaultValue="north" clearable={false} />
@@ -676,7 +676,7 @@ export const ControlledOpenAsksTheParent = {
  */
 export const ListFollowsWrappingTags = () => (
     <div style={{ ...stack, maxWidth: '220px' /* token gap: 220px */ }}>
-        <Select id="sopen-wrap" label="Schools" isMulti options={schools} />
+        <Select id="sopen-wrap" label="Schools" multiple options={schools} />
     </div>
 );
 

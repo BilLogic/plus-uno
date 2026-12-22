@@ -31,7 +31,7 @@ export const ConfirmNarrow = () => {
             <Modal
                 type="confirm"
                 open={open}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
                 width="4-col"
                 title="Delete session?"
                 body="This removes Thursday’s session for Ana and her tutor."
@@ -49,7 +49,7 @@ export const ConfirmWide = () => {
             <Modal
                 type="confirm"
                 open={open}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
                 width="10-col"
                 title="Delete session?"
                 body="This removes Thursday’s session for Ana and her tutor."
@@ -72,7 +72,7 @@ export const ConfirmsInside = () => {
             <Modal
                 type={isConfirming ? 'confirm' : 'default'}
                 open={open}
-                onClose={close}
+                onOpenChange={(open) => !open && close()}
                 title={isConfirming ? 'Delete session?' : 'Session details'}
                 body={isConfirming ? (
                     <SectionMessage appearance="warning" dismissible={false}>
@@ -103,7 +103,7 @@ export const ModalOnModal = () => {
             <Button text="Session details" onClick={() => setDetailsOpen(true)} />
             <Modal
                 open={detailsOpen}
-                onClose={() => setDetailsOpen(false)}
+                onOpenChange={(open) => !open && setDetailsOpen(false)}
                 title="Session details"
                 body="Thursday · 4:00–5:00 PM with Ana Ruiz."
                 footer={(
@@ -116,7 +116,7 @@ export const ModalOnModal = () => {
             <Modal
                 type="confirm"
                 open={confirmOpen}
-                onClose={() => setConfirmOpen(false)}
+                onOpenChange={(open) => !open && setConfirmOpen(false)}
                 width="4-col"
                 title="Delete session?"
                 body="This removes Thursday’s session for Ana and her tutor."
@@ -148,7 +148,7 @@ export const FooterPinned = () => {
             <Button text="Session notes" onClick={() => setOpen(true)} />
             <Modal
                 open={open}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
                 height="fill"
                 title="Session notes"
                 body={<NotesList />}
@@ -170,7 +170,7 @@ export const ButtonInBody = () => {
             <Button text="Session notes" onClick={() => setOpen(true)} />
             <Modal
                 open={open}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
                 height="fill"
                 showBottomButtons={false}
                 title="Session notes"
@@ -205,7 +205,7 @@ export const StepsWithBackAndNext = () => {
             <Button text="Schedule a session" onClick={() => setOpen(true)} />
             <Modal
                 open={open}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
                 title="Schedule a session"
                 body={(
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' }}>
@@ -239,7 +239,7 @@ export const NumberedTabsAsSteps = () => {
             <Button text="Schedule a session" onClick={() => setOpen(true)} />
             <Modal
                 open={open}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
                 title="Schedule a session"
                 tabs={[
                     { key: 'student', label: '1. Student', content: <TextField label="Student" value={student} onChange={(e) => setStudent(e.target.value)} /> },

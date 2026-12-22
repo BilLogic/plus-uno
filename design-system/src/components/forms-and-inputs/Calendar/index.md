@@ -2,7 +2,7 @@
 
 # Calendar
 
-Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use, built on ui-sdk's Calendar, so selection, focus and the keys come from there. - **Grid:** only the weeks the month spans, four to six rows of seven cells, weeks starting on Sunday. Cells outside the month stay empty. - **Days:** each is a `gridcell` named with its full date. `aria-selected` marks the picked day, or the days of a range; `data-range-middle` marks the days between; `aria-current="date"` marks today. - **Mode:** `single` picks one day, `multiple` toggles days, `range` picks a start and then an end. Values are ISO `YYYY-MM-DD` strings. - **Bounds:** days before `min` or after `max` are disabled; `unavailable` names days that cannot be picked but can still be focused. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens. - **Keyboard:** one day is in the tab order. Left and Right move by a day, Up and Down by a week, Home and End to the start and end of the week, Page Up and Page Down by a month (Shift for a year), Enter and Space pick. A move past the month on show turns to that month; `min` and `max` stop it. - **Agents:** with ui-sdk's agent bridge on, the calendar reads as one component named by `aria-label`, with its value and month, and can be set to a date. - **Old props:** `viewDate`, `onViewDateChange`, `selected`, `rangeStart`, `rangeEnd`, `minDate`, `maxDate` and `onPick` still work. `onPick` hears the day pressed; a day already picked is silent.
+Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use, built on ui-sdk's Calendar, so selection, focus and the keys come from there. - **Grid:** only the weeks the month spans, four to six rows of seven cells, weeks starting on Sunday. Cells outside the month stay empty. - **Days:** each is a `gridcell` named with its full date. `aria-selected` marks the picked day, or the days of a range; `data-range-middle` marks the days between; `aria-current="date"` marks today. - **Mode:** `single` picks one day, `multiple` toggles days, `range` picks a start and then an end. Values are ISO `YYYY-MM-DD` strings. - **Bounds:** days before `min` or after `max` are disabled; `unavailable` names days that cannot be picked but can still be focused. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens. - **Keyboard:** one day is in the tab order. Left and Right move by a day, Up and Down by a week, Home and End to the start and end of the week, Page Up and Page Down by a month (Shift for a year), Enter and Space pick. A move past the month on show turns to that month; `min` and `max` stop it. - **Agents:** with ui-sdk's agent bridge on, the calendar reads as one component named by `aria-label`, with its value and month, and can be set to a date.
 
 **Import:** `import { Calendar } from '@/components';`
 
@@ -78,8 +78,6 @@ const [month, setMonth] = useState("2026-10");
     onMonthChange={setMonth}
 />
 ```
-
-The older names still work: `viewDate` and `onViewDateChange` for the month, `selected`, `rangeStart` and `rangeEnd` for the value, `minDate` and `maxDate` for the bounds, and `onPick(date)`. `onPick` hears a new day, a range's start, and the end that completes it; a day already picked is silent.
 
 ### Name the calendar for an agent. {#name-the-calendar-for-an-agent}
 
@@ -165,14 +163,6 @@ Same group: `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | `size` | enum | — | Day width in pixels: 24, 32 or 40. |
 | `aria-label` | string | — | The accessible name, which an agent also finds it by ("Check-in date"). |
 | `className` | string | — | — |
-| `viewDate` | instanceOf | — | Old `month`: any day in it. |
-| `onViewDateChange` | func | — | Old `onMonthChange`: `(firstOfMonth)`. |
-| `selected` | DATE | — | Old `value` in `single` mode. |
-| `rangeStart` | DATE | — | Old `value[0]` in `range` mode. |
-| `rangeEnd` | DATE | — | Old `value[1]` in `range` mode. |
-| `minDate` | DATE | — | Old name for min. |
-| `maxDate` | DATE | — | Old name for max. |
-| `onPick` | func | — | Old `onValueChange`: `(date)`, the day pressed. |
 
 ## Variants
 
@@ -184,9 +174,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/calendar`, `react/date`.
+ui-sdk: `react/calendar`.
 States: `disabled`, `readOnly`.
-Events: `onValueChange`, `onMonthChange`, `onViewDateChange`, `onPick`.
+Events: `onValueChange`, `onMonthChange`.
 
 ## Figma
 

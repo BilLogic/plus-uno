@@ -61,7 +61,7 @@ const treeProps = {
         },
         { ...leaf('roosevelt', 'Roosevelt K-8', 'School', 31), count: 1, children: [] },
     ],
-    defaultExpandedIds: ['lincoln'],
+    defaultExpanded: ['lincoln'],
 };
 
 const KIND_PROPS = { static: staticProps, dynamic: dynamicProps, tree: treeProps };

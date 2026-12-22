@@ -71,7 +71,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' }
         },
-        onDismiss: {
+        onOpenChange: {
             table: { disable: true, category: 'Development' }
         }
     }
@@ -179,7 +179,7 @@ const FlagInteractiveWrapper = ({ appearance, position, title, children, open, a
             <FlagGroup position={position} style={{ padding: 'var(--card-pad)' }}>
                 <Flag
                     open={isOpen}
-                    onDismiss={() => setIsOpen(false)}
+                    onOpenChange={(open) => !open && setIsOpen(false)}
                     title={title}
                     appearance={appearance}
                     timestamp="Just now"
@@ -242,7 +242,7 @@ const FlagPerStyle = ({ flagProps, children }) => (
  * The × is on the default flag only: the shared `CloseButton` in its default tone on the
  * flag's surface. Its size and focus ring are CloseButton's own tests; what is tested here is
  * how the flag uses it: the last thing in the row, one Element/inline-lg gap after the content,
- * its × at least 3:1 on the surface. Pressing it calls `onDismiss`. A bold flag has none.
+ * its × at least 3:1 on the surface. Pressing it calls `onOpenChange`. A bold flag has none.
  */
 export const Dismiss = () => {
     const [closed, setClosed] = useState(false);
@@ -253,7 +253,7 @@ export const Dismiss = () => {
                 timestamp="Just now"
                 autohide={false}
                 open={!closed}
-                onDismiss={() => setClosed(true)}
+                onOpenChange={(open) => !open && setClosed(true)}
                 data-testid="dismiss-normal"
             >
                 Press the × to close it.
@@ -296,7 +296,7 @@ Dismiss.play = async ({ canvasElement }) => {
     await expect(getComputedStyle(button).outlineColor, 'default ring').toBe(ring);
     button.blur();
 
-    // Dismissal: the button, found by its name, calls onDismiss.
+    // Dismissal: the button, found by its name, calls onOpenChange.
     await userEvent.click(button);
     await expect(canvas.getByTestId('dismiss-closed')).toHaveTextContent('normal');
     await waitFor(() => expect(canvas.queryByTestId('dismiss-normal')).toBeNull());
@@ -304,7 +304,7 @@ Dismiss.play = async ({ canvasElement }) => {
 
 /**
  * A timed action: `timer` draws a 4 px bar as the top cap, emptying over `delay`, and steps the
- * corners from 12 to 4. The first action is Undo; the change commits in `onDismiss`. Hover or
+ * corners from 12 to 4. The first action is Undo; the change commits in `onOpenChange`. Hover or
  * keyboard focus pauses the wait and dims the bar.
  */
 export const UndoTimer = () => {
@@ -317,7 +317,7 @@ export const UndoTimer = () => {
                 open={state !== 'committed'}
                 delay={60000}
                 actions={state === 'timed' ? [{ text: 'Undo', onClick: () => setState('restored') }] : undefined}
-                onDismiss={() => setState((current) => (current === 'timed' ? 'committed' : current))}
+                onOpenChange={(open) => !open && setState((current) => (current === 'timed' ? 'committed' : current))}
                 data-testid="undo-flag"
             />
         </FlagGroup>
@@ -510,7 +510,7 @@ const LandsWithNotifyStory = () => {
                     <Button appearance="default" text={enabled ? 'Sound on' : 'Sound off'} onClick={() => setEnabled(!enabled)} />
                 </div>
                 <FlagGroup position="top-end" containerPosition="absolute">
-                    <Flag id="flag-lands-with-notify" open={shown} onDismiss={() => setShown(false)} appearance="success" title="Plan saved">
+                    <Flag id="flag-lands-with-notify" open={shown} onOpenChange={(open) => !open && setShown(false)} appearance="success" title="Plan saved">
                         Your session plan is saved for Monday.
                     </Flag>
                 </FlagGroup>
@@ -570,7 +570,7 @@ const ClosingStack = ({ reducedMotion }) => {
             <div style={STACK_SLOT}>
                 <FlagGroup position="top-start" containerPosition="absolute" reducedMotion={reducedMotion} aria-label="Three flags" data-testid="stack-three">
                     <Flag title="First" autohide={false} data-testid="three-first" />
-                    <Flag title="Middle" autohide={false} open={middleOpen} onDismiss={() => setMiddleOpen(false)} data-testid="three-middle" />
+                    <Flag title="Middle" autohide={false} open={middleOpen} onOpenChange={(open) => !open && setMiddleOpen(false)} data-testid="three-middle" />
                     <Flag title="Last" autohide={false} data-testid="three-last" />
                 </FlagGroup>
             </div>
@@ -629,7 +629,7 @@ Overview.play = async ({ canvasElement }) => {
 
 const MotionFlag = () => {
     const [open, setOpen] = useState(false);
-    return <><Button text="Show flag" onClick={() => setOpen(true)} /><Flag open={open} title="Session saved" autohide={false} sound={false} onDismiss={() => setOpen(false)} /></>;
+    return <><Button text="Show flag" onClick={() => setOpen(true)} /><Flag open={open} title="Session saved" autohide={false} sound={false} onOpenChange={(open) => !open && setOpen(false)} /></>;
 };
 const flagMotionPlay = (reduced = false) => async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -52,9 +52,6 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' }
         },
-        onChange: {
-            table: { disable: true, category: 'Development' }
-        },
         onValueChange: {
             table: { disable: true, category: 'Development' }
         }

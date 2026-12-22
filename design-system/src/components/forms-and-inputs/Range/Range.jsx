@@ -29,7 +29,6 @@ const Range = ({
     step = 1,
     disabled = false,
     onValueChange,
-    onChange,
     className = '',
     style,
     'aria-label': ariaLabel,
@@ -40,11 +39,6 @@ const Range = ({
 
     const fieldId = useFieldId(id);
     const labelId = label ? `${fieldId}-label` : undefined;
-
-    const handleValueChange = (next, details) => {
-        onValueChange?.(next, details);
-        onChange?.(next, details.event);
-    };
 
     return (
         <div className="plus-form-range-wrapper">
@@ -68,7 +62,7 @@ const Range = ({
                         value={value}
                         defaultValue={defaultValue}
                         disabled={disabled}
-                        onValueChange={handleValueChange}
+                        onValueChange={onValueChange}
                         className={['plus-form-range', className].filter(Boolean).join(' ')}
                         style={style}
                         {...props}
@@ -111,8 +105,6 @@ Range.propTypes = {
     disabled: PropTypes.bool,
     /** Called with `(value, details)` as the value moves. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`. */
-    onChange: PropTypes.func,
     className: PropTypes.string,
     style: PropTypes.object
 };

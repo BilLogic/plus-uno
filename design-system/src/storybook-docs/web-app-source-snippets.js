@@ -60,7 +60,7 @@ export const webAppSourceSnippets = {
         '  label="Status"',
         '  options={["Upcoming", "Completed", "Canceled"]}',
         '  value={status}',
-        '  onChange={setStatus}',
+        '  onValueChange={setStatus}',
         '  isSearchable={false}',
         '/>'
     ]),
@@ -174,7 +174,7 @@ export const webAppSourceSnippets = {
         '  showBottomButtons',
         '  primaryButton={{ text: "Primary", appearance: "primary" }}',
         '  secondaryButton={{ text: "Secondary" }}',
-        '  onClose={() => {}}',
+        '  onOpenChange={() => {}}',
         '/>'
     ]),
     tabs: snippet([
@@ -338,8 +338,8 @@ export const webAppSourceSnippets = {
         '    { id: "col-2", label: "Column 2" },',
         '    { id: "col-3", label: "Column 3" },',
         '  ]}',
-        '  values={radioValues}',
-        '  onChange={(rowId, columnId) => setRadioValues({ ...radioValues, [rowId]: columnId })}',
+        '  value={radioValues}',
+        '  onValueChange={setRadioValues}',
         '/>'
     ]),
     formRadioGroup: snippet([
@@ -355,7 +355,7 @@ export const webAppSourceSnippets = {
         '    { value: "science", label: "Science" },',
         '  ]}',
         '  value={value}',
-        '  onChange={setValue}',
+        '  onValueChange={setValue}',
         '/>'
     ]),
     formLabelCaption: snippet([

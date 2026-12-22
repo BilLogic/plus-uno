@@ -42,7 +42,6 @@ const Rating = ({
     commentsLabel = 'Comments',
     disabled = false,
     onValueChange,
-    onChange,
     className = '',
     style,
     icon = 'star',
@@ -69,11 +68,6 @@ const Rating = ({
         const timer = setTimeout(() => setStaggering(false), STAGGER_WINDOW_MS);
         return () => clearTimeout(timer);
     }, [staggering, numericValue]);
-
-    const handleValueChange = (next, details) => {
-        onValueChange?.(next, details);
-        onChange?.(next ?? 0);
-    };
 
     // The icon fills every star up to the score; ARIA reports the one that is checked.
     const renderStar = ({ className: itemClass, style: itemStyle, ...item }, { index, disabled: off }) => {
@@ -117,7 +111,7 @@ const Rating = ({
                 id={fieldId}
                 name={name}
                 value={checkedValue}
-                onValueChange={handleValueChange}
+                onValueChange={onValueChange}
                 disabled={disabled}
                 required={required}
                 // A hover tints the one star under the pointer; it does not fill the stars before it.
@@ -162,8 +156,6 @@ Rating.propTypes = {
     disabled: PropTypes.bool,
     /** Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`. */
-    onChange: PropTypes.func,
     /** Extra class on the wrapper around the label and stars. */
     className: PropTypes.string,
     /** Inline style on the wrapper around the label and stars. */

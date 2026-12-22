@@ -83,7 +83,7 @@ describe('SearchField, Escape order', () => {
     ])('closes the panel, then clears the text, then closes the Modal: %s', async (_, props) => {
         const user = userEvent.setup();
         const onClose = vi.fn();
-        render(<Modal open onClose={onClose} title="Find student"><SearchField placeholder="Search students" {...props} /></Modal>);
+        render(<Modal open onOpenChange={onClose} title="Find student"><SearchField placeholder="Search students" {...props} /></Modal>);
         await user.type(field(), 'a');
         await waitFor(() => expect(panel()).toBeInTheDocument());
         await user.keyboard('{Escape}');

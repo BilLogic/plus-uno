@@ -110,7 +110,7 @@ A title takes more lines and never ends in an ellipsis; the close button keeps i
 
 **Checked:** Automatic
 
-One Modal and one Blanket at a time; a second confirmation is a step inside the same Modal. Stacking holds the rule. The overlay module keeps a second Modal closed and calls its `onClose`.
+One Modal and one Blanket at a time; a second confirmation is a step inside the same Modal. Stacking holds the rule. The overlay module keeps a second Modal closed and calls its `onOpenChange`.
 
 Do: One Modal that confirms inside itself, with a message and its own buttons.
 Don't: A Modal opened on another Modal, a second Blanket dimming the first.
@@ -309,8 +309,8 @@ import { Button, Modal } from '@/components';
 
 | Slot or prop | Holds |
 | --- | --- |
-| `open` | Whether the Modal is open. The parent owns it and sets it to false in `onClose`. |
-| `title` · `onClose` · `onOpenChange` | The h1 and the Close icon button. `onOpenChange(false, details)` runs first with the `reason`, and `details.cancel()` keeps the Modal open. |
+| `open` | Whether the Modal is open. The parent owns it and sets it to false in `onOpenChange`. |
+| `title` · `onOpenChange` | The h1 and the Close icon button. `onOpenChange(false, details)` gives the `reason` and the `event`. Leave `open` as it is to keep the Modal open. |
 | `width` | `4-col` · `6-col` · `8-col` · `10-col`. |
 | `body` | Text, a list, fields or a table. It scrolls past the cap. |
 | `footer` or `primaryButton` · `secondaryButton` | The footer's buttons. Leave them out for Passive. |
@@ -370,14 +370,13 @@ The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 | `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. |
 | `dividers` | bool | `false` | A rule under the header and over the footer. |
 | `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |
-| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. |
+| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. |
 | `blanket` | enum | `true` | `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. A `confirm` always refuses. |
 | `keyboard` | bool | `true` | Escape closes by default. `false` for a dialog that has to be answered. |
 | `inline` | enum | `false` | `true` keeps the Modal in its nearest positioned ancestor, which it covers: focus stays in it, Escape closes it, and what is behind it there is out of reach. `static` draws a picture of a Modal in flow for docs and stories, with no focus or keyboard behavior. |
 | `screenWidth` | number or string | — | Stand-in screen width when `inline` is set. In place, it is the container's. |
 | `screenHeight` | number or string | — | Stand-in screen height when `inline` is set. In place, it is the container's. |
-| `onClose` | func | — | Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). |
-| `onOpenChange` | func | — | Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. A second modal that is refused reports `refused`, which cannot be canceled. |
+| `onOpenChange` | func | — | Called with `(open, details)` when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). `open` is `false`, and `details` holds the `reason` (`close-press`, `escape-key` or `outside-press`) and the `event`. Leave `open` as it is to keep the modal open. A second modal that is refused reports `refused`. |
 | `width` | enum or number or string | `'6-col'` | `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the modal pad. |
 | `className` | string | `''` | Extra class names added to the dialog panel. |
 | `style` | object | — | Inline styles for the dialog panel. |
@@ -399,7 +398,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `core`, `react/dialog`. Composes: `Dialog`.
 States: `loading`, `open`.
-Events: `onTabChange`, `onClose`, `onOpenChange`.
+Events: `onTabChange`, `onOpenChange`.
 
 ## Tokens touched
 

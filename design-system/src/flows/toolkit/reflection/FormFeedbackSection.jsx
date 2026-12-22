@@ -25,7 +25,7 @@ const FormFeedbackSection = ({ formFeedback, onAnswersChange, isMissing = false 
                         orientation="inline"
                         options={['1', '2', '3', '4', '5']}
                         value={formFeedback.rating}
-                        onChange={(rating) => changeFeedback({ rating })}
+                        onValueChange={(rating) => changeFeedback({ rating })}
                         error={isMissing ? MISSING_ONE : undefined}
                     />
                     <TextArea

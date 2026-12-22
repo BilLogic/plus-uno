@@ -41,7 +41,7 @@ describe('Accordion — interaction and disclosure', () => {
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('closes the previous item in single mode and keeps both open in alwaysOpen mode', async () => {
+    it('closes the previous item in single mode and keeps both open in multiple mode', async () => {
         const user = userEvent.setup();
         const { unmount } = renderAccordion({ defaultValue: 'one' });
         expect(screen.getByRole('button', { name: 'Session notes' })).toHaveAttribute('aria-expanded', 'true');
@@ -50,7 +50,7 @@ describe('Accordion — interaction and disclosure', () => {
         expect(screen.getByRole('button', { name: 'Goals' })).toHaveAttribute('aria-expanded', 'true');
         unmount();
 
-        renderAccordion({ alwaysOpen: true, defaultValue: ['one'] });
+        renderAccordion({ multiple: true, defaultValue: ['one'] });
         await user.click(screen.getByRole('button', { name: 'Goals' }));
         expect(screen.getByRole('button', { name: 'Session notes' })).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getByRole('button', { name: 'Goals' })).toHaveAttribute('aria-expanded', 'true');

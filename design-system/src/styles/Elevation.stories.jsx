@@ -407,7 +407,7 @@ export const ModalOnBlanket = {
             body="Move Thursday’s session with Ana Ruiz to 4:30 PM?"
             primaryButton={{ text: 'Move session', onClick: () => {} }}
             secondaryButton={{ text: 'Cancel', onClick: () => {} }}
-            onClose={() => {}}
+            onOpenChange={() => {}}
         />
     ),
     play: async ({ canvasElement }) => {
@@ -715,7 +715,7 @@ export const BlockingOnBlanket = {
     render: () => (
         <DoDont>
             <Do caption="The Modal on the Blanket takes the blocking shadow.">
-                <Modal inline="static" open screenWidth={360} screenHeight={300} width={280} title="Move session" body="To 4:30 PM?" primaryButton={{ text: 'Move', onClick: () => {} }} onClose={() => {}} />
+                <Modal inline="static" open screenWidth={360} screenHeight={300} width={280} title="Move session" body="To 4:30 PM?" primaryButton={{ text: 'Move', onClick: () => {} }} onOpenChange={() => {}} />
             </Do>
             <Dont caption="A Panel with the blocking shadow and no Blanket: if it needs full attention, make it a Modal.">
                 <BlockingPanelDontFigure />

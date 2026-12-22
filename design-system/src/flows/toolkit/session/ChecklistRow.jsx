@@ -15,7 +15,7 @@ const ChecklistRow = ({ id, text, sub, checked = false, onChange }) => (
         label={text}
         description={sub || undefined}
         checked={checked}
-        onChange={(event) => onChange?.(event.target.checked)}
+        onCheckedChange={(checked) => onChange?.(checked)}
     />
 );
 

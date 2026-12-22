@@ -212,7 +212,6 @@ const Cascader = ({
     info,
     value = NO_PATH,
     options = [],
-    onChange,
     onValueChange,
     placeholder = 'Please select',
     spacing = 'default',
@@ -322,11 +321,10 @@ const Cascader = ({
     const commit = useCallback((next, details) => {
         onValueChange?.(next, details);
         if (details?.canceled) return;
-        onChange?.(next);
         settledRef.current = next;
         setPath(next);
         setIsOpen(false);
-    }, [onValueChange, onChange]);
+    }, [onValueChange]);
 
     const pressOption = useCallback((columnIndex, option, details) => {
         if (disabled || isOptionDisabled(option)) return;
@@ -512,8 +510,6 @@ Cascader.propTypes = {
     ),
     /** The first level. An option with `children` opens the next column. */
     options: PropTypes.arrayOf(optionShape),
-    /** Use `onValueChange`. Still called with the whole path. */
-    onChange: PropTypes.func,
     /** Called with the whole path and ui-sdk's details when a person or an agent picks a last level. */
     onValueChange: PropTypes.func,
     /** Hint text shown in the field while no path is selected. Defaults to `Please select`. */

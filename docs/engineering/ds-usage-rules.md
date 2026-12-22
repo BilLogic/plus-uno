@@ -39,7 +39,7 @@ Import from the barrel: `import { Button } from '@/components';`. Stylesheets (`
 
 **fail.** On a design-system component or container (`Card`, `Frame` and the rest), a prop its manifest record does not list, or a literal value for an enum prop outside its list.
 
-Use a prop from the record in `components.json` (or the component's generated doc, or the container's Storybook page). Every component also takes `key`, `ref`, `children`, `className`, `style`, `id`, `role`, `title`, `tabIndex`, `aria-*` and `data-*`. A value written as an expression (`appearance={tone}`) is not judged, and neither is a component whose record has `props: null`.
+Use a prop from the record in `components.json` (or the component's generated doc, or the container's Storybook page). Every component also takes `key`, `ref`, `children`, `className`, `style`, `id`, `role`, `title`, `tabIndex`, `aria-*` and `data-*`. A value written as an expression (`appearance={tone}`) is not judged, and neither is a component whose record has `props: null`. For a renamed prop, the fix gives the new name (`scripts/lib/renamed-prop-table.mjs`).
 
 ## ds/no-raw-literal
 

@@ -111,13 +111,13 @@ describe('SegmentedControl', () => {
         expect(screen.getByRole('radiogroup')).toHaveClass('plus-segmented-control--fit-container');
     });
 
-    it('reads disabled on the control and on a segment, and calls onChange with the value', async () => {
+    it('reads disabled on the control and on a segment, and calls onValueChange with the value', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(
             <>
                 <SegmentedControl label="Off" options={[{ value: 'x', label: 'X' }, { value: 'y', label: 'Y' }]} disabled />
-                <SegmentedControl label="Format" options={[OPTIONS[0], { ...OPTIONS[1], disabled: true }, OPTIONS[2]]} onChange={onChange} />
+                <SegmentedControl label="Format" options={[OPTIONS[0], { ...OPTIONS[1], disabled: true }, OPTIONS[2]]} onValueChange={onChange} />
             </>,
         );
         await user.click(segment('Y'));
@@ -126,7 +126,7 @@ describe('SegmentedControl', () => {
         expect(selected('Table')).toBe('true');
         await user.click(segment('List'));
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledWith('list');
+        expect(onChange).toHaveBeenCalledWith('list', expect.anything());
     });
 
     it('is disabled by a disabled Fieldset around it', async () => {

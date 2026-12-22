@@ -365,7 +365,7 @@ describe('DropdownMenu open state', () => {
                     <DropdownMenu trigger={<Button>Actions</Button>} onOpenChange={onOpenChange} testId="actions-menu">
                         <ButtonItem closeOnSelect={false} onClick={() => setShow(true)}>Details</ButtonItem>
                     </DropdownMenu>
-                    <Modal open={show} title="Details dialog" onClose={() => setShow(false)}>
+                    <Modal open={show} title="Details dialog" onOpenChange={(open) => !open && setShow(false)}>
                         <Button>Inside dialog</Button>
                     </Modal>
                 </>

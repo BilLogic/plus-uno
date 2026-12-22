@@ -31,7 +31,7 @@ TagInput reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For one value from a list, use `Select`.
-- For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
+- For several values from a fixed list nobody adds to, use `Select` with `multiple`.
 - For up to five multi-select options visible all at once, use `CheckboxGroup`.
 - For a color saved as its own value, use `ColorPicker`.
 
@@ -84,14 +84,14 @@ failure is announced.
 />
 ```
 
-### Give a controlled field an `onChange` handler. {#give-a-controlled-field-an-onchange-handler}
+### Give a controlled field an `onValueChange` handler. {#give-a-controlled-field-an-onvaluechange-handler}
 
 ```jsx
 // Incorrect — controlled with no handler, so no tag can be removed and none shows a ×.
-<TagInput label="Topics" options={topics} tags={picked} />
+<TagInput label="Topics" options={topics} value={picked} />
 
-// Correct — onChange receives the new list.
-<TagInput label="Topics" options={topics} tags={picked} onChange={setPicked} />
+// Correct — onValueChange receives the new list.
+<TagInput label="Topics" options={topics} value={picked} onValueChange={setPicked} />
 ```
 
 ### Let people tidy options where they pick them. {#let-people-tidy-options-where-they-pick-them}
@@ -116,7 +116,7 @@ A field with none of them works as before, with no "…" and no handle.
 ```
 
 - **Delete** also removes a picked tag made from that option, through
-  `onChange` and `onRemove`. Rename and a color change update that tag too.
+  `onValueChange` and `onRemove`. Rename and a color change update that tag too.
 - **Reorder** works on the whole list, so the handles hide while text is
   typed. `onReorder(fromIndex, toIndex)` gives places in `options`.
 
@@ -158,7 +158,7 @@ No blank line is drawn under the last row, and past its maximum height the field
 
 - `Tag`: use when rendering a single category or attribute label.
 - `TagGroup`: use when displaying a read-only set of tags outside a form field.
-- `Select`: use when choosing multiple values from a fixed list (`isMulti`).
+- `Select`: use when choosing multiple values from a fixed list (`multiple`).
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
@@ -248,8 +248,8 @@ The tags take Tag's own tokens.
 | `caption` | node | — | Standing help under the field. A validation message takes its place. |
 | `placeholder` | string | `'Select or create a tag'` | Shown in the entry while there are no tags. |
 | `options` | arrayOf (required) | `[]` | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it. |
-| `tags` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` or `onChange` with it. |
-| `defaultTags` | arrayOf | `[]` | The picked tags at first, uncontrolled. |
+| `value` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` with it. |
+| `defaultValue` | arrayOf | — | The picked tags at first, uncontrolled. |
 | `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |
 | `disabled` | bool | `false` | Disables every tag and the entry. |
 | `readOnly` | bool | `false` | Shows the tags with no × and no entry, on the read-only fill. |
@@ -261,7 +261,6 @@ The tags take Tag's own tokens.
 | `onCreate` | func | — | `({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves; a rejection removes the tag and puts the text back. |
 | `onRemove` | func | — | `(index, tag)`: a tag was removed. |
 | `onValueChange` | func | — | `(tags, details)`: the new list, after any add, remove or option change. |
-| `onChange` | func | — | `(tags)`: the new list, after any add or remove. |
 | `onRename` | func | — | `(value, name)`: an option was renamed from its "…" menu. Store the new name on the option. A picked tag made from it takes the name too. |
 | `onDelete` | func | — | `(value)`: an option was deleted from its "…" menu. Remove it from `options`; a picked tag made from it is removed with it. |
 | `onColorChange` | func | — | `(value, color)`: an option was given another of Tag's ten colors from its "…" menu. Store it on the option. |
@@ -283,7 +282,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ui-sdk: `core`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/popover`, `react/primitive`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
 Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, `moveOption`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
-Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onChange`, `onRename`, `onDelete`, `onColorChange`, `onReorder`.
+Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onRename`, `onDelete`, `onColorChange`, `onReorder`.
 
 ## Tokens touched
 

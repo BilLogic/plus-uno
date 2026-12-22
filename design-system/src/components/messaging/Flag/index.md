@@ -21,8 +21,8 @@ Also asked as: notification, snackbar, success message, undo, temporary message,
 ## Usage
 
 Use `Flag` to confirm something that has already happened and needs no reply:
-saved, sent, copied. `open` and `onDismiss` are yours; the component holds no
-state, and `onDismiss` says why the flag is closing. `FlagGroup` positions a stack of them,
+saved, sent, copied. `open` and `onOpenChange` are yours; the component holds no
+state, and `onOpenChange` says why the flag is closing. `FlagGroup` positions a stack of them,
 and `useFlagQueue` keeps the newest on screen while older ones wait their turn.
 
 `appearance` alone decides the kind of flag and its controls. A **default flag**
@@ -209,10 +209,10 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |
 | `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |
 | `open` | bool | — | Whether the flag is open. Defaults to true; false closes it. |
-| `onDismiss` | func | — | Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. |
+| `onOpenChange` | func | — | Called with `(open, details)` when the flag asks to close. `open` is `false`, and `details` is ui-sdk's: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. |
 | `delay` | number | — | How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. |
 | `autohide` | bool | — | Close itself after `delay`. Defaults to true for normal, information and success; warning and error never close themselves. |
-| `timer` | bool | — | Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause together. |
+| `timer` | bool | — | Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onOpenChange` commits. The bar and the wait pause together. |
 | `className` | string | — | Extra class on the flag surface. |
 | `headerClass` | string | — | Extra class on the header row that holds the title and timestamp. |
 | `bodyClass` | string | — | Extra class on the description container. |
@@ -234,7 +234,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ui-sdk: `core/renderer`, `core/toast`, `react/primitive`. Composes: `Button`, `CloseButton`, `Icon`, `IconButton`, `ProgressBar`.
 Agent layer (name not static).
 States: `defaultExpanded`, `open`.
-Events: `onDismiss`, `onExited`.
+Events: `onOpenChange`, `onExited`.
 
 ## Tokens touched
 

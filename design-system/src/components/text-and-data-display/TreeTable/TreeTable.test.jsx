@@ -67,7 +67,7 @@ describe('TreeTable', () => {
     });
 
     it('expands and collapses from the chevron, and levels follow depth', () => {
-        render(<TreeTable head={head} items={items} defaultExpandedIds={['lincoln']} />);
+        render(<TreeTable head={head} items={items} defaultExpanded={['lincoln']} />);
         expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'true');
         expect(row('Grade 7 · Math')).toHaveAttribute('aria-level', '2');
         fireEvent.click(row('Grade 7 · Math').querySelector('.plus-tree-table-toggle'));
@@ -78,7 +78,7 @@ describe('TreeTable', () => {
     });
 
     it('indents each level by one step', () => {
-        render(<TreeTable head={head} items={items} defaultExpandedIds={['lincoln', 'g7']} />);
+        render(<TreeTable head={head} items={items} defaultExpanded={['lincoln', 'g7']} />);
         const indent = (name) => row(name).querySelector('.plus-tree-table-indent').style.getPropertyValue('--plus-tree-table-level');
         expect(indent('Lincoln Middle')).toBe('0');
         expect(indent('Grade 7 · Math')).toBe('1');
@@ -91,7 +91,7 @@ describe('TreeTable', () => {
     });
 
     it('shows a message row under an expanded parent with no children', () => {
-        render(<TreeTable head={head} items={items} defaultExpandedIds={['lincoln', 'g8']} />);
+        render(<TreeTable head={head} items={items} defaultExpanded={['lincoln', 'g8']} />);
         const message = screen.getByText('Nothing in here yet').closest('tr');
         expect(message.previousElementSibling).toBe(row('Grade 8 · Math'));
     });
@@ -123,7 +123,7 @@ describe('TreeTable', () => {
 
     it('reports expansion and can be controlled', () => {
         const onExpandedChange = vi.fn();
-        render(<TreeTable head={head} items={items} expandedIds={[]} onExpandedChange={onExpandedChange} />);
+        render(<TreeTable head={head} items={items} expanded={[]} onExpandedChange={onExpandedChange} />);
         fireEvent.click(row('Lincoln Middle').querySelector('.plus-tree-table-toggle'));
         expect(onExpandedChange).toHaveBeenCalledWith(['lincoln'], expect.objectContaining({ canceled: false }));
         expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'false');
@@ -190,7 +190,7 @@ describe('TreeTable keyboard (treegrid row focus)', () => {
     });
 
     it('moves with Down, Up, Home and End', () => {
-        render(<TreeTable head={head} items={items} defaultExpandedIds={['lincoln']} />);
+        render(<TreeTable head={head} items={items} defaultExpanded={['lincoln']} />);
         row('Lincoln Middle').focus();
         press('ArrowDown');
         expect(row('Grade 7 · Math')).toHaveFocus();

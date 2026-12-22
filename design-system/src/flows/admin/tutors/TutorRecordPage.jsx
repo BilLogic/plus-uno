@@ -432,7 +432,7 @@ export const TutorRecordPageBody = ({
                         appearance="normal"
                         icon={<Icon name="circle-check" color="success" />}
                         title="Profile saved"
-                        onDismiss={handleDismissFlag}
+                        onOpenChange={(open) => !open && handleDismissFlag()}
                     >
                         {flagMessage}
                     </Flag>
@@ -709,7 +709,7 @@ export const TutorRecordPageBody = ({
                         inline
                         width="6-col"
                         title={`Remove ${tutor.name} from PLUS?`}
-                        onClose={handleKeepTutor}
+                        onOpenChange={(open) => !open && handleKeepTutor()}
                         showCloseButton
                         footer={(
                             <FooterActions>

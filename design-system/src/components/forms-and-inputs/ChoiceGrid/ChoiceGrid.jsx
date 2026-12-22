@@ -16,13 +16,12 @@ const ChoiceGrid = ({
     type = 'radio', // 'radio' or 'checkbox'
     rows = [],
     columns = [],
-    values = {}, // { rowId: { columnId: boolean } } for checkbox, { rowId: columnId } for radio
+    value: values = {}, // { rowId: { columnId: boolean } } for checkbox, { rowId: columnId } for radio
     disabled = false,
     readOnly = false,
     /** Option-label font size in px (`12` · `14` · `16`), and the control width that goes with it (`10` · `12` · `12`). Unset keeps the default rendering. */
     size,
     onValueChange,
-    onChange,
     className = '',
     style,
     ...props
@@ -42,11 +41,10 @@ const ChoiceGrid = ({
         if (type === 'radio') {
             const nextValues = { ...values, [rowId]: columnId };
             onValueChange?.(nextValues, details);
-            onChange?.(rowId, columnId);
         } else {
             /*
              * #325. Copy the ROW as well as the top level. A spread of
-             * `values` shares its row objects, so writing into
+             * `value` shares its row objects, so writing into
              * `newValues[rowId]` wrote into the object the caller passed in
              * — the previous state and the next one were the same object
              * one level down, which defeats an identity comparison and
@@ -57,7 +55,6 @@ const ChoiceGrid = ({
                 [rowId]: { ...(values[rowId] || {}), [columnId]: checked },
             };
             onValueChange?.(nextValues, details);
-            onChange?.(nextValues);
         }
     };
 
@@ -200,7 +197,7 @@ ChoiceGrid.propTypes = {
         label: PropTypes.node.isRequired,
     })).isRequired,
     /** Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. */
-    values: PropTypes.object,
+    value: PropTypes.object,
     /** Disables every control in the grid. */
     disabled: PropTypes.bool,
     /** Shown and focusable, not changeable. */
@@ -209,8 +206,6 @@ ChoiceGrid.propTypes = {
     size: PropTypes.oneOf([12, 14, 16]),
     /** Called with `(nextValues, details)` when any cell changes. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Radio: `(rowId, columnId)`. Checkbox: `(nextValues)`. Use `onValueChange`. */
-    onChange: PropTypes.func,
     className: PropTypes.string,
     style: PropTypes.object,
 };

@@ -213,7 +213,7 @@ export const RecordMatcher = ({ records, value, error, onChange }) => (
         appearance="card"
         value={value}
         error={error}
-        onChange={onChange}
+        onValueChange={onChange}
         data-record-matcher
         options={records.map((record) => ({
             value: record.id,
@@ -280,7 +280,7 @@ const RosterChangesSection = ({ report = EMPTY_REPORT, records = [], errors = {}
                 legend="What changed?"
                 value={report.change}
                 error={errors.change}
-                onChange={(change) => set({ change })}
+                onValueChange={(change) => set({ change })}
                 options={ROSTER_CHANGE_KINDS.map((kind) => (follow[kind.value] ? { ...kind, reveal: follow[kind.value] } : kind))}
             />
             <TextArea

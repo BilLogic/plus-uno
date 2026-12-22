@@ -125,7 +125,7 @@ const QuizStep = ({ module, question, entry, onPick, readOnly = false, notice })
                     readOnly={readOnly}
                     options={question.options}
                     value={selected}
-                    onChange={(value) => onPick(question, value)}
+                    onValueChange={(value) => onPick(question, value)}
                 />
                 <p
                     role="status"

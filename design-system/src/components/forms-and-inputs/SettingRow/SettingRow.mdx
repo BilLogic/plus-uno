@@ -228,7 +228,7 @@ When a setting waits on another setting on the same page, explain how to unlock 
             label="Reminder lead time"
             description="Turn on session reminders above to choose a lead time."
             disabled
-            control={<Select spacing="compact" isSearchable={false} options={[{ value: '1h', label: '1 hour before' }]} value="1h" onChange={() => {}} />}
+            control={<Select spacing="compact" isSearchable={false} options={[{ value: '1h', label: '1 hour before' }]} value="1h" onValueChange={() => {}} />}
         />
     )}
     doCaption="Description names the prerequisite on the same page."
@@ -236,7 +236,7 @@ When a setting waits on another setting on the same page, explain how to unlock 
         <SettingRow
             label="Reminder lead time"
             disabled
-            control={<Select spacing="compact" isSearchable={false} options={[{ value: '1h', label: '1 hour before' }]} value="1h" onChange={() => {}} />}
+            control={<Select spacing="compact" isSearchable={false} options={[{ value: '1h', label: '1 hour before' }]} value="1h" onValueChange={() => {}} />}
         />
     )}
     dontCaption="Disabled control gives no clue why it cannot be changed."

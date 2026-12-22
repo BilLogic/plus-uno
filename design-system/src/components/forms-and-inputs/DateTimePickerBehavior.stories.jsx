@@ -114,7 +114,7 @@ export const TimeZoneCaption = (args) => (
             timeZone="America/Los_Angeles"
             otherTimeZone="America/New_York"
             otherPerson="the student"
-            onChange={args.onChange}
+            onValueChange={args.onChange}
         />
     </div>
 );
@@ -156,7 +156,7 @@ export const UnknownTimeZone = (args) => (
             timeZone="Sample"
             otherTimeZone="Sample"
             otherPerson="the student"
-            onChange={args.onChange}
+            onValueChange={args.onChange}
         />
     </div>
 );

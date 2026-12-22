@@ -93,7 +93,6 @@ otherPerson,
 className = '',
 style,
 onValueChange,
-onChange,
 onFocus,
 onBlur,
 /**
@@ -162,7 +161,7 @@ onBlur,
      * in UTC, which is what to store.
      */
     const report = (iso, text) => {
-        if (!onChange && !onValueChange) return;
+        if (!onValueChange) return;
         const date = parseDate(iso);
         const time = parseTimeText(text);
         const change = {
@@ -171,7 +170,6 @@ onBlur,
             utc: (iso && time) ? wallTimeToUtc({ date: iso, hours: time.hours, minutes: time.minutes, timeZone: zone }) : null,
         };
         onValueChange?.(change);
-        onChange?.(change);
     };
 
     const handleDateChange = (iso) => {
@@ -325,8 +323,6 @@ DateTimePicker.propTypes = {
     style: PropTypes.object,
     /** `({ date, time, utc })` when either half changes. */
     onValueChange: PropTypes.func,
-    /** Deprecated: use `onValueChange`. */
-    onChange: PropTypes.func,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func
 };

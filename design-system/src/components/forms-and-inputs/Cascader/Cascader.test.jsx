@@ -56,7 +56,7 @@ const DISTRICTS = [
     },
 ];
 
-const Harness = ({ initial = [], options = REGIONS, onValueChange, onChange, ...props }) => {
+const Harness = ({ initial = [], options = REGIONS, onValueChange, ...props }) => {
     const [path, setPath] = useState(initial);
     return (
         <Cascader
@@ -68,7 +68,6 @@ const Harness = ({ initial = [], options = REGIONS, onValueChange, onChange, ...
                 onValueChange?.(next, details);
                 if (!details?.canceled) setPath(next);
             }}
-            onChange={onChange}
             {...props}
         />
     );
@@ -175,34 +174,28 @@ describe('Cascader', () => {
         await waitFor(() => expect(trigger).toHaveFocus());
     });
 
-    it('calls onValueChange with path and details, and onChange with path', async () => {
+    it('calls onValueChange with path and details', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onChange = vi.fn();
-        render(<Harness onValueChange={onValueChange} onChange={onChange} />);
+        render(<Harness onValueChange={onValueChange} />);
 
         await user.click(screen.getByRole('combobox', { name: 'Region' }));
         await user.click(screen.getByRole('option', { name: 'Wales' }));
 
         expect(onValueChange).toHaveBeenCalledWith(['wales'], expect.objectContaining({ reason: expect.any(String) }));
-        expect(onChange).toHaveBeenCalledWith(['wales']);
     });
 
     it('leaves the list open and keeps the old path when details.cancel() is called in onValueChange', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
         render(
             <Harness
                 initial={['scotland', 'glasgow']}
                 onValueChange={(_next, details) => details.cancel()}
-                onChange={onChange}
             />
         );
         const trigger = screen.getByRole('combobox', { name: 'Region' });
         await user.click(trigger);
         await user.click(screen.getByRole('option', { name: 'Wales' }));
-
-        expect(onChange).not.toHaveBeenCalled();
         expect(screen.getAllByRole('listbox').length).toBeGreaterThan(0);
         expect(trigger).toHaveValue('Scotland / Glasgow');
     });
@@ -582,16 +575,14 @@ describe('Cascader', () => {
     });
 
     describe('half-path cancellation', () => {
-        it('restores previous full choice and fires neither onChange nor onValueChange when closing by Escape with a half path', async () => {
+        it('restores previous full choice and does not fire onValueChange when closing by Escape with a half path', async () => {
             const user = userEvent.setup();
-            const onChange = vi.fn();
             const onValueChange = vi.fn();
             render(
                 <Harness
                     options={DISTRICTS}
                     label="Location"
                     initial={['south', 'jefferson', 'grade-7']}
-                    onChange={onChange}
                     onValueChange={onValueChange}
                 />
             );
@@ -601,13 +592,11 @@ describe('Cascader', () => {
             await user.click(trigger);
             await user.click(screen.getByRole('option', { name: 'North District' }));
             expect(trigger).toHaveValue('North District');
-            expect(onChange).not.toHaveBeenCalled();
             expect(onValueChange).not.toHaveBeenCalled();
 
             await user.keyboard('{Escape}');
             expect(screen.queryByRole('listbox')).toBeNull();
             expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
-            expect(onChange).not.toHaveBeenCalled();
             expect(onValueChange).not.toHaveBeenCalled();
 
             // Opening again starts from the restored choice
@@ -619,14 +608,12 @@ describe('Cascader', () => {
 
         it('restores placeholder when closing by Escape with no earlier choice', async () => {
             const user = userEvent.setup();
-            const onChange = vi.fn();
             const onValueChange = vi.fn();
             render(
                 <Harness
                     options={DISTRICTS}
                     label="Location"
                     initial={[]}
-                    onChange={onChange}
                     onValueChange={onValueChange}
                 />
             );
@@ -640,7 +627,6 @@ describe('Cascader', () => {
             await user.keyboard('{Escape}');
             expect(screen.queryByRole('listbox')).toBeNull();
             expect(trigger).toHaveValue('');
-            expect(onChange).not.toHaveBeenCalled();
             expect(onValueChange).not.toHaveBeenCalled();
 
             // Opening again starts from empty choice
@@ -652,7 +638,6 @@ describe('Cascader', () => {
 
         it('restores previous full choice when closing by press outside', async () => {
             const user = userEvent.setup();
-            const onChange = vi.fn();
             const onValueChange = vi.fn();
             render(
                 <>
@@ -660,7 +645,6 @@ describe('Cascader', () => {
                         options={DISTRICTS}
                         label="Location"
                         initial={['south', 'jefferson', 'grade-7']}
-                        onChange={onChange}
                         onValueChange={onValueChange}
                     />
                     <button type="button">Outside element</button>
@@ -675,7 +659,6 @@ describe('Cascader', () => {
             await user.click(screen.getByRole('button', { name: 'Outside element' }));
             await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
             expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
-            expect(onChange).not.toHaveBeenCalled();
             expect(onValueChange).not.toHaveBeenCalled();
         });
 
@@ -708,14 +691,12 @@ describe('Cascader', () => {
 
         it('restores last full choice for uncontrolled Cascaders', async () => {
             const user = userEvent.setup();
-            const onChange = vi.fn();
             const onValueChange = vi.fn();
             render(
                 <Cascader
                     id="cc-uncontrolled"
                     label="Location"
                     options={DISTRICTS}
-                    onChange={onChange}
                     onValueChange={onValueChange}
                 />
             );
@@ -727,7 +708,6 @@ describe('Cascader', () => {
             await user.click(screen.getByRole('option', { name: 'Lincoln Middle' }));
             await user.click(screen.getByRole('option', { name: 'Grade 6' }));
             expect(trigger).toHaveValue('North District / Lincoln Middle / Grade 6');
-            expect(onChange).toHaveBeenCalledTimes(1);
             expect(onValueChange).toHaveBeenCalledTimes(1);
 
             // Open again, click South District (half path), then Escape
@@ -738,7 +718,6 @@ describe('Cascader', () => {
             await user.keyboard('{Escape}');
             expect(screen.queryByRole('listbox')).toBeNull();
             expect(trigger).toHaveValue('North District / Lincoln Middle / Grade 6');
-            expect(onChange).toHaveBeenCalledTimes(1);
             expect(onValueChange).toHaveBeenCalledTimes(1);
         });
 
@@ -803,12 +782,10 @@ describe('Cascader', () => {
 
         it('restores the old choice when onValueChange cancels the last pick', async () => {
             const user = userEvent.setup();
-            const onChange = vi.fn();
             render(
                 <Cascader
                     label="Location"
                     options={DISTRICTS}
-                    onChange={onChange}
                     onValueChange={(_next, details) => details.cancel()}
                 />
             );
@@ -817,7 +794,6 @@ describe('Cascader', () => {
             await user.click(screen.getByRole('option', { name: 'North District' }));
             await user.click(screen.getByRole('option', { name: 'Lincoln Middle' }));
             await user.click(screen.getByRole('option', { name: 'Grade 6' }));
-            expect(onChange).not.toHaveBeenCalled();
             expect(screen.getByRole('listbox', { name: 'Location' })).toBeInTheDocument();
             await user.keyboard('{Escape}');
             expect(screen.queryByRole('listbox')).toBeNull();

@@ -60,7 +60,7 @@ const ChatPage = ({ height = '100vh', withModal = false, ...args }) => {
                     open={modal}
                     title="Page settings"
                     primaryButton={{ text: 'Done', onClick: () => setModal(false) }}
-                    onClose={() => setModal(false)}
+                    onOpenChange={(open) => !open && setModal(false)}
                 >
                     Settings
                 </Modal>

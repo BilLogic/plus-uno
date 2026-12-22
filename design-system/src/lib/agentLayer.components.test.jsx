@@ -536,7 +536,7 @@ describe('agent layer across PLUS components', () => {
         const onChange = vi.fn();
 
         const { rerender } = render(
-            <RichTextEditor label="Notes" defaultValue="<p>Hello</p>" onChange={onChange} />
+            <RichTextEditor label="Notes" defaultValue="<p>Hello</p>" onValueChange={onChange} />
         );
 
         const toolbar = screen.getByRole('toolbar', { name: 'Rich text formatting' });

@@ -306,7 +306,7 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
     const attendance = flowAnswers['session-information']?.attendance ?? {};
 
     return (
-        <Accordion alwaysOpen value={open} onValueChange={setOpen}>
+        <Accordion multiple value={open} onValueChange={setOpen}>
             {students.map((student, index) => {
                 const id = student.id;
                 const recorded = attendance[id] ?? student;
