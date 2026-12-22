@@ -379,6 +379,8 @@ export function TableBodyMotion({ tbodyElement, reducedMotion }) {
     const activeControlsRef = useRef(new Map());
 
     const [enteringKeys, setEnteringKeys] = useState(() => new Set());
+    // A row keeps the seam it opened with: taking it away would mount its cells again, and drop focus from them.
+    const seamKeysRef = useRef(new Set());
     const [leavingEntries, setLeavingEntries] = useState([]);
     const pendingReorderRef = useRef(null);
 
@@ -671,12 +673,14 @@ export function TableBodyMotion({ tbodyElement, reducedMotion }) {
 
     // Splice leaving rows at their original indices so rows below stay in place until exit fade completes.
     const merged = currentEntries.map(({ key, element }) => {
-        const isEntering = enteringKeys.has(key);
+        if (enteringKeys.has(key) && !reduced) seamKeysRef.current.add(key);
         const baseProps = { 'data-row-key': key };
-        return isEntering && !reduced
+        return seamKeysRef.current.has(key)
             ? wrapRowCellsForSeam(element, baseProps)
             : cloneElement(element, baseProps);
     });
+
+    seamKeysRef.current.forEach((key) => { if (!currentKeys.includes(key)) seamKeysRef.current.delete(key); });
 
     const sortedLeaving = [...leavingEntries].sort((a, b) => a.index - b.index);
     for (const leaving of sortedLeaving) {
