@@ -1834,6 +1834,15 @@
           "deprecated": null
         },
         {
+          "name": "focusableWhenDisabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way.",
+          "deprecated": null
+        },
+        {
           "name": "isSelected",
           "type": "bool",
           "required": false,
@@ -19711,7 +19720,7 @@
       "import": "import { Table } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/Table/Table.jsx",
-      "summary": "Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).",
+      "summary": "Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).",
       "props": [
         {
           "name": "kind",
@@ -19859,6 +19868,15 @@
           "default": null,
           "values": null,
           "description": "The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does",
+          "deprecated": null
+        },
+        {
+          "name": "filterMenu",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section",
           "deprecated": null
         },
         {

@@ -3840,6 +3840,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "focusableWhenDisabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way.",
+					"deprecated": null
+				},
+				{
 					"name": "isSelected",
 					"type": "bool",
 					"required": false,
@@ -4121,6 +4130,7 @@
 					"| `className` | string | — | Extra class names added to the button element beside the component's own. |\n",
 					"| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |\n",
 					"| `disabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |\n",
+					"| `focusableWhenDisabled` | bool | — | Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. |\n",
 					"| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |\n",
 					"| `isLoading` | bool | `false` | Shows a spinner in place of the label and blocks interaction. |\n",
 					"| `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |\n",
@@ -40451,7 +40461,7 @@
 			"import": "import { Table } from '@/components';",
 			"source": "design-system/src/components/text-and-data-display/Table/Table.jsx",
 			"aliasOf": null,
-			"summary": "Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).",
+			"summary": "Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).",
 			"aliases": [
 				"list of records",
 				"data table on a page",
@@ -40611,6 +40621,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "filterMenu",
+					"type": "node",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section",
+					"deprecated": null
+				},
+				{
 					"name": "count",
 					"type": "node",
 					"required": false,
@@ -40668,7 +40687,7 @@
 					"\n",
 					"# Table\n",
 					"\n",
-					"Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).\n",
+					"Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).\n",
 					"\n",
 					"How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.\n",
 					"\n",
@@ -41111,6 +41130,7 @@
 					"| `format` | node | — | The format switch at the end of the views row (Table / Cards), a `SegmentedControl`; passed to the Section |\n",
 					"| `search` | node | — | The Search field in the Section header, at compact spacing; passed to the Section |\n",
 					"| `filters` | arrayOf | — | The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does |\n",
+					"| `filterMenu` | node | — | One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section |\n",
 					"| `count` | node | — | How many rows match, such as \"12 sessions\" or \"3 of 12\": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section |\n",
 					"| `onClearAll` | func | — | Runs when \"Reset filters\" is pressed; the button shows once a filter is applied; passed to the Section |\n",
 					"| `hasNoMatches` | bool | — | Hides the header's \"Reset filters\" while the empty state shows its own; passed to the Section |\n",
@@ -92090,7 +92110,7 @@
 			"$lines": [
 				"# Table\n",
 				"\n",
-				"Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).\n",
+				"Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).\n",
 				"\n",
 				"How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.\n",
 				"\n",
@@ -92533,6 +92553,7 @@
 				"| `format` | node | — | The format switch at the end of the views row (Table / Cards), a `SegmentedControl`; passed to the Section |\n",
 				"| `search` | node | — | The Search field in the Section header, at compact spacing; passed to the Section |\n",
 				"| `filters` | arrayOf | — | The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does |\n",
+				"| `filterMenu` | node | — | One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section |\n",
 				"| `count` | node | — | How many rows match, such as \"12 sessions\" or \"3 of 12\": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section |\n",
 				"| `onClearAll` | func | — | Runs when \"Reset filters\" is pressed; the button shows once a filter is applied; passed to the Section |\n",
 				"| `hasNoMatches` | bool | — | Hides the header's \"Reset filters\" while the empty state shows its own; passed to the Section |\n",
@@ -92607,7 +92628,7 @@
 				"\n",
 				"**fail.** A raw `<button>`, `<input>`, `<select>` or `<textarea>`, or a click handler (`onClick`) on a raw `<div>`, outside a file that builds on `@ui-sdk/react` or a `render` prop.\n",
 				"\n",
-				"Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@ui-sdk/react`."
+				"Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@ui-sdk/react` by `docs/engineering/ui-sdk.md`."
 			]
 		},
 		"ds/no-raw-literal": {
