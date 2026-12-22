@@ -1,6 +1,6 @@
 import React, { createContext, useContext } from 'react';
 import PropTypes from 'prop-types';
-import { PageViewBar, PageViewProvider, PageViewWell, layerProps, usePageView, usePageViewIds } from './PageView';
+import { PageViewBar, PageViewLayer, PageViewProvider, PageViewWell, usePageView } from './PageView';
 import { pageFor } from './pageFor';
 import './BrowserFrame.scss';
 
@@ -107,14 +107,11 @@ const DrawnFrame = ({ browser, viewMode, page, children }) => {
     // In a story's own canvas the drawn window is the viewport: it fills the real window's height and the page
     // gets what the bar leaves, so an app screen sized by the viewport scrolls inside its Page area, not the real window.
     const view = { ...pageView, fills: pageView.windowed };
-    const ids = usePageViewIds();
-    const layer = layerProps(view, ids, 'plus-browser-view');
-    if (view.fills) layer.className += ' plus-browser-view--fills';
     return (
         <BrowserContext.Provider value>
             <PageViewProvider value>
-                <div {...layer}>
-                    {view.showBar && <PageViewBar view={view} ids={ids} />}
+                <PageViewLayer view={view} className={view.fills ? 'plus-browser-view plus-browser-view--fills' : 'plus-browser-view'}>
+                    {view.showBar && <PageViewBar view={view} />}
                     <div className={`plus-browser-frame plus-browser-frame--${browser}`} data-browser={browser}>
                         <div className="plus-browser-frame__chrome" aria-hidden="true">
                             {browser === 'safari' ? <SafariBar page={page} /> : <ChromeBar page={page} edge={browser === 'edge'} />}
@@ -123,7 +120,7 @@ const DrawnFrame = ({ browser, viewMode, page, children }) => {
                             <PageViewWell view={view}>{children}</PageViewWell>
                         </div>
                     </div>
-                </div>
+                </PageViewLayer>
             </PageViewProvider>
         </BrowserContext.Provider>
     );

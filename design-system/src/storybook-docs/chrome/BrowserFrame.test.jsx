@@ -6,6 +6,9 @@ import { describe, it, expect, vi } from 'vitest';
 import BrowserFrame from './BrowserFrame';
 import { PageView } from './PageView';
 
+// jsdom has no `inert`: ui-sdk sets the property, which is not an attribute there.
+const isInert = (el) => el.hasAttribute('inert') || el.inert === true;
+
 const PRIMITIVE_READ = /var\(\s*--(?:space|radius|size|stroke)-\d/;
 
 describe('BrowserFrame', () => {
@@ -94,11 +97,11 @@ describe('BrowserFrame', () => {
         expect(dialog).toHaveAccessibleDescription('Press Escape to exit.');
         // One page, not a second copy.
         expect(screen.getAllByText('page')).toHaveLength(1);
-        expect(container.querySelector('aside')).toHaveAttribute('inert');
+        await vi.waitFor(() => expect(isInert(container.querySelector('aside'))).toBe(true));
         expect(screen.getByLabelText('Page preview, scrollable')).toHaveAttribute('tabindex', '0');
         await user.keyboard('{Escape}');
         await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-        expect(container.querySelector('aside')).not.toHaveAttribute('inert');
+        await vi.waitFor(() => expect(isInert(container.querySelector('aside'))).toBe(false));
         await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Full screen' })).toHaveFocus());
     });
 

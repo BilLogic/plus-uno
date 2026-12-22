@@ -3,9 +3,10 @@ import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { Dialog as UiDialog, DialogViewport, DialogContent } from '@ui-sdk/react/dialog';
 import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '../../messaging/Dialog';
+import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useSurfaceLayer, useTooltipEscapeClaim, pageLayerProps, getOverlayPortalRoot, closeDetails } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useSurfaceLayer, useTooltipEscapeClaim, pageLayerProps, getOverlayPortalRoot, closeDetails, hostModalStep } from '@/lib/overlay';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -53,11 +54,63 @@ const movedOutOf = (panel) => {
 };
 
 /**
+ * A question asked in the open Modal in place of its content (`showModalStep`).
+ * Answering brings the content back first, then focus, then reports the
+ * answer, so an allowed action finds its control on screen.
+ */
+const useStep = (canHost, panelRef) => {
+    const [step, setStep] = useState(null);
+    const asked = useRef(null);
+    const answered = useRef(null);
+    const answer = useCallback((isAllowed) => {
+        if (!asked.current) return;
+        answered.current = { step: asked.current, isAllowed };
+        asked.current = null;
+        setStep(null);
+    }, []);
+
+    useLayoutEffect(() => {
+        if (step) {
+            announce(`${step.title}. ${step.text}`);
+            panelRef.current?.querySelector('.plus-dialog-step-refuse')?.focus({ preventScroll: true });
+            return;
+        }
+        const last = answered.current;
+        answered.current = null;
+        if (!last) return;
+        last.step.returnFocus?.focus?.();
+        last.step.onAnswer(last.isAllowed);
+    }, [step, panelRef]);
+
+    useEffect(() => {
+        if (!canHost) return undefined;
+        const withdraw = hostModalStep((next) => {
+            answer(false);
+            asked.current = next;
+            setStep({ ...next, onAnswer: answer });
+            return () => { if (asked.current === next) answer(false); };
+        });
+        return () => {
+            withdraw();
+            // The Modal closed or left the page with the question open.
+            const left = asked.current ?? answered.current?.step;
+            asked.current = null;
+            answered.current = null;
+            setStep(null);
+            left?.onAnswer(false);
+        };
+    }, [canHost, answer]);
+
+    return [step, answer];
+};
+
+/**
  * Modal container (`@/components`): a Dialog on a Blanket with modal behavior on
  * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
  * blanket-press rule). `type="confirm"` gives it an alert dialog's role and
  * rules. It stays out of the browser's top layer, on the page's `--layer-*`
- * scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`).
+ * scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so
+ * an agent's question about a control in it is a step inside it (`useStep`).
  *
  * `inline` keeps it where it is in the page: it covers its nearest positioned
  * ancestor and works as any Modal does inside it, with what is behind it out of
@@ -139,15 +192,17 @@ const Modal = ({
     const blanketRef = useRef(null);
     useLayoutEffect(() => (inPlace && visible && blanketRef.current ? inertBehind(blanketRef.current) : undefined), [inPlace, visible]);
 
-    const blanketCloses = !isConfirm && blanket !== false && blanket !== 'static';
+    const [step, answerStep] = useStep(visible && !isPicture, panelRef);
+    const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
     const requestClose = (details) => {
         onOpenChange?.(false, details);
         if (!details.canceled) onClose?.(details.event);
     };
     const closeOnEscape = (event) => {
-        if (keyboard) requestClose(closeDetails('escape-key', event));
+        if (step) answerStep(false);
+        else if (keyboard) requestClose(closeDetails('escape-key', event));
     };
-    useTooltipEscapeClaim(blanketRef, inPlace && visible && keyboard, closeOnEscape);
+    useTooltipEscapeClaim(blanketRef, inPlace && visible && (keyboard || Boolean(step)), closeOnEscape);
     useSurfaceLayer({
         open: visible && !isPicture,
         // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.
@@ -187,6 +242,11 @@ const Modal = ({
 
     const handleOpenChange = (nextOpen, details) => {
         if (nextOpen) return;
+        if (step) {
+            details?.cancel?.();
+            answerStep(false);
+            return;
+        }
         if (details?.reason === 'escape-key' && !keyboard) {
             details.cancel?.();
             return;
@@ -226,15 +286,17 @@ const Modal = ({
 
     // ui-sdk names the panel from its own title; the Dialog names itself from its title or `ariaLabel`.
     const drawPanel = ({ 'aria-labelledby': _labelledBy, 'aria-describedby': _describedBy, 'aria-label': _label, id: theirId, ...theirs }) => (
-        <Dialog {...theirs} {...panelProps} id={id ?? theirId} role={isConfirm ? 'alertdialog' : theirs.role}>
-            {children}
-        </Dialog>
+        <DialogStepContext.Provider value={step}>
+            <Dialog {...theirs} {...panelProps} id={id ?? theirId} role={step || isConfirm ? 'alertdialog' : theirs.role}>
+                {children}
+            </Dialog>
+        </DialogStepContext.Provider>
     );
 
     if (inPlace) {
         return (
             // A press outside the container is the page's own, so only the Blanket hears one.
-            <UiDialog open={visible} onOpenChange={handleOpenChange} modal="trap-focus" dismissible={keyboard} closeOnOutsidePress={false}>
+            <UiDialog open={visible} onOpenChange={handleOpenChange} modal="trap-focus" dismissible={keyboard || Boolean(step)} closeOnOutsidePress={false}>
                 {(present || visible) && (
                     <Blanket
                         ref={blanketRef}
@@ -265,7 +327,7 @@ const Modal = ({
         <UiDialog
             open={visible}
             onOpenChange={handleOpenChange}
-            dismissible={keyboard || blanketCloses}
+            dismissible={Boolean(step) || keyboard || blanketCloses}
             closeOnOutsidePress={blanketCloses}
             container={getOverlayPortalRoot()}
         >

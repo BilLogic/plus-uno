@@ -1515,7 +1515,9 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu"
+          "core",
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "DropdownMenu"
@@ -6624,7 +6626,8 @@
       "behavior": {
         "parts": [
           "core",
-          "react/menu"
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "Button",
@@ -11586,7 +11589,7 @@
       "import": "import { Modal } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Modal/Modal.jsx",
-      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline=\"static\"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.",
+      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline=\"static\"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.",
       "props": [
         {
           "name": "id",
@@ -16028,7 +16031,9 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/menu",
+          "react/primitive",
           "react/toolbar"
         ],
         "uses": [
@@ -16241,7 +16246,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(text, { offset, limit, scope })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing) and after a short pause in typing; an older answer never replaces a newer one. `scope` is sent when `scopes` is set.",
+          "description": "`(text, { offset, limit, scope, signal })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing), at once for a new scope, and after a short pause in typing. `signal` aborts when a newer request replaces this one: pass it to `fetch`. `scope` is sent when `scopes` is set.",
           "deprecated": null
         },
         {
@@ -16535,6 +16540,7 @@
         "parts": [
           "core",
           "core/text-match",
+          "react/async-options",
           "react/autocomplete",
           "react/field",
           "react/input"
@@ -20246,7 +20252,8 @@
         "Overflow",
         "OverflowMore",
         "NarrowScroll",
-        "NarrowMenu"
+        "NarrowMenu",
+        "TabsInsideAPanel"
       ],
       "tokens": [
         "--body-default",
@@ -20350,7 +20357,9 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/menu",
+          "react/primitive",
           "react/tabs"
         ],
         "uses": [
@@ -20927,7 +20936,9 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu"
+          "core",
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "DropdownMenu",
@@ -20966,7 +20977,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Submits each picked tag's `value` under this name.",
           "deprecated": null
         },
         {
@@ -21234,6 +21245,7 @@
         "MatchIgnoresCase",
         "ClickPicks",
         "BackspaceRemovesTheLastTag",
+        "KeysRemoveTags",
         "EscClearsOnlyTheText",
         "PasteSplitsOnCommas",
         "PastedTagsGetTagColors",
@@ -21276,11 +21288,13 @@
         "--ds-border",
         "--ds-icon-subtle",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--option-menu-width",
         "--pad-x-md",
         "--pad-x-sm",
         "--pad-x-xs",
         "--plus-tag-input-max-height",
+        "--plus-tag-input-ring-room",
         "--stack-md"
       ],
       "behavior": {
@@ -22279,7 +22293,7 @@
       "import": "import { TimePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
-      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable: the field is the shared `FieldBox`, the list is the shared `OptionList`, so the box, the list, the keyboard and every state are Select's, and an agent can read, open and set it as it can a Select. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the \"Create\" row reads it — \"9:05\", \"905a\", \"21:05\" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the \"Create\" row reads it — \"9:05\", \"905a\", \"21:05\" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
       "props": [
         {
           "name": "id",
@@ -22393,17 +22407,6 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated: use `onValueChange`.",
-          "deprecated": {
-            "replacement": "onValueChange"
-          }
-        },
-        {
           "name": "onFocus",
           "type": "func",
           "required": false,
@@ -22471,7 +22474,6 @@
         ],
         "events": [
           "onValueChange",
-          "onChange",
           "onFocus",
           "onBlur"
         ]

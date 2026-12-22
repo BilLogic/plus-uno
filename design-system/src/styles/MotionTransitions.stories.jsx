@@ -219,7 +219,7 @@ const movesWithKeyboard = async ({ canvasElement }) => {
   handle(canvasElement, 'a').focus();
   await userEvent.keyboard('{ }');
   await userEvent.keyboard('{ArrowDown}');
-  await expect(canvasElement.querySelector('[aria-live]').textContent).toMatch(/position 2 of 3/);
+  await waitFor(() => expect(document.querySelector('[data-ui-sdk-announcer][aria-live="assertive"]')).toHaveTextContent(/position 2 of 3/));
   await userEvent.keyboard('{ }');
   await waitFor(() => expect(orderOf(list)).toBe('b,a,c'), { timeout: 15000 });
   await settled(canvasElement);
