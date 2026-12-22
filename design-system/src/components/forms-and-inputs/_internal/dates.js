@@ -1,12 +1,10 @@
+import { parseDate as readDate } from '@ui-sdk/react/date';
+
 /**
  * Date helpers shared by DatePicker, DateTimePicker and the Calendar part.
- * Dates are local calendar days; ISO strings are `YYYY-MM-DD`.
+ * A day is an ISO string, `YYYY-MM-DD`, with no time or zone in it; a `Date`
+ * stands for its local calendar day.
  */
-
-const MONTHS = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-];
 
 /**
  * Parses ISO `YYYY-MM-DD` (or a Date) into a new local Date.
@@ -24,48 +22,19 @@ export const parseDate = (value) => {
 };
 
 /**
- * Parses what a person typed, `MM/DD/YYYY` (one-digit month and day allowed),
- * into a Date, or null when it is not a real day.
+ * Reads one typed date with ui-sdk's parser, month first: `10/21/2026`,
+ * `10-21-2026`, `10212026`, `2026-10-21`, `Oct 21, 2026`. ui-sdk fills in a year
+ * that is missing or half typed, so `10/21`, `10/21/20` and `10/21/202` would
+ * read as days nobody meant; a date counts only once four digits of year are there.
  *
  * @param {string} text
- * @returns {Date|null}
+ * @returns {string|null} ISO `YYYY-MM-DD`
  */
-export const parseTyped = (text) => {
-    const match = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(text || '');
-    if (!match) return null;
-    const [month, day, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
-    const date = new Date(year, month - 1, day);
-    // 02/31 rolls over to March; a rolled date was not a real day.
-    if (date.getMonth() !== month - 1 || date.getDate() !== day) return null;
-    return date;
-};
-
-/**
- * The start of a bound's day, for comparisons, or null when unbound.
- *
- * @param {string|Date|null|undefined} bound
- * @returns {number|null}
- */
-export const startOfDay = (bound) => {
-    const parsed = parseDate(bound);
-    if (!parsed) return null;
-    parsed.setHours(0, 0, 0, 0);
-    return parsed.getTime();
-};
-
-/**
- * Whether a day falls outside the earliest and latest allowed dates.
- *
- * @param {Date} date
- * @param {string|Date} [minDate]
- * @param {string|Date} [maxDate]
- * @returns {boolean}
- */
-export const outOfBounds = (date, minDate, maxDate) => {
-    const day = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-    const min = startOfDay(minDate);
-    const max = startOfDay(maxDate);
-    return (min != null && day < min) || (max != null && day > max);
+export const readTyped = (text) => {
+    const lengths = (text.match(/\p{Nd}+/gu) ?? []).map((digits) => digits.length).join();
+    const whole = /\p{L}/u.test(text) ? /^[12],4$/ : /^(8|[12],[12],4|4,2,2)$/;
+    const iso = whole.test(lengths) ? readDate(text, 'en-US') : null;
+    return iso && iso >= '1000' ? iso : null;
 };
 
 /** @param {Date|null} date @returns {string} `YYYY-MM-DD`, or '' */
@@ -73,14 +42,8 @@ export const formatIso = (date) => (date
     ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
     : '');
 
-/** @param {Date|null} date @returns {string} `MM/DD/YYYY`, or '' */
-export const formatDisplay = (date) => (date
-    ? `${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}/${date.getFullYear()}`
-    : '');
+/** @param {string|Date|null|undefined} value @returns {string|null} ISO `YYYY-MM-DD` */
+export const toIso = (value) => formatIso(parseDate(value)) || null;
 
-/** @param {Date} date @returns {string} "October 2026" */
-export const formatMonthYear = (date) => `${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
-
-/** @param {Date|null} a @param {Date|null} b @returns {boolean} */
-export const sameDay = (a, b) => Boolean(a && b)
-    && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+/** @param {string|null} iso @returns {string} `MM/DD/YYYY`, or '' */
+export const formatDisplay = (iso) => (iso ? `${iso.slice(5, 7)}/${iso.slice(8)}/${iso.slice(0, 4)}` : '');
