@@ -53,26 +53,31 @@
         box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-background-success-subtler);
     }
 
+    // Files it takes are over it: the resting fill with the focus ring says "drop it here".
     &[data-dragging] {
-        background-color: var(--ds-background-brand-subtlest);
-        border-color: var(--ds-border-brand);
+        border-color: var(--ds-border-focused);
+        box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
     }
 
-    // Files this field would turn away are over it: it looks turned off, and the line below says why.
+    // Files this field would turn away are over it: it looks turned off, with no ring here or on a button inside.
     &[data-drag-reject] {
         background-color: var(--ds-background-disabled);
         border-color: var(--ds-border-disabled);
         box-shadow: none;
 
+        :focus-visible {
+            @include plus-ring-reset;
+        }
+
         .plus-file-upload-description,
         .plus-file-upload-drop-line {
-            color: var(--ds-text-subtle);
+            color: var(--ds-text-disabled);
         }
     }
 
     // Focus comes last so the ring stays visible on an invalid or valid field;
     // the status keeps the border.
-    &.plus-file-upload-focused {
+    &.plus-file-upload-focused:not([data-drag-reject]) {
         box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
 
         &:not(.plus-file-upload-invalid):not(.plus-file-upload-valid) {
@@ -179,21 +184,6 @@
         font-size: var(--icon-sm);
         flex-shrink: 0;
     }
-}
-
-.plus-file-upload-held {
-    visibility: hidden;
-    color: var(--ds-text-subtle);
-}
-
-[data-drag-reject] ~ .plus-file-upload-held {
-    visibility: visible;
-}
-
-// One line at a time: the message steps aside while the held line shows, and takes its place back after.
-[data-drag-reject] ~ .plus-file-upload-held ~ .plus-file-upload-validation,
-.plus-file-upload-container:not([data-drag-reject]) ~ .plus-file-upload-held:has(~ .plus-file-upload-validation) {
-    display: none;
 }
 
 .plus-file-upload-validation-invalid {

@@ -2,7 +2,7 @@
 
 # PromptInput
 
-Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.
+Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.
 
 Also asked as: ask the assistant, prompt box, chat input.
 
@@ -12,7 +12,7 @@ Also asked as: ask the assistant, prompt box, chat input.
 
 **Source:** `design-system/src/components/ai/PromptInput/PromptInput.jsx`
 
-**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, AddsFiles, Skills, Mentions, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
+**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/ai/PromptInput/PromptInput.mdx`
 
@@ -87,8 +87,9 @@ Don't: A disabled idle field blocks the next question.
 
 - **`label` is required** and is the field's only accessible name — there is
   no visible label by default.
-- **The lists keep focus in the text.** While one is open the text area points at the highlighted row, and the list is named "Skills" or "Mentions". Adding and removing a skill, and a refused file, are announced politely.
-- **Agents.** An agent can read the text, the picked skill, the files and whether it can send. It can draft the text and pick or remove a skill. Sending stays with the person.
+- **Focus stays in the text after sending**, by Enter or the send button, and after Stop, so the next message can be typed at once. Your `onSubmit` can still move it.
+- **The lists keep focus in the text.** While one is open the text area points at the highlighted row, and the list is named "Skills" or "Mentions". Adding and removing a skill, added files and refused files are announced politely.
+- **Agents.** An agent can read the text, the picked skill, the files and whether it can send. It can draft the text and pick or remove a skill. Attaching and sending stay with the person.
 - **Drop is never the only way in.** The attach button opens the file picker from the keyboard.
 - **Send and Stop are both labeled buttons**, each with its own
   `aria-label`, not just an icon.
@@ -114,7 +115,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 5. **Actions** (optional). Extra controls beside the send button.
 6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
 7. **Skill list** (while open). Icon, name and description, above the composer. It closes when nothing matches. The `@` list has the same rows, and the icon is optional there.
-8. **Drop target** (while files are dragged over). "Drop files to attach".
+8. **Refusal** (after files are turned away that the drag could not tell were wrong). Below the field. Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
 
 ### States
 
@@ -125,6 +126,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Pressed | No step of its own on the field; the send button takes its own pressed fill. |
 | Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and nothing sends. |
+| Files held over it | The resting fill with the focus ring. For files it doesn't take, the disabled colors on the field and everything in it, with no focus ring. The draft stays in view either way. |
 | Loading | Send becomes Stop, and a GenerativeBorder rings the field and sets `aria-busy`. Stop is never held back by `disabled`. |
 
 ### Tokens
@@ -137,7 +139,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Attachments | `--stack-sm` between files. |
 | Skill list | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--radius-control-lg`; the highlighted row `--ds-background-neutral-subtle-hovered`. |
-| Drop target | `--ds-background-selected` with a dashed `--ds-border-selected` edge. |
+| Files held over it | The resting fill and the focus ring in `--ds-border-focused`, or the field's own disabled tokens for files it doesn't take. |
 | Actions and send | `--stack-sm` between them. |
 | Loading ring | GenerativeBorder at `radius-control-lg`, the field's own radius. |
 
@@ -165,8 +167,8 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `startSlot` | node | — | An extra control at the start of the toolbar. |
 | `attachments` | arrayOf | `NO_ITEMS` | Staged files, as `FileItem` props, shown above the text. Only `status="done"` files send. |
 | `onAddFiles` | func | — | Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button. |
-| `accept` | string | — | Accepted file types, as a file input's `accept`. |
-| `maxFiles` | number | — | The most files a message takes. |
+| `accept` | string or arrayOf | — | File types to take, such as `['.pdf']` or `'image/ '`. A file of another type is turned away, however it arrives, and named under the field. |
+| `maxFiles` | number | — | The most files a message takes, counting `attachments`. |
 | `skills` | arrayOf | `NO_ITEMS` | AI skills a person can pick. With none there is no Skills button and no `/` list. |
 | `mentions` | arrayOf | `NO_ITEMS` | People or records a person can name. Typing `@` lists them; a pick writes the name in the text. |
 | `skill` | string | — | The picked skill's value, for a controlled field. |
@@ -185,14 +187,14 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/trigger-menu`. Composes: `FileItem`, `GenerativeBorder`, `IconButton`, `Tag`.
+ui-sdk: `core`, `react/field`, `react/file-input`, `react/trigger-menu`. Composes: `FileItem`, `GenerativeBorder`, `IconButton`, `Tag`.
 Agent layer `prompt-input`: state `label`, `value`, `skill`, `skills`, `attachments`, `loading`, `canSend`, `disabled`; actions `setValue`, `setSkill`.
 States: `isLoading`, `disabled`.
 Events: `onChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyDown`.
 
 ## Tokens touched
 
-`--body-default` · `--body-sm` · `--border-width-default` · `--control-md` · `--ds-background-selected` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-danger` · `--inline-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-prompt-input-max-height` · `--prompt-input-line` · `--prompt-input-min-height` · `--radius-control-lg` · `--stack-sm`
+`--body-sm` · `--border-width-default` · `--control-md` · `--ds-background-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-danger` · `--ds-text-disabled` · `--inline-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-prompt-input-max-height` · `--prompt-input-line` · `--prompt-input-min-height` · `--stack-sm`
 
 From `design-system/src/components/ai/PromptInput/PromptInput.scss`. Override these through the token layer, never with a literal.
 
