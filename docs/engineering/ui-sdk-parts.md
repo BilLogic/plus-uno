@@ -72,7 +72,7 @@ mislead: use what this table names.
 |---|---|
 | `alert-dialog` | `Modal` |
 | `avatar` | `Avatar`, written by hand |
-| `date-input`, `date-picker` | `DatePicker`, `DateTimePicker` |
+| `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group |
 | `file-input` | `FileUpload` |

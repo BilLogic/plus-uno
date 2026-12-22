@@ -63,6 +63,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `color-picker` | `ColorPicker` | |
 | `combobox` | `PopupSelect`, `Select`, `TagInput` | |
 | `command` | `CommandMenu` | |
+| `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
 | `hover-card` | `Popup` | |

@@ -55,7 +55,7 @@ Use a date picker when a user needs to select a date or a date range.
 
 <ComponentExample of={DatePickerStories.WithValue} title="With a value" description="A chosen date, written MM/DD/YYYY." />
 
-<ComponentExample of={DatePickerStories.PickDate} title="Pick a date" description="Typing MM/DD/YYYY and pressing Enter, or clicking a day, both commit a pick. A date outside `minDate` to `maxDate`, or one that does not read as a date, is kept as typed and marked invalid." />
+<ComponentExample of={DatePickerStories.PickDate} title="Pick a date" description="Typing a date with its full year and pressing Enter, or clicking a day, both commit a pick. A date outside `minDate` to `maxDate`, or one that does not read as a date, is kept as typed and marked invalid." />
 
 <ComponentExample of={DatePickerStories.PickRange} title="Range" description="With `range`, the first click sets the first day and the second sets the last; a click before the first day ends the range with the two days in order. The field shows both ends joined by a dash." />
 
@@ -189,7 +189,7 @@ Use `DatePicker` for a single date or a date range typed or chosen from a popup 
 
 ### Let the field check what people type.
 
-A real day inside `minDate` to `maxDate` is picked; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
+People can type the date the way they have it: 10/21/2026, 10-21-2026, 10212026, 2026-10-21 or Oct 21, 2026, month first, with the year in four digits. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
 
 ```jsx
 <DatePicker
@@ -221,7 +221,7 @@ The field says how to type the date before anyone types it. Without a hint peopl
 
 ### Write the date in full in a message.
 
-The field takes MM/DD/YYYY. In text, write the month out, so the date reads the same in every locale.
+The field shows MM/DD/YYYY. In text, write the month out, so the date reads the same in every locale.
 
 <DoDontPair
     doExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Session date" value="2026-10-21" /><span>Your session is on October 21, 2026.</span></FigureStack>}
@@ -280,7 +280,7 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **An agent can use it.** It can read the popup and its calendar and pick a day; ui-sdk provides these on the popup.
+- **An agent can use it.** It reads and sets the value under the field's name, or the filter trigger's, as `YYYY-MM-DD` (two of them for a range), and can clear it or open the calendar; ui-sdk provides these. While the person is part way through typing a date, the agent is refused and their text stays. A range with only one end reads as empty. Clear, and the presets popup with its Apply, are left to the person. Put `data-agent-confirm` on the DatePicker to stop an agent changing the date.
 - **The input is the named control.** `aria-label`, `aria-labelledby` and `aria-describedby` are forwarded to the text input (`role="combobox"`), which tracks the popup with `aria-expanded` and `aria-haspopup`.
 - **Name a plain field with `aria-label` or a tied label.** `label` is the filter trigger's text, not the plain field's name: it turns `DatePicker` into the filter popup. Give a plain field `aria-label`, or a visible label tied to its `id` with `htmlFor`.
 - **The calendar moves like a date grid.** One day is in the tab order; the arrow keys move by day and week, Home and End go to the start and end of the week, and Page Up and Page Down change month (with Shift, year). `Enter` picks the focused day.
