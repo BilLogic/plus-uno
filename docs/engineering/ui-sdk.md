@@ -1,15 +1,15 @@
 ---
-embodiment: ide
+embodiment: all
+disclosure: reference
 summary: How to build a new interaction in PLUS with the ui-sdk skill — which path to take, where the installed docs are, what PLUS does differently, and when it is done.
 ---
 
 # Building behavior with ui-sdk
 
-The **`ui-sdk` skill** (`.claude/skills/ui-sdk/SKILL.md`) is the method for any
-new interaction: choosing a behavior, composing parts, building a missing
-component, making it agent-ready and testing it. This page holds what PLUS
-decides for itself, and it wins where the two differ. ADR-055 is the decision
-behind both.
+**ui-sdk's own skill** is the method for any new interaction: choosing a
+behavior, composing parts, building a missing component, making it agent-ready
+and testing it. This page holds what PLUS decides for itself, and it wins where
+the two differ. The two load together. ADR-055 is the decision behind both.
 
 ## Pick the path
 
@@ -70,6 +70,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `file-input` | `FileUpload` | |
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
@@ -132,7 +133,7 @@ the two large files by heading.
 | One part's composition and props | `node_modules/@ui-sdk/react/docs/components/<part>.md` |
 | A behavior: roving focus, listbox, drag, reorder, resize, selection | `node_modules/@ui-sdk/core/docs/core.md` § All Behaviors, then its own heading |
 | Rendering a ui-sdk primitive in React | `node_modules/@ui-sdk/react/docs/rendering.md` |
-| Roles and keys for common shapes | `.claude/skills/ui-sdk/references/patterns.md` |
+| Roles and keys for common shapes | `.claude/skills/ui-sdk/package/references/patterns.md` |
 | Agent names, permissions, undo, WebMCP | `node_modules/@ui-sdk/core/docs/agents.md` |
 
 ## What PLUS does differently
@@ -145,6 +146,7 @@ the two large files by heading.
 | Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
+| Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
 | Any value and change prop names | `docs/engineering/coding.md` § Prop names |
 
 `design-system/src/storybook-docs/tech-stack/UiSdk.mdx` documents the shared
@@ -175,9 +177,12 @@ and `tableBehavior.js`, beside their components.
 
 Reviewed against ui-sdk `0.1.0-beta.26`.
 
-`.claude/skills/ui-sdk` links to the skill inside the installed `@ui-sdk/core`, so
-`npm ci` brings it and an update moves it. With another version installed,
-`npm run check:skill-surfaces` fails and prints these steps:
+`.claude/skills/ui-sdk/package` links to the skill inside the installed
+`@ui-sdk/core`, so `npm ci` brings it and an update moves it. The `SKILL.md`
+beside the link is generated from this page and `ui-sdk-parts.md`; `npm run
+regenerate` refreshes it. `npm run check:skill-surfaces` fails by name when the
+link is broken, or when an update moves or renames the skill or a file these
+pages cite. With another version installed it fails and prints these steps:
 
 1. Read what changed:
    `npm diff --diff=@ui-sdk/core@<old> --diff=@ui-sdk/core@<new> ./skills ./docs`,

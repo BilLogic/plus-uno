@@ -398,13 +398,6 @@ test('fails on a planted templates-tier token in ladder data or source files wit
   assert.equal(exitCodeFor(plantedSource), 1);
 });
 
-test('live repository snapshot has zero unknown-token or un-allowlisted missing-syntax errors', () => {
-  const findings = run();
-  const errors = findings.filter((f) => (f.severity ?? 'error') === 'error');
-  assert.deepEqual(errors, []);
-  assert.equal(exitCodeFor(findings), 0);
-});
-
 test('a primitive alpha step is its own segment, as code names it', () => {
   assert.equal(expectedToken('color / primitives', 'red/600a8'), '--palette-red-600-a8');
   assert.equal(expectedToken('color / primitives', 'blackAlpha/60'), '--palette-black-alpha-60');

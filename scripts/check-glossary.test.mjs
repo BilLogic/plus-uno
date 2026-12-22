@@ -1,10 +1,8 @@
 // The glossary-only check, mutation-tested: each rule proven by a glossary that breaks it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { BASELINE, measure, REPO_ROOT, SUBJECT } from './check-glossary.mjs';
-import { openRatchet } from './lib/ratchet.mjs';
+import { BASELINE, SUBJECT, measure, run } from './check-glossary.mjs';
+import { messagesOf, policyTree } from './lib/policy-tree.mjs';
 
 const glossary = (extra = '') =>
   `---\nsummary: g\n---\n\n# Terms\n\nUse these.\n\n## Language\n\n### Product\n\n**Session**:\nA slot.\n_Avoid_: "class"\n${extra}`;
@@ -82,12 +80,18 @@ test('prose lines are counted; term entries, table rows and comments are not', (
   assert.equal(prose, 3);
 });
 
-test('the committed glossary is a glossary and within its baseline', () => {
-  const text = readFileSync(path.join(REPO_ROOT, SUBJECT), 'utf8');
-  const { failures, prose } = measure(text);
-  assert.deepEqual(failures, []);
-  // Read through the ratchet, the way the check reads it: a test that parsed
-  // the file itself would be the second reader the module exists to end.
-  const recorded = openRatchet({ file: BASELINE }).entries.get('proseLines').count;
-  assert.ok(prose <= recorded, `${prose} prose lines against a baseline of ${recorded}`);
+test('run passes a glossary at its recorded prose count and fails one that grew', () => {
+  const recorded = JSON.stringify({ why: 'x', sets: { main: { entries: { proseLines: { count: 1 } } } } });
+  const verdict = (text) => {
+    const { root, done } = policyTree({ [SUBJECT]: text, [BASELINE]: recorded });
+    try {
+      return messagesOf(run, root);
+    } finally {
+      done();
+    }
+  };
+  assert.deepEqual(verdict(glossary()), []);
+  const grew = verdict(glossary('\n- a bullet\n'));
+  assert.equal(grew.length, 1);
+  assert.match(grew[0], /prose lines rose: 2 against a baseline of 1/);
 });

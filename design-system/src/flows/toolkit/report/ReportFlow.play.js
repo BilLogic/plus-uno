@@ -3,7 +3,7 @@ import { userEvent } from 'storybook/test';
 import { pickOption } from '../choices.play.js';
 
 /** The recording's file field, which shows once the tutor answers Yes. */
-export const recordingField = (canvas) => canvas.getByLabelText('Zoom recording', { selector: 'input[type="file"]' });
+export const recordingField = (canvas) => canvas.getByRole('button', { name: 'Zoom recording Choose files' });
 
 /**
  * Picks a Zoom file in the recording field, which starts the in-memory
@@ -12,7 +12,7 @@ export const recordingField = (canvas) => canvas.getByLabelText('Zoom recording'
  */
 export const pickRecording = async (canvas) => {
     const file = new File(['zoom'], 'Lincoln_tutoring_zoom_recording_11-18.mp4', { type: 'video/mp4' });
-    await userEvent.setup({ pointerEventsCheck: 0 }).upload(recordingField(canvas), file);
+    await userEvent.setup({ pointerEventsCheck: 0 }).upload(recordingField(canvas).closest('.plus-file-upload-wrapper').querySelector('input[type="file"]:not([webkitdirectory])'), file);
 };
 
 /**

@@ -9,7 +9,8 @@
  * container is filed under and when to reach for it. Its import line and its
  * Storybook page come from the facts (`scripts/lib/ds-facts.mjs`), which read
  * them from the barrels and the source. `checkContainers` holds each name to the
- * facts, each page to a file, and every container the facts hold to a row.
+ * facts, each page to a file, and each row to its group and place (`FILED`).
+ * `check:container-roster` runs it over the committed list.
  */
 
 import fs from 'node:fs';
@@ -23,6 +24,14 @@ export const CONTAINERS_FILE = 'design-system/agent-views/_containers.json';
 /** Groups for a part the `@/components` barrel files with the containers that is not a container (Table, whose home is Text and data display). */
 export const NOT_CONTAINERS = new Set(['Data display']);
 
+/** Every row the list holds, by group, in the order the index prints them. */
+export const FILED = {
+  Shell: ['Frame', 'Page'],
+  Blocks: ['Section', 'Card'],
+  'Data display': ['Table'],
+  Overlays: ['Modal', 'Panel', 'Popup'],
+};
+
 /** The fields a row may carry: everything else comes from source. */
 const ROW_FIELDS = new Set(['group', 'name', 'use']);
 
@@ -35,7 +44,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const PAGE_FOLDERS = ['containers', 'text-and-data-display'];
 
 /** A container's own page, where there is one: the MDX in its folder. */
-const containerPage = (name) => {
+export const containerPage = (name) => {
   const doc = PAGE_FOLDERS.map((folder) => `design-system/src/components/${folder}/${name}/${name}.mdx`).find((candidate) => fs.existsSync(path.join(REPO, candidate)));
   return doc ?? null;
 };
@@ -44,8 +53,8 @@ const containerPage = (name) => {
 const docOf = (answer, name, pageOf = containerPage) => FOLDED_INTO[name] ?? pageOf(name) ?? answer.source?.replace(/\.jsx$/, '.mdx') ?? null;
 
 /**
- * Every row that names nothing real, keeps a field source owns, or points at a
- * page that is not there, and every container the facts hold with no row.
+ * Every row that names nothing real, keeps a field source owns, points at a page
+ * that is not there, or is out of its group or place, and every required name with no row.
  * @param {{group: string, name: string, use: string}[]} rows
  * @param {{lookup: (name: string) => {status: string, kind: string|null, source: string|null},
  *   exists: (doc: string) => boolean, required: string[]}} env
@@ -64,7 +73,24 @@ export function checkContainers(rows, { lookup, exists, required, pageOf }) {
     if (!doc || !exists(doc)) problems.push(`${r.name}: ${doc ?? 'its source'} is not a file`);
   }
   const listed = new Set(rows.map((r) => r.name));
-  for (const name of required) if (!listed.has(name)) problems.push(`${name} is a container and missing from the list`);
+  for (const name of required) if (!listed.has(name)) problems.push(`${name} is missing from the list`);
+  return [...problems, ...filingProblems(rows.filter((r) => lookup(r.name).status === 'exists'))];
+}
+
+/** Every row in the wrong group, listed twice or out of order, held to `FILED`. */
+function filingProblems(rows) {
+  const problems = [];
+  const names = rows.map((r) => r.name);
+  const order = Object.values(FILED).flat();
+  for (const { name, group } of rows) {
+    const home = Object.keys(FILED).find((g) => FILED[g].includes(name));
+    if (!home) problems.push(`${name} has no group: file it in FILED (scripts/lib/containers-index.mjs), or remove its row`);
+    else if (group !== home) problems.push(`${name} is filed under ${group}; move it to ${home}`);
+  }
+  for (const name of new Set(names.filter((n, i) => names.indexOf(n) !== i))) problems.push(`${name} is listed twice; keep one row`);
+  const want = order.filter((n) => names.includes(n));
+  const have = [...new Set(names)].filter((n) => order.includes(n));
+  if (have.join() !== want.join()) problems.push(`the rows are out of order; write them ${want.join(', ')}`);
   return problems;
 }
 
@@ -97,15 +123,16 @@ export function readContainers(repoRoot) {
 /** The component index that renders the Containers table. */
 export const OVERVIEW_FILE = 'design-system/agent-views/components/index.md';
 
-/** Every container the facts hold: the containers and Table. */
-const containerNames = (facts) => facts.manifests.components.components.filter((c) => c.kind === 'container').map((c) => c.name);
-
-/** The committed list, read against the real facts and the rendered index. */
+/**
+ * The committed list, read against the real facts and the rendered index. A
+ * container with no row is the roster's to report (`container-roster.mjs`);
+ * the roster leaves out the parts that are not containers, so those are required here.
+ */
 export function checkCommitted(repoRoot) {
   const rows = readContainers(repoRoot);
   const facts = loadFacts(repoRoot);
   const overview = fs.readFileSync(path.join(repoRoot, OVERVIEW_FILE), 'utf8');
   const unrouted = rows.filter((r) => !overview.includes(`\`${r.name}\``)).map((r) => `${r.name} is missing from ${OVERVIEW_FILE}`);
-  const env = { lookup: (name) => facts.lookup(name), exists: (doc) => fs.existsSync(path.join(repoRoot, doc)), required: containerNames(facts) };
+  const env = { lookup: (name) => facts.lookup(name), exists: (doc) => fs.existsSync(path.join(repoRoot, doc)), required: [...NOT_CONTAINERS].flatMap((group) => FILED[group]) };
   return [...checkContainers(rows, env), ...unrouted];
 }
