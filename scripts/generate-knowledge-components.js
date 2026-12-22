@@ -140,7 +140,7 @@ function main() {
 
   if (check) {
     if (!checkArtifacts(artifacts)) {
-      console.error('  -> run `npm run generate:knowledge-components`');
+      console.error('  -> run `npm run regenerate`');
       process.exit(1);
     }
     console.log(`✓ agent views (component index) up to date (${components.length} components indexed)`);

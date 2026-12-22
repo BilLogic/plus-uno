@@ -57,7 +57,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       .map(([rel]) => rel);
     if (stale.length > 0) {
       for (const rel of stale) {
-        console.error(`✗ ${rel} is stale — run npm run generate:agent`);
+        console.error(`✗ ${rel} is stale — run npm run regenerate`);
       }
       process.exit(1);
     }

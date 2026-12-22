@@ -576,6 +576,14 @@ const built = generated.map((entry) => ({
         : '',
 }));
 
+/* `--check` compares and writes nothing: is the committed SCSS what the source says? */
+if (process.argv.includes('--check')) {
+    const drifted = built.filter((entry) => entry.generated !== entry.committed);
+    for (const { file } of drifted) console.error(`✗ ${OUT_DIR}/${file} is stale. Run \`npm run regenerate\`.`);
+    if (!drifted.length) console.log('✓ the token SCSS matches its source');
+    process.exit(drifted.length ? 1 : 0);
+}
+
 const comparisons = compare(built);
 const refused = refusals(comparisons);
 const force = process.argv.includes('--force');

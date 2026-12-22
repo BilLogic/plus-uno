@@ -20,6 +20,8 @@
  *     drift (`npm run check:check-registry`).
  *   - `scripts/check-harness.test.mjs`   tests both of the above.
  *
+ * It also holds `GENERATED`, one record per generated file, below the check rows.
+ *
  * ROW SHAPE.
  *   name      the npm script name, e.g. `check:glossary`. Unique across the
  *             registry, `EXCLUDED` included.
@@ -104,8 +106,16 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     kind: 'spawn',
-    spawnReason: 'a composite: it runs the seven generators as sub-processes, in order, so each names its own failing step.',
-    guards: 'the seven generated artifacts (cheat sheet, indexes, component docs, Figma and token registries, knowledge audit) against the design-system source.',
+    spawnReason: 'a composite: it runs its generators (the GENERATED records it covers) as sub-processes, in order, so each names its own failing step.',
+    guards: 'the generated agent files (token lists, indexes, component docs, Figma and token registries, knowledge audit) against the design-system source.',
+  },
+  {
+    name: 'check:generated-files',
+    script: 'node scripts/check-generated-files.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-generated-files.mjs',
+    guards: 'one record in GENERATED (inputs, outputs, generator, check) for every generated file, in an order the refresh can run.',
   },
   {
     name: 'check:registry',
@@ -617,7 +627,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-token-generation.mjs',
-    guards: '`npm run generate:tokens` refusing to write when its source JSON is incomplete, so it cannot silently delete tokens.',
+    guards: '`npm run generate:tokens` refusing to write from an incomplete source JSON, and the committed token SCSS matching that source.',
   },
   {
     name: 'check:token-intent',
@@ -1281,6 +1291,357 @@ export const DEPLOY_CHAIN = [
       'it is the deployment. Everything before it is what earns the right to run it, and its ' +
       'own configuration — the deployment name, the account, the secrets — is the Worker\'s, ' +
       'not this registry\'s.',
+  },
+];
+
+const DOCS_SOURCE = [
+  'design-system/src/**/*.mdx',
+  'design-system/src/**/*.jsx',
+  'design-system/src/**/*.js',
+  'design-system/src/lib/tokens*.mjs',
+];
+const TOKEN_FILES = 'design-system/src/tokens/**/*.scss';
+const TOKEN_PLAN = ['scripts/lib/tokens/*.mjs', '!scripts/lib/tokens/*.generated.mjs'];
+
+/**
+ * One record per generated file or family of files: what it is built from, what
+ * builds it, and which check says it is stale.
+ *
+ * WHO READS IT.
+ *   - `npm run regenerate`         refreshes the stale ones (`scripts/regenerate.mjs`).
+ *   - `check:agent`                runs the generators whose `check` it covers.
+ *   - `check:generated-files`      fails a generated file no record names, and a record that is no longer true.
+ *   - `check:harness`              names the refresh command under a red check that guards one.
+ *
+ * RECORD SHAPE.
+ *   name       what the files are, for the refresh report.
+ *   generator  the script. `--check` on it compares and writes nothing.
+ *   check      the registry row that fails when the files are stale.
+ *   inputs     globs of the files it is built from. The generator's own code is
+ *              left out; `check:generated-files` traces each generator and fails on
+ *              a read or a write that is missing here.
+ *   outputs    globs of the files it writes. `!` takes files back out.
+ *   keeps      why the generator can leave one of its outputs unwritten. Without
+ *              it, an output the generator never writes fails.
+ *   manual     why the refresh skips it: it needs something a checkout does not have.
+ *
+ * ORDER IS RUN ORDER: a record goes after every record whose output it reads,
+ * and `check:generated-files` fails one that does not.
+ */
+export const GENERATED = [
+  {
+    name: 'Figma variables snapshot',
+    generator: 'scripts/snapshot-figma-variables.mjs',
+    check: 'check:figma-snapshots',
+    inputs: [],
+    outputs: ['scripts/figma-variables-snapshot.json'],
+    manual: 'it is read from the live Figma library: `npm run snapshot:figma-variables`.',
+  },
+  {
+    name: 'Figma components snapshot',
+    generator: 'scripts/snapshot-figma-components.mjs',
+    check: 'check:figma-snapshots',
+    inputs: [],
+    outputs: ['scripts/figma-component-snapshot.json'],
+    manual: 'it is read from the live Figma library: `npm run snapshot:figma-components`.',
+  },
+  {
+    name: 'Font Awesome name lists',
+    generator: 'scripts/generate-icon-lists.mjs',
+    check: 'check:icon-lists',
+    inputs: ['scripts/lib/icon-lists.mjs'],
+    outputs: ['design-system/src/lib/icon-*.generated.js'],
+    keeps: 'it writes only where the Font Awesome metadata is installed.',
+  },
+  {
+    name: 'Storybook brand image',
+    generator: 'scripts/generate-brand-image.js',
+    check: 'check:brand-image',
+    inputs: ['design-system/src/assets/storybook-brand.svg'],
+    outputs: ['.storybook/brand-image.js'],
+  },
+  {
+    name: 'Color tokens',
+    generator: 'scripts/generate-color-tokens.mjs',
+    check: 'check:color-tokens',
+    inputs: ['scripts/lib/color/**'],
+    outputs: ['design-system/src/tokens/color/*'],
+  },
+  {
+    name: 'Token ladder, springs and their Figma payloads',
+    generator: 'scripts/generate-design-tokens.mjs',
+    check: 'check:design-tokens',
+    inputs: [...TOKEN_PLAN, 'design-system/src/tokens/spring.js', 'design-system/src/lib/tokens*.mjs', 'design-system/package.json'],
+    outputs: [
+      'design-system/src/tokens/ladder/*',
+      'design-system/figma/variables-payload.json',
+      'design-system/figma/motion-payload.json',
+      'architecture/token-tiers-name-map.md',
+    ],
+  },
+  {
+    name: 'Scale, frame and type tokens',
+    generator: 'scripts/generate-all-tokens.js',
+    check: 'check:token-generation',
+    inputs: ['design-system/src/tokens/source/*.json', ...TOKEN_PLAN, 'design-system/src/lib/tokens*.mjs'],
+    outputs: ['design-system/src/tokens/_scales.scss', 'design-system/src/tokens/_frame_layers.scss', 'design-system/src/tokens/_type.scss'],
+  },
+  {
+    name: 'Sound spec',
+    generator: 'scripts/generate-sound-spec.mjs',
+    check: 'check:sound-spec',
+    inputs: TOKEN_PLAN,
+    outputs: ['design-system/src/sound/spec.generated.js'],
+  },
+  {
+    name: 'Kit art',
+    generator: 'scripts/export-kit-art.mjs',
+    check: 'check:kit-art',
+    inputs: ['design-system/src/storybook-docs/**/*.js', TOKEN_FILES, 'design-system/src/lib/tokens*.mjs', 'design-system/package.json'],
+    outputs: ['design-system/src/assets/images/kit/*.svg'],
+  },
+  {
+    name: 'Component barrel',
+    generator: 'scripts/generate-component-barrel.mjs',
+    check: 'check:component-barrel',
+    inputs: ['design-system/src/components/**/*.jsx', 'design-system/src/components/**/*.js'],
+    outputs: ['design-system/src/components/index.js'],
+  },
+  {
+    name: 'Figma component registry',
+    generator: 'scripts/generate-component-registry-from-storybook.js',
+    check: 'check:component-registry',
+    inputs: [...DOCS_SOURCE, 'design-system/figma/patterns.json'],
+    outputs: ['design-system/figma/component-registry.json'],
+  },
+  {
+    name: 'Figma links table',
+    generator: 'scripts/generate-figma-links-spreadsheet.js',
+    check: 'check:figma-links',
+    inputs: ['design-system/src/**/*.mdx'],
+    outputs: ['design-system/figma/component-figma-links.md'],
+  },
+  {
+    name: 'Figma token registry',
+    generator: 'scripts/generate-token-registry.mjs',
+    check: 'check:token-registry',
+    inputs: [
+      'design-system/guidelines/figma/token-mapping.md',
+      TOKEN_FILES,
+      'design-system/src/tokens/color/figma-spec.json',
+      'design-system/src/tokens/spring.js',
+      ...TOKEN_PLAN,
+      'design-system/src/lib/tokens*.mjs',
+      'design-system/package.json',
+      'scripts/figma-variables-snapshot.json',
+    ],
+    outputs: ['design-system/figma/token-registry.json'],
+  },
+  {
+    name: 'Knowledge audit',
+    generator: 'scripts/generate-knowledge-audit.js',
+    check: 'check:knowledge-audit',
+    inputs: ['design-system/figma/knowledge-audit.json'],
+    outputs: ['design-system/figma/knowledge-audit.md'],
+  },
+  {
+    name: 'Token lists for agents',
+    generator: 'scripts/generate-cheat-sheet.js',
+    check: 'check:agent',
+    inputs: [
+      TOKEN_FILES,
+      'scripts/lib/color/**',
+      'design-system/src/lib/tokens*.mjs',
+      'design-system/agent-views/_inventions.json',
+      'GLOSSARY.md',
+      'docs/conventions/*.md',
+    ],
+    outputs: ['design-system/agent-views/tokens/tokens.md', 'design-system/agent-views/tokens.json'],
+  },
+  {
+    name: 'Motion library',
+    generator: 'scripts/generate-motion-library.mjs',
+    check: 'check:agent',
+    inputs: [...DOCS_SOURCE, ...TOKEN_PLAN],
+    outputs: ['design-system/agent-views/motion/library.md', 'scripts/lib/tokens/motion-library-links.generated.mjs'],
+  },
+  {
+    name: 'Component docs',
+    generator: 'scripts/generate-component-docs.mjs',
+    check: 'check:component-docs',
+    inputs: [
+      ...DOCS_SOURCE,
+      'design-system/src/**/*.scss',
+      'design-system/src/components/**/*.json',
+      'design-system/src/assets/images/README.md',
+      'design-system/agent-views/_aliases.json',
+      'design-system/agent-views/_inventions.json',
+      'design-system/agent-views/context-pages.json',
+      'design-system/figma/component-registry.json',
+      'docs/conventions/*.md',
+      'storybook.taxonomy.json',
+      'scripts/baselines/component-docs.json',
+    ],
+    outputs: [
+      'design-system/src/components/**/*.md',
+      'design-system/src/assets/**/index.md',
+      'design-system/agent-views/components.json',
+      'design-system/agent-views/_slots.json',
+      'design-system/agent-views/containers/index.md',
+    ],
+  },
+  {
+    name: 'Component index for agents',
+    generator: 'scripts/generate-knowledge-components.js',
+    check: 'check:agent',
+    inputs: [
+      'design-system/src/*/index.js',
+      'design-system/src/lib/tokens*.mjs',
+      'design-system/agent-views/*.json',
+      '!design-system/agent-views/ds-index.json',
+      '!design-system/agent-views/reference-screens.json',
+      'GLOSSARY.md',
+      'docs/conventions/*.md',
+    ],
+    outputs: ['design-system/agent-views/components/index.md', 'design-system/agent-views/README.md'],
+  },
+  {
+    name: 'Container, pattern and foundation pages for agents',
+    generator: 'scripts/generate-docs-agent-files.mjs',
+    check: 'check:agent',
+    inputs: DOCS_SOURCE,
+    outputs: [
+      'design-system/agent-views/ai/*.md',
+      'design-system/agent-views/containers/*.md',
+      '!design-system/agent-views/containers/index.md',
+      'design-system/agent-views/foundations/*.md',
+      'design-system/agent-views/patterns/*.md',
+      'design-system/agent-views/reference-screens.json',
+    ],
+  },
+  {
+    name: 'Design-system stylesheet',
+    generator: 'scripts/generate-ds-stylesheet.mjs',
+    check: 'check:ds-stylesheet',
+    inputs: [
+      'design-system/src/**/*.scss',
+      'design-system/src/components/**/*.jsx',
+      'design-system/agent-views/components.json',
+      'design-system/agent-views/components/index.md',
+    ],
+    outputs: ['design-system/stylesheet/*'],
+  },
+  {
+    name: 'Flow parts',
+    generator: 'scripts/generate-flow-parts.mjs',
+    check: 'check:flow-parts',
+    inputs: DOCS_SOURCE,
+    outputs: ['design-system/src/flows/flow-parts.json'],
+  },
+  {
+    name: 'Flow pages for agents',
+    generator: 'scripts/generate-flow-views.mjs',
+    check: 'check:flow-views',
+    inputs: [
+      ...DOCS_SOURCE,
+      'design-system/src/flows/flow-parts.json',
+      'design-system/agent-views/*.json',
+      '!design-system/agent-views/ds-index.json',
+      'docs/conventions/*.md',
+    ],
+    outputs: ['design-system/agent-views/flows/**'],
+  },
+  {
+    name: 'Lookup index (ds_find, ds_get)',
+    generator: 'scripts/generate-ds-index.mjs',
+    check: 'check:ds-index',
+    inputs: [
+      ...DOCS_SOURCE,
+      'design-system/src/components/**/*.md',
+      'design-system/src/flows/flow-parts.json',
+      'design-system/agent-views/**',
+      '!design-system/agent-views/ds-index.json',
+      'design-system/figma/component-registry.json',
+      'design-system/guidelines/**/*.md',
+      'docs/conventions/*.md',
+      'docs/engineering/*.md',
+    ],
+    outputs: ['design-system/agent-views/ds-index.json'],
+  },
+  {
+    name: 'Claude Code and Cursor skill stubs',
+    generator: 'scripts/generate-uno-skill-surfaces.mjs',
+    check: 'check:skill-surfaces',
+    inputs: ['skills/*/SKILL.md'],
+    outputs: ['.claude/skills/uno-*/SKILL.md', '.claude/skills/ui-sdk'],
+  },
+  {
+    name: 'uno-bot Storybook links',
+    generator: 'agents/uno-bot/scripts/generate-storybook-docs.mjs',
+    check: 'check:storybook-docs',
+    inputs: ['design-system/figma/component-registry.json'],
+    outputs: ['agents/uno-bot/src/generated/storybook-docs.ts'],
+  },
+  {
+    name: 'uno-bot design-system facts',
+    generator: 'agents/uno-bot/scripts/generate-ds-facts.mjs',
+    check: 'check:ds-facts',
+    inputs: [
+      'design-system/src/*/index.js',
+      'design-system/agent-views/*.json',
+      '!design-system/agent-views/ds-index.json',
+      'docs/conventions/*.md',
+    ],
+    outputs: ['agents/uno-bot/src/generated/ds-facts.ts'],
+  },
+  {
+    name: 'uno-bot harness bundle',
+    generator: 'agents/uno-bot/scripts/bundle-harness.mjs',
+    check: 'check:harness-bundle',
+    inputs: [
+      'AGENTS.md',
+      'GLOSSARY.md',
+      'skills/**/*.md',
+      'docs/connectors/**/*.md',
+      'docs/conventions/*.md',
+      'docs/engineering/*.md',
+      'agents/uno-bot/AGENT.md',
+      'agents/uno-bot/skills/**/*.md',
+      'agents/uno-bot/scheduled-actions/**/*.md',
+      'agents/uno-bot/wrangler.toml',
+    ],
+    outputs: ['agents/uno-bot/harness-bundle.md', 'agents/uno-bot/src/generated/harness.ts', 'agents/uno-bot/src/generated/references.ts'],
+  },
+  {
+    name: 'Root index',
+    generator: 'scripts/generate-index.mjs',
+    check: 'check:index',
+    inputs: ['*.md', 'agents/**/*.md', 'design-system/guidelines/**/*.md', 'docs/**/*.md', 'skills/**/*.md'],
+    outputs: ['INDEX.md'],
+  },
+  {
+    name: 'Check scripts and Storybook gate steps',
+    generator: 'scripts/generate-check-scripts.mjs',
+    check: 'check:check-registry',
+    inputs: ['scripts/checks.registry.mjs', 'scripts/baselines/*.json', '.github/workflows/*.yml', 'agents/uno-bot/package.json', 'design-system/src/lib/tokens*.mjs'],
+    outputs: ['package.json', '.github/workflows/storybook-gate.yml'],
+    keeps: 'it owns marked blocks inside files people edit, and writes a file only when its block differs.',
+  },
+  {
+    name: 'Social preview card',
+    generator: 'scripts/generate-social-card.mjs',
+    check: null,
+    inputs: ['design-system/src/assets/Logo/*', TOKEN_FILES],
+    outputs: ['design-system/src/assets/social-card.png'],
+    manual: 'it is a browser screenshot, whose pixels differ by machine: `npm run generate:social-card` after the logo or its tokens change.',
+  },
+  {
+    name: 'uno-bot blueprint contract',
+    generator: 'agents/uno-bot/scripts/sync-blueprint-contract.mjs',
+    check: 'check:contract',
+    inputs: [],
+    outputs: ['agents/uno-bot/src/generated/blueprint-contract.ts'],
+    manual: 'its source is the plus-uno-blueprint repo, which a checkout does not hold.',
   },
 ];
 

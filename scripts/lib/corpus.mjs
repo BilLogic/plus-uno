@@ -205,7 +205,7 @@ export function directories(target, opts = {}) {
 }
 
 /** `**\/` spans directories, `*` and `?` stop at one. */
-function globToRegExp(glob) {
+export function globToRegExp(glob) {
   let out = '';
   for (let i = 0; i < glob.length; i++) {
     const c = glob[i];

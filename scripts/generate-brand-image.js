@@ -61,7 +61,7 @@ export function run({ repoRoot = root } = {}) {
     })
     .map(({ path: rel }) => ({
       file: rel,
-      message: 'is stale or missing — run: npm run generate:brand-image',
+      message: 'is stale or missing — run: npm run regenerate',
     }));
 }
 

@@ -231,7 +231,7 @@ export function run({ repoRoot = ROOT } = {}) {
     })
     .map(({ path }) => ({
       file: path,
-      message: 'is stale or missing — run: npm run generate:kit-art',
+      message: 'is stale or missing — run: npm run regenerate',
     }));
 }
 

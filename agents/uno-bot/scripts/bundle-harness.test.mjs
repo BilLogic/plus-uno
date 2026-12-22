@@ -882,7 +882,7 @@ test("run({ repoRoot }) returns a finding per stale artifact, naming the file an
     assert.equal(findings.length, 1, `expected one stale artifact, got:\n${JSON.stringify(findings, null, 2)}`);
     assert.equal(findings[0].file, stale, "the finding must name the stale file");
     assert.match(findings[0].message, /STALE/);
-    assert.match(findings[0].message, /npm run bundle:harness/, "the finding must name the regenerate command");
+    assert.match(findings[0].message, /npm run regenerate/, "the finding must name the regenerate command");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

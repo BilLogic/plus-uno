@@ -142,7 +142,7 @@ function sdkFindings(root) {
   }
   const findings = [];
   if (!isLinked(root)) {
-    findings.push({ file: SDK_LINK, message: `is not a link to ${SDK_SOURCE} — run: npm run generate:skill-surfaces` });
+    findings.push({ file: SDK_LINK, message: `is not a link to ${SDK_SOURCE} — run: npm run regenerate` });
   }
   const { version } = JSON.parse(readFileSync(join(root, SDK_PACKAGE, "package.json"), "utf8"));
   const page = existsSync(join(root, SDK_PAGE)) ? readFileSync(join(root, SDK_PAGE), "utf8") : "";
@@ -206,7 +206,7 @@ export function run({ repoRoot = ROOT } = {}) {
   return [
     ...rendered
       .filter(({ path, content }) => !matches(join(repoRoot, path), content))
-      .map(({ path }) => ({ file: path, message: "is stale — run: npm run generate:skill-surfaces" })),
+      .map(({ path }) => ({ file: path, message: "is stale — run: npm run regenerate" })),
     ...sdkFindings(repoRoot),
   ];
 }
