@@ -27,6 +27,7 @@ export const IDLE_PROMPT_LIMIT = 2;
 
 /** Blocks the designer did not type: relayed, pasted, tool output and system text. */
 const FOREIGN_BLOCK_TAGS = [
+  'agent-message',
   'cross-session-message',
   'pasted_content',
   'system-reminder',

@@ -55,7 +55,7 @@ Async rounds get synthesis too: consolidate the Slack thread + replica markup in
 
 Linear and gated; the order is load-bearing.
 
-1. **Componentize & spec.** Decompose the prototype into components with explicit tokens, states, and behaviors — design-system vocabulary becomes contractual here.
+1. **Componentize & spec.** Decompose the prototype into components with explicit tokens, states, and behaviors — design-system vocabulary becomes contractual here. A behavior the build made for itself carries its interaction note (`docs/engineering/ui-sdk.md`) into the spec, brought up to date with what shipped.
 2. **Handoff Spec (Notion).** Instantiate from the team template: Figma shows what it looks like; the spec holds how it behaves and what "done" means. Optional: a longer recorded walkthrough for the dev team (distinct from the feedback rail's short Loom).
 3. **Rails propagation.** Update both sources of truth — `uno-storybook` (design system) and `uno-blueprint` (product) — **before** review and publish, so the next project grounds on what this one shipped. Gate rules (git show 7b0cea5ef:docs/plans/2026-07-07-001-harness-six-skill-revision-plan.md § Q9):
    - The **storybook half** is a direct in-repo write by this skill, pre-authorized only inside an active, designer-confirmed handoff — the rail decision is the authorization.

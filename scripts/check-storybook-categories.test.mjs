@@ -88,6 +88,14 @@ test('a fixture with only good titles is green', () => {
   assert.deepEqual(messages(fixture({})), []);
 });
 
+test('a tracked link to a folder is skipped, and so is one that leads nowhere', () => {
+  const root = fixture({});
+  fs.symlinkSync('design-system', path.join(root, 'linked'), 'junction');
+  fs.symlinkSync('not-installed', path.join(root, 'dangling'), 'junction');
+  execFileSync('git', ['add', '-A'], { cwd: root });
+  assert.deepEqual(messages(root), []);
+});
+
 test('a story in another category\'s folder is green only when its folder is a listed source of its own category', () => {
   const files = { 'design-system/src/components/forms-and-inputs/Chip.stories.jsx': story('Components/Tags/Chip') };
   const unlisted = messages(fixture(files));
