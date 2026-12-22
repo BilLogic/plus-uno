@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GOAL_WEEKS, PEAK_ROSTER, PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_GOALS, STUDENT_NOTES, STUDENT_TIPS, TODAYS_SESSIONS } from '../fixtures.js';
@@ -57,6 +58,21 @@ afterEach(() => {
 });
 
 describe('Flows › Toolkit › Session view › Student pop-up', () => {
+    it('refuses an agent Finish goal check-in, and leaves the steps before it free', async () => {
+        const onFinishCheckin = vi.fn();
+        render(<Harness who={student('tobias-lindqvist') ?? IRIS} onFinishCheckin={onFinishCheckin} />);
+        const agent = createAgent();
+        const press = (text) => agent.act({ steps: [{ ref: text, action: 'press' }] });
+        fireEvent.click(screen.getByRole('tab', { name: 'Goals' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Start goal check-in' }));
+        for (let step = 0; step < 3 && screen.queryByRole('button', { name: 'Next' }); step += 1) {
+            expect((await press('Next')).ok).toBe(true);
+        }
+        const result = await press('Finish goal check-in');
+        expect(JSON.stringify(result)).toContain('Needs a person: \\"Saves goals for');
+        expect(onFinishCheckin).not.toHaveBeenCalled();
+    });
+
     it('opens on Tips and notes with the student\'s name, goal status and sessions left', () => {
         render(<Harness />);
         const dialog = screen.getByRole('dialog', { name: 'Iris Calloway' });

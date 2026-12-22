@@ -149,6 +149,7 @@ const FileItem = ({
     disabled: disabledProp = false,
     id,
     className = '',
+    'data-agent-confirm': agentConfirm,
     ...props
 }) => {
     const fieldContext = useContext(FileUploadContext);
@@ -270,6 +271,8 @@ const FileItem = ({
                                 appearance="danger"
                                 spacing="compact"
                                 onClick={handleConfirmDelete}
+                                // The popup is drawn outside the row, so the row's own mark is repeated here.
+                                data-agent-confirm={agentConfirm || `Permanently deletes ${name}`}
                             >
                                 Delete
                             </Button>
@@ -334,6 +337,7 @@ const FileItem = ({
                 className
             )}
             {...props}
+            data-agent-confirm={agentConfirm === false ? undefined : agentConfirm}
         >
             <span className="plus-file-item__start">
                 {leadNode}
@@ -389,7 +393,7 @@ FileItem.propTypes = {
     kind: PropTypes.oneOf(FILE_ITEM_KINDS),
     /** Explicit file category or extension (`pdf`, `video`, `audio`, `image`, `archive`, `word`, `spreadsheet`, `presentation`, `code`, `text`, `file`). Inferred from `name` when omitted. */
     fileType: PropTypes.string,
-    /** `cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). */
+    /** `cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). An agent is refused the confirming Delete: a person presses it. `data-agent-confirm` on the item changes the sentence the agent is given. */
     removal: PropTypes.oneOf(FILE_ITEM_REMOVALS),
     /** Called when the user cancels, removes, or confirms deleting the item. */
     onRemove: PropTypes.func,
