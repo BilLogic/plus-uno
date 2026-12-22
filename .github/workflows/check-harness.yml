@@ -73,10 +73,13 @@ jobs:
       HAS_BLUEPRINT_TOKEN: ${{ secrets.BLUEPRINT_REPO_TOKEN != '' }}
 
     steps:
+      # Two commits deep, so the merge commit's parents are here: `check:build-load`
+      # compares the docs a coded build loads with the base branch, and fetches nothing.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       # plus-uno-blueprint, so `check:cross-repo` can compare the blueprint
       # against this repo. `uno-bot-vendored-contract.yml` reads the same secret
