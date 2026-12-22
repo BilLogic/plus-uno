@@ -78,7 +78,7 @@ Use \`Modal\` when the next step has to happen first.
 A short confirmation takes the narrowest width.
 
 <DoDontPair
-    doExample={<div style={narrow}><Modal show title="Remove?" onClose={() => {}} /></div>}
+    doExample={<div style={narrow}><Modal show title="Remove?" onOpenChange={() => {}} /></div>}
     doCaption="Six columns for a short question."
     dontExample={<Modal show width="10-col" title="Remove?" />}
     dontCaption={'Ten columns around one sentence.'}
@@ -222,7 +222,7 @@ test('a do/don\'t pair keeps its captions and drops its examples', () => {
   const [size] = readDocsPage(COMPONENT_PAGE).rules;
   assert.match(size.text, /^Do: Six columns for a short question\.$/m);
   assert.match(size.text, /^Don't: Ten columns around one sentence\.$/m);
-  assert.doesNotMatch(size.text, /onClose|10-col/);
+  assert.doesNotMatch(size.text, /onOpenChange|10-col/);
 });
 
 test('each ### under Best practices is one rule, its id the slug', () => {

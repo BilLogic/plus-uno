@@ -69,7 +69,7 @@ const CertificateModal = ({
             open
             inline
             width="6-col"
-            onClose={onClose}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
             title="You earned your certificate"
             description="Share it on LinkedIn or download a copy."
             footer={(

@@ -127,7 +127,6 @@ const Modal = ({
     inline = false,
     screenWidth,
     screenHeight,
-    onClose,
     onOpenChange,
     className = '',
     children,
@@ -151,8 +150,6 @@ const Modal = ({
     useEffect(() => {
         if (isUnsaid) warn('a danger primaryButton with no `type`: pass type="confirm" when it answers the title\'s question, or type="default" when it does not.');
     }, [isUnsaid]);
-    const onCloseRef = useRef(onClose);
-    onCloseRef.current = onClose;
     const onOpenChangeRef = useRef(onOpenChange);
     onOpenChangeRef.current = onOpenChange;
 
@@ -161,7 +158,6 @@ const Modal = ({
     const slotOpen = !inline && isOpen;
     const [placed, triggerRef] = useOverlaySlot(slotOpen, () => {
         onOpenChangeRef.current?.(false, changeDetails('refused'));
-        onCloseRef.current?.();
     });
     const visible = inline ? isOpen : (isOpen && placed);
 
@@ -194,10 +190,7 @@ const Modal = ({
 
     const [step, answerStep] = useStep(visible && !isPicture, panelRef);
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
-    const requestClose = (details) => {
-        onOpenChange?.(false, details);
-        if (!details.canceled) onClose?.(details.event);
-    };
+    const requestClose = (details) => onOpenChange?.(false, details);
     const closeOnEscape = (event) => {
         if (step) answerStep(false);
         else if (keyboard) requestClose(changeDetails('escape-key', event));
@@ -415,7 +408,7 @@ Modal.propTypes = {
     dividers: PropTypes.bool,
     /** Skeleton bars in place of the body while its content loads. */
     loading: PropTypes.bool,
-    /** Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. */
+    /** Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. */
     open: PropTypes.bool,
     /** `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. A `confirm` always refuses. */
     blanket: PropTypes.oneOf([true, false, 'static']),
@@ -427,9 +420,7 @@ Modal.propTypes = {
     screenWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Stand-in screen height when `inline` is set. In place, it is the container's. */
     screenHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    /** Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). */
-    onClose: PropTypes.func,
-    /** Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. A second modal that is refused reports `refused`, which cannot be canceled. */
+    /** Called with `(open, details)` when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). `open` is `false`, and `details` holds the `reason` (`close-press`, `escape-key` or `outside-press`) and the `event`. Leave `open` as it is to keep the modal open. A second modal that is refused reports `refused`. */
     onOpenChange: PropTypes.func,
     /** `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the modal pad. */
     width: PropTypes.oneOfType([PropTypes.oneOf(['4-col', '6-col', '8-col', '10-col']), PropTypes.number, PropTypes.string]),

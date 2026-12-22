@@ -453,7 +453,7 @@ export const TabWrapsInAModal = () => {
             {['Site', 'Region', 'Date'].map((name) => (
                 <Button key={name} onClick={() => setField(name)}>{`Show ${name}`}</Button>
             ))}
-            <Modal key={field} open title={`Edit ${field}`} showBottomButtons={false} onClose={() => setField(null)}>
+            <Modal key={field} open title={`Edit ${field}`} showBottomButtons={false} onOpenChange={(open) => !open && setField(null)}>
                 {field === 'Site' && <TreeSelect label="Site" options={SITES} onValueChange={() => {}} />}
                 {field === 'Region' && <Cascader label="Region" options={REGIONS} onValueChange={() => {}} />}
                 {field === 'Date' && <DatePicker aria-label="Date" />}
@@ -526,7 +526,7 @@ export const PressInAModalOrPanel = () => {
     return (
         <>
             <Button onClick={() => setPlace('Panel')}>Show Panel</Button>
-            <Modal open={place === 'Modal'} title="In a Modal" showBottomButtons={false} onClose={() => {}}>
+            <Modal open={place === 'Modal'} title="In a Modal" showBottomButtons={false} onOpenChange={() => {}}>
                 <PressTargets place="Modal" />
             </Modal>
             <div ref={setHost} style={{ position: 'relative', blockSize: '480px' }}>
@@ -582,7 +582,7 @@ export const TypedDateIsReportedOnce = ({ onValueChange }) => {
             ))}
             {place === 'page' && field}
             <Button>After date</Button>
-            {place === 'Modal' && <Modal key={shown} open title={shown} showBottomButtons={false} onClose={() => {}}>{field}</Modal>}
+            {place === 'Modal' && <Modal key={shown} open title={shown} showBottomButtons={false} onOpenChange={() => {}}>{field}</Modal>}
         </>
     );
 };

@@ -820,7 +820,7 @@ export const TutorsPageBody = ({
                                     title={remindResult.status === 'sent' ? 'Reminder sent' : 'Reminder didn’t send'}
                                     // A failure stays until it is dismissed; good news closes itself.
                                     autohide={remindResult.status === 'sent'}
-                                    onDismiss={onDismissRemindResult}
+                                    onOpenChange={(open, details) => !open && onDismissRemindResult?.(details)}
                                 >
                                     {getRemindFlagDescription(remindResult, tutors)}
                                 </Flag>
@@ -846,7 +846,8 @@ export const TutorsPageBody = ({
                                             ]
                                             : undefined
                                     }
-                                    onDismiss={() => {
+                                    onOpenChange={(open) => {
+                                        if (open) return;
                                         setInternalAddResult(null);
                                         onDismissAddResult?.();
                                     }}
@@ -930,7 +931,7 @@ export const TutorsPageBody = ({
                         inline
                         width="6-col"
                         title="Export tutors"
-                        onClose={handleCloseExportModal}
+                        onOpenChange={(open) => !open && handleCloseExportModal()}
                         footer={(
                             <FooterActions>
                                 <Button text="Not now" onClick={handleCloseExportModal} />

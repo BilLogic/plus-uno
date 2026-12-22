@@ -196,7 +196,7 @@ const CalendarSyncModal = ({
                     <span style={{ whiteSpace: 'nowrap' }}><Link href={helpHref} isOpenInNewWindow>Learn more</Link></span>
                 </>
             )}
-            onClose={onClose}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
             // The header's Close, drawn here to mark it for focus on open.
             showCloseButton={false}
             headerActions={<CloseButton data-autofocus label="Close" onClick={onClose} />}

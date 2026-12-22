@@ -207,7 +207,7 @@ export const CoachingPageBody = ({
                         appearance="normal"
                         icon={<Icon name="circle-check" color="success" />}
                         title="CSV exported"
-                        onDismiss={() => setExported(false)}
+                        onOpenChange={(open) => !open && setExported(false)}
                     >
                         Your scope, last 4 weeks.
                     </Flag>

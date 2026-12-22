@@ -105,7 +105,7 @@ const CallOffModal = ({
             width="8-col"
             title="Can’t make it?"
             description={sessionLine(session, now ?? new Date(0))}
-            onClose={onClose}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
             showCloseButton={false}
             headerActions={<CloseButton label="Close" onClick={onClose} />}
             secondaryButton={{ text: 'Keep session', onClick: onClose }}

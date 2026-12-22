@@ -79,7 +79,7 @@ describe('data-agent-confirm survives', () => {
             return (
                 <>
                     <Button text="Delete note" onClick={() => setOpen(true)} />
-                    <Modal type="confirm" open={isOpen} title="Delete note?" body="This cannot be undone." onClose={close} {...(inFooter ? { footer } : answers)} />
+                    <Modal type="confirm" open={isOpen} title="Delete note?" body="This cannot be undone." onOpenChange={(open) => !open && close()} {...(inFooter ? { footer } : answers)} />
                 </>
             );
         };
@@ -164,7 +164,7 @@ describe('data-agent-confirm survives', () => {
     it('Flag: on the flag itself, so an agent cannot dismiss it', async () => {
         const agent = createAgent();
         const onDismiss = vi.fn();
-        render(<Flag title="Excused" onDismiss={onDismiss} data-agent-confirm={MARK} />);
+        render(<Flag title="Excused" onOpenChange={onDismiss} data-agent-confirm={MARK} />);
         await expectRefused(agent, [refOf(agent, 'flag'), 'dismiss'], onDismiss);
         await expectRefused(agent, [refNamed(agent, 'Dismiss flag'), 'press'], onDismiss);
         fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }));

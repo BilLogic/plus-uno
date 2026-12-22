@@ -122,7 +122,7 @@ describe('PromptInput lists', () => {
 
     it('closes only the list on Escape inside a Modal', async () => {
         const onClose = vi.fn();
-        render(<Modal open title="Compose" onClose={onClose} body={<PromptInput label="Message" skills={SKILLS} />} />);
+        render(<Modal open title="Compose" onOpenChange={onClose} body={<PromptInput label="Message" skills={SKILLS} />} />);
         await screen.findByRole('dialog', { name: 'Compose' });
         field().focus();
         await typeText('/');

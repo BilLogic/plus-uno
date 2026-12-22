@@ -406,7 +406,7 @@ export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
         inline
         width="6-col"
         title={unexcusedTitle(requests.length)}
-        onClose={onCancel}
+        onOpenChange={(open, details) => !open && onCancel?.(details.event)}
         primaryButton={{
             text: `Unexcused, ${requests.length}`,
             appearance: 'warning',

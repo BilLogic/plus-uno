@@ -184,7 +184,7 @@ export const SettingsPage = () => {
                         appearance="success"
                         title={savedTitle}
                         open={Boolean(savedTitle)}
-                        onDismiss={() => setSavedTitle(null)}
+                        onOpenChange={(open) => !open && setSavedTitle(null)}
                     />
                 </FlagGroup>
             )}

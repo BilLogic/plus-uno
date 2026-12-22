@@ -838,12 +838,15 @@ const StudentModal = ({
             // A stray press outside cannot throw away a check-in half filled.
             blanket={inCheckin ? 'static' : true}
             // In a check-in, Escape leaves the check-in and the pop-up stays.
-            onOpenChange={(_, details) => {
-                if (!inCheckin || details.reason !== 'escape-key') return;
-                details.cancel();
-                leaveCheckin();
+            onOpenChange={(isOpen, details) => {
+                if (isOpen) return;
+                if (inCheckin && details.reason === 'escape-key') {
+                    details.cancel();
+                    leaveCheckin();
+                    return;
+                }
+                handleClose(details.event);
             }}
-            onClose={handleClose}
             footer={footer}
         >
             {view === 'notes' ? allNotes : null}

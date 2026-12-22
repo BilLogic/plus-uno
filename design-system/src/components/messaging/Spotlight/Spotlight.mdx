@@ -156,7 +156,7 @@ short, explicit sequence with a `stepCount`, not an ongoing help system.
 <tr><td>Pressed</td><td>Dismiss takes the inverse pressed layer.</td></tr>
 <tr><td>Focused</td><td>Dismiss and actions show the inverse focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Disabled</td><td>Not supported.</td></tr>
-<tr><td>Dismissed</td><td>The popup closes and <code>onDismiss</code> fires.</td></tr>
+<tr><td>Dismissed</td><td>The popup closes and <code>onOpenChange</code> fires.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -230,7 +230,7 @@ anchor comes from outside that tree.
     <SpotlightTarget>
         <Button text="Create" />
     </SpotlightTarget>
-    <Spotlight headline="Create a new board" onDismiss={() => setSeen(true)}>
+    <Spotlight headline="Create a new board" onOpenChange={(open) => !open && setSeen(true)}>
         Start a new board from here.
     </Spotlight>
 </SpotlightProvider>
@@ -271,7 +271,7 @@ every visit.
   before the body or the actions, so closing never requires finding the
   target again.
 - **Escape closes it.** Dismissing with Escape or the close button calls
-  `onDismiss`.
+  `onOpenChange`.
 
 </div>
 

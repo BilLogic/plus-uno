@@ -34,3 +34,13 @@ Most of these callbacks now get `details` as an extra last argument. A handler w
 | `Calendar` | `minDate`, `maxDate` | `min`, `max`, ISO strings |
 | `Calendar` | `onPick(date)`, the day pressed | `onValueChange(value, details)`, the whole value as ISO strings |
 | `Carousel` | `defaultIndex`, `onSlideChange(index)`, from 0 | `defaultPage`, `onPageChange(page, details)`, from 1 |
+
+### Overlays: one callback, `onOpenChange(open, details)`
+
+| Component | Old | New |
+|---|---|---|
+| `Modal` | `onClose(event)` | `onOpenChange(open, details)`; the event is `details.event` |
+| `Flag` | `onDismiss(details)` | `onOpenChange(open, details)`; the details are the same |
+| `Spotlight` | `onDismiss()` | `onOpenChange(open, details)`, which now says why it closed |
+
+Act only when `open` is false: `onOpenChange={(open) => !open && close()}`. A `Modal` that took both callbacks takes one: `details.cancel()` no longer skips a second handler, so return before you close. `FlagGroup` and the flags in its queue keep `onDismiss(id, details)`, and `Dialog` and `SectionMessage` keep theirs: none of them takes `open`.

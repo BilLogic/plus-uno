@@ -239,7 +239,7 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
                     screenHeight={screenHeight}
                     width="6-col"
                     title="Discard changes?"
-                    onClose={() => setConfirming(false)}
+                    onOpenChange={(open) => !open && setConfirming(false)}
                     footer={(
                         <FullBleedFooter
                             primary="Discard"
@@ -260,7 +260,7 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
                     width="8-col"
                     height={height}
                     title="Log a session"
-                    onClose={close}
+                    onOpenChange={(open) => !open && close()}
                     footer={<FullBleedFooter sending={f.sending} onSave={f.submit} onCancel={close} />}
                 >
                     <PresenceSlot show={Boolean(f.serverError)}>

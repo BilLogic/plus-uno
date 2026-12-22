@@ -159,7 +159,7 @@ export const webAppSourceSnippets = {
         '  showBottomButtons',
         '  primaryButton={{ text: "Primary", appearance: "primary" }}',
         '  secondaryButton={{ text: "Secondary" }}',
-        '  onClose={() => {}}',
+        '  onOpenChange={() => {}}',
         '/>'
     ]),
     tabs: snippet([

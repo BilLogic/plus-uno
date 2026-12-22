@@ -8564,12 +8564,12 @@
           "deprecated": null
         },
         {
-          "name": "onDismiss",
+          "name": "onOpenChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false.",
+          "description": "Called with `(open, details)` when the flag asks to close. `open` is `false`, and `details` is ui-sdk's: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false.",
           "deprecated": null
         },
         {
@@ -8596,7 +8596,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause together.",
+          "description": "Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onOpenChange` commits. The bar and the wait pause together.",
           "deprecated": null
         },
         {
@@ -8791,7 +8791,7 @@
           "open"
         ],
         "events": [
-          "onDismiss",
+          "onOpenChange",
           "onExited"
         ]
       }
@@ -11625,7 +11625,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close.",
+          "description": "Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close.",
           "deprecated": null
         },
         {
@@ -11678,21 +11678,12 @@
           "deprecated": null
         },
         {
-          "name": "onClose",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it).",
-          "deprecated": null
-        },
-        {
           "name": "onOpenChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. A second modal that is refused reports `refused`, which cannot be canceled.",
+          "description": "Called with `(open, details)` when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). `open` is `false`, and `details` holds the `reason` (`close-press`, `escape-key` or `outside-press`) and the `event`. Leave `open` as it is to keep the modal open. A second modal that is refused reports `refused`.",
           "deprecated": null
         },
         {
@@ -11832,7 +11823,6 @@
         ],
         "events": [
           "onTabChange",
-          "onClose",
           "onOpenChange"
         ]
       }
@@ -18822,12 +18812,12 @@
           "deprecated": null
         },
         {
-          "name": "onDismiss",
+          "name": "onOpenChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Called with `(open, details)` when the spotlight asks to close: its Dismiss button, Escape or a press outside. `open` is `false`; `details` holds the `reason` and the `event`.",
           "deprecated": null
         },
         {
@@ -18905,7 +18895,7 @@
           "open"
         ],
         "events": [
-          "onDismiss"
+          "onOpenChange"
         ]
       }
     },

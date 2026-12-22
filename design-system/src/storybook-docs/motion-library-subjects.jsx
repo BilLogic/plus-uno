@@ -426,7 +426,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 open
                 autohide={false}
                 sound={false}
-                onDismiss={NOOP}
+                onOpenChange={NOOP}
             >
                 Updated for Maya Lin.
             </Flag>

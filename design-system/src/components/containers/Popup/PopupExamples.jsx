@@ -70,7 +70,7 @@ export const FieldsInModal = () => {
             <Button text="Add session" onClick={() => setOpen(true)} />
             <Modal
                 open={open}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
                 title="Add session"
                 body={(
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' }}>

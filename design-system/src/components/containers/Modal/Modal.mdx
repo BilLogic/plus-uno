@@ -474,8 +474,8 @@ import { Button, Modal } from '@/components';
 <tr><th>Slot or prop</th><th>Holds</th></tr>
 </thead>
 <tbody>
-<tr><td><code>open</code></td><td>Whether the Modal is open. The parent owns it and sets it to false in <code>onClose</code>.</td></tr>
-<tr><td><code>title</code> · <code>onClose</code> · <code>onOpenChange</code></td><td>The h1 and the Close icon button. <code>onOpenChange(false, details)</code> runs first with the <code>reason</code>, and <code>details.cancel()</code> keeps the Modal open.</td></tr>
+<tr><td><code>open</code></td><td>Whether the Modal is open. The parent owns it and sets it to false in <code>onOpenChange</code>.</td></tr>
+<tr><td><code>title</code> · <code>onOpenChange</code></td><td>The h1 and the Close icon button. <code>onOpenChange(false, details)</code> gives the <code>reason</code> and the <code>event</code>. Leave <code>open</code> as it is to keep the Modal open.</td></tr>
 <tr><td><code>width</code></td><td><code>4-col</code> · <code>6-col</code> · <code>8-col</code> · <code>10-col</code>.</td></tr>
 <tr><td><code>body</code></td><td>Text, a list, fields or a table. It scrolls past the cap.</td></tr>
 <tr><td><code>footer</code> or <code>primaryButton</code> · <code>secondaryButton</code></td><td>The footer's buttons. Leave them out for Passive.</td></tr>
@@ -634,7 +634,7 @@ A title takes more lines and never ends in an ellipsis; the close button keeps i
 
 <RuleTag kind="automatic" />
 
-One Modal and one Blanket at a time; a second confirmation is a step inside the same Modal. Stacking holds the rule. The overlay module keeps a second Modal closed and calls its `onClose`.
+One Modal and one Blanket at a time; a second confirmation is a step inside the same Modal. Stacking holds the rule. The overlay module keeps a second Modal closed and calls its `onOpenChange`.
 
 <DoDontPair
     doExample={<ConfirmsInside />}
