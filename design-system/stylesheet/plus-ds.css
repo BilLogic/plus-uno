@@ -10256,6 +10256,7 @@
   .plus-prompt-input__zone[data-drag-reject] .plus-field,
   .plus-prompt-input__zone[data-drag-reject] .plus-field :focus-visible {
     outline: none;
+    box-shadow: none;
   }
   .plus-prompt-input__zone[data-drag-reject] .plus-btn {
     --_button-fg: var(--ds-text-disabled);
@@ -13157,6 +13158,7 @@
   }
   .plus-file-upload-container[data-drag-reject] :focus-visible {
     outline: none;
+    box-shadow: none;
   }
   .plus-file-upload-container[data-drag-reject] .plus-file-upload-description,
   .plus-file-upload-container[data-drag-reject] .plus-file-upload-drop-line {

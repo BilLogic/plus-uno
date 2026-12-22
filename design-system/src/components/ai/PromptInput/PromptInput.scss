@@ -6,6 +6,7 @@
  * default IconButtons (32, radius 6), 4 from the box's edge.
  */
 @use '../../../styles/reduced-motion' as *;
+@use '../../../styles/state' as *;
 
 .plus-prompt-input {
     --plus-prompt-input-max-height: calc(var(--prompt-input-line) * 5 + var(--pad-y-md) * 2);
@@ -102,7 +103,7 @@
 .plus-prompt-input__zone[data-drag-reject] {
     .plus-field,
     .plus-field :focus-visible {
-        outline: none;
+        @include plus-ring-reset;
     }
 
     .plus-btn {
