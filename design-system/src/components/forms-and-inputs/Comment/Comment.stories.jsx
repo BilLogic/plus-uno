@@ -24,6 +24,7 @@ Basic.play = async ({ canvasElement }) => {
     const node = canvasElement.querySelector('#comment-basic');
     await expect(node.querySelector('.plus-comment-author')).toHaveTextContent('Ari Patel');
     await expect(node.querySelector('.plus-comment-actions')).toHaveTextContent('Reply');
+    await expect(getComputedStyle(node).borderTopLeftRadius, 'Comment radius is 16').toBe('16px');
 };
 
 export const Saving = () => (
@@ -106,11 +107,6 @@ WithNestedReplies.play = async ({ canvasElement }) => {
 export const Interactive = {
     args: { author: 'Ari Patel', content: 'Moved Maya K. to the 4:00 PM ET math group.', isSaving: false, isHighlighted: false },
     render: (args) => <Comment {...args} />,
-};
-
-const radiusOf = (root, selector) => getComputedStyle(root.querySelector(selector)).borderTopLeftRadius;
-Basic.play = async ({ canvasElement }) => {
-    await expect(radiusOf(canvasElement, '.plus-comment'), 'Comment radius is 16').toBe('16px');
 };
 
 /** Wrap: a long author name and a long note take more lines inside the comment; nothing is clipped. */

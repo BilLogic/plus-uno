@@ -21,6 +21,10 @@ Keep runner-only Vitest imports in test files: the built Storybook loads stories
 without a Vitest runner. `scripts/stories-vitest-only-imports.test.mjs` checks
 static imports, re-exports and dynamic imports, including subpaths.
 
+Give a story one `play`. A second `Story.play =`, or one after an object story's
+own `play:`, replaces the first, so only the last test runs. The same script
+fails on it.
+
 A play function waits for the state it asserts, not only for the action that
 causes it. Overlays enter and leave on motion, so a synchronous `getBy*`,
 `queryBy*` or `toBeNull` straight after a press that opens or closes one reads
