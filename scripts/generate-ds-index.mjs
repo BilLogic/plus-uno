@@ -31,7 +31,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     if (current !== content) {
       found.push({
         file,
-        message: file + ' is stale. Run `node scripts/generate-ds-index.mjs` (or `npm run regenerate`).',
+        message: file + ' is stale. Run `npm run regenerate`.',
       });
     }
   }

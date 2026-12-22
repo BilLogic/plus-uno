@@ -94,7 +94,7 @@ A block with nothing to show prints a gap row ("No states declared") rather than
 2. Add `<PascalFlow>.stories.jsx` beside it: title `Flows/<Phase>/<Scenario>/<Flow>`, the docs page rendered by `FlowPage`, the Screen's states and links passed in (`CallOffASession.stories.jsx` is the pattern to copy).
 3. A Variant or Exception is a second record and a second story, never a section of the Happy path page.
 4. Add the Flow to its scenario in `storybook.taxonomy.json` (then restart Storybook), and remove it from `design-system/src/flows/notBuiltFlows.js` if it was listed there.
-5. Run `npm run generate:flow-parts && npm run generate:flow-views`, then `npm run check:flow-drift`. `check:storybook-categories` fails a Flow page titled directly in its phase folder, a Screen or Part with a visible child story, `check:flow-drift` a record with no scenario.
+5. Run `npm run regenerate`, then `npm run check:flow-drift`. `check:storybook-categories` fails a Flow page titled directly in its phase folder, a Screen or Part with a visible child story, `check:flow-drift` a record with no scenario.
 
 ### Adding a Screen state
 

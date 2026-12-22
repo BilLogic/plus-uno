@@ -133,7 +133,7 @@ export function deriveMotionLibraryLinks(repoRoot = DEFAULT_ROOT, registry = MOT
   return deriveMotionLibraryLinksFromPages(pages, registry);
 }
 
-/** Render the generated ESM module imported by `scripts/lib/tokens/motion-docs.mjs`. */
+/** Render the generated ESM module imported by `scripts/lib/tokens/motion-library.mjs`. */
 export function renderMotionLibraryLinksModule(links) {
   const lines = Object.entries(links)
     .sort(([a], [b]) => a.localeCompare(b))

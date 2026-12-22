@@ -20,8 +20,8 @@ import {
     MOTION_TIERS,
     MOTION_TRANSITIONS,
     filterMotionLibrary,
-    motionLibraryOf,
 } from '../../../scripts/lib/tokens/motion-docs.mjs';
+import { motionLibraryOf } from '../../../scripts/lib/tokens/motion-library.mjs';
 import {
     COMPONENT_SUBJECTS,
     COMPONENT_SUBJECT_FALLBACKS,

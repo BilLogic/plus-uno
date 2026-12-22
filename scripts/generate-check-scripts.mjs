@@ -74,7 +74,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 export const REMEDY =
   '  The registry in scripts/checks.registry.mjs is the author of these blocks.\n' +
   '  Edit the row, then:\n' +
-  '    npm run generate:check-registry\n' +
+  '    npm run regenerate\n' +
   "  The pull-request workflows and the Worker's deploy chain are COMPARED, not\n" +
   '  written: a finding about either is answered by editing the trigger, the\n' +
   '  DEPLOY_CHAIN entry or the step — regenerating will not move it.\n' +

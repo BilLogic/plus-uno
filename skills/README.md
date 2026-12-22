@@ -99,7 +99,7 @@ the threshold and the reasoning behind both are in
 ## Discovery surfaces are generated
 
 `skills/<name>/SKILL.md` frontmatter is canonical; `npm run
-generate:skill-surfaces` publishes the Claude Code / Cursor stubs from it, and
+regenerate` publishes the Claude Code / Cursor stubs from it, and
 `npm run check:skill-surfaces` fails on drift.
 The `ui-sdk` skill sits beside them: a link to the package's own, with
 PLUS's rules for it in `docs/engineering/ui-sdk.md`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * `npm run check:token-generation` — `npm run generate:tokens` cannot silently
- * delete tokens.
+ * delete tokens, and the SCSS it writes is what its source says now.
  *
  * See `scripts/token-generation.mjs` for what it did before this existed: it
  * printed "Token generation is DISABLED to protect existing tokens" and then
@@ -86,7 +86,9 @@ const measure = byRoot((repoRoot) => {
   const status = generator.status ?? 1;
 
   const after = digest(repoRoot);
-  return { before, after, output, status, refusedShrink: output.includes(SHRINK_REFUSAL) };
+  const compared = spawnSync('node', ['scripts/generate-all-tokens.js', '--check'], { cwd: repoRoot, encoding: 'utf8' });
+  const stale = [...(compared.stderr ?? '').matchAll(/^✗ (.+)$/gm)].map((m) => m[1]);
+  return { before, stale, after, output, status, refusedShrink: output.includes(SHRINK_REFUSAL) };
 });
 
 /** The `❌` lines the generator printed and the lines under them, for quoting. */
@@ -112,8 +114,8 @@ export function verdict({ status, output }) {
 
 /** @returns {import('./lib/findings.mjs').Finding[]} */
 export function run({ repoRoot = REPO_ROOT } = {}) {
-  const { before, after, output, status } = measure(repoRoot);
-  const found = verdict({ status, output });
+  const { before, after, output, status, stale } = measure(repoRoot);
+  const found = [...verdict({ status, output }), ...stale];
 
   for (const [file, hash] of Object.entries(before)) {
     if (after[file] !== hash) found.push(`${file} CHANGED during --dry-run. Nothing may be written on that path.`);
