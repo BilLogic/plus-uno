@@ -45,7 +45,7 @@ is the closest match, so a part can be found by its ui-sdk name;
 | Read a short hint | `Tooltip` | `tooltip` |
 | Notice a passing message | `Flag` | `toast` |
 | Be shown a feature once | `Spotlight` | `popover` |
-| Switch between views | `Tabs` | `tabs` |
+| Move between views | `Tabs` | `tabs` |
 | Move around the site | `Sidebar`, `NavigationMenu` | `navigation-menu`, `collapsible` |
 | Move through pages of results | `Pagination` | `pagination` |
 | Open and close sections | `Accordion`, `Section` | `accordion`, `collapsible` |
