@@ -5,6 +5,8 @@ import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.j
 import {
     Avatar,
     Button,
+    ButtonItem,
+    DropdownMenu,
     DynamicTable,
     EmptyState,
     HeadCell,
@@ -1186,5 +1188,85 @@ export const ErrorView = {
         const tableBox = table.getBoundingClientRect();
         const box = message.getBoundingClientRect();
         await expect(Math.abs((box.left + box.right) / 2 - (tableBox.left + tableBox.right) / 2), 'centered across the table').toBeLessThanOrEqual(1);
+    }
+};
+
+const REMOVABLE = [
+    { key: 'jordan', name: 'Jordan Blake' },
+    { key: 'casey', name: 'Casey Rivera' },
+    { key: 'morgan', name: 'Morgan Lee' },
+];
+
+const RemovableRows = ({ inMenu = false }) => {
+    const [people, setPeople] = React.useState(REMOVABLE);
+    return (
+        <DynamicTable
+            label="Team members"
+            head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions', isLabelHidden: true }] }}
+            rows={people.map(({ key, name }) => {
+                const remove = () => setPeople((rest) => rest.filter((person) => person.key !== key));
+                return {
+                    key,
+                    cells: [
+                        { content: name },
+                        {
+                            content: inMenu ? (
+                                <DropdownMenu trigger={<Button text={`Actions for ${name}`} appearance="subtle" spacing="compact" />}>
+                                    <ButtonItem onClick={remove}>Remove</ButtonItem>
+                                </DropdownMenu>
+                            ) : (
+                                <>
+                                    <Button text={`Edit ${name}`} appearance="subtle" spacing="compact" onClick={() => {}} />
+                                    <Button text={`Remove ${name}`} appearance="subtle" spacing="compact" onClick={remove} />
+                                </>
+                            )
+                        }
+                    ]
+                };
+            })}
+            emptyView="No team members"
+        />
+    );
+};
+
+/** Removing a row by keyboard: focus goes to the same button in the next row, the one before at the end, then the empty state. */
+export const RemoveRows = {
+    render: () => <RemovableRows />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const remove = (name) => canvas.getByRole('button', { name: `Remove ${name}` });
+        remove('Casey Rivera').focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(remove('Morgan Lee')).toHaveFocus());
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(remove('Jordan Blake')).toHaveFocus());
+        await userEvent.keyboard('{Enter}');
+        const box = await canvas.findByRole('region', { name: 'Team members' });
+        await waitFor(() => expect(box).toHaveFocus());
+        await expect(getComputedStyle(box).outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await userEvent.tab();
+        await expect(box, 'the empty state is no tab stop').not.toHaveAttribute('tabindex');
+    }
+};
+
+/** Removing a row from its own menu: focus goes to the menu button in the next row, then the empty state. */
+export const RemoveRowsFromMenu = {
+    render: () => <RemovableRows inMenu />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const actions = (name) => canvas.getByRole('button', { name: `Actions for ${name}` });
+        const removeFromMenu = async () => {
+            await userEvent.keyboard('{Enter}');
+            const item = await within(document.body).findByRole('menuitem', { name: 'Remove' });
+            await waitFor(() => expect(item).toHaveFocus());
+            await userEvent.keyboard('{Enter}');
+        };
+        actions('Casey Rivera').focus();
+        await removeFromMenu();
+        await waitFor(() => expect(actions('Morgan Lee')).toHaveFocus());
+        await removeFromMenu();
+        await waitFor(() => expect(actions('Jordan Blake')).toHaveFocus());
+        await removeFromMenu();
+        await waitFor(() => expect(canvas.getByRole('region', { name: 'Team members' })).toHaveFocus());
     }
 };

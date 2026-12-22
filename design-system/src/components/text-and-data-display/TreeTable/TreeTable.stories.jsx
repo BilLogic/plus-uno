@@ -204,3 +204,37 @@ const treeHeightPlay = (reduced = false) => async ({ canvasElement }) => {
 };
 export const MotionOpenClose = { render: () => <TreeTable label="Students" head={{ cells: [{ key: 'name', content: 'Name' }] }} items={motionTreeItems} />, play: treeHeightPlay() };
 export const MotionReduced = { ...MotionOpenClose, decorators: [withReducedMotion], play: treeHeightPlay(true) };
+
+const RemovableTree = () => {
+    const [students, setStudents] = React.useState(['Ana Ruiz', 'Ben Cole', 'Cam Diaz']);
+    const removeFocused = (event) => {
+        if (event.key !== 'Delete') return;
+        const name = event.target.closest('tr')?.querySelector('.plus-table-cell-text')?.textContent;
+        setStudents((rest) => rest.filter((student) => student !== name));
+    };
+    return (
+        <TreeTable
+            label="Students"
+            head={{ cells: [{ key: 'name', content: 'Name' }] }}
+            items={students.map((name) => ({ id: name, cells: [{ content: name }] }))}
+            onKeyDown={removeFocused}
+        />
+    );
+};
+
+/** Removing the focused row: focus goes to the next row, the one before at the end, then the table. */
+export const RemoveRows = {
+    render: () => <RemovableTree />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        row(canvas, 'Ben Cole').focus();
+        await userEvent.keyboard('{Delete}');
+        await waitFor(() => expect(row(canvas, 'Cam Diaz')).toHaveFocus());
+        await waitFor(() => expect(canvas.queryByText('Ben Cole')).toBeNull());
+        await expect(row(canvas, 'Cam Diaz'), 'focus stays once the row has closed').toHaveFocus();
+        await userEvent.keyboard('{Delete}');
+        await waitFor(() => expect(row(canvas, 'Ana Ruiz')).toHaveFocus());
+        await userEvent.keyboard('{Delete}');
+        await waitFor(() => expect(canvasElement.querySelector('.plus-table-shell-scroll')).toHaveFocus());
+    }
+};

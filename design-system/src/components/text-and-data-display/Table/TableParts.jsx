@@ -3,6 +3,7 @@ import React, { Children, Fragment, isValidElement, useCallback, useLayoutEffect
 import PropTypes from 'prop-types';
 import { TableBodyMotion } from '@/lib/listMotion';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import './Table.scss';
 import './TableShell.scss';
 
@@ -348,6 +349,12 @@ const revealFocused = ({ currentTarget: region, target }) => {
     if (top) region.scrollTop += top;
 };
 
+/** The rows people can be on: not a message row, and not one that is leaving. */
+const BODY_ROWS = 'tbody > tr:not([inert], .plus-table-message-row, .plus-table-shell-message-row)';
+
+/** Where focus goes when no row can take it: the empty state, else the region that held the rows. */
+const withoutRows = (container) => container.querySelector('.plus-table-shell-empty, .plus-table-shell-scroll, .plus-table-scroll');
+
 /**
  * The table shell the Dynamic and Tree tables draw on: table children (consumers pass their own thead/tbody), a
  * footer slot under the rows, and an empty-state slot. The table has no
@@ -372,6 +379,9 @@ const revealFocused = ({ currentTarget: region, target }) => {
  *   past `maxHeight`), the region takes a tab stop and is a named `region`,
  *   named by the table's label, so it can be scrolled without a pointer. A
  *   table that fits takes neither.
+ * - **Focus.** When the row with focus goes away, focus moves to the same
+ *   control in the next row, or the previous one at the end, then to the empty
+ *   state or the scroll region (`useFocusRecovery`).
  */
 export const TableShell = ({
     id,
@@ -420,9 +430,11 @@ export const TableShell = ({
     const scrollRef = useRef(null);
     const overflows = useOverflows(scrollRef, bounded, [showEmptyState, maxHeight]);
     const named = overflows && Boolean(tableLabel || tableLabelledBy);
+    const shellRef = useRef(null);
+    useFocusRecovery(shellRef, { items: BODY_ROWS, empty: withoutRows });
 
     return (
-        <div id={id} className={classes} style={style} {...props}>
+        <div ref={shellRef} id={id} className={classes} style={style} {...props}>
             {showEmptyState ? (
                 <TableEmptyBox label={emptyLabel} labelledBy={emptyLabelledBy}>
                     {emptyState}
@@ -540,9 +552,12 @@ export const TableBase = ({
     // A header keeps its column wide, so the table may scroll sideways: then the region takes a tab stop.
     const scrollRef = useRef(null);
     const overflows = useOverflows(scrollRef, false, []);
+    const wrapperRef = useRef(null);
+    useFocusRecovery(wrapperRef, { items: BODY_ROWS, empty: withoutRows });
 
     return (
         <div
+            ref={wrapperRef}
             id={id ? `${id}-wrapper` : undefined}
             className={['plus-table-wrapper', framed ? 'plus-table-framed' : ''].filter(Boolean).join(' ')}
             style={style}

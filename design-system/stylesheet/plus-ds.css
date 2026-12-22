@@ -20389,6 +20389,10 @@
   .plus-table-shell-empty:not(:has(> .plus-empty-state)) {
     padding: var(--table-pad-y-cell) var(--table-pad-x-cell);
   }
+  .plus-table-shell-empty:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
   .plus-table-shell-footer {
     display: flex;
     flex-wrap: wrap;

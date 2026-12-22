@@ -12,7 +12,7 @@ Also asked as: table tree, nested table.
 
 **Source:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced
+**Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced, RemoveRows
 
 **Motion:** expand `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 

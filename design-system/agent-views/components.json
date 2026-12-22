@@ -7033,7 +7033,9 @@
         "ResizableColumns",
         "WrappedRows",
         "FocusRingInCells",
-        "ErrorView"
+        "ErrorView",
+        "RemoveRows",
+        "RemoveRowsFromMenu"
       ],
       "behavior": {
         "parts": [
@@ -19266,7 +19268,9 @@
         "OverflowOneLineHeader"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [],
         "agent": [],
         "states": [],
@@ -19917,7 +19921,8 @@
         "EmptyState",
         "EmptyHiddenByFilter",
         "EmptyNothingToCreate",
-        "Interactive"
+        "Interactive",
+        "RemoveRows"
       ],
       "tokens": [
         "--body-default",
@@ -19961,7 +19966,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "DynamicTable",
           "Section",
@@ -23408,7 +23415,8 @@
         "Focused",
         "Interactive",
         "MotionOpenClose",
-        "MotionReduced"
+        "MotionReduced",
+        "RemoveRows"
       ],
       "tokens": [
         "--control-sm",
