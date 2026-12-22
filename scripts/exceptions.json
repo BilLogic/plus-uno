@@ -473,6 +473,22 @@
         }
       ]
     },
+    "check:ds-usage": {
+      "kept-colors": [
+        {
+          "at": "design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss",
+          "property": "background",
+          "value": "linear-gradient(to top, black, transparent)",
+          "reason": "the picking area draws the color space itself (white to the hue, black from below), so it never changes with a theme or mode"
+        },
+        {
+          "at": "design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss",
+          "property": "background",
+          "value": "linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red)",
+          "reason": "the hue strip draws every hue in order, the color space itself, so it never changes with a theme or mode"
+        }
+      ]
+    },
     "check:agent-layer": {
       "allowed": [
         {
