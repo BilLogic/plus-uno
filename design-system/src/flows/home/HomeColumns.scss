@@ -20,3 +20,29 @@
         min-inline-size: min(100%, var(--width-2000));
     }
 }
+
+/*
+ * Under the grid's split floor the page reads as one list: the columns give up
+ * their boxes, and the card that opens each one leads, so Next 5 days sits
+ * right under Next session. 728 is the content width where the main column's
+ * 8 of 12 columns reach 480; a container query cannot read a token.
+ */
+.plus-home-fit {
+    container: plus-home / inline-size;
+}
+
+@container plus-home (width < 728px) {
+    .plus-home-columns {
+        flex-flow: column nowrap;
+        align-items: stretch;
+        gap: var(--stack-lg);
+
+        > * {
+            display: contents !important; /* over each column's inline flex */
+        }
+
+        > * > :first-child {
+            order: -1;
+        }
+    }
+}
