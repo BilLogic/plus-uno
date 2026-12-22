@@ -173,7 +173,7 @@ Use `TagInput` when a field's value is a set of short labels the person picks fr
 ## Alternatives
 
 - For one value from a list, use `Select`.
-- For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
+- For several values from a fixed list nobody adds to, use `Select` with `multiple`.
 - For up to five multi-select options visible all at once, use `CheckboxGroup`.
 - For a color saved as its own value, use `ColorPicker`.
 
@@ -276,9 +276,9 @@ The tags take Tag's own tokens.
 A visible label says what the tags are; tags alone do not.
 
 <DoDontPair
-    doExample={<TagInput label="Topics" options={topics} defaultTags={['Fractions']} />}
+    doExample={<TagInput label="Topics" options={topics} defaultValue={['Fractions']} />}
     doCaption="A label names what is being tagged."
-    dontExample={<TagInput options={topics} defaultTags={['Fractions']} />}
+    dontExample={<TagInput options={topics} defaultValue={['Fractions']} />}
     dontCaption="Tags with no label leave the field unnamed."
 />
 
@@ -330,10 +330,10 @@ failure is announced.
 
 ```jsx
 // Incorrect — controlled with no handler, so no tag can be removed and none shows a ×.
-<TagInput label="Topics" options={topics} tags={picked} />
+<TagInput label="Topics" options={topics} value={picked} />
 
 // Correct — onChange receives the new list.
-<TagInput label="Topics" options={topics} tags={picked} onChange={setPicked} />
+<TagInput label="Topics" options={topics} value={picked} onValueChange={setPicked} />
 ```
 
 ### Let people tidy options where they pick them.
@@ -426,7 +426,7 @@ No blank line is drawn under the last row, and past its maximum height the field
 
 - `Tag`: use when rendering a single category or attribute label.
 - `TagGroup`: use when displaying a read-only set of tags outside a form field.
-- `Select`: use when choosing multiple values from a fixed list (`isMulti`).
+- `Select`: use when choosing multiple values from a fixed list (`multiple`).
 
 </div>
 

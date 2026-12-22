@@ -56,7 +56,7 @@ export default {
         page: { control: false, table: { category: 'Paging' } },
         defaultPage: { control: 'number', table: { category: 'Paging' } },
         totalRows: { control: 'number', table: { category: 'Paging' } },
-        onSetPage: { control: false, table: { category: 'Paging' } },
+        onPageChange: { control: false, table: { category: 'Paging' } },
         sortKey: { control: false, table: { category: 'Sorting' } },
         sortOrder: { control: false, table: { category: 'Sorting' } },
         defaultSortKey: { control: 'text', table: { category: 'Sorting' } },
@@ -141,7 +141,7 @@ const StatelessRoster = (args) => {
             sortOrder={sort.order}
             onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
             page={page}
-            onSetPage={setPage}
+            onPageChange={setPage}
         />
     );
 };

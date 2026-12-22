@@ -898,7 +898,7 @@ export const TutorsPageBody = ({
                                         bulkActions={bulkActions}
                                         rowsPerPage={status === 'loading' ? undefined : 25}
                                         page={currentPage}
-                                        onSetPage={handlePageChange}
+                                        onPageChange={handlePageChange}
                                         sortKey={currentSortKey}
                                         sortOrder={currentSortOrder}
                                         defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}

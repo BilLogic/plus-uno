@@ -56,7 +56,7 @@ export const categoryFilters = (categories, value, onPick, { mount, menuProps = 
                 label={category.label}
                 options={category.options}
                 value={picked ?? null}
-                onChange={(next) => onPick(category.id, next === picked ? [] : [next])}
+                onValueChange={(next) => onPick(category.id, next === picked ? [] : [next])}
                 isSearchable={false}
                 placement={placement}
                 {...menuProps(category.id)}

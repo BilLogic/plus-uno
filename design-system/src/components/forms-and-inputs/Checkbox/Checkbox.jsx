@@ -42,7 +42,6 @@ const Checkbox = ({
     /** Set by `CheckboxGroup`: takes state from the ambient ui-sdk CheckboxGroup. Not for direct use. */
     grouped = false,
     onCheckedChange,
-    onChange,
     onFocus,
     onBlur,
     onClick,
@@ -82,7 +81,6 @@ const Checkbox = ({
             setInternalChecked(Boolean(nextChecked));
         }
         onCheckedChange?.(nextChecked, details);
-        onChange?.({ target: { name, value, checked: nextChecked } });
     };
 
     const wrapperClasses = [
@@ -178,8 +176,6 @@ Checkbox.propTypes = {
     grouped: PropTypes.bool,
     /** Called with `(checked, details)` when the box is toggled. */
     onCheckedChange: PropTypes.func,
-    /** Deprecated. Called with `{ target: { name, value, checked } }` when the box is toggled; use `onCheckedChange`. */
-    onChange: PropTypes.func,
     /** Called with the focus event when the checkbox gains focus. */
     onFocus: PropTypes.func,
     /** Called with the blur event when the checkbox loses focus. */

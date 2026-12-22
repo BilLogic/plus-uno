@@ -108,12 +108,12 @@ export const WaitsOnField = ({ school: initialSchool = null }) => {
     return (
         <DocsOverlayBoundary fit={false} containHeight>
             <div style={column}>
-                <Select label="School" options={SCHOOLS} value={school} onChange={setSchool} />
+                <Select label="School" options={SCHOOLS} value={school} onValueChange={setSchool} />
                 <Select
                     label="Group"
                     options={GROUPS}
                     value={group}
-                    onChange={setGroup}
+                    onValueChange={setGroup}
                     dependsOn={{ value: school, label: 'a school' }}
                 />
             </div>
@@ -129,7 +129,7 @@ export const OptionCannotApply = () => {
             <RadioGroup
                 legend="Time slot"
                 value={slot}
-                onChange={setSlot}
+                onValueChange={setSlot}
                 options={[
                     { value: '3', label: '3:00 PM' },
                     { value: '4', label: '4:00 PM', disabled: true, description: 'Ms. Ortiz has a session then.' },
@@ -176,7 +176,7 @@ export const BlocksAction = () => {
                     label="Group"
                     options={GROUPS}
                     value={group}
-                    onChange={setGroup}
+                    onValueChange={setGroup}
                     disabled={!hasSchool}
                     caption={hasSchool ? undefined : 'Needs a school first.'}
                 />
@@ -184,7 +184,7 @@ export const BlocksAction = () => {
                     label="Time"
                     options={TIMES}
                     value={time}
-                    onChange={setTime}
+                    onValueChange={setTime}
                     disabled={!hasSchool}
                     caption={hasSchool ? undefined : 'Needs a school first.'}
                 />

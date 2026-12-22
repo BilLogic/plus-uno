@@ -53,7 +53,7 @@ const AiNoteCleanup = ({
     placeholder,
     value,
     defaultValue = '',
-    onChange,
+    onValueChange: onChange,
     status = 'idle',
     step = 0,
     segments = NO_SEGMENTS,
@@ -259,12 +259,12 @@ AiNoteCleanup.propTypes = {
     time: PropTypes.string,
     /** Shown in an empty field, such as "Add a note about Maya". */
     placeholder: PropTypes.string,
-    /** The note, when the page owns it. Pair it with `onChange`. */
+    /** The note, when the page owns it. Pair it with `onValueChange`. */
     value: PropTypes.string,
     /** The note to start with, when the field holds its own. */
     defaultValue: PropTypes.string,
     /** Called with the note on each edit and when a review ends. */
-    onChange: PropTypes.func,
+    onValueChange: PropTypes.func,
     /** Writing, being tidied or reviewing the changes. */
     status: PropTypes.oneOf(AI_NOTE_STATUSES),
     /** While working, which step is under way: 0 reading, 1 fixing. */

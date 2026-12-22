@@ -378,9 +378,6 @@
         "RichTextEditor onBlur": {
           "count": 1
         },
-        "RichTextEditor onChange": {
-          "count": 1
-        },
         "RichTextEditor onFocus": {
           "count": 1
         },

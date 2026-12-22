@@ -19,12 +19,12 @@ authored half, counted rather than assumed.
   - For a question offering a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
   - For a setting that takes effect immediately without submitting a form, use `Toggle`.
   - For mutually exclusive answers where only one may be chosen, use `RadioGroup` or `Radio`.
-  - For a long list of multi-select options, use `Select` with `isMulti`.
+  - For a long list of multi-select options, use `Select` with `multiple`.
   - For a rows-by-columns matrix of checkboxes, use `ChoiceGrid`.
 - **[CheckboxGroup](CheckboxGroup/index.md)** — Use `CheckboxGroup` for one question where a person may pick several answers — or none — from a short list visible all at once. It mirrors `RadioGroup` on `Fieldset`, owning the `legend`, the array `value`, and a single group `error` so each option stays a plain `Checkbox`.
   - For a single standalone confirmation or a select-all tree, use `Checkbox`.
   - For mutually exclusive answers where only one may be chosen, use `RadioGroup`.
-  - For a long list of multi-select options, use `Select` with `isMulti`.
+  - For a long list of multi-select options, use `Select` with `multiple`.
 - **[ChoiceGrid](ChoiceGrid/index.md)** — Use `ChoiceGrid` when the same question is asked of several items at once, as a matrix with the answer scale in the column headers and one subject per row.
   - For a single question with mutually exclusive answers, use `RadioGroup`.
   - For a single question with multi-select answers, use `CheckboxGroup`.
@@ -88,7 +88,7 @@ authored half, counted rather than assumed.
   - For a continuous or wider numeric span, use `Range`.
   - For a labeled Likert scale or mutually exclusive options, use `RadioGroup`.
   - For the written feedback that accompanies a score, use `TextArea`.
-- **[RichTextEditor](RichTextEditor/index.md)** — Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
+- **[RichTextEditor](RichTextEditor/index.md)** — Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onValueChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
   - For plain multi-line text with no formatting toolbar, use `TextArea`.
   - For single-line text, use `TextField`.
   - For a threaded discussion entry with an author and timestamp, use `Comment`.
@@ -115,7 +115,7 @@ authored half, counted rather than assumed.
   - For one value on a record page read far more often than edited, use `InlineEdit`.
 - **[TagInput](TagInput/index.md)** — Use `TagInput` when a field's value is a set of short labels the person picks from a list and may create, rename, recolor or reorder in place, such as the topics a session covered. The field holds the picked values as `Tag`s in a `TagGroup`, with a text entry after them, and focusing it opens the option list under it.
   - For one value from a list, use `Select`.
-  - For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
+  - For several values from a fixed list nobody adds to, use `Select` with `multiple`.
   - For up to five multi-select options visible all at once, use `CheckboxGroup`.
   - For a color saved as its own value, use `ColorPicker`.
 - **[TextArea](TextArea/index.md)** — Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
@@ -140,15 +140,15 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Calendar](Calendar/index.md) | 23 | ✅ | ✅ | ✅ |
-| [Cascader](Cascader/index.md) | 18 | ✅ | ✅ | ✅ |
-| [Checkbox](Checkbox/index.md) | 24 | ✅ | ✅ | ✅ |
-| [CheckboxGroup](CheckboxGroup/index.md) | 18 | ✅ | ✅ | ✅ |
-| [ChoiceGrid](ChoiceGrid/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Calendar](Calendar/index.md) | 15 | ✅ | ✅ | ✅ |
+| [Cascader](Cascader/index.md) | 17 | ✅ | ✅ | ✅ |
+| [Checkbox](Checkbox/index.md) | 23 | ✅ | ✅ | ✅ |
+| [CheckboxGroup](CheckboxGroup/index.md) | 17 | ✅ | ✅ | ✅ |
+| [ChoiceGrid](ChoiceGrid/index.md) | 12 | ✅ | ✅ | ✅ |
 | [ColorPicker](ColorPicker/index.md) | 23 | ✅ | ✕ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
-| [DatePicker](DatePicker/index.md) | 27 | ✅ | ✅ | ✅ |
-| [DateTimePicker](DateTimePicker/index.md) | 32 | ✅ | ✅ | ✅ |
+| [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
+| [DateTimePicker](DateTimePicker/index.md) | 31 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 28 | ✅ | ✅ | ✅ |
@@ -156,22 +156,22 @@ authored half, counted rather than assumed.
 | [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |
 | [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
-| [PopupSelect](PopupSelect/index.md) | 19 | ✅ | ✕ | ✅ |
-| [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |
-| [RadioGroup](RadioGroup/index.md) | 21 | ✅ | ✅ | ✅ |
-| [Range](Range/index.md) | 14 | ✅ | ✅ | ✅ |
-| [Rating](Rating/index.md) | 15 | ✅ | ✅ | ✅ |
+| [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
+| [Radio](Radio/index.md) | 22 | ✅ | ✅ | ✅ |
+| [RadioGroup](RadioGroup/index.md) | 20 | ✅ | ✅ | ✅ |
+| [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Rating](Rating/index.md) | 14 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |
-| [SegmentedControl](SegmentedControl/index.md) | 11 | ✅ | ✅ | ✅ |
-| [Select](Select/index.md) | 46 | ✅ | ✅ | ✅ |
+| [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
+| [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
-| [TagInput](TagInput/index.md) | 30 | ✅ | ✅ | ✅ |
+| [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 16 | ✅ | ✅ | ✅ |
-| [Toggle](Toggle/index.md) | 20 | ✅ | ✅ | ✅ |
-| [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
+| [Toggle](Toggle/index.md) | 19 | ✅ | ✅ | ✅ |
+| [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)
 

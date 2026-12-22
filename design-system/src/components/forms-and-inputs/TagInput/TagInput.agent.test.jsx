@@ -23,7 +23,7 @@ describe('TagInput - agent layer', () => {
         <TagInput
           label="Topics"
           options={options}
-          tags={tags}
+          value={tags}
           maxTags={3}
           onValueChange={(next, details) => {
             onValueChange(next, details);
@@ -159,7 +159,7 @@ describe('TagInput - agent layer', () => {
       expect(res.ok).toBe(false);
     }
 
-    rerender(<TagInput label="Topics" options={TOPICS} defaultTags={['Design judgment']} disabled />);
+    rerender(<TagInput label="Topics" options={TOPICS} defaultValue={['Design judgment']} disabled />);
     const disabledAdd = await act(() =>
       agent.act({ steps: [{ ref: entry().ref, action: 'addTag', args: ['Decision recall'] }] }),
     );
@@ -174,7 +174,7 @@ describe('TagInput - agent layer', () => {
   it('lets an agent take a tag off through the list inside it', async () => {
     const agent = createAgent();
     const onRemove = vi.fn();
-    render(<TagInput label="Topics" options={TOPICS} defaultTags={[TOPICS[0], TOPICS[1]]} onRemove={onRemove} />);
+    render(<TagInput label="Topics" options={TOPICS} defaultValue={[TOPICS[0], TOPICS[1]]} onRemove={onRemove} />);
     const list = agent.snapshot().find((e) => e.component === 'combobox');
 
     await act(() =>

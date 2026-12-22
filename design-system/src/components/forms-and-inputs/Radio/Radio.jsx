@@ -50,7 +50,6 @@ const Radio = ({
     /** Set by `RadioGroup`: renders bare inside its ambient ui-sdk RadioGroup instead of a private one. Not for direct use. */
     grouped = false,
     onCheckedChange,
-    onChange,
     onFocus,
     onBlur,
     onClick,
@@ -84,7 +83,6 @@ const Radio = ({
         const nextChecked = nextStr !== null;
         onCheckedChange?.(nextChecked, details);
         if (nextChecked) {
-            onChange?.({ target: { name, value, checked: true } });
         }
     };
 
@@ -208,8 +206,6 @@ Radio.propTypes = {
     grouped: PropTypes.bool,
     /** Called with `(checked, details)` when the option's checked state changes. */
     onCheckedChange: PropTypes.func,
-    /** Deprecated. Called with `{ target: { name, value, checked: true } }` when the option is chosen; use `onCheckedChange`. */
-    onChange: PropTypes.func,
     /** Called with the focus event when the radio gains focus. */
     onFocus: PropTypes.func,
     /** Called with the blur event when the radio loses focus. */

@@ -158,7 +158,7 @@ ChoiceRows.play = async ({ canvasElement }) => {
 /** Range is 32, label 14/20. */
 export const Ranges = () => (
     <div style={{ ...stack, width: '320px', alignItems: 'stretch' }}>
-        <Range label="Range" value={40} onChange={() => {}}/>
+        <Range label="Range" value={40} onValueChange={() => {}}/>
     </div>
 );
 
@@ -171,7 +171,7 @@ Ranges.play = async ({ canvasElement }) => {
 };
 
 /** Rating items are 32 with a 16 star. */
-export const RatingItems = () => <Rating label="How did it go?" value={3} onChange={() => {}} />;
+export const RatingItems = () => <Rating label="How did it go?" value={3} onValueChange={() => {}} />;
 
 RatingItems.play = async ({ canvasElement }) => {
     const items = within(canvasElement).getAllByRole('radio');

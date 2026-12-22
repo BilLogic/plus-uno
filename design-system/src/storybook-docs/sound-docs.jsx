@@ -57,7 +57,7 @@ SoundPlayer.propTypes = {
 /** The one sound setting, the same switch the app reads. */
 export const SoundSwitch = () => {
     const { enabled, setEnabled } = useSound();
-    return <Toggle label="Sound" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />;
+    return <Toggle label="Sound" checked={enabled} onCheckedChange={(checked) => setEnabled(checked)} />;
 };
 
 /** The switch, then a player for each token: the nine sounds, or the AI three with `ai`. */

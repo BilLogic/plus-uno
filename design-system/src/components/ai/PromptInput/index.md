@@ -158,7 +158,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `label` | string (required) | — | The field's accessible name, such as "Message to AI chat". |
 | `value` | string | — | The text, for a controlled field. |
 | `defaultValue` | string | `''` | The starting text of an uncontrolled field. |
-| `onChange` | func | — | Called with the change event as the text changes. |
+| `onValueChange` | func | — | Called with `(text, details)` as the text changes; the event is `details.event`. |
 | `onSubmit` | func | — | Called with the text and `{ skill, attachments }` on Enter or the send button. |
 | `isLoading` | bool | `false` | A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder. |
 | `onStop` | func | — | What the Stop button does while `isLoading`. |
@@ -190,7 +190,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ui-sdk: `core`, `react/field`, `react/file-input`, `react/trigger-menu`. Composes: `FileItem`, `GenerativeBorder`, `IconButton`, `Tag`.
 Agent layer `prompt-input`: state `label`, `value`, `skill`, `skills`, `attachments`, `loading`, `canSend`, `disabled`; actions `setValue`, `setSkill`.
 States: `isLoading`, `disabled`.
-Events: `onChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyDown`.
+Events: `onValueChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyDown`.
 
 ## Tokens touched
 

@@ -119,8 +119,8 @@ const TagInput = ({
     caption,
     placeholder = 'Select or create a tag',
     options = [],
-    tags,
-    defaultTags = [],
+    value: tags,
+    defaultValue: defaultTags = [],
     spacing = 'default',
     disabled = false,
     readOnly = false,
@@ -132,7 +132,6 @@ const TagInput = ({
     onCreate,
     onRemove,
     onValueChange,
-    onChange,
     onRename,
     onDelete,
     onColorChange,
@@ -170,7 +169,7 @@ const TagInput = ({
     const [nextColor, setNextColor] = useState(randomColor);
 
     const editable = !disabled && !readOnly;
-    const canRemove = editable && (!isControlled || Boolean(onRemove || onValueChange || onChange));
+    const canRemove = editable && (!isControlled || Boolean(onRemove || onValueChange));
     const atLimit = maxTags !== undefined && currentTags.length >= maxTags;
     const listOpen = open && editable;
 
@@ -178,7 +177,6 @@ const TagInput = ({
         latestTags.current = next;
         if (!isControlled) setInternalTags(next);
         if (onValueChange) onValueChange(next, details);
-        if (onChange) onChange(next);
     };
 
     const hasTag = (text) => latestTags.current.some((tag) => same(textOf(tag), text));
@@ -1112,9 +1110,9 @@ TagInput.propTypes = {
         }),
     ])).isRequired,
     /** The picked tags, controlled. Pass `onValueChange` with it. */
-    tags: PropTypes.arrayOf(tagShape),
+    value: PropTypes.arrayOf(tagShape),
     /** The picked tags at first, uncontrolled. */
-    defaultTags: PropTypes.arrayOf(tagShape),
+    defaultValue: PropTypes.arrayOf(tagShape),
     /** `default` draws a 40 field and `compact` a 32 one. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Disables every tag and the entry. */
@@ -1142,8 +1140,6 @@ TagInput.propTypes = {
     onRemove: PropTypes.func,
     /** `(tags, details)`: the new list, after any add, remove or option change. */
     onValueChange: PropTypes.func,
-    /** `(tags)`: the new list, after any add or remove. */
-    onChange: PropTypes.func,
     /**
      * `(value, name)`: an option was renamed from its "…" menu. Store the new
      * name on the option. A picked tag made from it takes the name too.

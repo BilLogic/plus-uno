@@ -184,7 +184,7 @@ export const Disabled = {
     render: function DisabledExample() {
         return (
             <div>
-                <Select label="Group" options={[]} value={null} onChange={() => {}} disabled caption="Choose a school first." />
+                <Select label="Group" options={[]} value={null} onValueChange={() => {}} disabled caption="Choose a school first." />
                 <Button text="Save review" />
             </div>
         );

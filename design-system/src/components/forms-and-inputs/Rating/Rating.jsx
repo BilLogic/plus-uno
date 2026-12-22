@@ -41,7 +41,6 @@ const Rating = ({
     commentsLabel = 'Comments',
     disabled = false,
     onValueChange,
-    onChange,
     className = '',
     style,
     icon = 'star',
@@ -71,7 +70,6 @@ const Rating = ({
 
     const handleValueChange = (next, details) => {
         onValueChange?.(next, details);
-        onChange?.(next ?? 0);
     };
 
     // The icon fills every star up to the score; ARIA reports the one that is checked.
@@ -161,8 +159,6 @@ Rating.propTypes = {
     disabled: PropTypes.bool,
     /** Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`. */
-    onChange: PropTypes.func,
     /** Extra class on the wrapper around the label and stars. */
     className: PropTypes.string,
     /** Inline style on the wrapper around the label and stars. */

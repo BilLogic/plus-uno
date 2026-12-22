@@ -102,7 +102,7 @@ A rich text editor lets a person write text with formatting such as emphasis, li
 
 ## Usage
 
-Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
+Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onValueChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
 
 </div>
 
@@ -205,13 +205,13 @@ Set `readOnly` on content people need to read: it stays in the tab order at full
 ```jsx
 // Incorrect: the value is assigned to the editable region's innerHTML, so
 // anything a user can influence is executed as markup.
-<RichTextEditor value={note.bodyFromApi} onChange={setBody} />
+<RichTextEditor value={note.bodyFromApi} onValueChange={setBody} />
 
 // Correct: sanitize on the way in, and again on the way out before storing.
-<RichTextEditor value={sanitize(note.bodyFromApi)} onChange={(html) => setBody(sanitize(html))} />
+<RichTextEditor value={sanitize(note.bodyFromApi)} onValueChange={(html) => setBody(sanitize(html))} />
 ```
 
-The same applies to what you receive: `onChange` hands you whatever the browser produced, which is markup from a paste as much as from the toolbar.
+The same applies to what you receive: `onValueChange` hands you whatever the browser produced, which is markup from a paste as much as from the toolbar.
 
 ### Store the HTML as given; do not depend on its shape.
 

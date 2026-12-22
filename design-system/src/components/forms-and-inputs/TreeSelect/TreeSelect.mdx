@@ -31,11 +31,11 @@ export const figmaMeta = {
       "isComponentSet": true,
       "codeDefaults": {
         "spacing": "default",
-        "isMulti": false
+        "multiple": false
       },
       "variantProps": {
         "spacing": "spacing",
-        "isMulti": "isMulti"
+        "isMulti": "multiple"
       },
       "variantValueMap": {}
     }
@@ -197,12 +197,12 @@ Use `TreeSelect` when options nest in a hierarchy and someone needs to expand br
 
 ### Use multi select for several branches.
 
-With `isMulti` each chosen node is named in the field; a single value holds one.
+With `multiple` each chosen node is named in the field; a single value holds one.
 
 <DoDontPair
-    doExample={<TreeSelect label="Topics" isMulti options={topicOptions} value={['triangles', 'linear-equations']} onChange={() => {}} />}
+    doExample={<TreeSelect label="Topics" multiple options={topicOptions} value={['triangles', 'linear-equations']} onValueChange={() => {}} />}
     doCaption="Each chosen node is named in the field."
-    dontExample={<TreeSelect label="Topics" options={topicOptions} value="triangles" onChange={() => {}} />}
+    dontExample={<TreeSelect label="Topics" options={topicOptions} value="triangles" onValueChange={() => {}} />}
     dontCaption="A single value cannot hold several nodes."
 />
 
@@ -215,9 +215,9 @@ The open tree shows how nodes nest before the choice is made. Arrow keys move th
 A filled field shows the choice; an empty one cannot confirm it.
 
 <DoDontPair
-    doExample={<TreeSelect label="Topic" options={topicOptions} value="triangles" onChange={() => {}} />}
+    doExample={<TreeSelect label="Topic" options={topicOptions} value="triangles" onValueChange={() => {}} />}
     doCaption="The field names the chosen node."
-    dontExample={<TreeSelect label="Topic" options={topicOptions} value="" onChange={() => {}} />}
+    dontExample={<TreeSelect label="Topic" options={topicOptions} value="" onValueChange={() => {}} />}
     dontCaption="An empty field after a choice cannot confirm it."
 />
 
@@ -234,7 +234,7 @@ With `invalid`, the field draws the danger border and icon, and `errorMessage` r
 
 ### Checking a parent checks its enabled descendants.
 
-With `isMulti`, picking a parent node cascades the check to its enabled
+With `multiple`, picking a parent node cascades the check to its enabled
 descendants, while a disabled child is left alone when its parent is checked.
 A branch with only some descendants checked shows an indeterminate mark rather
 than fully checked or unchecked. `value` reflects the actual set of checked
@@ -244,7 +244,7 @@ unchecked disabled child stays partly checked and is left out.
 ```jsx
 <TreeSelect
     label="Topics"
-    isMulti
+    multiple
     value={topics}
     onValueChange={setTopics}
     options={[

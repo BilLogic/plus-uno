@@ -54,7 +54,6 @@ const SegmentedControl = ({
     value,
     defaultValue,
     onValueChange,
-    onChange,
     spacing = 'default',
     shouldFitContainer = false,
     disabled = false,
@@ -72,7 +71,6 @@ const SegmentedControl = ({
 
     const handleValueChange = (next, details) => {
         onValueChange?.(next, details);
-        onChange?.(next);
     };
 
     const renderSegment = (option) => {
@@ -139,8 +137,6 @@ SegmentedControl.propTypes = {
     defaultValue: PropTypes.string,
     /** Called with `(value, details)` when a different segment is picked. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Called with the chosen segment's value; use `onValueChange`. */
-    onChange: PropTypes.func,
     /** `default` draws a 32 control. `compact` draws 24. */
     spacing: PropTypes.oneOf(SEGMENTED_CONTROL_SPACINGS),
     /** Segments share the width of the container equally, for a narrow slot. */

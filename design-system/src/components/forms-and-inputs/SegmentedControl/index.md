@@ -130,7 +130,6 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `value` | string | — | The selected segment's value. Pair it with `onValueChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control. |
 | `defaultValue` | string | — | Starting value of an uncontrolled control. Defaults to the first enabled segment. |
 | `onValueChange` | func | — | Called with `(value, details)` when a different segment is picked. |
-| `onChange` | func | — | Deprecated. Called with the chosen segment's value; use `onValueChange`. |
 | `spacing` | enum | `'default'` | `default` is 32 high; `compact` is 24. |
 | `shouldFitContainer` | bool | `false` | Segments share the container width equally. |
 | `disabled` | bool | `false` | Prevents interaction with every segment. |
@@ -147,7 +146,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `react/segmented-control`. Composes: `Icon`, `Tooltip`.
 States: `disabled`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

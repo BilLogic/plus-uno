@@ -32,7 +32,6 @@ const Toggle = ({
     isLoading = false,
     readOnly = false,
     onCheckedChange,
-    onChange,
     role,
     className = '',
     style,
@@ -56,7 +55,6 @@ const Toggle = ({
 
     const handleCheckedChange = (next, details) => {
         onCheckedChange?.(next, details);
-        onChange?.({ target: { name, value, checked: next } });
     };
 
     return (
@@ -114,8 +112,6 @@ Toggle.propTypes = {
     readOnly: PropTypes.bool,
     /** Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. */
     onCheckedChange: PropTypes.func,
-    /** Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. */
-    onChange: PropTypes.func,
     /** Replaces the `switch` role, such as `checkbox` where that is how people know the setting. */
     role: PropTypes.string,
     /** Called with the focus event when the switch gains focus. */

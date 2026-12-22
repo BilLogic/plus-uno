@@ -38,9 +38,9 @@ describe('Fieldset', () => {
 
         render(
             <Fieldset legend="Disabled group" disabled>
-                <Checkbox label="Accept" onChange={onCheck} />
-                <Radio name="choice" value="a" label="Option A" onChange={onRadio} />
-                <Toggle label="Alerts" onChange={onToggle} />
+                <Checkbox label="Accept" onCheckedChange={onCheck} />
+                <Radio name="choice" value="a" label="Option A" onCheckedChange={onRadio} />
+                <Toggle label="Alerts" onCheckedChange={onToggle} />
                 <Range label="Volume" />
             </Fieldset>,
         );

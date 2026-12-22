@@ -20,7 +20,7 @@ import TreeSelect from './TreeSelect';
  * the panel was a `tree`; every node was a `treeitem` with `aria-selected` and
  * `aria-expanded`. Not one of them was a tab stop, and there was no key handler
  * anywhere in the file — so a screen-reader user was told there was a tree,
- * told which node was selected, and had no way to reach any of it. In `isMulti`
+ * told which node was selected, and had no way to reach any of it. In `multiple`
  * mode the per-node checkboxes are real inputs, which made the component look
  * partly operable; in single mode there was no keyboard path to a selection at
  * all.
@@ -82,7 +82,7 @@ export const OpensAndSelectsFromTheKeyboard = () => {
     return (
         <div style={stack}>
             <label htmlFor="mkn-single">Site</label>
-            <TreeSelect id="mkn-single" options={SITES} value={subject} onChange={setSubject} />
+            <TreeSelect id="mkn-single" options={SITES} value={subject} onValueChange={setSubject} />
             <p data-testid="mkn-single-value">{subject || 'none'}</p>
         </div>
     );
@@ -135,7 +135,7 @@ export const CollapsesAndEscapes = () => {
     return (
         <div style={stack}>
             <label htmlFor="mkn-escape">Site</label>
-            <TreeSelect id="mkn-escape" options={SITES} value={subject} onChange={setSubject} />
+            <TreeSelect id="mkn-escape" options={SITES} value={subject} onValueChange={setSubject} />
         </div>
     );
 };
@@ -173,14 +173,14 @@ CollapsesAndEscapes.play = async ({ canvasElement }) => {
 };
 
 /**
- * `isMulti` toggles rather than choosing, and stays open while it does.
+ * `multiple` toggles rather than choosing, and stays open while it does.
  */
 export const MultipleTogglesWithoutClosing = () => {
     const [subjects, setSubjects] = useState([]);
     return (
         <div style={stack}>
             <label htmlFor="mkn-multi">Sites</label>
-            <TreeSelect id="mkn-multi" isMulti options={SITES} value={subjects} onChange={setSubjects} />
+            <TreeSelect id="mkn-multi" multiple options={SITES} value={subjects} onValueChange={setSubjects} />
             <p data-testid="mkn-multi-value">{subjects.join(',') || 'none'}</p>
         </div>
     );
@@ -245,7 +245,7 @@ export const CascaderWalksItsColumns = () => {
     return (
         <div style={stack}>
             <label htmlFor="mkn-cascader">Region</label>
-            <Cascader id="mkn-cascader" options={REGIONS} value={path} onChange={setPath} />
+            <Cascader id="mkn-cascader" options={REGIONS} value={path} onValueChange={setPath} />
             <p data-testid="mkn-cascader-value">{path.join(' / ') || 'none'}</p>
         </div>
     );
@@ -298,7 +298,7 @@ export const CascaderGoesBackAndCloses = () => {
     return (
         <div style={stack}>
             <label htmlFor="mkn-cascader-back">Region</label>
-            <Cascader id="mkn-cascader-back" options={REGIONS} value={path} onChange={setPath} />
+            <Cascader id="mkn-cascader-back" options={REGIONS} value={path} onValueChange={setPath} />
         </div>
     );
 };

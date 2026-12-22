@@ -151,7 +151,7 @@ export const StatePicker = ({
                     label="State"
                     options={options}
                     value={activeKey}
-                    onChange={(next) => setSelectedKey(next)}
+                    onValueChange={(next) => setSelectedKey(next)}
                     isSearchable={false}
                     clearable={false}
                 />

@@ -82,7 +82,7 @@ const OverviewExample = () => {
                     control={(
                         <Toggle
                             checked={reminders}
-                            onChange={(e) => setReminders(e.target.checked)}
+                            onCheckedChange={(checked) => setReminders(checked)}
                         />
                     )}
                 />
@@ -96,7 +96,7 @@ const OverviewExample = () => {
                             isSearchable={false}
                             options={LEAD_TIME_OPTIONS}
                             value={leadTime}
-                            onChange={setLeadTime}
+                            onValueChange={setLeadTime}
                         />
                     )}
                 />
@@ -188,7 +188,7 @@ const SelectControlExample = () => {
                         isSearchable={false}
                         options={LEAD_TIME_OPTIONS}
                         value={leadTime}
-                        onChange={setLeadTime}
+                        onValueChange={setLeadTime}
                     />
                 )}
             />
@@ -351,7 +351,7 @@ export const ErrorState = {
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours of a session."
                 error="Could not save SMS alerts. Check your connection and try again."
-                control={<Toggle checked={false} onChange={() => {}} />}
+                control={<Toggle checked={false} onCheckedChange={() => {}} />}
             />
         </div>
     ),
@@ -376,7 +376,7 @@ export const DisabledWithReason = {
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
                 disabled
-                control={<Toggle checked={false} onChange={() => {}} />}
+                control={<Toggle checked={false} onCheckedChange={() => {}} />}
             />
         </div>
     ),
@@ -472,7 +472,7 @@ export const Overflow = {
                 label={LONG_SCHOOL}
                 description={LONG_SENTENCE}
                 status={<StatusTag appearance="success">Connected</StatusTag>}
-                control={<Toggle checked onChange={() => {}} />}
+                control={<Toggle checked onCheckedChange={() => {}} />}
             />
         </div>
     ),

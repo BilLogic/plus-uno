@@ -113,7 +113,7 @@ describe('CheckboxGroup', () => {
                 ]}
                 required
                 invalid
-                onChange={onChange}
+                onValueChange={onChange}
             />
         );
 
@@ -121,7 +121,7 @@ describe('CheckboxGroup', () => {
         expect(screen.getByRole('checkbox', { name: 'Alpha' })).toHaveAttribute('aria-invalid', 'true');
 
         await user.click(screen.getByRole('checkbox', { name: 'Alpha' }));
-        expect(onChange).toHaveBeenLastCalledWith(['a']);
+        expect(onChange).toHaveBeenLastCalledWith(['a'], expect.anything());
     });
 
     it('supports form submit, required blocking, reset, and disabled Fieldset', async () => {
@@ -345,7 +345,7 @@ describe('CheckboxGroup', () => {
                     appearance="plain"
                     options={tileOptions}
                     defaultValue={['math']}
-                    onChange={onPlainChange}
+                    onValueChange={onPlainChange}
                 />
                 <CheckboxGroup
                     name="softSubjects"
@@ -353,7 +353,7 @@ describe('CheckboxGroup', () => {
                     appearance="soft"
                     options={tileOptions}
                     defaultValue={['math']}
-                    onChange={onSoftChange}
+                    onValueChange={onSoftChange}
                 />
             </form>
         );
@@ -378,7 +378,7 @@ describe('CheckboxGroup', () => {
         await user.keyboard(' ');
 
         expect(snapshot(softGroup)).toEqual(snapshot(plainGroup));
-        expect(onSoftChange).toHaveBeenLastCalledWith(['math', 'reading']);
+        expect(onSoftChange).toHaveBeenLastCalledWith(['math', 'reading'], expect.anything());
         expect(onSoftChange.mock.calls.map(([next]) => next)).toEqual(onPlainChange.mock.calls.map(([next]) => next));
 
         // Clicking the soft row's description toggles its checkbox, matching clicking the plain option.
@@ -386,7 +386,7 @@ describe('CheckboxGroup', () => {
         await user.click(within(softGroup).getByText('Inquiry and lab review.'));
 
         expect(snapshot(softGroup)).toEqual(snapshot(plainGroup));
-        expect(onSoftChange).toHaveBeenLastCalledWith(['math', 'reading', 'science']);
+        expect(onSoftChange).toHaveBeenLastCalledWith(['math', 'reading', 'science'], expect.anything());
 
         const formData = new FormData(container.querySelector('form'));
         expect(formData.getAll('softSubjects')).toEqual(formData.getAll('plainSubjects'));

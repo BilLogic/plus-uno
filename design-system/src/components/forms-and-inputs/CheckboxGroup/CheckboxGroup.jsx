@@ -32,7 +32,6 @@ const CheckboxGroup = ({
     value,
     defaultValue,
     onValueChange,
-    onChange,
     appearance = 'plain',
     labelMarker,
     required = false,
@@ -72,7 +71,6 @@ const CheckboxGroup = ({
         const nextValues = nextStrings.map((s) => valueMap.get(s) ?? s);
         if (!isControlled) setInternalValue(nextValues);
         onValueChange?.(nextValues, details);
-        onChange?.(nextValues);
     };
 
     const renderOption = (opt, index) => {
@@ -190,8 +188,6 @@ CheckboxGroup.propTypes = {
     defaultValue: PropTypes.arrayOf(optionValueType),
     /** Called with `(value, details)` when a box is toggled. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Receives the next array of selected option values when a box is toggled; use `onValueChange`. */
-    onChange: PropTypes.func,
     /** Passed to every Checkbox. `card` draws each as a bordered row; `soft` draws each as a neutral row without a checkbox; `tile` draws centered pictured tiles with a Checkbox at the top end. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
     /** Marks the form's minority case in plain text after the legend: `required` or `optional`. */

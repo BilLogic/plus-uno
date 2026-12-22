@@ -51,7 +51,6 @@ export default {
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         value: { table: { disable: true } },
         defaultValue: { table: { disable: true } },
-        onChange: { table: { disable: true } },
         onValueChange: { table: { disable: true } },
         className: { control: false, table: { disable: true } },
         testId: { table: { disable: true } },

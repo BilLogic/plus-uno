@@ -27,7 +27,7 @@ describe('ChoiceGrid', () => {
                     type="radio"
                     rows={rows}
                     columns={columns}
-                    values={values}
+                    value={values}
                     onValueChange={(next, details) => {
                         onValueChange(next, details);
                         setValues(next);
@@ -65,7 +65,7 @@ describe('ChoiceGrid', () => {
                 type="checkbox"
                 rows={rows}
                 columns={columns}
-                values={initial}
+                value={initial}
                 onValueChange={onValueChange}
             />
         );
@@ -88,7 +88,7 @@ describe('ChoiceGrid', () => {
                     type="radio"
                     rows={[{ id: 'r1', label: 'Row 1' }]}
                     columns={columns}
-                    values={{ r1: 1 }}
+                    value={{ r1: 1 }}
                     readOnly
                     onValueChange={onValueChange}
                 />
@@ -96,7 +96,7 @@ describe('ChoiceGrid', () => {
                     type="radio"
                     rows={[{ id: 'r2', label: 'Row 2' }]}
                     columns={columns}
-                    values={{ r2: 1 }}
+                    value={{ r2: 1 }}
                     disabled
                     onValueChange={onValueChange}
                 />
@@ -123,7 +123,7 @@ describe('ChoiceGrid', () => {
                 type="radio"
                 rows={rows}
                 columns={columns}
-                values={{ clarity: 1 }}
+                value={{ clarity: 1 }}
                 onValueChange={onValueChange}
             />
         );

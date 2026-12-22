@@ -172,7 +172,6 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `value` | optionValueType | — | The answer: one option value, or `null`/`undefined` while unanswered. |
 | `defaultValue` | optionValueType | — | The option value chosen at the start, when the group is uncontrolled. Leave it out for no answer. |
 | `onValueChange` | func | — | Called with `(value, details)` when the chosen option changes. |
-| `onChange` | func | — | Deprecated. Receives the next answer's value; use `onValueChange`. |
 | `leadingText` | node | — | Scale end before the options, e.g. "Not at all". Describes the group. |
 | `trailingText` | node | — | Scale end after the options, e.g. "Very". Describes the group. |
 | `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
@@ -200,7 +199,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `react/radio`. Composes: `Fieldset`, `Radio`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

@@ -139,9 +139,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | Id of the switch, which the label points at. A generated id is used when omitted. |
-| `name` | string | — | Form key sent with the hidden checkbox and sent in the `onChange` payload. |
+| `name` | string | — | Form key sent with the hidden checkbox. |
 | `label` | node | — | Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. |
-| `value` | string or number | `'on'` | Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`. |
+| `value` | string or number | `'on'` | Form value sent when the toggle is on. Defaults to `on`. |
 | `checked` | bool | — | Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. |
 | `defaultChecked` | bool | — | Starting state of an uncontrolled toggle. |
 | `size` | enum | `16` | Track height in pixels: `16` (default) or `20`. |
@@ -149,7 +149,6 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `isLoading` | bool | `false` | Shows a spinner while a change is being saved and ignores input. |
 | `readOnly` | bool | `false` | Shows the state without letting the user switch it. |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. |
-| `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. |
 | `role` | string | — | Replaces the `switch` role, such as `checkbox` where that is how people know the setting. |
 | `onFocus` | func | — | Called with the focus event when the switch gains focus. |
 | `onBlur` | func | — | Called with the blur event when the switch loses focus. |
@@ -169,7 +168,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `react/switch`. Composes: `Spinner`.
 States: `checked`, `defaultChecked`, `disabled`, `isLoading`, `readOnly`.
-Events: `onCheckedChange`, `onChange`, `onFocus`, `onBlur`, `onClick`, `onKeyDown`.
+Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`, `onKeyDown`.
 
 ## Tokens touched
 

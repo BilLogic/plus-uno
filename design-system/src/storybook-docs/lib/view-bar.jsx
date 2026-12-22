@@ -99,7 +99,7 @@ export const FormatSwitch = ({ iconsOnly = true, format: controlledFormat, onFor
         label="Format"
         value={controlledFormat}
         defaultValue="table"
-        onChange={onFormatChange}
+        onValueChange={onFormatChange}
         options={[
             { value: 'table', label: 'Table', icon: 'table-list', isIconOnly: iconsOnly },
             { value: 'cards', label: 'Cards', icon: 'grip', isIconOnly: iconsOnly },
@@ -126,7 +126,7 @@ export const FilterSide = ({ checked, onToggle, onReset, filters = FILTERS }) =>
                         {category}
                         <CountTag value={on} label={`${on} applied`} />
                     </legend>
-                    {values.map((v) => <Checkbox key={v} label={v} checked={checked.includes(v)} onChange={() => onToggle(v)} />)}
+                    {values.map((v) => <Checkbox key={v} label={v} checked={checked.includes(v)} onCheckedChange={() => onToggle(v)} />)}
                 </fieldset>
             );
         })}

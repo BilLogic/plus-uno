@@ -102,9 +102,9 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `AiSourc
 | `label` | string | `'Session note'` | The field's label. |
 | `time` | string | — | When the note was written, beside the label, such as "3:52 PM". |
 | `placeholder` | string | — | Shown in an empty field, such as "Add a note about Maya". |
-| `value` | string | — | The note, when the page owns it. Pair it with `onChange`. |
+| `value` | string | — | The note, when the page owns it. Pair it with `onValueChange`. |
 | `defaultValue` | string | `''` | The note to start with, when the field holds its own. |
-| `onChange` | func | — | Called with the note on each edit and when a review ends. |
+| `onValueChange` | func | — | Called with the note on each edit and when a review ends. |
 | `status` | enum | `'idle'` | Writing, being tidied or reviewing the changes. |
 | `step` | number | `0` | While working, which step is under way: 0 reading, 1 fixing. |
 | `segments` | arrayOf | `NO_SEGMENTS` | In review, the tidied note: strings and `{ id, from, to }` changes, in order. A new array starts a new review. |
@@ -123,7 +123,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 No ui-sdk component of its own, agent layer only. Composes: `AiIcon`, `Button`, `GenerativeBorder`, `Icon`, `Popup`, `TextArea`.
 Agent layer `ai-note-cleanup`: state `label`, `status`, `value`, `left`, `changes`.
-Events: `onChange`, `onTidy`, `onResolve`.
+Events: `onValueChange`, `onTidy`, `onResolve`.
 
 ## Tokens touched
 

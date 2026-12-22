@@ -361,7 +361,7 @@ export const WithAnotherEditView = () => {
                             { label: 'Advanced', value: 'Advanced' },
                         ]}
                         clearable={false}
-                        onChange={onChange}
+                        onValueChange={onChange}
                     />
                 )}
             />

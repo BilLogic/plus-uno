@@ -47,7 +47,7 @@ export const Sequence = () => {
                 <AiNoteCleanup
                     time="3:52 PM"
                     value={note}
-                    onChange={setNote}
+                    onValueChange={setNote}
                     status={status}
                     step={step}
                     segments={segments}
@@ -90,7 +90,7 @@ Sequence.play = async ({ canvasElement }) => {
 
 /** Working: the border turns, light sweeps the field and the current step is named. */
 export const Working = () => (
-    <div style={frame}><AiNoteCleanup time="3:52 PM" status="working" step={0} value={RAW} onChange={() => {}} /></div>
+    <div style={frame}><AiNoteCleanup time="3:52 PM" status="working" step={0} value={RAW} onValueChange={() => {}} /></div>
 );
 Working.play = async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('textbox', { name: 'Session note' })).toHaveAttribute('readonly');
@@ -115,7 +115,7 @@ NoNote.play = async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('button', { name: /Tidy up/ })).toBeNull();
 };
 
-export const Interactive = (args) => <div style={frame}><AiNoteCleanup {...args} value={RAW} onChange={() => {}} segments={SEGMENTS} /></div>;
+export const Interactive = (args) => <div style={frame}><AiNoteCleanup {...args} value={RAW} onValueChange={() => {}} segments={SEGMENTS} /></div>;
 Interactive.args = { status: 'idle', step: 0, label: 'Session note' };
 Interactive.play = async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText('Session note')).toBeVisible();

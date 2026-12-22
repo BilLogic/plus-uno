@@ -91,7 +91,7 @@ const RecordingSection = ({ session, recording, onChange, showErrors }) => {
                     <Toggle
                         label="I did not record this session"
                         checked={notRecorded}
-                        onChange={(event) => onChange(event.target.checked ? { state: 'not-recorded', percent: 0 } : { state: 'none', percent: 0 })}
+                        onCheckedChange={(checked) => onChange(checked ? { state: 'not-recorded', percent: 0 } : { state: 'none', percent: 0 })}
                     />
                 </RecordingUploadSection>
             </Fieldset>

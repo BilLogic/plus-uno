@@ -126,7 +126,6 @@ maxDate,
 calendarAlign = 'left',
 container,
 onValueChange,
-onChange,
 onFocus,
 onBlur,
 className = '',
@@ -223,7 +222,6 @@ style,
         setTyped(null);
         const out = Array.isArray(next) ? [...next] : next ?? '';
         onValueChange?.(out);
-        onChange?.(out);
     };
 
     /** Reads the typed text: picks a valid date, marks anything else invalid. */
@@ -658,8 +656,6 @@ DatePicker.propTypes = {
     container: PropTypes.object,
     /** `(iso)`, or `([start, end])` with `range`; '' or nulls when cleared. */
     onValueChange: PropTypes.func,
-    /** Deprecated: use `onValueChange`. */
-    onChange: PropTypes.func,
     /** Called with the focus event when the input gains focus. */
     onFocus: PropTypes.func,
     /** Called with the blur event when the input loses focus, after any typed text has been checked. */

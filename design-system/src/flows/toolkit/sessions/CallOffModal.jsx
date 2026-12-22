@@ -126,7 +126,7 @@ const CallOffModal = ({
                     appearance="card"
                     options={modesOf(supervisor)}
                     value={mode}
-                    onChange={setMode}
+                    onValueChange={setMode}
                 />
                 <Select
                     label="Reason"

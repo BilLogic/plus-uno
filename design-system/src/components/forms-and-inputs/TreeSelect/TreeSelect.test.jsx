@@ -17,10 +17,10 @@ const SUBJECTS = [
     { label: 'High schools', value: 'high-schools' },
 ];
 
-const Harness = ({ initial, isMulti = false }) => {
+const Harness = ({ initial, multiple = false }) => {
     const [value, setValue] = useState(initial);
     return (
-        <TreeSelect id="ts" label="Site" options={SUBJECTS} value={value} onChange={setValue} isMulti={isMulti} />
+        <TreeSelect id="ts" label="Site" options={SUBJECTS} value={value} onValueChange={setValue} multiple={multiple} />
     );
 };
 
@@ -79,7 +79,7 @@ describe('TreeSelect', () => {
 
     it('draws a checkbox after the toggle, partly checked on a parent with some children picked', async () => {
         const user = userEvent.setup();
-        render(<Harness initial={['lincoln-middle']} isMulti />);
+        render(<Harness initial={['lincoln-middle']} multiple />);
         const tree = await open(user);
         const [maths, algebra] = within(tree).getAllByRole('treeitem');
 
@@ -155,7 +155,7 @@ describe('TreeSelect', () => {
                 ],
             },
         ];
-        render(<TreeSelect id="ts-dis-child" label="Site" options={options} value={[]} isMulti onValueChange={onValueChange} />);
+        render(<TreeSelect id="ts-dis-child" label="Site" options={options} value={[]} multiple onValueChange={onValueChange} />);
         const tree = await open(user);
         await user.click(within(tree).getByRole('treeitem', { name: 'Middle schools' }));
         const next = onValueChange.mock.calls[0][0];
@@ -279,7 +279,7 @@ describe('TreeSelect — agent layer', () => {
         });
         expect(screen.getByRole('combobox', { name: 'Site' })).toHaveValue('Lincoln Middle');
 
-        rerender(<Harness initial={[]} isMulti />);
+        rerender(<Harness initial={[]} multiple />);
         const multiEntry = agent.snapshot().find((e) => e.component === 'tree-select');
         await act(async () => {
             await agent.act({ steps: [{ ref: multiEntry.ref, action: 'setValue', args: [['middle-schools']] }] });
@@ -292,9 +292,9 @@ describe('TreeSelect — agent layer, open state', () => {
     it.each([
         ['one value', false, 'lincoln-middle'],
         ['several values', true, ['lincoln-middle']],
-    ])('opens and closes with setOpen when it holds %s', async (_, isMulti, initial) => {
+    ])('opens and closes with setOpen when it holds %s', async (_, multiple, initial) => {
         const agent = createAgent();
-        render(<Harness initial={initial} isMulti={isMulti} />);
+        render(<Harness initial={initial} multiple={multiple} />);
         const entry = () => agent.snapshot().find((e) => e.component === 'tree-select');
         const run = async (next) => {
             let result;
@@ -324,7 +324,7 @@ describe('TreeSelect — agent layer, disabled child', () => {
                 { label: 'Roosevelt K-8', value: 'roosevelt-k8', disabled: true },
             ],
         }];
-        render(<TreeSelect id="ts-agent-dis" label="Site" options={options} value={[]} isMulti onValueChange={onValueChange} />);
+        render(<TreeSelect id="ts-agent-dis" label="Site" options={options} value={[]} multiple onValueChange={onValueChange} />);
         const entry = agent.snapshot().find((e) => e.component === 'tree-select');
         await act(async () => {
             await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: [['lincoln-middle', 'middle-schools']] }] });

@@ -77,7 +77,7 @@ Accordion component for organizing content into collapsible sections.
 
 <ComponentExample of={AccordionStories.Content} title="Children" description={<>Items composed as children, beside the <code>items</code> array API.</>} />
 
-<ComponentExample of={AccordionStories.Behavior} title="Always open and all collapsed" description={<><code>alwaysOpen</code> lets several items stay open; with no default active key, every item starts collapsed.</>} />
+<ComponentExample of={AccordionStories.Behavior} title="Always open and all collapsed" description={<><code>multiple</code> lets several items stay open; with no default active key, every item starts collapsed.</>} />
 
 </div>
 
@@ -140,7 +140,7 @@ Each item is collapsed until asked for, so the page keeps its
 shape and the headers stay a readable index of what is there.
 
 It is uncontrolled by default: give it `defaultValue` and it tracks the open
-item itself. Pass `value` and `onValueChange` together to control it. `alwaysOpen`
+item itself. Pass `value` and `onValueChange` together to control it. `multiple`
 lets more than one item stay open at once. Each item is its own container by
 default (`appearance="separated"`); use `appearance="grouped"` for one bordered box with
 dividers, and `flush` to drop that box when the accordion sits inside a card or panel.
@@ -223,7 +223,7 @@ A stack answers one question at a time; leaving every item open turns it into a 
 <DoDontPair
     doExample={<Accordion items={sessionItems} defaultValue="0" />}
     doCaption="One section open, the rest closed."
-    dontExample={<Accordion items={sessionItems} defaultValue={['0', '1', '2']} alwaysOpen />}
+    dontExample={<Accordion items={sessionItems} defaultValue={['0', '1', '2']} multiple />}
     dontCaption="Every section open at once."
 />
 
@@ -268,14 +268,14 @@ Separated reads as a list of records on the bare page. Inside a card or panel a 
 <Accordion items={sections} />
 ```
 
-### Pass an array key when `alwaysOpen` is set.
+### Pass an array key when `multiple` is set.
 
 ```jsx
-// Incorrect — with alwaysOpen and a string key, opening another item replaces the selection.
-<Accordion alwaysOpen defaultValue="0" items={sections} />
+// Incorrect — with multiple and a string key, opening another item replaces the selection.
+<Accordion multiple defaultValue="0" items={sections} />
 
 // Correct.
-<Accordion alwaysOpen defaultValue={['0']} items={sections} />
+<Accordion multiple defaultValue={['0']} items={sections} />
 ```
 
 ### Use `appearance="grouped"` or `flush` inside another bordered surface.

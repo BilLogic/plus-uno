@@ -133,7 +133,7 @@ const useNarrow = () => {
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
  *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass
  *   `sortKey` and `sortOrder`, or `page`, and the page owns that state: the
- *   table reports a press through `onSort` or `onSetPage` and draws only what
+ *   table reports a press through `onSort` or `onPageChange` and draws only what
  *   it is given. With `totalRows`, `rows` is already the current page (paged
  *   on a server) and the footer counts against `totalRows`.
  * - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and
@@ -182,7 +182,7 @@ const DynamicTable = ({
     noun,
     page: pageProp,
     defaultPage = 1,
-    onSetPage,
+    onPageChange: onSetPage,
     totalRows,
     sortKey: sortKeyProp,
     sortOrder: sortOrderProp,
@@ -656,7 +656,7 @@ DynamicTable.propTypes = {
     /** The first page when the table holds its own page. */
     defaultPage: PropTypes.number,
     /** Called with the page the pager asks for. */
-    onSetPage: PropTypes.func,
+    onPageChange: PropTypes.func,
     /** The full count when `rows` is already one page, paged on a server. */
     totalRows: PropTypes.number,
     /** The sorted column's key, owned by the page (stateless). */

@@ -237,7 +237,7 @@ describe('data-agent-confirm survives', () => {
     describe('Tag input', () => {
         const draw = (props) => {
             const calls = { onValueChange: vi.fn(), onDelete: vi.fn(), onColorChange: vi.fn() };
-            render(<TagInput label="Tutors" options={['Ana', 'Ben']} defaultTags={['Ana']} {...calls} {...props} />);
+            render(<TagInput label="Tutors" options={['Ana', 'Ben']} defaultValue={['Ana']} {...calls} {...props} />);
             return { agent: createAgent(), ...calls };
         };
         const openMenu = async () => {
@@ -385,7 +385,7 @@ describe('data-agent-confirm survives', () => {
     ])('DatePicker: %s, closed and with its calendar open', async (_, draw) => {
         const agent = createAgent();
         const onChange = vi.fn();
-        render(draw({ onChange, 'data-agent-confirm': MARK }));
+        render(draw({ onValueChange: onChange, 'data-agent-confirm': MARK }));
         const next = Array.isArray(agent.snapshot().find((entry) => entry.component === 'date-picker').value)
             ? ['2026-10-01', '2026-10-02'] : '2026-10-01';
         for (const open of [false, true]) {

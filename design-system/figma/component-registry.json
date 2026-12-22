@@ -2942,11 +2942,11 @@
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
-              "isMulti": false
+              "multiple": false
             },
             "variantProps": {
               "spacing": "spacing",
-              "isMulti": "isMulti",
+              "isMulti": "multiple",
               "clearable?": "clearable"
             },
             "variantValueMap": {}
@@ -3902,11 +3902,11 @@
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
-              "isMulti": false
+              "multiple": false
             },
             "variantProps": {
               "spacing": "spacing",
-              "isMulti": "isMulti"
+              "isMulti": "multiple"
             },
             "variantValueMap": {}
           }

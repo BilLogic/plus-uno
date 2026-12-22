@@ -29,7 +29,6 @@ const Range = ({
     step = 1,
     disabled = false,
     onValueChange,
-    onChange,
     className = '',
     style,
     'aria-label': ariaLabel,
@@ -43,7 +42,6 @@ const Range = ({
 
     const handleValueChange = (next, details) => {
         onValueChange?.(next, details);
-        onChange?.(next, details.event);
     };
 
     return (
@@ -111,8 +109,6 @@ Range.propTypes = {
     disabled: PropTypes.bool,
     /** Called with `(value, details)` as the value moves. */
     onValueChange: PropTypes.func,
-    /** Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`. */
-    onChange: PropTypes.func,
     className: PropTypes.string,
     style: PropTypes.object
 };

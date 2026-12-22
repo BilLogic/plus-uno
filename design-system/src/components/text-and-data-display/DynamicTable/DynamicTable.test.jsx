@@ -95,7 +95,7 @@ describe('DynamicTable', () => {
 
     it('pages the rows, states the range in the footer and moves with the pager', () => {
         const onSetPage = vi.fn();
-        render(<DynamicTable head={head} rows={rows} rowsPerPage={2} onSetPage={onSetPage} />);
+        render(<DynamicTable head={head} rows={rows} rowsPerPage={2} onPageChange={onSetPage} />);
         expect(bodyNames()).toEqual(['Marcus Lee', 'Ava Thompson']);
         expect(screen.getByText('1–2 of 5')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Next' }));
@@ -685,7 +685,7 @@ describe('DynamicTable keyboard and selection', () => {
     it('tells the page a press from an agent', async () => {
         const user = userEvent.setup();
         const onSetPage = vi.fn();
-        render(<DynamicTable head={head} rows={rows} rowsPerPage={3} onSetPage={onSetPage} />);
+        render(<DynamicTable head={head} rows={rows} rowsPerPage={3} onPageChange={onSetPage} />);
         await user.click(screen.getByRole('button', { name: /next/i }));
         expect(onSetPage).toHaveBeenCalledWith(2, expect.objectContaining({ reason: 'item-press' }));
     });

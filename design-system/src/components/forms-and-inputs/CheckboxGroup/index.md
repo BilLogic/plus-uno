@@ -32,7 +32,7 @@ CheckboxGroup reads these motion tokens and no literal duration or curve.
 
 - For a single standalone confirmation or a select-all tree, use `Checkbox`.
 - For mutually exclusive answers where only one may be chosen, use `RadioGroup`.
-- For a long list of multi-select options, use `Select` with `isMulti`.
+- For a long list of multi-select options, use `Select` with `multiple`.
 
 ## Best practices
 
@@ -79,7 +79,7 @@ The group grows by lines and nothing in it is clipped. See [Overflow](?path=/doc
 
 - `Checkbox`: use when there is a single confirmation or a parent-child select-all list.
 - `RadioGroup`: use when only one option may be chosen.
-- `Select`: use when the list is too long to show all at once, with `isMulti`.
+- `Select`: use when the list is too long to show all at once, with `multiple`.
 - `Fieldset`: use when grouping mixed form controls under a legend.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
@@ -136,7 +136,6 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 | `value` | arrayOf | — | Controlled selected option values. Pair with `onValueChange`. |
 | `defaultValue` | arrayOf | — | Option values selected at the start when uncontrolled. Defaults to `[]`. |
 | `onValueChange` | func | — | Called with `(value, details)` when a box is toggled. |
-| `onChange` | func | — | Deprecated. Receives the next array of selected option values when a box is toggled; use `onValueChange`. |
 | `appearance` | enum | `'plain'` | Passed to every Checkbox. `card` draws each as a bordered row; `soft` draws each as a neutral row without a checkbox; `tile` draws centered pictured tiles with a Checkbox at the top end. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
 | `required` | bool | `false` | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
@@ -161,7 +160,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `react/checkbox`. Composes: `Checkbox`, `Fieldset`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

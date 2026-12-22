@@ -40,7 +40,7 @@ describe('Checkbox', () => {
                     readOnly={false}
                     required
                     invalid
-                    onChange={onLegacyChange}
+                    onCheckedChange={onLegacyChange}
                 />
             </>
         );
@@ -54,9 +54,7 @@ describe('Checkbox', () => {
         expect(legacy).toHaveAttribute('aria-invalid', 'true');
         expect(legacy).toHaveAttribute('aria-required', 'true');
         await user.click(legacy);
-        expect(onLegacyChange).toHaveBeenCalledWith({
-            target: { name: 'legacy', value: 'yes', checked: true },
-        });
+        expect(onLegacyChange).toHaveBeenCalledWith(true, expect.anything());
     });
 
     it('supports form submit, required blocking, reset, invalid, and readOnly focus without change', async () => {

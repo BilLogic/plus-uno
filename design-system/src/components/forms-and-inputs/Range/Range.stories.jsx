@@ -50,7 +50,6 @@ export default {
         id: { control: false, table: { disable: true, category: 'Development' } },
         name: { control: false, table: { disable: true, category: 'Development' } },
         defaultValue: { control: false, table: { disable: true, category: 'Development' } },
-        onChange: { control: false, table: { disable: true, category: 'Development' } },
         onValueChange: { control: false, table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
     },
@@ -146,8 +145,8 @@ export const ReportsNumber = () => {
                 id="range-number"
                 label="Reported"
                 value={value}
-                onChange={(next, event) => {
-                    setSeen(`${typeof next}:${next}:${event.type}`);
+                onValueChange={(next, details) => {
+                    setSeen(`${typeof next}:${next}:${details.event.type}`);
                     setValue(next);
                 }}/>
             <p data-testid="range-seen">{seen}</p>

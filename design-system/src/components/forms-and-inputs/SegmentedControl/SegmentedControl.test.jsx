@@ -117,7 +117,7 @@ describe('SegmentedControl', () => {
         render(
             <>
                 <SegmentedControl label="Off" options={[{ value: 'x', label: 'X' }, { value: 'y', label: 'Y' }]} disabled />
-                <SegmentedControl label="Format" options={[OPTIONS[0], { ...OPTIONS[1], disabled: true }, OPTIONS[2]]} onChange={onChange} />
+                <SegmentedControl label="Format" options={[OPTIONS[0], { ...OPTIONS[1], disabled: true }, OPTIONS[2]]} onValueChange={onChange} />
             </>,
         );
         await user.click(segment('Y'));
@@ -126,7 +126,7 @@ describe('SegmentedControl', () => {
         expect(selected('Table')).toBe('true');
         await user.click(segment('List'));
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledWith('list');
+        expect(onChange).toHaveBeenCalledWith('list', expect.anything());
     });
 
     it('is disabled by a disabled Fieldset around it', async () => {

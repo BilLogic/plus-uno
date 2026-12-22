@@ -71,12 +71,12 @@ describe('Toggle, switching', () => {
     it('reports name, value and the new state in the shape of a change event', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Toggle label="Session reminders" name="reminders" value="yes" onChange={onChange} />);
+        render(<Toggle label="Session reminders" name="reminders" value="yes" onCheckedChange={onChange} />);
         await user.click(toggle());
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenLastCalledWith({ target: { name: 'reminders', value: 'yes', checked: true } });
+        expect(onChange).toHaveBeenLastCalledWith(true, expect.anything());
         await user.click(toggle());
-        expect(onChange).toHaveBeenLastCalledWith({ target: { name: 'reminders', value: 'yes', checked: false } });
+        expect(onChange).toHaveBeenLastCalledWith(false, expect.anything());
     });
 
     it('is controlled: shows what the page holds', async () => {
@@ -163,7 +163,7 @@ describe('Toggle, disabled, read-only and loading', () => {
     it('is disabled: not focusable, not switchable, silent', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Toggle label="Session reminders" disabled onChange={onChange} />);
+        render(<Toggle label="Session reminders" disabled onCheckedChange={onChange} />);
         await user.tab();
         expect(toggle()).not.toHaveFocus();
         await user.click(toggle());
@@ -174,7 +174,7 @@ describe('Toggle, disabled, read-only and loading', () => {
     it('is read-only: announced read-only, focusable, and will not switch by click or key', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Toggle label="Session reminders" defaultChecked readOnly onChange={onChange} />);
+        render(<Toggle label="Session reminders" defaultChecked readOnly onCheckedChange={onChange} />);
         expect(toggle()).toHaveAttribute('aria-readonly', 'true');
         await user.tab();
         expect(toggle()).toHaveFocus();
@@ -187,7 +187,7 @@ describe('Toggle, disabled, read-only and loading', () => {
     it('is loading: says it is busy and saving, keeps its tab stop, and ignores changes', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Toggle label="Session reminders" defaultChecked isLoading onChange={onChange} />);
+        render(<Toggle label="Session reminders" defaultChecked isLoading onCheckedChange={onChange} />);
         expect(toggle()).toHaveAttribute('aria-busy', 'true');
         expect(toggle()).not.toHaveAttribute('aria-readonly');
         expect(screen.getByText('Saving')).toBeInTheDocument();

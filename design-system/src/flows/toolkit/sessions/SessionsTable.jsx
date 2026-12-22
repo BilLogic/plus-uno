@@ -660,7 +660,7 @@ const SessionsTable = ({
                         spacing="compact"
                         options={FORMATS.map((f) => ({ value: f.key, label: f.label }))}
                         value={format}
-                        onChange={setFormat}
+                        onValueChange={setFormat}
                     />
                 )}
                 search={searchControl}
@@ -706,7 +706,7 @@ const SessionsTable = ({
                         sortOrder={sort.order}
                         onSort={handleSort}
                         page={currentPage}
-                        onSetPage={setPage}
+                        onPageChange={setPage}
                         rowsPerPage={MINE_ROWS_PER_PAGE}
                         state={noMatch ? 'no results' : undefined}
                         noResultsView={(

@@ -234,7 +234,7 @@ const StudentsTable = ({
                 size={48}
                 rowsPerPage={isLoading ? undefined : pageSize}
                 page={page}
-                onSetPage={setPage}
+                onPageChange={setPage}
                 onSort={() => setPage(1)}
                 state={noMatch ? 'no results' : undefined}
                 // A view with no one in it and no search falls back to the table's own no-results view.

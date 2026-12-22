@@ -717,7 +717,7 @@ const StudentModal = ({
             >
                 {hasTips ? (
                     <Accordion
-                        alwaysOpen
+                        multiple
                         defaultValue={initialOpenTips}
                         items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}
                     />

@@ -134,7 +134,7 @@ const QuestionBlock = ({
                     appearance="soft"
                     options={options}
                     value={answer || null}
-                    onChange={onChange}
+                    onValueChange={onChange}
                 />
 
                 {/* A wrong pick shows no line; the wrong-pick state is not drawn on any board. */}

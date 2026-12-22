@@ -67,7 +67,7 @@ export const FormFields = ({ values, onChange, errors = {}, onBlurField, subject
             required
             options={SITES}
             value={values.site}
-            onChange={(v) => onChange({ ...values, site: v })}
+            onValueChange={(v) => onChange({ ...values, site: v })}
             disabled={subjectWaits}
             invalid={Boolean(errors.site)}
             errorMessage={errors.site}

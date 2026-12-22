@@ -63,8 +63,8 @@ const flatten = (items, { isExpanded, childrenOf, loading }, level = 0, parentId
  * - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24
  *   hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle
  *   it too, but never a press on a control inside the row, so use it only on
- *   rows without controls. `defaultExpandedIds` seeds the open rows;
- *   `expandedIds` with `onExpandedChange` hands them to the page.
+ *   rows without controls. `defaultExpanded` seeds the open rows;
+ *   `expanded` with `onExpandedChange` hands them to the page.
  * - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on
  *   ui-sdk's roving focus (ui-sdk has no treegrid part): the table
  *   is one tab stop; Down and Up move between rows, Home and End to the ends;
@@ -79,8 +79,8 @@ const TreeTable = ({
     label,
     loadChildren,
     shouldExpandOnClick = false,
-    expandedIds: expandedProp,
-    defaultExpandedIds = [],
+    expanded: expandedProp,
+    defaultExpanded: defaultExpandedIds = [],
     onExpandedChange,
     emptyMessage = 'Nothing in here yet',
     size = 40,
@@ -325,9 +325,9 @@ TreeTable.propTypes = {
     /** A press anywhere on a parent row toggles it; never a press on a control in the row. */
     shouldExpandOnClick: PropTypes.bool,
     /** The open rows' ids, owned by the page. */
-    expandedIds: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
+    expanded: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
     /** The rows open at first when the table holds its own expansion. */
-    defaultExpandedIds: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
+    defaultExpanded: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
     /** Called with every open row's id when a row opens or closes. */
     onExpandedChange: PropTypes.func,
     /** The message under an open parent with nothing in it. */

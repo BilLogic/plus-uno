@@ -245,7 +245,7 @@ export const LoadingTimeline = ({ kind = 'list', seconds = 2.5, reduced }) => {
                         max={TIMELINE_MAX}
                         step={0.5}
                         value={time}
-                        onChange={(next) => { setPlaying(false); setTime(next); }}
+                        onValueChange={(next) => { setPlaying(false); setTime(next); }}
                     />
                 </div>
                 <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text)', fontVariantNumeric: 'tabular-nums' }}>{time.toFixed(1)} s</span>
