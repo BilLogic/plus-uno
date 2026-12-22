@@ -119,7 +119,7 @@
 /*
  * The tooltip is a floating layer, so it takes the Popup container's surface,
  * overlay shadow, radius and padding (`design-system/src/components/
- * overlays-and-layering/Popup/Popup.scss`) and the shared popup z-index.
+ * containers/Popup/Popup.scss`) and the shared popup z-index.
  *
  * `useHTML` only moves the tooltip TEXT into a foreignObject — the box
  * Highcharts draws around it is always its own SVG `<path>`

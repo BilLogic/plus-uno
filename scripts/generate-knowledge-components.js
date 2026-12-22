@@ -23,15 +23,18 @@ import { checkArtifacts, writeArtifacts } from './lib/generated-artifact.js';
 import { renderSelfCheck } from './lib/inventions.mjs';
 import { loadRetirement } from './lib/retirement.mjs';
 import { NOT_CONTAINERS, readContainers, renderContainers } from './lib/containers-index.mjs';
+import { partFolders } from './lib/part-folders.mjs';
 
 /** Repo-relative path of a component's generated doc, or null if it has none. */
 function generatedDocFor(name) {
   const root = path.join(REPO_ROOT, 'design-system/src/components');
-  // The containers' folders hold the pages of Popup and Table too, so the component's own group answers first.
+  // A component's own group answers before the containers'.
   for (const group of fs.readdirSync(root).sort((a, b) => Number(a === 'containers') - Number(b === 'containers'))) {
     const groupDir = path.join(root, group);
     if (!fs.statSync(groupDir).isDirectory()) continue;
-    for (const candidate of [path.join(groupDir, name, 'index.md'), path.join(groupDir, `${name}.md`)]) {
+    // A part folder sits inside its parent's folder (Page header in Page).
+    const parts = fs.readdirSync(groupDir).filter((parent) => partFolders(path.join(groupDir, parent)).includes(name)).map((parent) => path.join(groupDir, parent, name, 'index.md'));
+    for (const candidate of [path.join(groupDir, name, 'index.md'), path.join(groupDir, `${name}.md`), ...parts]) {
       if (fs.existsSync(candidate)) {
         // relative to the index that will carry the link, so it resolves on
         // GitHub and on disk alike

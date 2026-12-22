@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import Popup from '../../overlays-and-layering/Popup/Popup';
+import Popup from '../../containers/Popup/Popup';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import { messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';

@@ -1170,6 +1170,26 @@
       "pattern": "(?:design-system/src/|@/)components/overlays(?![\\w-])"
     },
     {
+      "not": "layout-and-structure",
+      "use": [
+        "its current group folder"
+      ],
+      "why": "a folder that held components before the move; the components live in their group folders now",
+      "caseSensitive": true,
+      "rule": "path:components-folder",
+      "pattern": "(?:design-system/src/|@/)components/layout-and-structure(?![\\w-])"
+    },
+    {
+      "not": "overlays-and-layering",
+      "use": [
+        "its current group folder"
+      ],
+      "why": "a folder that held components before the move; the components live in their group folders now",
+      "caseSensitive": true,
+      "rule": "path:components-folder",
+      "pattern": "(?:design-system/src/|@/)components/overlays-and-layering(?![\\w-])"
+    },
+    {
       "not": "bot.md",
       "use": [
         "the uno-bot definition and skills"

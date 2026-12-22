@@ -126,7 +126,7 @@ Elevation and fills follow Elevation.
 - Panel: use when the work should float beside the page, not replace it.
 - Grid: use when you need the column math the Frame is sized by.
 
-Same group: `Card` · `Modal` · `Page` · `Panel` · `Section`
+Same group: `Card` · `Modal` · `Page` · `Panel` · `Popup` · `Section`
 
 ## Types
 

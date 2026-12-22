@@ -14,7 +14,7 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 **Governed by:** Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
-**Source:** `design-system/src/components/overlays-and-layering/Popup/Popup.jsx`
+**Source:** `design-system/src/components/containers/Popup/Popup.jsx`
 
 **Stories:** `design-system/src/components/containers/Popup/Popup.stories.jsx` — TypeMenu, TypeSelectList, TypeFilterMenu, TypeFilterMenuStacked, TypeProfileMenu, TypeContent, AnatomyFilterMenu, WidthSteps, Placement, KeyLongLabel, KeyLoading, KeyLoadFailed, KeyOpensWithAFade, KeyFlipped, KeyFilterApplied, FullSizeFieldsInModalCase, FullSizeFormInPopupCase
 
@@ -228,6 +228,8 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 - Popup container: use when choosing between a general Popup, a Menu, a FilterMenu or a Spotlight.
 - `DropdownMenu`: use when the anchored overlay is a menu of commands rather than prose.
 
+Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
+
 ## Types
 
 Each type composes the Popup component, which handles placement, outside clicks and Escape.
@@ -358,10 +360,10 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | `trigger` | node | — | The element that triggers the popup. A plain string becomes a real `button`. |
 | `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. |
 | `children` | node (required) | — | The popup's body content. |
-| `title` | node | — | Popup title |
+| `title` | node | — | Heading shown at the top of the popup. It also names the popup for assistive tech. |
 | `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given, so a popup with an `anchor` and no trigger needs one of them. A link preview is not a dialog and takes no name. |
-| `placement` | enum | `'top'` | Popup placement |
-| `triggerType` | string or arrayOf | `'click'` | Trigger behavior |
+| `placement` | enum | `'top'` | Where the popup opens relative to its trigger: a side (`top`, `bottom`, `left` or `right`), optionally with `-start` or `-end` alignment such as `bottom-start`. `auto` starts at the bottom and moves to the side that fits. Defaults to `top`. |
+| `triggerType` | string or arrayOf | `'click'` | `click` (default), `hover`, `focus` (on a link, opens a link preview; on a button, acts like `hover`), an array of those, or `manual` for a popup you drive with `open`. |
 | `defaultOpen` | bool | `false` | Whether the popup starts open when uncontrolled. |
 | `open` | bool | — | Controls whether the popup is open. |
 | `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is. |
@@ -391,6 +393,6 @@ Events: `onOpenChange`.
 
 `--anchor-width` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--heading-xs` · `--heading-xs-tracking` · `--layer-popup` · `--popup-max-width` · `--popup-min-width` · `--popup-offset` · `--popup-pad` · `--popup-radius` · `--stack-md`
 
-From `design-system/src/components/overlays-and-layering/Popup/Popup.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/containers/Popup/Popup.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

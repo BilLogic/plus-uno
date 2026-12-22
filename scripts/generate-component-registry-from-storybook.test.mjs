@@ -73,13 +73,13 @@ const foldedSource = (record) => `export const foldedFigmaMeta = ${JSON.stringif
 
 test('each key of foldedFigmaMeta is an entry of its own, with the Storybook id of the page that documents it', () => {
   const entries = foldedEntriesOf(`${process.cwd()}/${FOLDED_PAGE}`, foldedSource({
-    PageHeader: { source: 'design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx', figma: { fileKey: 'F', sets: [{ name: 'Page header', componentSetNodeId: '1:2' }] } },
+    PageHeader: { source: 'design-system/src/components/containers/Page/PageHeader/PageHeader.jsx', figma: { fileKey: 'F', sets: [{ name: 'Page header', componentSetNodeId: '1:2' }] } },
   }));
   assert.equal(entries.length, 1);
   assert.equal(entries[0].name, 'PageHeader');
   assert.equal(entries[0].entry.code.mdxPath, undefined, 'the page is a container\'s: the entry does not name it');
   assert.equal(entries[0].entry.code.storybookId, 'components-containers-page--docs');
-  assert.equal(entries[0].entry.code.source, 'design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx');
+  assert.equal(entries[0].entry.code.source, 'design-system/src/components/containers/Page/PageHeader/PageHeader.jsx');
   assert.deepEqual(entries[0].entry.figma.sets, [{ name: 'Page header', componentSetNodeId: '1:2' }]);
 });
 

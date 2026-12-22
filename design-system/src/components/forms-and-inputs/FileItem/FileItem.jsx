@@ -8,7 +8,7 @@ import Icon from '@/components/images-and-icons/Icon';
 import Tile from '@/components/images-and-icons/Tile';
 import ProgressRing from '@/components/progress-and-loading/ProgressRing';
 import Link from '@/components/navigation/Link';
-import Popup from '@/components/overlays-and-layering/Popup';
+import Popup from '@/components/containers/Popup';
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import FileUploadContext from '../_internal/FileUploadContext';

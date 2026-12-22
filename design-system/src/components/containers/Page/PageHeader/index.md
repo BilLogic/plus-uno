@@ -12,9 +12,9 @@ Also asked as: heading with buttons, header actions, page heading.
 
 **Governed by:** Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
 
-**Source:** `design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx`
+**Source:** `design-system/src/components/containers/Page/PageHeader/PageHeader.jsx`
 
-**Stories:** `design-system/src/components/layout-and-structure/PageHeader/PageHeader.stories.jsx` — Basic, SecondaryLevel, WithBreadcrumbsActionsAndBottomBar, DisableTitleStyles, Interactive, Rest, Hovered, Pressed, Focused
+**Stories:** `design-system/src/components/containers/Page/PageHeader/PageHeader.stories.jsx` — Basic, SecondaryLevel, WithBreadcrumbsActionsAndBottomBar, DisableTitleStyles, Interactive, Rest, Hovered, Pressed, Focused
 
 **Motion:** change `linear`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -149,7 +149,7 @@ No ui-sdk part of its own. Composes: `Heading`.
 
 `--body-sm` · `--body-sm-tracking` · `--frame-head-band` · `--inline-lg` · `--page-header-gap` · `--page-header-stack` · `--stack-md`
 
-From `design-system/src/components/layout-and-structure/PageHeader/PageHeader.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/containers/Page/PageHeader/PageHeader.scss`. Override these through the token layer, never with a literal.
 
 ## Figma
 

@@ -2,7 +2,7 @@ import React, { useCallback, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-sdk/react/combobox';
 import { Listbox } from '@ui-sdk/react/listbox';
-import Popup from '@/components/overlays-and-layering/Popup/Popup';
+import Popup from '@/components/containers/Popup/Popup';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { renderTrigger, useLayer } from '@/lib/overlay';

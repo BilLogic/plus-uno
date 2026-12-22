@@ -493,6 +493,26 @@ export function stripPatterns(into) {
 export const KEPT_CONTAINER_SOURCE = {
   'design-system/src/components/containers/Modal/Modal.scss': '`styles/main.scss` loads the Modal styles',
 };
+/**
+ * Component code filed in the containers folder that the rungs below
+ * `templates-flows` keep, as they kept it before it moved there: a part folder
+ * inside a container's folder (Page header in Page), and the Popup component,
+ * which other components render (the Select family, Date picker, Filter menu).
+ * Popup is a container, so its page, its page's stories, cases and demo, and
+ * its agent doc go with the container docs; its component, the component's own
+ * stories and tests, its barrel line and its lookup record (import, source and
+ * props) stay, so the bare rungs hold the same components as before. A part
+ * folder is named differently from its container: `Section/Section` is the
+ * container's own file, never a part.
+ */
+/** A file in a part folder: `containers/<Container>/<Part>/…`, the part named differently from its container. */
+const PART_FOLDER_FILE = /^design-system\/src\/components\/containers\/([^/]+)\/(?!\1[/.])[A-Z][^/]*\//;
+/** The Popup component's own files: its source, styles and `index.js`, and the stories and tests that show the component rather than the container page. */
+const POPUP_COMPONENT_FILE = /^design-system\/src\/components\/containers\/Popup\/(?:Popup\.(?:jsx|scss)|index\.js|Popup(?:Component|Dismissal|Family)\.(?:stories|test)\.jsx)$/;
+export const KEPT_COMPONENT_SOURCE = { test: (rel) => PART_FOLDER_FILE.test(rel) || POPUP_COMPONENT_FILE.test(rel) };
+/** The suffixes an import may leave off a kept component file: a script's, a stylesheet's, a folder's index. */
+const KEPT_SUFFIXES = ['', '.js', '.jsx', '.scss', '.css', '/index.js'];
+const isKeptComponentTarget = (at) => KEPT_SUFFIXES.some((x) => KEPT_COMPONENT_SOURCE.test(`${at}${x}`));
 /** Where the container and Flow source lives in a copy. */
 const CONTAINERS_DIR = 'design-system/src/components/containers';
 /** The Table folder: the table parts (head cell, rows, bulk actions), which are components, and beside them the Table shell, which is container source. */
@@ -504,11 +524,11 @@ const TABLE_INDEX = `${TABLE_DIR}/index.js`;
 /** The lines of the Table folder's `index.js` that re-export the shell; the lines for the table parts stay. */
 const TABLE_SHELL_EXPORTS = /^export (?:\*|\{ default \}) from '\.\/Table';\n/gm;
 /** A repo-relative file that is container source: a container's file, or one of the Table shell's. */
-const isContainerSource = (rel) => rel.startsWith(`${CONTAINERS_DIR}/`) || (rel.startsWith(`${TABLE_DIR}/`) && TABLE_SHELL_FILE.test(rel));
+const isContainerSource = (rel) => (rel.startsWith(`${CONTAINERS_DIR}/`) && !KEPT_COMPONENT_SOURCE.test(rel)) || (rel.startsWith(`${TABLE_DIR}/`) && TABLE_SHELL_FILE.test(rel));
 /** The folder a container's own page and source sit in: Table's is the Table folder, every other one's is under the containers. */
 const containerFolder = (name) => (name === 'Table' ? TABLE_DIR : `${CONTAINERS_DIR}/${name}`);
 /** A lookup entry or a manifest record of the container layer: a container by kind, or any part whose source is a container's file or the Table shell's. */
-const isContainerRecord = (record) => record.kind === 'template' || record.kind === 'container' || isContainerSource(record.source ?? '');
+const isContainerRecord = (record) => !KEPT_COMPONENT_SOURCE.test(record.source ?? '') && (record.kind === 'template' || record.kind === 'container' || isContainerSource(record.source ?? ''));
 /** The Table shell's own stylesheet, cases and examples: a path that names them is container source whatever imports it. */
 const TABLE_SHELL_STEMS = ['TableContainer', 'TableCases', 'TableExamples'];
 /**
@@ -517,7 +537,7 @@ const TABLE_SHELL_STEMS = ['TableContainer', 'TableCases', 'TableExamples'];
  * script for a script that imports it, but the table parts' stylesheet
  * (`Table.scss`) for a stylesheet, which stays.
  */
-const isContainerTarget = (at, from = '') => at === CONTAINERS_DIR || at.startsWith(`${CONTAINERS_DIR}/`)
+const isContainerTarget = (at, from = '') => at === CONTAINERS_DIR || (at.startsWith(`${CONTAINERS_DIR}/`) && !isKeptComponentTarget(at))
   || TABLE_SHELL_STEMS.some((stem) => at === `${TABLE_DIR}/${stem}` || at.startsWith(`${TABLE_DIR}/${stem}.`))
   || (!isStyle(from) && (at === `${TABLE_DIR}/Table` || /\/Table\/Table\.[cm]?jsx?$/.test(at)));
 const FLOW_SOURCE_DIR = 'design-system/src/flows';

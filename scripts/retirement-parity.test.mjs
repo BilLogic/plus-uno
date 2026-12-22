@@ -39,7 +39,7 @@ test('a page that brings a retired heading back is told the same thing', () => {
 
 /* ─── storybook categories: retired folders ───────────────────────────────── */
 
-const BEFORE_FOLDERS = ['actions', 'status-and-loading', 'overlays'].map((folder) => ({
+const BEFORE_FOLDERS = ['actions', 'status-and-loading', 'overlays', 'layout-and-structure', 'overlays-and-layering'].map((folder) => ({
   folder,
   re: new RegExp(`(?:design-system/src/|@/)components/${folder}(?![\\w-])`),
 }));
@@ -54,6 +54,8 @@ test('the retired component folders match the same text the check matched', () =
     'design-system/src/components/actions-extra/Y.jsx',
     'design-system/src/components/forms-and-inputs/Z.jsx',
     '@/components/overlays-and-more',
+    'design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx',
+    "import Popup from '@/components/overlays-and-layering/Popup'",
   ];
   for (const line of fixture) {
     const hit = (list) => list.find(({ re }) => re.test(line))?.folder ?? null;

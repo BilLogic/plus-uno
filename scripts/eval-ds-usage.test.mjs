@@ -2171,8 +2171,10 @@ test('essentials: the container docs, the Flows and the pattern docs are gone fr
   for (const [topic, rel] of Object.entries(index.topics)) assert.ok(fs.existsSync(path.join(c.essentials, rel)), `topic ${topic} points at ${rel}`);
   const full = readIndex(c['with-flows']);
   // The container source is not in the copy, so the lookup offers no container: an import it gave would not resolve.
-  assert.deepEqual(index.entries.filter((e) => ['template', 'container'].includes(e.kind)).map((e) => e.name), [], 'no container entry');
-  const containerNames = full.entries.filter((e) => ['template', 'container'].includes(e.kind) || /\/containers\/|\/Table\/Table\.jsx$/.test(e.source)).map((e) => e.name);
+  // Popup is a container whose component other components render: the copy keeps that component, so the lookup keeps its record (KEPT_COMPONENT_FILES).
+  assert.deepEqual(index.entries.filter((e) => ['template', 'container'].includes(e.kind) && !isKeptComponentRecord(e)).map((e) => e.name), [], 'no container entry');
+  assert.deepEqual(index.entries.filter(isKeptComponentRecord).map((e) => e.name).sort(), ['PageHeader', 'Popup'], 'the kept component code keeps its records, and only it');
+  const containerNames = full.entries.filter((e) => !isKeptComponentRecord(e) && (['template', 'container'].includes(e.kind) || /\/containers\/|\/Table\/Table\.jsx$/.test(e.source))).map((e) => e.name);
   assert.ok(containerNames.includes('Table') && containerNames.includes('Frame'), 'the full lookup holds the containers and Table');
   assert.deepEqual(index.barrels['@/components'].filter((n) => containerNames.includes(n)), [], 'the barrel list offers no container name');
   assert.ok(full.barrels['@/components'].includes('Frame'), 'the full lookup does offer them');
@@ -2296,6 +2298,37 @@ test('templates-flows: the container docs, the reference screens and the Flows s
 
 // ── the bare rungs: container and Flow source arrives with templates-flows ──────────────────
 
+/**
+ * The component code in the containers folder a bare rung keeps, written out here rather than read from the module's rule:
+ * the Popup component (other components render it) with its own stories and tests, and the Page header part folder.
+ */
+const KEPT_COMPONENT_FILES = [
+  'design-system/src/components/containers/Popup/Popup.jsx',
+  'design-system/src/components/containers/Popup/Popup.scss',
+  'design-system/src/components/containers/Popup/index.js',
+  'design-system/src/components/containers/Popup/PopupComponent.stories.jsx',
+  'design-system/src/components/containers/Popup/PopupComponent.test.jsx',
+  'design-system/src/components/containers/Popup/PopupDismissal.stories.jsx',
+  'design-system/src/components/containers/Popup/PopupFamily.stories.jsx',
+  'design-system/src/components/containers/Page/PageHeader/PageHeader.jsx',
+  'design-system/src/components/containers/Page/PageHeader/PageHeader.scss',
+  'design-system/src/components/containers/Page/PageHeader/PageHeader.stories.jsx',
+  'design-system/src/components/containers/Page/PageHeader/PageHeader.test.jsx',
+  'design-system/src/components/containers/Page/PageHeader/index.js',
+  'design-system/src/components/containers/Page/PageHeader/index.md',
+];
+
+/** A lookup entry or manifest record whose source is kept component code. */
+const isKeptComponentRecord = (record) => KEPT_COMPONENT_FILES.includes(record.source);
+
+test('the module keeps exactly the component code in the containers folder this test names, and no container file', () => {
+  const inContainers = listCopy(path.join(REPO_ROOT, 'design-system/src/components/containers')).map((f) => `design-system/src/components/containers/${f}`);
+  assert.deepEqual(inContainers.filter((rel) => evalMod.KEPT_COMPONENT_SOURCE.test(rel)).sort(), [...KEPT_COMPONENT_FILES].sort());
+  for (const rel of ['design-system/src/components/containers/Popup/Popup.mdx', 'design-system/src/components/containers/Popup/Popup.stories.jsx', 'design-system/src/components/containers/Popup/index.md', 'design-system/src/components/containers/Page/Page.jsx', 'design-system/src/components/containers/Modal/Modal.jsx']) {
+    assert.ok(!evalMod.KEPT_COMPONENT_SOURCE.test(rel), `${rel} is container material`);
+  }
+});
+
 /** The names the components barrel exports for the container layer, read from the real tree: the containers and the Table shell. */
 const CONTAINER_NAMES = evalMod.containerLayerExports(REPO_ROOT);
 
@@ -2305,8 +2338,10 @@ function bareRungLeaks(root, { arm, task }) {
   const suffixes = ['', '.js', '.jsx', '.scss', '.css', '/index.js'];
   const leaks = [];
   for (const rel of listCopy(root)) {
-    if (CONTAINER_SOURCE.test(rel) && /\.jsx?$/.test(rel)) leaks.push(`${rel}: container code`);
-    else if (CONTAINER_SOURCE.test(rel) && !kept.includes(rel)) leaks.push(`${rel}: container source`);
+    // Component code filed in the containers folder (Popup's component, Page header) stays, as it did before it moved there.
+    const keptComponent = KEPT_COMPONENT_FILES.includes(rel);
+    if (CONTAINER_SOURCE.test(rel) && !keptComponent && /\.jsx?$/.test(rel)) leaks.push(`${rel}: container code`);
+    else if (CONTAINER_SOURCE.test(rel) && !keptComponent && !kept.includes(rel)) leaks.push(`${rel}: container source`);
     if (FLOW_SOURCE.test(rel)) leaks.push(`${rel}: Flow source`);
     const proto = rel.match(/^prototypes\/([^/]+)\//)?.[1];
     if (proto && proto !== `eval-${task}`) leaks.push(`${rel}: another prototype`);
@@ -2323,7 +2358,7 @@ function bareRungLeaks(root, { arm, task }) {
         }
       }
       // Any import into the container source is a leak, but of a kept style: the copy has no container to import.
-      else if (CONTAINER_SOURCE.test(at) && !suffixes.some((x) => kept.includes(`${at}${x}`))) leaks.push(`${rel}: imports container source (${spec})`);
+      else if (CONTAINER_SOURCE.test(at) && !suffixes.some((x) => kept.includes(`${at}${x}`) || KEPT_COMPONENT_FILES.includes(`${at}${x}`))) leaks.push(`${rel}: imports container source (${spec})`);
       if (FLOW_SOURCE.test(at)) leaks.push(`${rel}: imports a Flow (${spec})`);
     }
   }
@@ -2358,7 +2393,7 @@ test('the components that render a container are found by rule and gone from bot
   }
   // At essentials the checker's facts, the lookup and the index docs list neither a container nor a removed component.
   const facts = JSON.parse(copyFile(c.essentials, 'design-system/agent-views/components.json'));
-  assert.deepEqual(facts.components.filter((e) => ['template', 'container'].includes(e.kind)).map((e) => e.name), [], 'components.json lists no container as importable');
+  assert.deepEqual(facts.components.filter((e) => ['template', 'container'].includes(e.kind) && !isKeptComponentRecord(e)).map((e) => e.name), [], 'components.json lists no container as importable');
   assert.ok(JSON.parse(copyFile(c['templates-flows'], 'design-system/agent-views/components.json')).components.some((e) => ['template', 'container'].includes(e.kind)), 'the rung above lists them');
   const index = parseDsIndex(copyFile(c.essentials, 'design-system/agent-views/ds-index.json'));
   const names = new Set(bound.map((b) => b.name));
@@ -2775,7 +2810,7 @@ const RENAMED_WORDING_FILES = [
   'design-system/agent-views/README.md',
   'design-system/agent-views/templates/TemplatesOverview.md',
   'design-system/guidelines/overview.md',
-  'design-system/src/components/layout-and-structure/PageHeader/index.md',
+  'design-system/src/components/containers/Page/PageHeader/index.md',
   'design-system/src/components/messaging/Banner/Banner.mdx',
   'design-system/src/components/text-and-data-display/Accordion/index.md',
   'design-system/src/components/text-and-data-display/Carousel/Carousel.mdx',
@@ -2803,7 +2838,9 @@ const RENAMED_WORDING_FILES = [
 const mainRef = ['origin/main', 'main'].find((ref) => spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--verify', '--quiet', ref], { encoding: 'utf8' }).status === 0);
 // The previous module reads the old templates folder, so while main still has it it cannot strip this tree to compare with; the comparison starts once the move is on main. The ladder tests above hold each rung's contents meanwhile.
 const mainStillHasTemplatesFolder = Boolean(mainRef) && spawnSync('git', ['-C', REPO_ROOT, 'cat-file', '-e', `${mainRef}:design-system/src/${'templates'}/index.js`]).status === 0;
-test('every arm but code-all is byte-identical to what the eval prepared before: the same archive, the previous module\'s strip', { skip: !mainRef ? 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' : mainStillHasTemplatesFolder ? 'main still has the old templates folder, so its module cannot strip this tree: the comparison starts once the move is on main' : false }, async () => {
+// Likewise the Popup component: the previous module reads it as a component, not as code in the containers folder, so while main still has the old folder its strip cuts what this tree needs.
+const mainStillHasOldPopupFolder = Boolean(mainRef) && spawnSync('git', ['-C', REPO_ROOT, 'cat-file', '-e', `${mainRef}:design-system/src/components/${'overlays-and-layering'}/Popup/Popup.jsx`]).status === 0;
+test('every arm but code-all is byte-identical to what the eval prepared before: the same archive, the previous module\'s strip', { skip: !mainRef ? 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' : mainStillHasTemplatesFolder ? 'main still has the old templates folder, so its module cannot strip this tree: the comparison starts once the move is on main' : mainStillHasOldPopupFolder ? 'main still files Popup outside the containers folder, so its module cannot strip this tree: the comparison starts once the move is on main' : false }, async () => {
   const sh = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const base = mainRef;
   // The previous module, run in place of this one: its imports point at this checkout's lib, so only the strip differs.

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import IconButton from '@/components/buttons/IconButton';
 import Button from '@/components/buttons/Button';
 import TextArea from '@/components/forms-and-inputs/TextArea';
-import Popup from '@/components/overlays-and-layering/Popup';
+import Popup from '@/components/containers/Popup';
 import Icon from '../../images-and-icons/Icon';
 import './AiMessage.scss';
 

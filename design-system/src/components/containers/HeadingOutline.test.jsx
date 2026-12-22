@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Card, Dialog, Modal, Page, Section, StaticTable } from '@/components';
 import DropdownMenu from '@/components/buttons/DropdownMenu';
 import { ButtonItem, Section as MenuSection } from '@/lib/menu';
-import PageHeader from '@/components/layout-and-structure/PageHeader';
+import PageHeader from '@/components/containers/Page/PageHeader';
 import Sidebar from '@/components/navigation/Sidebar';
 
 /**
