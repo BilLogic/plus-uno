@@ -53,7 +53,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Card](Card/index.md) | 19 | ✅ | ✅ | ✅ |
+| [Card](Card/index.md) | 20 | ✅ | ✅ | ✅ |
 | [Frame](Frame/index.md) | 22 | ✅ | ✅ | ✅ |
 | [Modal](Modal/index.md) | 32 | ✅ | ✅ | ✅ |
 | [Page](Page/index.md) | 8 | ✅ | ✅ | ✅ |
