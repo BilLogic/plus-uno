@@ -186,7 +186,7 @@ jobs:
 
       # The fourth scoped install: ui-sdk, read as files and never run.
       - name: Install ui-sdk for the skill link and the parts map
-        uses: ./.github/actions/install-ui-sdk
+        run: bash scripts/install-ui-sdk-files.sh
 
       # One command, one exit code. The composite names every sub-check that
       # failed and prints each one's own diagnostic underneath — it does not stop
