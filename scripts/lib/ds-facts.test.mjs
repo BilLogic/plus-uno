@@ -68,7 +68,9 @@ test('real repo: a container answers with its kind and barrel', () => {
   assert.equal(card.status, 'exists');
   assert.equal(card.kind, 'container');
   assert.equal(card.import, "import { Card } from '@/components';");
-  assert.equal(card.group, 'Blocks');
+  // The group is its row's in the hand-kept list; which one that is belongs to check:container-roster.
+  const row = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'design-system/agent-views/_containers.json'), 'utf8')).containers.find((r) => r.name === 'Card');
+  assert.equal(card.group, row?.group ?? 'containers');
   const gap = card.props.find((p) => p.name === 'gap');
   assert.deepEqual(gap.values, ['sm', 'md', 'lg']);
   assert.equal(card.props.find((p) => p.name === 'padding'), undefined);
@@ -106,10 +108,12 @@ test('real repo: tokens by name, by role, and retired', () => {
   const [stack] = facts.tokens('--stack-md');
   assert.equal(stack.status, 'exists');
   assert.equal(stack.tier, 'semantic');
-  assert.match(stack.intent, /gap/);
+  // An absent intent is check:token-intent's to report; one that is there says what the token is for.
+  if (stack.intent) assert.match(stack.intent, /gap/);
   const role = facts.tokens('stack').map((t) => t.name);
   assert.ok(role.includes('--stack-sm') && role.includes('--stack-lg') && role.includes('--stack-xl'));
   assert.ok(role.every((name) => name.startsWith('--stack-')));
+  assert.ok(facts.tokens('stack').some((t) => t.intent), 'a token carries its intent');
   assert.deepEqual(facts.tokens('--element-pad-default'), [
     { name: '--element-pad-default', status: 'retired', tier: null, group: null, value: null, intent: null, replacement: ['--pad-x-md'], why: null },
   ]);

@@ -161,8 +161,11 @@ regenerate` publishes a stub there for each skill from the
 canonical frontmatter, which puts it in both slash menus. Slack reaches skills
 by DM and @mention, so it has no generated surface.
 
-The same command links the `ui-sdk` skill to the one in the installed
-`@ui-sdk/core` (`docs/engineering/ui-sdk.md` § Updating ui-sdk).
+The same command writes the `ui-sdk` skill from PLUS's rules and links it to the
+one in the installed `@ui-sdk/core` (`docs/engineering/ui-sdk.md` § Updating
+ui-sdk). Before `npm ci` it loads PLUS's rules alone. A personal skill named
+`ui-sdk` in `~/.claude/skills` replaces it whole, PLUS's rules included, so
+rename or remove yours.
 
 Edit the canonical `SKILL.md` and regenerate; `npm run check:skill-surfaces`
 fails the harness gate on drift.

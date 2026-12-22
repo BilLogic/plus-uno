@@ -7899,7 +7899,7 @@
       "import": "import { FileUpload } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/FileUpload/FileUpload.jsx",
-      "summary": "FileUpload: a form field that opens the platform file or folder picker, accepts drops, and displays chosen FileItem rows below the drop zone.",
+      "summary": "FileUpload: a form field that opens the platform file or folder picker, takes drops and pastes, turns away files that break its rules, and displays chosen FileItem rows below the drop zone.",
       "props": [
         {
           "name": "id",
@@ -7916,7 +7916,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Submits the files with a form under this name. Pass `value` too when a person can remove a file.",
           "deprecated": null
         },
         {
@@ -7925,7 +7925,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The visible label above the field. Without one, the file input is named \"File upload\".",
+          "description": "The visible label above the field. Pressing it opens the picker. Without one, the button is named by its own words.",
           "deprecated": null
         },
         {
@@ -7946,7 +7946,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Sets `aria-required` on the file input. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Tells a screen reader the field is required. It does not block the form. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
         },
         {
@@ -7955,16 +7955,25 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Help text inside the field, such as size limits. When omitted, it is built from `acceptedFormats`.",
+          "description": "Help text inside the field, such as size limits. When omitted, it is built from `accept`.",
           "deprecated": null
         },
         {
-          "name": "acceptedFormats",
-          "type": "arrayOf",
+          "name": "accept",
+          "type": "string or arrayOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "File types to take, such as `['.csv']`, `'image/png'` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so.",
+          "deprecated": null
+        },
+        {
+          "name": "multiple",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Takes more than one file. New files join the ones already there.",
           "deprecated": null
         },
         {
@@ -7973,7 +7982,61 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Shows the `\"Choose files or a folder, or drop them here\"` line and enables picking or dropping a folder.",
+          "description": "Shows the `\"Choose files or a folder, or drop them here\"` line and adds a second picker for a folder. Turns on `multiple`.",
+          "deprecated": null
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The most files the field takes in all.",
+          "deprecated": null
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The largest file taken, in bytes.",
+          "deprecated": null
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The smallest file taken, in bytes.",
+          "deprecated": null
+        },
+        {
+          "name": "validate",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Your own check on each file. Return a full sentence saying what to do and the file is turned away with it.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The files, when you hold them.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The files at first. A form reset returns to them.",
           "deprecated": null
         },
         {
@@ -8044,21 +8107,30 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
+          "name": "onValueChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Called with every file the field holds, and what changed: `details.added`, `details.removed` and `details.reason`.",
           "deprecated": null
         },
         {
-          "name": "onDrop",
+          "name": "onReject",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the drop event when files or folders are dropped onto the drop zone.",
+          "description": "Called with the files that were turned away, each with its `reasons`. The field already shows the message.",
+          "deprecated": null
+        },
+        {
+          "name": "controller",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Opens the picker or adds files from elsewhere, from ui-sdk's `createFileInputController()`.",
           "deprecated": null
         },
         {
@@ -8099,6 +8171,10 @@
         "WithFiles",
         "UploadingBatch",
         "DragOver",
+        "DragRejected",
+        "DragRejectedAfterError",
+        "DragRejectedInModal",
+        "WrongFile",
         "ReadOnly",
         "Required",
         "Invalid",
@@ -8148,7 +8224,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/field"
+          "react/field",
+          "react/file-input"
         ],
         "uses": [
           "Button",
@@ -8158,18 +8235,13 @@
           {
             "name": "file-upload",
             "state": [
-              "files",
+              "label",
               "accept",
-              "multiple",
               "required",
               "invalid",
               "message",
               "disabled",
               "readOnly"
-            ],
-            "actions": [
-              "open",
-              "addFiles"
             ]
           }
         ],
@@ -8179,8 +8251,8 @@
           "readOnly"
         ],
         "events": [
-          "onChange",
-          "onDrop",
+          "onValueChange",
+          "onReject",
           "onFocus",
           "onBlur"
         ]

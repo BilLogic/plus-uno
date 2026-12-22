@@ -56,7 +56,7 @@ Without `design-system/` here (not plus-uno) there is no `prototypes/`, barrel o
 
 - Lookup: the MCP `plus-ds` (`npx -y @plus-uno/cli mcp`) or `npx @plus-uno/cli find | get | tokens | guide`.
 - Install: `npx @plus-uno/cli add <item>` for each component, pattern, container or chart the plan names (`find` names the item). Load `plus-ds/styles/main.scss` once at the entry and paste `plus-ds/head.html` into the HTML head.
-- New interaction: the skill is at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`.
+- New interaction: `npx @plus-uno/cli guide ui-sdk`, which gives PLUS's rules with ui-sdk's own skill.
 - Exit gate: `npx @plus-uno/cli check <paths>` replaces `check:ds-usage`; fix every fail-level finding.
 - The snapshot's Figma result and `AGENTS.md` hard rules still apply; the scaffold script and Vite aliases are plus-uno only.
 

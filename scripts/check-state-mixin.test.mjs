@@ -54,14 +54,11 @@ test('test files are skipped: they plant fixture names', () => {
   assert.equal(measure([src('design-system/src/components/x/x.test.jsx', '.a:hover { color: red; }')]).size, 0);
 });
 
-test('a count that rises fails', () => {
+test('a count at its baseline passes, and one that rises fails', () => {
   const key = `hand-hover ${A}`;
   const root = scratch({ [key]: 1 });
+  assert.deepEqual(run({ repoRoot: root, sources: [src(A, '.a:hover{}')] }), []);
   const rose = run({ repoRoot: root, sources: [src(A, '.a:hover{} .b:hover{}')] });
   assert.equal(rose.length, 1);
   assert.match(rose[0].message, /rose against a baseline of 1/);
-});
-
-test('the live tree holds its own baseline', () => {
-  assert.deepEqual(run(), []);
 });

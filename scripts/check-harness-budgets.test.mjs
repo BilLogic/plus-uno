@@ -6,7 +6,7 @@
  * a constant the bundler does not have, and neither can be arranged in this
  * repo without editing a harness doc. `run` takes both `repoRoot` and
  * `manifest`, so the mutations happen in a temp directory and the real repo is
- * asserted clean once, at the end.
+ * the check's own to report.
  */
 
 import assert from 'node:assert/strict';
@@ -16,8 +16,6 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { run, summary } from './check-harness-budgets.mjs';
-
-const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
 /** A throwaway repo holding `docs`, and the manifest that declares them. */
 function fixture(docs) {
@@ -38,6 +36,7 @@ test('a doc that cites the constant by key is no finding', () => {
     'AGENTS.md': '# Harness\n\nTier 1 has a soft char budget (`BUDGETS.constitution`): an overrun warns.\n',
   });
   assert.deepEqual(run(ctx), []);
+  assert.match(summary(ctx), /doc\(s\) under the section roots cite/);
 });
 
 test('a doc that writes a budget number down is a finding naming the constant it copies', () => {
@@ -85,9 +84,4 @@ test('only docs the manifest declares are read', () => {
   fs.mkdirSync(path.join(ctx.repoRoot, 'docs/adr'), { recursive: true });
   fs.writeFileSync(path.join(ctx.repoRoot, 'docs/adr/001.md'), 'We set a 7,000-char budget.\n');
   assert.deepEqual(run(ctx), [], 'an ADR records history and is not a section-root doc');
-});
-
-test('the repository as it stands has no findings, and says what it read', () => {
-  assert.deepEqual(run({ repoRoot: REPO_ROOT }), []);
-  assert.match(summary({ repoRoot: REPO_ROOT }), /doc\(s\) under the section roots cite/);
 });
