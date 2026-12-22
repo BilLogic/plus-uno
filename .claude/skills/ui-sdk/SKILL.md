@@ -204,7 +204,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Filter content | `FilterButton`, `FilterMenu` |
 | Type text, a number or a password | `TextField`, `TextArea` |
 | Search with suggestions | `SearchField` |
-| Edit text where it is read | `InlineEdit` |
+| Edit text where it is read | `InlineEdit` for one line, `TextArea` with `appearance="subtle"` for more |
 | Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
 | Enter several values as tags | `TagInput` |
 | Enter a one-time code | `OneTimeCode` |

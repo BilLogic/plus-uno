@@ -2,7 +2,7 @@
 
 # InlineEdit
 
-InlineEdit — text that reads as text and becomes a field when it is pressed. The read view and the edit view are drawn at the same size, so opening the editor does not move anything around it. Enter or leaving the editor confirms; Escape cancels. Confirm and cancel buttons sit under the edit view and can be left off. `validate` can refuse a value with a message, and the editor stays open. The parent holds the value. `defaultValue` is what the edit view starts with each time it opens, and `onConfirm` is where the new value goes. Not for use inside a form: it saves on its own and has no say in the form's submit. Use `Input` there.
+InlineEdit — one line of text that reads as text and becomes a field when it is pressed. The read view and the edit view are drawn at the same size, so opening the editor does not move anything around it. A press, Enter or F2 opens it with the text selected. Enter or leaving the editor confirms; Escape cancels. A value that did not change is not saved again. Confirm and cancel buttons sit under the edit view and can be left off. `validate` can refuse a value with a message, and the editor stays open. It runs on ui-sdk's inline edit (`inlineEditBehavior.js`). For a longer note, use `TextArea` with `appearance="subtle"`, which grows with its text. The parent holds the value. `defaultValue` is what the edit view starts with each time it opens, and `onConfirm` is where the new value goes. Not for use inside a form: it saves on its own and has no say in the form's submit. Use `Input` there.
 
 **Import:** `import { InlineEdit } from '@/components';`
 
@@ -18,8 +18,8 @@ InlineEdit — text that reads as text and becomes a field when it is pressed. T
 
 ## Usage
 
-Use `InlineEdit` for a value that is read far more often than it is changed and
-that can be saved on its own: a title, a name or a short note on a record or a
+Use `InlineEdit` for a one-line value that is read far more often than it is changed
+and that can be saved on its own: a title, a name or a level on a record or a
 profile page.
 
 ## Motion
@@ -34,6 +34,7 @@ InlineEdit reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
+- For a note or anything longer than a line, edited in place, use `TextArea` with `appearance="subtle"`: it grows with its text, and Enter starts a new line.
 - For several lines edited in a form, use `TextArea`.
 
 ## Best practices
@@ -48,7 +49,7 @@ Don't: A link inside the read view, which cannot be reached or pressed.
 
 ### Confirm an InlineEdit on Enter and on leaving. {#confirm-an-inlineedit-on-enter-and-on-leaving}
 
-Both save; Escape cancels. The inline edit saves itself, so it needs no Save button of its own.
+Both save; Escape cancels. A value that did not change closes without saving again. The inline edit saves itself, so it needs no Save button of its own.
 
 Do: Enter or leaving the field saves the title.
 Don't: A separate Save step beside an inline edit.
@@ -74,30 +75,29 @@ value leaves the editor open, so the person can fix it without retyping.
 
 The Tooltip is on only while the text is clipped, and the read view keeps its height. The edit view follows the field it holds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
-### Leave the InlineEdit editor open for long text. {#leave-the-inlineedit-editor-open-for-long-text}
+### Leave the InlineEdit editor open where a stray click would do harm. {#leave-the-inlineedit-editor-open-where-a-stray-click-would-do-harm}
 
-Set `keepEditViewOpenOnBlur` where a stray click would publish an unfinished
-thought, and keep the buttons so there is a clear way out.
+Set `keepEditViewOpenOnBlur` where saving a half-typed value would reach someone
+else, and keep the buttons so there is a clear way out.
 
 ## Accessibility
 
 - **The read view is a button.** It is named by the label and the text ("Display
   name Ada Lovelace") and described as "Edit" (`editLabel`).
-- **Focus follows the editor.** Opening it puts the caret in the field. Enter,
-  the check or Escape returns focus to the read view. Leaving the field
-  confirms and leaves focus where the person sent it.
-- **Enter confirms and Escape cancels.** In a multi-line edit view, Enter adds a
-  line and Cmd or Ctrl and Enter confirms.
+- **The keyboard opens it.** Enter, Space or F2 on the read view opens the field with its text selected, so typing replaces it and an arrow key keeps it.
+- **Focus follows the editor.** Enter, the check or Escape returns focus to the
+  read view. Leaving the field confirms and leaves focus where the person sent it.
+- **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. Tab moves to the check and the cross, then out, which confirms.
 - **Refusals are announced.** The message is in the field's caption with
   `role="alert"`, and the field is `aria-invalid`.
 - **The buttons are named.** The check and the cross are icon-only, named by
   `confirmLabel` and `cancelLabel`.
-- **Agents.** Reads `label`, `value`, `draft`, `editing`, `saving`, and `error`, and drives the flow with `edit`, `change`, `confirm`, and `cancel`.
+- **Agents.** Finds it by its label, reads `label`, `value`, `draft`, `editing`, `saving`, and `error`, and drives the flow with `edit`, `change`, `confirm`, and `cancel`.
 
 ## Related
 
 - `TextField`: use when configuring the text input inside `InlineEditableTextfield` or editing in place with `appearance="subtle"`.
-- `TextArea`: use when passing a multi-line edit view to `InlineEdit`.
+- `TextArea`: use for a longer note, with `appearance="subtle"` to edit it in place.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
 
@@ -105,7 +105,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Label** (optional). Shown above both views.
 2. **Read view.** The value as plain text on the field's own box. The whole view is one button.
-3. **Edit view.** The field it opens into: a `TextField` in `InlineEditableTextfield`, or any edit view passed to `InlineEdit`.
+3. **Edit view.** The field it opens into: a `TextField` in `InlineEditableTextfield`, or any one-line field, such as a `Select`, passed to `InlineEdit`.
 4. **Actions.** The confirm and cancel icon buttons, on an overlay under the field. `hideActionButtons` leaves them off.
 
 ### States
@@ -114,7 +114,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Rest | The read view: text on a transparent box with a transparent `--border-width-default` edge. |
 | Hovered | The read view takes `--ds-background-neutral-subtle-hovered`. |
-| Pressed | Pressing the read view opens the edit view in the same box, with the caret in it. |
+| Pressed | Pressing the read view opens the edit view in the same box, with its text selected. |
 | Focused | The read view draws the focus ring; see Border. |
 | Disabled | None. An inline edit has no disabled state. |
 | Editing | The field's fill and `--border-width-default` input edge appear; nothing else moves. |
@@ -173,8 +173,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/label`. Composes: `IconButton`.
-Agent layer `inline-edit`: state `label`, `value`, `draft`, `editing`, `saving`, `error`; actions `edit`, `change`, `confirm`, `cancel`.
+ui-sdk: `core`, `react/field`, `react/label`, `react/primitive`. Composes: `IconButton`.
 Events: `onConfirm`, `onCancel`, `onEdit`.
 
 ## Tokens touched
