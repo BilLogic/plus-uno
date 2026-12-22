@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import IconButton from '@/components/buttons/IconButton';
 import Button from '@/components/buttons/Button';
+import Toggle from '@/components/buttons/Toggle';
+import ToggleGroup from '@/components/buttons/ToggleGroup';
 import TextArea from '@/components/forms-and-inputs/TextArea';
 import Popup from '@/components/containers/Popup';
 import Icon from '../../images-and-icons/Icon';
@@ -15,8 +16,8 @@ const thumb = (direction, selected) => (
  * Thumbs up and down on an AI answer. Two buttons, at most one chosen: a press reports `{ rating }` through `onFeedback`, a second press
  * on the same thumb clears it (`rating: null`). Thumbs down also opens a
  * popup for an optional comment, sent as `{ rating: 'down', comment }`.
- * Both thumbs are plain toggle buttons and report `aria-pressed`, true on the
- * chosen one. Thumbs down is not the popup's trigger: the popup opens after the
+ * Both thumbs are Toggles in a ToggleGroup: one tab stop, with arrow keys
+ * between them, and `aria-pressed` true on the chosen one. Thumbs down is not the popup's trigger: the popup opens after the
  * pick, anchored to the thumb, takes focus, and hands it back to the thumb on close.
  * A rating is confirmed quietly, in words a screen reader hears, and a
  * change of rating is announced as well.
@@ -46,8 +47,9 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
         setAsking(false);
     };
 
-    const rate = (next) => {
-        const chosen = rating === next ? null : next;
+    const rate = (chosen) => {
+        // An agent sets the group's value by name, so a name that is not a rating can arrive here.
+        if (![null, 'up', 'down'].includes(chosen)) return;
         if (!controlled) setOwn(chosen);
         onFeedback?.({ rating: chosen });
         setAsking(chosen === 'down');
@@ -62,51 +64,57 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
 
     return (
         <div className={['plus-ai-feedback', className].filter(Boolean).join(' ')}>
-            <div role="group" aria-label="Rate this answer" data-agent-confirm="Rates this answer in your name" className="plus-ai-feedback__buttons">
-                <IconButton
-                    icon={thumb('up', rating === 'up')}
-                    label="Good answer"
+            <ToggleGroup
+                label="Rate this answer"
+                value={rating ? [rating] : []}
+                onValueChange={([next = null]) => rate(next)}
+                data-agent-confirm="Rates this answer in your name"
+            >
+                <Toggle
+                    value="up"
+                    iconBefore={thumb('up', rating === 'up')}
+                    aria-label="Good answer"
+                    title="Good answer"
                     appearance="subtle"
                     spacing="compact"
-                    isSelected={rating === 'up'}
-                    onClick={() => rate('up')}
                 />
-                <IconButton
+                <Toggle
                     ref={downRef}
-                    icon={thumb('down', rating === 'down')}
-                    label="Bad answer"
+                    value="down"
+                    iconBefore={thumb('down', rating === 'down')}
+                    aria-label="Bad answer"
+                    title="Bad answer"
                     appearance="subtle"
                     spacing="compact"
-                    isSelected={rating === 'down'}
-                    onClick={() => rate('down')}
                 />
-                <Popup
-                    triggerType="manual"
-                    open={asking}
-                    onOpenChange={(open) => { if (!open) close(); }}
-                    placement="bottom-start"
-                    title="What went wrong?"
-                    anchor={downRef}
-                    className="plus-ai-feedback__popup"
-                    rootClose
-                    finalFocus={() => downRef.current}
-                >
-                    <div className="plus-ai-feedback__ask">
-                        <TextArea
-                            label="What went wrong?"
-                            isLabelHidden
-                            caption="Optional. It helps the AI get better."
-                            rows={2}
-                            value={comment}
-                            onChange={(event) => setComment(event.target.value)}
-                        />
-                        <div className="plus-ai-feedback__actions">
-                            <Button text="Skip" appearance="subtle" spacing="compact" onClick={close} />
-                            <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm="Sends the comment" />
-                        </div>
+            </ToggleGroup>
+            {/* Beside the group, not in it: the group's arrow keys must not reach the comment. */}
+            <Popup
+                triggerType="manual"
+                open={asking}
+                onOpenChange={(open) => { if (!open) close(); }}
+                placement="bottom-start"
+                title="What went wrong?"
+                anchor={downRef}
+                className="plus-ai-feedback__popup"
+                rootClose
+                finalFocus={() => downRef.current}
+            >
+                <div className="plus-ai-feedback__ask">
+                    <TextArea
+                        label="What went wrong?"
+                        isLabelHidden
+                        caption="Optional. It helps the AI get better."
+                        rows={2}
+                        value={comment}
+                        onChange={(event) => setComment(event.target.value)}
+                    />
+                    <div className="plus-ai-feedback__actions">
+                        <Button text="Skip" appearance="subtle" spacing="compact" onClick={close} />
+                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm="Sends the comment" />
                     </div>
-                </Popup>
-            </div>
+                </div>
+            </Popup>
             <span role="status" className="plus-ai-feedback__thanks">
                 {/* Each rating has its own words, so a change of mind is announced too. */}
                 {rating === 'up' && 'Thanks. Marked as a good answer.'}
