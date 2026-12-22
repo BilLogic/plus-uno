@@ -92935,5 +92935,3140 @@
 				"- a Toggle with a `role`, or whose `pressed` may be something other than `true` or `false`."
 			]
 		}
+	},
+	"uiSdk": {
+		"version": "0.1.0-beta.26",
+		"parts": {
+			"accordion": {
+				"summary": "Show and hide sections of content from their headings.",
+				"keys": [
+					"Tab moves through every trigger in order, disabled ones included.",
+					"Enter toggles the focused trigger's panel.",
+					"Space toggles the focused trigger's panel.",
+					"Enter on a disabled trigger does nothing.",
+					"Tab moves from an expanded trigger into its panel.",
+					"Arrow keys leave focus where it is."
+				],
+				"states": [
+					{
+						"part": "Accordion",
+						"names": [
+							"value",
+							"disabled",
+							"multiple"
+						]
+					},
+					{
+						"part": "AccordionItem, AccordionHeader, AccordionTrigger, AccordionPanel",
+						"names": [
+							"open",
+							"disabled",
+							"index"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Accordion",
+						"name": "onValueChange",
+						"does": "Runs when items want to open or close."
+					},
+					{
+						"part": "AccordionItem",
+						"name": "onOpenChange",
+						"does": "Runs before the item opens or closes, before the accordion's `onValueChange`."
+					},
+					{
+						"part": "AccordionItem",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the item's panel has finished opening or closing, after any animation."
+					}
+				]
+			},
+			"alert-dialog": {
+				"summary": "Ask someone to confirm an action before you continue.",
+				"keys": [
+					"Escape closes it and returns focus to the trigger.",
+					"Tab cycles between its actions."
+				],
+				"states": [
+					{
+						"part": "AlertDialogContent",
+						"names": [
+							"open",
+							"modal",
+							"nested",
+							"nestedOpen",
+							"stack",
+							"payload",
+							"pending",
+							"presentation"
+						]
+					},
+					{
+						"part": "AlertDialogClose",
+						"names": [
+							"pending",
+							"error"
+						]
+					},
+					{
+						"part": "AlertDialogShortcut",
+						"names": [
+							"text"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "AlertDialog",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the dialog has finished opening or closing, after any animation."
+					},
+					{
+						"part": "AlertDialog",
+						"name": "onDismissAttempt",
+						"does": "Runs when a dismissal was refused, because `dismissible` is false, an outside press doesn't close it, or a Close part's action is running."
+					},
+					{
+						"part": "AlertDialog",
+						"name": "onOpenChange",
+						"does": "Runs when the alert dialog wants to open or close."
+					},
+					{
+						"part": "AlertDialog",
+						"name": "onPayloadChange",
+						"does": "Runs when a trigger or a controller with another payload opens the alert dialog, before `onOpenChange`, or a controller's `open({ payload })` gives the open one another payload."
+					}
+				]
+			},
+			"autocomplete": {
+				"summary": "Suggest text while someone types, without limiting what they can enter.",
+				"keys": [
+					"Arrow keys move the highlight while focus stays in the field.",
+					"Enter fills in the highlighted suggestion and closes, without submitting.",
+					"Escape takes an inline completion back out.",
+					"Escape closes the suggestions and keeps the text.",
+					"Enter with nothing highlighted submits the text as typed.",
+					"Backspace takes an inline completion out and doesn't complete again.",
+					"ArrowRight accepts an inline completion.",
+					"Enter with nothing highlighted runs onSubmit with the text.",
+					"Arrow keys keep the highlighted item in view when the … scrolls."
+				],
+				"states": [
+					{
+						"part": "AutocompleteInput, AutocompleteTrigger",
+						"names": [
+							"open",
+							"disabled",
+							"readOnly",
+							"required"
+						]
+					},
+					{
+						"part": "AutocompleteContent, AutocompleteList",
+						"names": [
+							"open",
+							"presentation",
+							"status",
+							"items"
+						]
+					},
+					{
+						"part": "AutocompleteItem",
+						"names": [
+							"highlighted",
+							"disabled"
+						]
+					},
+					{
+						"part": "AutocompleteEmpty",
+						"names": [
+							"loading",
+							"empty",
+							"query"
+						]
+					},
+					{
+						"part": "AutocompleteStatus",
+						"names": [
+							"status",
+							"loading",
+							"count"
+						]
+					},
+					{
+						"part": "AutocompleteClear",
+						"names": [
+							"disabled"
+						]
+					},
+					{
+						"part": "AutocompleteArrow",
+						"names": [
+							"open"
+						]
+					},
+					{
+						"part": "AutocompleteItemText",
+						"names": [
+							"segments",
+							"matched"
+						]
+					},
+					{
+						"part": "AutocompleteItemIcon",
+						"names": [
+							"mirror"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Autocomplete",
+						"name": "onValueChange",
+						"does": "Runs when the text wants to change: typing, choosing a suggestion, a Clear part, a form reset or a controller."
+					},
+					{
+						"part": "Autocomplete",
+						"name": "onOpenChange",
+						"does": "Runs when the suggestions want to open or close."
+					},
+					{
+						"part": "Autocomplete",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the suggestions have finished opening or closing, after any animation."
+					},
+					{
+						"part": "Autocomplete",
+						"name": "onSubmit",
+						"does": "Runs with the text when Enter is pressed with no suggestion highlighted, or after choosing one with `submitOnSelect`."
+					},
+					{
+						"part": "Autocomplete",
+						"name": "onHighlight",
+						"does": "Runs when the highlight moves, with the suggestion's index among the visible ones, so a virtualized list can scroll to it."
+					},
+					{
+						"part": "Autocomplete",
+						"name": "onLoadMore",
+						"does": "Runs when the highlight or scrolling reaches the last suggestion, so the next page can load, like `createAsyncOptions`'s `loadMore`."
+					},
+					{
+						"part": "Autocomplete",
+						"name": "onDismissAttempt",
+						"does": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe."
+					}
+				]
+			},
+			"avatar": {
+				"summary": "Show an image with a fallback while it loads or if it fails.",
+				"keys": [],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"loadingStatus"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Avatar",
+						"name": "onLoadingStatusChange",
+						"does": "Runs when the image's loading status changes: `\"loading\"` when it gets a source, `\"loaded\"`, `\"error\"`, and `\"idle\"` when it leaves the page."
+					}
+				]
+			},
+			"button": {
+				"summary": "Run an action, show that it's working, and keep it reachable when disabled.",
+				"keys": [
+					"Space presses a focused button.",
+					"Enter presses a focused button.",
+					"Tab reaches it.",
+					"Space on it runs nothing and submits nothing.",
+					"Enter on it runs nothing and submits nothing."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"disabled",
+							"pending",
+							"error"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": null,
+						"name": "onClick",
+						"does": "React's click event and `{ source }`, how the button was pressed."
+					}
+				]
+			},
+			"calendar": {
+				"summary": "Choose one date, several dates, or a range from a month grid.",
+				"keys": [
+					"Left / Right Arrow: Move one day, following the page’s direction.",
+					"Up / Down Arrow: Move one week.",
+					"Home / End: Move to the first or last day of the week.",
+					"Page Up / Page Down: Move one month, keeping the day where possible.",
+					"Shift+Page Up / Shift+Page Down: Move one year.",
+					"Enter / Space: Select the focused date.",
+					"Escape: Cancel an unfinished range.",
+					"The grid has one Tab stop: the selected date when visible, otherwise today, otherwise the first available date. Moving into another month shows it and then focuses the date."
+				],
+				"states": [
+					{
+						"part": "Calendar",
+						"names": [
+							"value",
+							"month",
+							"mode",
+							"disabled",
+							"readOnly",
+							"focused",
+							"anchor"
+						]
+					},
+					{
+						"part": "CalendarHeading",
+						"names": [
+							"month",
+							"label"
+						]
+					},
+					{
+						"part": "CalendarMonthSelect, CalendarYearSelect",
+						"names": [
+							"value",
+							"options",
+							"disabled"
+						]
+					},
+					{
+						"part": "CalendarPrevious, CalendarNext",
+						"names": [
+							"month",
+							"disabled"
+						]
+					},
+					{
+						"part": "CalendarGrid",
+						"names": [
+							"month",
+							"label",
+							"weekdays",
+							"weeks"
+						]
+					},
+					{
+						"part": "CalendarWeekday",
+						"names": [
+							"weekday",
+							"label",
+							"name"
+						]
+					},
+					{
+						"part": "CalendarDay",
+						"names": [
+							"date",
+							"label",
+							"selected",
+							"today",
+							"outside",
+							"disabled",
+							"unavailable",
+							"rangeStart",
+							"rangeEnd",
+							"inRange"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Calendar",
+						"name": "onValueChange",
+						"does": "Runs when a date is pressed (`\"item-press\"`), with Enter or Space too, or a controller sets the value (`\"imperative\"`)."
+					},
+					{
+						"part": "Calendar",
+						"name": "onMonthChange",
+						"does": "Runs when the months shown want to change: Previous or Next, a key moving focus to another month, a press on a day of another month, or a controller."
+					},
+					{
+						"part": "Calendar",
+						"name": "onFocusedChange",
+						"does": "Runs before keys, a press or `focus()` move focus to another day."
+					},
+					{
+						"part": "Calendar",
+						"name": "onAnchorChange",
+						"does": "Runs before a press starts a range, or ends it or Escape drops it, with `null`."
+					}
+				]
+			},
+			"carousel": {
+				"summary": "Page through slides with native scrolling, keyboard controls, and optional rotation.",
+				"keys": [
+					"Tab: Reaches the play toggle, links and controls in slides in view, Previous, Next and the current indicator",
+					"ArrowRight, ArrowLeft: In the viewport, the next and previous page. ArrowDown and ArrowUp when vertical",
+					"Home, End: In the viewport or the indicators, the first and last page",
+					"ArrowRight, ArrowLeft, ArrowDown, ArrowUp: In the indicators, the next and previous indicator, which shows its page",
+					"Enter, Space: Presses Previous, Next, an indicator or the play toggle",
+					"Arrow keys follow the orientation, and swap left and right in right-to-left text.",
+					"Fields and widgets inside slides keep their arrow keys: a text field's caret moves, and the carousel stays put. When arrow keys page away from a slide that has focus, focus moves to the slide that comes in, so it never stays on something out of view. Previous and Next stay focusable at the ends, with `aria-disabled`, so focus never drops to the page when Next reaches the last slide."
+				],
+				"states": [
+					{
+						"part": "Carousel",
+						"names": [
+							"page",
+							"pageCount",
+							"playing",
+							"orientation",
+							"canPrevious",
+							"canNext"
+						]
+					},
+					{
+						"part": "CarouselViewport",
+						"names": [
+							"orientation",
+							"dragging"
+						]
+					},
+					{
+						"part": "CarouselContent",
+						"names": [
+							"orientation"
+						]
+					},
+					{
+						"part": "CarouselItem",
+						"names": [
+							"index",
+							"active",
+							"inView"
+						]
+					},
+					{
+						"part": "CarouselPrevious, CarouselNext",
+						"names": [
+							"disabled"
+						]
+					},
+					{
+						"part": "CarouselIndicatorGroup",
+						"names": [
+							"page",
+							"pageCount"
+						]
+					},
+					{
+						"part": "CarouselIndicator",
+						"names": [
+							"page",
+							"selected"
+						]
+					},
+					{
+						"part": "CarouselPlayToggle",
+						"names": [
+							"playing",
+							"paused"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Carousel",
+						"name": "onPageChange",
+						"does": "Runs when the page wants to change."
+					},
+					{
+						"part": "Carousel",
+						"name": "onPageChangeComplete",
+						"does": "Runs once the slides come to rest on a page, after a spring, a drag or a scroll, with that page."
+					},
+					{
+						"part": "Carousel",
+						"name": "onPlayingChange",
+						"does": "Runs when rotation wants to start or stop."
+					}
+				]
+			},
+			"checkbox": {
+				"summary": "Choose one or more options, individually or as a group.",
+				"keys": [
+					"Tab: Moves to the next checkbox",
+					"Space: Checks or unchecks it, or checks a mixed one",
+					"Enter: Submits its form"
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"checked",
+							"indeterminate",
+							"disabled",
+							"readOnly",
+							"required",
+							"checked",
+							"indeterminate",
+							"disabled",
+							"readOnly",
+							"required",
+							"value",
+							"disabled",
+							"readOnly",
+							"required"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Checkbox",
+						"name": "onCheckedChange",
+						"does": "Runs when a user or a form reset wants to change it."
+					},
+					{
+						"part": "CheckboxGroup",
+						"name": "onValueChange",
+						"does": "Runs when a user or a form reset wants to change the value."
+					}
+				]
+			},
+			"collapsible": {
+				"summary": "Show and hide a panel, preserve its contents, and animate its height.",
+				"keys": [
+					"Enter, Space: Opens or closes the panel. Focus stays on the trigger.",
+					"Tab: Moves from the trigger into an open panel",
+					"Closing a panel while focus is inside it moves focus back to the trigger."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"open",
+							"disabled"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Collapsible",
+						"name": "onOpenChange",
+						"does": "Runs when the panel wants to open or close."
+					},
+					{
+						"part": "Collapsible",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the panel has finished opening or closing, after any animation."
+					}
+				]
+			},
+			"color-picker": {
+				"summary": "Choose a color by dragging across an area and along sliders, typing any CSS color, or picking a preset.",
+				"keys": [
+					"Arrow keys: Move a thumb one step. On the area, Left and Right move across, Up and Down move up and down.",
+					"Shift with an arrow: Moves ten steps",
+					"Page Up or Page Down: Moves a tenth of the range, up the area or along a slider",
+					"Home or End: Moves to the start or end, across the area or along a slider",
+					"Enter: Reads the text in the input, or picks the focused preset",
+					"Escape: Puts the input's text back to the value",
+					"Each key press commits, like the end of a drag."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"color",
+							"space",
+							"disabled",
+							"readOnly",
+							"required",
+							"outOfGamut",
+							"value",
+							"color",
+							"space",
+							"disabled",
+							"readOnly",
+							"required",
+							"outOfGamut",
+							"channel",
+							"channelValue",
+							"orientation",
+							"selected",
+							"disabled"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "ColorPicker",
+						"name": "onValueChange",
+						"does": "Runs while the value changes: on every step of a drag or a key."
+					},
+					{
+						"part": "ColorPicker",
+						"name": "onValueCommit",
+						"does": "Runs once an interaction that changed the value ends: the pointer lifts, a key is pressed, a swatch is picked."
+					}
+				]
+			},
+			"combobox": {
+				"summary": "Search a list of options and choose one or several values.",
+				"keys": [
+					"Typing: Filters the options and opens the list",
+					"ArrowDown, ArrowUp: Opens the list, then moves the highlight. Wraps unless `loop={false}`",
+					"Enter: Chooses the highlighted option",
+					"Escape: Closes the list, then restores the selection's label",
+					"Backspace: In an empty input with chips, removes the last chip",
+					"ArrowLeft, ArrowRight: Moves between chips, reversed in right-to-left text"
+				],
+				"states": [
+					{
+						"part": "ComboboxInput",
+						"names": [
+							"open",
+							"disabled",
+							"readOnly",
+							"required"
+						]
+					},
+					{
+						"part": "ComboboxTrigger",
+						"names": [
+							"open",
+							"disabled",
+							"readOnly",
+							"required"
+						]
+					},
+					{
+						"part": "ComboboxContent, ComboboxList",
+						"names": [
+							"open",
+							"presentation",
+							"multiple",
+							"status",
+							"items"
+						]
+					},
+					{
+						"part": "ComboboxItem",
+						"names": [
+							"highlighted",
+							"selected",
+							"disabled",
+							"maxReached"
+						]
+					},
+					{
+						"part": "ComboboxItemIndicator",
+						"names": [
+							"selected"
+						]
+					},
+					{
+						"part": "ComboboxItemIcon",
+						"names": [
+							"mirror"
+						]
+					},
+					{
+						"part": "ComboboxCreate",
+						"names": [
+							"query",
+							"highlighted",
+							"pending",
+							"error"
+						]
+					},
+					{
+						"part": "ComboboxEmpty",
+						"names": [
+							"loading",
+							"empty",
+							"query"
+						]
+					},
+					{
+						"part": "ComboboxStatus",
+						"names": [
+							"status",
+							"loading",
+							"count"
+						]
+					},
+					{
+						"part": "ComboboxValue",
+						"names": [
+							"value",
+							"labels",
+							"label"
+						]
+					},
+					{
+						"part": "ComboboxChip",
+						"names": [
+							"value",
+							"label",
+							"disabled"
+						]
+					},
+					{
+						"part": "ComboboxClear, ComboboxChipRemove",
+						"names": [
+							"disabled"
+						]
+					},
+					{
+						"part": "ComboboxArrow",
+						"names": [
+							"open"
+						]
+					},
+					{
+						"part": "ComboboxItemText",
+						"names": [
+							"segments",
+							"matched"
+						]
+					},
+					{
+						"part": "ComboboxSelectAll",
+						"names": [
+							"checked",
+							"indeterminate",
+							"highlighted",
+							"disabled"
+						]
+					},
+					{
+						"part": "ComboboxChipsOverflow",
+						"names": [
+							"count",
+							"labels"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Combobox",
+						"name": "onQueryChange",
+						"does": "Runs when the input's text wants to change: typing, choosing an item, or closing with text that wasn't chosen."
+					},
+					{
+						"part": "Combobox",
+						"name": "onOpenChange",
+						"does": "Runs when the list wants to open or close."
+					},
+					{
+						"part": "Combobox",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the list has finished opening or closing, after any animation."
+					},
+					{
+						"part": "Combobox",
+						"name": "onHighlight",
+						"does": "Runs when the highlight moves, with the item's index among the visible items, so a virtualized list can scroll to it."
+					},
+					{
+						"part": "Combobox",
+						"name": "onLoadMore",
+						"does": "Runs when the highlight or scrolling reaches the last item, so the next page can load, like `createAsyncOptions`'s `loadMore`."
+					},
+					{
+						"part": "Combobox",
+						"name": "onDismissAttempt",
+						"does": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe."
+					},
+					{
+						"part": "Combobox",
+						"name": "onValueChange",
+						"does": "Runs when a user, a form reset or a controller wants to change the value."
+					},
+					{
+						"part": "ComboboxCreate",
+						"name": "onCreate",
+						"does": "Runs with the input's text when the create option is chosen."
+					}
+				]
+			},
+			"command": {
+				"summary": "Search commands, run actions, and open pages of more choices.",
+				"keys": [
+					"Typing: Filters the commands and highlights the best match",
+					"ArrowDown, ArrowUp: Moves the highlight. Wraps unless `loop={false}`",
+					"Enter: Runs the highlighted command, or follows it when it renders as a link",
+					"Escape: Clears the search, then goes back a page",
+					"Backspace: In an empty search, goes back a page and restores its query",
+					"An item's shortcut: Runs it while the list is mounted, even when hidden by the search",
+					"The first available command is highlighted by default. Set `autoHighlight` to `false` to wait for an arrow key or pointer movement."
+				],
+				"states": [
+					{
+						"part": "Command",
+						"names": [
+							"page",
+							"loading"
+						]
+					},
+					{
+						"part": "CommandInput",
+						"names": [
+							"page"
+						]
+					},
+					{
+						"part": "CommandList",
+						"names": [
+							"status",
+							"items"
+						]
+					},
+					{
+						"part": "CommandItem",
+						"names": [
+							"highlighted",
+							"disabled",
+							"pending",
+							"error"
+						]
+					},
+					{
+						"part": "CommandEmpty",
+						"names": [
+							"loading",
+							"empty",
+							"query"
+						]
+					},
+					{
+						"part": "CommandStatus",
+						"names": [
+							"status",
+							"loading",
+							"count"
+						]
+					},
+					{
+						"part": "CommandShortcut",
+						"names": [
+							"text"
+						]
+					},
+					{
+						"part": "CommandItemText",
+						"names": [
+							"segments",
+							"matched"
+						]
+					},
+					{
+						"part": "CommandItemIcon",
+						"names": [
+							"mirror"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Command",
+						"name": "onValueChange",
+						"does": "Runs when the highlight moves: arrow keys, the pointer, typing, a page change or a controller."
+					},
+					{
+						"part": "Command",
+						"name": "onQueryChange",
+						"does": "Runs when the search text wants to change: typing, opening a page, going back, or a controller."
+					},
+					{
+						"part": "Command",
+						"name": "onPagesChange",
+						"does": "Runs when a page opens or Backspace or Escape goes back."
+					},
+					{
+						"part": "Command",
+						"name": "onAction",
+						"does": "Runs when a command runs, with its value: Enter, a click, or its shortcut."
+					},
+					{
+						"part": "Command",
+						"name": "onLoadMore",
+						"does": "Runs when the highlight or scrolling reaches the last command, so the next page can load, like `createAsyncOptions`'s `loadMore`."
+					},
+					{
+						"part": "CommandItem",
+						"name": "onSelect",
+						"does": "Runs when the command runs, before `onAction`, with the click or key press that ran it, or a new `select` Event for a shortcut or a controller's `run()`."
+					}
+				]
+			},
+			"date-input": {
+				"summary": "Type a date one part at a time, in the order your user's language writes it.",
+				"keys": [
+					"0 to 9: Fill the segment, then move to the next one.",
+					"ArrowUp / ArrowDown: Step the segment by one, wrapping around. An empty segment starts at today.",
+					"PageUp / PageDown: Step by more: a year by 5, a month by 3, a day by 7, minutes by 15.",
+					"Home / End: Go to the segment's first or last value.",
+					"ArrowLeft / ArrowRight: Move to the segment before or after.",
+					"Backspace: Remove the last digit, then empty the segment, then move back.",
+					"Delete: Empty the segment.",
+					"A / P: Choose AM or PM, in a time with a 12-hour clock.",
+					"Enter: Submit the form with what was typed.",
+					"Tab / Shift+Tab: Move through the segments, then out of the input.",
+					"In a right-to-left page, the segments keep the locale's order, and ArrowLeft and ArrowRight follow the order on screen."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"segments",
+							"disabled",
+							"readOnly",
+							"invalid",
+							"key",
+							"type",
+							"text",
+							"value",
+							"min",
+							"max",
+							"empty",
+							"editable",
+							"label",
+							"disabled",
+							"readOnly",
+							"invalid"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "DateInput",
+						"name": "onValueChange",
+						"does": "Runs when the value wants to change: once every segment holds something, and again with `null` when one is emptied."
+					}
+				]
+			},
+			"date-picker": {
+				"summary": "Type a date or choose one from a calendar, with support for ranges and forms.",
+				"keys": [
+					"Enter: Input",
+					"Alt+Down Arrow: Input",
+					"Enter / Space: Trigger",
+					"Escape: Popup",
+					"Tab / Shift+Tab: Popup",
+					"Opening focuses the selected date, otherwise today, otherwise the first focusable date. The calendar’s arrow keys and month navigation work here too. An ancestor’s `dir=\"rtl\"` reverses Left and Right Arrow to follow the visual order."
+				],
+				"states": [
+					{
+						"part": "DatePicker",
+						"names": [
+							"value",
+							"mode",
+							"open",
+							"disabled",
+							"readOnly",
+							"invalid"
+						]
+					},
+					{
+						"part": "DatePickerInput",
+						"names": [
+							"invalid",
+							"disabled",
+							"readOnly"
+						]
+					},
+					{
+						"part": "DatePickerTrigger",
+						"names": [
+							"open",
+							"disabled"
+						]
+					},
+					{
+						"part": "DatePickerContent",
+						"names": [
+							"open",
+							"presentation"
+						]
+					},
+					{
+						"part": "DatePickerHint",
+						"names": [
+							"placeholder",
+							"example"
+						]
+					},
+					{
+						"part": "DatePickerPreset",
+						"names": [
+							"selected",
+							"disabled"
+						]
+					},
+					{
+						"part": "DatePickerClear",
+						"names": [
+							"empty",
+							"disabled"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "DatePicker",
+						"name": "onValueChange",
+						"does": "Runs when a date is picked in the calendar (`\"item-press\"`), a typed date is committed on Enter or blur (`\"input-commit\"`), a preset or Clear is pressed, the form resets, or a controller sets it."
+					},
+					{
+						"part": "DatePicker",
+						"name": "onMonthChange",
+						"does": "Runs when the months the calendar shows want to change, as in Calendar, or a typed date or a preset turns them."
+					},
+					{
+						"part": "DatePicker",
+						"name": "onOpenChange",
+						"does": "Runs when the popup wants to open or close."
+					},
+					{
+						"part": "DatePicker",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the popup has finished opening or closing, after any animation."
+					},
+					{
+						"part": "DatePicker",
+						"name": "onDismissAttempt",
+						"does": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe."
+					}
+				]
+			},
+			"dialog": {
+				"summary": "Open a focused task over the page.",
+				"keys": [
+					"Enter, Space: On the trigger, opens the dialog",
+					"Tab, Shift+Tab: Moves through the dialog's controls, staying inside while it's modal",
+					"Escape: Closes the topmost dialog and returns focus to its trigger",
+					"A trigger's shortcut: Opens its dialog from anywhere on the page"
+				],
+				"states": [
+					{
+						"part": "DialogTrigger",
+						"names": [
+							"open",
+							"disabled"
+						]
+					},
+					{
+						"part": "DialogBackdrop",
+						"names": [
+							"open",
+							"nested",
+							"nestedOpen"
+						]
+					},
+					{
+						"part": "DialogViewport",
+						"names": [
+							"open",
+							"presentation"
+						]
+					},
+					{
+						"part": "DialogContent",
+						"names": [
+							"open",
+							"modal",
+							"nested",
+							"nestedOpen",
+							"stack",
+							"payload",
+							"pending",
+							"presentation"
+						]
+					},
+					{
+						"part": "DialogClose",
+						"names": [
+							"pending",
+							"error"
+						]
+					},
+					{
+						"part": "DialogShortcut",
+						"names": [
+							"text"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Dialog",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the dialog has finished opening or closing, after any animation."
+					},
+					{
+						"part": "Dialog",
+						"name": "onDismissAttempt",
+						"does": "Runs when a dismissal was refused, because `dismissible` is false, an outside press doesn't close it, or a Close part's action is running."
+					},
+					{
+						"part": "Dialog",
+						"name": "onOpenChange",
+						"does": "Runs when the dialog wants to open or close."
+					},
+					{
+						"part": "Dialog",
+						"name": "onPayloadChange",
+						"does": "Runs when the payload the content shows changes: a trigger with another payload opens the dialog, or takes a non-modal dialog over while it's open, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open dialog."
+					}
+				]
+			},
+			"drawer": {
+				"summary": "A sheet you can open, drag, and resize from an edge of the screen.",
+				"keys": [
+					"Enter, Space: On the trigger, opens the drawer; on the handle, moves to the next snap point",
+					"Arrow keys along the axis: On the handle, moves one snap point without wrapping",
+					"Home, End: On the handle, moves to the smallest or largest snap point",
+					"Tab, Shift+Tab: Moves through the sheet's controls, staying inside while it's modal",
+					"Escape: Closes the topmost drawer when it's dismissible",
+					"It shares Dialog’s focus behavior: focus moves inside on open and returns when it closes. A touch open focuses the content so a field does not summon the keyboard immediately, unless you set `initialFocus`. When the on-screen keyboard opens, the viewport shrinks and the focused field can scroll into view inside the sheet."
+				],
+				"states": [
+					{
+						"part": "DrawerTrigger",
+						"names": [
+							"open",
+							"disabled"
+						]
+					},
+					{
+						"part": "DrawerBackdrop",
+						"names": [
+							"open",
+							"nested",
+							"nestedOpen",
+							"interactive"
+						]
+					},
+					{
+						"part": "DrawerContent",
+						"names": [
+							"open",
+							"modal",
+							"nested",
+							"nestedOpen",
+							"stack",
+							"payload",
+							"pending",
+							"snapPoint",
+							"expanded",
+							"dragging",
+							"side",
+							"interactive"
+						]
+					},
+					{
+						"part": "DrawerHandle",
+						"names": [
+							"snapPoint",
+							"canExpand",
+							"canCollapse"
+						]
+					},
+					{
+						"part": "DrawerClose",
+						"names": [
+							"pending",
+							"error"
+						]
+					},
+					{
+						"part": "DrawerOutlet",
+						"names": [
+							"open"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Drawer",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the dialog has finished opening or closing, after any animation."
+					},
+					{
+						"part": "Drawer",
+						"name": "onOpenChange",
+						"does": "Runs when the drawer wants to open or close."
+					},
+					{
+						"part": "Drawer",
+						"name": "onPayloadChange",
+						"does": "Runs when the payload the content shows changes: a trigger with another payload opens the drawer, or takes a non-modal drawer over while it's open, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open drawer."
+					},
+					{
+						"part": "Drawer",
+						"name": "onDismissAttempt",
+						"does": "Runs when a dismissal was refused because `dismissible` is false, including a swipe."
+					},
+					{
+						"part": "Drawer",
+						"name": "onSnapPointChange",
+						"does": "Runs when the drawer moves to another snap point."
+					}
+				]
+			},
+			"field": {
+				"summary": "Connect a form control to its label, description, and validation errors.",
+				"keys": [],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"disabled",
+							"required",
+							"focused",
+							"invalid",
+							"valid",
+							"disabled",
+							"required",
+							"focused",
+							"invalid",
+							"valid",
+							"message",
+							"disabled",
+							"required",
+							"focused",
+							"invalid",
+							"valid",
+							"disabled"
+						]
+					}
+				],
+				"events": []
+			},
+			"file-input": {
+				"summary": "Choose, drop, or paste files, validate them, and submit them with a form.",
+				"keys": [
+					"The list is one tab stop, and arrow keys, Home and End move between items.",
+					"Backspace on a focused item removes it and focuses the next one."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"disabled",
+							"required",
+							"dragging",
+							"dragging",
+							"dragAccept",
+							"dragReject",
+							"disabled",
+							"file",
+							"index",
+							"disabled",
+							"disabled"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "FileInput",
+						"name": "onValueChange",
+						"does": "Runs when files are added or removed, with what changed in the details."
+					},
+					{
+						"part": "FileInput",
+						"name": "onReject",
+						"does": "Runs when files fail the checks, after `onValueChange`, with every reason each failed, even when none were accepted."
+					}
+				]
+			},
+			"hover-card": {
+				"summary": "Preview a link on hover or keyboard focus while keeping its normal navigation.",
+				"keys": [
+					"Tab: On the link, opens the card after `delay`; with the card open, moves into it",
+					"Enter: Follows the link",
+					"Escape: Closes the card and leaves focus on the link",
+					"Keyboard focus opens the card after the same `delay` as the pointer, so tabbing through a page of links doesn't flash a card at every stop. Focus leaving the card closes it.",
+					"Touch screens have no hover, so a tap follows the link without opening the card. Anything in the card should be on the page the link goes to."
+				],
+				"states": [
+					{
+						"part": "HoverCardTrigger",
+						"names": [
+							"open"
+						]
+					},
+					{
+						"part": "HoverCardContent",
+						"names": [
+							"open",
+							"payload"
+						]
+					},
+					{
+						"part": "HoverCardArrow",
+						"names": [
+							"open"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "HoverCard",
+						"name": "onOpenChange",
+						"does": "Runs when the card wants to open or close."
+					},
+					{
+						"part": "HoverCard",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the card has finished opening or closing, after any animation."
+					},
+					{
+						"part": "HoverCard",
+						"name": "onPayloadChange",
+						"does": "Runs when the payload the content shows changes: a trigger with another payload opens the card, or takes the open card over, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open card."
+					}
+				]
+			},
+			"image-cropper": {
+				"summary": "Choose the part of an image to keep by moving and resizing a selection, or by panning and zooming the image under it.",
+				"keys": [
+					"Arrow keys: Move the selection, or on a handle, move its edges",
+					"Shift with an arrow: Moves ten times as far",
+					"Plus or Minus: Zooms in or out, about the crop's middle",
+					"R: Turns the image a quarter clockwise, or back with Shift",
+					"Escape: During a drag, puts the crop back where the drag started",
+					"Each key press commits, like the end of a drag."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"crop",
+							"zoom",
+							"loading",
+							"error",
+							"dragging",
+							"mode",
+							"shape",
+							"disabled",
+							"crop",
+							"zoom",
+							"loading",
+							"error",
+							"dragging",
+							"mode",
+							"shape",
+							"disabled",
+							"position"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "ImageCropper",
+						"name": "onCropChange",
+						"does": "Runs while the crop changes: on every step of a drag, a key or the wheel, and once an image loads."
+					},
+					{
+						"part": "ImageCropper",
+						"name": "onCropCommit",
+						"does": "Runs once an interaction that changed the crop ends: the pointer lifts, a key is pressed, the wheel pauses."
+					}
+				]
+			},
+			"input": {
+				"summary": "Enter text, add a clear button, and connect the value to your form or state.",
+				"keys": [
+					"Escape empties a filled field first, and a dialog around it hears the next one."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"filled",
+							"disabled",
+							"readOnly",
+							"required",
+							"filled",
+							"disabled",
+							"readOnly"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Input",
+						"name": "onValueChange",
+						"does": "Called when the user changes the value: typing (`\"input-change\"`), a Clear part (`\"clear-press\"`), a form reset (`\"reset\"`) or a controller (`\"imperative\"`)."
+					}
+				]
+			},
+			"label": {
+				"summary": "Name any control with a label, and let a press on the label reach it.",
+				"keys": [],
+				"states": [],
+				"events": []
+			},
+			"listbox": {
+				"summary": "Choose one or several options from an always-visible list.",
+				"keys": [
+					"Tab lands on the first option when nothing is selected.",
+					"Tab lands on the selected option.",
+					"Tab lands on the first selected option with multiple.",
+					"The list is one tab stop: Tab leaves it from any option.",
+					"Shift+Tab back into the list returns to the option focused last.",
+					"Arrow keys skip disabled options.",
+					"Arrow keys from a pressed disabled option move to the enabled ones around it.",
+					"Tab lands on the first enabled option when the selected one is disabled.",
+					"Arrow keys move focus and the selection follows.",
+					"Home and End move to the first and last option.",
+					"Arrow keys wrap from the last option to the first.",
+					"With manual activation, arrows only move focus and Space selects.",
+					"Escape leaves the selection alone.",
+					"Presses and Space toggle options.",
+					"Arrow keys move focus without changing the selection.",
+					"Shift with Space selects from the last option chosen to the focused one.",
+					"Ctrl+Shift+End selects from the focused option to the last.",
+					"Ctrl+Shift+Home selects from the focused option to the first.",
+					"Arrow keys select the option they move to.",
+					"Ctrl or Cmd with an arrow moves focus only, and with Space toggles.",
+					"Arrow keys move across groups, skipping their labels.",
+					"Escape leaves the selection alone and reaches a dialog around the list.",
+					"Arrow keys keep the focused option clear of the list's scroll padding at both ends."
+				],
+				"states": [
+					{
+						"part": "Listbox",
+						"names": [
+							"multiple",
+							"orientation",
+							"disabled",
+							"readOnly",
+							"required",
+							"items"
+						]
+					},
+					{
+						"part": "ListboxItem",
+						"names": [
+							"highlighted",
+							"selected",
+							"disabled"
+						]
+					},
+					{
+						"part": "ListboxItemIndicator",
+						"names": [
+							"selected"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Listbox",
+						"name": "onHighlight",
+						"does": "Runs when focus moves to another item, with its index among the items, so a virtualized list can scroll to it."
+					},
+					{
+						"part": "Listbox",
+						"name": "onValueChange",
+						"does": "Runs when a user, a form reset or a controller wants to change the value."
+					}
+				]
+			},
+			"menu": {
+				"summary": "Choose actions and settings from a button or a context menu.",
+				"keys": [
+					"Enter opens the menu and focuses the first item.",
+					"Space opens the menu and focuses the first item.",
+					"ArrowDown opens the menu and focuses the first item.",
+					"ArrowUp opens the menu and focuses the last item.",
+					"ArrowDown and ArrowUp move between items, skipping separators and labels.",
+					"ArrowDown and ArrowUp skip items the page hides.",
+					"Home and End move to the first and last items.",
+					"Enter on an item runs it, closes the menu and returns focus.",
+					"Enter and Space click the item once, as a pointer does.",
+					"Escape closes the menu and returns focus to the trigger.",
+					"Escape while an input method is composing text leaves the menu open.",
+					"Tab closes the menu.",
+					"ArrowRight opens the submenu and focuses its first item.",
+					"Enter opens the submenu and focuses its first item.",
+					"Space opens the submenu and focuses its first item.",
+					"ArrowLeft closes the submenu and returns focus to its trigger."
+				],
+				"states": [
+					{
+						"part": "MenuTrigger, MenuContextTrigger, MenuSubTrigger",
+						"names": [
+							"open",
+							"disabled"
+						]
+					},
+					{
+						"part": "MenuContent",
+						"names": [
+							"open",
+							"nested",
+							"presentation",
+							"payload"
+						]
+					},
+					{
+						"part": "MenuItem",
+						"names": [
+							"highlighted",
+							"disabled",
+							"pending",
+							"error"
+						]
+					},
+					{
+						"part": "MenuCheckboxItem, MenuRadioItem",
+						"names": [
+							"highlighted",
+							"disabled",
+							"checked"
+						]
+					},
+					{
+						"part": "MenuRadioGroup",
+						"names": [
+							"value"
+						]
+					},
+					{
+						"part": "MenuItemIndicator",
+						"names": [
+							"checked",
+							"disabled"
+						]
+					},
+					{
+						"part": "MenuItemIcon",
+						"names": [
+							"mirror"
+						]
+					},
+					{
+						"part": "MenuArrow",
+						"names": [
+							"open"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Menu",
+						"name": "onOpenChange",
+						"does": "Runs when the menu wants to open or close."
+					},
+					{
+						"part": "Menu",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the menu has finished opening or closing, after any animation."
+					},
+					{
+						"part": "Menu",
+						"name": "onPayloadChange",
+						"does": "Runs when the payload the content shows changes: a trigger or context area with another payload opens the menu, or takes the open menu over, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open menu."
+					},
+					{
+						"part": "Menu",
+						"name": "onAction",
+						"does": "Runs for every plain item, including items in submenus, with the item's value."
+					},
+					{
+						"part": "Menu",
+						"name": "onCheckedChange",
+						"does": "Runs when any checkbox item in the menu or its submenus toggles, with the item's value in `details.value`."
+					},
+					{
+						"part": "Menu",
+						"name": "onValueChange",
+						"does": "Runs when any radio group in the menu or its submenus changes, with the group in `details.group`."
+					},
+					{
+						"part": "Menu",
+						"name": "onDismissAttempt",
+						"does": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe."
+					},
+					{
+						"part": "MenuItem",
+						"name": "onSelect",
+						"does": "Runs when the item is selected, by pointer or keyboard, with the event that selected it, or a new `select` Event when no DOM event did."
+					},
+					{
+						"part": "MenuCheckboxItem",
+						"name": "onCheckedChange",
+						"does": "Runs when the item wants to toggle."
+					},
+					{
+						"part": "MenuRadioGroup",
+						"name": "onValueChange",
+						"does": "Runs when the selection wants to change."
+					},
+					{
+						"part": "MenuSub",
+						"name": "onOpenChange",
+						"does": "Runs when the menu wants to open or close."
+					},
+					{
+						"part": "MenuSub",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the menu has finished opening or closing, after any animation."
+					}
+				]
+			},
+			"menubar": {
+				"summary": "Move between an application’s menus with one tab stop.",
+				"keys": [
+					"Left / Right: Previous or next trigger.",
+					"Down: Open at the first item.",
+					"Up: Open at the last item.",
+					"Enter / Space: Open at the first item.",
+					"Home / End: First or last trigger.",
+					"A letter: Find a trigger by name.",
+					"Escape: —",
+					"Tab / Shift+Tab: Leave the bar.",
+					"Tab first lands on the first trigger, then remembers the last one used. While a menu is open, moving the pointer onto another enabled trigger opens its menu, unless the pointer is only passing over it on the way into the open menu. Pressing that trigger keeps it open. Moving to a disabled trigger closes the current menu without opening another.",
+					"These directions describe a horizontal bar in left-to-right text. Right-to-left text reverses the horizontal keys and submenu side; vertical bars use Up and Down between triggers."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"orientation",
+							"disabled",
+							"open",
+							"modal"
+						]
+					}
+				],
+				"events": []
+			},
+			"meter": {
+				"summary": "Show a measurement within a known range, such as storage used or an account quota.",
+				"keys": [],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"percent"
+						]
+					},
+					{
+						"part": "MeterValue",
+						"names": [
+							"value",
+							"percent",
+							"text"
+						]
+					}
+				],
+				"events": []
+			},
+			"navigation-menu": {
+				"summary": "Groups site links into panels that open from a row of triggers.",
+				"keys": [
+					"Tab moves through the triggers and top-level links in order, like any links on a page. Enter or Space on a trigger opens its panel and leaves focus on the trigger, and Tab from an open trigger moves into its panel, wherever the panel renders. Tab past the panel's last link moves on to the next item, and Shift+Tab from its first link returns to the trigger. Escape closes the panel and returns focus to its trigger, and focus leaving the navigation closes it.",
+					"The arrow keys add to Tab, as the pattern allows: Left and Right move between the top-level items (Up and Down in a vertical menu), Home and End go to the first and last, Down (the inline end in a vertical menu) opens a trigger's panel and moves into it, and in a panel Up and Down, or Left and Right, move between the links and Home and End go to the first and last. Nothing wraps, and keys pressed with a modifier, like Alt+Left for Back, are left to the browser.",
+					"Touch screens have no hover: a tap on a trigger opens its panel and another tap closes it."
+				],
+				"states": [
+					{
+						"part": "NavigationMenu",
+						"names": [
+							"value",
+							"open",
+							"orientation",
+							"nested"
+						]
+					},
+					{
+						"part": "NavigationMenuList",
+						"names": [
+							"open",
+							"orientation"
+						]
+					},
+					{
+						"part": "NavigationMenuItem",
+						"names": [
+							"open"
+						]
+					},
+					{
+						"part": "NavigationMenuTrigger",
+						"names": [
+							"open",
+							"disabled"
+						]
+					},
+					{
+						"part": "NavigationMenuContent",
+						"names": [
+							"open",
+							"motion",
+							"orientation"
+						]
+					},
+					{
+						"part": "NavigationMenuLink",
+						"names": [
+							"current"
+						]
+					},
+					{
+						"part": "NavigationMenuLinkIcon",
+						"names": [
+							"mirror"
+						]
+					},
+					{
+						"part": "NavigationMenuViewport",
+						"names": [
+							"open",
+							"orientation"
+						]
+					},
+					{
+						"part": "NavigationMenuIndicator",
+						"names": [
+							"open",
+							"orientation"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "NavigationMenu",
+						"name": "onValueChange",
+						"does": "Runs when an item wants to open or the open one to close."
+					},
+					{
+						"part": "NavigationMenu",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the menu has finished opening or closing, after any animation."
+					}
+				]
+			},
+			"number-input": {
+				"summary": "Enter numbers, step through values, and format them for a locale.",
+				"keys": [
+					"ArrowUp, ArrowDown, or a step button: `step`, which defaults to 1.",
+					"Shift with an arrow or button; Page Up or Page Down: `largeStep`, which defaults to ten steps.",
+					"Alt (Option) with an arrow key: `smallStep`, which defaults to a tenth of a step.",
+					"Home or End: The minimum or maximum, when set.",
+					"Enter commits typed text. The step buttons stay out of the Tab order, because the focused input gives the same steps through its arrow keys."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"disabled",
+							"readOnly",
+							"required",
+							"scrubbing",
+							"value",
+							"disabled",
+							"readOnly",
+							"required",
+							"scrubbing",
+							"atBound"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "NumberInput",
+						"name": "onValueChange",
+						"does": "Runs when the value changes: as a typed number becomes valid, and on every step."
+					},
+					{
+						"part": "NumberInput",
+						"name": "onValueCommit",
+						"does": "Runs once an interaction that changed the value ends: typing is committed, a key or a button is released, or a scrub ends."
+					}
+				]
+			},
+			"otp-input": {
+				"summary": "Enter a one-time code with support for pasting, autofill, and native form validation.",
+				"keys": [
+					"The input keeps its native keys. Arrow keys, Home, and End move the selection between slots, Backspace deletes, and your usual shortcuts undo and redo. Pasting a code such as `123-456` removes the separators."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"slots",
+							"focused",
+							"complete",
+							"disabled",
+							"char",
+							"active",
+							"hasFakeCaret",
+							"index",
+							"focused",
+							"disabled"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "OTPInput",
+						"name": "onValueChange",
+						"does": "Runs when the code changes: typing or deleting (`\"input-change\"`), a paste (`\"paste\"`), the browser's undo and redo, a form reset, or a controller."
+					},
+					{
+						"part": "OTPInput",
+						"name": "onValueCommit",
+						"does": "Runs when a change fills every slot, with the whole code, like to verify it."
+					}
+				]
+			},
+			"pagination": {
+				"summary": "Navigate pages with buttons, links, or your router.",
+				"keys": [
+					"Enter on a focused page goes there.",
+					"Space on a focused page goes there."
+				],
+				"states": [
+					{
+						"part": "Pagination, PaginationList",
+						"names": [
+							"page",
+							"pageCount",
+							"items"
+						]
+					},
+					{
+						"part": "PaginationLink",
+						"names": [
+							"page",
+							"current"
+						]
+					},
+					{
+						"part": "PaginationPrevious, PaginationNext, PaginationFirst, PaginationLast",
+						"names": [
+							"page",
+							"disabled"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Pagination",
+						"name": "onPageChange",
+						"does": "Runs when the page wants to change: a page link (`\"item-press\"`), the Previous, Next, First or Last part, or a controller (`\"imperative\"`)."
+					}
+				]
+			},
+			"password-input": {
+				"summary": "Enter a password, show or hide it, and use it in a native form.",
+				"keys": [
+					"Tab moves from the input to the toggle, and Space or Enter on the toggle shows or hides the password. Enter in the input submits its form; it never presses the toggle."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"visible",
+							"capsLock",
+							"filled",
+							"disabled",
+							"readOnly",
+							"required"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "PasswordInput",
+						"name": "onValueChange",
+						"does": "Called when the user changes the value: typing (`\"input-change\"`), a Clear part (`\"clear-press\"`), a form reset (`\"reset\"`) or a controller (`\"imperative\"`)."
+					},
+					{
+						"part": "PasswordInput",
+						"name": "onVisibleChange",
+						"does": "Runs when the password wants to be shown or hidden: the toggle (`\"toggle-press\"`), submitting or resetting its form (`\"form-submit\"`, `\"reset\"`), the page being hidden (`\"page-hide\"`) or a controller (`\"imperative\"`)."
+					}
+				]
+			},
+			"popover": {
+				"summary": "Edit or explore something beside its trigger.",
+				"keys": [
+					"Enter opens the popover.",
+					"Space opens the popover.",
+					"Tab moves through the popover in order.",
+					"Shift+Tab from the first element returns focus to the trigger.",
+					"Tab from the last element moves focus to the element after the trigger.",
+					"Escape closes the popover and returns focus to the trigger.",
+					"An ancestor hears Escape already handled.",
+					"Escape after a click returns focus to the trigger.",
+					"Escape while an input method is composing text leaves the popover open.",
+					"Tab into a button in a shadow root inside keeps the popover open.",
+					"Escape on a button in a shadow root inside returns focus to the trigger.",
+					"With modal true, Tab stays inside the popover.",
+					"With modal trap-focus, Tab stays inside the popover.",
+					"Escape on a popover opened by hover leaves focus where it was.",
+					"Escape closes only the nested popover and returns focus to its trigger.",
+					"Tab from the trigger of a popover opened by hover moves into it.",
+					"With no trigger, Shift+Tab from the first field goes back to where it opened from.",
+					"Tab past the last control closes the popover when nothing on the page follows.",
+					"A control that turns disabled after Tab reaches it keeps the popover open."
+				],
+				"states": [
+					{
+						"part": "PopoverTrigger",
+						"names": [
+							"open",
+							"disabled"
+						]
+					},
+					{
+						"part": "PopoverContent",
+						"names": [
+							"open",
+							"modal",
+							"presentation",
+							"payload"
+						]
+					},
+					{
+						"part": "PopoverArrow",
+						"names": [
+							"open"
+						]
+					},
+					{
+						"part": "PopoverShortcut",
+						"names": [
+							"text"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Popover",
+						"name": "onOpenChange",
+						"does": "Runs when the popover wants to open or close."
+					},
+					{
+						"part": "Popover",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the popover has finished opening or closing, after any animation."
+					},
+					{
+						"part": "Popover",
+						"name": "onPayloadChange",
+						"does": "Runs when the payload the content shows changes: a trigger with another payload opens the popover, or takes the open popover over, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open popover."
+					},
+					{
+						"part": "Popover",
+						"name": "onDismissAttempt",
+						"does": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe."
+					}
+				]
+			},
+			"preferences": {
+				"summary": "Apply user preferences to data attributes so your styles can follow them.",
+				"keys": [],
+				"states": [],
+				"events": []
+			},
+			"progress": {
+				"summary": "Show a task’s progress, or an indeterminate state while its progress is unknown.",
+				"keys": [],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"percent",
+							"status"
+						]
+					},
+					{
+						"part": "ProgressValue",
+						"names": [
+							"value",
+							"percent",
+							"status",
+							"text"
+						]
+					}
+				],
+				"events": []
+			},
+			"radio": {
+				"summary": "Choose one option, move the selection with arrow keys, and submit it with a form.",
+				"keys": [
+					"Tab: Moves into the group, onto the checked radio or the first enabled one",
+					"Arrow keys: Move to the next or previous radio and check it, skipping disabled ones",
+					"Space: Checks the focused radio",
+					"Enter: Submits its form"
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"disabled",
+							"readOnly",
+							"required",
+							"checked",
+							"disabled",
+							"readOnly",
+							"required",
+							"checked",
+							"disabled",
+							"readOnly",
+							"required"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "RadioGroup",
+						"name": "onValueChange",
+						"does": "Runs when a user or a form reset wants to change the value."
+					}
+				]
+			},
+			"rating": {
+				"summary": "Pick a score from a row of stars, whole or half, with a preview as the pointer moves over them.",
+				"keys": [
+					"Tab: Moves into the rating, onto the checked star or the first one",
+					"Arrow keys: Move to the next or previous score and check it, stopping at the ends unless `loop` is set",
+					"Space: Checks the focused star, or clears it when it's checked and `deselectable`",
+					"Enter: Submits its form"
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"highlighted",
+							"disabled",
+							"readOnly",
+							"required",
+							"index",
+							"fill",
+							"checked",
+							"highlighted",
+							"disabled",
+							"readOnly"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Rating",
+						"name": "onValueChange",
+						"does": "Runs when a user or a form reset wants to change the score."
+					}
+				]
+			},
+			"resizable": {
+				"summary": "Resize, collapse, and save panel layouts with pointer and keyboard controls.",
+				"keys": [
+					"Focus a handle and press the arrow keys along the group's axis to move it by `step`, or with Shift by `largeStep`. Home and End move it as far as the panels allow, and Enter collapses or restores a collapsible panel beside it. A panel at its minimum passes the rest of a move on to the next one. Disabled handles leave the tab order."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"orientation",
+							"disabled",
+							"dragging",
+							"layout",
+							"orientation",
+							"size",
+							"collapsed",
+							"collapsible",
+							"orientation",
+							"disabled",
+							"dragging",
+							"hovering"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Resizable",
+						"name": "onLayoutChange",
+						"does": "Runs while the layout changes: on every frame of a drag and every key."
+					},
+					{
+						"part": "Resizable",
+						"name": "onLayoutCommit",
+						"does": "Runs once an interaction that changed the layout ends: the pointer lifts, the key comes up, or a panel collapses."
+					}
+				]
+			},
+			"scroll-area": {
+				"summary": "Add styled scrollbars, edge indicators, and follow-to-end behavior to native scrolling.",
+				"keys": [
+					"The viewport scrolls natively, so arrow keys, Page Up and Down, Home, End and Space work once focus is inside it. A viewport that scrolls and holds nothing focusable is a tab stop itself, so keyboard users can reach it; one with links or fields inside isn't, since Tab reaches them and they scroll it."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"overflowX",
+							"overflowY",
+							"atStart",
+							"atEnd",
+							"scrolling",
+							"hovering",
+							"sticking"
+						]
+					},
+					{
+						"part": "ScrollAreaScrollbar",
+						"names": [
+							"orientation",
+							"visible",
+							"scrolling",
+							"hovering",
+							"dragging"
+						]
+					},
+					{
+						"part": "ScrollAreaThumb",
+						"names": [
+							"orientation",
+							"dragging"
+						]
+					},
+					{
+						"part": "ScrollAreaScrollToEnd",
+						"names": [
+							"visible"
+						]
+					}
+				],
+				"events": []
+			},
+			"segmented-control": {
+				"summary": "Pick one of a few options from a row of buttons, with an indicator that slides to the choice.",
+				"keys": [
+					"Tab: Moves into the control, onto the checked item or the first enabled one",
+					"Arrow keys: Move to the next or previous item and check it, skipping disabled ones",
+					"Space: Checks the focused item",
+					"Enter: Submits its form",
+					"Inside a toolbar, arrow keys move without checking, and Enter checks the focused item, as Toolbar describes."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"disabled",
+							"readOnly",
+							"required",
+							"orientation",
+							"checked",
+							"disabled",
+							"readOnly",
+							"required",
+							"value",
+							"orientation",
+							"direction"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "SegmentedControl",
+						"name": "onValueChange",
+						"does": "Runs when a user or a form reset wants to change the value."
+					}
+				]
+			},
+			"select": {
+				"summary": "Choose one value or several from a popup list.",
+				"keys": [
+					"Arrow keys move through the open list; Home and End reach its first and last items. Set `loop={false}` to stop arrow keys at either end. The popup follows the trigger's inherited text direction; use logical CSS properties for spacing in right-to-left layouts.",
+					"Set `virtualFocus` to keep focus on the trigger while the list is open, as on a native select: arrow keys, Home, End and typing move the highlight, the trigger points at it with `aria-activedescendant`, and Tab closes the list and moves on. A search field in the list still takes focus."
+				],
+				"states": [
+					{
+						"part": "SelectTrigger",
+						"names": [
+							"open",
+							"disabled",
+							"readOnly",
+							"required",
+							"placeholder"
+						]
+					},
+					{
+						"part": "SelectValue",
+						"names": [
+							"value",
+							"label",
+							"labels",
+							"placeholder"
+						]
+					},
+					{
+						"part": "SelectContent, SelectList",
+						"names": [
+							"open",
+							"presentation",
+							"multiple",
+							"items",
+							"status"
+						]
+					},
+					{
+						"part": "SelectItem",
+						"names": [
+							"highlighted",
+							"selected",
+							"disabled"
+						]
+					},
+					{
+						"part": "SelectItemIndicator",
+						"names": [
+							"selected"
+						]
+					},
+					{
+						"part": "SelectItemIcon",
+						"names": [
+							"mirror"
+						]
+					},
+					{
+						"part": "SelectClear",
+						"names": [
+							"disabled"
+						]
+					},
+					{
+						"part": "SelectArrow",
+						"names": [
+							"open"
+						]
+					},
+					{
+						"part": "SelectInput",
+						"names": [
+							"open",
+							"disabled"
+						]
+					},
+					{
+						"part": "SelectItemText",
+						"names": [
+							"segments",
+							"matched"
+						]
+					},
+					{
+						"part": "SelectSelectAll",
+						"names": [
+							"checked",
+							"indeterminate",
+							"highlighted",
+							"disabled"
+						]
+					},
+					{
+						"part": "SelectEmpty",
+						"names": [
+							"loading",
+							"empty",
+							"query"
+						]
+					},
+					{
+						"part": "SelectStatus",
+						"names": [
+							"status",
+							"loading",
+							"count"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Select",
+						"name": "onOpenChange",
+						"does": "Runs when the list wants to open or close."
+					},
+					{
+						"part": "Select",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the list has finished opening or closing, after any animation."
+					},
+					{
+						"part": "Select",
+						"name": "onQueryChange",
+						"does": "Runs when the search field's text wants to change: typing, or closing the list, which empties it."
+					},
+					{
+						"part": "Select",
+						"name": "onLoadMore",
+						"does": "Runs when the highlight or scrolling reaches the last item, so the next page can load, like `createAsyncOptions`'s `loadMore`."
+					},
+					{
+						"part": "Select",
+						"name": "onHighlight",
+						"does": "Runs when the highlight moves, with the item's index among the visible items, so a virtualized list can scroll to it."
+					},
+					{
+						"part": "Select",
+						"name": "onDismissAttempt",
+						"does": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe."
+					},
+					{
+						"part": "Select",
+						"name": "onValueChange",
+						"does": "Runs when a user, a form reset or a controller wants to change the value."
+					}
+				]
+			},
+			"separator": {
+				"summary": "Divide groups of content with a horizontal or vertical line.",
+				"keys": [
+					"Either way, a separator never takes focus, so Tab moves past it."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"orientation"
+						]
+					}
+				],
+				"events": []
+			},
+			"slider": {
+				"summary": "Adjust a number or a range with draggable thumbs and keyboard controls.",
+				"keys": [
+					"ArrowRight or ArrowUp: One `step` up. In right to left, ArrowRight moves down.",
+					"ArrowLeft or ArrowDown: One `step` down. In right to left, ArrowLeft moves up.",
+					"Page Up, Page Down, or Shift with an arrow: By `largeStep`, ten steps by default.",
+					"Home or End: To the minimum or maximum, or as far as a neighbouring thumb lets it.",
+					"Escape during a drag: Back to where the drag started, with no commit.",
+					"Focus a thumb to use these keys. Tab moves through the thumbs in order."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"disabled",
+							"readOnly",
+							"required",
+							"dragging",
+							"orientation",
+							"disabled",
+							"readOnly",
+							"required",
+							"dragging",
+							"orientation",
+							"index",
+							"thumbValue",
+							"percent"
+						]
+					},
+					{
+						"part": "SliderValue",
+						"names": [
+							"value",
+							"disabled",
+							"readOnly",
+							"required",
+							"dragging",
+							"orientation",
+							"text"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Slider",
+						"name": "onValueChange",
+						"does": "Runs while the value changes: on every step of a drag or a key."
+					},
+					{
+						"part": "Slider",
+						"name": "onValueCommit",
+						"does": "Runs once an interaction that changed the value ends: the pointer lifts, the key comes up, or a screen reader adjusts it."
+					}
+				]
+			},
+			"stepper": {
+				"summary": "Lead people through a task in steps, like a checkout or an onboarding, with each step a button and the arrow keys between them.",
+				"keys": [
+					"ArrowRight / ArrowLeft: Move focus between steps in a horizontal stepper",
+					"ArrowDown / ArrowUp: Move focus between steps in a vertical stepper",
+					"Home / End: Focus the first or last step",
+					"Enter / Space: Make the focused step current, if it's in reach",
+					"The steps have one tab stop, a roving focus. Tab enters on the current step.",
+					"In right-to-left text, Left and Right swap."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"orientation",
+							"hasNext",
+							"hasPrevious",
+							"status",
+							"disabled",
+							"orientation"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Stepper",
+						"name": "onValueChange",
+						"does": "Runs when the current step wants to change."
+					}
+				]
+			},
+			"switch": {
+				"summary": "Turn a setting on or off.",
+				"keys": [
+					"Tab: Moves to the next switch",
+					"Space: Turns it on or off",
+					"Enter: Submits its form, and never toggles it"
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"checked",
+							"disabled",
+							"readOnly",
+							"required"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Switch",
+						"name": "onCheckedChange",
+						"does": "Runs when a user or a form reset wants to change it."
+					}
+				]
+			},
+			"tabs": {
+				"summary": "Switch between related panels with one tab selected at a time.",
+				"keys": [
+					"Tab enters the list at the selected tab and leaves it on the next Tab. Left and Right Arrow move between tabs and select them, or only move focus with `activation=\"manual\"`, where Enter or Space selects. Up and Down Arrow do the same in a vertical list. Home and End move to the first and last tabs. The list reads `dir=\"rtl\"` from the page or any ancestor, and Left and Right follow the reading direction, with no provider."
+				],
+				"states": [
+					{
+						"part": "Tabs",
+						"names": [
+							"value",
+							"orientation",
+							"direction"
+						]
+					},
+					{
+						"part": "TabsList",
+						"names": [
+							"orientation"
+						]
+					},
+					{
+						"part": "TabsTab",
+						"names": [
+							"selected",
+							"disabled"
+						]
+					},
+					{
+						"part": "TabsTabIcon",
+						"names": [
+							"mirror"
+						]
+					},
+					{
+						"part": "TabsPanel",
+						"names": [
+							"selected"
+						]
+					},
+					{
+						"part": "TabsIndicator",
+						"names": [
+							"orientation",
+							"direction"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Tabs",
+						"name": "onValueChange",
+						"does": "Runs when the selection wants to change."
+					}
+				]
+			},
+			"textarea": {
+				"summary": "Enter multiple lines of text, grow the field as you type, and connect it to a form.",
+				"keys": [
+					"Without a submit shortcut, Enter starts a new line and doesn't submit.",
+					"With enter, Enter submits the form and Shift+Enter starts a new line.",
+					"With mod+enter, Enter starts a new line and Cmd or Ctrl+Enter submits.",
+					"Enter while an input method composes doesn't submit."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"filled",
+							"disabled",
+							"readOnly",
+							"required"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Textarea",
+						"name": "onValueChange",
+						"does": "Called when the user changes the value: typing (`\"input-change\"`), a Clear part (`\"clear-press\"`), a form reset (`\"reset\"`) or a controller (`\"imperative\"`)."
+					},
+					{
+						"part": "Textarea",
+						"name": "onSubmit",
+						"does": "Runs on the submit shortcut, unless an input method is composing."
+					}
+				]
+			},
+			"time-input": {
+				"summary": "Type a time one part at a time, on the clock your user's language uses.",
+				"keys": [
+					"0 to 9: Fill the segment, then move to the next one.",
+					"ArrowUp / ArrowDown: Step the segment by one, wrapping around. An empty segment starts at today.",
+					"PageUp / PageDown: Step by more: a year by 5, a month by 3, a day by 7, minutes by 15.",
+					"Home / End: Go to the segment's first or last value.",
+					"ArrowLeft / ArrowRight: Move to the segment before or after.",
+					"Backspace: Remove the last digit, then empty the segment, then move back.",
+					"Delete: Empty the segment.",
+					"A / P: Choose AM or PM, in a time with a 12-hour clock.",
+					"Enter: Submit the form with what was typed.",
+					"Tab / Shift+Tab: Move through the segments, then out of the input.",
+					"In a right-to-left page, the segments keep the locale's order, and ArrowLeft and ArrowRight follow the order on screen."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"value",
+							"segments",
+							"disabled",
+							"readOnly",
+							"invalid"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "TimeInput",
+						"name": "onValueChange",
+						"does": "Runs when the value wants to change: once every segment holds something, and again with `null` when one is emptied."
+					}
+				]
+			},
+			"timeline": {
+				"summary": "Show dated events in order, like an activity feed, a changelog or an order's progress, with arrow keys between them.",
+				"keys": [
+					"ArrowDown / ArrowUp: Move focus between events in a vertical timeline",
+					"ArrowRight / ArrowLeft: Move focus between events in a horizontal timeline",
+					"Home / End: Focus the first or last event",
+					"PageDown / PageUp: In a feed, focus the next or previous article, from inside",
+					"Tab: Move from an event to the links and buttons inside it",
+					"The events have one tab stop, a roving focus. Tab enters on the current event, else the first, then returns to the event focused last. Markup rendered on the server holds the stop on the first event until it hydrates.",
+					"Arrow keys move only from an event itself, so controls inside keep them. In right-to-left text, Left and Right swap."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"orientation",
+							"feed",
+							"busy",
+							"status",
+							"orientation"
+						]
+					}
+				],
+				"events": []
+			},
+			"toast": {
+				"summary": "Show notifications with actions, timed dismissal, and screen reader announcements.",
+				"keys": [
+					"F6, or the region's `shortcut`, moves focus to the newest toast, and pressing it again returns focus to where it came from. Tab moves through the toasts and their buttons, and Tab past the last one goes back too. Escape dismisses the focused toast; focus then moves to the next toast, or back where it came from after the last one. The region stays reachable while a modal dialog is open, and its timers pause while focus is inside."
+				],
+				"states": [
+					{
+						"part": "ToastRegion",
+						"names": [
+							"side",
+							"align",
+							"expanded",
+							"toasts"
+						]
+					},
+					{
+						"part": "Toast",
+						"names": [
+							"type",
+							"index",
+							"front",
+							"expanded",
+							"paused",
+							"leaving"
+						]
+					},
+					{
+						"part": "ToastAction, ToastClose",
+						"names": [
+							"pending",
+							"error"
+						]
+					},
+					{
+						"part": "ToastProgress",
+						"names": [
+							"paused"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Toast",
+						"name": "onDismiss",
+						"does": "Runs when it closes, with why."
+					},
+					{
+						"part": "Actions",
+						"name": "onAction",
+						"does": "Runs when it's pressed."
+					},
+					{
+						"part": "Actions",
+						"name": "onCancel",
+						"does": "Runs when it's pressed, before the toast closes."
+					},
+					{
+						"part": "ToastAction",
+						"name": "onAction",
+						"does": "Runs when it's pressed, instead of the toast's own `action.onAction`."
+					}
+				]
+			},
+			"toggle": {
+				"summary": "Keep a button pressed, or group toggles with a shared value and arrow-key navigation.",
+				"keys": [
+					"Enter, Space: Presses or unpresses the focused toggle",
+					"Tab: Moves into or out of a group",
+					"Left, Right: Move focus in a horizontal group, swapped right to left",
+					"Up, Down: Move focus in a vertical group",
+					"Home, End: Move focus to the first or last toggle",
+					"A group is one tab stop. Tab first enters on its first enabled pressed toggle, or its first enabled toggle, and later returns to the last focused one."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"pressed",
+							"mixed",
+							"disabled",
+							"value",
+							"multiple",
+							"disabled",
+							"orientation"
+						]
+					},
+					{
+						"part": "ToggleIcon",
+						"names": [
+							"mirror"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Toggle",
+						"name": "onPressedChange",
+						"does": "Runs when a press wants to change it."
+					},
+					{
+						"part": "ToggleGroup",
+						"name": "onValueChange",
+						"does": "Runs when a toggle wants to be pressed or unpressed."
+					}
+				]
+			},
+			"token-input": {
+				"summary": "Mix editable text with tokens for files, people, tags, and other references.",
+				"keys": [
+					"Backspace, Delete: Removes the token before or after the caret, as `tokenDeletion` says",
+					"ArrowLeft, ArrowRight: Moves the caret past a token in one press; the caret never stops inside one",
+					"Enter: Submits. While a trigger menu is open, chooses the highlighted suggestion",
+					"Shift+Enter: Starts a new line",
+					"Command+Enter, Control+Enter: Submits when `submitShortcut` is `\"mod+enter\"`; Enter then starts a new line",
+					"Command+Z, Control+Z: Undoes the last step. Typing is grouped; pastes and token changes are steps",
+					"Shift+Command+Z, Control+Y: Redoes the last undone step"
+				],
+				"states": [
+					{
+						"part": "TokenInputEditor",
+						"names": [
+							"empty",
+							"disabled",
+							"readOnly"
+						]
+					},
+					{
+						"part": "TokenInputToken",
+						"names": [
+							"token",
+							"selected",
+							"pending",
+							"unresolved",
+							"disabled",
+							"readOnly"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "TokenInput",
+						"name": "onValueChange",
+						"does": "Runs when typing, pasting, a menu, undo or a controller wants to change the value."
+					},
+					{
+						"part": "TokenInput",
+						"name": "onSubmit",
+						"does": "Runs on the submit shortcut, unless an input method is composing or a trigger menu is open."
+					}
+				]
+			},
+			"toolbar": {
+				"summary": "Give buttons, toggles, menus and fields one tab stop with arrow-key navigation.",
+				"keys": [
+					"ArrowRight / ArrowLeft: Move focus in a horizontal toolbar",
+					"ArrowDown / ArrowUp: Move focus in a vertical toolbar",
+					"Home / End: Focus the first or last item, except in a field",
+					"Enter / Space: Activate a button, toggle or segment, or open its popup",
+					"The toolbar has one tab stop, a roving focus. Tab enters on the first enabled item, then returns to the item focused last. The next Tab leaves the toolbar.",
+					"Controls keep the keys they use: Down opens a menu, and Up and Down step a number input. Moving focus never presses a toggle or checks a segmented control item. In right-to-left text, Left and Right swap."
+				],
+				"states": [
+					{
+						"part": null,
+						"names": [
+							"disabled",
+							"orientation",
+							"disabled",
+							"orientation",
+							"orientation"
+						]
+					}
+				],
+				"events": []
+			},
+			"tooltip": {
+				"summary": "Name a control or add a short hint on hover and keyboard focus.",
+				"keys": [
+					"Tab: Focus on the trigger opens the tooltip at once; focus leaving it closes the tooltip",
+					"Escape: Closes the tooltip and leaves focus on the trigger, without closing a dialog or menu around it",
+					"Enter, Space: Presses the trigger and closes the tooltip; on a `toggleable` trigger, opens and closes it"
+				],
+				"states": [
+					{
+						"part": "TooltipTrigger",
+						"names": [
+							"open"
+						]
+					},
+					{
+						"part": "TooltipContent",
+						"names": [
+							"open",
+							"instant",
+							"payload"
+						]
+					},
+					{
+						"part": "TooltipArrow",
+						"names": [
+							"open"
+						]
+					},
+					{
+						"part": "TooltipShortcut",
+						"names": [
+							"text"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Tooltip",
+						"name": "onOpenChange",
+						"does": "Runs when the tooltip wants to open or close."
+					},
+					{
+						"part": "Tooltip",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the tooltip has finished opening or closing, after any animation."
+					},
+					{
+						"part": "Tooltip",
+						"name": "onPayloadChange",
+						"does": "Runs when the payload the content shows changes: a trigger with another payload opens the tooltip, or takes the open tooltip over, which fires no `onOpenChange`, and so does a controller's `open({ payload })` on the open tooltip."
+					}
+				]
+			},
+			"tree": {
+				"summary": "Browse a hierarchy of files, pages, or choices with expandable branches.",
+				"keys": [
+					"Down / Up Arrow: Focus the next or previous visible item.",
+					"Right Arrow: Expand a branch, or enter its first child.",
+					"Left Arrow: Collapse a branch, or focus its parent.",
+					"Home / End: Focus the first or last visible item.",
+					"Alt+Right / Alt+Left Arrow: Expand or collapse a branch and its descendants.",
+					"*: Expand sibling branches.",
+					"Enter: Select and run the item's action, or follow its link.",
+					"Space: Check the item when checkable, otherwise select it.",
+					"Shift+Down / Shift+Up Arrow: Extend a multiple selection.",
+					"Cmd+A / Ctrl+A: Select visible items in multiple selection mode.",
+					"Typing: Focus the next item whose label starts with that text.",
+					"The tree has one tab stop. Tab enters at the current page, the selected item, or the first item, then returns to the item focused last.",
+					"Option is Alt on a Mac. In right-to-left text, Left and Right swap."
+				],
+				"states": [
+					{
+						"part": "Tree",
+						"names": [
+							"mode",
+							"checkable",
+							"disabled"
+						]
+					},
+					{
+						"part": "TreeItem, TreeItemLabel, TreeItemIndicator, TreeItemCheckbox",
+						"names": [
+							"expanded",
+							"selected",
+							"checked",
+							"disabled",
+							"branch",
+							"level",
+							"current",
+							"loading",
+							"failed",
+							"pending"
+						]
+					},
+					{
+						"part": "TreeGroup",
+						"names": [
+							"expanded",
+							"level"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Tree",
+						"name": "onValueChange",
+						"does": "Runs when the selection wants to change."
+					},
+					{
+						"part": "Tree",
+						"name": "onExpandedChange",
+						"does": "Runs when branches want to expand or collapse."
+					},
+					{
+						"part": "Tree",
+						"name": "onCheckedChange",
+						"does": "Runs when checkboxes want to change."
+					},
+					{
+						"part": "Tree",
+						"name": "onAction",
+						"does": "Runs when an item is pressed or Enter is pressed on it, apart from selecting it, like opening a file."
+					},
+					{
+						"part": "Tree",
+						"name": "onHighlight",
+						"does": "Runs when the keyboard moves focus to an item, with its row among the items that show, from 0."
+					}
+				]
+			},
+			"trigger-menu": {
+				"summary": "\"Opens suggestions at the caret when you type a trigger such as @, /, or #.\"",
+				"keys": [
+					"ArrowDown, ArrowUp: Moves the highlight while the list is open; the caret stays in the field",
+					"Enter: Chooses the highlighted item. In a command's arguments, finishes once only optional ones are left",
+					"Tab: Chooses the highlighted item, or accepts an argument and moves to the next",
+					"Escape: Closes the list and dismisses the match, so typing on doesn't reopen it",
+					"Control+Space: Reopens a dismissed match with the caret in it; `shortcut` changes the key",
+					"Backspace: Past an argument's start, goes back to the previous argument",
+					"Command+Z, Control+Z: Undoes the insertion and brings back the query"
+				],
+				"states": [
+					{
+						"part": "TriggerMenuInput",
+						"names": [
+							"open",
+							"trigger"
+						]
+					},
+					{
+						"part": "TriggerMenuContent, TriggerMenuList",
+						"names": [
+							"open",
+							"trigger",
+							"query",
+							"argument",
+							"status",
+							"items"
+						]
+					},
+					{
+						"part": "TriggerMenuItem",
+						"names": [
+							"highlighted",
+							"disabled"
+						]
+					},
+					{
+						"part": "TriggerMenuItemIcon",
+						"names": [
+							"mirror"
+						]
+					},
+					{
+						"part": "TriggerMenuEmpty",
+						"names": [
+							"loading",
+							"empty",
+							"query"
+						]
+					},
+					{
+						"part": "TriggerMenuStatus",
+						"names": [
+							"open",
+							"status",
+							"loading",
+							"count",
+							"argument"
+						]
+					},
+					{
+						"part": "TriggerMenuHint",
+						"names": [
+							"argument",
+							"hint"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "TriggerMenu",
+						"name": "onOpenChange",
+						"does": "Runs when the menu wants to open or close."
+					},
+					{
+						"part": "TriggerMenu",
+						"name": "onOpenChangeComplete",
+						"does": "Runs once the menu has finished opening or closing, after any animation."
+					},
+					{
+						"part": "TriggerMenu",
+						"name": "onQueryChange",
+						"does": "Runs when the text after the trigger changes."
+					},
+					{
+						"part": "TriggerMenu",
+						"name": "onSelect",
+						"does": "Runs when an item, with every required argument, is chosen."
+					},
+					{
+						"part": "TriggerMenu",
+						"name": "onHighlight",
+						"does": "Runs when the highlight moves, with the item's index among the visible items, so a virtualized list can scroll to it."
+					},
+					{
+						"part": "TriggerMenu",
+						"name": "onDismissAttempt",
+						"does": "Runs when `dismissible` refused a dismissal made on purpose: Escape, an outside press, back or a swipe."
+					},
+					{
+						"part": "TriggerMenuItem",
+						"name": "onSelect",
+						"does": "Runs before the menu's `onSelect`."
+					}
+				]
+			},
+			"waterfall": {
+				"summary": "Show a trace or a page's requests as bars on a shared time axis, with spans that expand to show what they started.",
+				"keys": [
+					"Down / Up Arrow: Focus the next or previous row. In a cell, keep the column.",
+					"Right Arrow: On a row, expand it, or move into its first cell. In a cell, move right.",
+					"Left Arrow: In a cell, move left, then back to the row. On a row, collapse it, or focus its parent.",
+					"Home / End: Focus the first or last row. In a cell, the row's first or last cell.",
+					"Ctrl+Home / Ctrl+End: Focus the first or last row, keeping the column.",
+					"Page Up / Page Down: Move a page of rows.",
+					"Enter / Space: Select the row.",
+					"Typing: Focus the next row whose label starts with that text.",
+					"The waterfall has one tab stop. Tab enters at the selected row, or the first row, then returns to the row or cell focused last.",
+					"Command replaces Ctrl on a Mac. In right-to-left text, Left and Right swap."
+				],
+				"states": [
+					{
+						"part": "Waterfall",
+						"names": [
+							"range"
+						]
+					},
+					{
+						"part": "WaterfallAxis",
+						"names": [
+							"ticks"
+						]
+					},
+					{
+						"part": "WaterfallTick, WaterfallMark",
+						"names": [
+							"time",
+							"label",
+							"position",
+							"outside"
+						]
+					},
+					{
+						"part": "WaterfallRow, WaterfallRowHeader, WaterfallIndicator, WaterfallCell, WaterfallBar",
+						"names": [
+							"expanded",
+							"selected",
+							"branch",
+							"level"
+						]
+					}
+				],
+				"events": [
+					{
+						"part": "Waterfall",
+						"name": "onValueChange",
+						"does": "Runs when the selection wants to change."
+					},
+					{
+						"part": "Waterfall",
+						"name": "onExpandedChange",
+						"does": "Runs when spans want to expand or collapse."
+					},
+					{
+						"part": "Waterfall",
+						"name": "onHighlight",
+						"does": "Runs when the keyboard moves focus to a row, with its place among the rows that show, from 0."
+					}
+				]
+			}
+		},
+		"gaps": [
+			{
+				"names": [
+					"toolbar"
+				],
+				"need": "Use grouped tools with one tab stop",
+				"partly": false
+			},
+			{
+				"names": [
+					"resizable"
+				],
+				"need": "Resize two areas against each other",
+				"partly": false
+			},
+			{
+				"names": [
+					"preferences"
+				],
+				"need": "Keep a display preference",
+				"partly": false
+			},
+			{
+				"names": [
+					"bindDrag",
+					"createConnect",
+					"createLasso",
+					"createArea"
+				],
+				"need": "Drag on a canvas, connect, draw or select an area",
+				"partly": false
+			},
+			{
+				"names": [
+					"field",
+					"label"
+				],
+				"need": "around a control PLUS has no field for, such as a list that stays open,",
+				"partly": true
+			},
+			{
+				"names": [
+					"listbox"
+				],
+				"need": "one that stays open",
+				"partly": true
+			},
+			{
+				"names": [
+					"MenuContextTrigger"
+				],
+				"need": "no PLUS menu opens on a right-click",
+				"partly": true
+			},
+			{
+				"names": [
+					"ToggleGroup"
+				],
+				"need": "several at once",
+				"partly": true
+			},
+			{
+				"names": [
+					"trigger-menu"
+				],
+				"need": "in any other text,",
+				"partly": true
+			}
+		]
 	}
 }
