@@ -1,15 +1,17 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { isComposing } from '@ui-sdk/core';
+import { DatePicker as SdkDatePicker, createDatePickerController } from '@ui-sdk/react/date-picker';
 import { Radio as SdkRadio, RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Popup from '@/components/containers/Popup/Popup';
 import { FieldBox } from '@/lib/field';
+import { renderTrigger } from '@/lib/overlay';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
-import Calendar from '../_internal/Calendar';
+import Calendar, { CALENDAR_OPTIONS, PickerCalendar } from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import OptionRow from '@/lib/menu/OptionRow';
 import clearLabel from '../_internal/clearLabel';
-import { formatDisplay, formatIso, outOfBounds, parseDate, parseTyped, sameDay } from '../_internal/dates';
+import { formatDisplay, parseDate, readTyped, toIso } from '../_internal/dates';
 import { Button } from '../../buttons/Button/Button';
 import { FilterButton } from '../../buttons/FilterButton/FilterButton';
 import { IconButton } from '../../buttons/IconButton/IconButton';
@@ -20,9 +22,6 @@ import './DatePicker.scss';
 
 /** Joins a range's two ends in the field: "10/19/2026 – 10/23/2026". */
 const RANGE_JOIN = ' – ';
-
-/** Local midnight of a date. */
-const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
 /** Shifts a local date by `days`. */
 const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
@@ -35,68 +34,43 @@ const DEFAULT_PRESETS = [
     { id: 'last-30-days', label: 'Last 30 days', range: (ref) => [addDays(ref, -29), ref] },
 ];
 
-const presetKey = (preset) => preset.id ?? preset.label;
-
-const isRangeOutOfBounds = (rangeToCheck, minDate, maxDate) => {
-    const [start, end] = Array.isArray(rangeToCheck) ? rangeToCheck : [null, null];
-    if (!start && !end) return false;
-    if (!start || !end || start > end) return true;
-    return outOfBounds(start, minDate, maxDate) || outOfBounds(end, minDate, maxDate);
+/** A pair of ISO days; either end may be null. */
+const toPair = (value) => {
+    const [start, end] = Array.isArray(value) ? value : [value, null];
+    return [toIso(start), toIso(end)];
 };
+const EMPTY = [null, null];
+const samePair = ([a, b], [c, d]) => a === c && b === d;
 
-const resolvePresetRange = (preset, refDate) => {
-    if (typeof preset.range === 'function') {
-        const [start, end] = preset.range(refDate) ?? [null, null];
-        return [parseDate(start), parseDate(end)];
-    }
-    const [start, end] = Array.isArray(preset.value) ? preset.value : [null, null];
-    return [parseDate(start), parseDate(end)];
-};
+/** Why ui-sdk is asked to clear when only a first day picked alone should go. */
+const DROP_FIRST_DAY = 'reset';
 
-const matchesPresetRange = (preset, current, refDate) => {
-    const [pStart, pEnd] = resolvePresetRange(preset, refDate);
-    const [cStart, cEnd] = current;
-    if (!pStart && !pEnd) return !cStart && !cEnd;
-    return sameDay(pStart, cStart) && sameDay(pEnd, cEnd);
-};
+/** The value a `value` prop stands for: an ISO day or null, or a range's two ends. */
+const fromValue = (value, range) => (range ? toPair(value) : toIso(Array.isArray(value) ? value[0] : value));
 
-/**
- * The text a value shows in the field.
- *
- * @param {Date|null|Array<Date|null>} picked
- * @returns {string}
- */
+/** The text a value shows in the field. */
 const display = (picked) => {
     if (!Array.isArray(picked)) return formatDisplay(picked);
-    const [start, end] = picked;
-    if (!start && !end) return '';
-    return `${formatDisplay(start)}${RANGE_JOIN}${formatDisplay(end)}`.trim();
+    return picked.some(Boolean) ? picked.map(formatDisplay).join(RANGE_JOIN).trim() : '';
 };
 
-/**
- * The value a `value` prop stands for: a Date, or a range's two ends.
- *
- * @param {string|string[]|undefined} value
- * @param {boolean} range
- * @returns {Date|null|Array<Date|null>}
- */
-const fromValue = (value, range) => {
-    if (!range) return parseDate(Array.isArray(value) ? value[0] : value);
-    const [start, end] = Array.isArray(value) ? value : [value, null];
-    return [parseDate(start), parseDate(end)];
-};
+/** A typed range's one or two dates. With slashes any dash joins them; without, a hyphen may be part of a date. */
+const splitRange = (text) => text.split(text.includes('/') ? /\s*[–—-]\s*/ : /\s*[–—]\s*|\s+-\s+/);
 
 /**
  * DatePicker — a date field that opens a month calendar (Figma `DatePicker`).
  *
  * Built from the shared parts: the field is `FieldBox` with the calendar icon in
- * Trailing, and the calendar is the shared `Calendar` on the `_Listbox`
- * surface, which DateTimePicker opens too.
+ * Trailing, and the calendar is the shared month grid on the `_Listbox`
+ * surface, which DateTimePicker opens too. ui-sdk's date picker holds the value,
+ * the bounds and the month.
  *
- * - **Typing:** the field takes MM/DD/YYYY (and, with `range`, two dates
- *   joined by a dash). It is checked when you press Enter or leave the field:
- *   a real day inside `minDate`…`maxDate` is picked, anything else is kept as
- *   typed and marked invalid, and `onChange` is not called.
+ * - **Typing:** the field takes a date with its full year, month first:
+ *   10/21/2026, 10-21-2026, 10212026, 2026-10-21 or Oct 21, 2026 (and, with
+ *   `range`, two dates joined by a dash), and shows MM/DD/YYYY. It is checked
+ *   when you press Enter or leave the field: a real day inside
+ *   `minDate`…`maxDate` is picked, anything else is kept as typed and marked
+ *   invalid, and `onChange` is not called.
  * - **Form value:** the field shows the text as typed, but `name` belongs to a
  *   hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with
  *   `range`), empty until a day is accepted.
@@ -112,11 +86,18 @@ const fromValue = (value, range) => {
  *   (or as `calendarAlign` asks), and flips above with the same gap when there
  *   is no room below.
  *
+ * - **Agents:** the field, or the filter trigger, is one entry under its own
+ *   name, whose value is ISO. An agent sets, clears and opens it, and is refused
+ *   while the person is typing a date. The presets popup's draft is the person's.
+ *   While the field shows one end of a range, or text that is no date, the agent
+ *   gets the field's Clear button instead.
+ *
  * Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`,
  * `data-*`) go to the input, which is the control a screen reader lands on.
  * `label` does not name the plain field: it is the filter trigger's text and
  * turns DatePicker into the filter popup. Name a plain field with `aria-label`,
- * or a visible label tied to it with `htmlFor` and the field's `id`.
+ * or a visible label tied to it with `htmlFor` and the field's `id`. A filter takes only the `data-*`
+ * ones, on its trigger.
  *
  * @param {object} props
  * @returns {JSX.Element}
@@ -132,7 +113,7 @@ presets = false,
 label,
 trigger,
 placement = 'bottom-start',
-today,
+today: todayProp,
 lookBack,
 spacing = 'default',
 disabled = false,
@@ -158,79 +139,79 @@ style,
     const hasPresets = Boolean(presets);
     const isFilterMode = Boolean(label || trigger);
     const effectiveRange = range || hasPresets || isFilterMode;
-    const todayDate = useMemo(() => startOfDay(parseDate(today) || new Date()), [today]);
     const shouldLookBack = lookBack !== undefined ? lookBack : (hasPresets || isFilterMode);
-    const effectiveMaxDate = maxDate !== undefined ? maxDate : (shouldLookBack ? todayDate : undefined);
 
-    const resolvedPresets = useMemo(() => {
-        if (Array.isArray(presets)) return presets;
-        if (hasPresets || isFilterMode) return DEFAULT_PRESETS;
-        return [];
-    }, [presets, hasPresets, isFilterMode]);
+    const today = toIso(todayProp) ?? toIso(new Date());
+    const min = toIso(minDate);
+    const max = maxDate !== undefined ? toIso(maxDate) : (shouldLookBack ? today : null);
+    const allowed = (iso) => Boolean(iso) && !(min && iso < min) && !(max && iso > max);
+    const allowedPair = ([start, end]) => allowed(start) && allowed(end) && start <= end;
+
+    const presetList = Array.isArray(presets) ? presets : (hasPresets || isFilterMode ? DEFAULT_PRESETS : []);
+    const rows = presetList.map((preset) => {
+        const days = toPair((typeof preset.range === 'function' ? preset.range(parseDate(today)) : preset.value) ?? EMPTY);
+        return { key: preset.id ?? preset.label, label: preset.label, days, disabled: days.some(Boolean) && !allowedPair(days) };
+    });
+    /** The preset a range is, if it is one that can be picked. */
+    const presetOf = (days) => rows.find((row) => !row.disabled && samePair(row.days, days))?.key ?? null;
 
     const interactive = !disabled && !readOnly;
 
-    const isPresetDisabled = useCallback((preset) => (
-        isRangeOutOfBounds(resolvePresetRange(preset, todayDate), minDate, effectiveMaxDate)
-    ), [todayDate, minDate, effectiveMaxDate]);
-
     const initialValue = value !== undefined ? value : defaultValue;
     const [picked, setPicked] = useState(() => fromValue(initialValue, effectiveRange));
-    const [text, setText] = useState(() => display(fromValue(initialValue, effectiveRange)));
-    const [typedInvalid, setTypedInvalid] = useState(false);
+    // What a person typed that is not picked yet: `{ text, invalid }`, or null.
+    const [typed, setTyped] = useState(null);
+    const text = typed?.text ?? display(picked);
+    const hasPicked = Array.isArray(picked) ? picked.some(Boolean) : Boolean(picked);
     const [open, setOpen] = useState(false);
-    const firstDay = (current) => (Array.isArray(current) ? current[0] || current[1] : current);
-    const [viewDate, setViewDate] = useState(() => firstDay(fromValue(initialValue, effectiveRange)) || todayDate);
 
-    // Draft range & preset state used when the popup has presets and Clear/Apply actions.
-    const [draft, setDraft] = useState(() => (Array.isArray(picked) ? picked : [null, null]));
-    const [draftPreset, setDraftPreset] = useState(() => {
-        if (!resolvedPresets.length) return null;
-        const initialRange = Array.isArray(picked) ? picked : [null, null];
-        const match = resolvedPresets.find((preset) => (
-            !isRangeOutOfBounds(resolvePresetRange(preset, todayDate), minDate, effectiveMaxDate)
-            && matchesPresetRange(preset, initialRange, todayDate)
-        ));
-        return match ? presetKey(match) : null;
-    });
+    // With presets, a range waits here for Apply: its days, its preset and the month on show.
+    const draftOf = (days) => ({ days, preset: presetOf(days), month: (days[0] || days[1] || today).slice(0, 7) });
+    const [draft, setDraft] = useState(() => (rows.length ? draftOf(picked) : null));
+    // Its calendar keeps a half-picked range of its own; a new key drops it when
+    // the draft is replaced from outside the calendar.
+    const [calendarKey, setCalendarKey] = useState(0);
+    const replaceDraft = (next) => {
+        setCalendarKey((key) => key + 1);
+        setDraft((current) => ({ ...current, ...next }));
+    };
 
     const fieldRef = useRef(null);
     const inputRef = useRef(null);
+    const [picker] = useState(createDatePickerController);
+    // Whether ui-sdk has reported a person's pick since the calendar opened.
+    const changed = useRef(false);
 
     const valueKey = Array.isArray(value) ? value.join('|') : value;
     useEffect(() => {
         if (value === undefined) return;
-        const next = fromValue(value, effectiveRange);
-        setPicked(next);
-        setText(display(next));
-        setTypedInvalid(false);
-        if (firstDay(next)) setViewDate(firstDay(next));
+        setPicked(fromValue(value, effectiveRange));
+        setTyped(null);
     }, [valueKey, effectiveRange]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const syncDraftFromApplied = useCallback((source) => {
-        const appliedRange = Array.isArray(source) ? source : [null, null];
-        setDraft(appliedRange);
-        const match = resolvedPresets.find((preset) => (
-            !isPresetDisabled(preset) && matchesPresetRange(preset, appliedRange, todayDate)
-        ));
-        setDraftPreset(match ? presetKey(match) : null);
-        setViewDate(firstDay(appliedRange) || todayDate);
-    }, [isPresetDisabled, resolvedPresets, todayDate]);
+    const isOpen = interactive && open;
+    // A first day picked alone goes with the calendar. Clearing drops it whatever
+    // the range is, one outside the bounds too; the range stays, see `onValueChange`.
+    useEffect(() => {
+        picker.clear({ reason: DROP_FIRST_DAY });
+    }, [isOpen, picker]);
 
-    const handlePopupToggle = useCallback((nextOpen) => {
-        if (nextOpen) {
-            if (!interactive) return;
-            syncDraftFromApplied(picked);
-        }
-        setOpen(Boolean(nextOpen));
-    }, [interactive, picked, syncDraftFromApplied]);
+    // The open calendar turns to the date the field holds, whether the page, a
+    // person or an agent set it.
+    useLayoutEffect(() => {
+        const day = Array.isArray(picked) ? picked[0] || picked[1] : picked;
+        if (!isOpen || !day) return;
+        const month = day.slice(0, 7);
+        picker.setMonth(month);
+        setDraft((current) => current && { ...current, month });
+    }, [picked, isOpen, picker]);
 
     const close = useCallback(() => setOpen(false), []);
 
     const openCalendar = () => {
         if (!interactive || open) return;
-        if (resolvedPresets.length) syncDraftFromApplied(picked);
-        else setViewDate(firstDay(picked) || todayDate);
+        if (rows.length) setDraft(draftOf(picked));
+        changed.current = false;
         setOpen(true);
     };
 
@@ -238,9 +219,8 @@ style,
     const commit = (next) => {
         if (!interactive) return;
         setPicked(next);
-        setText(display(next));
-        setTypedInvalid(false);
-        const out = Array.isArray(next) ? next.map((date) => (date ? formatIso(date) : null)) : formatIso(next);
+        setTyped(null);
+        const out = Array.isArray(next) ? [...next] : next ?? '';
         onValueChange?.(out);
         onChange?.(out);
     };
@@ -249,99 +229,92 @@ style,
     const commitText = () => {
         if (!interactive || text === display(picked)) return;
         if (!text.trim()) {
-            commit(effectiveRange ? [null, null] : null);
+            commit(effectiveRange ? EMPTY : null);
             return;
         }
-        const allowed = (date) => date && !outOfBounds(date, minDate, effectiveMaxDate);
-        if (effectiveRange) {
-            const [first, second = ''] = text.split(/\s*[–—-]\s*/);
-            const start = parseTyped(first);
-            const end = second.trim() ? parseTyped(second) : null;
-            const ok = allowed(start) && (!second.trim() || (allowed(end) && end >= start));
-            if (!ok) { setTypedInvalid(true); return; }
-            commit([start, end]);
-            setViewDate(start);
+        if (!effectiveRange) {
+            const day = readTyped(text);
+            if (allowed(day)) commit(day); else setTyped({ text, invalid: true });
             return;
         }
-        const date = parseTyped(text);
-        if (!allowed(date)) { setTypedInvalid(true); return; }
-        commit(date);
-        setViewDate(date);
+        const [first, second = ''] = splitRange(text);
+        const start = readTyped(first);
+        const end = readTyped(second);
+        const ok = second.trim() ? allowedPair([start, end]) : allowed(start);
+        if (ok) commit([start, end]); else setTyped({ text, invalid: true });
     };
 
-    // A finished pick: the field takes it and the popup closes.
-    const pick = (next) => {
-        if (!interactive || !next) return;
-        commit(next);
-        setOpen(false);
-    };
-
-    // With presets, a pick waits in the draft for Apply.
-    const draftRange = (nextRange) => {
+    const clear = () => {
         if (!interactive) return;
-        setDraft(nextRange);
-        const match = resolvedPresets.find((preset) => (
-            !isPresetDisabled(preset) && matchesPresetRange(preset, nextRange, todayDate)
-        ));
-        setDraftPreset(match ? presetKey(match) : null);
+        // ui-sdk reports a value it holds; a lone first or last day is held only here.
+        if (picker.clear()) return;
+        if (hasPicked) commit(effectiveRange ? EMPTY : null); else setTyped(null);
     };
 
-    // The calendar keeps a half-picked range of its own; a new key drops it when
-    // the draft or the value is replaced from outside the calendar.
-    const [calendarKey, setCalendarKey] = useState(0);
-    const resetCalendar = () => setCalendarKey((key) => key + 1);
-
-    const calendarProps = {
-        size: 24,
-        'aria-label': props['aria-label'] || label || (effectiveRange ? 'Choose dates' : 'Choose a date'),
-        month: formatIso(viewDate).slice(0, 7),
-        onMonthChange: (month) => setViewDate(parseDate(`${month}-01`)),
-        min: formatIso(parseDate(minDate)) || undefined,
-        max: formatIso(parseDate(effectiveMaxDate)) || undefined,
-    };
-    const isoRange = ([start, end]) => (start && end ? [formatIso(start), formatIso(end)] : null);
-
-    const selectPreset = (preset) => {
-        if (!interactive || !preset || isPresetDisabled(preset)) return;
-        const nextRange = resolvePresetRange(preset, todayDate);
-        resetCalendar();
-        setDraft(nextRange);
-        setDraftPreset(presetKey(preset));
-        setViewDate(nextRange[1] || nextRange[0] || todayDate);
+    // What ui-sdk holds: a range only once it has both ends.
+    const held = effectiveRange && !picked.every(Boolean) ? null : picked;
+    // The field shows something ui-sdk doesn't hold: one end of a range, or text
+    // that is no date. ui-sdk would tell an agent it is already clear, so the
+    // agent gets the field's own Clear button instead, once the person is done typing.
+    const leftOver = interactive && !held && Boolean(text);
+    const pickerHidden = leftOver ? '' : props['data-agent-hidden'];
+    const clearMarks = {
+        'data-agent-hidden': leftOver && (typed?.invalid ?? true) ? props['data-agent-hidden'] : '',
+        'data-agent-confirm': props['data-agent-confirm'],
     };
 
-    const handleDraftClear = () => {
-        if (!interactive) return;
-        resetCalendar();
-        setDraft([null, null]);
-        setDraftPreset(null);
-        commit([null, null]);
-    };
-
-    const [rangeStart, rangeEnd] = Array.isArray(picked) ? picked : [null, null];
-    const [draftStart, draftEnd] = draft;
-    const hasDraftEnds = Boolean(draftStart && draftEnd);
-    const isEmptyPresetSelected = Boolean(draftPreset && resolvedPresets.some((preset) => {
-        if (presetKey(preset) !== draftPreset || isPresetDisabled(preset)) return false;
-        const [start, end] = resolvePresetRange(preset, todayDate);
-        return !start && !end;
-    }));
-    const canApply = interactive && (
-        (hasDraftEnds && !isRangeOutOfBounds(draft, minDate, effectiveMaxDate))
-        || (isEmptyPresetSelected && Boolean(rangeStart || rangeEnd))
-    );
-
-    const handleDraftApply = () => {
-        if (!interactive || !canApply || isRangeOutOfBounds(draft, minDate, effectiveMaxDate)) return;
-        commit(draft);
-        setOpen(false);
+    /**
+     * ui-sdk's date picker: the value an agent reads and sets by the field's name,
+     * and the calendar's days, bounds and month. The text, the popup's focus and
+     * the draft that waits for Apply are PLUS's.
+     */
+    const pickerProps = {
+        ...CALENDAR_OPTIONS,
+        mode: effectiveRange ? 'range' : 'single',
+        value: held,
+        onValueChange: (next, details) => {
+            if (details.reason === DROP_FIRST_DAY) {
+                details.cancel();
+                return;
+            }
+            // An agent waits while the person is still typing a date.
+            if (details.source === 'agent' && document.activeElement === inputRef.current && text !== display(picked)) {
+                details.cancel();
+                return;
+            }
+            changed.current = details.source !== 'agent';
+            const taken = effectiveRange ? next ?? EMPTY : next;
+            commit(taken);
+            if (rows.length) replaceDraft(draftOf(taken));
+            // A pick closes the calendar, an agent's too. The presets popup stays, on the dates it set.
+            else if (details.source === 'agent') setOpen(false);
+        },
+        onMonthChange: (month, { source }) => {
+            if (rows.length && source === 'agent') setDraft((current) => ({ ...current, month }));
+        },
+        open: isOpen,
+        onOpenChange: (next, { reason }) => {
+            if (next) {
+                openCalendar();
+                return;
+            }
+            // Pressing the day already picked is a pick too, which ui-sdk leaves unsaid.
+            if (reason === 'item-press' && !changed.current) commit(picked);
+            setOpen(false);
+        },
+        min: min ?? undefined,
+        max: max ?? undefined,
+        today,
+        disabled,
+        readOnly,
+        controller: picker,
     };
 
     const handleKeyDown = (event) => {
         if (isComposing(event)) return;
         if (event.key === 'Enter') {
             event.preventDefault();
-            if (interactive) commitText();
+            commitText();
             setOpen(false);
         } else if (event.key === 'Escape') {
             if (open) event.preventDefault();
@@ -360,114 +333,114 @@ style,
 
     // The field keeps the typed text; a form submits the accepted day as ISO.
     const formValue = Array.isArray(picked)
-        ? (rangeStart || rangeEnd ? `${rangeStart ? formatIso(rangeStart) : ''}/${rangeEnd ? formatIso(rangeEnd) : ''}` : '')
-        : (picked ? formatIso(picked) : '');
+        ? (hasPicked ? picked.map((day) => day ?? '').join('/') : '')
+        : (picked ?? '');
 
-    const invalid = invalidProp || typedInvalid;
-    const hasPicked = Array.isArray(picked) ? Boolean(rangeStart || rangeEnd) : Boolean(picked);
+    const invalid = invalidProp || Boolean(typed?.invalid);
     const hasValue = hasPicked || Boolean(text);
     const clearName = clearLabel(props['aria-label'], effectiveRange ? 'dates' : 'date');
 
-    const clear = () => {
-        if (!interactive) return;
-        resetCalendar();
-        if (!hasPicked) {
-            setText('');
-            setTypedInvalid(false);
-            return;
-        }
-        commit(effectiveRange ? [null, null] : null);
+    const selectPreset = (row) => {
+        if (!interactive || !row || row.disabled) return;
+        const [start, end] = row.days;
+        replaceDraft({ days: row.days, preset: row.key, month: (end || start || today).slice(0, 7) });
     };
 
-    const presetRangePopupContent = (
-        <div className="plus-date-range-popup__layout">
-            <SdkRadioGroup
-                className="plus-date-range-popup__presets"
-                aria-label="Date range presets"
-                value={draftPreset ?? null}
-                disabled={disabled}
-                readOnly={readOnly}
-                onValueChange={(nextValue) => {
-                    const match = resolvedPresets.find((preset) => presetKey(preset) === nextValue);
-                    if (match) selectPreset(match);
-                }}
-            >
-                {resolvedPresets.map((preset) => {
-                    const key = presetKey(preset);
-                    const isSelected = draftPreset === key;
-                    const presetDisabled = isPresetDisabled(preset);
-                    return (
-                        <SdkRadio
-                            key={key}
-                            value={key}
-                            disabled={disabled || presetDisabled}
-                            className={[
-                                'plus-option-row',
-                                'plus-date-range-popup__preset',
-                                isSelected && 'is-selected',
-                                presetDisabled && 'is-disabled',
-                            ].filter(Boolean).join(' ')}
-                            onKeyDown={(event) => {
-                                if (event.key === 'Enter' && !presetDisabled && interactive) {
-                                    event.preventDefault();
-                                    selectPreset(preset);
-                                }
+    const presetPopup = () => {
+        const canApply = interactive && (allowedPair(draft.days)
+            // "All time" empties a filter that has days.
+            || (hasPicked && rows.some((row) => row.key === draft.preset && !row.days.some(Boolean))));
+        return (
+            <div className="plus-date-range-popup__layout">
+                <SdkRadioGroup
+                    className="plus-date-range-popup__presets"
+                    aria-label="Date range presets"
+                    value={draft.preset}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    onValueChange={(key) => selectPreset(rows.find((row) => row.key === key))}
+                >
+                    {rows.map((row) => {
+                        const isSelected = draft.preset === row.key;
+                        return (
+                            <SdkRadio
+                                key={row.key}
+                                value={row.key}
+                                disabled={disabled || row.disabled}
+                                className={[
+                                    'plus-option-row',
+                                    'plus-date-range-popup__preset',
+                                    isSelected && 'is-selected',
+                                    row.disabled && 'is-disabled',
+                                ].filter(Boolean).join(' ')}
+                                onKeyDown={(event) => {
+                                    if (event.key === 'Enter' && !row.disabled && interactive) {
+                                        event.preventDefault();
+                                        selectPreset(row);
+                                    }
+                                }}
+                            >
+                                <span className="plus-option-row-content">
+                                    <span className="plus-option-row-label">{row.label}</span>
+                                </span>
+                                <OptionRow.Trailing selected={isSelected} />
+                            </SdkRadio>
+                        );
+                    })}
+                </SdkRadioGroup>
+                <div className="plus-date-range-popup__divider" aria-hidden="true" />
+                <div className="plus-date-range-popup__calendar">
+                    <Calendar
+                        key={calendarKey}
+                        size={24}
+                        aria-label={props['aria-label'] || label || 'Choose dates'}
+                        mode="range"
+                        today={today}
+                        min={min ?? undefined}
+                        max={max ?? undefined}
+                        month={draft.month}
+                        onMonthChange={(month) => setDraft((current) => ({ ...current, month }))}
+                        value={draft.days.every(Boolean) ? draft.days : null}
+                        onAnchorChange={(start) => {
+                            if (start) setDraft((current) => ({ ...current, days: EMPTY, preset: null }));
+                        }}
+                        onValueChange={(days) => setDraft((current) => ({ ...current, days, preset: presetOf(days) }))}
+                    />
+                    <div className="plus-date-range-popup__footer">
+                        <Button
+                            appearance="subtle"
+                            spacing="compact"
+                            onClick={() => {
+                                replaceDraft({ days: EMPTY, preset: null });
+                                commit(EMPTY);
                             }}
                         >
-                            <span className="plus-option-row-content">
-                                <span className="plus-option-row-label">{preset.label}</span>
-                            </span>
-                            <OptionRow.Trailing selected={isSelected} />
-                        </SdkRadio>
-                    );
-                })}
-            </SdkRadioGroup>
-            <div className="plus-date-range-popup__divider" aria-hidden="true" />
-            <div className="plus-date-range-popup__calendar">
-                <Calendar
-                    key={calendarKey}
-                    {...calendarProps}
-                    mode="range"
-                    value={isoRange(draft)}
-                    onAnchorChange={(start) => {
-                        if (!start) return;
-                        setDraft([null, null]);
-                        setDraftPreset(null);
-                    }}
-                    onValueChange={(value) => draftRange(value.map(parseDate))}
-                />
-                <div className="plus-date-range-popup__footer">
-                    <Button
-                        appearance="subtle"
-                        spacing="compact"
-                        onClick={handleDraftClear}
-                    >
-                        Clear
-                    </Button>
-                    <Button
-                        appearance="primary"
-                        spacing="compact"
-                        disabled={!canApply}
-                        onClick={handleDraftApply}
-                    >
-                        Apply
-                    </Button>
+                            Clear
+                        </Button>
+                        <Button
+                            appearance="primary"
+                            spacing="compact"
+                            disabled={!canApply}
+                            onClick={() => {
+                                commit(draft.days);
+                                setOpen(false);
+                            }}
+                        >
+                            Apply
+                        </Button>
+                    </div>
                 </div>
             </div>
-        </div>
-    );
-
-    const isOpen = interactive && open;
+        );
+    };
 
     if (isFilterMode) {
-        const appliedPreset = resolvedPresets.find((preset) => matchesPresetRange(preset, [rangeStart, rangeEnd], todayDate));
-        const summaryText = rangeStart && rangeEnd
-            ? (appliedPreset ? appliedPreset.label : `${formatDisplay(rangeStart)}${RANGE_JOIN}${formatDisplay(rangeEnd)}`)
-            : (appliedPreset?.label ?? 'All time');
+        const applied = rows.find((row) => samePair(row.days, picked))?.label;
+        const summaryText = applied ?? (picked.every(Boolean) ? display(picked) : 'All time');
 
         let triggerNode;
         if (typeof trigger === 'function') {
-            triggerNode = trigger({ open: isOpen, value: [rangeStart, rangeEnd], summary: summaryText });
+            triggerNode = trigger({ open: isOpen, value: picked.map(parseDate), summary: summaryText });
         } else if (trigger) {
             triggerNode = trigger;
         } else {
@@ -482,13 +455,19 @@ style,
             );
         }
 
+        // The trigger is the picker here, so `data-*` props land on it.
+        const marks = Object.fromEntries(Object.entries(props).filter(([key]) => key.startsWith('data-')));
+
         return (
             <Popup
-                trigger={triggerNode}
+                data-agent-hidden=""
+                trigger={isValidElement(triggerNode)
+                    ? <SdkDatePicker {...pickerProps} {...marks} data-agent-hidden={pickerHidden} render={renderTrigger(triggerNode)}>{null}</SdkDatePicker>
+                    : triggerNode}
                 label={label || 'Choose dates'}
                 placement={placement}
                 open={isOpen}
-                onOpenChange={handlePopupToggle}
+                onOpenChange={(next) => (next ? openCalendar() : setOpen(false))}
                 container={container}
                 id={popupId}
                 className={['plus-date-range-popup', className].filter(Boolean).join(' ')}
@@ -496,12 +475,14 @@ style,
                 // preset; a keyboard open moves focus in, where the ring is the cue.
                 initialFocus={(openType) => openType === 'keyboard'}
             >
-                {presetRangePopupContent}
+                {presetPopup()}
             </Popup>
         );
     }
 
-    return (
+    // ui-sdk's root is the input, so its name and its `data-agent-*` marks are the picker's.
+    // The page's props go on it here: ui-sdk's root keeps some for itself, `required` and `form` among them.
+    const field = ({ children: _none, ...root }) => (
         <>
             <FieldBox
                 ref={fieldRef}
@@ -524,6 +505,7 @@ style,
                                 spacing={spacing}
                                 tabIndex={-1}
                                 className="plus-field-clear"
+                                {...clearMarks}
                                 onMouseDown={pressKeepsFocus}
                                 onClick={() => {
                                     clear();
@@ -546,9 +528,12 @@ style,
                     </>
                 )}
             >
+                {/* Not ui-sdk's `DatePickerInput`: that takes one date per input, and reads a half-typed year. */}
                 <input
+                    {...root}
                     {...props}
-                    ref={inputRef}
+                    ref={root.ref}
+                    data-agent-hidden={pickerHidden}
                     type="text"
                     id={fieldId}
                     className="plus-field__control plus-date-picker__input"
@@ -565,9 +550,7 @@ style,
                     aria-readonly={readOnly || undefined}
                     onClick={openCalendar}
                     onChange={(event) => {
-                        if (!interactive) return;
-                        setText(event.target.value);
-                        setTypedInvalid(false);
+                        if (interactive) setTyped({ text: event.target.value, invalid: false });
                     }}
                     onKeyDown={handleKeyDown}
                     onFocus={onFocus}
@@ -575,6 +558,7 @@ style,
                 />
                 {name && <input type="hidden" name={name} value={formValue} disabled={disabled} />}
             </FieldBox>
+            {/* Not ui-sdk's `DatePickerContent`: that moves focus into the days, away from a person typing. */}
             <AnchoredListboxSurface
                 open={isOpen}
                 anchorRef={fieldRef}
@@ -586,36 +570,21 @@ style,
                 id={popupId}
                 role="dialog"
                 aria-label={effectiveRange ? 'Choose dates' : 'Choose a date'}
-                className={resolvedPresets.length ? 'plus-date-popup plus-date-range-popup' : 'plus-date-popup'}
+                className={rows.length ? 'plus-date-popup plus-date-range-popup' : 'plus-date-popup'}
+                // The preset popup holds a draft, which is the person's: an agent sets the dates on the field.
+                // The plain one holds the picker's own days, so hiding it would hide the field.
+                data-agent-hidden={rows.length ? '' : pickerHidden}
             >
-                {resolvedPresets.length ? presetRangePopupContent : (
+                {rows.length ? presetPopup() : (
                     <>
-                        {effectiveRange ? (
-                            <Calendar
-                                key={calendarKey}
-                                {...calendarProps}
-                                mode="range"
-                                value={isoRange([rangeStart, rangeEnd])}
-                                onValueChange={(value) => pick(value.map(parseDate))}
-                            />
-                        ) : (
-                            // Pressing the day already picked clears it in the calendar; here it is a pick again.
-                            <Calendar
-                                {...calendarProps}
-                                value={picked ? formatIso(picked) : null}
-                                deselectable
-                                onValueChange={(value, { source }) => {
-                                    if (!value && source === 'agent') clear();
-                                    else pick(value ? parseDate(value) : picked);
-                                }}
-                            />
-                        )}
-                        {hasValue && interactive && (
+                        <PickerCalendar size={24} />
+                        {hasValue && (
                             <div className="plus-listbox-footer">
                                 <div className="plus-listbox-footer-actions">
                                     <Button
                                         appearance="subtle"
                                         spacing="compact"
+                                        {...clearMarks}
                                         onClick={() => {
                                             clear();
                                             setOpen(false);
@@ -631,6 +600,8 @@ style,
             </AnchoredListboxSurface>
         </>
     );
+
+    return <SdkDatePicker {...pickerProps} ref={inputRef} render={field} />;
 };
 
 DatePicker.propTypes = {
@@ -662,7 +633,7 @@ DatePicker.propTypes = {
     trigger: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
     /** Popup placement relative to a filter trigger. */
     placement: PropTypes.oneOf(['bottom-start', 'bottom-end']),
-    /** Reference date used for relative presets and `lookBack`; defaults to today. */
+    /** The day that counts as today, for presets and `lookBack`. The calendar marks it, and Tab lands on it in the days until a day is picked. Defaults to the computer's own date. */
     today: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     /** Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. */
     lookBack: PropTypes.bool,
