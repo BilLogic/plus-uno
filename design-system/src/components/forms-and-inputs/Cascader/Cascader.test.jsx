@@ -427,6 +427,28 @@ describe('Cascader', () => {
             await waitFor(() => expect(trigger).toHaveFocus());
         });
 
+        it('ArrowDown on the field goes back to the first column of an open menu', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            const trigger = screen.getByRole('combobox', { name: 'Region' });
+            await user.click(trigger);
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Scotland' })).toHaveFocus());
+            await user.keyboard('{ArrowRight}');
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Edinburgh' })).toHaveFocus());
+            act(() => trigger.focus());
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Scotland' })).toHaveFocus());
+        });
+
+        it('keeps focus on the field when there is nothing to choose', async () => {
+            const user = userEvent.setup();
+            render(<Harness options={[]} />);
+            const trigger = screen.getByRole('combobox', { name: 'Region' });
+            await user.click(trigger);
+            await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+            expect(trigger).toHaveFocus();
+        });
+
         it('Escape closes and returns focus to the field', async () => {
             const user = userEvent.setup();
             render(<Harness />);
