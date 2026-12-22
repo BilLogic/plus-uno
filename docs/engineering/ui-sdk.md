@@ -174,7 +174,9 @@ and `tableBehavior.js`, beside their components.
 Reviewed against ui-sdk `0.1.0-beta.26`.
 
 `.claude/skills/ui-sdk` links to the skill inside the installed `@ui-sdk/core`, so
-`npm ci` brings it and an update moves it. With another version installed,
+`npm ci` brings it and an update moves it. `package.json` accepts newer versions,
+and each release arrives within a week as its own Dependabot pull request
+(`.github/dependabot.yml`, group `ui-sdk`). With another version installed,
 `npm run check:skill-surfaces` fails and prints these steps:
 
 1. Read what changed:
