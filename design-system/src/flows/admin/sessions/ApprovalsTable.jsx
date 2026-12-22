@@ -752,6 +752,8 @@ const ApprovalsTable = ({
             // Undo with a countdown: the excuse is reported when it ends or the Flag is dismissed.
             timer: true,
             onDismiss: commitExcused,
+            // Dismissing it early makes the decision final, so an agent is refused that too.
+            'data-agent-confirm': `Makes the decision on ${request.name}’s call-off final`,
         };
     });
 

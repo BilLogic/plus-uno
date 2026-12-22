@@ -87,17 +87,33 @@ describe('data-agent-confirm survives', () => {
         expect(onSend).toHaveBeenCalledTimes(1);
     });
 
-    it.each(['normal', 'success'])('Flag (%s): on one action', (appearance) => {
+    it.each(['normal', 'success'])('Flag (%s): on one action, leaving the others free', async (appearance) => {
+        const agent = createAgent();
+        const onUndo = vi.fn();
+        const onOpen = vi.fn();
         render(
             <Flag
                 title="Excused"
                 appearance={appearance}
                 defaultExpanded
-                actions={[{ text: 'Undo', onClick: () => {}, 'data-agent-confirm': MARK }, { text: 'Open' }]}
+                actions={[{ text: 'Undo', onClick: onUndo, 'data-agent-confirm': MARK }, { text: 'Open', onClick: onOpen }]}
             />,
         );
-        expect(screen.getByRole('button', { name: 'Undo' })).toHaveAttribute('data-agent-confirm', MARK);
-        expect(screen.getByRole('button', { name: 'Open' })).not.toHaveAttribute('data-agent-confirm');
+        // A default flag's actions are links an agent presses through the toast; a bold one's are Buttons of their own.
+        const step = (text) => (appearance === 'normal' ? [refOf(agent, 'toast'), 'press', text] : [refNamed(agent, text), 'press']);
+        await expectRefused(agent, step('Undo'), onUndo);
+        expect((await run(agent, ...step('Open'))).ok).toBe(true);
+        expect(onOpen).toHaveBeenCalledTimes(1);
+    });
+
+    it('Flag: on the flag itself, so an agent cannot dismiss it', async () => {
+        const agent = createAgent();
+        const onDismiss = vi.fn();
+        render(<Flag title="Excused" onDismiss={onDismiss} data-agent-confirm={MARK} />);
+        await expectRefused(agent, [refOf(agent, 'flag'), 'dismiss'], onDismiss);
+        await expectRefused(agent, [refNamed(agent, 'Dismiss flag'), 'press'], onDismiss);
+        fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }));
+        expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 
     it('Sortable list: on the whole list', async () => {
@@ -151,23 +167,73 @@ describe('data-agent-confirm survives', () => {
         expect(onRemove).toHaveBeenCalledTimes(1);
     });
 
-    it('Tag input: on its tags, its actions, its list and its option menu', async () => {
+    it.each([false, ''])('File item: %j is never the sentence', async (mark) => {
         const agent = createAgent();
-        const onChange = vi.fn();
-        const onDelete = vi.fn();
-        render(<TagInput label="Tutors" options={['Ana', 'Ben']} defaultTags={['Ana']} onChange={onChange} onDelete={onDelete} data-agent-confirm={MARK} />);
-        const ref = refOf(agent, 'tag-input');
-        await expectRefused(agent, [ref, 'removeTag', 'Ana'], onChange);
-        await expectRefused(agent, [ref, 'addTag', 'Ben'], onChange);
-        await expectRefused(agent, [ref, 'deleteOption', 'Ben'], onDelete);
-        expect(screen.getByRole('button', { name: 'Remove Ana' }).closest('[data-agent-confirm]')).not.toBeNull();
+        const onRemove = vi.fn();
+        render(<FileItem name="plan.pdf" status="done" removal="delete" onRemove={onRemove} data-agent-confirm={mark} />);
+        expect(agent.snapshot().find((entry) => entry.component === 'file-item').confirm).toBe(mark === false ? undefined : 'This needs a person.');
+        fireEvent.click(screen.getByRole('button', { name: 'Delete plan.pdf' }));
+        await screen.findByText('This will permanently delete plan.pdf.');
+        const result = await run(agent, refNamed(agent, 'Delete'), 'press');
+        expect(JSON.stringify(result)).toContain('Permanently deletes plan.pdf');
+        expect(onRemove).not.toHaveBeenCalled();
+    });
 
-        fireEvent.focus(screen.getByRole('combobox'));
-        const list = await screen.findByRole('listbox');
-        expect(list.closest('[data-agent-confirm]')).not.toBeNull();
-        fireEvent.click(await screen.findByRole('button', { name: /^Options for/ }));
-        const remove = await screen.findByRole('option', { name: 'Delete' });
-        expect(remove.closest('[data-agent-confirm]')).not.toBeNull();
+    describe('Tag input', () => {
+        const draw = (props) => {
+            const calls = { onChange: vi.fn(), onDelete: vi.fn(), onColorChange: vi.fn() };
+            render(<TagInput label="Tutors" options={['Ana', 'Ben']} defaultTags={['Ana']} {...calls} {...props} />);
+            return { agent: createAgent(), ...calls };
+        };
+        const openMenu = async () => {
+            fireEvent.focus(screen.getByRole('combobox'));
+            await screen.findByRole('listbox');
+            fireEvent.click(await screen.findByRole('button', { name: /^Options for/ }));
+            await screen.findByRole('option', { name: 'Delete' });
+        };
+
+        it('marked: its actions and a tag\'s remove button', async () => {
+            const { agent, onChange } = draw({ 'data-agent-confirm': MARK });
+            const ref = refOf(agent, 'tag-input');
+            await expectRefused(agent, [ref, 'removeTag', 'Ana'], onChange);
+            await expectRefused(agent, [ref, 'addTag', 'Ben'], onChange);
+            await expectRefused(agent, [refOf(agent, 'tag'), 'remove'], onChange);
+        });
+
+        it('marked: its list', async () => {
+            const { agent, onChange } = draw({ 'data-agent-confirm': MARK });
+            fireEvent.focus(screen.getByRole('combobox'));
+            await screen.findByRole('listbox');
+            await expectRefused(agent, [refOf(agent, 'combobox'), 'setValue', ['Ana', 'Ben']], onChange);
+        });
+
+        it('marked: its option menu', async () => {
+            const { agent, onDelete, onColorChange } = draw({ 'data-agent-confirm': MARK });
+            await openMenu();
+            const menu = refOf(agent, 'listbox');
+            await expectRefused(agent, [menu, 'setValue', 'Delete'], onDelete);
+            await expectRefused(agent, [menu, 'setValue', 'Teal'], onColorChange);
+        });
+
+        it('unmarked: only deleting a shared option needs a person', async () => {
+            const { agent, onDelete, onColorChange } = draw();
+            const direct = await run(agent, refOf(agent, 'tag-input'), 'deleteOption', 'Ben');
+            expect(direct.ok).toBe(false);
+            await openMenu();
+            const menu = refOf(agent, 'listbox');
+            const result = await run(agent, menu, 'setValue', 'Delete');
+            expect(JSON.stringify(result)).toContain('Permanently deletes the option Ana');
+            expect(onDelete).not.toHaveBeenCalled();
+            expect((await run(agent, menu, 'setValue', 'Teal')).ok).toBe(true);
+            expect(onColorChange).toHaveBeenCalledTimes(1);
+        });
+
+        it('a person still deletes an option', async () => {
+            const { onDelete } = draw();
+            await openMenu();
+            fireEvent.click(screen.getByRole('option', { name: 'Delete' }));
+            expect(onDelete).toHaveBeenCalledWith('Ana');
+        });
     });
 
     it('Table bulk actions: on a button and in the overflow menu', async () => {

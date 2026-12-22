@@ -7721,7 +7721,7 @@
             "remove",
             "delete"
           ],
-          "description": "`cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first).",
+          "description": "`cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). An agent is refused the confirming Delete: a person presses it. `data-agent-confirm` on the item changes the sentence the agent is given.",
           "deprecated": null
         },
         {
@@ -18631,7 +18631,7 @@
           "required": true,
           "default": null,
           "values": null,
-          "description": "Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item.",
+          "description": "Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. Marking one item doesn't hold its place, since moving another can shift it: mark the whole list when the order matters.",
           "deprecated": null
         },
         {
@@ -21095,7 +21095,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu.",
+          "description": "What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good.",
           "deprecated": null
         }
       ],
@@ -21188,7 +21188,6 @@
               "addTag",
               "removeTag",
               "renameOption",
-              "deleteOption",
               "changeOptionColor",
               "moveOption"
             ]

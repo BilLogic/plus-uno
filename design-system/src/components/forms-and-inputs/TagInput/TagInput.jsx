@@ -138,9 +138,10 @@ const TagInput = ({
     onReorder,
     className = '',
     style,
-    'data-agent-confirm': agentConfirm,
+    'data-agent-confirm': agentConfirmProp,
     ...props
 }) => {
+    const agentConfirm = agentConfirmProp === false ? undefined : agentConfirmProp;
 
     const [internalTags, setInternalTags] = useState(defaultTags);
     const isControlled = Array.isArray(tags);
@@ -529,6 +530,8 @@ const TagInput = ({
                 value: DELETE,
                 label: 'Delete',
                 elemBefore: <Icon name="trash" />,
+                // The option goes for everyone who picks from the list, with no undo.
+                agentConfirm: agentConfirm || `Permanently deletes the option ${menuEntry?.text}`,
             });
         }
         if (onColorChange) {
@@ -539,7 +542,7 @@ const TagInput = ({
             }));
         }
         return rows;
-    }, [onDelete, onColorChange]);
+    }, [onDelete, onColorChange, agentConfirm, menuOption]);
 
     const handleRenameKeyDown = (event) => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -824,12 +827,6 @@ const TagInput = ({
                     if (!option) return false;
                     const next = (maxLength !== undefined ? nextName.slice(0, maxLength) : nextName).trim();
                     return renameOptionValue(option, next);
-                },
-                deleteOption(value) {
-                    if (!editable || !onDelete) return false;
-                    const option = options.find((opt) => String(valueOf(opt)) === String(value));
-                    if (!option) return false;
-                    return deleteOptionValue(option);
                 },
                 changeOptionColor(value, color) {
                     if (!editable || !onColorChange || !TAG_COLORS.includes(color)) return false;
@@ -1143,7 +1140,7 @@ TagInput.propTypes = {
     onReorder: PropTypes.func,
     className: PropTypes.string,
     style: PropTypes.object,
-    /** What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. */
+    /** What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good. */
     'data-agent-confirm': PropTypes.string,
 };
 

@@ -2,7 +2,7 @@ import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState }
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { usePart } from '@ui-sdk/react/primitive';
-import { dropLine, useSortable } from '@/lib/sortable';
+import { SortableRow, dropLine, useSortable } from '@/lib/sortable';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '@/components/buttons/IconButton';
 import VisuallyHidden from '../../utilities/VisuallyHidden';
@@ -251,8 +251,10 @@ function SortableList({
         const dropEdge = drop && drop.key === item.id ? drop.edge : undefined;
 
         return (
-          <li
+          <SortableRow
             key={item.id}
+            handle={sortable.handle}
+            value={item.id}
             ref={sortable.itemRef(item.id)}
             className="plus-sortable-list__row"
             data-held={heldMode}
@@ -289,7 +291,7 @@ function SortableList({
                 onClick={() => handleRemove(item.id)}
               />
             )}
-          </li>
+          </SortableRow>
         );
       }),
     },
@@ -308,7 +310,7 @@ function SortableList({
 }
 
 SortableList.propTypes = {
-  /** Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. */
+  /** Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. Marking one item doesn't hold its place, since moving another can shift it: mark the whole list when the order matters. */
   items: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.string.isRequired,

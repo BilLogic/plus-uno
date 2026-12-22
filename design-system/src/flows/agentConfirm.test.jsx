@@ -61,6 +61,22 @@ describe('An agent acting on someone else is refused', () => {
         await expectRefused('Unexcused', onDecide);
     });
 
+    it('ending the Undo countdown early, which makes an excused call-off final', async () => {
+        const onDecide = vi.fn();
+        const request = CALL_OFFS.find((one) => one.type !== 'weekly');
+        render(<ApprovalsTable callOffs={[request]} defaultScope="all" defaultSelectedId={request.id} onDecide={onDecide} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Excuse, next' }));
+        await screen.findByRole('button', { name: 'Dismiss flag' });
+        const agent = createAgent();
+        const flag = agent.snapshot().find((entry) => entry.component === 'flag');
+        const result = await agent.act({ steps: [{ ref: flag.ref, action: 'dismiss' }] });
+        expect(JSON.stringify(result)).toContain('Needs a person');
+        expect(onDecide).not.toHaveBeenCalled();
+        await expectRefused('Dismiss flag', onDecide);
+        fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }));
+        expect(onDecide).toHaveBeenCalledWith(request, 'excused');
+    });
+
     it('a reminder to a tutor', async () => {
         const onRemind = vi.fn();
         render(<TutorsPage tutors={MY_TUTORS.filter((tutor) => tutor.name === 'Dev Kapoor')} onRemind={onRemind} />);

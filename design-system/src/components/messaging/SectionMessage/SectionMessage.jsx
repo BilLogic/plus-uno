@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentControl, useAgentLayer } from '@/lib/agentLayer';
 import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import CloseButton from '@/components/buttons/CloseButton';
@@ -104,8 +104,6 @@ const SectionMessage = ({
                     if (dismissible) handleClose();
                 },
             },
-            // `choose` presses the action it names, so that action's mark covers it.
-            elementOf: actionElement,
         },
         <div
             id={id}
@@ -132,16 +130,22 @@ const SectionMessage = ({
                             return (
                                 <React.Fragment key={action.text}>
                                     {index > 0 && <span className="plus-section-message-actions-divider" aria-hidden="true" />}
-                                    <ActionTag
-                                        type={action.href ? undefined : 'button'}
-                                        className="plus-section-message-action"
-                                        href={action.href}
-                                        target={action.target}
-                                        onClick={action.onClick}
-                                        data-agent-confirm={action['data-agent-confirm']}
-                                    >
-                                        {action.text}
-                                    </ActionTag>
+                                    {/* `choose` presses the action it names, so that action's mark covers it. */}
+                                    <AgentControl
+                                        value={action.text}
+                                        render={(
+                                            <ActionTag
+                                                type={action.href ? undefined : 'button'}
+                                                className="plus-section-message-action"
+                                                href={action.href}
+                                                target={action.target}
+                                                onClick={action.onClick}
+                                                data-agent-confirm={action['data-agent-confirm']}
+                                            >
+                                                {action.text}
+                                            </ActionTag>
+                                        )}
+                                    />
                                 </React.Fragment>
                             );
                         })}

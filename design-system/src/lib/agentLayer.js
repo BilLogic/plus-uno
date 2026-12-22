@@ -1,6 +1,9 @@
-import { useRef, useState } from 'react';
+import { createContext, createElement, useContext, useRef, useState } from 'react';
 import { definePrimitive } from '@ui-sdk/core';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
+
+/** The layer around an AgentControl. */
+const LayerContext = createContext(null);
 
 /**
  * Gives a custom PLUS component an agent layer through ui-sdk's own primitive:
@@ -14,9 +17,9 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
  * - `state.disabled` or `state.readOnly` takes the actions away.
  * - An action calls the component's own handler, so the handler does not see
  *   the source `"agent"` that a ui-sdk part reports.
- * - An action that presses a control named by its first argument needs
- *   `elementOf`, which returns that control: its `data-agent-confirm` then stops
- *   the action as it stops a press.
+ * - An action that presses a control named by its first argument needs that
+ *   control in an `AgentControl`: its `data-agent-confirm` then stops the action
+ *   as it stops a press.
  * - `element` passes the props and ref it gets to its DOM element, or the agent
  *   never finds it.
  *
@@ -24,17 +27,14 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
  *   name: string,
  *   state?: Record<string, unknown>,
  *   actions?: Record<string, (...args: any[]) => unknown>,
- *   elementOf?: (value: string) => Element | null | undefined,
  * }} config
  * @param {import('react').ReactElement} element
  * @param {Record<string, unknown>} [props] what a Tooltip, Popup or menu adds to the element, its ref included
  * @returns {import('react').ReactElement}
  */
-export const useAgentLayer = ({ name, state = {}, actions = {}, elementOf }, element, props = {}) => {
+export const useAgentLayer = ({ name, state = {}, actions = {} }, element, props = {}) => {
     const latest = useRef(actions);
     latest.current = actions;
-    const latestElementOf = useRef(elementOf);
-    latestElementOf.current = elementOf;
 
     const [primitive] = useState(() => {
         const names = Object.keys(actions);
@@ -43,15 +43,23 @@ export const useAgentLayer = ({ name, state = {}, actions = {}, elementOf }, ele
             state: (options) => ({ ...options.state }),
             sync: (options) => options.state,
             controlled: Object.keys(state),
-            api: () => ({
-                ...Object.fromEntries(names.map((key) => [key, (...args) => latest.current[key]?.(...args)])),
-                // Where ui-sdk looks up an item's element to read its marks.
-                internal: { elementOf: (value) => latestElementOf.current?.(value) },
-            }),
-            slots: (slot) => ({ root: slot({}) }),
+            api: () => Object.fromEntries(names.map((key) => [key, (...args) => latest.current[key]?.(...args)])),
+            slots: (slot) => ({ root: slot({}), control: slot({ props: { value: { kind: 'key', required: true } } }) }),
             agent: { actions: names },
         });
     });
 
-    return usePart(usePrimitive(primitive, { state }), 'root', {}, { ...props, render: element });
+    const handle = usePrimitive(primitive, { state });
+    const root = usePart(handle, 'root', {}, { ...props, render: element });
+    return createElement(LayerContext.Provider, { value: handle }, root);
 };
+
+/**
+ * One control inside a component's agent layer, keyed by the `value` an agent
+ * names it by in an action's first argument. ui-sdk then reads the control's
+ * marks before it runs that action.
+ *
+ * @param {{ value: string, render: import('react').ReactElement }} props
+ * @returns {import('react').ReactElement}
+ */
+export const AgentControl = ({ value, render }) => usePart(useContext(LayerContext), 'control', { value }, { render });

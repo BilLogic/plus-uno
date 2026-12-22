@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createChange, createReorder, definePrimitive } from '@ui-sdk/core';
-import { usePrimitive } from '@ui-sdk/react/primitive';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 
 const makePrimitive = (name) =>
   definePrimitive({
@@ -37,20 +37,8 @@ const makePrimitive = (name) =>
         disabled: ({ key }) => context.store.get().disabled || Boolean(itemOf(key)?.disabled),
         label: (key) => itemOf(key)?.label,
       });
-      const elements = new Map();
       return {
         reorder,
-        /** Joins a row's element to the list, and remembers it so an agent's action reads the row's marks. */
-        bindItem(el, key) {
-          elements.set(key, el);
-          const unbind = reorder.bind(el, { key, props: {} });
-          return () => {
-            elements.delete(key);
-            unbind?.();
-          };
-        },
-        // Where ui-sdk looks up an item's element.
-        internal: { elementOf: (key) => elements.get(key) },
         /** What an agent may name in `move` and `remove`, by id or label. */
         items: () => context.store.get().items,
         move(value, position) {
@@ -73,7 +61,7 @@ const makePrimitive = (name) =>
         },
       };
     },
-    slots: (slot) => ({ root: slot({}) }),
+    slots: (slot) => ({ root: slot({}), row: slot({ props: { value: { kind: 'key', required: true } } }) }),
     agent: {
       actions: ['move', 'remove'],
       items: (api) => api.items(),
@@ -98,6 +86,13 @@ export function dropLine(value, draft) {
   }
   return { key: others[others.length - 1], edge: 'after' };
 }
+
+/**
+ * A row an agent can name in `move` and `remove`, keyed by its id, so ui-sdk
+ * reads the row's `data-agent-confirm` before it runs either. `handle` is what
+ * `useSortable` returned.
+ */
+export const SortableRow = ({ handle, value, ...props }) => usePart(handle, 'row', { value }, props, 'li');
 
 export function useSortable({ name, value, items, onValueChange, disabled, exposed, onRemove }) {
   const [primitive] = useState(() => makePrimitive(name));
@@ -135,7 +130,7 @@ export function useSortable({ name, value, items, onValueChange, disabled, expos
     if (!callback) {
       callback = (node) => {
         if (!node) return undefined;
-        return handleRef.current.api.bindItem(node, key);
+        return handleRef.current.api.reorder.bind(node, { key, props: {} });
       };
       refsMap.current.set(key, callback);
     }

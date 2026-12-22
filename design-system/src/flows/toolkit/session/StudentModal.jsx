@@ -811,6 +811,7 @@ const StudentModal = ({
                     appearance="primary"
                     onClick={checkin.primaryButton.onClick}
                     isLoading={checkin.primaryButton.isLoading}
+                    data-agent-confirm={checkin.primaryButton['data-agent-confirm']}
                 />
             </FooterActions>
         );

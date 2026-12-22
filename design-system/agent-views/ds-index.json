@@ -15524,7 +15524,7 @@
 						"remove",
 						"delete"
 					],
-					"description": "`cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first).",
+					"description": "`cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). An agent is refused the confirming Delete: a person presses it. `data-agent-confirm` on the item changes the sentence the agent is given.",
 					"deprecated": null
 				},
 				{
@@ -15723,7 +15723,7 @@
 					"| `error` | node | — | One-sentence cause and fix shown on `status=\"error\"`. |\n",
 					"| `kind` | enum | `'file'` | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |\n",
 					"| `fileType` | string | — | Explicit file category or extension (`pdf`, `video`, `audio`, `image`, `archive`, `word`, `spreadsheet`, `presentation`, `code`, `text`, `file`). Inferred from `name` when omitted. |\n",
-					"| `removal` | enum | — | `cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). |\n",
+					"| `removal` | enum | — | `cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). An agent is refused the confirming Delete: a person presses it. `data-agent-confirm` on the item changes the sentence the agent is given. |\n",
 					"| `onRemove` | func | — | Called when the user cancels, removes, or confirms deleting the item. |\n",
 					"| `onRetry` | func | — | Called when the user presses Retry on an `error` item. |\n",
 					"| `href` | string | — | Destination URL that opens a completed (`status=\"done\"`) file. |\n",
@@ -38031,7 +38031,7 @@
 					"required": true,
 					"default": null,
 					"values": null,
-					"description": "Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item.",
+					"description": "Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. Marking one item doesn't hold its place, since moving another can shift it: mark the whole list when the order matters.",
 					"deprecated": null
 				},
 				{
@@ -38211,7 +38211,7 @@
 					"\n",
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
-					"| `items` | arrayOf (required) | — | Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. |\n",
+					"| `items` | arrayOf (required) | — | Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. Marking one item doesn't hold its place, since moving another can shift it: mark the whole list when the order matters. |\n",
 					"| `value` | arrayOf | — | Controlled order of item ids. |\n",
 					"| `defaultValue` | arrayOf | — | Initial order of item ids when uncontrolled. |\n",
 					"| `onValueChange` | func | — | Called when the order changes. |\n",
@@ -43008,7 +43008,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu.",
+					"description": "What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good.",
 					"deprecated": null
 				}
 			],
@@ -43170,7 +43170,7 @@
 					"  each say the row and its position through ui-sdk's live region, such as \"Dropped Design judgment at position 3 of 4.\".\n",
 					"- **The menu takes focus and gives it back.** Opening it moves focus to the\n",
 					"  name field, and arrow keys move real focus into the list. Closing it returns focus to the \"…\".\n",
-					"- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `deleteOption`, `changeOptionColor`, and `moveOption` actions.\n",
+					"- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, and `moveOption` actions. Deleting an option is not one of them: it goes through the option's menu, where an agent is refused Delete because a person presses it. `data-agent-confirm` on the field refuses every change to it.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -43283,7 +43283,7 @@
 					"| `onReorder` | func | — | `(fromIndex, toIndex)`: an option was moved by its handle, by drag or by the keyboard. Both are places in `options`; move the option there. |\n",
 					"| `className` | string | `''` | — |\n",
 					"| `style` | object | — | — |\n",
-					"| `data-agent-confirm` | string | — | What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. |\n",
+					"| `data-agent-confirm` | string | — | What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -43296,7 +43296,7 @@
 					"## Behavior\n",
 					"\n",
 					"ui-sdk: `core`, `react/combobox`, `react/field`, `react/listbox`, `react/popover`, `react/primitive`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.\n",
-					"Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `deleteOption`, `changeOptionColor`, `moveOption`.\n",
+					"Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, `moveOption`.\n",
 					"States: `required`, `disabled`, `readOnly`, `invalid`.\n",
 					"Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onChange`, `onRename`, `onDelete`, `onColorChange`, `onReorder`.\n",
 					"\n",
