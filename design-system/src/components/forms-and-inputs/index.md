@@ -51,7 +51,7 @@ authored half, counted rather than assumed.
   - For choosing or dropping files from a device, use `FileUpload`.
   - For overall progress across a checklist or page section rather than a row's lead slot, use `ProgressBar`.
   - For a compact inline token representing a person or category rather than an attachment, use `Tag`.
-- **[FileUpload](FileUpload/index.md)** — Use `FileUpload` where a form needs documents, recordings, or archives from the user. It wraps a native `input type="file"` inside a bordered drop zone, optionally adds a directory picker via `allowFolders`, and renders chosen `FileItem` rows through `children` without taking a `files` prop.
+- **[FileUpload](FileUpload/index.md)** — Use `FileUpload` where a form needs documents, recordings, or archives from the user. It is built on ui-sdk's file input: a person can choose files, drop them on the bordered zone, or paste them while the button has focus. `allowFolders` adds a folder picker. Draw the chosen files as `FileItem` rows in `children`.
   - For a standalone attachment row without a picker, use `FileItem`.
   - For text the user types rather than a file they hold, use `TextField` or `TextArea`.
   - For a message composer that mixes typed text with inline attachments, use `PromptInput`.
@@ -151,7 +151,7 @@ authored half, counted rather than assumed.
 | [DateTimePicker](DateTimePicker/index.md) | 32 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
-| [FileUpload](FileUpload/index.md) | 20 | ✅ | ✅ | ✅ |
+| [FileUpload](FileUpload/index.md) | 28 | ✅ | ✅ | ✅ |
 | [FilterMenu](FilterMenu/index.md) | 16 | ✅ | ✕ | ✅ |
 | [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |
