@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import Icon from '../../images-and-icons/Icon';
+import Tooltip from '../../messaging/Tooltip/Tooltip';
 import Button, { BUTTON_APPEARANCES, BUTTON_SPACINGS } from './Button';
 
 describe('Button', () => {
@@ -235,5 +236,47 @@ describe('Button for agents', () => {
         expect(pin().pressed).toBe(true);
         fireEvent.click(screen.getByRole('button', { name: 'Pin' }));
         await waitFor(() => expect(pin().pressed).toBe(false));
+    });
+
+    it.each([
+        ['on its own', (button) => button],
+        ['inside a Tooltip', (button) => <Tooltip text="Keep at the top">{button}</Tooltip>],
+    ])('gives onClick the click event when an agent selects it, %s', async (_, wrap) => {
+        const agent = createAgent();
+        const heard = vi.fn();
+        const Pin = () => {
+            const [on, setOn] = React.useState(false);
+            return wrap(
+                <Button
+                    text="Pin"
+                    data-key="pin"
+                    isSelected={on}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        heard(event.type, event.currentTarget.dataset.key);
+                        setOn(!on);
+                    }}
+                />
+            );
+        };
+        render(<Pin />);
+        const press = (to) => agent.act({ steps: [{ ref: 'Pin', action: 'setPressed', args: [to] }] });
+
+        expect(await press(true)).toMatchObject({ ok: true });
+        expect(screen.getByRole('button', { name: 'Pin' })).toHaveAttribute('aria-pressed', 'true');
+        expect(heard).toHaveBeenCalledExactlyOnceWith('click', 'pin');
+
+        // Asking for the state it already has presses nothing.
+        await press(true);
+        expect(heard).toHaveBeenCalledTimes(1);
+        expect(await press(false)).toMatchObject({ ok: true });
+        expect(screen.getByRole('button', { name: 'Pin' })).toHaveAttribute('aria-pressed', 'false');
+        expect(heard).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps the caller ref on a selected button', () => {
+        const ref = React.createRef();
+        render(<Button ref={ref} text="Pin" isSelected />);
+        expect(ref.current).toBe(screen.getByRole('button', { name: 'Pin' }));
     });
 });

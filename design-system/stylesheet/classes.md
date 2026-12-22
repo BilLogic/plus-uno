@@ -64,7 +64,7 @@ and markup come from the component's source and docs
 | `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` `__buttons` |
 | `Fieldset` | `.plus-fieldset` |  | `-error` `-legend` |
 | `FileItem` | `.plus-file-item` | `--disabled` | `-list` `__body` `__confirm` `__confirm-actions` `__confirm-text` `__description` `__description--error` `__end` `__label` `__link` `__name` `__name-head` `__name-tail` `__name-visual` `__start` |
-| `FileUpload` | `.plus-file-upload-valid` |  |  |
+| `FileUpload` | `.plus-file-upload-held` |  |  |
 | `FilterButton` | `.plus-filter-btn` |  | `__label` `__metric` `__text` `__value` |
 | `FilterMenu` | `.plus-filter-menu` | `--side-by-side` `--stacked` | `__categories` `__category` `__footer` |
 | `Flag` | `.plus-flag` | `--bold` `--error` `--information` `--success` `--timer` `--warning` | `-action` `-actions` `-body` `-container` `-content` `-controls` `-expand` `-header` `-icon` `-interactive-demo` `-interactive-demo__trigger` `-list` `-lone` `-timer` `-timestamp` `-title` |
@@ -127,7 +127,7 @@ and markup come from the component's source and docs
 | `Tag` | `.plus-tag` | `--agent` `--blue` `--brown` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--person` `--purple` `--selectable` `--selected` `--split` `--teal` `--team` `--yellow` | `__avatar` `__avatar--agent` `__avatar--person` `__avatar--saving` `__avatar--team` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
 | `TagGroup` | `.plus-tag-group` | `--collapse` `--end` `--wrap` | `__item` `__item--hidden` `__item--squeezed` |
 | `TagInput` | `.plus-tag-input` |  | `__anchor` `__content` `__content--collapsed` `__content--expanded` `__content--has-tags` `__entry` `__grip` `__grip-mark` `__hint` `__menu` `__more` `__rename` `__tags` |
-| `TextArea` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-actions` `-saving` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
+| `TextArea` | `.plus-text-area` |  | `__control` |
 | `TextField` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-saving` `-stepper` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
 | `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |

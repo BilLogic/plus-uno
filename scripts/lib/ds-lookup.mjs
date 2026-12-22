@@ -10,7 +10,7 @@
  *                                not-here names, tokens and icons, ranked
  *     .get(names, section?)      full records: the generated doc's text, or one section of it
  *     .tokens(role)              the steps for a role, each with its intent
- *     .guide(topic?)             a guideline, a rule's section, or the orientation
+ *     .guide(topic?)             a guideline, a rule's section, ui-sdk's skill under PLUS's rules, or the orientation
  *     .check({code, path} | {paths})   check:ds-usage, in-process
  *   render(op, result)           the same answer as text
  *   ORIENTATION, TOOL_ORDER      what the server sends at connection
@@ -36,7 +36,9 @@
  * (`docs-page.mjs`: the page its stories' meta names, as text with no JSX); the
  * Figma mapping is `design-system/figma/component-registry.json`; guidelines
  * are the files under `design-system/guidelines/`; rule explanations are
- * `docs/engineering/ds-usage-rules.md`. Nothing here is authored content.
+ * `docs/engineering/ds-usage-rules.md`; ui-sdk's skill is the installed package's
+ * (`ui-sdk-skill.mjs`), read when asked and never indexed, so no copy is committed.
+ * Nothing here is authored content.
  *
  * A component's or pattern's `get` text is its generated doc, byte for byte:
  * one render (`component-render.mjs`) from its manifest record and its page,
@@ -61,6 +63,7 @@ import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn, nearest } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
+import { PLUS_PAGES, guideUiSdk } from './ui-sdk-skill.mjs';
 import { buildFlows, flowForGoal, flowIndexEntries, nearestFlow, renderPhaseFlowView, screenIndexEntries } from './flows.mjs';
 
 export const DS_INDEX = 'design-system/agent-views/ds-index.json';
@@ -101,7 +104,7 @@ export const TOOL_ORDER = ['ds_find', 'ds_get', 'ds_tokens', 'ds_guide', 'ds_che
  * topic or a flow it lacks is left out of that text, so a tree whose docs were
  * cut is not pointed at a page that is not there.
  */
-export const ALL_FEATURES = Object.freeze({ containers: true, frame: true, patterns: true, motion: true, flows: true });
+export const ALL_FEATURES = Object.freeze({ containers: true, frame: true, patterns: true, motion: true, flows: true, uiSdk: true });
 
 /** The features an index has, read from its guide topics and its flows. */
 export function featuresOf(index) {
@@ -135,7 +138,7 @@ Build in ${number} stages:
 ${stages.map((s, i) => `${i + 1}. ${s.text}`).join('\n')}
 
 Hard rules:
-${order.length > 1 ? `- ${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}.\n` : ''}- Use the PLUS component if one exists; for interactive behavior no PLUS component has, use ui-sdk directly, styled as PLUS with --ds-* tokens, by the ui-sdk skill and docs/engineering/ui-sdk.md (Pick the path).
+${order.length > 1 ? `- ${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}.\n` : ''}- Use the PLUS component if one exists; for interactive behavior no PLUS component has, use ui-sdk directly, styled as PLUS with --ds-* tokens, by ${has.uiSdk ? 'ds_guide("ui-sdk")' : 'the ui-sdk skill'}.
 - Props and values come from ds_get, never from memory.
 - Style with semantic or component tokens (ds_tokens); never a literal, never a primitive (--palette-*, --space-<n>).
 - Icons are Font Awesome Free: fa-solid, fa-regular, fa-brands.
@@ -625,7 +628,7 @@ function loadDsIndex(root, { buildIndex = false } = {}) {
  */
 export function createLookup(root, { readPaths = true, aliases = true, iconMetadata = null, consumerRoot = root, buildIndex = false } = {}) {
   const index = loadDsIndex(root, { buildIndex });
-  const features = featuresOf(index);
+  const features = { ...featuresOf(index), uiSdk: fs.existsSync(path.join(root, PLUS_PAGES[0])) };
   /** Whether a word an example call uses ("filter", "layout") resolves to a guide topic the index has. */
   const hasTopic = (word) => !!index.topics?.[TOPIC_ALIASES[word] ?? word];
   const records = index.entries;
@@ -1064,7 +1067,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     for (const row of exportLane(c)) push(row);
 
     // Lane 7: a pointer to the guideline a query word names, always kept as the last row.
-    const topics = topicsOf(c);
+    const topics = [...(features.uiSdk && hasPhrase(c.ql, 'ui-sdk') ? ['ui-sdk'] : []), ...topicsOf(c)];
     const guideRow = topics.length ? [{ kind: 'guide', name: topics[0], next: `ds_guide("${topics[0]}")` }] : [];
     const results = [...out.slice(0, FIND_LIMIT - guideRow.length - referenceRows.length), ...referenceRows, ...guideRow];
 
@@ -1181,13 +1184,13 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     }
     if (text) {
       record.text = section
-        ? [`# ${a.name}`, a.import, ...(section !== 'a11y' && usedIn ? [`**Used in:** ${usedIn}`] : []), ...(section !== 'a11y' && governedBy ? [`**Governed by:** ${governedBy}`] : []), sectionsOf(text, SECTION_TITLES[section]) ?? `## ${section}\n\n${section === 'behavior' ? 'No ui-sdk part and nothing interactive of its own.' : 'None in the generated doc.'}`].join('\n\n') + '\n'
+        ? [`# ${a.name}`, a.import, ...(section !== 'a11y' && usedIn ? [`**Used in:** ${usedIn}`] : []), ...(section !== 'a11y' && governedBy ? [`**Governed by:** ${governedBy}`] : []), sectionsOf(text, SECTION_TITLES[section]) ?? `## ${section}\n\n${section === 'behavior' ? 'No ui-sdk component and nothing interactive of its own.' : 'None in the generated doc.'}`].join('\n\n') + '\n'
         : text;
       if (section === 'behavior') {
         const docs = sdkDocsOf(record.behavior, root);
         if (docs.length) {
           record.sdkDocs = docs;
-          record.text += `\n**How the ui-sdk part works:** ${docs.map((d) => `\`${d}\``).join(', ')}. Building on it: \`docs/engineering/ui-sdk.md\`.\n`;
+          record.text += `\n**How the ui-sdk component works:** ${docs.map((d) => `\`${d}\``).join(', ')}. Building on it: \`docs/engineering/ui-sdk.md\`.\n`;
         }
       }
     } else record.next = 'Next: ds_tokens for the roles you style; ds_check once the code is written.';
@@ -1321,6 +1324,9 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     if (!t) return { topic: null, path: null, text: orientationFor(features), next: 'Start with ds_find.' };
     if (t === 'flows' || t === 'flow') return flowGuide(null);
     if (t === 'screens' || t === 'screen') return screenGuide(null);
+    // "ui-sdk" is PLUS's rules and the installed skill; "ui-sdk <name>", or a section, is one of the skill's own files.
+    const sdkAsk = t.match(/^@?ui-sdk(?:[\s:/]+(.+))?$/);
+    if (sdkAsk && features.uiSdk) return guideUiSdk(root, sdkAsk[1] ?? wantSection ?? '');
     // "flow <name>" asks for a Flow; a name no flow has may still be a guideline in words ("flow layout"), so those go on to the topics.
     const flowAsk = t.match(/^flows?[\s:/]+(.+)$/)?.[1].trim();
     if (flowAsk) {
@@ -1368,7 +1374,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       topic: t,
       path: null,
       text: null,
-      topics: Object.keys(map).sort(),
+      topics: [...Object.keys(map), ...(features.uiSdk ? ['ui-sdk'] : [])].sort(),
       rules: Object.keys(RULES),
       next: `No guideline "${t}". Pick a topic or rule listed; for a component, ds_find("${t}").`,
     };

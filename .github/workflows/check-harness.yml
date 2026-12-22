@@ -73,10 +73,13 @@ jobs:
       HAS_BLUEPRINT_TOKEN: ${{ secrets.BLUEPRINT_REPO_TOKEN != '' }}
 
     steps:
+      # Two commits deep, so the merge commit's parents are here: `check:build-load`
+      # compares the docs a coded build loads with the base branch, and fetches nothing.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       # plus-uno-blueprint, so `check:cross-repo` can compare the blueprint
       # against this repo. `uno-bot-vendored-contract.yml` reads the same secret
@@ -184,19 +187,9 @@ jobs:
             done
           done
 
-      # The fourth scoped install: ui-sdk, read as files and never run. Only
-      # `@ui-sdk` is linked: the peers in its closure are not needed for that.
+      # The fourth scoped install: ui-sdk, read as files and never run.
       - name: Install ui-sdk for the skill link and the parts map
-        run: |
-          pins=$(node scripts/lock-closure.mjs @ui-sdk/core @ui-sdk/react)
-          echo "Pinned: $pins"
-          npm install --prefix "$RUNNER_TEMP/ui-sdk" --no-save --no-audit --no-fund --ignore-scripts --omit=optional $pins
-          if [ -e node_modules/@ui-sdk ] || [ -L node_modules/@ui-sdk ]; then
-            echo "::error::node_modules/@ui-sdk already exists; refusing to replace it with the locked one"
-            exit 1
-          fi
-          mkdir -p node_modules
-          ln -s "$RUNNER_TEMP/ui-sdk/node_modules/@ui-sdk" node_modules/@ui-sdk
+        run: bash scripts/install-ui-sdk-files.sh
 
       # One command, one exit code. The composite names every sub-check that
       # failed and prints each one's own diagnostic underneath — it does not stop

@@ -1,6 +1,6 @@
 /**
  * Every rule in `check:dodont-figures`, watched failing, each with a green twin.
- * The last case runs the real tree.
+ * The real tree is the check's own to report.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -51,11 +51,6 @@ test('a two-sentence caption fails; a fragment caption with code reads as text',
 test('stacked needs a reason', () => {
   assert.ok(messages(pair('stacked')).some((m) => /stacked with no reason/.test(m)));
   assert.deepEqual(messages(pair('stacked="The table needs the full width."')), []);
-});
-
-test('the real tree is clean', () => {
-  const found = run();
-  assert.deepEqual(found.map((f) => `${f.file}:${f.line} ${f.message}`), []);
 });
 
 const helperPage = (body, kind = 'const') =>
@@ -180,10 +175,6 @@ test('printed examples: a style returned by a call is followed', () => {
 
 test('printed examples: a file that does not parse is a finding on its line', () => {
   assert.ok(checkExamplesSource("const x = 1;\nexport const A = () => <p style={{ color: }} />;").some((p) => p.line === 2 && /does not parse/.test(p.message)));
-});
-
-test('printed examples: the real tree is clean', () => {
-  assert.deepEqual(run().filter((f) => /Examples\.jsx$/.test(f.file)), []);
 });
 
 test('a fixture root: only tracked pages are read, never a second copy of the tree', () => {

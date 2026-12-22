@@ -483,6 +483,20 @@ export const Async = {
         await userEvent.keyboard('{End}');
         await expect(await page().findByText('Showing 100 of 120')).toBeInTheDocument();
 
+        // Past 100 rows only those near the view are drawn: scrolling on must still show rows.
+        const scroller = document.querySelector('.plus-listbox-options');
+        const rowsInView = () => {
+            const view = scroller.getBoundingClientRect();
+            return page().getAllByRole('option').map((row) => row.getBoundingClientRect())
+                .filter((box) => box.bottom > view.top + 1 && box.top < view.bottom - 1).length;
+        };
+        scroller.scrollTop = scroller.scrollHeight;
+        await waitFor(() => expect(document.querySelector('[role="option"]')).toHaveAttribute('aria-setsize', '120'));
+        await waitFor(() => expect(rowsInView()).toBeGreaterThan(3));
+        scroller.scrollTop = scroller.scrollHeight;
+        await waitFor(() => expect(document.querySelector('[role="option"][aria-posinset="120"]')).not.toBeNull());
+        await waitFor(() => expect(rowsInView()).toBeGreaterThan(3));
+
         await userEvent.type(field, 'Maya K.');
         await waitFor(() => expect(page().getAllByRole('option')).toHaveLength(1));
         await expect(page().getByRole('option', { name: 'Maya K.' })).toBeInTheDocument();

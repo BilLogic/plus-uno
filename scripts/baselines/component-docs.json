@@ -135,22 +135,13 @@
         "EmptyState className": {
           "count": 1
         },
-        "FileUpload acceptedFormats": {
-          "count": 1
-        },
         "FileUpload className": {
           "count": 1
         },
         "FileUpload id": {
           "count": 1
         },
-        "FileUpload name": {
-          "count": 1
-        },
         "FileUpload onBlur": {
-          "count": 1
-        },
-        "FileUpload onChange": {
           "count": 1
         },
         "FileUpload onFocus": {

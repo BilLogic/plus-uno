@@ -17,6 +17,7 @@ import { placementsFromSlots } from './ds-placements.mjs';
 import { SHARED_UI_ROOTS } from './ds-facts.mjs';
 import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tokens.mjs';
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
+import { handMadeEscapes, twinEscapes } from './ds-twins.mjs';
 import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
 
 export const RULES_DOC = 'docs/engineering/ds-usage-rules.md';
@@ -40,6 +41,8 @@ export const RULES = {
   'ds/no-raw-control': { level: 'fail' },
   'ds/table-head-shape': { level: 'fail' },
   'ds/frame-sidebar': { level: 'fail' },
+  'ds/use-plus-twin': { level: 'fail' },
+  'ds/no-hand-made-behavior': { level: 'fail' },
 };
 
 /** The rule's section in the rules doc, as a link a terminal can open. */
@@ -94,6 +97,7 @@ const FONT_WEIGHT = /^font-?weight$/i;
  * same for the other barrels (none other now: the containers' hooks and constants are in `@/components`).
  * `inventions` is the not-here component rows (`name`, `use`, `why`): a name
  * used with no import that one of them lists is answered with its replacement.
+ * `twins` is ui-sdk component -> the PLUS components to use for it (`ds-twins.mjs`).
  */
 export function contextFrom({
   components,
@@ -107,6 +111,7 @@ export function contextFrom({
   barrels = {},
   placements = placementsFromSlots(slotMetadata),
   inventions = [],
+  twins = new Map(),
 }) {
   const byName = new Map(components.components.map((c) => [c.name, c]));
   const tokenByName = new Map(
@@ -153,6 +158,7 @@ export function contextFrom({
     barrels: { '@/components': exported, ...barrels },
     placements,
     inventions: new Map(inventions.map((r) => [r.not, r])),
+    twins,
   };
 }
 
@@ -229,7 +235,8 @@ const didYouMean = (name, candidates, otherwise) => {
  * Every escape in one file.
  * @param {{path: string, text: string}} file
  * @param {ReturnType<typeof contextFrom>} ctx
- * @returns {{rule: string, level: 'fail'|'warn', file: string, line: number, col: number, message: string, fix: string}[]}
+ * @returns {{rule: string, level: 'fail'|'warn', file: string, line: number, col: number, message: string, fix: string, fixable?: true}[]}
+ *   `fixable`: `check:ds-usage -- --fix` makes this one's swap.
  */
 export function escapesIn({ path, text: raw, page = isPageModule(path), fragment = false }, ctx) {
   if (path.endsWith('.mdx')) {
@@ -250,9 +257,9 @@ export function escapesIn({ path, text: raw, page = isPageModule(path), fragment
   }
   const text = blankComments(raw);
   const found = [];
-  const add = (rule, index, message, fix, level = RULES[rule].level) => {
+  const add = (rule, index, message, fix, level = RULES[rule].level, more = {}) => {
     const { line, col } = positionAt(text, index);
-    found.push({ rule, level, file: path, line, col, message, fix });
+    found.push({ rule, level, file: path, line, col, message, fix, ...more });
   };
 
   // DS implementation styles own their dimensions and colors. Only motion is
@@ -269,7 +276,7 @@ export function escapesIn({ path, text: raw, page = isPageModule(path), fragment
         'use the matching --ds-motion-* easing and duration; loops use --ds-motion-loop and progress uses --ds-motion-linear');
     }
   } else if (SCRIPT.test(path)) {
-    scriptEscapes(text, ctx, add, fragment);
+    scriptEscapes(text, ctx, add, fragment, path);
     iconEscapes(text, ctx, add);
     tokenEscapes(text, ctx, add);
     if (page) pageEscapes(text, add, /\.stories\.[jt]sx$/.test(path));
@@ -301,7 +308,7 @@ function resolveFrom(ctx, barrel, name) {
   return record ? { wrongBarrel: record } : null;
 }
 
-function scriptEscapes(text, ctx, add, fragment = false) {
+function scriptEscapes(text, ctx, add, fragment, path) {
   const bound = new Map(); // local name -> component record
   const importedNames = new Map(); // local name -> canonical imported name
   const namespaces = new Map(); // local name -> barrel
@@ -421,6 +428,8 @@ function scriptEscapes(text, ctx, add, fragment = false) {
   rawControlEscapes(text, imports, elements, importedNames, namespaces, add);
   tableHeadEscapes(text, elements, importedNames, namespaces, declared, add);
   frameSidebarEscapes(elements, importedNames, namespaces, declared, add);
+  twinEscapes(text, path, imports, elements, ctx, add);
+  handMadeEscapes(text, path, elements, imports.some(buildsOnUiSdk), add);
 
   for (const obj of styleObjectsOf(text)) {
     for (const { key, value, index } of obj.properties) {
@@ -475,13 +484,13 @@ function declaredNames(text, imports) {
 }
 
 const RAW_CONTROL_FIX = {
-  button: 'use `Button`, `IconButton` or `CloseButton` from `@/components` (or a ui-sdk part for new interactive behavior: docs/engineering/ui-sdk.md)',
+  button: 'use `Button`, `IconButton` or `CloseButton` from `@/components` (or a ui-sdk component for new interactive behavior: docs/engineering/ui-sdk.md)',
   input: 'use `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle` or `Range` from `@/components`',
   select: 'use `Select`, `PopupSelect`, `FilterButton` or `FilterMenu` from `@/components`',
   textarea: 'use `TextArea` from `@/components`',
 };
 
-/** A file that composes a ui-sdk part, or builds a primitive from core behaviors, draws its own elements. */
+/** A file that composes a ui-sdk component, or builds a primitive from core behaviors, draws its own elements. */
 const buildsOnUiSdk = (imp) =>
   /^@ui-sdk\/react(?:\/|$)/.test(imp.source) ||
   (/^@ui-sdk\/core(?:\/|$)/.test(imp.source) && imp.named.some((n) => /^(?:definePrimitive$|create[A-Z]|bind[A-Z])/.test(n.imported)));
@@ -489,7 +498,7 @@ const buildsOnUiSdk = (imp) =>
 /** Elements whose own click handler is fine: native controls, their labels, and the lists and tables that catch clicks from the links inside them. */
 const TAKES_CLICKS = new Set(['label', 'summary', 'option', 'area', 'form', 'dialog', 'ul', 'ol', 'dl', 'table', 'thead', 'tbody']);
 
-const PRESS_FIX = 'use `Button`, `IconButton`, `Link`, `Card` (with `role="button"` and `onClick`), or a ui-sdk part (`@ui-sdk/react`: docs/engineering/ui-sdk.md)';
+const PRESS_FIX = 'use `Button`, `IconButton`, `Link`, `Card` (with `role="button"` and `onClick`), or a ui-sdk component (`@ui-sdk/react`: docs/engineering/ui-sdk.md)';
 
 /**
  * What is wrong with an element people press that is not a real button or

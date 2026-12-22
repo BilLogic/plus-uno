@@ -387,7 +387,7 @@ export const TestTutorRecord = {
         await waitFor(() => expect(window.getComputedStyle(removeMenuItem).pointerEvents).not.toBe('none'));
         await userEvent.click(removeMenuItem);
 
-        const removeDialog = await body.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const removeDialog = await body.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(removeDialog).toBeInTheDocument();
         await expect(
             within(removeDialog).getByText(
@@ -508,7 +508,7 @@ export const TestAddTutors = {
         await userEvent.click(multipleTab);
 
         const fileInput = importModal.querySelector('input[type="file"]');
-        fireEvent.change(fileInput);
+        fireEvent.change(fileInput, { target: { files: [new File(['name'], 'fall-2026-tutors.csv', { type: 'text/csv' })] } });
 
         // Wait for attention rows
         await expect(await within(importModal).findByText('3 rows need attention', {}, { timeout: 3000 })).toBeInTheDocument();

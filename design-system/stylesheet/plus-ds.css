@@ -9487,9 +9487,6 @@
   .plus-ai-note__field .plus-field--multiline {
     padding-block-end: var(--control-md);
   }
-  .plus-ai-note__field textarea {
-    resize: none;
-  }
   .plus-ai-note__actions {
     display: flex;
     align-items: center;
@@ -13091,6 +13088,7 @@
    * using PLUS Design System tokens.
    */
   .plus-file-upload-wrapper {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--stack-sm);
@@ -13126,9 +13124,18 @@
     border-color: var(--ds-border-success);
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-background-success-subtler);
   }
-  .plus-file-upload-container.plus-file-upload-drag-over {
+  .plus-file-upload-container[data-dragging] {
     background-color: var(--ds-background-brand-subtlest);
     border-color: var(--ds-border-brand);
+  }
+  .plus-file-upload-container[data-drag-reject] {
+    background-color: var(--ds-background-disabled);
+    border-color: var(--ds-border-disabled);
+    box-shadow: none;
+  }
+  .plus-file-upload-container[data-drag-reject] .plus-file-upload-description,
+  .plus-file-upload-container[data-drag-reject] .plus-file-upload-drop-line {
+    color: var(--ds-text-subtle);
   }
   .plus-file-upload-container.plus-file-upload-focused {
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
@@ -13163,10 +13170,8 @@
   .plus-file-upload-disabled .plus-file-upload-description {
     color: var(--ds-text-subtle);
   }
-  .plus-file-upload-button-container {
-    position: relative;
-    display: inline-flex;
-    width: fit-content;
+  .plus-file-upload-button {
+    align-self: flex-start;
   }
   .plus-file-upload-drop-line {
     margin: 0;
@@ -13200,17 +13205,9 @@
     background-color: transparent;
     color: var(--ds-text-brand);
   }
-  .plus-file-upload-inline-action.plus-btn:disabled {
+  .plus-file-upload-inline-action.plus-btn:disabled, .plus-file-upload-inline-action.plus-btn[data-disabled] {
     background-color: transparent;
     color: var(--ds-text-disabled);
-  }
-  .plus-file-upload-input {
-    position: absolute;
-    width: 0;
-    height: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
   }
   .plus-file-upload-files {
     display: flex;
@@ -13227,6 +13224,17 @@
   .plus-file-upload-validation i {
     font-size: var(--icon-sm);
     flex-shrink: 0;
+  }
+  .plus-file-upload-held {
+    visibility: hidden;
+    color: var(--ds-text-subtle);
+  }
+  [data-drag-reject] ~ .plus-file-upload-held {
+    visibility: visible;
+  }
+  [data-drag-reject] ~ .plus-file-upload-held ~ .plus-file-upload-validation,
+  .plus-file-upload-container:not([data-drag-reject]) ~ .plus-file-upload-held:has(~ .plus-file-upload-validation) {
+    display: none;
   }
   .plus-file-upload-validation-invalid {
     color: var(--ds-text-danger);
@@ -20966,7 +20974,7 @@
     align-items: flex-start;
     height: auto;
     min-height: var(--field-min-height-sm);
-    padding-block: calc(var(--pad-y-md) - var(--border-width-default));
+    padding-block: calc(var(--pad-x-md) - var(--border-width-default));
   }
   .plus-field--grow {
     height: auto;
@@ -21077,7 +21085,11 @@
   }
   textarea.plus-field__control {
     display: block;
-    resize: vertical;
+    resize: none;
+  }
+  .plus-text-area__control {
+    min-height: calc(var(--text-area-rows) * 1lh - 2 * (var(--pad-x-md) - var(--pad-y-md)));
+    max-height: calc(max(var(--text-area-rows), 10.5) * 1lh);
   }
   .plus-field:hover:not(.plus-field--disabled):not(.plus-field--readonly):not(.plus-field--invalid):not(.plus-field--warning):not(.plus-field--valid) {
     border-color: var(--ds-border-focused);
@@ -21132,10 +21144,16 @@
     border-color: transparent;
     background-color: transparent;
   }
+  .plus-field--subtle.plus-field--multiline {
+    min-height: 0;
+  }
+  .plus-field--subtle .plus-text-area__control {
+    min-height: calc(min(var(--text-area-rows), 2) * 1lh);
+  }
   .plus-field--subtle .plus-field__trailing {
     visibility: hidden;
   }
-  .plus-field--subtle:hover:not(.plus-field--disabled):not(.plus-field--readonly), .plus-field--subtle.plus-field--hover {
+  .plus-field--subtle:hover:not(:focus-within):not(.plus-field--disabled):not(.plus-field--readonly), .plus-field--subtle.plus-field--hover {
     border-color: transparent;
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
@@ -21306,6 +21324,7 @@
     display: flex;
     justify-content: flex-end;
     gap: var(--stack-sm);
+    margin-block-start: var(--stack-sm);
   }
   .plus-menu-group {
     display: flex;

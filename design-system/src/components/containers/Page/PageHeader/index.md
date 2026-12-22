@@ -143,7 +143,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `Heading`.
+No ui-sdk component of its own. Composes: `Heading`.
 
 ## Tokens touched
 

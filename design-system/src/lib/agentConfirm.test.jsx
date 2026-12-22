@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import React, { useState } from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-    Cascader, Dialog, FileItem, Flag, Modal, SectionMessage, Sidebar, SortableList, Tag, TagInput,
+    Button, Cascader, DatePicker, Dialog, FileItem, Flag, FooterActions, Modal, SectionMessage, Sidebar, SortableList, Tag, TagInput,
 } from '@/components';
 import TableBulkActions from '@/components/text-and-data-display/Table/TableBulkActions';
 
@@ -40,6 +40,8 @@ describe('data-agent-confirm survives', () => {
         ['Dialog', (buttons) => <Dialog title="Send it?" {...buttons} />],
         ['Modal drawn in place', (buttons) => <Modal open inline title="Send it?" {...buttons} />],
         ['Modal over the page', (buttons) => <Modal open title="Send it?" {...buttons} />],
+        ['Confirm drawn in place', (buttons) => <Modal type="confirm" open inline title="Send it?" {...buttons} />],
+        ['Confirm over the page', (buttons) => <Modal type="confirm" open title="Send it?" {...buttons} />],
     ])('%s: on both footer buttons, each on its own', async (_, draw) => {
         const agent = createAgent();
         const onSend = vi.fn();
@@ -58,6 +60,59 @@ describe('data-agent-confirm survives', () => {
             secondaryButton: { text: 'Discard', onClick: onDiscard, 'data-agent-confirm': MARK },
         }));
         await expectRefused(agent, ['Discard', 'press'], onDiscard);
+    });
+
+    describe.each([['a person', true], ['an agent', false]])('Confirm opened by %s', (_, byPerson) => {
+        const Notes = ({ onDelete, inFooter }) => {
+            const [isOpen, setOpen] = useState(false);
+            const close = () => setOpen(false);
+            const answers = {
+                secondaryButton: { text: 'Keep note', onClick: close },
+                primaryButton: { text: 'Delete it', appearance: 'danger', onClick: onDelete, 'data-agent-confirm': MARK },
+            };
+            const footer = (
+                <FooterActions>
+                    <Button text="Keep note" onClick={close} />
+                    <Button text="Delete it" appearance="danger" onClick={onDelete} data-agent-confirm={MARK} />
+                </FooterActions>
+            );
+            return (
+                <>
+                    <Button text="Delete note" onClick={() => setOpen(true)} />
+                    <Modal type="confirm" open={isOpen} title="Delete note?" body="This cannot be undone." onClose={close} {...(inFooter ? { footer } : answers)} />
+                </>
+            );
+        };
+        const open = async (agent) => {
+            if (byPerson) fireEvent.click(screen.getByRole('button', { name: 'Delete note' }));
+            else expect((await run(agent, 'Delete note', 'press')).ok).toBe(true);
+            await screen.findByRole('alertdialog', { name: 'Delete note?' });
+        };
+
+        it.each([['its own buttons', false], ['a custom footer', true]])('with %s: an agent reads it and cannot answer yes', async (__, inFooter) => {
+            const agent = createAgent();
+            const onDelete = vi.fn();
+            render(<Notes onDelete={onDelete} inFooter={inFooter} />);
+            await open(agent);
+            expect(agent.snapshot().find((entry) => entry.component === 'dialog')).toMatchObject({ label: 'Delete note?', open: true });
+            await expectRefused(agent, [refNamed(agent, 'Delete it'), 'press'], onDelete);
+            expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+            fireEvent.click(screen.getByRole('button', { name: 'Delete it' }));
+            expect(onDelete).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            ['the safe choice', (agent) => run(agent, refNamed(agent, 'Keep note'), 'press')],
+            ['setOpen', (agent) => run(agent, refOf(agent, 'dialog'), 'setOpen', false)],
+        ])('an agent cancels it with %s', async (__, cancel) => {
+            const agent = createAgent();
+            const onDelete = vi.fn();
+            render(<Notes onDelete={onDelete} />);
+            await open(agent);
+            expect((await cancel(agent)).ok).toBe(true);
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+            expect(onDelete).not.toHaveBeenCalled();
+        });
     });
 
     it('Modal: a person still presses a marked button', () => {
@@ -321,5 +376,25 @@ describe('data-agent-confirm survives', () => {
         await expectRefused(agent, ['More actions', 'press', 'Remove'], onRemove);
         expect((await run(agent, 'Export', 'press')).ok).toBe(true);
         expect(onExport).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['on the field', (props) => <DatePicker aria-label="Due" defaultValue="2026-10-21" today="2026-10-21" {...props} />],
+        ['on a field with presets', (props) => <DatePicker aria-label="Due" presets defaultValue={['2026-10-20', '2026-10-21']} today="2026-10-21" {...props} />],
+        ['on a filter', (props) => <DatePicker label="Due" defaultValue={['2026-10-20', '2026-10-21']} today="2026-10-21" {...props} />],
+    ])('DatePicker: %s, closed and with its calendar open', async (_, draw) => {
+        const agent = createAgent();
+        const onChange = vi.fn();
+        render(draw({ onChange, 'data-agent-confirm': MARK }));
+        const next = Array.isArray(agent.snapshot().find((entry) => entry.component === 'date-picker').value)
+            ? ['2026-10-01', '2026-10-02'] : '2026-10-01';
+        for (const open of [false, true]) {
+            if (open) fireEvent.click(screen.queryByRole('combobox') ?? screen.getByRole('button', { name: /Due/ }));
+            expect(Boolean(screen.queryByRole('dialog'))).toBe(open);
+            await expectRefused(agent, [refOf(agent, 'date-picker'), 'setValue', next], onChange);
+            await expectRefused(agent, [refOf(agent, 'date-picker'), 'clear'], onChange);
+            // Nothing else on the page changes the dates.
+            expect(agent.snapshot().filter((entry) => !entry.offPage).map((entry) => entry.label).filter((name) => /^(Clear|Apply)|October/.test(name))).toEqual([]);
+        }
     });
 });

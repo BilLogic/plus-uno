@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
-import { CloseButton, Facts, SectionMessage, Modal } from '@/components';
+import { Facts, SectionMessage, Modal } from '@/components';
 
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { formatRowTime } from './sessionTimes.js';
@@ -78,8 +78,9 @@ const factsOf = (slot, { filled, week }) => {
  * It draws in place (`inline`) on the flows' in-place Modal layer, covering
  * its positioned container, so the page stays inside its story canvas; the
  * host makes what is behind it inert and hidden from assistive tech, and puts
- * focus back when it closes. Open, it focuses its first control, Close, as
- * every Modal does, and Escape closes it.
+ * focus back when it closes. It asks a question, so it is a confirm: open, it
+ * focuses its safe choice, Not now, and Escape closes it, but a press on the
+ * Blanket doesn't.
  */
 const SignUpModal = ({
     slot,
@@ -90,10 +91,10 @@ const SignUpModal = ({
     onSignUp,
     onSeeOtherSlots,
 }) => {
-    const closeButton = useRef(null);
+    const facts = useRef(null);
 
     useEffect(() => {
-        if (show) closeButton.current?.focus();
+        if (show) facts.current?.closest('.plus-dialog').querySelector('.plus-dialog-button-secondary')?.focus();
     }, [show]);
 
     if (!slot) return null;
@@ -102,6 +103,7 @@ const SignUpModal = ({
     return (
         <InPlaceModalLayer show={show} onClose={onClose}>
             <Modal
+                type="confirm"
                 open={show}
                 inline
                 screenWidth="100%"
@@ -110,15 +112,12 @@ const SignUpModal = ({
                 title={`Sign up for ${days}?`}
                 description={`${slot.school} · ${slot.period}`}
                 onClose={onClose}
-                // The header's Close, drawn here so the Modal can hand it focus on open.
-                showCloseButton={false}
-                headerActions={<CloseButton ref={closeButton} label="Close" onClick={onClose} />}
                 secondaryButton={{ text: 'Not now', onClick: onClose }}
                 primaryButton={filled
                     ? { text: 'See other slots', onClick: onSeeOtherSlots }
                     : { text: 'Sign up', onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school}` }}
             >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                <div ref={facts} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     {filled ? (
                         <SectionMessage appearance="warning" title="This slot just filled">
                             Another tutor took the last spot while you were deciding. You are not signed up.
@@ -161,7 +160,7 @@ SignUpModal.propTypes = {
         school: PropTypes.string.isRequired,
         time: PropTypes.string.isRequired,
     })),
-    /** Not now, Close, Escape or a press on the Blanket. */
+    /** Not now, Close or Escape. */
     onClose: PropTypes.func,
     /** The primary Button, named for the day: asks to sign the tutor up. */
     onSignUp: PropTypes.func,

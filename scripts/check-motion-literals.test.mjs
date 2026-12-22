@@ -82,7 +82,3 @@ test('a count that rises fails, a new file fails, a fall passes', () => {
 test('measure keys by file', () => {
   assert.deepEqual([...measure([src(S, '.a { transition: a 1s; }')]).keys()], [`motion-literal ${S}`]);
 });
-
-test('the live tree holds its own baseline', () => {
-  assert.deepEqual(run(), []);
-});

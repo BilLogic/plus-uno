@@ -48,7 +48,7 @@ export function toolsFor(has = ALL_FEATURES, topic = () => true) {
         type: 'object',
         properties: {
           names: { type: 'array', items: { type: 'string' }, description: `Component, ${has.patterns ? 'pattern, ' : ''}prop (Button.appearance) or token names.` },
-          section: { type: 'string', enum: ['props', 'usage', 'practices', 'a11y', 'behavior', 'figma', 'examples'], description: 'One part only; leave out for all. practices is Best practices; behavior is the ui-sdk parts, agent layer, states and events; examples is its old name.' },
+          section: { type: 'string', enum: ['props', 'usage', 'practices', 'a11y', 'behavior', 'figma', 'examples'], description: 'One part only; leave out for all. practices is Best practices; behavior is the ui-sdk components, agent layer, states and events; examples is its old name.' },
         },
         required: ['names'],
       },
@@ -66,7 +66,7 @@ export function toolsFor(has = ALL_FEATURES, topic = () => true) {
       name: 'ds_guide',
       op: 'guide',
       description:
-        `${has.containers ? FIND_PREFIX : ''}Step 4 of 5: a guideline (layout formulas, grid, content, accessibility, color…) or why a ds_check rule fired, with what to write instead. ${guided.length ? `${guided.join(' and ')} guides return the brief chooser and section list by default; pass full: true for the whole page. ` : ''}${has.flows ? '"flow <name>" returns a phase Flow worked example; "screen <area>[/<tab>]/<page>" returns one Screen with its states, parts and flows-through; "flows" and "screens" list both shelves. ' : ''}With no argument, the orientation: what the system is, the barrels, the tool order and the hard rules. Next: write the code, then ds_check.`,
+        `${has.containers ? FIND_PREFIX : ''}Step 4 of 5: a guideline (layout formulas, grid, content, accessibility, color…) or why a ds_check rule fired, with what to write instead. ${guided.length ? `${guided.join(' and ')} guides return the brief chooser and section list by default; pass full: true for the whole page. ` : ''}${has.flows ? '"flow <name>" returns a phase Flow worked example; "screen <area>[/<tab>]/<page>" returns one Screen with its states, parts and flows-through; "flows" and "screens" list both shelves. ' : ''}${has.uiSdk ? '"ui-sdk" returns how to build behavior no PLUS component has: PLUS\'s rules, then the installed ui-sdk skill, whose files open by name ("ui-sdk testing"). ' : ''}With no argument, the orientation: what the system is, the barrels, the tool order and the hard rules. Next: write the code, then ds_check.`,
       inputSchema: {
         type: 'object',
         properties: {

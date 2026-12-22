@@ -49,8 +49,8 @@
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
 
-    // Several lines (Text area): 80 at least, growing with its rows, and the
-    // first line sits where a single-line field's text does.
+    // Several lines (Text area): 80 at least, growing with its text. The words
+    // sit as far from the top as from the side.
     &--compact {
         height: var(--control-md);
         border-radius: var(--radius-control-md);
@@ -66,7 +66,7 @@
         align-items: flex-start;
         height: auto;
         min-height: var(--field-min-height-sm);
-        padding-block: calc(var(--pad-y-md) - var(--border-width-default));
+        padding-block: calc(var(--pad-x-md) - var(--border-width-default));
     }
 
     // Tags that wrap (Tag field, a multi Select): one row of tags is 32, and
@@ -90,7 +90,7 @@
     align-items: center;
 }
 
-// The text area fills the box, so its resize handle sits at the box's corner.
+// The text area fills the box, so a click anywhere in it lands in the text.
 .plus-field--multiline .plus-field__content {
     align-self: stretch;
     align-items: stretch;
@@ -219,7 +219,16 @@
 
 textarea.plus-field__control {
     display: block;
-    resize: vertical;
+    resize: none;
+}
+
+// The text sets the height, between the rows it starts with and 10 lines. The
+// half line past 10 shows that the text goes on where scrollbars hide. The
+// starting height gives back what the block padding takes over `--pad-y-md`,
+// so a form keeps its height.
+.plus-text-area__control {
+    min-height: calc(var(--text-area-rows) * 1lh - 2 * (var(--pad-x-md) - var(--pad-y-md)));
+    max-height: calc(max(var(--text-area-rows), 10.5) * 1lh);
 }
 
 // ── States ──────────────────────────────────────────────────────────────────
@@ -302,6 +311,15 @@ textarea.plus-field__control {
     border-color: transparent;
     background-color: transparent;
 
+    // Reading, a note is as tall as its words, two lines at least.
+    &.plus-field--multiline {
+        min-height: 0;
+    }
+
+    .plus-text-area__control {
+        min-height: calc(min(var(--text-area-rows), 2) * 1lh);
+    }
+
     .plus-field__trailing {
         visibility: hidden;
     }
@@ -314,7 +332,7 @@ textarea.plus-field__control {
             ),
         ),
         $ring: false,
-        $hovered-selector: '&:hover:not(.plus-field--disabled):not(.plus-field--readonly), &.plus-field--hover'
+        $hovered-selector: '&:hover:not(:focus-within):not(.plus-field--disabled):not(.plus-field--readonly), &.plus-field--hover'
     );
 
     @include plus-state(

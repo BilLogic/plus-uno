@@ -276,7 +276,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/generate-uno-skill-surfaces.mjs',
-    guards: 'the generated .claude/skills/ stubs against each SKILL.md, and the ui-sdk skill link and the version its PLUS page was reviewed against.',
+    guards: 'the generated .claude/skills/ stubs, the ui-sdk skill and its link to the installed package, and the ui-sdk version the PLUS rules were reviewed against.',
   },
   {
     name: 'check:check-registry',
@@ -334,7 +334,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-container-roster.mjs',
-    guards: 'six layers and the barrel naming the same containers, tile text matching page purposes, and no visible child title.',
+    guards: 'six layers and the barrel naming the same containers, rows and tiles matching page purposes, rows in group and order, and no visible child title.',
   },
   {
     name: 'check:glossary',
@@ -843,11 +843,11 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-build-load.mjs',
-    guards: 'the total bytes of the always-loaded and mandatory docs on the coded-build path, ratcheted so the ceiling can only fall.',
+    guards: 'the docs a coded build starts from being there. It also reports how many bytes a coded build loads and which files grew, and passes.',
   },
   {
     name: 'test:scripts',
-    script: 'node --test .cursor/hooks/ds-usage/*.test.mjs scripts/*.test.mjs scripts/lib/*.test.mjs scripts/lib/color/*.test.mjs scripts/lib/redline/*.test.mjs netlify/functions/docs-agent/*.test.mjs netlify/functions/ds-mcp/*.test.mjs',
+    script: 'node --test .cursor/hooks/ds-usage/*.test.mjs scripts/*.test.mjs scripts/lib/*.test.mjs scripts/lib/color/*.test.mjs scripts/lib/redline/*.test.mjs scripts/lib/tokens/*.test.mjs netlify/functions/docs-agent/*.test.mjs netlify/functions/ds-mcp/*.test.mjs',
     pkg: 'root',
     trigger: 'pull_request',
     kind: 'spawn',
@@ -1597,8 +1597,8 @@ export const GENERATED = [
     name: 'Claude Code and Cursor skill stubs',
     generator: 'scripts/generate-uno-skill-surfaces.mjs',
     check: 'check:skill-surfaces',
-    inputs: ['skills/*/SKILL.md'],
-    outputs: ['.claude/skills/uno-*/SKILL.md', '.claude/skills/ui-sdk'],
+    inputs: ['skills/*/SKILL.md', 'docs/engineering/ui-sdk.md', 'docs/engineering/ui-sdk-parts.md'],
+    outputs: ['.claude/skills/*/SKILL.md', '.claude/skills/ui-sdk/package'],
   },
   {
     name: 'uno-bot Storybook links',
