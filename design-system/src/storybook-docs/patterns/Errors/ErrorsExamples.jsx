@@ -59,9 +59,9 @@ export const FailureInSlot = () => (
         title="Sessions"
         description="This week"
         views={(
-            <Tabs appearance="pill" defaultActiveKey="This week" aria-label="Views">
-                <Tabs.Tab eventKey="This week">This week</Tabs.Tab>
-                <Tabs.Tab eventKey="Next week">Next week</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="This week" aria-label="Views">
+                <Tabs.Tab value="This week">This week</Tabs.Tab>
+                <Tabs.Tab value="Next week">Next week</Tabs.Tab>
             </Tabs>
         )}
         search={<SearchField mode="active" spacing="compact" placeholder="Search sessions" />}

@@ -203,10 +203,10 @@ export const LessonsPageBody = ({
                         isLoading
                         title="All lessons"
                         views={(
-                            <Tabs appearance="pill" activeKey={currentFilter} aria-label="Filter lessons">
-                                <Tabs.Tab eventKey="all">All</Tabs.Tab>
-                                <Tabs.Tab eventKey="todo">To do</Tabs.Tab>
-                                <Tabs.Tab eventKey="done">Done</Tabs.Tab>
+                            <Tabs appearance="pill" value={currentFilter} aria-label="Filter lessons">
+                                <Tabs.Tab value="all">All</Tabs.Tab>
+                                <Tabs.Tab value="todo">To do</Tabs.Tab>
+                                <Tabs.Tab value="done">Done</Tabs.Tab>
                             </Tabs>
                         )}
                     >
@@ -230,10 +230,10 @@ export const LessonsPageBody = ({
                     <Section
                         title="All lessons"
                         views={(
-                            <Tabs appearance="pill" activeKey={currentFilter} aria-label="Filter lessons">
-                                <Tabs.Tab eventKey="all">All</Tabs.Tab>
-                                <Tabs.Tab eventKey="todo">To do</Tabs.Tab>
-                                <Tabs.Tab eventKey="done">Done</Tabs.Tab>
+                            <Tabs appearance="pill" value={currentFilter} aria-label="Filter lessons">
+                                <Tabs.Tab value="all">All</Tabs.Tab>
+                                <Tabs.Tab value="todo">To do</Tabs.Tab>
+                                <Tabs.Tab value="done">Done</Tabs.Tab>
                             </Tabs>
                         )}
                     >
@@ -257,10 +257,10 @@ export const LessonsPageBody = ({
                         title="All lessons"
                         description={`${doneCount} of ${lessons.length} done`}
                         views={(
-                            <Tabs appearance="pill" activeKey={currentFilter} onSelect={handleFilterChange} aria-label="Filter lessons">
-                                <Tabs.Tab eventKey="all">{`All ${counts.all}`}</Tabs.Tab>
-                                <Tabs.Tab eventKey="todo">{`To do ${counts.todo}`}</Tabs.Tab>
-                                <Tabs.Tab eventKey="done">{`Done ${counts.done}`}</Tabs.Tab>
+                            <Tabs appearance="pill" value={currentFilter} onValueChange={handleFilterChange} aria-label="Filter lessons">
+                                <Tabs.Tab value="all">{`All ${counts.all}`}</Tabs.Tab>
+                                <Tabs.Tab value="todo">{`To do ${counts.todo}`}</Tabs.Tab>
+                                <Tabs.Tab value="done">{`Done ${counts.done}`}</Tabs.Tab>
                             </Tabs>
                         )}
                     >

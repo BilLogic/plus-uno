@@ -67,7 +67,7 @@ The Modal, and nothing else.
 - **One at a time;** a Flag may sit above it.
 - **A confirm Modal may open over a Panel or a Popup,** with its own Blanket.
 - **Popups and Tooltips open over a Modal.**
-- **`--layer-*` tokens are set in code only.** Components name the token, never a number.
+- **`--layer-*` tokens are set in code.** The `layers` collection in Figma records the same numbers. Components name the token, never a number.
 
 #### Stacking
 

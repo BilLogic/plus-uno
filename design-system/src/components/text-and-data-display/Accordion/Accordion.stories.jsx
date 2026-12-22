@@ -66,15 +66,6 @@ export default {
         onValueChange: {
             table: { disable: true, category: 'Development' }
         },
-        defaultActiveKey: {
-            table: { disable: true, category: 'Development' }
-        },
-        activeKey: {
-            table: { disable: true, category: 'Development' }
-        },
-        onSelect: {
-            table: { disable: true, category: 'Development' }
-        },
         id: {
             control: false,
             table: { disable: true, category: 'Development' }

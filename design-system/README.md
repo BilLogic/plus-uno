@@ -27,17 +27,17 @@ Add these to your `index.html` `<head>`:
 
 ```jsx
 import '@/styles/main.scss';
-import { Button, Alert, Badge, Accordion, Breadcrumb } from '@/components';
+import { Button, SectionMessage, StatusTag, Accordion, Breadcrumb } from '@/components';
 
 function App() {
   return (
-    <div style={{ padding: 'calc(var(--pad-x-lg) * 2)' }}>
+    <div style={{ padding: 'var(--page-pad)' }}>
       <Button appearance="primary">Click me</Button>
-      <Alert style="success" title="Success!">Operation completed.</Alert>
-      <Badge style="info">New</Badge>
+      <SectionMessage appearance="success" title="Session logged">Your notes are saved.</SectionMessage>
+      <StatusTag appearance="info">New</StatusTag>
       
       <Accordion items={[
-        { eventKey: "0", header: "Section", body: "Content" }
+        { value: "0", header: "Section", body: "Content" }
       ]} />
       
       <Breadcrumb items={[
@@ -49,20 +49,9 @@ function App() {
 }
 ```
 
-## Available Components
+## Available components
 
-- **Accordion** - Collapsible content panels (use `items` array)
-- **Alert** - Status messages (success, warning, danger, info)
-- **Badge** - Status indicators and labels
-- **Breadcrumb** - Navigation path (use `items` array)
-- **Button** - Action triggers (primary, secondary, success, etc.)
-- **ButtonGroup** - Grouped button layouts
-
-## Important Notes
-
-1. **Use `style` prop, not `variant`** for component styling
-2. **Accordion and Breadcrumb use `items` array prop** - not subcomponent children
-3. **Load CDN resources before design system CSS**
+`agent-views/components/index.md` lists every component that exists, and each component's `index.md` lists its props. Load the CDN resources before the design system CSS.
 
 ## Guidelines
 

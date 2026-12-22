@@ -169,6 +169,10 @@ Events: `onValueChange`, `onValueCommit`, `onOpenChange`.
 
 From `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Color picker" node 25139:578 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

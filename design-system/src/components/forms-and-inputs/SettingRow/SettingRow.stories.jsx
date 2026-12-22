@@ -322,7 +322,7 @@ const SavedExample = () => {
                     <Flag
                         appearance="success"
                         title={flagTitle}
-                        show={Boolean(flagTitle)}
+                        open={Boolean(flagTitle)}
                         onDismiss={() => setFlagTitle(null)}
                     />
                 </FlagGroup>

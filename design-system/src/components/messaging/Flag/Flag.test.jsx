@@ -406,17 +406,6 @@ describe('Flag closing', () => {
         expect(onDismiss).not.toHaveBeenCalled();
         expect(onExited).toHaveBeenCalledTimes(1);
     });
-
-    it('still takes the old show, and open wins', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        const { container, rerender } = render(<Flag title="Saved" show={false} />);
-        expect(container).toBeEmptyDOMElement();
-        rerender(<Flag title="Saved" show={false} open />);
-        expect(document.querySelector('.plus-flag')).toBeInTheDocument();
-        expect(warn).toHaveBeenCalledTimes(1);
-        expect(warn).toHaveBeenCalledWith('[Flag] `show` is deprecated; use `open`.');
-        warn.mockRestore();
-    });
 });
 
 describe('Flag keyboard and speech', () => {

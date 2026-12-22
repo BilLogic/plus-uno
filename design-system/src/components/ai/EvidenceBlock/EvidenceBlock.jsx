@@ -67,23 +67,18 @@ const EvidenceBlock = ({
     after = [],
     recording,
     open,
-    defaultOpen,
+    defaultOpen = false,
     onOpenChange,
-    isExpanded,
-    defaultExpanded = false,
-    onToggle,
     children,
     className = '',
 }) => {
     const Title = headingTag(useHeadingLevel() + 1);
-    const controlledOpen = open !== undefined ? open : isExpanded;
-    const initialOpen = defaultOpen !== undefined ? defaultOpen : defaultExpanded;
-    const isControlled = controlledOpen !== undefined;
-    const [own, setOwn] = useState(initialOpen);
+    const isControlled = open !== undefined;
+    const [own, setOwn] = useState(defaultOpen);
     // Follows the controlled value, so the lines stay put if that value goes away.
-    if (isControlled && controlledOpen !== own) setOwn(controlledOpen);
+    if (isControlled && open !== own) setOwn(open);
 
-    const expanded = isControlled ? controlledOpen : own;
+    const expanded = isControlled ? open : own;
     const regionId = useId();
     const isChart = kind === 'chart';
     const hasAround = !isChart && (before.length > 0 || after.length > 0);
@@ -91,7 +86,6 @@ const EvidenceBlock = ({
     const handleOpenChange = (next, details) => {
         if (!isControlled) setOwn(next);
         onOpenChange?.(next, details);
-        onToggle?.(next);
     };
 
     const spoken = isChart ? [] : [...(expanded ? before : []), ...lines, ...(expanded ? after : [])];
@@ -159,16 +153,10 @@ EvidenceBlock.propTypes = {
     }),
     /** Controls whether the surrounding lines show. Pair it with `onOpenChange`. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    isExpanded: PropTypes.bool,
     /** Whether the surrounding lines start shown, when the block holds its own state. */
     defaultOpen: PropTypes.bool,
-    /** Deprecated alias for `defaultOpen`. */
-    defaultExpanded: PropTypes.bool,
     /** Called with `(open, details)` when "Show" or "Hide conversation around it" is pressed. */
     onOpenChange: PropTypes.func,
-    /** Deprecated alias for `onOpenChange`. */
-    onToggle: PropTypes.func,
     /** `chart` only: the chart that is the evidence. */
     children: PropTypes.node,
     /** Extra class names added to the block beside the component's own. */

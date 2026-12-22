@@ -344,11 +344,11 @@ export const MotionLibraryCard = ({
                 <Tabs
                     appearance="pill"
                     spacing="compact"
-                    activeKey={activeEvent.event}
-                    onSelect={handleSelectEvent}
+                    value={activeEvent.event}
+                    onValueChange={handleSelectEvent}
                 >
                     {events.map((e) => (
-                        <Tabs.Tab key={e.event} eventKey={e.event}>
+                        <Tabs.Tab key={e.event} value={e.event}>
                             {e.event}
                         </Tabs.Tab>
                     ))}

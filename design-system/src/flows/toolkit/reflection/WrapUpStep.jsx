@@ -178,10 +178,10 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-            <Accordion activeKey={open ? [open] : []} onSelect={(key) => setOpen(key)}>
+            <Accordion value={open ? [open] : []} onValueChange={(key) => setOpen(key)}>
                 <WholeSessionSection
                     {...sectionProps(SECTION_IDS.session)}
-                    eventKey={SECTION_IDS.session}
+                    value={SECTION_IDS.session}
                     answers={a}
                     onAnswersChange={change}
                     onFinish={() => setOpen(SECTION_IDS.you)}
@@ -193,7 +193,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                 {rosterChanges.length ? (
                     <RosterRecapSection
                         {...sectionProps(SECTION_IDS.roster)}
-                        eventKey={SECTION_IDS.roster}
+                        value={SECTION_IDS.roster}
                         rosterChanges={rosterChanges}
                         supervisor={supervisor}
                         open={open === SECTION_IDS.roster}
@@ -202,7 +202,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
                 ) : null}
                 <Accordion.Item
                     {...sectionProps(SECTION_IDS.you)}
-                    eventKey={SECTION_IDS.you}
+                    value={SECTION_IDS.you}
                     elemBefore={<Tile icon="user" size={32} />}
                     header={<SectionHeader title="You" isDone={youTouched && youDone(a)} />}
                     summary={youSummary()}

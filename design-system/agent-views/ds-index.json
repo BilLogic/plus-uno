@@ -45,30 +45,12 @@
 					"deprecated": null
 				},
 				{
-					"name": "defaultActiveKey",
-					"type": "string or number or array",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `defaultValue`.",
-					"deprecated": null
-				},
-				{
 					"name": "value",
 					"type": "string or number or array",
 					"required": false,
 					"default": null,
 					"values": null,
 					"description": "Controlled open item key(s), or `null` for none",
-					"deprecated": null
-				},
-				{
-					"name": "activeKey",
-					"type": "string or number or array",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `value`.",
 					"deprecated": null
 				},
 				{
@@ -108,15 +90,6 @@
 					"default": null,
 					"values": null,
 					"description": "Callback `(value, details)` when open items change",
-					"deprecated": null
-				},
-				{
-					"name": "onSelect",
-					"type": "func",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `onValueChange`.",
 					"deprecated": null
 				},
 				{
@@ -328,14 +301,11 @@
 					"| `items` | arrayOf | `[]` | Array of accordion item configurations |\n",
 					"| `children` | node | — | Child AccordionItem components (alternative to items array) |\n",
 					"| `defaultValue` | string or number or array | — | Initially expanded item(s) - single key or array for alwaysOpen |\n",
-					"| `defaultActiveKey` | string or number or array | — | Deprecated alias for `defaultValue`. |\n",
 					"| `value` | string or number or array | — | Controlled open item key(s), or `null` for none |\n",
-					"| `activeKey` | string or number or array | — | Deprecated alias for `value`. |\n",
 					"| `appearance` | enum | `'separated'` | Separated gives each item its own container; grouped is one bordered box with dividers |\n",
 					"| `flush` | bool | `false` | Grouped look without the outer border, for an accordion inside a card or panel |\n",
 					"| `alwaysOpen` | bool | `false` | Allow multiple items to be open simultaneously |\n",
 					"| `onValueChange` | func | — | Callback `(value, details)` when open items change |\n",
-					"| `onSelect` | func | — | Deprecated alias for `onValueChange`. |\n",
 					"| `className` | string | `''` | Additional CSS classes |\n",
 					"| `id` | string | — | HTML ID attribute |\n",
 					"\n",
@@ -354,7 +324,6 @@
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
 					"| `value` | string or number | — | Unique key for this accordion item |\n",
-					"| `eventKey` | string or number | — | Deprecated alias for `value`. |\n",
 					"| `header` | node (required) | — | Header content (title text or node) |\n",
 					"| `summary` | node | — | One line of subtle text under the title, such as a status or a count. A longer line is cut with an ellipsis. |\n",
 					"| `elemBefore` | node | — | An avatar or an icon before the title. In the separated appearance the open body indents to the title's start. |\n",
@@ -365,7 +334,7 @@
 					"## Behavior\n",
 					"\n",
 					"ui-sdk: `react/accordion`. Composes: `Icon`.\n",
-					"Events: `onValueChange`, `onSelect`.\n",
+					"Events: `onValueChange`.\n",
 					"\n",
 					"## Tokens touched\n",
 					"\n",
@@ -9273,12 +9242,27 @@
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Color picker\" node 25139:578 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Color picker",
+						"node": "25139:578",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25139-578",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25139-156"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -9619,12 +9603,27 @@
 					"\n",
 					"From `design-system/src/components/navigation/CommandMenu/CommandMenu.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Command menu\" node 25142:467 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Command menu",
+						"node": "25142:467",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25142-467",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25142-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `CommandMenu` yet. It fits workflows where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path.",
 				"best": {
@@ -13038,7 +13037,7 @@
 					"\n",
 					"Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).\n",
 					"\n",
-					"`trigger` opens the menu and `children` supply its rows. Pass `open` (the old name `isOpen` still works) and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one \"Loading options\" row with a spinner; `hasError` shows \"Couldn't load options\" with a Retry row (`onRetry`). A menu never draws skeleton rows.\n",
+					"`trigger` opens the menu and `children` supply its rows. Pass `open` and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one \"Loading options\" row with a spinner; `hasError` shows \"Couldn't load options\" with a Retry row (`onRetry`). A menu never draws skeleton rows.\n",
 					"\n",
 					"## Motion\n",
 					"\n",
@@ -13135,7 +13134,7 @@
 					"\n",
 					"### Menu items\n",
 					"\n",
-					"Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` (the old name `isDisabled` still works) and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open=\"true\"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `Section` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `Section` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between enabled rows and wrap at the ends, and typing the start of a label jumps to that row. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40).\n",
+					"Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open=\"true\"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `Section` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `Section` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between enabled rows and wrap at the ends, and typing the start of a label jumps to that row. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40).\n",
 					"\n",
 					"### Menubar\n",
 					"\n",
@@ -13223,6 +13222,7 @@
 					"## Figma\n",
 					"\n",
 					"- \"Dropdown menu\" node 20065:12262 in file PHmUnivNcuL93FFbW41iQO\n",
+					"- \"Menubar\" node 25147:2123 in file PHmUnivNcuL93FFbW41iQO\n",
 					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
@@ -13236,8 +13236,14 @@
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20065-12262",
 						"variantProps": {
 							"spacing": "spacing",
-							"isOpen": "isOpen"
+							"open": "open"
 						}
+					},
+					{
+						"name": "Menubar",
+						"node": "25147:2123",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25147-2123",
+						"variantProps": {}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19488"
@@ -13247,7 +13253,7 @@
 					"$lines": [
 						"Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).\n",
 						"\n",
-						"`trigger` opens the menu and `children` supply its rows. Pass `open` (the old name `isOpen` still works) and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one \"Loading options\" row with a spinner; `hasError` shows \"Couldn't load options\" with a Retry row (`onRetry`). A menu never draws skeleton rows."
+						"`trigger` opens the menu and `children` supply its rows. Pass `open` and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one \"Loading options\" row with a spinner; `hasError` shows \"Couldn't load options\" with a Retry row (`onRetry`). A menu never draws skeleton rows."
 					]
 				},
 				"best": {
@@ -14446,30 +14452,12 @@
 					"deprecated": null
 				},
 				{
-					"name": "isExpanded",
-					"type": "bool",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `open`.",
-					"deprecated": null
-				},
-				{
 					"name": "defaultOpen",
-					"type": "bool",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Whether the surrounding lines start shown, when the block holds its own state.",
-					"deprecated": null
-				},
-				{
-					"name": "defaultExpanded",
 					"type": "bool",
 					"required": false,
 					"default": "false",
 					"values": null,
-					"description": "Deprecated alias for `defaultOpen`.",
+					"description": "Whether the surrounding lines start shown, when the block holds its own state.",
 					"deprecated": null
 				},
 				{
@@ -14479,15 +14467,6 @@
 					"default": null,
 					"values": null,
 					"description": "Called with `(open, details)` when \"Show\" or \"Hide conversation around it\" is pressed.",
-					"deprecated": null
-				},
-				{
-					"name": "onToggle",
-					"type": "func",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `onOpenChange`.",
 					"deprecated": null
 				},
 				{
@@ -14618,11 +14597,8 @@
 					"| `after` | arrayOf | `[]` | The lines just after the excerpt, shown by \"Show conversation around it\". |\n",
 					"| `recording` | shape | — | The recording the evidence comes from. `href` is its address, `start` and `end` the span in seconds, and `time` the words for the start when they differ from the clock (`4:09`). |\n",
 					"| `open` | bool | — | Controls whether the surrounding lines show. Pair it with `onOpenChange`. |\n",
-					"| `isExpanded` | bool | — | Deprecated alias for `open`. |\n",
-					"| `defaultOpen` | bool | — | Whether the surrounding lines start shown, when the block holds its own state. |\n",
-					"| `defaultExpanded` | bool | `false` | Deprecated alias for `defaultOpen`. |\n",
+					"| `defaultOpen` | bool | `false` | Whether the surrounding lines start shown, when the block holds its own state. |\n",
 					"| `onOpenChange` | func | — | Called with `(open, details)` when \"Show\" or \"Hide conversation around it\" is pressed. |\n",
-					"| `onToggle` | func | — | Deprecated alias for `onOpenChange`. |\n",
 					"| `children` | node | — | `chart` only: the chart that is the evidence. |\n",
 					"| `className` | string | `''` | Extra class names added to the block beside the component's own. |\n",
 					"\n",
@@ -14635,8 +14611,8 @@
 					"## Behavior\n",
 					"\n",
 					"ui-sdk: `react/collapsible`. Composes: `Button`, `LinkButton`, `VisuallyHidden`.\n",
-					"States: `open`, `isExpanded`, `defaultOpen`, `defaultExpanded`.\n",
-					"Events: `onOpenChange`, `onToggle`.\n",
+					"States: `open`, `defaultOpen`.\n",
+					"Events: `onOpenChange`.\n",
 					"\n",
 					"## Tokens touched\n",
 					"\n",
@@ -17213,15 +17189,6 @@
 					"deprecated": null
 				},
 				{
-					"name": "show",
-					"type": "bool",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `open`.",
-					"deprecated": null
-				},
-				{
 					"name": "onDismiss",
 					"type": "func",
 					"required": false,
@@ -17555,7 +17522,6 @@
 					"| `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |\n",
 					"| `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |\n",
 					"| `open` | bool | — | Whether the flag is open. Defaults to true; false closes it. |\n",
-					"| `show` | bool | — | Deprecated alias for `open`. |\n",
 					"| `onDismiss` | func | — | Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. |\n",
 					"| `delay` | number | — | How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. |\n",
 					"| `autohide` | bool | — | Close itself after `delay`. Defaults to true for normal, information and success; warning and error never close themselves. |\n",
@@ -17580,7 +17546,7 @@
 					"\n",
 					"ui-sdk: `core/toast`, `react/primitive`. Composes: `Button`, `CloseButton`, `Icon`, `IconButton`, `ProgressBar`.\n",
 					"Agent layer (name not static).\n",
-					"States: `defaultExpanded`, `open`, `show`.\n",
+					"States: `defaultExpanded`, `open`.\n",
 					"Events: `onDismiss`, `onExited`.\n",
 					"\n",
 					"## Tokens touched\n",
@@ -20737,12 +20703,27 @@
 					"\n",
 					"From `design-system/src/components/images-and-icons/ImageCropper/ImageCropper.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Image cropper\" node 25145:613 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Image cropper",
+						"node": "25145:613",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25145-613",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25143-156"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -21856,7 +21837,7 @@
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-781",
 						"variantProps": {
 							"appearance": "appearance",
-							"open?": "isOpen"
+							"open": "open"
 						}
 					}
 				],
@@ -24249,12 +24230,27 @@
 					"\n",
 					"From `design-system/src/components/navigation/NavigationMenu/NavigationMenu.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Navigation menu\" node 25146:741 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Navigation menu",
+						"node": "25146:741",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25146-741",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25146-159"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -25301,12 +25297,29 @@
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/OneTimeCode/OneTimeCode.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"One-time code\" node 25134:491 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "One-time code",
+						"node": "25134:491",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25134-491",
+						"variantProps": {
+							"length": "maxLength"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25134-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.",
 				"best": {
@@ -30231,7 +30244,7 @@
 						"variantProps": {
 							"state": "state",
 							"isLoading": "isLoading",
-							"isDisabled": "disabled"
+							"disabled": "disabled"
 						}
 					}
 				],
@@ -35460,7 +35473,7 @@
 						"variantProps": {
 							"spacing": "spacing",
 							"shouldFitContainer": "shouldFitContainer",
-							"isDisabled": "disabled"
+							"disabled": "disabled"
 						}
 					}
 				],
@@ -36574,10 +36587,27 @@
 					"\n",
 					"From `design-system/src/components/utilities/Separator/Separator.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Separator\" node 25129:169620 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Separator",
+						"node": "25129:169620",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25129-169620",
+						"variantProps": {
+							"orientation": "orientation"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25129-169613"
+			},
 			"rankedText": {
 				"usage": "Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word \"or\", between the log in buttons and Try a demo.",
 				"best": {
@@ -38193,12 +38223,29 @@
 					"\n",
 					"From `design-system/src/components/text-and-data-display/SortableList/SortableList.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Sortable list\" node 25133:474 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Sortable list",
+						"node": "25133:474",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25133-474",
+						"variantProps": {
+							"numbered": "numbered"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25133-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.",
 				"best": {
@@ -41254,15 +41301,6 @@
 					"deprecated": null
 				},
 				{
-					"name": "defaultActiveKey",
-					"type": "string or number",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `defaultValue`.",
-					"deprecated": null
-				},
-				{
 					"name": "value",
 					"type": "string or number",
 					"required": false,
@@ -41272,30 +41310,12 @@
 					"deprecated": null
 				},
 				{
-					"name": "activeKey",
-					"type": "string or number",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `value`.",
-					"deprecated": null
-				},
-				{
 					"name": "onValueChange",
 					"type": "func",
 					"required": false,
 					"default": null,
 					"values": null,
 					"description": "Called with `(value, details)` whenever selection moves.",
-					"deprecated": null
-				},
-				{
-					"name": "onSelect",
-					"type": "func",
-					"required": false,
-					"default": null,
-					"values": null,
-					"description": "Deprecated alias for `onValueChange`.",
 					"deprecated": null
 				}
 			],
@@ -41513,11 +41533,8 @@
 					"| `className` | string | `''` | Extra class on the tabs root, beside `plus-tabs`. |\n",
 					"| `id` | string | — | Id set on the tabs root. |\n",
 					"| `defaultValue` | string or number | — | The `value` of the tab selected at first, for uncontrolled use. |\n",
-					"| `defaultActiveKey` | string or number | — | Deprecated alias for `defaultValue`. |\n",
 					"| `value` | string or number | — | The `value` of the selected tab, for controlled use. Pair it with `onValueChange`. |\n",
-					"| `activeKey` | string or number | — | Deprecated alias for `value`. |\n",
 					"| `onValueChange` | func | — | Called with `(value, details)` whenever selection moves. |\n",
-					"| `onSelect` | func | — | Deprecated alias for `onValueChange`. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -41538,7 +41555,6 @@
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
 					"| `value` | string or number | — | Identifies this tab; matched against the root's `value`/`defaultValue`. |\n",
-					"| `eventKey` | string or number | — | Deprecated alias for `value`. |\n",
 					"| `children` | node | — | The tab's label. |\n",
 					"| `disabled` | bool | — | Disables this tab: it cannot be selected. |\n",
 					"| `className` | string | — | Extra class on the tab, beside `plus-tab`. |\n",
@@ -41550,14 +41566,13 @@
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
 					"| `value` | string or number | — | Matches the `Tab` with the same `value`. |\n",
-					"| `eventKey` | string or number | — | Deprecated alias for `value`. |\n",
 					"| `children` | node | — | The content shown while the matching tab is selected. |\n",
 					"| `className` | string | — | Extra class on the panel, beside `plus-tabs-panel`. |\n",
 					"\n",
 					"## Behavior\n",
 					"\n",
 					"ui-sdk: `react/menu`, `react/tabs`. Composes: `CountTag`, `DropdownMenu`, `Icon`.\n",
-					"Events: `onValueChange`, `onSelect`.\n",
+					"Events: `onValueChange`.\n",
 					"\n",
 					"## Tokens touched\n",
 					"\n",
@@ -45629,10 +45644,27 @@
 					"\n",
 					"From `design-system/src/components/text-and-data-display/Timeline/Timeline.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Timeline\" node 25130:309 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Timeline",
+						"node": "25130:309",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-309",
+						"variantProps": {
+							"isLoading": "isLoading"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.",
 				"best": {
@@ -46870,12 +46902,29 @@
 					"States: `disabled`.\n",
 					"Events: `onValueChange`, `onExpandedChange`, `onCheckedChange`.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Tree\" node 25138:650 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Tree",
+						"node": "25138:650",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-650",
+						"variantProps": {
+							"checkable": "checkable"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-156"
+			},
 			"rankedText": {
 				"usage": "No PLUS screen uses `Tree` yet. It fits a navigation or browsing panel where items nest inside groups, such as browsing lessons by skill.",
 				"best": {
@@ -48330,12 +48379,27 @@
 					"\n",
 					"From `design-system/src/components/text-and-data-display/Waterfall/Waterfall.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Waterfall\" node 25140:1236 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
 					"\n",
 					"> Authored guidance is partial: missing correct/incorrect.\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Waterfall",
+						"node": "25140:1236",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25140-1236",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25140-156"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -48454,6 +48518,14 @@
 			"name": "CodeBlock"
 		},
 		{
+			"alias": "Color picker",
+			"name": "ColorPicker"
+		},
+		{
+			"alias": "Command menu",
+			"name": "CommandMenu"
+		},
+		{
 			"alias": "Competency tag",
 			"name": "CompetencyTag"
 		},
@@ -48475,6 +48547,10 @@
 		},
 		{
 			"alias": "Dropdown menu",
+			"name": "DropdownMenu"
+		},
+		{
+			"alias": "Menubar",
 			"name": "DropdownMenu"
 		},
 		{
@@ -48518,6 +48594,10 @@
 			"name": "IconButton"
 		},
 		{
+			"alias": "Image cropper",
+			"name": "ImageCropper"
+		},
+		{
 			"alias": "Inline edit",
 			"name": "InlineEdit"
 		},
@@ -48534,8 +48614,16 @@
 			"name": "LinkIconButton"
 		},
 		{
+			"alias": "Navigation menu",
+			"name": "NavigationMenu"
+		},
+		{
 			"alias": "Notification item",
 			"name": "NotificationItem"
+		},
+		{
+			"alias": "One-time code",
+			"name": "OneTimeCode"
 		},
 		{
 			"alias": "Page header",
@@ -48600,6 +48688,10 @@
 		{
 			"alias": "Sidebar tab",
 			"name": "SidebarTab"
+		},
+		{
+			"alias": "Sortable list",
+			"name": "SortableList"
 		},
 		{
 			"alias": "Split button",
@@ -83344,15 +83436,15 @@
 				"border-width: var(--border-width-focused);\n",
 				"```\n",
 				"\n",
-				"Figma holds `Border/default`, `Border/selected` and `Border/focused` in `spacing / semantics`, paired with `color/border/*` in `color / semantics`.\n",
+				"Figma holds `Border/width-default`, `Border/width-selected` and `Border/width-focused` in `spacing / semantics`, paired with `color/border/*` in `color / semantics`.\n",
 				"\n",
 				"## Width tokens\n",
 				"\n",
 				"Three widths cover every border. Pick by what the line says, never by how heavy you want it to look. Values are indicative; the tokens are the contract.\n",
 				"\n",
-				"- `--border-width-default` (Border/default): Every standard border and divider: field edges, table lines, section rules.\n",
-				"- `--border-width-selected` (Border/selected): The chosen option in a group: an active tab, a selected tile or row.\n",
-				"- `--border-width-focused` (Border/focused): The focus ring that shows keyboard users where they are.\n",
+				"- `--border-width-default` (Border/width-default): Every standard border and divider: field edges, table lines, section rules.\n",
+				"- `--border-width-selected` (Border/width-selected): The chosen option in a group: an active tab, a selected tile or row.\n",
+				"- `--border-width-focused` (Border/width-focused): The focus ring that shows keyboard users where they are.\n",
 				"\n",
 				"## Pair width with color\n",
 				"\n",
@@ -83360,12 +83452,12 @@
 				"\n",
 				"| Width | Color | Where |\n",
 				"| --- | --- | --- |\n",
-				"| `Border/default` | `color/border/default` | Edges and dividers that only separate. |\n",
-				"| `Border/default` | `color/border/input` | A field’s outline. |\n",
-				"| `Border/default` | `color/border/danger` | An invalid field. |\n",
-				"| `Border/default` | `color/border/disabled` | A disabled control. |\n",
-				"| `Border/selected` | `color/border/selected` | The selected option in a group. |\n",
-				"| `Border/focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface. |\n",
+				"| `Border/width-default` | `color/border/default` | Edges and dividers that only separate. |\n",
+				"| `Border/width-default` | `color/border/input` | A field’s outline. |\n",
+				"| `Border/width-default` | `color/border/danger` | An invalid field. |\n",
+				"| `Border/width-default` | `color/border/disabled` | A disabled control. |\n",
+				"| `Border/width-selected` | `color/border/selected` | The selected option in a group. |\n",
+				"| `Border/width-focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface. |\n",
 				"\n",
 				"## Focus ring\n",
 				"\n",
@@ -83384,11 +83476,11 @@
 				"\n",
 				"## Selected states\n",
 				"\n",
-				"A selected option, active tab or chosen tile takes `Border/selected` (2 px) in `color/border/selected` on every side, paired with a second cue such as a check or a fill. State and emphasis use the whole shape, never a colored stripe on one edge.\n",
+				"A selected option, active tab or chosen tile takes `Border/width-selected` (2 px) in `color/border/selected` on every side, paired with a second cue such as a check or a fill. State and emphasis use the whole shape, never a colored stripe on one edge.\n",
 				"\n",
 				"## Dividers\n",
 				"\n",
-				"- Space comes first. Add a Separator, a 1 px line (`Border/default` in `color/border/default`), only when spacing alone does not separate two groups.\n",
+				"- Space comes first. Add a Separator, a 1 px line (`Border/width-default` in `color/border/default`), only when spacing alone does not separate two groups.\n",
 				"- A horizontal rule spans the content width of its container. A vertical rule sits between controls and takes their height.\n",
 				"- A heavier or colored line is a state, not a divider.\n",
 				"\n",
@@ -83421,9 +83513,9 @@
 				"\n",
 				"### Use the selected width only for selection\n",
 				"\n",
-				"`Border/default` is the width for everything that is not a state.\n",
+				"`Border/width-default` is the width for everything that is not a state.\n",
 				"\n",
-				"Do: Resting rows and cards keep Border/default.\n",
+				"Do: Resting rows and cards keep Border/width-default.\n",
 				"Don't: The 2 px width on a resting row reads as selected, so users cannot tell what is chosen.\n",
 				"\n",
 				"## Accessibility\n",
@@ -84214,7 +84306,7 @@
 				"- **One at a time;** a Flag may sit above it.\n",
 				"- **A confirm Modal may open over a Panel or a Popup,** with its own Blanket.\n",
 				"- **Popups and Tooltips open over a Modal.**\n",
-				"- **`--layer-*` tokens are set in code only.** Components name the token, never a number.\n",
+				"- **`--layer-*` tokens are set in code.** The `layers` collection in Figma records the same numbers. Components name the token, never a number.\n",
 				"\n",
 				"#### Stacking\n",
 				"\n",
@@ -84584,7 +84676,7 @@
 				"| --- | --- | --- | --- |\n",
 				"| `--grid-columns` | `Grid/columns` | `space-075` | Both grids |\n",
 				"| `--grid-gutter` | `Grid/gutter` | `space-100` | Both grids, every width |\n",
-				"| `--content-width` | `Content/width-content` | 720 · 736 · 1152 | Per mode |\n",
+				"| `--content-width` | `Content/width` | 720 · 736 · 1152 | Per mode |\n",
 				"| `--grid-width-column` | `Grid/width-column` | 45.33 · 46.67 · 81.33 | Computed |\n",
 				"\n",
 				"### Screen grid: overlays only\n",
@@ -84593,8 +84685,8 @@
 				"\n",
 				"| Token | Figma | Value | Use |\n",
 				"| --- | --- | --- | --- |\n",
-				"| `--screen-width` | `Screen/width-screen` | 768 · 1024 · 1440 | Per mode |\n",
-				"| `--screen-pad-x` | `Screen/pad-x-screen` | `space-150 · space-150 · space-200` | The screen grid’s margin |\n",
+				"| `--screen-width` | `Screen/width` | 768 · 1024 · 1440 | Per mode |\n",
+				"| `--screen-pad-x` | `Screen/pad-x` | `space-150 · space-150 · space-200` | The screen grid’s margin |\n",
 				"| `--grid-width-column-screen` | `Grid/width-column-screen` | 45.33 · 66.67 · 88 | Computed |\n",
 				"\n",
 				"Column widths are computed, not dimension primitives: the gutter and the pads are the steps.\n",
@@ -84616,10 +84708,10 @@
 				"\n",
 				"| Token | Figma | Value | Use |\n",
 				"| --- | --- | --- | --- |\n",
-				"| `--frame-sidebar-width` | `Sidebar/width-sidebar` | 240 | Docked from 1024 |\n",
+				"| `--frame-sidebar-width` | `Frame/sidebar-width` | 240 | Docked from 1024 |\n",
 				"| `--page-pad` | `Page/pad` | `space-150` | Every side of the Page |\n",
-				"| `--panel-width-default` | — | 400 | Where a Panel opens |\n",
-				"| `--panel-min-width · max-width` | — | 320 · 640 | The splitter’s reach |\n",
+				"| `--panel-width-default` | `Panel/width-default` | 400 | Where a Panel opens |\n",
+				"| `--panel-min-width · max-width` | `Panel/min-width · max-width` | 320 · 640 | The splitter’s reach |\n",
 				"\n",
 				"## Column spans\n",
 				"\n",
@@ -84637,9 +84729,9 @@
 				"\n",
 				"| Token | Figma | Value | Use |\n",
 				"| --- | --- | --- | --- |\n",
-				"| `--card-min-width-sm` | — | 224 | Small cards, four per row at X-Large |\n",
-				"| `--card-min-width-md` | — | 304 | Most cards |\n",
-				"| `--card-min-width-lg` | — | 480 | A featured card; side images start here |\n",
+				"| `--card-min-width-sm` | `Card/min-width-sm` | 224 | Small cards, four per row at X-Large |\n",
+				"| `--card-min-width-md` | `Card/min-width-md` | 304 | Most cards |\n",
+				"| `--card-min-width-lg` | `Card/min-width-lg` | 480 | A featured card; side images start here |\n",
 				"\n",
 				"Between breakpoints the content width is fluid, so a card lands anywhere from its minimum up to the next count’s switch point.\n",
 				"\n",
@@ -84653,7 +84745,7 @@
 				"| `--modal-width-6-col` | `Modal/width-6-col` | 392 · 520 · 648 | 6 columns |\n",
 				"| `--modal-width-8-col` | `Modal/width-8-col` | 515 · 685 · 856 | 8 columns |\n",
 				"| `--modal-width-10-col` | `Modal/width-10-col` | 637 · 851 · 1064 | 10 columns |\n",
-				"| `--popup-width-3-col · 4-col` | — | 200 · 264 · 328 · 261 · 347 · 432 | Popups on the screen grid |\n",
+				"| `--popup-width-3-col · 4-col` | `Popup/width-3-col · 4-col` | 200 · 264 · 328 · 261 · 347 · 432 | Popups on the screen grid |\n",
 				"\n",
 				"## Hug and fill\n",
 				"\n",
@@ -85238,7 +85330,7 @@
 				"\n",
 				"### Modes and tokens\n",
 				"\n",
-				"Elsewhere in the docs a token drops its `motion.` prefix (`spatial.fast`), and \"Expressive `spatial.fast`\" means that token in Expressive mode. All tokens are mass 1. Figma has no motion tokens; a Figma prototype uses the nearest spring with Smart Animate, splitting any move into x then y.\n",
+				"Elsewhere in the docs a token drops its `motion.` prefix (`spatial.fast`), and \"Expressive `spatial.fast`\" means that token in Expressive mode. All tokens are mass 1. Figma holds the same springs in its `motion` collection, one variable each for stiffness, damping, mass and duration, with Productive and Expressive as modes; a Figma prototype uses the nearest spring with Smart Animate, splitting any move into x then y.\n",
 				"\n",
 				"**Productive** is the mode for everything. **Expressive** is switched on for one container at a time (`data-motion=\"expressive\"`) for these moments only:\n",
 				"\n",
@@ -86149,13 +86241,13 @@
 				"\n",
 				"| Token | Figma | Value | Use |\n",
 				"| --- | --- | --- | --- |\n",
-				"| `--pad-x-xs` | `Pad/pad-x-xs` | `space-025` | Tag, Status, Count |\n",
-				"| `--pad-x-sm` | `Pad/pad-x-sm` | `space-050` | Compact 24 controls |\n",
-				"| `--pad-x-md` | `Pad/pad-x-md` | `space-075` | Default 32 controls, fields |\n",
-				"| `--pad-x-lg` | `Pad/pad-x-lg` | `space-100` | Spacious 48 controls |\n",
-				"| `--pad-y-sm` | `Pad/pad-y-sm` | `space-0125` | Compact 24 controls |\n",
-				"| `--pad-y-md` | `Pad/pad-y-md` | `space-0375` | Default 32 controls |\n",
-				"| `--pad-y-lg` | `Pad/pad-y-lg` | `space-050` | Spacious controls |\n",
+				"| `--pad-x-xs` | `Pad/x-xs` | `space-025` | Tag, Status, Count |\n",
+				"| `--pad-x-sm` | `Pad/x-sm` | `space-050` | Compact 24 controls |\n",
+				"| `--pad-x-md` | `Pad/x-md` | `space-075` | Default 32 controls, fields |\n",
+				"| `--pad-x-lg` | `Pad/x-lg` | `space-100` | Spacious 48 controls |\n",
+				"| `--pad-y-sm` | `Pad/y-sm` | `space-0125` | Compact 24 controls |\n",
+				"| `--pad-y-md` | `Pad/y-md` | `space-0375` | Default 32 controls |\n",
+				"| `--pad-y-lg` | `Pad/y-lg` | `space-050` | Spacious controls |\n",
 				"\n",
 				"### A container\n",
 				"\n",
@@ -86166,7 +86258,7 @@
 				"| `--card-pad` | `Card/pad` | `space-100` | Every side of every Card, at every size |\n",
 				"| `--modal-pad` | `Modal/pad` | `space-125` | Every side of a Modal |\n",
 				"| `--popup-pad` | `Popup/pad` | `space-100` | Popup, Flag |\n",
-				"| `--frame-sidebar-pad` | — | `space-075` | The Sidebar, every side |\n",
+				"| `--frame-sidebar-pad` | `Frame/sidebar-pad` | `space-075` | The Sidebar, every side |\n",
 				"| `--page-pad` | `Page/pad` | `space-150` | Every side of the Page |\n",
 				"\n",
 				"### A table cell\n",
@@ -86187,7 +86279,7 @@
 				"\n",
 				"| Token | Figma | Value | Use |\n",
 				"| --- | --- | --- | --- |\n",
-				"| `--stack-sm · md · lg · xl · 2xl · 3xl` | `Stack/stack-sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control; xl, 2xl and 3xl for the larger general gaps |\n",
+				"| `--stack-sm · md · lg · xl · 2xl · 3xl` | `Stack/sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control; xl, 2xl and 3xl for the larger general gaps |\n",
 				"| `--card-stack-sm · md · lg` | `Card/stack-…` | `space-025 · space-050 · space-075` | Inside a card |\n",
 				"| `--modal-stack-sm · md · lg` | `Modal/stack-…` | `space-050 · space-100 · space-150` | Inside a modal |\n",
 				"| `--section-stack-sm · md · lg` | `Section/stack-…` | `space-050 · space-100 · space-150` | Inside a section |\n",
@@ -86199,7 +86291,7 @@
 				"\n",
 				"| Token | Figma | Value | Use |\n",
 				"| --- | --- | --- | --- |\n",
-				"| `--inline-sm · md · lg · xl · 2xl · 3xl` | `Inline/inline-sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control: icon and label; xl, 2xl and 3xl for the larger general gaps |\n",
+				"| `--inline-sm · md · lg · xl · 2xl · 3xl` | `Inline/sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control: icon and label; xl, 2xl and 3xl for the larger general gaps |\n",
 				"| `--card-inline-sm · md · lg` | `Card/inline-…` | `space-025 · space-050 · space-075` | Side by side inside a card |\n",
 				"| `--modal-inline-sm · md · lg` | `Modal/inline-…` | `space-050 · space-100 · space-150` | Side by side inside a modal; footer actions take sm |\n",
 				"\n",
@@ -88479,7 +88571,7 @@
 				"        <>\n",
 				"            <Button text=\"Log session\" appearance=\"primary\" onClick={() => setLogged(true)} />\n",
 				"            <FlagGroup>\n",
-				"                <Flag icon=\"circle-check\" title=\"Session logged\" show={logged} onDismiss={() => setLogged(false)}>\n",
+				"                <Flag icon=\"circle-check\" title=\"Session logged\" open={logged} onDismiss={() => setLogged(false)}>\n",
 				"                    Maya's supervisor will see it Friday.\n",
 				"                </Flag>\n",
 				"            </FlagGroup>\n",

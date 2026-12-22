@@ -1,6 +1,5 @@
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { devWarn } from '@/lib/devWarn';
 import { FlagStackContext, useFlagGroupCoordinator, useFlagQueue, useFlagStack } from '@/lib/flagStackMotion';
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
@@ -116,16 +115,6 @@ const FlagItem = ({ agent, surface, ref, ...props }) => {
     return useAgentLayer(agent, <motion.li {...props} ref={surface} />);
 };
 
-const warnFlag = devWarn('Flag');
-let warnedShow = false;
-/** `open` was `show`. The old name still works, `open` wins, and it warns once in development. */
-const useOpen = (open, show) => {
-    if (show !== undefined && !warnedShow) {
-        warnedShow = true;
-        warnFlag('`show` is deprecated; use `open`.');
-    }
-    return Boolean(open ?? show ?? true);
-};
 
 /** A default flag's action: a link when it has an `href`, otherwise a link-styled button. */
 const ActionTag = ({ action }) => {
@@ -152,8 +141,8 @@ const ActionTag = ({ action }) => {
  * (its bold fill, no ×, collapsed to its title behind a chevron, actions as
  * buttons).
  */
-export const Flag = ({ open: openProp, show, onExited, ...props }) => {
-    const open = useOpen(openProp, show);
+export const Flag = ({ open: openProp = true, onExited, ...props }) => {
+    const open = Boolean(openProp ?? true);
     const inRegion = useContext(FlagRegionContext);
     // A flag on its own brings its own region, on the page only while the flag is.
     const [present, setPresent] = useState(open);
@@ -487,8 +476,6 @@ Flag.propTypes = {
     defaultExpanded: PropTypes.bool,
     /** Whether the flag is open. Defaults to true; false closes it. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    show: PropTypes.bool,
     /** Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. */
     onDismiss: PropTypes.func,
     /** How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. */

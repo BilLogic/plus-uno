@@ -34,8 +34,6 @@ export default {
         title: { control: 'text' },
         open: { control: 'boolean' },
         defaultOpen: { control: 'boolean' },
-        isExpanded: { table: { disable: true } },
-        defaultExpanded: { table: { disable: true } },
         lines: { control: false },
         before: { control: false },
         after: { control: false },

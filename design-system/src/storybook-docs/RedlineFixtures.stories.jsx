@@ -80,9 +80,9 @@ const TOOLBAR_ROW = { display: 'flex', alignItems: 'center', justifyContent: 'sp
  */
 export const CountRepeatedInToolbar = () => (
     <div className="redline-fixture-repeat" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
-        <Tabs defaultActiveKey="unexcused">
-            <Tabs.Tab eventKey="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
-            <Tabs.Tab eventKey="excused">Excused</Tabs.Tab>
+        <Tabs defaultValue="unexcused">
+            <Tabs.Tab value="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
+            <Tabs.Tab value="excused">Excused</Tabs.Tab>
         </Tabs>
         <div style={TOOLBAR_ROW}>
             <p style={{ margin: 0 }}>12 unexcused absences</p>
@@ -94,9 +94,9 @@ export const CountRepeatedInToolbar = () => (
 /** The same screen with the count in its one home: the tab. The toolbar keeps the action. */
 export const CountOnce = () => (
     <div className="redline-fixture-repeat" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
-        <Tabs defaultActiveKey="unexcused">
-            <Tabs.Tab eventKey="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
-            <Tabs.Tab eventKey="excused">Excused</Tabs.Tab>
+        <Tabs defaultValue="unexcused">
+            <Tabs.Tab value="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
+            <Tabs.Tab value="excused">Excused</Tabs.Tab>
         </Tabs>
         <div style={TOOLBAR_ROW}>
             <Button text="Export" />
