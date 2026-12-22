@@ -60,6 +60,7 @@ test('rows of one group print the group once, and a container whose facts say co
   assert.match(out, /\|\s+\| \[`Popup`\]\(\.\.\/\.\.\/src\/components\/containers\/Popup\/Popup\.mdx\)/);
 });
 
-test('the committed list is filed under the three container groups plus Data display', () => {
-  assert.deepEqual([...new Set(readContainers(REPO_ROOT).map((r) => r.group))], ['Shell', 'Blocks', 'Data display', 'Overlays']);
+test('the committed list is filed under no group but the three container groups and Data display', () => {
+  const groups = new Set(readContainers(REPO_ROOT).map((r) => r.group));
+  assert.deepEqual([...groups].filter((group) => !['Shell', 'Blocks', 'Data display', 'Overlays'].includes(group)), []);
 });

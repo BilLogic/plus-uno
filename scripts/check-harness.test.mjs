@@ -288,21 +288,14 @@ test('a multi-line or over-long prose field is a fault', () => {
 // record opens, the check that declares it reaches it THROUGH ITS IMPORTS, and
 // the `--update` its row's `update` names is a flag the check really offers —
 // or, where the row has no `update`, that it offers none.
-// Each is watched failing below, because the live tree passes all three.
+// Each is watched failing below; that every live row passes is check:check-registry's to report.
 // ---------------------------------------------------------------------------
 
 const BASELINE_ROWS = ALL.filter((row) => row.baseline);
 const rootScripts = () => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts;
 
-test('every baseline row reaches its record and offers exactly the flag its table names', () => {
+test('every baseline is still on its row', () => {
   assert.equal(BASELINE_ROWS.length, 22);
-  for (const row of BASELINE_ROWS) {
-    assert.deepEqual(
-      registryGenerator.baselineFindings(row, rootScripts()).map((f) => f.message),
-      [],
-      row.name,
-    );
-  }
 });
 
 test('a row pointing at a record its check never opens fails, however the check is named', () => {

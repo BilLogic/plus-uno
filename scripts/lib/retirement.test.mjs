@@ -72,7 +72,8 @@ test('a glossary avoid-word warns instead of failing', () => {
 });
 
 test('a current name is not retired', () => {
-  for (const name of ['Flag', 'SectionMessage', 'Button.appearance', '--ds-surface-raised']) assert.equal(retirement.retired(name), null, name);
+  // A glossary avoid-word that is a component's name is check:ds-vocabulary's to report.
+  for (const name of ['Flag', 'SectionMessage', 'Button.appearance', '--ds-surface-raised']) assert.ok([undefined, 'avoid'].includes(retirement.retired(name)?.kind), name);
 });
 
 test('findIn scans prose for every kind with one rule', () => {

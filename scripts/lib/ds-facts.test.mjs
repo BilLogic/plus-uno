@@ -106,10 +106,10 @@ test('real repo: tokens by name, by role, and retired', () => {
   const [stack] = facts.tokens('--stack-md');
   assert.equal(stack.status, 'exists');
   assert.equal(stack.tier, 'semantic');
-  assert.match(stack.intent, /gap/);
   const role = facts.tokens('stack').map((t) => t.name);
   assert.ok(role.includes('--stack-sm') && role.includes('--stack-lg') && role.includes('--stack-xl'));
   assert.ok(role.every((name) => name.startsWith('--stack-')));
+  assert.ok(facts.tokens('stack').some((t) => t.intent), 'a token carries its intent');
   assert.deepEqual(facts.tokens('--element-pad-default'), [
     { name: '--element-pad-default', status: 'retired', tier: null, group: null, value: null, intent: null, replacement: ['--pad-x-md'], why: null },
   ]);

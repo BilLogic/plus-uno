@@ -25,16 +25,16 @@ test('the green line says what was checked', () => {
 });
 
 test('a plan whose body text loses contrast fails, naming the check, plan and mode', () => {
-  // Read against an unedited copy, so what this names is the edit and not the state of the committed plans.
+  // Read against an unedited copy, so a finding the committed plans already carry is not blamed on the edit.
   const untouched = fixture();
   const root = fixture((plan) => {
     plan.neutral.light['1000'] = '#bcbab6';
   });
   try {
     const before = new Set(run({ repoRoot: untouched }).map((f) => f.message));
-    const messages = run({ repoRoot: root }).map((f) => f.message).filter((m) => !before.has(m));
+    const messages = run({ repoRoot: root }).map((f) => f.message);
     assert.ok(messages.includes('contrast pairs, Plan A: color.text on elevation.surface, light: 1.94:1 < 4.5:1'), messages.slice(0, 3).join('\n'));
-    assert.ok(messages.every((m) => !m.includes('Plan B')));
+    assert.deepEqual(messages.filter((m) => m.includes('Plan B') && !before.has(m)), []);
   } finally {
     rmSync(untouched, { recursive: true, force: true });
     rmSync(root, { recursive: true, force: true });
