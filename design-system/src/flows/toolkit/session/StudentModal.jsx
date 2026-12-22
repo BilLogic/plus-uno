@@ -735,8 +735,8 @@ const StudentModal = ({
                 actions={notes.length ? <Button text="See all notes" appearance="subtle" spacing="compact" onClick={seeAll} /> : undefined}
             >
                 <TextArea
-                    // Open, focus goes here, the first field.
-                    data-autofocus
+                    // Open, focus goes here, the first field, unless a story opens on the name editor or the More menu.
+                    data-autofocus={initialNameEdit || initialMoreOpen ? undefined : true}
                     label="Today’s note"
                     isLabelHidden
                     placeholder="Add notes about this student. They show up in your session reflection."
