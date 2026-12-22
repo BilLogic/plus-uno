@@ -24,9 +24,9 @@ const behavior = (file) => {
   return behaviorOf(source, [], helpers.map((h) => h.source));
 };
 
-test('TextField: three input parts of its own, and core and react/field through useInlineEdit and FieldFrame in @/lib/field', () => {
-  // TextField.jsx imports react/input, react/number-input, react/password-input, FieldFrame, whose file imports react/field, and useInlineEdit, whose file imports isComposing from @ui-sdk/core.
-  assert.deepEqual(behavior('components/forms-and-inputs/TextField/TextField.jsx').parts, ['core', 'react/field', 'react/input', 'react/number-input', 'react/password-input']);
+test('TextField: three input parts of its own, and core, react/field and react/label through useInlineEdit and FieldFrame in @/lib/field', () => {
+  // TextField.jsx imports react/input, react/number-input, react/password-input, FieldFrame, whose file imports react/field and react/label, and useInlineEdit, whose file imports isComposing from @ui-sdk/core.
+  assert.deepEqual(behavior('components/forms-and-inputs/TextField/TextField.jsx').parts, ['core', 'react/field', 'react/input', 'react/label', 'react/number-input', 'react/password-input']);
 });
 
 test('StaticTable: no ui-sdk part, because TableParts, the helper it takes, imports none', () => {
