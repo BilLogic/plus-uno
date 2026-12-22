@@ -378,7 +378,13 @@ const loadFresh = async (page, storyUrl) => {
   const state = pageState(page);
   state.onPreview = false;
   state.dirty = false;
-  await page.goto(storyUrl, { waitUntil: 'domcontentloaded', timeout: 20_000 });
+  try {
+    await page.goto(storyUrl, { waitUntil: 'domcontentloaded', timeout: 20_000 });
+  } catch (error) {
+    // After a failed switch the preview can already be reloading this same story; wait for that load.
+    if (!String(error?.message).includes(`interrupted by another navigation to "${storyUrl}"`)) throw error;
+    await page.waitForLoadState('domcontentloaded', { timeout: 20_000 });
+  }
   await waitForStoryReady(page, { timeoutMs: 10_000, settleMs: 0 });
   // A docs stage scaled to fit its well is measured at its real size.
   await page.addStyleTag({ content: REAL_SCALE_CSS });

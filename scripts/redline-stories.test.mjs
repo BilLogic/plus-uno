@@ -87,11 +87,16 @@ test('parseArgs rejects invalid widths, concurrency, overlays, and unknown --fai
 });
 
 /** A page stand-in: a preview after any load, and a switch that does what `switchWorks` says. */
-const fakePage = ({ switchWorks }) => {
+const fakePage = ({ switchWorks, gotoErrors = [] }) => {
   const calls = [];
   return {
     calls,
-    goto: async (url) => { calls.push(`goto ${url}`); },
+    goto: async (url) => {
+      calls.push(`goto ${url}`);
+      const error = gotoErrors.shift();
+      if (error) throw new Error(error);
+    },
+    waitForLoadState: async (state) => { calls.push(`wait ${state}`); },
     waitForFunction: async () => {},
     addStyleTag: async () => {},
     evaluate: async (fn, arg) => {
@@ -111,6 +116,21 @@ test('loadStory loads the first story fresh, then switches to the next inside th
   assert.equal(await loadStory(page, { id: 'a--one' }, 'url-one', loading), 'fresh');
   assert.equal(await loadStory(page, { id: 'a--two' }, 'url-two', loading), 'switch');
   assert.deepEqual(page.calls, ['goto url-one', 'switch a--two']);
+});
+
+test('a fresh load another navigation to the same story interrupts waits for that one instead of failing the story', async () => {
+  const interrupted = 'page.goto: Navigation to "url-two" is interrupted by another navigation to "url-two"';
+  const page = fakePage({ switchWorks: false, gotoErrors: [undefined, interrupted] });
+  await loadStory(page, { id: 'a--one' }, 'url-one', loading);
+  assert.equal(await loadStory(page, { id: 'a--two' }, 'url-two', loading), 'fallback');
+  assert.deepEqual(page.calls, ['goto url-one', 'switch a--two', 'goto url-two', 'wait domcontentloaded']);
+});
+
+test('any other failed navigation still fails the story, including one interrupted for another story', async () => {
+  const refused = fakePage({ switchWorks: true, gotoErrors: ['page.goto: net::ERR_CONNECTION_REFUSED'] });
+  await assert.rejects(loadStory(refused, { id: 'a--one' }, 'url-one', loading), /ERR_CONNECTION_REFUSED/);
+  const elsewhere = fakePage({ switchWorks: true, gotoErrors: ['page.goto: Navigation to "url-one" is interrupted by another navigation to "url-two"'] });
+  await assert.rejects(loadStory(elsewhere, { id: 'a--one' }, 'url-one', loading), /interrupted/);
 });
 
 test('a failed switch loads the same story fresh, and never fails the story', async () => {
