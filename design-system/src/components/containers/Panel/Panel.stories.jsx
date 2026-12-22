@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button, ButtonItem, DropdownMenu, Select } from '@/components';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
-import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
+import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { fitsCanvas, leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
@@ -12,7 +12,7 @@ import { BAR_TOKEN, WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.j
 import { computedShadow, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
-import { InAppFrame } from '@/storybook-docs/lib/template-demo.jsx';
+import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { FormInPanel } from '@/storybook-docs/patterns/Forms/formHosts.jsx';
 import { DetailsFrame, DetailsPanel, FLOAT_STAGE, GoneFrame, InboxFrame, PanelFrame, SessionsBehind } from './panelDemo.jsx';
 import { INBOX_STAGE } from '@/storybook-docs/lib/inbox-demo.jsx';

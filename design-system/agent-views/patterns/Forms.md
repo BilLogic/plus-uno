@@ -218,7 +218,7 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Forms`.
 ```jsx
 import { useRef, useState } from 'react';
 import { Button, Fieldset, Sidebar, TextField, Frame, Page, Section } from '@/components';
-import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 
 function FormExample() {
     const [name, setName] = useState('');

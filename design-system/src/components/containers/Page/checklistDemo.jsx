@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 
 import { Button, Card, Frame, Heading, Icon, IconButton, PageHeader, ProgressBar, Section, Sidebar } from '@/components';
 import Page from './';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
-import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { typeStyle } from '../../../storybook-docs/lib/type-style.js';
 
 /**

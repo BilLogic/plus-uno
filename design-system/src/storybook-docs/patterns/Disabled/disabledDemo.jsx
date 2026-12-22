@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { Button, ButtonItem, IconButton, RadioGroup, SectionMessage, Select, Sidebar, TextField } from '@/components';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
-import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { LiveMenu } from '@/storybook-docs/lib/dropdown-menu-cases.jsx';
 
 /**

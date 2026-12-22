@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ComponentExample } from '@/storybook-docs/ds-docs-layout.jsx';
-import { LiveAnatomy, TypeCard } from '@/storybook-docs/lib/template-page.jsx';
+import { LiveAnatomy, TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import Section from './Section';
 import * as SectionModule from './Section';
 import * as Cases from './SectionCases.jsx';

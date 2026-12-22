@@ -76,10 +76,10 @@ export const Scale = {
     },
 };
 
-/* ----------------------------------------------------------- templates */
+/* ----------------------------------------------------------- containers */
 
 /** Frame, Page and Card, each rounded by its own token. */
-export const Templates = {
+export const Containers = {
     render: () => <ContainerMap />,
     play: async ({ canvasElement }) => {
         const root = canvasElement.querySelector('[data-testid="radius-containers"]');

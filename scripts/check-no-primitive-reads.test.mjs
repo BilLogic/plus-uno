@@ -34,7 +34,7 @@ test('a clean file and a test are absent', () => {
   assert.equal(found.size, 0);
 });
 
-test('the roots cover components, templates, storybook-docs and styles', () => {
+test('the roots cover components, storybook-docs and styles', () => {
   for (const root of ['design-system/src/components', 'design-system/src/storybook-docs', 'design-system/src/styles']) {
     assert.ok(SEARCH_ROOTS.includes(root), root);
   }

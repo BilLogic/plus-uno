@@ -7,7 +7,7 @@ import { CEILINGS, buildSite, tokenRoles, verifySite } from './llms-txt.mjs';
 
 const answers = {
   Button: { name: 'Button', status: 'exists', kind: 'component', import: "import { Button } from '@/components';", group: 'actions', source: 'design-system/src/components/Button.jsx', summary: 'A click target.', props: [{ name: 'appearance', type: 'enum', required: false, default: "'default'", values: ['default', 'primary'], description: 'Visual weight' }], aliases: ['CTA'], aliasOf: null },
-  Frame: { name: 'Frame', status: 'exists', kind: 'template', import: "import { Frame } from '@/components';", group: 'page', source: 'design-system/src/components/containers/Frame.jsx', summary: 'The page shell.', props: [], aliases: [], aliasOf: null },
+  Frame: { name: 'Frame', status: 'exists', kind: 'container', import: "import { Frame } from '@/components';", group: 'page', source: 'design-system/src/components/containers/Frame.jsx', summary: 'The page shell.', props: [], aliases: [], aliasOf: null },
   BUTTONS: { name: 'BUTTONS', status: 'exists', kind: 'export', import: "import { BUTTONS } from '@/components';", group: null, source: null, summary: null, props: null, aliases: [], aliasOf: null },
 };
 const facts = {
@@ -28,7 +28,7 @@ test('token roles skip primitives', () => {
 
 test('one twin per barrel name, pattern and token role, filed by kind', () => {
   const files = site();
-  for (const f of ['llms.txt', 'llms/components/Button.md', 'llms/templates/Frame.md', 'llms/exports/BUTTONS.md', 'llms/patterns/Forms.md', 'llms/tokens/stack.md']) {
+  for (const f of ['llms.txt', 'llms/components/Button.md', 'llms/containers/Frame.md', 'llms/exports/BUTTONS.md', 'llms/patterns/Forms.md', 'llms/tokens/stack.md']) {
     assert.ok(files.has(f), f);
   }
 });
@@ -74,7 +74,7 @@ test('a removed twin is named', () => {
 test('a missing index, an empty twin and a missing pattern twin each fail', () => {
   const files = site();
   files.delete('llms.txt');
-  files.set('llms/templates/Frame.md', '');
+  files.set('llms/containers/Frame.md', '');
   files.delete('llms/patterns/Forms.md');
   const problems = verifySite(files, facts, patterns).join('\n');
   assert.match(problems, /llms\.txt/);

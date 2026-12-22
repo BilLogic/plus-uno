@@ -4,8 +4,8 @@ import { Banner, Button, Card, Frame, Link, SearchField, Section, Sidebar, Tabs 
 import Page from './';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { SlideViews } from '@/lib/navigationMotion';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
-import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { ScreenStage, ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
@@ -27,9 +27,9 @@ import {
 } from './pageDemo.jsx';
 import { probe, px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { RECORD_CRUMBS, slotContent } from '@/storybook-docs/lib/template-demo.jsx';
+import { RECORD_CRUMBS, slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { StudentsTable } from '@/storybook-docs/lib/view-bar.jsx';
-import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
+import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
 

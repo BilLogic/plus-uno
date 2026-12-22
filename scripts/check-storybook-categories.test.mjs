@@ -32,7 +32,7 @@ test('sentence case allows a capitalized first word and acronyms, and refuses Ti
 });
 
 test('a category folder is its name in kebab case', () => {
-  assert.equal(folderOf('Overlays and layering'), 'overlays-and-layering');
+  assert.equal(folderOf('Progress and loading'), 'progress-and-loading');
   assert.equal(COMPONENT_CATEGORIES[0], 'Containers');
 });
 
@@ -43,7 +43,7 @@ function fixture(files, extraSources = {}) {
     componentGroups: { 'Forms and inputs': [], Tags: [] },
     aiComponents: ['AI message'],
     rootSources: {
-      'Components/Containers': ['design-system/src/components/containers/Frame', 'design-system/src/storybook-docs/templates/'],
+      'Components/Containers': ['design-system/src/components/containers/Frame', 'design-system/src/storybook-docs/containers/'],
       Patterns: ['design-system/src/storybook-docs/patterns/'],
       Flows: ['design-system/src/flows/'],
       ...extraSources,
@@ -259,7 +259,7 @@ function fixtureWithContainers(files) {
 test('a container page and a pattern page in their own roots are green', () => {
   const root = fixtureWithContainers({
     'design-system/src/components/containers/Frame/Frame.stories.jsx': story('Components/Containers/Frame'),
-    'design-system/src/storybook-docs/templates/Overview.mdx': '<Meta title="Components/Containers/Overview" />\n',
+    'design-system/src/storybook-docs/containers/Overview.mdx': '<Meta title="Components/Containers/Overview" />\n',
     'design-system/src/storybook-docs/patterns/Overview.mdx': '<Meta title="Patterns/Overview" />\n',
   });
   assert.deepEqual(messages(root), []);
@@ -296,7 +296,7 @@ test('a page under a root with no source folder listed for it goes red', () => {
 
 test('a page in a container source folder titled outside Containers goes red', () => {
   const root = fixture({
-    'design-system/src/storybook-docs/templates/Stray.mdx': '<Meta title="Foundations/Stray" />\n',
+    'design-system/src/storybook-docs/containers/Stray.mdx': '<Meta title="Foundations/Stray" />\n',
   });
   assert.ok(messages(root).some((m) => m.includes('Stray.mdx') && m.includes('belongs under "Components/Containers"')));
 });

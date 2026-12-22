@@ -40,7 +40,7 @@ function cleanFixtureFiles() {
         },
         {
           name: 'Frame',
-          kind: 'template',
+          kind: 'container',
           import: "import { Frame } from '@/components';",
           group: 'containers',
           source: 'design-system/src/components/containers/Frame/Frame.jsx',
@@ -62,12 +62,12 @@ function cleanFixtureFiles() {
         },
         {
           name: 'Frame',
-          kind: 'template',
+          kind: 'container',
           import: "import { Frame } from '@/components';",
           group: 'containers',
           source: 'design-system/src/components/containers/Frame/Frame.jsx',
           doc: 'design-system/agent-views/templates/Frame.md',
-          text: `# Frame (template)${NL}import { Frame } from '@/components';${NL}`,
+          text: `# Frame (container)${NL}import { Frame } from '@/components';${NL}`,
         },
       ],
       topics: { containers: 'design-system/guidelines/containers.md' },
@@ -97,7 +97,7 @@ test('fails when an indexed component in components.json is not exported from @/
   const files = cleanFixtureFiles();
   files['design-system/agent-views/components.json'].components.push({
     name: 'GhostCard',
-    kind: 'template',
+    kind: 'container',
     import: "import { GhostCard } from '@/components';",
     group: 'containers',
     source: 'design-system/src/components/containers/GhostCard/GhostCard.jsx',

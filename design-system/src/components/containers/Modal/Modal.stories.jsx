@@ -7,7 +7,7 @@ import { Button, ButtonItem, ColorPicker, DatePicker, DropdownMenu, FlagGroup, F
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { probe, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
+import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { fitsCanvas, leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
 import { FitStage, ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';

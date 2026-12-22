@@ -19,7 +19,7 @@ describe('PartPage template', () => {
                 component={() => <div data-testid="mock-container">Mock Component</div>}
                 customData={{
                     name: 'Test Part',
-                    builtFrom: { components: ['Button'], templates: ['Card'], patterns: ['Forms'] },
+                    builtFrom: { components: ['Button'], containers: ['Card'], patterns: ['Forms'] },
                     whereUsed: ['Log in'],
                     states: ['Default'],
                 }}
@@ -76,7 +76,7 @@ describe('PartPage template', () => {
                 customData={{
                     name: 'Test Core Part',
                     isCore: true,
-                    builtFrom: { components: ['TestCorePart'], templates: [], patterns: [] },
+                    builtFrom: { components: ['TestCorePart'], containers: [], patterns: [] },
                     whereUsed: ['Students'],
                     states: [],
                 }}
@@ -196,7 +196,7 @@ describe('PartPage template', () => {
                 component={() => <div>Bare Part</div>}
                 customData={{
                     name: 'Empty Part',
-                    builtFrom: { components: [], templates: [], patterns: [] },
+                    builtFrom: { components: [], containers: [], patterns: [] },
                     whereUsed: [],
                     states: [],
                 }}

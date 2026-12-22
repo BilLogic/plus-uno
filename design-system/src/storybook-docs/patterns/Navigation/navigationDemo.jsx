@@ -10,8 +10,8 @@ import {
     SessionsTable,
     STUDENT_SESSION_CARDS,
 } from '../../../components/containers/Page/pageDemo.jsx';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
-import { RECORD_CRUMBS } from '@/storybook-docs/lib/template-demo.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { RECORD_CRUMBS } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { SectionActions } from '@/storybook-docs/lib/section-header.jsx';
 import { StudentsTable, ViewPills } from '@/storybook-docs/lib/view-bar.jsx';
 import { NamesDo, TabLabelDo, TabLabelDont } from '../../lib/sidebar-cases.jsx';

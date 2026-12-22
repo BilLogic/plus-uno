@@ -206,7 +206,7 @@ function lookupWithout(tmp, { containers = false, patterns = false, flows = fals
   const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
   const gone = [containers && 'design-system/agent-views/containers/', containers && 'design-system/agent-views/templates/', containers && 'design-system/src/components/containers/', patterns && 'design-system/agent-views/patterns/'].filter(Boolean);
   for (const [topic, rel] of Object.entries(index.topics)) if (gone.some((g) => rel.startsWith(g))) delete index.topics[topic];
-  index.contextPages = index.contextPages.filter((p) => !(containers && (p.kind === 'container' || p.kind === 'template')) && !(patterns && p.kind === 'pattern'));
+  index.contextPages = index.contextPages.filter((p) => !(containers && p.kind === 'container') && !(patterns && p.kind === 'pattern'));
   if (patterns) for (const edge of Object.values(index.backEdges)) edge.governedBy = [];
   if (containers) for (const edge of Object.values(index.backEdges)) edge.usedIn = [];
   if (flows) index.flows = [];
@@ -255,8 +255,8 @@ test('guide returns the orientation, a guideline and a rule section', () => {
   // The barrel is named: a missing index into BARRELS renders as the word `undefined`.
   assert.doesNotMatch(ORIENTATION, /undefined/);
   assert.match(ORIENTATION, /^- @\/components: all components and containers/m);
-  assert.equal(lookup.guide('layout').path, 'design-system/agent-views/containers/TemplatesOverview.md');
-  assert.equal(lookup.guide('layout formulas').path, 'design-system/agent-views/containers/TemplatesOverview.md');
+  assert.equal(lookup.guide('layout').path, 'design-system/agent-views/containers/ContainersOverview.md');
+  assert.equal(lookup.guide('layout formulas').path, 'design-system/agent-views/containers/ContainersOverview.md');
   assert.equal(lookup.guide('a11y').path, 'design-system/agent-views/foundations/Accessibility.md');
   assert.match(lookup.guide('no-raw-literal').text, /^## ds\/no-raw-literal/);
   assert.ok(lookup.guide('nope').topics.includes('layout'));
@@ -281,7 +281,7 @@ test('guide answers pattern, container and foundation topics and situation alias
 
   for (const alias of ['layout', 'page', 'pages', 'containers', 'container', 'templates', 'template']) {
     const g = lookup.guide(alias);
-    assert.equal(g.path, 'design-system/agent-views/containers/TemplatesOverview.md', alias);
+    assert.equal(g.path, 'design-system/agent-views/containers/ContainersOverview.md', alias);
     assert.equal(g.brief, true, `${alias} is brief by default`);
     assert.match(g.text, /^## Which container for which job$/m, alias);
     assert.match(g.text, /^## Sections$/m, alias);
@@ -480,7 +480,7 @@ test('a tree whose index has no container pages answers a brief with a kit that 
   const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-no-containers-'));
   try {
     const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
-    index.contextPages = index.contextPages.filter((p) => p.kind !== 'container' && p.kind !== 'template');
+    index.contextPages = index.contextPages.filter((p) => p.kind !== 'container');
     fs.mkdirSync(path.join(tmp, path.dirname(DS_INDEX)), { recursive: true });
     fs.writeFileSync(path.join(tmp, DS_INDEX), serializeDsIndex(index));
     const bare = createLookup(tmp);
@@ -652,8 +652,8 @@ test('the check accepts container imports from @/components', () => {
   assert.ok(!rules("import { Section } from '@/components';\nexport const X = () => <Section title=\"a\" />;").includes('ds/unknown-component'));
 });
 
-test('the orientation names template tokens, never pattern tokens', () => {
-  assert.match(ORIENTATION, /semantic, template or component tokens/);
+test('the orientation names component tokens, never pattern tokens', () => {
+  assert.match(ORIENTATION, /semantic or component tokens/);
   assert.doesNotMatch(ORIENTATION, /pattern (or|and) component tokens|pattern tokens/);
 });
 

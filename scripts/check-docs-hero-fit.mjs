@@ -110,7 +110,7 @@ const docsIds = Object.values(index.entries)
   .map((e) => e.id);
 const registryIds = [...fs.readFileSync(REGISTRY, 'utf8').matchAll(/^ {2}'([a-z0-9-]+)':/gm)].map((m) => m[1]);
 const covered = new Set(registryIds.map((id) => `${id}--docs`));
-const pages = docsIds.filter((id) => all || covered.has(id) || /overview--docs$/.test(id) || id.startsWith('templates-'));
+const pages = docsIds.filter((id) => all || covered.has(id) || /overview--docs$/.test(id) || id.startsWith('components-containers-'));
 
 const browser = await chromium.launch();
 const measurements = [];

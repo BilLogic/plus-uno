@@ -212,7 +212,7 @@ export function buildSemantics(basePalette, atlassian = loadAtlassian()) {
       'PLUS addition: floating material. Increased contrast and reduced transparency fall back to the solid surface.overlay.'],
     ['elevation.surface.material.overlay', ref('whiteAlpha', 94), ref('overlayAlpha', 94), N(0), D(250),
       'The ground of a floating Sidebar, a floating Panel and the Modal. Transparency only, no blur; solid under reduced transparency and increased contrast.',
-      'PLUS addition: floating material, named for the layer it paints (Panel is a template). Increased contrast and reduced transparency fall back to the solid surface.overlay.'],
+      'PLUS addition: floating material, named for the layer it paints (Panel is a container). Increased contrast and reduced transparency fall back to the solid surface.overlay.'],
     ['color.border.material', N(0), ref('whiteAlpha', 14), NA(49), DA(50),
       'The 1px edge of a floating surface that wears material. Forced colors keep it.',
       'PLUS addition: paired with elevation.surface.material.*.'],

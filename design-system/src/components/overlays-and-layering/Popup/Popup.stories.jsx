@@ -7,7 +7,7 @@ import Popup from './Popup';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import { Button } from '@/components';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
-import { DemoLabel } from '@/storybook-docs/lib/template-demo';
+import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 
 export default {
     title: 'Components/Containers/Popup/Popup component',

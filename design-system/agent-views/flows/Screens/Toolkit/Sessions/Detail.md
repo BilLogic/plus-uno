@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect.
 
-**Summary:** main template `Frame`; 43 states; 5 parts.
+**Summary:** main container `Frame`; 43 states; 5 parts.
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
@@ -44,5 +44,5 @@ WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssign
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`, `Table`
+- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`, `Table`
 - **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`

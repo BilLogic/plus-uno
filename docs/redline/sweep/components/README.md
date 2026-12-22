@@ -1,4 +1,4 @@
-# Redline sweep: components, patterns and templates
+# Redline sweep: components, patterns and containers
 
 Measured at 1280 wide with `getBoundingClientRect`, the same way the redline rules measure a story. Two findings were real defects and are fixed in the component. The rest are the rule reading a layout that is already correct.
 

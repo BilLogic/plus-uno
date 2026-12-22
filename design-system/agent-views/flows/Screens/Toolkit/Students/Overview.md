@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Students: everyone a tutor has tutored this semester, one row per student with how their week stands (Needs support, Eligible for reward or On track) and the date of their last session.
 
-**Summary:** main template `Frame`; 4 states; 1 part.
+**Summary:** main container `Frame`; 4 states; 1 part.
 
 **Source:** `design-system/src/flows/toolkit/students/`
 
@@ -29,5 +29,5 @@ StudentsList, NoMatch, Loading, LeadView
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `Page`, `Table`
+- **Container:** `Frame`, `Page`, `Table`
 - **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `PageHeader`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `VisuallyHidden`

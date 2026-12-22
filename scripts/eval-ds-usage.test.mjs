@@ -1826,7 +1826,7 @@ test.after(() => {
 });
 
 const CONTAINER_DOC_PATHS = (rel) =>
-  /^design-system\/(?:agent-views\/(?:templates|containers)|src\/storybook-docs\/templates)\//.test(rel) ||
+  /^design-system\/(?:agent-views\/(?:templates|containers)|src\/storybook-docs\/(?:templates|containers))\//.test(rel) ||
   ['design-system/agent-views/_containers.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/components/containers/Page/ReferenceScreens.stories.jsx'].includes(rel) ||
   /^design-system\/src\/components\/containers\/[^/]+\/(?:index\.md|[^/]+\.mdx)$/.test(rel) ||
   /^design-system\/src\/components\/text-and-data-display\/Table\/(?:index\.md|Table\.mdx)$/.test(rel);
@@ -2215,7 +2215,7 @@ test('templates-flows: the container docs, the reference screens and the Flows s
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   assert.ok(scan.goneTopics.includes('patterns') && scan.goneTopics.includes('forms') && !scan.goneTopics.includes(CONTAINERS_TOPIC) && !scan.goneTopics.includes('frame'));
   const flowView = copyFile(c['templates-flows'], 'design-system/agent-views/flows/Screens/Admin/Tutors/Overview.md');
-  assert.match(flowView, /main template `Frame`; \d+ states; \d+ parts\./);
+  assert.match(flowView, /main container `Frame`; \d+ states; \d+ parts\./);
   assert.doesNotMatch(flowView, /[Pp]atterns/);
 
   const lookup = createLookup(c['templates-flows']);
@@ -2255,7 +2255,7 @@ test('templates-flows: the container docs, the reference screens and the Flows s
   // The container docs name no pattern: not in the Containers overview, and not as a rule handed to one.
   const docs = listCopy(c['templates-flows']).filter((rel) => CONTAINER_DOC_FILES.test(rel));
   assert.ok(docs.length > 14, `the template docs are there (${docs.length})`);
-  const overviewMd = copyFile(c['templates-flows'], 'design-system/agent-views/containers/TemplatesOverview.md');
+  const overviewMd = copyFile(c['templates-flows'], 'design-system/agent-views/containers/ContainersOverview.md');
   assert.doesNotMatch(overviewMd, /^\| Scenario \| Container \| Patterns/m);
   assert.match(overviewMd, /^\| Scenario \| Container \| Components \|/m);
   assert.match(overviewMd, /^## Frame, Screen, Flow/m, 'the Frame, Screen, Flow part stays');
@@ -2401,7 +2401,7 @@ test('current: the copy is the commit less the Flows and the eval, as before: th
     const expected = tracked.filter((f) => !FLOW_FILES.test(f) && !evalFiles.has(f) && !f.startsWith('docs/evals/'));
     const task = listCopy(path.join(REPO_ROOT, SCENARIOS, '_template')).concat(listCopy(path.join(REPO_ROOT, SCENARIOS, 'form-states'))).filter((f) => !['expected.json', 'reference.png'].includes(f)).map((f) => `prototypes/eval-form-states/${f}`);
     assert.deepEqual(listCopy(root), [...new Set([...expected, ...task])].sort(), 'the same files as before');
-    for (const rel of ['design-system/src/components/containers/Page/index.js', 'design-system/src/pages/ListPage/ListPage.jsx', 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx', 'design-system/src/storybook-docs/lib/template-page.jsx', '.claude/settings.json']) {
+    for (const rel of ['design-system/src/components/containers/Page/index.js', 'design-system/src/pages/ListPage/ListPage.jsx', 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx', 'design-system/src/storybook-docs/lib/docs-page-parts.jsx', '.claude/settings.json']) {
       assert.equal(copyFile(root, rel), fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'), `${rel} as committed`);
     }
     assert.equal(readIndex(root).entries.filter((e) => ['template', 'container'].includes(e.kind)).length, readIndex(REPO_ROOT).entries.filter((e) => ['template', 'container'].includes(e.kind)).length, 'every container entry stays');
@@ -2757,13 +2757,13 @@ const RENAMED_WORDING_FILES = [
   'design-system/src/storybook-docs/landing/Design.mdx',
   'design-system/src/storybook-docs/landing/Develop.mdx',
   'design-system/src/storybook-docs/tech-stack/UiSdk.mdx',
-  'design-system/src/storybook-docs/templates/TemplatesOverview.mdx',
+  'design-system/src/storybook-docs/containers/ContainersOverview.mdx',
   'design-system/src/styles/ContentMessages.mdx',
   'design-system/src/components/containers/Frame/Frame.mdx',
   'design-system/src/components/containers/Frame/index.md',
   // The "Related" bullets that name a container page ("- Frame: use when ..."): this module reads the page titles from `agent-views/containers/`, the previous module from the old `templates/` folder.
   // The Containers overview's pattern column, which `templates-flows` cuts: this module finds the page at `agent-views/containers/`, the previous module looks in the old folder.
-  'design-system/agent-views/containers/TemplatesOverview.md',
+  'design-system/agent-views/containers/ContainersOverview.md',
   // The skill's pattern index points at the container docs' folder, which moved to `agent-views/containers/`; the previous module's copy still names the old folder.
   'skills/uno-research/references/patterns-index.json',
   'design-system/src/components/messaging/Banner/index.md',
@@ -2798,7 +2798,7 @@ test('every arm but code-all is byte-identical to what the eval prepared before:
       // to `_containers.json`. This module strips them with the container docs (as the old paths were), where the previous module names the old paths and leaves
       // them. Drop once main has this module.
       const rosterRename = armsWithoutContainers.includes(arm)
-        ? ['design-system/agent-views/_containers.json', 'design-system/agent-views/containers/TemplatesOverview.md', 'design-system/agent-views/containers/index.md']
+        ? ['design-system/agent-views/_containers.json', 'design-system/agent-views/containers/ContainersOverview.md', 'design-system/agent-views/containers/index.md']
         : [];
       assert.deepEqual(files, listCopy(then).filter((rel) => !engineStrip.includes(rel) && !rosterRename.includes(rel)), `${arm}: the same files`);
       // The other deliberate difference: the build stages were renamed Container, Blocks, ..., so this module's stage cut
@@ -2860,7 +2860,7 @@ function unresolvedImports(root) {
 /** The lookup's entry points and the guidance files the harness cut leaves, which a `code-all` copy does not hold. */
 const CODE_ALL_GONE = ['scripts/ds.mjs', 'scripts/ds-mcp.mjs', 'scripts/lib/ds-lookup.mjs', 'scripts/lib/ds-mcp-server.mjs', 'netlify/functions/ds-mcp/index.mjs', 'agents/uno-bot/harness-bundle.md', 'agents/reviewers/ds-lens.md', 'docs/connectors/ds-mcp.md'];
 /** What a doc says that points at a Flow, a container or pattern doc, the lookup, or a house rule. */
-const CODE_ALL_GUIDANCE = new RegExp(`${FLOW_MENTION.source}|design-system/src/(?:flows|templates)\\b|agent-views/(?:templates|patterns|flows)\\b|storybook-docs/(?:templates|patterns)\\b|TemplatesOverview|PatternsOverview|\\bds_(?:find|guide)\\b|Governed by|DS-knowledge-is-law|no-duplicate-components|read-source-first|no-hallucinated-props|FA-Free-only|PLUS-components-first|tokens-over-literals|no-deep-imports|containers-first|Figma-registries-are-law`, 'i');
+const CODE_ALL_GUIDANCE = new RegExp(`${FLOW_MENTION.source}|design-system/src/(?:flows|templates)\\b|agent-views/(?:templates|patterns|flows)\\b|storybook-docs/(?:templates|containers|patterns)\\b|(?:Templates|Containers)Overview|PatternsOverview|\\bds_(?:find|guide)\\b|Governed by|DS-knowledge-is-law|no-duplicate-components|read-source-first|no-hallucinated-props|FA-Free-only|PLUS-components-first|tokens-over-literals|no-deep-imports|containers-first|Figma-registries-are-law`, 'i');
 const DS_TESTS = 'design-system/tests/';
 /** What a `code-all` copy holds that the arm does not allow, one line each. `tests` are the files a `code-only` copy holds under `design-system/tests`. */
 function codeAllLeaks(root, { task, tests }) {

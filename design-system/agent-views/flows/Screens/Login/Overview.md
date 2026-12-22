@@ -8,7 +8,7 @@ A Screen in Login: what one page in the app shows across all its states.
 
 Login › Log in: the first screen a visitor reaches, offering Google, Clever, or a demo. Covers each message the Card can open with and in-flight loading spinners.
 
-**Summary:** main template `Card`; 7 states; 2 parts.
+**Summary:** main container `Card`; 7 states; 2 parts.
 
 **Source:** `design-system/src/flows/login/`
 
@@ -35,5 +35,5 @@ Login, NoInvitation, LoggedOut, SessionEnded, LoginFailed, GooglePending, Clever
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Page`
+- **Container:** `Card`, `Page`
 - **Components:** `Button`, `Heading`, `Link`, `Logo`, `SectionMessage`, `Separator`

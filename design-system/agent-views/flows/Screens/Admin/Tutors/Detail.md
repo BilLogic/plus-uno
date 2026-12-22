@@ -8,7 +8,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Tutor record: a supervisor's view of an individual tutor record.
 
-**Summary:** main template `Frame`; 10 states; 1 part.
+**Summary:** main container `Frame`; 10 states; 1 part.
 
 **Source:** `design-system/src/flows/admin/tutors/`
 
@@ -33,5 +33,5 @@ Record, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveTutor, Remove
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Section`
+- **Container:** `Card`, `Frame`, `Modal`, `Page`, `Section`
 - **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `SlideViews`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`

@@ -38,11 +38,12 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 /**
  * Generators, in dependency order: a component's generated docs and the Figma
  * links spreadsheet both read the component registry, so it goes first; the
- * knowledge index and the skill surfaces read the docs and the registry, so
- * they come after; the token generators are independent of all of the above
- * and of each other, and `check:check-registry`'s generator goes last among
- * generators because it writes the package.json block this script was just
- * invoked from.
+ * token generators read none of the above and everything after them reads the
+ * tokens (the kit art resolves its role tokens from the generated SCSS, the
+ * stylesheet bundles it, the agent views and the index quote it); the agent
+ * views and the docs agent files come before the index that lists them and the
+ * lookup index that is built from them; `check:check-registry`'s generator goes
+ * last because it writes the package.json block this script was just invoked from.
  */
 const GENERATORS = [
   'npm run generate:component-registry',
@@ -51,16 +52,18 @@ const GENERATORS = [
   'npm run generate:figma-links',
   'npm run generate:icon-lists',
   'npm run generate:brand-image',
-  'node scripts/export-kit-art.mjs',
-  'npm run generate:knowledge-components',
-  'npm run generate:index',
   'npm run generate:color-tokens',
   'npm run generate:design-tokens',
   'npm run generate:tokens',
   'npm run generate:token-registry',
+  'node scripts/export-kit-art.mjs',
+  'npm run generate:ds-stylesheet',
   'node scripts/generate-motion-library.mjs',
+  'npm run generate:agent-views',
+  'npm run generate:docs-agent-files',
   'node scripts/generate-flow-parts.mjs',
   'node scripts/generate-flow-views.mjs',
+  'npm run generate:index',
   'node scripts/generate-ds-index.mjs',
   'npm run generate:skill-surfaces',
   'npm run generate:check-registry',
