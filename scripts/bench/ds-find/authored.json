@@ -102,7 +102,7 @@
  {
   "q": "on off switch for a setting",
   "want": [
-   "Toggle"
+   "Switch"
   ],
   "kind": "intent"
  },

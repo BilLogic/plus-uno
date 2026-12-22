@@ -72,9 +72,8 @@ export const Multiple = {
 export const Disabled = {
     render: () => <ToggleGroup label="Lesson difficulty" disabled defaultValue={['right']}>{answers}</ToggleGroup>,
     play: async ({ canvasElement }) => {
-        await userEvent.click(named(canvasElement, 'Too easy'));
+        for (const toggle of within(canvasElement).getAllByRole('button')) await expect(toggle).toBeDisabled();
         await expect(pressed(canvasElement)).toEqual(['About right']);
-        document.activeElement.blur();
     },
 };
 
