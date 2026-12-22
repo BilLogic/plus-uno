@@ -17,6 +17,7 @@ How it runs:
 - `npm run check:ds-usage -- <paths…>`: those files or directories, each held to zero.
 - `npm run check:ds-usage -- --all`: everything, against `scripts/baselines/ds-usage.json`. A `<rule> <path>` count may only fall; `-- --update` records a fall.
 - `--json` prints the same findings as data.
+- `--fix`, with any of these, first swaps each ui-sdk import that has one clear PLUS twin (`ds/use-plus-twin`), then checks.
 
 Rules at level **fail** block; rules at level **warn** print and let the run pass.
 
@@ -121,3 +122,19 @@ One exception is recorded: the Page docs' width stage, `PageStage` in `design-sy
 
 Pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app's navigation itself. See `ds guide frame`.
 
+## ds/use-plus-twin
+
+**fail.** A component imported from `@ui-sdk/react` where PLUS has its own, its **twin**. The twins are the two tables in `docs/engineering/ui-sdk.md` § Use ours instead and `docs/engineering/ui-sdk-parts.md` § What imports can't say; the second wins where they differ. A ui-sdk component those tables mark **not wrapped** for some needs is a **warn**. One marked **not wrapped** outright passes, as do ui-sdk's behaviors, controllers and types: import those directly.
+
+Use the PLUS component the fix names. Where the fix names several, choose by what the person needs.
+
+`npm run check:ds-usage -- --fix` makes the swap when there is one twin and both sides are one element (`button`, `toggle`, `separator`): it rewrites the import and the tags, and renames each prop whose PLUS name is known. A prop with no PLUS name stays as written under its ui-sdk name, and `ds/no-unknown-prop` fails on it until a person replaces it. Every other import is left alone: a ui-sdk component built from pieces, one read as a value or given a spread or a function as `className`, `style` or `children`, and a Toggle with no `pressed`.
+
+## ds/no-hand-made-behavior
+
+**fail.** Behavior ui-sdk ships, built from raw elements:
+
+- `role="listbox"` typed on an element;
+- the browser's own drag attributes on a raw element: `draggable`, `onDragStart`, `onDrag`, `onDragEnd`, `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop`. `draggable={false}` passes.
+
+Use `Select`, `PopupSelect` or `SearchField` for a list of options, `SortableList` to put a list in order, and `FileUpload` to take files. For anything else, build on ui-sdk by `docs/engineering/ui-sdk.md`: `listbox` for a list that stays open, `bindDrag` for a drag. A native drag has no keyboard way to do it, and a typed `listbox` role promises arrow keys nobody wrote.

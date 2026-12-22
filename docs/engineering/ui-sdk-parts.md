@@ -77,10 +77,12 @@ mislead: use what this table names.
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group |
 | `file-input` | `FileUpload` |
 | `pagination` | `Pagination`, written by hand |
+| `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `time-input` | `TimePicker` |
 | `token-input` | `TagInput` |
+| `trigger-menu` | `PromptInput` for writing to the AI; in any other text, **not wrapped** |
 
 `scripts/ui-sdk-parts.test.mjs` fails when a name here is not a PLUS component,
 or when the installed ui-sdk ships a component neither table places.

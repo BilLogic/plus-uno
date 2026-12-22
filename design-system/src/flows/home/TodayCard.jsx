@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Button as SdkButton } from '@ui-sdk/react/button';
 
 import {
     Button,
@@ -566,8 +565,11 @@ const TodayCard = ({
 
                                             return (
                                                 <Tooltip key={sess.id} text={`${sess.teacher}: ${sess.time}`}>
-                                                    <SdkButton
+                                                    <Button
                                                         data-testid={`session-bar-${sess.id}`}
+                                                        text={pillName}
+                                                        spacing="compact"
+                                                        isSelected={isSel}
                                                         onClick={() => handleSessionClick(sess)}
                                                         style={{
                                                             position: 'absolute',
@@ -583,25 +585,11 @@ const TodayCard = ({
                                                             border: isSel
                                                                 ? 'var(--border-width-default) solid var(--ds-border-selected)'
                                                                 : 'var(--border-width-default) solid var(--ds-border)',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center',
-                                                            overflow: 'hidden',
-                                                            cursor: 'pointer',
+                                                            font: 'var(--body-sm)',
+                                                            letterSpacing: 'normal',
+                                                            color: isSel ? 'var(--ds-text-inverse)' : 'var(--ds-text)',
                                                         }}
-                                                    >
-                                                        <span
-                                                            style={{
-                                                                font: 'var(--body-sm)',
-                                                                color: isSel ? 'var(--ds-text-inverse)' : 'var(--ds-text)',
-                                                                whiteSpace: 'nowrap',
-                                                                textOverflow: 'ellipsis',
-                                                                overflow: 'hidden',
-                                                            }}
-                                                        >
-                                                            {pillName}
-                                                        </span>
-                                                    </SdkButton>
+                                                    />
                                                 </Tooltip>
                                             );
                                         })

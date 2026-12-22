@@ -114,7 +114,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `DynamicTable` · `Facts` · 
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `VisuallyHidden`.
+No ui-sdk component of its own. Composes: `VisuallyHidden`.
 
 ## Tokens touched
 

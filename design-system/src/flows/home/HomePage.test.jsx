@@ -194,8 +194,11 @@ describe('HomePageBody', () => {
             expect(screen.getByText('3:30–4:30 PM')).toBeInTheDocument();
 
             // Click Alvarez pill
-            const alvarezBtn = screen.getByRole('button', { name: 'Alvarez' });
+            const alvarezBtn = screen.getByRole('button', { name: 'Alvarez', pressed: false });
+            expect(screen.getByRole('button', { name: 'Whitaker', pressed: true })).toBeInTheDocument();
             await user.click(alvarezBtn);
+            expect(alvarezBtn).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('button', { name: 'Whitaker', pressed: false })).toBeInTheDocument();
 
             expect(onSelect).toHaveBeenCalledWith('alvarez', expect.objectContaining({ id: 'alvarez', teacher: 'Alvarez' }));
 
