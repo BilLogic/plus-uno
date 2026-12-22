@@ -1,4 +1,4 @@
-import { isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { isComposing } from '@ui-sdk/core';
 import { DatePicker as SdkDatePicker, createDatePickerController } from '@ui-sdk/react/date-picker';
@@ -41,6 +41,9 @@ const toPair = (value) => {
 };
 const EMPTY = [null, null];
 const samePair = ([a, b], [c, d]) => a === c && b === d;
+
+/** Why ui-sdk is asked to clear when only a first day picked alone should go. */
+const DROP_FIRST_DAY = 'reset';
 
 /** The value a `value` prop stands for: an ISO day or null, or a range's two ends. */
 const fromValue = (value, range) => (range ? toPair(value) : toIso(Array.isArray(value) ? value[0] : value));
@@ -86,6 +89,8 @@ const splitRange = (text) => text.split(text.includes('/') ? /\s*[–—-]\s*/ :
  * - **Agents:** the field, or the filter trigger, is one entry under its own
  *   name, whose value is ISO. An agent sets, clears and opens it, and is refused
  *   while the person is typing a date. The presets popup's draft is the person's.
+ *   While the field shows one end of a range, or text that is no date, the agent
+ *   gets the field's Clear button instead.
  *
  * Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`,
  * `data-*`) go to the input, which is the control a screen reader lands on.
@@ -185,10 +190,21 @@ style,
     }, [valueKey, effectiveRange]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const isOpen = interactive && open;
-    // A first day picked alone goes when the calendar closes.
+    // A first day picked alone goes with the calendar. Clearing drops it whatever
+    // the range is, one outside the bounds too; the range stays, see `onValueChange`.
     useEffect(() => {
-        if (!isOpen) picker.setValue(picker.getValue());
+        picker.clear({ reason: DROP_FIRST_DAY });
     }, [isOpen, picker]);
+
+    // The open calendar turns to the date the field holds, whether the page, a
+    // person or an agent set it.
+    useLayoutEffect(() => {
+        const day = Array.isArray(picked) ? picked[0] || picked[1] : picked;
+        if (!isOpen || !day) return;
+        const month = day.slice(0, 7);
+        picker.setMonth(month);
+        setDraft((current) => current && { ...current, month });
+    }, [picked, isOpen, picker]);
 
     const close = useCallback(() => setOpen(false), []);
 
@@ -235,6 +251,18 @@ style,
         if (hasPicked) commit(effectiveRange ? EMPTY : null); else setTyped(null);
     };
 
+    // What ui-sdk holds: a range only once it has both ends.
+    const held = effectiveRange && !picked.every(Boolean) ? null : picked;
+    // The field shows something ui-sdk doesn't hold: one end of a range, or text
+    // that is no date. ui-sdk would tell an agent it is already clear, so the
+    // agent gets the field's own Clear button instead, once the person is done typing.
+    const leftOver = interactive && !held && Boolean(text);
+    const pickerHidden = leftOver ? '' : props['data-agent-hidden'];
+    const clearMarks = {
+        'data-agent-hidden': leftOver && (typed?.invalid ?? true) ? props['data-agent-hidden'] : '',
+        'data-agent-confirm': props['data-agent-confirm'],
+    };
+
     /**
      * ui-sdk's date picker: the value an agent reads and sets by the field's name,
      * and the calendar's days, bounds and month. The text, the popup's focus and
@@ -243,8 +271,12 @@ style,
     const pickerProps = {
         ...CALENDAR_OPTIONS,
         mode: effectiveRange ? 'range' : 'single',
-        value: effectiveRange ? (picked.every(Boolean) ? picked : null) : picked,
+        value: held,
         onValueChange: (next, details) => {
+            if (details.reason === DROP_FIRST_DAY) {
+                details.cancel();
+                return;
+            }
             // An agent waits while the person is still typing a date.
             if (details.source === 'agent' && document.activeElement === inputRef.current && text !== display(picked)) {
                 details.cancel();
@@ -430,7 +462,7 @@ style,
             <Popup
                 data-agent-hidden=""
                 trigger={isValidElement(triggerNode)
-                    ? <SdkDatePicker {...pickerProps} {...marks} render={renderTrigger(triggerNode)}>{null}</SdkDatePicker>
+                    ? <SdkDatePicker {...pickerProps} {...marks} data-agent-hidden={pickerHidden} render={renderTrigger(triggerNode)}>{null}</SdkDatePicker>
                     : triggerNode}
                 label={label || 'Choose dates'}
                 placement={placement}
@@ -449,6 +481,7 @@ style,
     }
 
     // ui-sdk's root is the input, so its name and its `data-agent-*` marks are the picker's.
+    // The page's props go on it here: ui-sdk's root keeps some for itself, `required` and `form` among them.
     const field = ({ children: _none, ...root }) => (
         <>
             <FieldBox
@@ -472,8 +505,7 @@ style,
                                 spacing={spacing}
                                 tabIndex={-1}
                                 className="plus-field-clear"
-                                // An agent clears the field itself.
-                                data-agent-hidden=""
+                                {...clearMarks}
                                 onMouseDown={pressKeepsFocus}
                                 onClick={() => {
                                     clear();
@@ -499,6 +531,9 @@ style,
                 {/* Not ui-sdk's `DatePickerInput`: that takes one date per input, and reads a half-typed year. */}
                 <input
                     {...root}
+                    {...props}
+                    ref={root.ref}
+                    data-agent-hidden={pickerHidden}
                     type="text"
                     id={fieldId}
                     className="plus-field__control plus-date-picker__input"
@@ -538,17 +573,18 @@ style,
                 className={rows.length ? 'plus-date-popup plus-date-range-popup' : 'plus-date-popup'}
                 // The preset popup holds a draft, which is the person's: an agent sets the dates on the field.
                 // The plain one holds the picker's own days, so hiding it would hide the field.
-                data-agent-hidden={rows.length ? '' : props['data-agent-hidden']}
+                data-agent-hidden={rows.length ? '' : pickerHidden}
             >
                 {rows.length ? presetPopup() : (
                     <>
                         <PickerCalendar size={24} />
                         {hasValue && (
-                            <div className="plus-listbox-footer" data-agent-hidden="">
+                            <div className="plus-listbox-footer">
                                 <div className="plus-listbox-footer-actions">
                                     <Button
                                         appearance="subtle"
                                         spacing="compact"
+                                        {...clearMarks}
                                         onClick={() => {
                                             clear();
                                             setOpen(false);
@@ -565,7 +601,7 @@ style,
         </>
     );
 
-    return <SdkDatePicker {...props} {...pickerProps} ref={inputRef} render={field} />;
+    return <SdkDatePicker {...pickerProps} ref={inputRef} render={field} />;
 };
 
 DatePicker.propTypes = {
@@ -597,7 +633,7 @@ DatePicker.propTypes = {
     trigger: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
     /** Popup placement relative to a filter trigger. */
     placement: PropTypes.oneOf(['bottom-start', 'bottom-end']),
-    /** Reference date used for relative presets and `lookBack`; defaults to today. */
+    /** The day that counts as today, for presets and `lookBack`. The calendar marks it, and Tab lands on it in the days until a day is picked. Defaults to the computer's own date. */
     today: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     /** Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. */
     lookBack: PropTypes.bool,

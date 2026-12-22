@@ -21,19 +21,26 @@ export const parseDate = (value) => {
     return Number.isNaN(date.getTime()) ? null : date;
 };
 
+/** The ways to type a date: `10/21/2026`, `10-21-2026`, `10212026`, `2026-10-21`, `Oct 21, 2026`. */
+const TYPED = [
+    /^\d{1,2}([/-])\d{1,2}\1\d{4}$/,
+    /^\d{8}$/,
+    /^\d{4}-\d{2}-\d{2}$/,
+    /^[a-z]{3} \d{1,2}, \d{4}$/i,
+];
+
 /**
- * Reads one typed date with ui-sdk's parser, month first: `10/21/2026`,
- * `10-21-2026`, `10212026`, `2026-10-21`, `Oct 21, 2026`. ui-sdk fills in a year
- * that is missing or half typed, so `10/21`, `10/21/20` and `10/21/202` would
- * read as days nobody meant; a date counts only once four digits of year are there.
+ * Reads one typed date, month first, in one of the `TYPED` ways. ui-sdk's parser
+ * works out the day but takes nearly anything: it fills in a missing or half-typed
+ * year, and reads `10.11.2026` as October 11, which people who write dots mean as
+ * November 10. So only text in a listed way reaches it.
  *
  * @param {string} text
  * @returns {string|null} ISO `YYYY-MM-DD`
  */
 export const readTyped = (text) => {
-    const lengths = (text.match(/\p{Nd}+/gu) ?? []).map((digits) => digits.length).join();
-    const whole = /\p{L}/u.test(text) ? /^[12],4$/ : /^(8|[12],[12],4|4,2,2)$/;
-    const iso = whole.test(lengths) ? readDate(text, 'en-US') : null;
+    const date = text.trim();
+    const iso = TYPED.some((way) => way.test(date)) ? readDate(date, 'en-US') : null;
     return iso && iso >= '1000' ? iso : null;
 };
 
