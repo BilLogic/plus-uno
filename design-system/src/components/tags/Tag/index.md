@@ -170,7 +170,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
   technology; an avatar image has empty alt text. The tag's words name the
   person, agent or team, so the initials are never read out or folded into the
   ×'s name.
-- **Agents.** A selectable, link or removable tag tells an agent its `text`, `selected`, `href`, `loading` and `disabled`. An agent can press it, and `remove` one that has a ×. A read-only tag is not listed.
+- **Agents.** A selectable, link or removable tag tells an agent its `text`, `selected`, `href`, `loading` and `disabled`. An agent can press it, and `remove` one that has a ×; a link with a × is one entry that does both. A read-only tag is not listed. Put `data-agent-confirm` on a tag whose removal affects someone else or can't be undone, and only a person can remove it.
 
 ## Related
 

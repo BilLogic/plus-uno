@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { animate } from 'motion/react';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { ControlsTrigger } from '@/lib/ControlsTrigger';
 import { useMotionReduced } from '@/lib/motionPreference';
@@ -55,6 +56,9 @@ const writeCollapsed = (key, value) => {
         // Storage full or blocked: the sections still collapse, they just forget.
     }
 };
+
+/** A row's agent layer. The rest is what a Tooltip adds. */
+const RowAgent = ({ name, state, children, ...props }) => useAgentLayer({ name, state }, children, props);
 
 /**
  * The PLUS sidebar: the app's navigation, 240 wide, padded 12, on the
@@ -490,20 +494,25 @@ const Sidebar = ({
                         {item.icon ? <Icon name={item.icon} /> : null}
                     </span>
                 )}
-                <span
-                    ref={labelRef}
-                    className="plus-container-sidebar__label"
-                    data-redline={item.textOnly ? 'sidebar.inner.step-label' : 'sidebar.label'}
-                >
-                    {item.text}
-                </span>
+                {/* Without the row's count, so an agent asking for "Sessions" gets the row whatever it counts. */}
+                <AgentLabel
+                    render={(
+                        <span
+                            ref={labelRef}
+                            className="plus-container-sidebar__label"
+                            data-redline={item.textOnly ? 'sidebar.inner.step-label' : 'sidebar.label'}
+                        >
+                            {item.text}
+                        </span>
+                    )}
+                />
                 {item.external ? <span className="visually-hidden">(opens in a new tab)</span> : null}
                 {end}
             </>
         );
     };
 
-    /** A row: a link with `href`, else a button. A plain function, so a Tooltip's ref lands on the element. */
+    /** A row: a link with `href`, else a button. A Tooltip around it adds its props and ref through `RowAgent`. */
     const renderRow = ({ item, rowClass, current, onPress, extra, labelRef, ...rest }) => {
         const shared = {
             className: rowClass,
@@ -511,29 +520,34 @@ const Sidebar = ({
             'data-redline': 'sidebar.row',
             ...rest,
         };
+        const state = { current: Boolean(current), href: item.href ?? null, disabled: Boolean(rest['aria-disabled']) };
         if (item.href && !rest['aria-disabled']) {
             return (
-                <a
-                    {...shared}
-                    href={item.href}
-                    target={item.external ? '_blank' : undefined}
-                    rel={item.external ? 'noopener noreferrer' : undefined}
-                    onClick={(event) => {
-                        // A plain click stays in the app; a modified click is the browser's.
-                        if (item.external || !onPress) return;
-                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                        event.preventDefault();
-                        onPress();
-                    }}
-                >
-                    {rowContent(item, extra, labelRef)}
-                </a>
+                <RowAgent key="link" name="link" state={state}>
+                    <a
+                        {...shared}
+                        href={item.href}
+                        target={item.external ? '_blank' : undefined}
+                        rel={item.external ? 'noopener noreferrer' : undefined}
+                        onClick={(event) => {
+                            // A plain click stays in the app; a modified click is the browser's.
+                            if (item.external || !onPress) return;
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            event.preventDefault();
+                            onPress();
+                        }}
+                    >
+                        {rowContent(item, extra, labelRef)}
+                    </a>
+                </RowAgent>
             );
         }
         return (
-            <button type="button" {...shared} onClick={rest['aria-disabled'] ? undefined : onPress}>
-                {rowContent(item, extra, labelRef)}
-            </button>
+            <RowAgent key="button" name="button" state={state}>
+                <button type="button" {...shared} onClick={rest['aria-disabled'] ? undefined : onPress}>
+                    {rowContent(item, extra, labelRef)}
+                </button>
+            </RowAgent>
         );
     };
 
@@ -653,71 +667,75 @@ const Sidebar = ({
         ].filter(Boolean).join(' ');
 
         return (
-            <Collapsible
-                key={item.id}
-                render={<li />}
-                className="plus-container-sidebar__item plus-container-sidebar__item--parent"
-                open={!shut}
-                onOpenChange={() => flip(setShutRows, item.id)}
-            >
-                <div className={['plus-container-sidebar__parent', shut && 'plus-container-sidebar__parent--shut'].filter(Boolean).join(' ')}>
-                    {renderRow({
-                        item,
-                        rowClass,
-                        current: rowSelected || standsIn,
-                        onPress: select,
-                        extra: shut ? <CountTag value={own.length} label={`${own.length} open tabs`} /> : undefined,
-                    })}
-                    <CollapsibleTrigger
-                        render={(triggerProps) => (
+            <li key={item.id} className="plus-container-sidebar__item plus-container-sidebar__item--parent">
+                {/* Draws no element of its own: the row and its tabs are two blocks of this `li`, and a box around both reads as one tall row. */}
+                <Collapsible render={({ children }) => children} open={!shut} onOpenChange={() => flip(setShutRows, item.id)}>
+                    {/*
+                      * The row and its buttons get an `li` of their own, silent to a screen reader. An agent also
+                      * matches a control by the other text in its nearest `li`, and without this one that is every
+                      * open tab, so asking for a tab by name would be ambiguous.
+                      */}
+                    <ul role="none" className="plus-container-sidebar__line">
+                        <li role="none" className={['plus-container-sidebar__parent', shut && 'plus-container-sidebar__parent--shut'].filter(Boolean).join(' ')}>
+                            {renderRow({
+                                item,
+                                rowClass,
+                                current: rowSelected || standsIn,
+                                onPress: select,
+                                extra: shut ? <CountTag value={own.length} label={`${own.length} open tabs`} /> : undefined,
+                            })}
+                            <CollapsibleTrigger
+                                render={(triggerProps) => (
+                                    <IconButton
+                                        {...triggerProps}
+                                        className="plus-container-sidebar__twist"
+                                        appearance="subtle"
+                                        spacing="compact"
+                                        icon={<Icon name="angle-down" size={12} />}
+                                        label={`${shut ? 'Show' : 'Hide'} ${item.text} tabs`}
+                                        tooltip={shut ? 'Show tabs' : 'Hide tabs'}
+                                        aria-controls={shut ? undefined : listId}
+                                        data-redline="sidebar.icon-slot"
+                                    />
+                                )}
+                            />
                             <IconButton
-                                {...triggerProps}
-                                className="plus-container-sidebar__twist"
+                                className="plus-container-sidebar__close-all"
                                 appearance="subtle"
                                 spacing="compact"
-                                icon={<Icon name="angle-down" size={12} />}
-                                label={`${shut ? 'Show' : 'Hide'} ${item.text} tabs`}
-                                tooltip={shut ? 'Show tabs' : 'Hide tabs'}
-                                aria-controls={shut ? undefined : listId}
-                                data-redline="sidebar.icon-slot"
+                                icon="xmark"
+                                label={`Close all ${own.length} ${item.text.toLowerCase()} tabs`}
+                                tooltip={`Close all ${own.length} tabs`}
+                                data-redline="sidebar.trailing"
+                                onClick={() => handleCloseAllTabs(item)}
                             />
-                        )}
-                    />
-                    <IconButton
-                        className="plus-container-sidebar__close-all"
-                        appearance="subtle"
-                        spacing="compact"
-                        icon="xmark"
-                        label={`Close all ${own.length} ${item.text.toLowerCase()} tabs`}
-                        tooltip={`Close all ${own.length} tabs`}
-                        data-redline="sidebar.trailing"
-                        onClick={() => handleCloseAllTabs(item)}
-                    />
-                </div>
-                <CollapsiblePanel
-                    render={<ul id={listId} className="plus-container-sidebar__tabs" aria-label={`Open ${item.text}`} />}
-                >
-                    {shown.map((tab, index) => tabRow(item, tab, more <= 0 && index === shown.length - 1))}
-                    {more > 0 ? (
-                        <Collapsible
-                            render={<li />}
-                            className="plus-container-sidebar__tab plus-container-sidebar__tab--last plus-container-sidebar__tab--more"
-                            open={all}
-                            onOpenChange={() => flip(setShowingAll, item.id)}
-                        >
-                            <ControlsTrigger
-                                className="plus-container-sidebar__row"
-                                data-redline="sidebar.row"
-                                // The extra tabs are rows of the list this row sits in, so it points at that list, not at a panel of its own.
-                                controls={listId}
+                        </li>
+                    </ul>
+                    <CollapsiblePanel
+                        render={<ul id={listId} className="plus-container-sidebar__tabs" aria-label={`Open ${item.text}`} />}
+                    >
+                        {shown.map((tab, index) => tabRow(item, tab, more <= 0 && index === shown.length - 1))}
+                        {more > 0 ? (
+                            <Collapsible
+                                render={<li />}
+                                className="plus-container-sidebar__tab plus-container-sidebar__tab--last plus-container-sidebar__tab--more"
+                                open={all}
+                                onOpenChange={() => flip(setShowingAll, item.id)}
                             >
-                                <span className="plus-container-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
-                                <span className="plus-container-sidebar__label" data-redline="sidebar.label">{all ? 'Show less' : `Show ${more} more`}</span>
-                            </ControlsTrigger>
-                        </Collapsible>
-                    ) : null}
-                </CollapsiblePanel>
-            </Collapsible>
+                                <ControlsTrigger
+                                    className="plus-container-sidebar__row"
+                                    data-redline="sidebar.row"
+                                    // The extra tabs are rows of the list this row sits in, so it points at that list, not at a panel of its own.
+                                    controls={listId}
+                                >
+                                    <span className="plus-container-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
+                                    <span className="plus-container-sidebar__label" data-redline="sidebar.label">{all ? 'Show less' : `Show ${more} more`}</span>
+                                </ControlsTrigger>
+                            </Collapsible>
+                        ) : null}
+                    </CollapsiblePanel>
+                </Collapsible>
+            </li>
         );
     };
 
