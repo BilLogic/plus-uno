@@ -1,0 +1,5 @@
+---
+"plus-ds": patch
+---
+
+An agent can hand over several changes at once in Storybook and prototypes. A person keeps or undoes each one, in the table they belong to or in a list beside the page, and nothing is saved before that. Attendance in Work with students is the first to use it.

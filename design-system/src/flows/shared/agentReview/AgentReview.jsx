@@ -1,0 +1,199 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { clsx } from 'clsx';
+
+import {
+    Button, Heading, Icon, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, SectionMessage, StatusTag, VisuallyHidden,
+} from '@/components';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { PLAN_ENTRY } from '@/lib/agentReview';
+import './AgentReview.scss';
+
+/**
+ * What a review of an agent's changes is drawn from. A table uses
+ * `ReviewHeader`, `ReviewName`, `ReviewChange`, `ReviewReason` and
+ * `ReviewDecision` in its own rows; a page with no such table puts
+ * `ReviewList` in the Frame's Panel. Both take the one object from
+ * `useAgentReview`, which picks the view, so only one ever draws.
+ *
+ * Every button here sits inside `data-agent-hidden`: an agent can neither read
+ * nor press it, so it can't answer its own plan.
+ */
+
+const reviewShape = PropTypes.shape({ view: PropTypes.oneOf(['table', 'list']) });
+const changeShape = PropTypes.shape({ id: PropTypes.string.isRequired });
+
+const NOT_SET = 'Not set';
+
+/**
+ * Takes the agent's plan and says what each decision did. Draw it once, for as
+ * long as the page is open: it holds no picture, only the words a screen
+ * reader hears.
+ */
+export const AgentReviewStatus = ({ review }) => useAgentLayer(
+    {
+        name: PLAN_ENTRY,
+        state: {
+            isOpen: review.isReviewing,
+            left: review.left.length,
+            saved: review.saved,
+            outOfDate: review.changes.filter((change) => change.state === 'outdated').length,
+        },
+        actions: { proposeChanges: (changes) => review.propose(changes) },
+    },
+    <span role="status" aria-label="Changes to review" className="visually-hidden" data-agent-confirm="Opens changes for a person to review">
+        {review.said}
+    </span>,
+);
+
+AgentReviewStatus.propTypes = { review: reviewShape.isRequired };
+
+/** The changed record's name. Focus lands here after a decision, so the next press decides nothing by accident. `isFirst` is where focus goes as the Panel opens, instead of on Undo all; a Dialog starts only on what Tab can reach. */
+export const ReviewName = ({ review, change, className, children, isFirst = false }) => (
+    <span
+        ref={review.refFor(change.id)}
+        tabIndex={isFirst ? 0 : -1}
+        data-autofocus={isFirst ? '' : undefined}
+        className={clsx('plus-agent-review-name', className)}
+    >
+        {children ?? change.name}
+    </span>
+);
+
+ReviewName.propTypes = { review: reviewShape.isRequired, change: changeShape.isRequired, className: PropTypes.string, children: PropTypes.node, isFirst: PropTypes.bool };
+
+/** The old value and the new one, or the value alone once decided. `current` draws the first, such as the table's own menu, so a person can still change it. */
+export const ReviewChange = ({ review, change, current }) => (
+    <span className="plus-agent-review-change">
+        {current ?? <StatusTag appearance={review.toneOf(change, change.from)}>{change.from ?? NOT_SET}</StatusTag>}
+        {change.state === 'open' && (
+            <>
+                <Icon name="arrow-right" size={12} />
+                <VisuallyHidden>to</VisuallyHidden>
+                <StatusTag appearance={review.toneOf(change, change.to)}>{change.to}</StatusTag>
+            </>
+        )}
+    </span>
+);
+
+ReviewChange.propTypes = { review: reviewShape.isRequired, change: changeShape.isRequired, current: PropTypes.node };
+
+/** Why the agent wants it, or that a person's own edit has put it out of date. */
+export const ReviewReason = ({ review, change }) => (
+    <span className={clsx('plus-agent-review-reason', !(change.needsLook && change.state === 'open') && 'plus-agent-review-reason--quiet')}>
+        {change.state === 'outdated' ? `Out of date. You set this to ${review.valueOf(change) ?? NOT_SET}.` : review.reasonOf(change)}
+    </span>
+);
+
+ReviewReason.propTypes = { review: reviewShape.isRequired, change: changeShape.isRequired };
+
+/** Keep and Undo for one change. */
+export const ReviewDecision = ({ review, change }) => (
+    <span className="plus-agent-review-actions" data-agent-hidden="">
+        <IconButton icon="check" label={`Keep ${change.to} for ${change.name}`} appearance="subtle" spacing="compact" onClick={() => review.keep(change)} />
+        <IconButton icon="rotate-left" label={`Undo ${change.to} for ${change.name}`} appearance="subtle" spacing="compact" onClick={() => review.undo(change)} />
+    </span>
+);
+
+ReviewDecision.propTypes = { review: reviewShape.isRequired, change: changeShape.isRequired };
+
+const UndoAll = ({ review }) => <Button appearance="subtle" spacing="compact" text="Undo all" onClick={review.undoAll} />;
+const KeepRoutine = ({ review }) => (review.routine.length > 0
+    ? <Button appearance="primary" spacing="compact" text={review.routineLabel} onClick={review.keepRoutine} />
+    : null);
+
+/** What came of the review, with one Undo for all of it. */
+const ReviewResult = ({ review }) => (
+    <div ref={review.refFor('result')} tabIndex={-1} role="group" aria-label="Review finished" className="plus-agent-review-result" data-agent-hidden="">
+        {/* The status says it, so the message is not an alert as well. */}
+        <SectionMessage
+            role="presentation"
+            appearance={review.saved > 0 ? 'success' : 'secondary'}
+            dismissible={false}
+            actions={review.canUndo ? [{ text: 'Undo', onClick: review.undoSaved }] : undefined}
+        >
+            {review.result}
+        </SectionMessage>
+    </div>
+);
+
+/** Over a table under review: how many changes are left, and the buttons for several. Then what came of it. */
+export const ReviewHeader = ({ review }) => {
+    if (review.isFinished) return <div className="plus-agent-review-header"><ReviewResult review={review} /></div>;
+    const { routine, toCheck, title } = review;
+    return (
+        <div role="group" aria-label={title} className="plus-agent-review-header plus-agent-review-bar">
+            <span>
+                <strong>{`${title}.`}</strong>
+                {toCheck > 0 && (routine.length > 0 || toCheck === review.changes.length) ? ` Check ${toCheck} yourself.` : ''}
+            </span>
+            <span className="plus-agent-review-actions" data-agent-hidden="">
+                <UndoAll review={review} />
+                <KeepRoutine review={review} />
+            </span>
+        </div>
+    );
+};
+
+ReviewHeader.propTypes = { review: reviewShape.isRequired };
+
+/**
+ * The same review as a list beside the page, for changes that are not all rows
+ * of one table on screen. Goes in the Frame's `panel` with `panelKind="ai"`,
+ * open while `review.view` is `list`. Draws nothing when the table has the
+ * review.
+ */
+export const ReviewList = ({ review }) => {
+    if (review.view !== 'list') return null;
+    const shown = review.changes.filter((change) => (change.needsLook && change.state === 'open') || change.state === 'outdated');
+    const first = review.left[0];
+    return (
+        <PanelContainer aria-label="Changes to review" className="plus-agent-review-panel">
+            <PanelHeader
+                title={review.title}
+                actions={(
+                    <span className="plus-agent-review-actions" data-agent-hidden="">
+                        {review.isReviewing && <UndoAll review={review} />}
+                        <PanelCloseAction onClick={review.close} />
+                    </span>
+                )}
+            />
+            <PanelBody>
+                <div className="plus-agent-review-list">
+                    {review.isFinished && <ReviewResult review={review} />}
+                    {review.isReviewing && shown.length > 0 && (
+                        <section className="plus-agent-review-group">
+                            <Heading size="xxs">Check these yourself</Heading>
+                            <ul>
+                                {shown.map((change) => (
+                                    <li key={change.id} className="plus-agent-review-item">
+                                        <div className="plus-agent-review-item-head">
+                                            <span>
+                                                <ReviewName review={review} change={change} isFirst={change === first} />
+                                                {change.where && <span className="plus-agent-review-where">{change.where}</span>}
+                                            </span>
+                                            {change.state === 'open' && <ReviewDecision review={review} change={change} />}
+                                        </div>
+                                        {change.state === 'open' && <ReviewChange review={review} change={change} />}
+                                        <ReviewReason review={review} change={change} />
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                    {review.routine.length > 0 && (
+                        <section className="plus-agent-review-group">
+                            <Heading size="xxs">{`Marked ${review.routineValue}`}</Heading>
+                            <ul className="plus-agent-review-names">
+                                {review.routine.map((change) => <li key={change.id}><ReviewName review={review} change={change} isFirst={change === first} /></li>)}
+                            </ul>
+                            <span data-agent-hidden=""><KeepRoutine review={review} /></span>
+                        </section>
+                    )}
+                </div>
+            </PanelBody>
+        </PanelContainer>
+    );
+};
+
+ReviewList.propTypes = { review: reviewShape.isRequired };
