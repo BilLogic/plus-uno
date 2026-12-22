@@ -57,6 +57,7 @@ import SemesterMap from './SemesterMap.jsx';
 import Clips from './Clips.jsx';
 import InboxPanel from './InboxPanel.jsx';
 import useInbox from './useInbox.js';
+import useHomeStacked, { HOME_SPLIT_WIDTH } from './useHomeStacked.js';
 import CertificateModal from './CertificateModal.jsx';
 import useCertificateModal from './useCertificateModal.js';
 import './HomeColumns.scss';
@@ -348,6 +349,8 @@ export const HomePageBody = ({
         onSemesterChange?.(newSemester);
     };
 
+    const { ref: stackRef, probeRef, stacked } = useHomeStacked();
+
     const renderStageContent = () => {
         if (isNew) {
             const lesson = newTodo.lessons.lesson ?? { id: newTodo.lessons.id, title: newTodo.lessons.currentTitle };
@@ -586,6 +589,100 @@ export const HomePageBody = ({
             );
         }
 
+        const nextSession = (
+            <TodayCard
+                showNextDays={false}
+                now={resolved.now}
+                session={resolved.session}
+                selectedSessionId={selectedSessionId}
+                selectedSession={selectedSession}
+                onOpenSession={onOpenSession}
+                onJoinZoom={onJoinZoom}
+                onBackToSession={onBackToSession}
+                onSelectSession={onSelectSession}
+                status={activeSessionsStatus}
+                onRetry={handleRetry}
+                asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
+                isLead={resolved.isLead}
+            />
+        );
+        const toDo = (
+            <ToDoSection
+                items={resolved.todoItems}
+                activeFilter={todoFilter}
+                onFilterChange={onTodoFilterChange}
+                onWriteReflection={onWriteReflection}
+                onStartLesson={onStartLesson}
+                onClaimCertificate={onClaimCertificate}
+                onAction={onTodoAction}
+                onSeeAllSessions={onSeeAllSessions}
+                isReflectionsOwed={isReflectionsOwed ?? (activeSessionsStatus === 'error')}
+                status={status}
+                hasTabs={!resolved.isLead}
+            />
+        );
+        const semesterMap = (
+            <SemesterMap
+                data={semesterData}
+                semester={activeSemester}
+                onSemesterChange={handleSemesterChange}
+                status={status}
+            />
+        );
+        const clipsCard = (
+            <Clips
+                clips={clips}
+                onSeeAll={onSeeAllClips}
+                onSelectClip={onSelectClip}
+                status={status}
+            />
+        );
+        const nextDays = (
+            <Next5DaysCard
+                session={resolved.session}
+                status={status}
+                asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
+            />
+        );
+        const studentsCard = (
+            <StudentsCard
+                title={resolved.studentsTitle || (resolved.students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
+                moreCount={resolved.studentsMoreCount ?? (resolved.students.length > 0 ? DEFAULT_STUDENTS_MORE_COUNT : 0)}
+                students={resolved.students}
+                onAllStudents={onAllStudents}
+                onMoreGroup={onMoreGroup}
+                onSelectStudent={onSelectStudent}
+                status={status}
+            />
+        );
+        const roster = resolved.isLead && (
+            <TutorRoster
+                title={resolved.tutorRoster?.title}
+                filledCount={resolved.tutorRoster?.filledCount}
+                totalCount={resolved.tutorRoster?.totalCount}
+                tutors={resolved.tutorRoster?.tutors}
+                status={status}
+            />
+        );
+
+        if (stacked) {
+            // One list, in the order the cards read on screen.
+            return (
+                <div
+                    data-testid="home-columns"
+                    className="plus-home-columns plus-home-columns--stacked"
+                >
+                    {nextSession}
+                    {nextDays}
+                    {toDo}
+                    {semesterMap}
+                    {clipsCard}
+                    {studentsCard}
+                    {roster}
+                </div>
+            );
+        }
+
         return (
             <div
                 data-testid="home-columns"
@@ -599,46 +696,10 @@ export const HomePageBody = ({
                         gap: 'var(--stack-lg)',
                     }}
                 >
-                    <TodayCard
-                        showNextDays={false}
-                        now={resolved.now}
-                        session={resolved.session}
-                        selectedSessionId={selectedSessionId}
-                        selectedSession={selectedSession}
-                        onOpenSession={onOpenSession}
-                        onJoinZoom={onJoinZoom}
-                        onBackToSession={onBackToSession}
-                        onSelectSession={onSelectSession}
-                        status={activeSessionsStatus}
-                        onRetry={handleRetry}
-                        asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
-                        isLead={resolved.isLead}
-                    />
-                    <ToDoSection
-                        items={resolved.todoItems}
-                        activeFilter={todoFilter}
-                        onFilterChange={onTodoFilterChange}
-                        onWriteReflection={onWriteReflection}
-                        onStartLesson={onStartLesson}
-                        onClaimCertificate={onClaimCertificate}
-                        onAction={onTodoAction}
-                        onSeeAllSessions={onSeeAllSessions}
-                        isReflectionsOwed={isReflectionsOwed ?? (activeSessionsStatus === 'error')}
-                        status={status}
-                        hasTabs={!resolved.isLead}
-                    />
-                    <SemesterMap
-                        data={semesterData}
-                        semester={activeSemester}
-                        onSemesterChange={handleSemesterChange}
-                        status={status}
-                    />
-                    <Clips
-                        clips={clips}
-                        onSeeAll={onSeeAllClips}
-                        onSelectClip={onSelectClip}
-                        status={status}
-                    />
+                    {nextSession}
+                    {toDo}
+                    {semesterMap}
+                    {clipsCard}
                 </div>
 
                 {/* Right column */}
@@ -650,29 +711,9 @@ export const HomePageBody = ({
                         alignSelf: 'start',
                     }}
                 >
-                    <Next5DaysCard
-                        session={resolved.session}
-                        status={status}
-                        asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
-                    />
-                    <StudentsCard
-                        title={resolved.studentsTitle || (resolved.students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
-                        moreCount={resolved.studentsMoreCount ?? (resolved.students.length > 0 ? DEFAULT_STUDENTS_MORE_COUNT : 0)}
-                        students={resolved.students}
-                        onAllStudents={onAllStudents}
-                        onMoreGroup={onMoreGroup}
-                        onSelectStudent={onSelectStudent}
-                        status={status}
-                    />
-                    {resolved.isLead && (
-                        <TutorRoster
-                            title={resolved.tutorRoster?.title}
-                            filledCount={resolved.tutorRoster?.filledCount}
-                            totalCount={resolved.tutorRoster?.totalCount}
-                            tutors={resolved.tutorRoster?.tutors}
-                            status={status}
-                        />
-                    )}
+                    {nextDays}
+                    {studentsCard}
+                    {roster}
                 </div>
             </div>
         );
@@ -701,7 +742,14 @@ export const HomePageBody = ({
                 </div>
             )}
         >
-            <div className="plus-home-fit">{renderStageContent()}</div>
+            <div className="plus-home-fit" ref={stackRef}>
+                <span
+                    ref={probeRef}
+                    aria-hidden="true"
+                    style={{ position: 'fixed', visibility: 'hidden', pointerEvents: 'none', blockSize: 0, overflow: 'hidden', inlineSize: HOME_SPLIT_WIDTH }}
+                />
+                {renderStageContent()}
+            </div>
         </Page>
     );
 };
