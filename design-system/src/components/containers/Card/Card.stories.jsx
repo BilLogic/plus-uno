@@ -230,9 +230,9 @@ export const Elevation = {
                     {bodyCopy}
                 </div>
             </Card>
-            <Card title="Clickable sunken" minWidth={200 /* token gap: 200px */} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
-            <Card surface="default" title="Clickable default" minWidth={200 /* token gap: 200px */} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
-            <Card surface="raised" title="Clickable raised" minWidth={200 /* token gap: 200px */} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
+            <Card title="Clickable sunken" minWidth={200 /* token gap: 200px */} style={{ width: 'auto' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
+            <Card surface="default" title="Clickable default" minWidth={200 /* token gap: 200px */} style={{ width: 'auto' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
+            <Card surface="raised" title="Clickable raised" minWidth={200 /* token gap: 200px */} style={{ width: 'auto' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
             <Card title="Dragging" minWidth={200 /* token gap: 200px */} dragging>{bodyCopy}</Card>
         </div>
     ),
@@ -583,7 +583,7 @@ export const Static = () => (
 /** A clickable sunken card lifts to Raised on hover and settles to the raised shadow while pressed. */
 export const Clickable = {
     render: () => (
-        <Card title="Clickable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
+        <Card title="Clickable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
     ),
     play: async ({ canvas, canvasElement }) => {
         const card = canvas.getByText('Clickable').closest('.plus-container-card');
@@ -598,12 +598,13 @@ export const Clickable = {
 /** Keyboard focus on a clickable card draws the focus ring; a static card never takes focus. */
 export const ClickableFocus = {
     render: () => (
-        <Card title="Focusable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
+        <Card title="Focusable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
     ),
     play: async ({ canvas, canvasElement }) => {
         const card = canvas.getByText('Focusable').closest('.plus-container-card');
         card.style.transition = 'none';
         await expect(getComputedStyle(card).outlineStyle).toBe('none');
+        await expect(card.tagName).toBe('BUTTON');
         await userEvent.tab();
         await expect(card).toHaveFocus();
         const ring = getComputedStyle(card);

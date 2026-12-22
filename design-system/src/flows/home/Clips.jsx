@@ -61,23 +61,12 @@ const Clips = ({
                 >
                     {clips.map((clip) => {
                         const isInteractive = typeof onSelectClip === 'function';
-                        const cardProps = isInteractive
-                            ? {
-                                role: 'button',
-                                tabIndex: 0,
-                                onClick: () => onSelectClip(clip),
-                                onKeyDown: (e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                        e.preventDefault();
-                                        onSelectClip(clip);
-                                    }
-                                },
-                            }
-                            : {};
 
                         return (
                             <Card
                                 key={clip.id}
+                                role={isInteractive ? 'button' : undefined}
+                                onClick={isInteractive ? () => onSelectClip(clip) : undefined}
                                 surface="sunken"
                                 data-testid={`clip-card-${clip.id}`}
                                 image={(
@@ -106,7 +95,6 @@ const Clips = ({
                                         </span>
                                     </div>
                                 )}
-                                {...cardProps}
                             >
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                                     <span

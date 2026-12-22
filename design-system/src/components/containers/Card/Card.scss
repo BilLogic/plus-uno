@@ -49,6 +49,18 @@
     cursor: pointer;
 }
 
+// A card pressed as a whole is a native button: drop the browser's button look
+// and fill the space a div would.
+button.plus-container-card {
+    appearance: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+}
+
 // Keyboard focus draws the one focus ring, outside the card edge. Only
 // :focus-visible, so a pointer click leaves the card as it was.
 .plus-container-card--clickable:focus-visible {
@@ -123,6 +135,11 @@ $-dragging: (
 
 @media (forced-colors: active) {
     .plus-container-card {
+        border-color: CanvasText;
+    }
+
+    // The hover lift clears the border, and the browser would then paint its own hovered button edge.
+    button.plus-container-card--clickable:not(.plus-container-card--dragging):hover {
         border-color: CanvasText;
     }
 }
