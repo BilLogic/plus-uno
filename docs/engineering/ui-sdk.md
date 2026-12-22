@@ -107,8 +107,11 @@ their components.
 
 ## Updating ui-sdk
 
-The committed skill is an unedited copy of the one inside `@ui-sdk/core`. After
-a version change, run `npm run generate:skill-surfaces` and read the diff
-against the table above. `scripts/ui-sdk-parts.test.mjs` names any new part
-`docs/engineering/ui-sdk-parts.md` has still to place. `npm run check:skill-surfaces` fails while the copy and
-the installed package differ.
+Reviewed against ui-sdk `0.1.0-beta.26`.
+
+`.claude/skills/ui-sdk` links to the skill inside the installed `@ui-sdk/core`, so
+`npm ci` brings it and an update moves it. After a version change, read what
+changed in ui-sdk's skill and docs against the table above, update this page,
+then the line above: `npm run check:skill-surfaces` fails until it names the
+installed version. `scripts/ui-sdk-parts.test.mjs` names any new part
+`docs/engineering/ui-sdk-parts.md` has still to place.

@@ -261,7 +261,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/generate-uno-skill-surfaces.mjs',
-    guards: 'the generated .claude/skills/ stubs against each SKILL.md, and the ui-sdk skill copy against the installed @ui-sdk/core.',
+    guards: 'the generated .claude/skills/ stubs against each SKILL.md, and the ui-sdk skill link and the version its PLUS page was reviewed against.',
   },
   {
     name: 'check:check-registry',

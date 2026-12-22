@@ -19,16 +19,17 @@
 // no skill commands: there, skills are reached by DM, @mention and shortcuts.
 //
 // The `ui-sdk` skill is different: it ships inside `@ui-sdk/core`, and neither
-// IDE looks in `node_modules`. It is copied whole and unedited, so the committed
-// copy always matches the pinned version, and works before `npm ci` has run.
-// What PLUS does differently is in `docs/engineering/ui-sdk.md`, never here.
+// IDE looks in `node_modules`. It is a committed link to the installed package,
+// never a copy, so agents read exactly the version the repo runs. The link
+// leads nowhere until `npm ci` has run. What PLUS does differently is in
+// `docs/engineering/ui-sdk.md`, which names the version it was reviewed against.
 //
 // Usage:
 //   node scripts/generate-uno-skill-surfaces.mjs           # write
 //   node scripts/generate-uno-skill-surfaces.mjs --check    # CI: fail on drift
 
-import { readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join, dirname, relative, sep } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { directories, frontmatter } from "./lib/corpus.mjs";
@@ -116,36 +117,43 @@ function stubFor(skill) {
   ].join("\n");
 }
 
-/** The skill `@ui-sdk/core` ships, and where its copy goes. */
+/** The skill `@ui-sdk/core` ships, the link to it, and the PLUS page reviewed against it. */
 const SDK_PACKAGE = "node_modules/@ui-sdk/core";
 const SDK_SOURCE = `${SDK_PACKAGE}/skills/ui-sdk`;
-const SDK_COPY = ".claude/skills/ui-sdk";
+const SDK_LINK = ".claude/skills/ui-sdk";
+const SDK_TARGET = `../../${SDK_SOURCE}`;
+const SDK_PAGE = "docs/engineering/ui-sdk.md";
+const REVIEWED = /Reviewed against ui-sdk `([^`]+)`/;
 
-/** Every file under `dir`, as sorted paths relative to it. */
-function filesIn(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(dir, join(entry.parentPath, entry.name)).split(sep).join("/"))
-    .sort();
+/** What is at the link's path, without following it. */
+const linkAt = (root) => lstatSync(join(root, SDK_LINK), { throwIfNoEntry: false });
+
+/** Whether the link leads to the installed skill. Windows links folders by absolute path, so only the destination is compared there. */
+function isLinked(root) {
+  if (!linkAt(root)?.isSymbolicLink()) return false;
+  if (process.platform !== "win32") return readlinkSync(join(root, SDK_LINK)) === SDK_TARGET;
+  return realpathSync(join(root, SDK_LINK)) === realpathSync(join(root, SDK_SOURCE));
 }
 
-/** The ui-sdk skill as artifacts, plus the package's license and a `.source` line naming its version. */
-function sdkArtifacts(root) {
-  const files = filesIn(join(root, SDK_SOURCE));
-  if (!files.includes("SKILL.md")) throw new Error(`${SDK_SOURCE}/SKILL.md is missing — run: npm ci`);
-  const { name, version } = JSON.parse(readFileSync(join(root, SDK_PACKAGE, "package.json"), "utf8"));
-  return [
-    { path: `${SDK_COPY}/.source`, content: `${name}@${version}:skills/ui-sdk\n` },
-    { path: `${SDK_COPY}/LICENSE`, content: readFileSync(join(root, SDK_PACKAGE, "LICENSE"), "utf8") },
-    ...files.map((file) => ({ path: `${SDK_COPY}/${file}`, content: readFileSync(join(root, SDK_SOURCE, file), "utf8") })),
-  ];
-}
-
-/** Files in the committed copy that the installed package no longer ships. */
-function sdkLeftovers(root, rendered) {
-  const kept = new Set(rendered.map(({ path }) => path));
-  return filesIn(join(root, SDK_COPY)).map((file) => `${SDK_COPY}/${file}`).filter((path) => !kept.has(path));
+/** @returns {import('./lib/findings.mjs').Finding[]} what is wrong with the ui-sdk skill's link or its review stamp */
+function sdkFindings(root) {
+  if (!existsSync(join(root, SDK_SOURCE, "SKILL.md"))) {
+    return [{ file: SDK_LINK, message: `leads to ${SDK_SOURCE}, which is not installed — run: npm ci` }];
+  }
+  const findings = [];
+  if (!isLinked(root)) {
+    findings.push({ file: SDK_LINK, message: `is not a link to ${SDK_SOURCE} — run: npm run generate:skill-surfaces` });
+  }
+  const { version } = JSON.parse(readFileSync(join(root, SDK_PACKAGE, "package.json"), "utf8"));
+  const page = existsSync(join(root, SDK_PAGE)) ? readFileSync(join(root, SDK_PAGE), "utf8") : "";
+  const reviewed = REVIEWED.exec(page)?.[1];
+  if (reviewed !== version) {
+    findings.push({
+      file: SDK_PAGE,
+      message: `was reviewed against ui-sdk ${reviewed ?? "(no version named)"}, and ${version} is installed — read what changed in ui-sdk's skill and docs, update the page, then its "Reviewed against" line`,
+    });
+  }
+  return findings;
 }
 
 /**
@@ -160,10 +168,7 @@ function sdkLeftovers(root, rendered) {
  */
 export function artifacts({ repoRoot = ROOT } = {}) {
   const { skills } = inputs(repoRoot);
-  return [
-    ...skills.map((s) => ({ path: `.claude/skills/${s.name}/SKILL.md`, content: stubFor(s) })),
-    ...sdkArtifacts(repoRoot),
-  ];
+  return skills.map((s) => ({ path: `.claude/skills/${s.name}/SKILL.md`, content: stubFor(s) }));
 }
 
 /**
@@ -199,14 +204,16 @@ export function run({ repoRoot = ROOT } = {}) {
     return [{ message: error.message }];
   }
   return [
-    ...rendered.filter(({ path, content }) => !matches(join(repoRoot, path), content)).map(({ path }) => path),
-    ...sdkLeftovers(repoRoot, rendered),
-  ].map((file) => ({ file, message: "is stale — run: npm run generate:skill-surfaces" }));
+    ...rendered
+      .filter(({ path, content }) => !matches(join(repoRoot, path), content))
+      .map(({ path }) => ({ file: path, message: "is stale — run: npm run generate:skill-surfaces" })),
+    ...sdkFindings(repoRoot),
+  ];
 }
 
 /** The green line, which carries how many surfaces were compared. */
 export function summary({ repoRoot = ROOT } = {}) {
-  return `${artifacts({ repoRoot }).length} skill surfaces match their sources`;
+  return `${artifacts({ repoRoot }).length} skill surfaces match their sources, and the ui-sdk skill links to the installed package`;
 }
 
 // As in `generate-check-scripts.mjs`: the default branch here is the write, not
@@ -226,10 +233,12 @@ if (isEntry(import.meta.url)) {
       writeFileSync(abs, content);
       console.log(`[write] ${path}`);
     }
-    for (const path of sdkLeftovers(ROOT, rendered)) {
-      rmSync(join(ROOT, path));
-      console.log(`[remove] ${path}`);
+    if (!isLinked(ROOT)) {
+      // A checkout without link support leaves a text file here; an old copy leaves a folder.
+      if (linkAt(ROOT)) rmSync(join(ROOT, SDK_LINK), { recursive: true });
+      symlinkSync(process.platform === "win32" ? join(ROOT, SDK_SOURCE) : SDK_TARGET, join(ROOT, SDK_LINK), "junction");
+      console.log(`[link] ${SDK_LINK}`);
     }
-    console.log(`[ok] ${inputs(ROOT).skills.length} uno skills and ui-sdk → ${rendered.length} artifacts`);
+    console.log(`[ok] ${inputs(ROOT).skills.length} uno skills → ${rendered.length} stubs, and ui-sdk linked`);
   }
 }

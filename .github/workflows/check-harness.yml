@@ -29,7 +29,7 @@ name: check:harness
 #      design-system MCP server's tests: the local server's spawn test and the
 #      hosted function's handler test. Its own step says how.
 #   4. `@ui-sdk/core` and `@ui-sdk/react`, at the locked version: the skill and
-#      docs they ship, which `check:skill-surfaces` compares our copy with and
+#      docs they ship, which `check:skill-surfaces` expects our link to reach and
 #      `ui-sdk-parts.test.mjs` compares the parts map with.
 # This header read "EXACTLY ONE `npm ci`" and 34–38s until the second install
 # landed, and before that "NO `npm ci`, DELIBERATELY" for three weeks after the
@@ -209,7 +209,7 @@ jobs:
 
       # The fourth scoped install: ui-sdk, read as files and never run. Only
       # `@ui-sdk` is linked: the peers in its closure are not needed for that.
-      - name: Install ui-sdk for the skill copy and the parts map
+      - name: Install ui-sdk for the skill link and the parts map
         run: |
           pins=$(node scripts/lock-closure.mjs @ui-sdk/core @ui-sdk/react)
           echo "Pinned: $pins"

@@ -6,55 +6,60 @@ import test from 'node:test';
 
 import { artifacts, run } from './generate-uno-skill-surfaces.mjs';
 
-const SKILL = '---\nname: ui-sdk\ndescription: Builds interfaces.\n---\n\n# Build\n';
+const LINK = '.claude/skills/ui-sdk';
+const TARGET = '../../node_modules/@ui-sdk/core/skills/ui-sdk';
 
-/** A repo with one uno skill and an installed `@ui-sdk/core`, its surfaces written. */
-function fixture(extra = {}) {
+/** A repo with one uno skill and an installed `@ui-sdk/core`, its surfaces written and its skill linked. */
+function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-surfaces-'));
   const write = (rel, text) => {
     const abs = path.join(root, rel);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, text);
   };
-  const files = {
-    'skills/uno-a/SKILL.md': '---\nname: uno-a\ndescription: Does a.\n---\n\n# A\n',
-    'node_modules/@ui-sdk/core/package.json': '{"name":"@ui-sdk/core","version":"1.2.3"}',
-    'node_modules/@ui-sdk/core/LICENSE': 'Apache License\n',
-    'node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md': SKILL,
-    'node_modules/@ui-sdk/core/skills/ui-sdk/references/testing.md': '# Test it\n',
-    ...extra,
-  };
-  for (const [rel, text] of Object.entries(files)) if (text !== null) write(rel, text);
-  return { root, write };
+  write('skills/uno-a/SKILL.md', '---\nname: uno-a\ndescription: Does a.\n---\n\n# A\n');
+  write('node_modules/@ui-sdk/core/package.json', '{"name":"@ui-sdk/core","version":"1.2.3"}');
+  write('node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md', '# Build\n');
+  write('docs/engineering/ui-sdk.md', 'Reviewed against ui-sdk `1.2.3`.\n');
+  for (const { path: rel, content } of artifacts({ repoRoot: root })) write(rel, content);
+  fs.symlinkSync(TARGET, path.join(root, LINK), 'junction');
+  const files = () => run({ repoRoot: root }).map(({ file }) => file);
+  return { root, write, files };
 }
 
-const publish = ({ root, write }) => artifacts({ repoRoot: root }).forEach(({ path: rel, content }) => write(rel, content));
-
-test('the ui-sdk skill is copied whole and unedited, with the version it came from', () => {
-  const { root } = fixture();
-  const byPath = Object.fromEntries(artifacts({ repoRoot: root }).map((a) => [a.path, a.content]));
-  assert.equal(byPath['.claude/skills/ui-sdk/SKILL.md'], SKILL);
-  assert.equal(byPath['.claude/skills/ui-sdk/references/testing.md'], '# Test it\n');
-  assert.equal(byPath['.claude/skills/ui-sdk/.source'], '@ui-sdk/core@1.2.3:skills/ui-sdk\n');
-  assert.equal(byPath['.claude/skills/ui-sdk/LICENSE'], 'Apache License\n');
-  assert.ok(byPath['.claude/skills/uno-a/SKILL.md']);
+test('a link to the installed skill, reviewed at its version, passes', () => {
+  assert.deepEqual(fixture().files(), []);
 });
 
-test('a published copy passes; an edited, outdated or leftover file fails by name', () => {
-  const repo = fixture();
-  publish(repo);
-  assert.deepEqual(run({ repoRoot: repo.root }), []);
+test('a copy in place of the link fails, and so does a link to somewhere else', () => {
+  const { root, write, files } = fixture();
+  fs.rmSync(path.join(root, LINK));
+  write(`${LINK}/SKILL.md`, '# Build\n');
+  assert.deepEqual(files(), [LINK]);
 
-  repo.write('.claude/skills/ui-sdk/SKILL.md', `${SKILL}edited\n`);
-  repo.write('.claude/skills/ui-sdk/references/gone.md', 'old\n');
-  repo.write('node_modules/@ui-sdk/core/package.json', '{"name":"@ui-sdk/core","version":"1.2.4"}');
-  assert.deepEqual(
-    run({ repoRoot: repo.root }).map((f) => f.file).sort(),
-    ['.claude/skills/ui-sdk/.source', '.claude/skills/ui-sdk/SKILL.md', '.claude/skills/ui-sdk/references/gone.md'],
-  );
+  fs.rmSync(path.join(root, LINK), { recursive: true });
+  fs.symlinkSync('../../skills/uno-a', path.join(root, LINK), 'junction');
+  assert.deepEqual(files(), [LINK]);
+});
+
+test('a new version fails until the PLUS page is reviewed against it', () => {
+  const { root, write, files } = fixture();
+  write('node_modules/@ui-sdk/core/package.json', '{"name":"@ui-sdk/core","version":"1.2.4"}');
+  assert.deepEqual(files(), ['docs/engineering/ui-sdk.md']);
+  assert.match(run({ repoRoot: root })[0].message, /1\.2\.3, and 1\.2\.4 is installed/);
+
+  write('docs/engineering/ui-sdk.md', 'Reviewed against ui-sdk `1.2.4`.\n');
+  assert.deepEqual(files(), []);
+});
+
+test('an outdated uno stub fails by name', () => {
+  const { write, files } = fixture();
+  write('.claude/skills/uno-a/SKILL.md', 'old\n');
+  assert.deepEqual(files(), ['.claude/skills/uno-a/SKILL.md']);
 });
 
 test('a package that is not installed asks for npm ci', () => {
-  const { root } = fixture({ 'node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md': null });
+  const { root } = fixture();
+  fs.rmSync(path.join(root, 'node_modules'), { recursive: true });
   assert.match(run({ repoRoot: root })[0].message, /npm ci/);
 });
