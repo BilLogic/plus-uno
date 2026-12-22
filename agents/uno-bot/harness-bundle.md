@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 183,990 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 184,025 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -55,7 +55,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
 | `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,484 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,227 |
+| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,262 |
 | `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,370 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
@@ -2614,6 +2614,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `color-picker` | `ColorPicker` | |
 | `combobox` | `PopupSelect`, `Select`, `TagInput` | |
 | `command` | `CommandMenu` | |
+| `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
 | `hover-card` | `Popup` | |
