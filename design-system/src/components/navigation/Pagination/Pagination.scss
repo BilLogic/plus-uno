@@ -69,10 +69,11 @@
 }
 
 // A number and a gap are as wide as the last page's number, so Previous and
-// Next hold their places while people page. `1ch` leaves out letter spacing.
+// Next hold their places while people page. `1ch` leaves out letter spacing. A
+// width, not a least width: a number's text can round a hair wider than `1ch`.
 .plus-pagination__page,
 .plus-pagination__gap {
-    min-width: max(
+    width: max(
         calc(var(--_pagination-height) - 2 * var(--border-width-default)),
         calc(var(--_pagination-digits, 1) * (1ch + var(--body-default-tracking)) + 2 * var(--_pagination-pad))
     );
