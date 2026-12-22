@@ -97,12 +97,21 @@
 //
 // ── The readable companion (#160) ────────────────────────────────────────────
 //
-// harness.ts is the prompt the Worker receives and the one harness artifact
-// nobody can read: it is a single JSON-escaped string, so a bundle change lands
-// in review as an unreadable blob. `agents/uno-bot/harness-bundle.md` is the
-// same assembly written out for humans — a manifest (load order, path, chars,
-// running total, budget) followed by the assembled prompt as markdown. A bundle
-// change now diffs as prose.
+// harness.ts is the prompt the Worker receives, held in a TypeScript literal with
+// its backticks and backslashes escaped. `agents/uno-bot/harness-bundle.md` is
+// the same assembly written out for humans — a manifest (load order, path,
+// budget) followed by the assembled prompt, then each disclosed reference, as
+// markdown — so a bundle change reads as prose.
+//
+// ── Two branches merge ───────────────────────────────────────────────────────
+//
+// Every pull request that edits a bundled doc regenerates all three artifacts,
+// and git merges them line by line. So each line of an artifact depends on one
+// place in the sources: a source line stays one line wherever it is baked, and no
+// artifact states a count or a total, which every edit would move. The sizes
+// are measured on every run all the same — the budgets and the floor are
+// asserted on them, the manifest `assemble()` returns carries them, and the CLI
+// prints them.
 //
 // It is generated HERE rather than by a second script on purpose: order,
 // membership, stripping and the budgets are decided in this file, and a
@@ -225,8 +234,8 @@ const BUDGETS = {
   //   changes: `GET /debug/gemini-cache` (auth-gated) reports cache_tokens and
   //   whether the create succeeded; replace the number and record the date.
   //
-  // The manifest line names the active floor with the cache and region it
-  // follows from, so a reader of harness-bundle.md sees which case is live.
+  // The companion names the active floor with the cache and region it follows
+  // from, so a reader of harness-bundle.md sees which case is live.
   assembledFloorImplicit: 16_384,
   assembledFloorExplicit: 131_072,
   // Room kept above the floor so ordinary editing cannot brush it. Re-derive
@@ -348,6 +357,16 @@ function referenceName(rel, nameBy) {
   if (nameBy === "path") return segments.filter((s) => !SHAPE_WORDS.has(s)).join("/");
   throw new Error(`a section row names its references by \`${nameBy}\`; the rules are \`folder\` and \`path\``);
 }
+
+/**
+ * A string as a TypeScript template literal, one source line per line, so git
+ * merges the generated file wherever it would merge the source. The text sits
+ * between two line continuations (a backslash before a newline adds nothing to
+ * the string), which keeps the last line of one doc and the first line of the
+ * next from being neighbors: neighboring edits conflict. A template literal
+ * costs the Worker no work at load, where joining an array of lines would.
+ */
+const literal = (text) => `\`\\\n${text.replace(/\\|`|\$\{/g, "\\$&").replace(/\r/g, "\\r")}\\\n\``;
 
 /** The line a disclosed doc with a description leaves in the prompt, or null. */
 const pointerLine = (name, description) =>
@@ -489,39 +508,20 @@ const INSTANCE_DATA_GUARD_BLOCKING = false;
 
 // ── The companion, rendered from the same assembly ───────────────────────────
 //
-// Two halves, in this order because a reviewer asks "what moved?" before "what
-// does it now say?":
-//   1. the manifest — load order, path, chars, running total, budget;
-//   2. the assembled prompt, verbatim, exactly the string baked into harness.ts.
+// The manifest first, then the assembled prompt, verbatim, exactly the string
+// baked into harness.ts, then each disclosed reference.
 //
-// `Chars` is what SHIPS (post `ide-only` strip). `Running total` is the length
-// of the assembled prompt through that member, so it carries the divider each
-// member after the first contributes and the last row equals the whole prompt.
-// The two columns therefore differ by the dividers, which is the point: the
-// budget column is measured on the body, the running total on the prompt.
-function renderCompanion({ members, pieces, assembled, disclosed, referenceMap, floor, floorLine }) {
-  let running = 0;
-  const rows = pieces.map(({ label, section, text: body, raw, member }, i) => {
-    const piece = body ? (i === 0 ? body : `\n\n---\n\n<!-- ${label} -->\n\n${body}`) : "";
-    running += piece.length;
+// The manifest names what loads, in order, and the limit each doc is held to.
+// It carries no measured size and no row number: either would change lines far
+// from the edit, and two branches would conflict on them.
+function renderCompanion({ pieces, assembled, disclosed, referenceMap, floor }) {
+  const rows = pieces.map(({ label, section, member }) => {
     // A pointer block is held by `check:bot-skills`, line by line, not here.
     const budget = member === null ? null : budgetFor({ section, delivery: "bundled" });
-    // Budgets are asserted on the pre-strip body, so an `ide-only` region still
-    // counts — the manifest marks the same rows the assertion would.
-    const over = budget && raw.length > budget.limit ? raw.length - budget.limit : 0;
-    const stripped = raw.length - body.length;
-    return {
-      order: i + 1,
-      section,
-      doc: member === null ? `pointer lines (${label})` : `[\`${label}\`](../../${label})`,
-      chars: body.length ? `${n(body.length)}${stripped ? ` (−${n(stripped)} ide-only)` : ""}` : "empty after strip",
-      running: n(running),
-      budget: budget ? `${n(budget.limit)} (${budget.role})${over ? ` ⚠️ **over by ${n(over)}**` : ""}` : "—",
-    };
+    const doc = member === null ? `pointer lines (${label})` : `[\`${label}\`](../../${label})`;
+    return `| ${section} | ${doc} | ${budget ? `${n(budget.limit)} (${budget.role})` : "—"} |`;
   });
 
-  const totalOver = assembled.length - BUDGETS.assembled;
-  const aboveFloor = assembled.length - floorLine;
   return (
     "---\n" +
     "summary: Generated readable companion to the baked Worker prompt — the load-order manifest plus the assembled harness as markdown.\n" +
@@ -530,47 +530,35 @@ function renderCompanion({ members, pieces, assembled, disclosed, referenceMap, 
     "# uno-bot harness bundle — generated, do not edit\n\n" +
     "**Nothing here is a source.** This file is written by `agents/uno-bot/scripts/bundle-harness.mjs`\n" +
     "from the docs listed in the manifest, and it is the readable twin of\n" +
-    "`agents/uno-bot/src/generated/harness.ts` — the same assembly, which that file can only hold as\n" +
-    "one escaped string. To change what the bot is told, edit the doc, then run\n" +
+    "`agents/uno-bot/src/generated/harness.ts` — the same assembly, which that file holds with its\n" +
+    "backticks and backslashes escaped. To change what the bot is told, edit the doc, then run\n" +
     "`npm run bundle:harness`. An edit made here is erased by the next run, and\n" +
     "`npm run check:harness-bundle` fails while this file is behind its sources.\n\n" +
     "## Manifest\n\n" +
-    `Load order is a bundle-level fact, declared once in the bundler's \`SECTIONS\` list. ` +
-    `**${n(assembled.length)} chars from ${n(members.length)} files**, against an assembled budget of ` +
-    `${n(BUDGETS.assembled)}` +
-    (totalOver > 0 ? ` — ⚠️ **over by ${n(totalOver)}**` : ` (${n(-totalOver)} to spare)`) +
-    `, and a floor of ${floor.label}` +
-    (aboveFloor < 0 ? ` — ⚠️ **short by ${n(-aboveFloor)}**.` : `, ${n(aboveFloor)} above it.`) +
+    "Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list, and the rows below " +
+    `are in it. The assembled prompt is held to a budget of ${n(BUDGETS.assembled)} chars and a floor of ${floor.label}.` +
     " The floor is the minimum the cache in force will hold — Google's implicit cache on the `global`" +
     " endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in" +
     " `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached." +
     "\n\n" +
-    "| # | Section | Doc | Chars | Running total | Budget |\n" +
-    "|--:|---------|-----|------:|--------------:|--------|\n" +
-    rows
-      .map(
-        (r) =>
-          `| ${r.order} | ${r.section} | ${r.doc} | ${r.chars} | ${r.running} | ${r.budget} |`,
-      )
-      .join("\n") +
+    "| Section | Doc | Budget (chars) |\n" +
+    "|---------|-----|----------------|\n" +
+    rows.join("\n") +
     "\n\n" +
-    "`Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown\n" +
-    "where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only\n" +
-    "region still costs a budgeted doc. `Running total` is the assembled prompt's length through that\n" +
-    "row, so it also carries the `---` divider and path comment every member after the first adds —\n" +
-    "which is why the last running total exceeds the sum of the chars column. Only a constitution row\n" +
-    "can be marked over budget: that budget is soft and warns, while the bundler refuses to write any\n" +
-    "artifact once a persona or bot-skill budget is blown.\n\n" +
+    "A per-file budget is asserted on the body before `<!-- ide-only -->` regions are dropped, so an\n" +
+    "IDE-only region still costs a budgeted doc. The constitution's budget is soft and warns, while the\n" +
+    "bundler refuses to write any artifact once another budget is blown. `npm run bundle:harness` prints\n" +
+    "each doc's size and the room left; they are not kept here, so that two branches editing different\n" +
+    "docs merge.\n\n" +
     "## Disclosed references\n\n" +
     (disclosed.length
       ? `These docs declare \`disclosure: reference\` and ship in \`agents/uno-bot/src/generated/references.ts\` ` +
         "— the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing " +
-        `and load only on the turns whose pointer fires. **${n(disclosed.length)} reference(s), ` +
-        `${n(Object.values(referenceMap).reduce((t, x) => t + x.length, 0))} chars.**\n\n` +
-        "| Name | Doc | Chars |\n" +
-        "|------|-----|------:|\n" +
+        "and load only on the turns whose pointer fires.\n\n" +
+        "| Name | Doc |\n" +
+        "|------|-----|\n" +
         disclosed
-          .map(({ rel, name }) => `| \`${name}\` | [\`${rel}\`](../../${rel}) | ${n(referenceMap[name].length)} |`)
+          .map(({ rel, name }) => `| \`${name}\` | [\`${rel}\`](../../${rel}) |`)
           .join("\n") +
         "\n\n"
       : "None. A Worker-read doc joins this table by declaring `disclosure: reference`.\n\n") +
@@ -605,7 +593,7 @@ function renderCompanion({ members, pieces, assembled, disclosed, referenceMap, 
 // One row per DECLARED doc — the three answers the walk can give, under one
 // `delivery` key, so a reader asking "who does the Worker read" filters rather
 // than parses. `chars` is the body the budgets are asserted on (pre-strip, the
-// same number the companion's budget column uses); `shippedChars` is what
+// same number a budget overrun is reported in); `shippedChars` is what
 // reaches the prompt or the reference map after `<!-- ide-only -->` regions go.
 // An ide-only doc has no shipped length: nothing of it ships anywhere.
 function renderManifest({ members, raw, parts, assembled, disclosed, referenceMap, ideOnly, floor, floorLine }) {
@@ -1053,7 +1041,7 @@ export function assemble({ repoRoot = REPO_ROOT } = {}) {
 
   const contents =
     "// GENERATED by scripts/bundle-harness.mjs — do not edit by hand. Run: npm run bundle:harness\n" +
-    `export const HARNESS = ${JSON.stringify(assembled)};\n`;
+    `export const HARNESS = ${literal(assembled)};\n`;
 
   // The reference map, from the same walk (#423). Baked, so a read_reference call
   // is a property lookup: zero subrequests, nothing to fail on a cold start.
@@ -1061,7 +1049,9 @@ export function assemble({ repoRoot = REPO_ROOT } = {}) {
     "// GENERATED by scripts/bundle-harness.mjs — do not edit by hand. Run: npm run bundle:harness\n" +
     "// The disclosed docs (`disclosure: reference` in their frontmatter), keyed by the name\n" +
     "// the read_reference tool takes. Same assembly as harness.ts; held to the same --check.\n" +
-    `export const REFERENCES: Record<string, string> = ${JSON.stringify(referenceMap)};\n`;
+    "export const REFERENCES: Record<string, string> = {\n" +
+    disclosed.map(({ name }) => `${JSON.stringify(name)}: ${literal(referenceMap[name])},\n`).join("") +
+    "};\n";
 
   const rendered = { members, raw, parts, pieces, assembled, disclosed, referenceMap, ideOnly, floor, floorLine };
 
@@ -1083,12 +1073,10 @@ export function assemble({ repoRoot = REPO_ROOT } = {}) {
  * The artifacts whose committed bytes differ from what this assembly would
  * write, in the order a report names them.
  *
- * Compared on NORMALIZED endings. The HARNESS string itself is JSON-escaped, so
- * the only real newlines in that file are the two wrapper ones — and on a
- * Windows checkout those arrive as CRLF while the assembly builds with "\n".
- * That 2-char difference reported the harness as STALE on every Windows run,
- * which is a guard crying wolf rather than a guard. The companion is real
- * markdown and gets the same treatment for the same reason.
+ * Compared on NORMALIZED endings: the assembly builds with "\n", and a Windows
+ * checkout holds these files with CRLF, which would report every artifact as
+ * STALE on every Windows run — a guard crying wolf rather than a guard. The
+ * baked strings are the same either way: a template literal reads CRLF as "\n".
  *
  * BOTH COMPANION AND MAP ARE IN IT, not just harness.ts: the companion is not
  * decoration a reviewer can let rot. Every artifact this script owns is
@@ -1119,6 +1107,29 @@ export function staleArtifacts({ artifacts, committed }) {
 
 /** One prefix for every line this script says, so a build log stays greppable. */
 const say = (text) => `[bundle-harness] ${text}`;
+
+/**
+ * What the prompt weighs, measured against its limits: the sizes the committed
+ * companion leaves out. A disclosed doc's size is on the `wrote references.ts`
+ * line.
+ */
+function sizeLines({ assembled, floor, members }) {
+  const room = (left, below) => (left < 0 ? `over by ${n(-left)}` : `${n(left)} ${below}`);
+  return [
+    `prompt: ${n(assembled.chars)} chars against a budget of ${n(assembled.budget)} (${room(assembled.budget - assembled.chars, "to spare")}) ` +
+      `and a floor of ${floor.label} (${n(assembled.chars - floor.line)} above it)`,
+    ...members
+      .filter((m) => m.delivery === "bundled")
+      .map(({ path: rel, chars, shippedChars, budget }) => {
+        const stripped = chars - shippedChars;
+        return (
+          `  ${rel}: ${n(shippedChars)} chars` +
+          (stripped ? ` (+${n(stripped)} ide-only, dropped)` : "") +
+          (budget ? `, budget ${n(budget.limit)} (${room(budget.limit - chars, "to spare")})` : "")
+        );
+      }),
+  ];
+}
 
 function cli() {
   const CHECK = process.argv.includes("--check");
@@ -1191,6 +1202,7 @@ function cli() {
     writeFileSync(abs(rel), assembly.artifacts[rel], "utf8");
   }
 
+  for (const line of sizeLines(assembly.manifest)) console.log(say(line));
   console.log(say(`wrote ${abs(HARNESS_TS)} (${chars} chars from ${files} files)`));
   console.log(
     say(`wrote ${abs(COMPANION_MD)} (manifest + assembled prompt, ${n(assembly.artifacts[COMPANION_MD].length)} chars)`),

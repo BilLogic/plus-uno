@@ -58,6 +58,8 @@ export default function useStagedValue({ multi, value, defaultValue, onChange, s
         committed,
         committedList,
         current,
+        /** A draft is open: `current` is not the committed value yet. */
+        staging: draft !== null,
         commit,
         stage: setDraft,
         change,

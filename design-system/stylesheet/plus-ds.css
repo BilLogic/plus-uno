@@ -8136,6 +8136,9 @@
    * with an end fade (`.plus-tabs--scroll`), and a pill strip shows only the
    * selected pill, a menu trigger with a chevron (`.plus-tabs--menu`).
    *
+   * Every rule under a root reaches that strip's own list and tabs, never what a
+   * panel holds, so tabs inside a panel keep their own look.
+   *
    * Colors: an unselected tab is text.subtle on a clear ground; hover and press
    * are the neutral subtle steps. The selected tab is text.selected, carried by
    * the underline (default) or the fill (pill); disabled is text.disabled.
@@ -8171,7 +8174,7 @@
     background-color: var(--ds-border-selected);
     z-index: 2;
   }
-  .plus-tabs--appearance-default[data-gliding=true] .plus-tab[data-selected], .plus-tabs--appearance-default[data-gliding=true] [data-selected].plus-tab-ghost {
+  .plus-tabs--appearance-default[data-gliding=true] > .plus-tabs-list .plus-tab[data-selected], .plus-tabs--appearance-default[data-gliding=true] > .plus-tabs-list [data-selected].plus-tab-ghost {
     border-image: linear-gradient(transparent, transparent) 1;
   }
   .plus-tabs--appearance-default[data-gliding=true] > .plus-tabs-indicator {
@@ -8182,23 +8185,23 @@
     background-color: var(--ds-background-neutral);
     z-index: 0;
   }
-  .plus-tabs--appearance-pill[data-gliding=true] .plus-tabs-list {
+  .plus-tabs--appearance-pill[data-gliding=true] > .plus-tabs-list {
     position: relative;
     z-index: 1;
   }
-  .plus-tabs--appearance-pill[data-gliding=true] .plus-tab[data-selected], .plus-tabs--appearance-pill[data-gliding=true] [data-selected].plus-tab-ghost {
+  .plus-tabs--appearance-pill[data-gliding=true] > .plus-tabs-list .plus-tab[data-selected], .plus-tabs--appearance-pill[data-gliding=true] > .plus-tabs-list [data-selected].plus-tab-ghost {
     background-color: transparent;
   }
   .plus-tabs--collapse {
     max-width: 100%;
     min-width: 0;
   }
-  .plus-tabs--collapse .plus-tabs-list {
+  .plus-tabs--collapse > .plus-tabs-list {
     flex-wrap: nowrap;
     max-width: 100%;
   }
-  .plus-tabs--collapse .plus-tab,
-  .plus-tabs--collapse .plus-tab-ghost {
+  .plus-tabs--collapse > .plus-tabs-list .plus-tab, .plus-tabs--collapse > .plus-tabs-list .plus-tab-ghost,
+  .plus-tabs--collapse > .plus-tabs-ghosts .plus-tab-ghost {
     flex: 0 0 auto;
   }
   .plus-tabs--scroll {
@@ -8206,7 +8209,7 @@
     max-width: 100%;
     min-width: 0;
   }
-  .plus-tabs--scroll .plus-tabs-list {
+  .plus-tabs--scroll > .plus-tabs-list {
     position: relative;
     flex-wrap: nowrap;
     max-width: 100%;
@@ -8216,26 +8219,26 @@
     scrollbar-width: none;
     overscroll-behavior-x: contain;
   }
-  .plus-tabs--scroll .plus-tabs-list::-webkit-scrollbar {
+  .plus-tabs--scroll > .plus-tabs-list::-webkit-scrollbar {
     display: none;
   }
-  .plus-tabs--scroll .plus-tab, .plus-tabs--scroll .plus-tab-ghost {
+  .plus-tabs--scroll > .plus-tabs-list .plus-tab, .plus-tabs--scroll > .plus-tabs-list .plus-tab-ghost {
     flex: 0 0 auto;
   }
-  .plus-tabs--scroll .plus-tab:focus-visible, .plus-tabs--scroll .plus-tab-ghost:focus-visible, .plus-tabs--scroll .plus-tab[data-focus-visible], .plus-tabs--scroll [data-focus-visible].plus-tab-ghost {
+  .plus-tabs--scroll > .plus-tabs-list .plus-tab:focus-visible, .plus-tabs--scroll > .plus-tabs-list .plus-tab-ghost:focus-visible, .plus-tabs--scroll > .plus-tabs-list .plus-tab[data-focus-visible], .plus-tabs--scroll > .plus-tabs-list [data-focus-visible].plus-tab-ghost {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
-  .plus-tabs--scroll[data-overflow-end] .plus-tabs-list {
+  .plus-tabs--scroll[data-overflow-end] > .plus-tabs-list {
     mask-image: linear-gradient(to right, black calc(100% - var(--tabs-edge-fade)), transparent);
   }
-  .plus-tabs--scroll.plus-tabs--appearance-default .plus-tabs-list {
+  .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list {
     border-bottom: none;
     box-shadow: inset 0 calc(-1 * var(--border-width-default)) 0 var(--ds-border);
   }
-  .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab, .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab-ghost,
-  .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab[aria-selected=true],
-  .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab[data-selected] {
+  .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list .plus-tab, .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list .plus-tab-ghost,
+  .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list .plus-tab[aria-selected=true],
+  .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list .plus-tab[data-selected] {
     margin-bottom: 0;
   }
   .plus-tabs--menu {
@@ -8286,12 +8289,12 @@
     flex: 1 1 0;
     min-width: 0;
   }
-  .plus-tabs--appearance-default .plus-tabs-list {
+  .plus-tabs--appearance-default > .plus-tabs-list {
     border-bottom: var(--border-width-default) solid var(--ds-border);
     width: fit-content;
     max-width: 100%;
   }
-  .plus-tabs--appearance-default .plus-tabs-list--justified {
+  .plus-tabs--appearance-default > .plus-tabs-list--justified {
     width: 100%;
   }
   .plus-tab, .plus-tab-ghost {
@@ -8347,54 +8350,102 @@
     height: var(--control-md);
     padding: 0 var(--pad-x-lg);
   }
-  .plus-tabs--appearance-default .plus-tab, .plus-tabs--appearance-default .plus-tab-ghost {
+  .plus-tabs--appearance-default > .plus-tab, .plus-tabs--appearance-default > .plus-tab-ghost,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab-ghost {
     margin-bottom: calc(-1 * var(--border-width-default));
     border-bottom: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--tab-radius) var(--tab-radius) 0 0;
   }
-  .plus-tabs--appearance-default .plus-tab:disabled, .plus-tabs--appearance-default .plus-tab-ghost:disabled, .plus-tabs--appearance-default .plus-tab[data-disabled], .plus-tabs--appearance-default [data-disabled].plus-tab-ghost {
+  .plus-tabs--appearance-default > .plus-tab:disabled, .plus-tabs--appearance-default > .plus-tab-ghost:disabled, .plus-tabs--appearance-default > .plus-tab[data-disabled], .plus-tabs--appearance-default > [data-disabled].plus-tab-ghost,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:disabled,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab-ghost:disabled,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-disabled],
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-disabled].plus-tab-ghost {
     border-bottom-color: transparent;
   }
-  .plus-tabs--appearance-default .plus-tab:hover, .plus-tabs--appearance-default .plus-tab-ghost:hover, .plus-tabs--appearance-default .plus-tab[data-hovered], .plus-tabs--appearance-default [data-hovered].plus-tab-ghost {
+  .plus-tabs--appearance-default > .plus-tab:hover, .plus-tabs--appearance-default > .plus-tab-ghost:hover, .plus-tabs--appearance-default > .plus-tab[data-hovered], .plus-tabs--appearance-default > [data-hovered].plus-tab-ghost,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:hover,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab-ghost:hover,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-hovered],
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-hovered].plus-tab-ghost {
     background-color: var(--ds-background-neutral-subtle-hovered);
     border-bottom-color: var(--ds-border);
   }
-  .plus-tabs--appearance-default .plus-tab:active, .plus-tabs--appearance-default .plus-tab-ghost:active, .plus-tabs--appearance-default .plus-tab[data-pressed]:where(:not([aria-pressed])), .plus-tabs--appearance-default [data-pressed].plus-tab-ghost:where(:not([aria-pressed])) {
+  .plus-tabs--appearance-default > .plus-tab:active, .plus-tabs--appearance-default > .plus-tab-ghost:active, .plus-tabs--appearance-default > .plus-tab[data-pressed]:where(:not([aria-pressed])), .plus-tabs--appearance-default > [data-pressed].plus-tab-ghost:where(:not([aria-pressed])),
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:active,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab-ghost:active,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-pressed]:where(:not([aria-pressed])),
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-pressed].plus-tab-ghost:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
     border-bottom-color: var(--ds-border);
   }
-  .plus-tabs--appearance-default .plus-tab.active, .plus-tabs--appearance-default .active.plus-tab-ghost, .plus-tabs--appearance-default .plus-tab[aria-selected=true], .plus-tabs--appearance-default [aria-selected=true].plus-tab-ghost, .plus-tabs--appearance-default .plus-tab[aria-current=true], .plus-tabs--appearance-default [aria-current=true].plus-tab-ghost, .plus-tabs--appearance-default .plus-tab[data-selected], .plus-tabs--appearance-default [data-selected].plus-tab-ghost {
+  .plus-tabs--appearance-default > .plus-tab.active, .plus-tabs--appearance-default > .active.plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[aria-selected=true], .plus-tabs--appearance-default > [aria-selected=true].plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[aria-current=true], .plus-tabs--appearance-default > [aria-current=true].plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[data-selected], .plus-tabs--appearance-default > [data-selected].plus-tab-ghost,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab.active,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .active.plus-tab-ghost,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[aria-selected=true],
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [aria-selected=true].plus-tab-ghost,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[aria-current=true],
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [aria-current=true].plus-tab-ghost,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-selected],
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-selected].plus-tab-ghost {
     color: var(--ds-text-selected);
     border-bottom-color: var(--ds-border-selected);
     border-bottom-width: var(--border-width-selected);
     margin-bottom: calc(var(--border-width-default) - var(--border-width-selected));
   }
-  .plus-tabs--appearance-default .plus-tab[data-selected]:hover, .plus-tabs--appearance-default [data-selected].plus-tab-ghost:hover {
+  .plus-tabs--appearance-default > .plus-tab[data-selected]:hover, .plus-tabs--appearance-default > [data-selected].plus-tab-ghost:hover,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-selected]:hover,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-selected].plus-tab-ghost:hover {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-tabs--appearance-default .plus-tab[data-selected]:active, .plus-tabs--appearance-default [data-selected].plus-tab-ghost:active {
+  .plus-tabs--appearance-default > .plus-tab[data-selected]:active, .plus-tabs--appearance-default > [data-selected].plus-tab-ghost:active,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-selected]:active,
+  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-selected].plus-tab-ghost:active {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
-  .plus-tabs--appearance-pill .plus-tabs-list {
+  .plus-tabs--appearance-pill > .plus-tabs-list {
     gap: var(--inline-lg);
   }
-  .plus-tabs--appearance-pill .plus-tab, .plus-tabs--appearance-pill .plus-tab-ghost {
+  .plus-tabs--appearance-pill > .plus-tab, .plus-tabs--appearance-pill > .plus-tab-ghost,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab-ghost {
     border-radius: var(--radius-full);
   }
-  .plus-tabs--appearance-pill .plus-tab:hover, .plus-tabs--appearance-pill .plus-tab-ghost:hover, .plus-tabs--appearance-pill .plus-tab[data-hovered], .plus-tabs--appearance-pill [data-hovered].plus-tab-ghost {
+  .plus-tabs--appearance-pill > .plus-tab:hover, .plus-tabs--appearance-pill > .plus-tab-ghost:hover, .plus-tabs--appearance-pill > .plus-tab[data-hovered], .plus-tabs--appearance-pill > [data-hovered].plus-tab-ghost,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab:hover,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab-ghost:hover,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab[data-hovered],
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) [data-hovered].plus-tab-ghost {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-tabs--appearance-pill .plus-tab:active, .plus-tabs--appearance-pill .plus-tab-ghost:active, .plus-tabs--appearance-pill .plus-tab[data-pressed]:where(:not([aria-pressed])), .plus-tabs--appearance-pill [data-pressed].plus-tab-ghost:where(:not([aria-pressed])) {
+  .plus-tabs--appearance-pill > .plus-tab:active, .plus-tabs--appearance-pill > .plus-tab-ghost:active, .plus-tabs--appearance-pill > .plus-tab[data-pressed]:where(:not([aria-pressed])), .plus-tabs--appearance-pill > [data-pressed].plus-tab-ghost:where(:not([aria-pressed])),
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab:active,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab-ghost:active,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab[data-pressed]:where(:not([aria-pressed])),
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) [data-pressed].plus-tab-ghost:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
-  .plus-tabs--appearance-pill .plus-tab.active, .plus-tabs--appearance-pill .active.plus-tab-ghost, .plus-tabs--appearance-pill .plus-tab[aria-selected=true], .plus-tabs--appearance-pill [aria-selected=true].plus-tab-ghost, .plus-tabs--appearance-pill .plus-tab[aria-current=true], .plus-tabs--appearance-pill [aria-current=true].plus-tab-ghost, .plus-tabs--appearance-pill .plus-tab[data-selected], .plus-tabs--appearance-pill [data-selected].plus-tab-ghost {
+  .plus-tabs--appearance-pill > .plus-tab.active, .plus-tabs--appearance-pill > .active.plus-tab-ghost, .plus-tabs--appearance-pill > .plus-tab[aria-selected=true], .plus-tabs--appearance-pill > [aria-selected=true].plus-tab-ghost, .plus-tabs--appearance-pill > .plus-tab[aria-current=true], .plus-tabs--appearance-pill > [aria-current=true].plus-tab-ghost, .plus-tabs--appearance-pill > .plus-tab[data-selected], .plus-tabs--appearance-pill > [data-selected].plus-tab-ghost,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab.active,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .active.plus-tab-ghost,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab[aria-selected=true],
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) [aria-selected=true].plus-tab-ghost,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab[aria-current=true],
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) [aria-current=true].plus-tab-ghost,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab[data-selected],
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) [data-selected].plus-tab-ghost {
     color: var(--ds-text);
     background-color: var(--ds-background-neutral);
   }
-  .plus-tabs--appearance-pill .plus-tab[data-selected]:hover, .plus-tabs--appearance-pill [data-selected].plus-tab-ghost:hover {
+  .plus-tabs--appearance-pill > .plus-tab[data-selected]:hover, .plus-tabs--appearance-pill > [data-selected].plus-tab-ghost:hover,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab[data-selected]:hover,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) [data-selected].plus-tab-ghost:hover {
     background-color: var(--ds-background-neutral-hovered);
   }
-  .plus-tabs--appearance-pill .plus-tab[data-selected]:active, .plus-tabs--appearance-pill [data-selected].plus-tab-ghost:active {
+  .plus-tabs--appearance-pill > .plus-tab[data-selected]:active, .plus-tabs--appearance-pill > [data-selected].plus-tab-ghost:active,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab[data-selected]:active,
+  .plus-tabs--appearance-pill > :not(.plus-tabs-panel) [data-selected].plus-tab-ghost:active {
     background-color: var(--ds-background-neutral-pressed);
   }
   /*
@@ -21113,6 +21164,9 @@
   .plus-field--focus {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
+  }
+  .plus-field:has(:is(button, a, .plus-tag, .plus-tag__label):not(.plus-field__control):focus-visible) {
+    outline-style: none;
   }
   .plus-field--invalid {
     border-color: var(--ds-border-danger);

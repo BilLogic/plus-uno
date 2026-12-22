@@ -20242,7 +20242,8 @@
         "Overflow",
         "OverflowMore",
         "NarrowScroll",
-        "NarrowMenu"
+        "NarrowMenu",
+        "TabsInsideAPanel"
       ],
       "tokens": [
         "--body-default",
