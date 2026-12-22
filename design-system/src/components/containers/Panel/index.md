@@ -308,7 +308,7 @@ Details resizes from 320 to 640 by drag or keys at 1024 and above, with Escape c
 
 ## Behavior
 
-ui-sdk: `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
+ui-sdk: `core`, `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
 
 ## Tokens touched
 

@@ -2,16 +2,17 @@ import React, {
     useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
 } from 'react';
 import PropTypes from 'prop-types';
+import { announce, isComposing } from '@ui-sdk/core';
 import { createTriggerMenuController, textFieldAdapter } from '@ui-sdk/react/trigger-menu';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import GenerativeBorder from '../GenerativeBorder';
 import TriggerList from './TriggerList';
 import FileItem from '../../forms-and-inputs/FileItem';
 import Tag from '../../tags/Tag';
-import VisuallyHidden from '../../utilities/VisuallyHidden';
 import SkillIcon from './SkillIcon';
 import './PromptInput.scss';
 
@@ -114,7 +115,6 @@ const PromptInput = ({
     const skillValue = isSkillControlled ? skillProp : pickedSkill;
     const skill = skills.find((item) => item.value === skillValue) ?? null;
 
-    const [announcement, setAnnouncement] = useState('');
     const [refusal, setRefusal] = useState('');
     const [dragOver, setDragOver] = useState(false);
     // The lists are ui-sdk's trigger menu; open and trigger are mirrored here for the Skills button.
@@ -138,14 +138,14 @@ const PromptInput = ({
     const failed = attachments.filter((item) => item.status === 'error').map((item) => item.name).join(', ');
 
     useEffect(() => {
-        if (failed) setAnnouncement(`Upload failed: ${failed}`);
+        if (failed) announce(`Upload failed: ${failed}`);
     }, [failed]);
     const hasContent = text.trim() !== '' || skill !== null || uploaded.length > 0;
     const canSend = !disabled && !isLoading && !uploading && hasContent;
 
     const chooseSkill = (next) => {
         if (!isSkillControlled) setPickedSkill(next ? next.value : null);
-        setAnnouncement(next ? `Skill added: ${next.label}` : `Skill removed: ${skill?.label ?? ''}`);
+        announce(next ? `Skill added: ${next.label}` : `Skill removed: ${skill?.label ?? ''}`);
         onSkillChange?.(next ? next.value : null);
     };
 
@@ -166,7 +166,7 @@ const PromptInput = ({
             allowed = allowed.slice(0, Math.max(maxFiles - attachments.length, 0));
         }
         setRefusal(reason);
-        if (reason) setAnnouncement(reason);
+        if (reason) announce(reason);
         if (allowed.length) onAddFiles(allowed, source);
     };
 
@@ -195,8 +195,7 @@ const PromptInput = ({
         onKeyDown?.(event);
         // A key the open list used is already prevented: ui-sdk listens for it first.
         if (event.defaultPrevented) return;
-        // 229 is the key code browsers report while an input method composes.
-        const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+        const composing = isComposing(event);
         const atStart = event.target.selectionStart === 0 && event.target.selectionEnd === 0;
         if (event.key === 'Backspace' && skill && atStart && !composing) {
             event.preventDefault();
@@ -265,7 +264,7 @@ const PromptInput = ({
                     aria-haspopup="listbox"
                     aria-expanded={skillsOpen}
                     // Pressing it must not blur the text, which would close the list first.
-                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseDown={pressKeepsFocus}
                     onPointerDown={(event) => { pressClosed.current = closedBy.current === event.nativeEvent; }}
                     // Opening types a "/" in the text, where the list reads what is typed after it.
                     onClick={(event) => {
@@ -401,7 +400,6 @@ const PromptInput = ({
             </GenerativeBorder>
             {dragOver && <div className="plus-prompt-input__drop" aria-hidden="true">Drop files to attach</div>}
             {refusal && <p className="plus-prompt-input__refusal">{refusal}</p>}
-            <div className="plus-prompt-input__live"><VisuallyHidden role="status">{announcement}</VisuallyHidden></div>
         </div>,
     );
 };

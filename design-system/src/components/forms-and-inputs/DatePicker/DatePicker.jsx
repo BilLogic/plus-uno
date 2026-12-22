@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { isComposing } from '@ui-sdk/core';
 import { Radio as SdkRadio, RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Popup from '@/components/containers/Popup/Popup';
 import { FieldBox } from '@/lib/field';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import Calendar from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import OptionRow from '@/lib/menu/OptionRow';
@@ -338,6 +340,7 @@ style,
     };
 
     const handleKeyDown = (event) => {
+        if (isComposing(event)) return;
         if (event.key === 'Enter') {
             event.preventDefault();
             if (interactive) commitText();
@@ -524,7 +527,7 @@ style,
                                 spacing={spacing}
                                 tabIndex={-1}
                                 className="plus-field-clear"
-                                onMouseDown={(event) => event.preventDefault()}
+                                onMouseDown={pressKeepsFocus}
                                 onClick={() => {
                                     clear();
                                     inputRef.current?.focus();

@@ -42,7 +42,7 @@ Every interactive element can be reached and operated from the keyboard.
 
 - Use semantic elements first (`button`, `nav`, `main`, `table`), and ARIA only when no element fits.
 - Name any control that has no visible text with `aria-label` or `aria-labelledby`.
-- Announce content that changes without a page load through a live region (`role="status"` with `aria-live="polite"`), as the `Table` bulk-action count does.
+- Announce content that changes without a page load through a live region (`role="status"` with `aria-live="polite"`), as the `Section` result count does.
 
 ## Disabled
 

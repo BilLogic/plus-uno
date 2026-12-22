@@ -70,7 +70,7 @@ const [color, setColor] = useState('#2a6fb0');
 - **Area and hue controls.** In the area, Left and Right change saturation while Up and Down change brightness. On the hue slider, arrow keys step through the spectrum.
 - **Larger steps and jumps.** Holding Shift makes bigger steps, and Page Up, Page Down, Home, and End jump further or to the ends.
 - **Escape behavior.** Pressing Escape in Hex puts the previous valid text back; pressing Escape again closes the popup and returns focus to the field.
-- **Invalid entry announcement.** Text that is not an opaque color reverts to the last valid color and is announced in a status region.
+- **Invalid entry announcement.** Text that is not an opaque color reverts to the last valid color, and ui-sdk's announcer says so.
 - **Agent readable and controllable.** Exposes the field name, hex value, color name, presets, open state, disabled state, and invalid state to agents, and lets agents set the color directly.
 
 ## Related
@@ -158,7 +158,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/color`, `react/color-picker`, `react/field`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
+ui-sdk: `core`, `react/color`, `react/color-picker`, `react/field`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
 Agent layer `color-field`: state `field`, `value`, `color`, `presets`, `open`, `disabled`, `invalid`.
 States: `invalid`, `disabled`, `open`, `defaultOpen`.
 Events: `onValueChange`, `onValueCommit`, `onOpenChange`.

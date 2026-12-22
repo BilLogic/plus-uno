@@ -72,3 +72,17 @@ describe('useInlineEdit through the field module', () => {
         expect(hook.result.current.error).toBe(SAVE_FAILED);
     });
 });
+
+describe('useInlineEdit while an input method is composing', () => {
+    it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves Enter and Escape to the word: %s', async (_, nativeEvent) => {
+        const onSave = vi.fn();
+        const hook = renderHook(() => useInlineEdit({ enabled: true, defaultValue: 'Ada', onSave }));
+        act(() => hook.result.current.setDraft('日本'));
+        const enter = key(hook, 'Enter', { nativeEvent });
+        expect(enter.preventDefault).not.toHaveBeenCalled();
+        expect(enter.currentTarget.blur).not.toHaveBeenCalled();
+        key(hook, 'Escape', { nativeEvent });
+        expect(hook.result.current.draft).toBe('日本');
+        expect(onSave).not.toHaveBeenCalled();
+    });
+});

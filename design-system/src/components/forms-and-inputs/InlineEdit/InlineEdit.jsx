@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { isComposing } from '@ui-sdk/core';
 import { useAgentLayer } from '@/lib/agentLayer';
 import IconButton from '@/components/buttons/IconButton/IconButton';
 import { FieldLabel, SAVE_FAILED } from '@/lib/field';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import './InlineEdit.scss';
 
 /** What the edit view's control is, to put the caret in it when the view opens. */
@@ -130,7 +132,7 @@ const InlineEdit = ({
     };
 
     const handleKeyDown = (event) => {
-        if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+        if (event.defaultPrevented || isComposing(event)) return;
         if (event.key === 'Escape') {
             event.preventDefault();
             cancel();
@@ -151,10 +153,6 @@ const InlineEdit = ({
         if (rootRef.current && rootRef.current.contains(event.relatedTarget)) return;
         confirm(false);
     };
-
-    // A press on a button must not pull focus off the field, or the blur
-    // would confirm before the click lands.
-    const keepFocus = (event) => event.preventDefault();
 
     const classes = [
         'plus-inline-edit',
@@ -217,13 +215,14 @@ const InlineEdit = ({
                     {!hideActionButtons && (
                         <div className="plus-inline-edit__anchor">
                             <div className="plus-inline-edit__actions">
+                                {/* A press here must not blur the field, which would confirm before the click lands. */}
                                 <IconButton
                                     appearance="primary"
                                     spacing={buttonSpacing}
                                     icon="check"
                                     label={confirmLabel}
                                     isLoading={busy}
-                                    onMouseDown={keepFocus}
+                                    onMouseDown={pressKeepsFocus}
                                     onClick={() => confirm(true)}
                                 />
                                 <IconButton
@@ -231,7 +230,7 @@ const InlineEdit = ({
                                     icon="xmark"
                                     label={cancelLabel}
                                     disabled={busy}
-                                    onMouseDown={keepFocus}
+                                    onMouseDown={pressKeepsFocus}
                                     onClick={cancel}
                                 />
                             </div>
