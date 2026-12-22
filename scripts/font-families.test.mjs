@@ -12,17 +12,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { GENERICS, failures, familyTokens, resolve, stack } from './font-families.mjs';
-import { corpus } from './undefined-tokens.mjs';
 import { run } from './check-font-families.mjs';
 import { messagesOf, policyTree } from './lib/policy-tree.mjs';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
 
 const file = (p, text) => ({ path: p, text });
 const TOKENS = file(
@@ -34,14 +27,6 @@ const TOKENS = file(
     '  --type-family-code: "Source Code Pro", monospace;\n' +
     '}\n',
 );
-
-test('the tree as it stands has no findings', () => {
-  const files = corpus(REPO_ROOT, ['design-system/src', '.storybook', 'prototypes']).map((rel) => ({
-    path: rel,
-    text: fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'),
-  }));
-  assert.deepEqual(failures(files), []);
-});
 
 test('a token that names a face and no generic', () => {
   const found = failures([file('t.scss', ':root { --type-family-brand-body: "Open Sans"; }')]);

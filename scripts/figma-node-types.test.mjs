@@ -12,26 +12,12 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { failures, mappings } from './figma-node-types.mjs';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
-
-const read = (p) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, p), 'utf8'));
-const REGISTRY = () => read('design-system/figma/component-registry.json');
-const RECORDING = () => read('design-system/figma/node-types.json');
 
 const registryOf = (sets) => ({
   figmaFile: { fileKey: 'FILE' },
   components: { Widget: { figma: { fileKey: 'FILE', sets } } },
-});
-
-test('the tree as it stands agrees with the measurement', () => {
-  assert.deepEqual(failures(REGISTRY(), RECORDING()), []);
 });
 
 test('a missing flag defaults to the claim the field name makes', () => {
@@ -90,6 +76,17 @@ test('a recording for something no longer mapped is stale, and says so', () => {
   assert.match(found[0], /^2:2: recorded, but no registry entry maps it/);
 });
 
+test('a recording that does not say which file it was read in is a finding', () => {
+  const found = failures(registryOf([{ name: 'W', componentSetNodeId: '1:1' }]), { nodes: { '1:1': { type: 'COMPONENT_SET' } } });
+  assert.equal(found.length, 1);
+  assert.match(found[0], /does not say which file it was read in/);
+});
+
+test('a registry and a recording that agree produce nothing', () => {
+  const nodes = { '1:1': { type: 'COMPONENT_SET', file: 'FILE' } };
+  assert.deepEqual(failures(registryOf([{ name: 'W', componentSetNodeId: '1:1' }]), { nodes }), []);
+});
+
 test('patterns are mapped too, not only components', () => {
   const found = mappings({
     figmaFile: { fileKey: 'FILE' },
@@ -97,16 +94,4 @@ test('patterns are mapped too, not only components', () => {
   });
   assert.deepEqual(found.map((m) => m.component), ['pattern:Template/Card']);
   assert.equal(found[0].fileKey, 'FILE');
-});
-
-test('the recording covers every mapped id, in every Figma file the registry maps', () => {
-  const recording = RECORDING();
-  const files = new Set(Object.values(recording.nodes).map((n) => n.file));
-  const mapped = new Set(mappings(REGISTRY()).map((m) => m.fileKey));
-  for (const fileKey of mapped) {
-    assert.ok(files.has(fileKey), `${fileKey} is mapped by the registry but nothing was recorded in it`);
-  }
-  for (const m of mappings(REGISTRY())) {
-    assert.ok(recording.nodes[m.nodeId], `${m.nodeId} (${m.component}) has no recorded type`);
-  }
 });

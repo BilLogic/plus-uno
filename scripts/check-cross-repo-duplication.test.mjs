@@ -349,10 +349,3 @@ test('consecutive shared shingles merge into one run with its true length', () =
   assert.equal(runs.length, 1, 'the lone shingle at 60 covers 12 words, under the bar');
   assert.equal(runs[0].words, 24 + SHINGLE, 'one run of its true length, not one per window');
 });
-
-test('the committed estate passes', () => {
-  const r = sweep();
-  assert.deepEqual(r.findings, [], JSON.stringify(r.findings, null, 1));
-  assert.deepEqual(r.rises, [], JSON.stringify(r.rises, null, 1));
-  assert.deepEqual(r.stale, [], r.stale.join('\n'));
-});

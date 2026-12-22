@@ -336,9 +336,12 @@ UndoTimer.play = async ({ canvasElement }) => {
     // Hover pauses and dims.
     await userEvent.hover(flag);
     await expect(flag).toHaveAttribute('data-paused');
+    const [countdown] = bar.getAnimations({ subtree: true }).filter((animation) => animation.animationName === 'plus-flag-countdown');
+    await expect(countdown.playState, 'the bar holds').toBe('paused');
     await waitFor(() => expect(Number(getComputedStyle(bar).opacity), 'the bar dims').toBeLessThan(1));
     await userEvent.unhover(flag);
     await waitFor(() => expect(flag).not.toHaveAttribute('data-paused'));
+    await expect(countdown.playState, 'the bar goes on').toBe('running');
     // Undo replaces it with a plain Flag, no timer.
     await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(canvas.getByText('Session restored')).toBeInTheDocument());

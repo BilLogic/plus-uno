@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { soundMoments, soundSpecJs, run } from './generate-sound-spec.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { artifacts, soundMoments, soundSpecJs, run } from './generate-sound-spec.mjs';
 
 test('the generated moments own defaults and spring selection and omit silent events', () => {
   const registry = [{ name: 'X', tier: 'component', events: {
@@ -16,7 +19,22 @@ test('the generated moments own defaults and spring selection and omit silent ev
   assert.equal(soundMoments(registry)[0].token, 'error');
 });
 
-test('the existing sound-spec drift gate includes the registry-derived browser moments', () => {
+test('the sound-spec drift gate includes the registry-derived browser moments', () => {
   assert.match(soundSpecJs(), /export const SOUND_MOMENTS = /);
-  assert.deepEqual(run(), []);
+});
+
+test('run passes a tree holding a fresh render and names the file that drifts', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sound-spec-'));
+  try {
+    for (const { path: rel, content } of artifacts()) {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), content);
+    }
+    assert.deepEqual(run({ repoRoot: root }), []);
+    const [{ path: rel }] = artifacts();
+    fs.appendFileSync(path.join(root, rel), '// edited by hand');
+    assert.deepEqual(run({ repoRoot: root }).map((f) => f.file), [rel]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

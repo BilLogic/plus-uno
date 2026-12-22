@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { RADIUS_RECORD, literalRadii, radiusExceptions, run } from './check-radius-literals.mjs';
+import { RADIUS_RECORD, literalRadii, run } from './check-radius-literals.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
 
 /** The held counts, as the ratchet reads them from a scratch record: `held({ 'file|--radius-md': 1 })`. */
@@ -82,10 +82,6 @@ test('comments are not declarations', () => {
   assert.deepEqual(at('/* border-radius: 4px; */\n.a { border-radius: 0; } // border-radius: 50%'), []);
 });
 
-test('the components and patterns hold no literal radius', () => {
-  assert.deepEqual(run().map((f) => f.message), []);
-});
-
 test('component SCSS reads radius roles, with counted central exceptions', async () => {
   const { roleRadii } = await import('./check-radius-literals.mjs');
   const file = 'design-system/src/components/x/X.scss';
@@ -101,6 +97,8 @@ test('component SCSS reads radius roles, with counted central exceptions', async
   assert.ok(rose.some((m) => /expected 1, found 2/.test(m)), 'a held count may not rise');
   assert.equal(rose.filter((m) => /reads raw radius scale --radius-md/.test(m)).length, 2, 'and its reads are findings again');
   assert.deepEqual(roleRadii(files, { exceptions, ratchet: held({ [`${file}|--radius-md`]: 2, [`${file}|--radius-sm`]: 1 }) }), [], 'a count that fell below the record passes');
+  const orphan = roleRadii([{ path: file, text: '' }], { exceptions: exceptions.slice(0, 1), ratchet: held({}) }).map((f) => f.message);
+  assert.deepEqual(orphan, [`scripts/exceptions.json excepts ${file} for --radius-md, but the file reads none and ${RADIUS_RECORD} holds no count; remove the exception`]);
 });
 
 test('role enforcement covers every raw scale read and ignores comments, docs and circles', async () => {
@@ -146,11 +144,4 @@ test('run checks a fixture repo through its public interface and never writes', 
   assert.equal(findings.length, 1);
   assert.match(findings[0].message, /raw radius scale --radius-md/);
   assert.equal(fs.readFileSync(raw, 'utf8'), text);
-});
-
-test('the live exceptions each name a held count, and every held count names an exception', () => {
-  const keys = new Set(radiusExceptions().map((e) => `${e.at}|${e.token}`));
-  const ratchet = openRatchet({ file: RADIUS_RECORD });
-  assert.deepEqual([...ratchet.entries.keys()].filter((k) => !keys.has(k)), []);
-  assert.deepEqual([...keys].filter((k) => !ratchet.entries.has(k)), []);
 });

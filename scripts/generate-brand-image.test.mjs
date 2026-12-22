@@ -12,10 +12,6 @@ import {
   run,
 } from './generate-brand-image.js';
 
-test('the committed brand-image module matches storybook-brand.svg', () => {
-  assert.deepEqual(run(), []);
-});
-
 test('drift: missing output, edited output, and stale SVG source are findings, --check writes nothing, and regeneration is deterministic', () => {
   const root = mkdtempSync(join(tmpdir(), 'brand-image-'));
   try {

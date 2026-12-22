@@ -18,7 +18,6 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +40,6 @@ import { run } from './check-doc-identifiers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
-const CHECK = path.join(__dirname, 'check-doc-identifiers.mjs');
 
 /**
  * The elevation guideline at `0c454cce^` (since retired into the Elevation page) — the
@@ -221,11 +219,6 @@ test('a fabricated prop and a fabricated variant both fail the check', () => {
   assert.match(output, /emphasis is not a prop of Button/);
   assert.match(output, /StatusTag spacing="huge"/);
   assert.match(output, /placement="diagonal"/);
-});
-
-test('the corpus as it stands is clean — the check exits 0 on main', () => {
-  const r = spawnSync(process.execPath, [CHECK], { cwd: REPO_ROOT, encoding: 'utf8' });
-  assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
 });
 
 /* ------------------------------------------------------ what is not a claim */

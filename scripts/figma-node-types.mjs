@@ -110,7 +110,9 @@ export function failures(registry, recording) {
     //    nodes; ten of those were the other file's and the registry was right
     //    about every one. A recording that does not say which file it read in
     //    can repeat that mistake silently.
-    if (record.file && m.fileKey && record.file !== m.fileKey) {
+    if (!record.file) {
+      found.push(`${where}: design-system/figma/node-types.json does not say which file it was read in. Record its \`file\` (the registry says ${m.fileKey}).`);
+    } else if (m.fileKey && record.file !== m.fileKey) {
       found.push(
         `${where}: recorded against file ${record.file}, registry says ${m.fileKey}. ` +
           `One of the two is wrong, and a node id only means anything inside its file.`,
