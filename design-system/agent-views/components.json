@@ -21251,7 +21251,7 @@
       "import": "import { TextArea } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TextArea/TextArea.jsx",
-      "summary": "Text area — free text over several lines, on `_Field`. The field is 80 high at least, and `rows` grows it from there. With `maxLength`, the caption counts characters on the right. With `appearance=\"subtle\"`, it reads as plain text until hovered or edited, shows Save and Cancel while editing, and stays open when it loses focus.",
+      "summary": "Text area — free text over several lines, on `_Field`. The field starts 80 high, or taller with `rows`, grows with its text to 10 lines and then scrolls. It has no resize handle. With `maxLength`, the caption counts characters on the right. With `appearance=\"subtle\"`, it reads as plain text until hovered or edited, shows Save and Cancel while editing, and stays open when it loses focus.",
       "props": [
         {
           "name": "id",
@@ -21361,7 +21361,7 @@
           "required": false,
           "default": "3",
           "values": null,
-          "description": "Visible lines of text. One row is the short textarea.",
+          "description": "Lines of text the field starts with. It grows from there to 10 lines, or to `rows` when that is more.",
           "deprecated": null
         },
         {
@@ -21546,6 +21546,8 @@
         "FieldDisabled",
         "FieldInvalid",
         "FieldReadOnly",
+        "GrowsToTenLines",
+        "SubtleLongNote",
         "Overflow"
       ],
       "behavior": {
