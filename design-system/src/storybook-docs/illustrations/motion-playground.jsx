@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { bindDrag } from '@ui-sdk/core';
 import { animate } from 'motion';
 import { useReducedMotion } from 'motion/react';
 
@@ -310,7 +311,9 @@ const KEY_STEP = 6;
  * Drag a docked Panel's edge to the left, past the dashed limit: up to it the
  * Panel follows the hand one to one, past it less and less, and let go it
  * springs back to the limit on `motion.spatial.fast` with the speed it had.
- * ArrowLeft and ArrowRight pull while held; letting go of the key lets go.
+ * ArrowLeft and ArrowRight pull while held, Home and End go to either end;
+ * letting go of the key lets go. ui-sdk follows the pointer, and Escape during
+ * a drag puts the edge back.
  */
 export const DragPastLimit = ({ reduced: forcedReduced }) => {
   const deviceReduced = useReducedMotion();
@@ -323,7 +326,11 @@ export const DragPastLimit = ({ reduced: forcedReduced }) => {
   const svgRef = useRef(null);
   const drag = useRef(null);
   const controls = useRef(null);
-  useEffect(() => () => controls.current?.stop(), []);
+  const stopDrag = useRef(null);
+  useEffect(() => () => {
+    stopDrag.current?.();
+    controls.current?.stop();
+  }, []);
 
   // Measured on the drawing itself, so a pixel of pointer travel is converted at the drawing's own scale.
   const drawing = () => svgRef.current.querySelector('svg');
@@ -378,29 +385,37 @@ export const DragPastLimit = ({ reduced: forcedReduced }) => {
   };
 
   const onPointerDown = (e) => {
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    if (e.button !== 0) return;
+    stopDrag.current?.();
     grab(w);
-    drag.current.x0 = e.clientX;
-    drag.current.d0 = drag.current.d;
-  };
-  const onPointerMove = (e) => {
-    const g = drag.current;
-    if (!g || g.x0 === undefined) return;
-    const d = g.d0 + (g.x0 - e.clientX) * unitsPerPx();
-    const rect = drawing().getBoundingClientRect();
-    setHand({ x: (e.clientX - rect.left) * unitsPerPx(), y: (e.clientY - rect.top) * unitsPerPx() });
-    pull(d);
+    const x0 = e.clientX;
+    const d0 = drag.current.d;
+    stopDrag.current = bindDrag(e.currentTarget, e.nativeEvent, {
+      cancelOnEscape: true,
+      onMove: ({ x, y }) => {
+        if (!drag.current) return;
+        const rect = drawing().getBoundingClientRect();
+        setHand({ x: (x - rect.left) * unitsPerPx(), y: (y - rect.top) * unitsPerPx() });
+        pull(d0 + (x0 - x) * unitsPerPx());
+      },
+      onEnd: (_event, canceled) => {
+        stopDrag.current = null;
+        if (canceled && drag.current) pull(d0);
+        letGo();
+      },
+    });
   };
   // ArrowLeft and ArrowUp pull the edge out (wider), ArrowRight and ArrowDown push it back.
   const WIDER = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 };
+  const ENDS = { Home: 0, End: LIMIT_PANEL.extra };
   const onKeyDown = (e) => {
-    if (!(e.key in WIDER)) return;
+    if (!(e.key in WIDER) && !(e.key in ENDS)) return;
     e.preventDefault();
     if (!drag.current) grab(w);
-    pull(drag.current.d + WIDER[e.key] * KEY_STEP);
+    pull(ENDS[e.key] ?? drag.current.d + WIDER[e.key] * KEY_STEP);
   };
   const onKeyUp = (e) => {
-    if (e.key in WIDER) letGo();
+    if (e.key in WIDER || e.key in ENDS) letGo();
   };
   const describedBy = `${useId()}-how`;
 
@@ -444,9 +459,6 @@ export const DragPastLimit = ({ reduced: forcedReduced }) => {
           data-grab
           style={{ cursor: 'ew-resize', borderRadius: 'var(--radius-lg)' }}
           onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={letGo}
-          onPointerCancel={letGo}
           onKeyDown={onKeyDown}
           onKeyUp={onKeyUp}
           onBlur={letGo}

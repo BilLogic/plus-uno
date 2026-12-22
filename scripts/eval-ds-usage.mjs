@@ -66,7 +66,7 @@ import { contextOf } from './check-ds-usage.mjs';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { barrelBindings, canonicalTagName, escapesIn, pageRootOf, pagesOf } from './lib/ds-usage.mjs';
 import { forwardedProps } from './lib/ds-placements.mjs';
-import { blankComments, jsxElementsOf } from './lib/jsx-scan.mjs';
+import { blankComments, importsOf, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, redactSecrets, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
 import { CODEX_PRICE, codexAuth, estimateCodexCost, isCodex, runCodex } from './lib/codex-agent.mjs';
@@ -1226,6 +1226,9 @@ export function keptPath(file, outputs = OUTPUTS) {
   return path.isAbsolute(file) ? file : path.join(outputs, file);
 }
 
+/** The modules behind the two ui-sdk usage rules, which state both in their messages. */
+const UI_SDK_RULE_MODULES = ['scripts/lib/ds-twins.mjs', 'scripts/lib/ds-twins.test.mjs'];
+
 /** Paths the control arm removes: the harness's design-system surface. */
 export const CONTROL_REMOVED = [
   'GLOSSARY.md',
@@ -1239,6 +1242,12 @@ export const CONTROL_REMOVED = [
   'docs/connectors/storybook-mcp.md',
   'docs/engineering/coding.md',
   'docs/engineering/ds-usage-rules.md',
+  // Which PLUS component to use for each ui-sdk one, and the script that writes the table.
+  'docs/engineering/ui-sdk.md',
+  'docs/engineering/ui-sdk-parts.md',
+  'scripts/generate-plus-twins.mjs',
+  'scripts/generate-plus-twins.test.mjs',
+  ...UI_SDK_RULE_MODULES,
   'scripts/check-ds-usage.mjs',
   'scripts/lib/ds-usage.mjs',
   'scripts/baselines/ds-usage.json',
@@ -1253,7 +1262,7 @@ export const CONTROL_REMOVED = [
  * its baseline and the copy's own post-edit hook, which could no longer load
  * a checker. The hook that runs instead lives in this checkout.
  */
-export const CHECKER_REMOVED = ['scripts/check-ds-usage.test.mjs', 'scripts/lib/ds-usage.test.mjs', 'scripts/lib/__fixtures__/ds-usage', 'scripts/check-ds-usage.mjs', 'scripts/lib/ds-usage.mjs', 'scripts/baselines/ds-usage.json', '.cursor/hooks/ds-usage'];
+export const CHECKER_REMOVED = ['scripts/check-ds-usage.test.mjs', 'scripts/lib/ds-usage.test.mjs', 'scripts/lib/__fixtures__/ds-usage', 'scripts/check-ds-usage.mjs', 'scripts/lib/ds-usage.mjs', ...UI_SDK_RULE_MODULES, 'scripts/baselines/ds-usage.json', '.cursor/hooks/ds-usage'];
 
 /**
  * The control arm's AGENTS.md: the title and the Identity section, without
@@ -2514,6 +2523,12 @@ export function fitScore(items) {
   return { score, followed, partly, ignored, applicable };
 }
 
+/** The names a file binds from ui-sdk. */
+const uiSdkNames = (text) => new Set(importsOf(text)
+  .filter((imp) => imp.source.startsWith('@ui-sdk/'))
+  .flatMap((imp) => [imp.default, imp.namespace, ...imp.named.map(({ local }) => local)])
+  .filter(Boolean));
+
 /**
  * Deterministic structural fit verdicts from the checker and JSX structure for
  * answer-key items with `scoring === 'checker'`.
@@ -2531,9 +2546,11 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
   const findings = files.flatMap((file) => escapesIn({ ...file, page: pages.has(file.path) }, ctx));
   const elements = files.flatMap((file) => {
     const { importedNames, namespaces } = barrelBindings(file.text, ctx);
-    return jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file, canonical: canonicalTagName(el.name, importedNames, namespaces) }));
+    const fromUiSdk = uiSdkNames(file.text);
+    return jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file, canonical: canonicalTagName(el.name, importedNames, namespaces), isUiSdk: fromUiSdk.has(el.name.split('.')[0]) }));
   });
-  const names = new Set(elements.map((el) => el.name.split('.')[0]));
+  // A ui-sdk component often shares its PLUS twin's name, and is not it.
+  const names = new Set(elements.filter((el) => !el.isUiSdk).map((el) => el.name.split('.')[0]));
   // The Table container renders its own Section and forwards `filters` to it (design-system/src/components/text-and-data-display/Table/Table.jsx).
   const carries = (c) => names.has(c) || (c === 'Section' && names.has('Table'));
   const hasFiltersViolation = findings.some((f) => f.rule === 'ds/placement' && /filters|view-bar filter/i.test(f.message));

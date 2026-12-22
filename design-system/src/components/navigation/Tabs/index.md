@@ -14,7 +14,7 @@ Also asked as: switch views, tab bar, segmented, view switcher.
 
 **Source:** `design-system/src/components/navigation/Tabs/Tabs.jsx`
 
-**Stories:** `design-system/src/components/navigation/Tabs/Tabs.stories.jsx` — Overview, Layout, Alignment, Appearance, UnderlineRadius, WithCount, WithPanels, InteractionStates, Interactive, Rest, Hovered, Pressed, Focused, Selected, SelectedPill, Disabled, Overflow, OverflowMore, NarrowScroll, NarrowMenu
+**Stories:** `design-system/src/components/navigation/Tabs/Tabs.stories.jsx` — Overview, Layout, Alignment, Appearance, UnderlineRadius, WithCount, WithPanels, InteractionStates, Interactive, Rest, Hovered, Pressed, Focused, Selected, SelectedPill, Disabled, Overflow, OverflowMore, NarrowScroll, NarrowMenu, TabsInsideAPanel
 
 **Storybook page:** `design-system/src/components/navigation/Tabs/Tabs.mdx`
 
@@ -244,7 +244,7 @@ Implemented as `Panel`.
 
 ## Behavior
 
-ui-sdk: `react/menu`, `react/tabs`. Composes: `CountTag`, `DropdownMenu`, `Icon`.
+ui-sdk: `core`, `react/menu`, `react/primitive`, `react/tabs`. Composes: `CountTag`, `DropdownMenu`, `Icon`.
 Events: `onValueChange`.
 
 ## Tokens touched

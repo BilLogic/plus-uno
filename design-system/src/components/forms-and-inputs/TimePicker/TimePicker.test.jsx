@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import { describe, it, expect, vi } from 'vitest';
 import TimePicker, { parseTime } from './TimePicker';
 
@@ -53,11 +55,12 @@ describe('TimePicker', () => {
     });
 
     it('reports a picked time as a 12-hour value', () => {
-        const onChange = vi.fn();
-        render(<TimePicker aria-label="Time" onChange={onChange} />);
+        const onValueChange = vi.fn();
+        render(<TimePicker aria-label="Time" onValueChange={onValueChange} />);
         fireEvent.click(screen.getByRole('combobox', { name: 'Time' }));
         fireEvent.click(screen.getByRole('option', { name: '2:30 PM' }));
-        expect(onChange).toHaveBeenLastCalledWith('02:30 PM');
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenLastCalledWith('02:30 PM');
     });
 
     it('draws the field invalid', () => {
@@ -71,20 +74,142 @@ describe('TimePicker', () => {
     });
 });
 
-describe('TimePicker, new and old prop names', () => {
-    it('reports through onValueChange and the deprecated onChange', () => {
+describe('TimePicker keyboard and typing', () => {
+    const setup = (props = {}) => {
+        const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onChange = vi.fn();
-        render(<TimePicker aria-label="Time" onValueChange={onValueChange} onChange={onChange} />);
-        fireEvent.click(screen.getByRole('combobox', { name: 'Time' }));
-        fireEvent.click(screen.getByRole('option', { name: '2:30 PM' }));
-        expect(onValueChange).toHaveBeenLastCalledWith('02:30 PM');
-        expect(onChange).toHaveBeenLastCalledWith('02:30 PM');
+        render(<TimePicker aria-label="Time" onValueChange={onValueChange} {...props} />);
+        return { user, onValueChange, field: screen.getByRole('combobox', { name: 'Time' }) };
+    };
+    const highlighted = (field) => document.getElementById(field.getAttribute('aria-activedescendant'));
+
+    it('typing filters the list, the arrows move, and Enter picks and keeps focus', async () => {
+        const { user, onValueChange, field } = setup();
+        await user.click(field);
+        await user.keyboard('9:30');
+        expect(highlighted(field)).toHaveTextContent('9:30 AM');
+        await user.keyboard('{ArrowDown}');
+        expect(highlighted(field)).toHaveTextContent('9:30 PM');
+        await user.keyboard('{Enter}');
+        expect(onValueChange).toHaveBeenLastCalledWith('09:30 PM');
+        expect(field).toHaveValue('9:30 PM');
+        expect(field).toHaveAttribute('aria-expanded', 'false');
+        expect(field).toHaveFocus();
     });
 
+    it('opens on the picked time with Arrow Down', async () => {
+        const { user, field } = setup({ value: '14:30' });
+        await user.tab();
+        expect(field).toHaveFocus();
+        await user.keyboard('{ArrowDown}');
+        expect(highlighted(field)).toHaveTextContent('2:30 PM');
+    });
+
+    it.each([
+        ['1405', '02:05 PM', '2:05 PM'],
+        ['905a', '09:05 AM', '9:05 AM'],
+        ['21:05', '09:05 PM', '9:05 PM'],
+        ['1430', '02:30 PM', '2:30 PM'],
+    ])('Enter reads %s and reports it once', async (text, value, shown) => {
+        const { user, onValueChange, field } = setup();
+        await user.click(field);
+        await user.keyboard(`${text}{Enter}`);
+        expect(onValueChange.mock.calls).toEqual([[value]]);
+        expect(field).toHaveValue(shown);
+        expect(field).toHaveFocus();
+    });
+
+    it('lists a typed time once, in the order of the day', async () => {
+        const { user, field } = setup();
+        await user.click(field);
+        await user.keyboard('1405{Enter}');
+        await user.click(field);
+        const texts = screen.getAllByRole('option').map((option) => option.textContent);
+        expect(texts.filter((text) => text === '2:05 PM')).toHaveLength(1);
+        expect(texts).toHaveLength(49);
+        expect(texts.slice(28, 31)).toEqual(['2:00 PM', '2:05 PM', '2:30 PM']);
+        expect(screen.getAllByRole('option', { selected: true })).toHaveLength(1);
+    });
+
+    it('a text that is no time is refused and marks the field, until a time is picked', async () => {
+        const { user, onValueChange, field } = setup();
+        await user.click(field);
+        await user.keyboard('abc{Enter}');
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(field).toHaveAttribute('aria-invalid', 'true');
+        await user.keyboard('2pm{Enter}');
+        expect(onValueChange).toHaveBeenLastCalledWith('02:00 PM');
+        expect(field).not.toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('takes only the listed times with timeIsEditable off', async () => {
+        const { user, onValueChange, field } = setup({ timeIsEditable: false });
+        await user.click(field);
+        await user.keyboard('1405{Enter}');
+        expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it('Escape and Tab close the list and keep the picked time', async () => {
+        const { user, onValueChange, field } = setup({ value: '14:30' });
+        await user.click(field);
+        await user.keyboard('9{Escape}');
+        expect(field).toHaveAttribute('aria-expanded', 'false');
+        expect(field).toHaveValue('2:30 PM');
+        expect(field).toHaveFocus();
+        await user.keyboard('{ArrowDown}{Tab}');
+        expect(field).toHaveAttribute('aria-expanded', 'false');
+        expect(field).not.toHaveFocus();
+        expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it('Delete clears the time and reports null', async () => {
+        const { user, onValueChange, field } = setup({ value: '14:30' });
+        await user.tab();
+        await user.keyboard('{Delete}');
+        expect(onValueChange.mock.calls).toEqual([[null]]);
+        expect(field).toHaveValue('');
+        expect(field).toHaveFocus();
+    });
+});
+
+describe('TimePicker for an agent', () => {
+    const setup = () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        render(<TimePicker aria-label="Session start" value="14:30" onValueChange={onValueChange} />);
+        const entries = agent.snapshot().filter((entry) => entry.label === 'Session start');
+        const act = (action, ...args) => agent.act({ steps: [{ ref: entries[0].ref, action, args }] });
+        return { entries, act, onValueChange, field: screen.getByRole('combobox', { name: 'Session start' }) };
+    };
+
+    it('is one entry under its name, and an agent sets a listed time', async () => {
+        const { entries, act, onValueChange, field } = setup();
+        expect(entries).toHaveLength(1);
+        await act('setValue', '05:00 PM');
+        expect(onValueChange.mock.calls).toEqual([['05:00 PM']]);
+        expect(field).toHaveValue('5:00 PM');
+    });
+
+    it('is refused a text that is no listed time', async () => {
+        const { act, onValueChange, field } = setup();
+        expect((await act('setValue', 'noon-ish')).ok).toBe(false);
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(field).toHaveValue('2:30 PM');
+    });
+
+    it('clears the time', async () => {
+        const { act, onValueChange } = setup();
+        await act('clear');
+        expect(onValueChange.mock.calls).toEqual([[null]]);
+    });
+});
+
+describe('TimePicker states', () => {
     it('takes disabled, readOnly and invalid', () => {
         const { rerender } = render(<TimePicker aria-label="Time" disabled />);
         expect(screen.getByRole('combobox', { name: 'Time' })).toBeDisabled();
+        rerender(<TimePicker aria-label="Time" readOnly value="14:30" />);
+        expect(screen.getByRole('combobox', { name: 'Time' })).toHaveAttribute('aria-readonly', 'true');
         rerender(<TimePicker aria-label="Time" invalid />);
         expect(screen.getByRole('combobox', { name: 'Time' })).toHaveAttribute('aria-invalid', 'true');
     });

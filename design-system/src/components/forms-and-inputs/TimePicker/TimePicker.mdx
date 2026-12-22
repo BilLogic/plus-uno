@@ -247,9 +247,9 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **An agent can use it.** It can read the field and its value, open the list and set the time, as with Select.
+- **An agent can use it.** It can read the field and its value, open the list, clear the time and set any time in the list, as with Select.
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
-- **It is a combobox with a listbox**, the same as Select: arrow keys move through the times, Enter picks, Escape closes the list.
+- **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list, Delete clears the time. Tab closes the list and moves on.
 - **A refused typed time marks the field invalid** with `aria-invalid`, so the person hears that it was not taken.
 
 </div>

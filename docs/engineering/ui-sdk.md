@@ -31,7 +31,7 @@ underneath wherever it has the behavior. Take the first that fits:
    following the skill's `references/create-component.md`. Name the gap in the
    PR or the artifact manifest.
 
-A piece built on path 2 or 3 stays beside its first user. On its second use,
+A piece built on path 2 or 3 stays beside its first user. When a second screen needs it,
 propose it for the design system; Bill approves the move
 (`docs/engineering/local-components.md`, rung 4).
 
@@ -140,7 +140,7 @@ the two large files by heading.
 | The skill says | In PLUS |
 |---|---|
 | Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
-| Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. Icons are Font Awesome Free |
+| Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. `main.scss` names the `ui-sdk` layer first instead, which keeps ui-sdk's own rules under every PLUS style. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
 | Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
@@ -149,7 +149,8 @@ the two large files by heading.
 | Any value and change prop names | `docs/engineering/coding.md` § Prop names |
 
 `design-system/src/storybook-docs/tech-stack/UiSdk.mdx` documents the shared
-helpers in full. Working examples of a ui-sdk primitive: `treeTableBehavior.js`
+helpers in full. `design-system/src/storybook-docs/tech-stack/building-on-ui-sdk/`
+is a working example of path 2, with its tests. Working examples of a ui-sdk primitive: `treeTableBehavior.js`
 and `tableBehavior.js`, beside their components.
 
 ## Done when

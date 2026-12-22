@@ -31,14 +31,4 @@ export const dropOnto = (lists, id, targetId) => {
 /** Dropping on a list's empty room puts the item last. */
 export const dropInto = (lists, id, list) => moveTo(lists, id, list, lists[list].length);
 
-/** One step for the keyboard: up/down inside the list, or across to the next list at the same index. */
-export const step = (lists, id, direction) => {
-  const at = locate(lists, id);
-  if (!at) return lists;
-  const keys = Object.keys(lists);
-  if (direction === 'up' || direction === 'down') return moveTo(lists, id, at.list, at.index + (direction === 'up' ? -1 : 1));
-  const across = keys[keys.indexOf(at.list) + (direction === 'left' ? -1 : 1)];
-  return across ? moveTo(lists, id, across, at.index) : lists;
-};
-
 export const orderKey = (ids) => ids.join(',');
