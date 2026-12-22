@@ -34,16 +34,27 @@ const trackedFiles = () =>
     .filter((f) => f !== SELF)
     .filter((f) => !/\.(png|jpe?g|webp|svg|woff2?|mp3|wav|ogg|ico|gif)$/i.test(f));
 
+/** The lookup index less the block copied from ui-sdk's docs, which speak of a focused page button in a pagination. */
+const ownText = (file, text) => (file === 'design-system/agent-views/ds-index.json' ? text.replace(/^\t"uiSdk": \{\n[\s\S]*?^\t\}/m, (block) => block.replace(/[^\n]/g, '')) : text);
+
 test('no live doc or source file names a top bar or the Frame focused type', () => {
   const hits = [];
   for (const file of trackedFiles()) {
     const full = path.join(REPO_ROOT, file);
     if (!fs.existsSync(full)) continue;
-    fs.readFileSync(full, 'utf8').split('\n').forEach((line, i) => {
+    ownText(file, fs.readFileSync(full, 'utf8')).split('\n').forEach((line, i) => {
       if (RETIRED.test(line)) hits.push(`${file}:${i + 1}`);
     });
   }
   assert.deepEqual(hits, [], `retired Frame parts are back:\n${hits.join('\n')}`);
+});
+
+test('only the ui-sdk block of the lookup index is left out', () => {
+  const index = '{\n\t"guides": "the top bar",\n\t"uiSdk": {\n\t\t"keys": "Enter on a focused page"\n\t},\n\t"rules": "the top bar"\n}';
+  const left = ownText('design-system/agent-views/ds-index.json', index);
+  assert.doesNotMatch(left, /focused page/);
+  assert.equal(left.match(/the top bar/g).length, 2);
+  assert.equal(ownText('docs/x.md', index), index);
 });
 
 test('the pattern catches each retired shape', () => {

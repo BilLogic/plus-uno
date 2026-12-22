@@ -7066,7 +7066,14 @@
         "ResizableColumns",
         "WrappedRows",
         "FocusRingInCells",
-        "ErrorView"
+        "ErrorView",
+        "RemoveRows",
+        "RemoveRowsAfterModal",
+        "AnswerRequests",
+        "RemoveRowsFromMenu",
+        "RemoveSelectedRows",
+        "RemoveOneSelectedRow",
+        "RemoveRowsAcrossPages"
       ],
       "behavior": {
         "parts": [
@@ -19393,7 +19400,9 @@
         "OverflowOneLineHeader"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [],
         "agent": [],
         "states": [],
@@ -20053,7 +20062,10 @@
         "EmptyState",
         "EmptyHiddenByFilter",
         "EmptyNothingToCreate",
-        "Interactive"
+        "Interactive",
+        "RowActions",
+        "RemoveRows",
+        "RemoveRowsAfterModal"
       ],
       "tokens": [
         "--body-default",
@@ -20097,7 +20109,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "DynamicTable",
           "Section",
@@ -20235,7 +20249,8 @@
         "Overflow",
         "OverflowMore",
         "NarrowScroll",
-        "NarrowMenu"
+        "NarrowMenu",
+        "TabsInsideAPanel"
       ],
       "tokens": [
         "--body-default",
@@ -23564,7 +23579,11 @@
         "Focused",
         "Interactive",
         "MotionOpenClose",
-        "MotionReduced"
+        "MotionReduced",
+        "RemoveFocusedRow",
+        "RemoveRows",
+        "RemoveRowsAfterModal",
+        "RemoveRowsAfterPopup"
       ],
       "tokens": [
         "--control-sm",
