@@ -9,7 +9,7 @@
  * This is the main entry point for PLUS design system styles.
  * Import all design tokens and component styles here.
  */
-@layer base, tokens, components;
+@layer ui-sdk, base, tokens, components;
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
@@ -125,14 +125,16 @@
     font-weight: inherit;
     line-height: inherit;
   }
-  /* Every PLUS component uses the product font family; non-inline component roots default to body-default. */
+  /* Every PLUS component uses the product font family, except inside code, which keeps the code family; non-inline component roots default to body-default. */
   :where([class^=plus-], [class*=" plus-"]):not(.plus-icon,
   .fa-solid,
   .fa-regular,
   .fa-brands,
   .fas,
   .far,
-  .fab) {
+  .fab,
+  pre *,
+  code *) {
     font-family: var(--type-family-body);
   }
   :where(:where([class^=plus-], [class*=" plus-"]):not(:where([class^=plus-] *, [class*=" plus-"] *)),
@@ -14896,8 +14898,13 @@
    * the last tag and wraps with them.
    */
   .plus-tag-input__content--expanded {
+    /* Room for a tag's focus ring and its gap, which the scroll would clip. The margin takes it back. */
+    --plus-tag-input-ring-room: calc(2 * var(--focus-ring-width));
     flex-wrap: wrap;
-    max-height: var(--plus-tag-input-max-height);
+    width: calc(100% + 2 * var(--plus-tag-input-ring-room));
+    max-height: calc(var(--plus-tag-input-max-height) + 2 * var(--plus-tag-input-ring-room));
+    margin: calc(-1 * var(--plus-tag-input-ring-room));
+    padding: var(--plus-tag-input-ring-room);
     overflow-y: auto;
   }
   .plus-tag-input__content--expanded .plus-tag-input__tags {

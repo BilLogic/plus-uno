@@ -7,10 +7,12 @@
 
 @use "sass:meta";
 
-// CSS cascade layers: declares precedence once. The element baseline is
-// lowest, the token and type rules next, component styles on top. Unlayered
+// CSS cascade layers: declares precedence once. `ui-sdk` is lowest: ui-sdk adds
+// the CSS its parts need in a layer of that name, and named first here it can
+// never beat a PLUS style, even added to the page last. The element baseline is
+// next, then the token and type rules, component styles on top. Unlayered
 // rules (inline styles, stray `!important`) still win over every layer.
-@layer base, tokens, components;
+@layer ui-sdk, base, tokens, components;
 
 // Reduced motion: scrolling jumps instead of gliding. Transitions and animations
 // are left to the token layer, which turns spatial motion into a fade, never a cut;

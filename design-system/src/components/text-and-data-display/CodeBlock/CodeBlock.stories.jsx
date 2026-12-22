@@ -51,6 +51,14 @@ render(session);`;
 const LONG = `const message = 'This line is much longer than the box it sits in, so it either scrolls sideways or wraps onto the next line.';
 done();`;
 
+/** Each number and each line's text is drawn in the code typeface, not only the box around them. */
+const expectCodeTypeface = async (block) => {
+    const drawn = [block, ...block.querySelectorAll('[data-line], [data-line] > *')];
+    for (const el of drawn) {
+        await expect(getComputedStyle(el).fontFamily, `code typeface on ${el.className}`).toMatch(/^"?Google Sans Code/);
+    }
+};
+
 /* ------------------------------------------------------------------ default */
 
 export const Overview = () => <CodeBlock text={SNIPPET} language="javascript" />;
@@ -67,7 +75,8 @@ Overview.play = async ({ canvasElement }) => {
     await expect(numbers.length, 'five lines are numbered').toBe(5);
     await expect(numbers[4].textContent, 'the last is numbered 5').toBe('5');
     for (const n of numbers) await expect(n.getAttribute('aria-hidden'), 'numbers are not read').toBe('true');
-    await expect(getComputedStyle(block).fontFamily, 'the code family').toMatch(/Google Sans Code/);
+    await expectCodeTypeface(block);
+    await expect(getComputedStyle(block).borderTopLeftRadius, 'Code block radius is 16').toBe('16px');
     await expect(block.querySelector('code').className, 'language is kept for tools').toBe('language-javascript');
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
         await expect(getComputedStyle(block).backgroundColor, `surface, ${mode}`).toBe(token('--ds-background-code-default'));
@@ -246,9 +255,4 @@ export const WrapNotFocusable = {
     play: async ({ canvasElement }) => {
         await expect(blockOf(canvasElement)).not.toHaveAttribute('tabindex');
     },
-};
-
-const radiusOf = (root, selector) => getComputedStyle(root.querySelector(selector)).borderTopLeftRadius;
-Overview.play = async ({ canvasElement }) => {
-    await expect(radiusOf(canvasElement, '.plus-code-block'), 'Code block radius is 16').toBe('16px');
 };
