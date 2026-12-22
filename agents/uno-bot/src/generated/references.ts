@@ -1431,6 +1431,7 @@ the two large files by heading.
 | Import \`layer.css\`, optionally \`web.css\` | Style each part and its state attributes with \`--ds-*\` tokens; PLUS loads neither file. \`main.scss\` names the \`ui-sdk\` layer first instead, which keeps ui-sdk's own rules under every PLUS style. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call \`useLayer\` from \`@/lib/overlay\`, which keeps the surface on the \`--layer-*\` scale |
 | Call \`createAgent()\` | Call \`startAgentBridge({ ask: askPerson })\` from \`@/lib/agentBridge\`, with \`askPerson\` from \`@/components\`, in Storybook and prototypes only. The prototype scaffold already does. It answers for \`data-agent-confirm\`: a PLUS Modal asks the person |
+| Review an agent's changes with \`stageChanges\` and undo them with \`createHistory\` | Call \`useAgentReview\` from \`@/lib/agentReview\`. \`stageChanges\` puts the values on the controls at once, which on a PLUS page saves them before a person's yes, and neither reaches a menu |
 | End a primitive with an \`agent\` key | The same for a ui-sdk primitive. A component whose state lives in React uses \`useAgentLayer\` from \`@/lib/agentLayer\` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (\`docs/connectors/storybook-mcp.md\`) |
 | Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |

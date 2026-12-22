@@ -64,6 +64,24 @@ AI note cleanup is the same idea on your own words. It fixes wording only.
 
 The choices are Keep and Undo, not Accept, Edit and Dismiss, because the words are already yours.
 
+## Several changes at once
+
+An agent sometimes wants to change many records, such as attendance for a whole class. It hands them over together, and nothing is saved until a person keeps it. Where the changes are decides where the review happens, and a screen only ever shows one of the two.
+
+| Where the changes are | Review them | Example |
+| --- | --- | --- |
+| Every change is a row in the one table on screen | In the table | Attendance for the eight students in Period 3, with Period 3 open |
+| In several tables or pages, not in a table, or a mix | In a list beside the page | Attendance for Period 3 and Period 5, with Period 3 open |
+
+- **Changes to check come first.** The table goes back to its usual order after the review.
+- **One button keeps the routine changes**, and says how many and what: “Keep 6 Present”. There is no “Keep all”.
+- **PLUS decides what is routine**, never the agent. For attendance, that is Present for a student nobody has marked yet. Any other value, or a change to one already set, needs a look.
+- **A person's own edit wins.** Change a value during the review and the agent's change is marked out of date.
+- **Closing the review, or 5 minutes without a decision, saves nothing more.** What was already kept stays.
+- **One Undo afterward** puts back every value the review saved, except any a person has edited since.
+
+One change on its own opens a question with Allow and Cancel instead. So does an action that can't be undone or that affects someone else, such as sending a message: it is always asked alone, never inside a review.
+
 ## Visibility
 
 Who can see a note or a reflection is explained in an info tooltip on the field or the heading.
@@ -92,6 +110,7 @@ For how the reason is worded, see Voice and tone.
 - The source and the note are text, not color alone. A Tag and a Status tag are read as their words.
 - Editing replaces the reason with a labeled field; Save and Cancel are in the same footer, where the choices were.
 - In Tidy up, each change is a button, and the current step and the count of changes are announced.
+- In a review of several changes, focus moves to the next change's name after Keep or Undo, not to a button, so a second press decides nothing by accident. How many are left is announced. After the last one, focus moves to the result, with Undo next.
 
 ## Related
 
