@@ -1,26 +1,39 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId } from 'react';
 import PropTypes from 'prop-types';
-import { isComposing } from '@ui-sdk/core';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import IconButton from '@/components/buttons/IconButton/IconButton';
-import { FieldLabel, SAVE_FAILED } from '@/lib/field';
+import { FieldLabel } from '@/lib/field';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
+import { inlineEdit } from './inlineEditBehavior';
 import './InlineEdit.scss';
-
-/** What the edit view's control is, to put the caret in it when the view opens. */
-const CONTROL = 'input, textarea, select, [contenteditable="true"]';
 
 export const INLINE_EDIT_SPACINGS = ['default', 'compact'];
 
+/** The read view: one button that opens the edit view. */
+const ReadView = (props) => usePart(inlineEdit, 'read', {}, props, 'button');
+
+/** The label's words, which an agent finds the component by. */
+const LabelText = (props) => usePart(inlineEdit, 'label', {}, props, 'span');
+
+/** Puts focus in the edit view's field once it is drawn. */
+const EditControl = ({ api }) => {
+    useEffect(() => api.bindControl(), [api]);
+    return null;
+};
+
 /**
- * InlineEdit — text that reads as text and becomes a field when it is pressed.
+ * InlineEdit — one line of text that reads as text and becomes a field when it is pressed.
  *
  * The read view and the edit view are drawn at the same size, so opening the
- * editor does not move anything around it. Enter or leaving the editor
- * confirms; Escape cancels. Confirm and cancel buttons sit under the edit view
- * and can be left off. `validate` can refuse a value with a message, and the
- * editor stays open.
+ * editor does not move anything around it. A press, Enter or F2 opens it with
+ * the text selected. Enter or leaving the editor confirms; Escape cancels. A
+ * value that did not change is not saved again. Confirm and cancel buttons sit
+ * under the edit view and can be left off. `validate` can refuse a value with a
+ * message, and the editor stays open.
+ *
+ * It runs on ui-sdk's inline edit (`inlineEditBehavior.js`). For a longer note,
+ * use `TextArea` with `appearance="subtle"`, which grows with its text.
  *
  * The parent holds the value. `defaultValue` is what the edit view starts with
  * each time it opens, and `onConfirm` is where the new value goes.
@@ -54,214 +67,99 @@ const InlineEdit = ({
     const textId = `${baseId}-text`;
     const hintId = `${baseId}-hint`;
 
-    const [editing, setEditing] = useState(startWithEditViewOpen);
-    const [draft, setDraft] = useState(defaultValue);
-    const [error, setError] = useState(null);
-    const [busy, setBusy] = useState(false);
-
-    const rootRef = useRef(null);
-    const readRef = useRef(null);
-    const draftRef = useRef(draft);
-    const editingRef = useRef(startWithEditViewOpen);
-    const working = useRef(false);
-    const closing = useRef(false);
-    const returnFocus = useRef(false);
-
-    const updateDraft = useCallback((next) => {
-        const value = next && next.target ? next.target.value : next;
-        draftRef.current = value;
-        setDraft(value);
-        setError(null);
-    }, []);
-
-    const open = () => {
-        draftRef.current = defaultValue;
-        setDraft(defaultValue);
-        setError(null);
-        editingRef.current = true;
-        setEditing(true);
-        if (onEdit) onEdit();
-    };
-
-    // Put the caret in the editor when it opens, and the focus back on the
-    // read view when the editor was closed from inside it.
-    useEffect(() => {
-        if (editing) {
-            const control = rootRef.current && rootRef.current.querySelector(CONTROL);
-            if (control) control.focus();
-        } else if (returnFocus.current) {
-            returnFocus.current = false;
-            if (readRef.current) readRef.current.focus();
-        }
-        closing.current = false;
-    }, [editing]);
-
-    const close = (restoreFocus) => {
-        closing.current = true;
-        returnFocus.current = restoreFocus;
-        setError(null);
-        editingRef.current = false;
-        setEditing(false);
-    };
-
-    const cancel = () => {
-        if (working.current) return;
-        close(true);
-        if (onCancel) onCancel();
-    };
-
-    const confirm = async (restoreFocus) => {
-        if (working.current || closing.current) return;
-        working.current = true;
-        setBusy(true);
-        try {
-            const value = draftRef.current;
-            const message = validate ? await validate(value) : undefined;
-            if (message) {
-                setError(message);
-                return;
-            }
-            if (onConfirm) await onConfirm(value);
-            close(restoreFocus);
-        } catch (failure) {
-            setError((failure && failure.message) || SAVE_FAILED);
-        } finally {
-            working.current = false;
-            setBusy(false);
-        }
-    };
-
-    const handleKeyDown = (event) => {
-        if (event.defaultPrevented || isComposing(event)) return;
-        if (event.key === 'Escape') {
-            event.preventDefault();
-            cancel();
-            return;
-        }
-        if (event.key !== 'Enter') return;
-        const tag = event.target.tagName;
-        if (tag === 'BUTTON' || tag === 'A') return;
-        // A text area keeps Enter for a new line; the modifier confirms.
-        if (tag === 'TEXTAREA' && !(event.metaKey || event.ctrlKey)) return;
-        event.preventDefault();
-        confirm(true);
-    };
-
-    const handleBlur = (event) => {
-        if (keepEditViewOpenOnBlur || closing.current) return;
-        // Moving between the editor and its buttons is not leaving it.
-        if (rootRef.current && rootRef.current.contains(event.relatedTarget)) return;
-        confirm(false);
-    };
-
-    const classes = [
-        'plus-inline-edit',
-        spacing === 'compact' && 'plus-inline-edit--compact',
-        editing && 'plus-inline-edit--editing',
-        className,
-    ].filter(Boolean).join(' ');
-
+    const handle = usePrimitive(inlineEdit, {
+        label: typeof label === 'string' ? label : null,
+        value: defaultValue ?? null,
+        startOpen: startWithEditViewOpen,
+        keepOpenOnBlur: keepEditViewOpenOnBlur,
+        validate,
+        onConfirm,
+        onCancel,
+        onEdit,
+    });
+    const { api } = handle;
     const buttonSpacing = spacing === 'compact' ? 'compact' : 'default';
-    const readContent = editing ? null : readView();
 
-    return useAgentLayer(
-        {
-            name: 'inline-edit',
-            state: {
-                label: typeof label === 'string' ? label : null,
-                value: defaultValue ?? null,
-                draft: editing ? draft ?? null : null,
-                editing,
-                saving: busy,
-                error,
-            },
-            actions: {
-                edit: () => {
-                    if (!editingRef.current) open();
-                },
-                change: (value) => {
-                    if (!editingRef.current) open();
-                    updateDraft(value);
-                },
-                confirm: () => {
-                    if (editingRef.current) confirm(true);
-                },
-                cancel: () => {
-                    if (editingRef.current) cancel();
-                },
-            },
-        },
-        <div
-            className={classes}
-            ref={rootRef}
-            onKeyDown={editing ? handleKeyDown : undefined}
-            onBlur={editing ? handleBlur : undefined}
-        >
-            {label && (
-                <FieldLabel id={labelId} htmlFor={editing ? baseId : undefined}>
-                    {label}
-                </FieldLabel>
-            )}
-            {editing ? (
-                <>
-                    {editView({
-                        id: baseId,
-                        value: draft,
-                        onChange: updateDraft,
-                        validation: error ? 'invalid' : 'none',
-                        validationMessage: error || undefined,
-                        isSaving: busy,
-                    })}
-                    {!hideActionButtons && (
-                        <div className="plus-inline-edit__anchor">
-                            <div className="plus-inline-edit__actions">
-                                {/* A press here must not blur the field, which would confirm before the click lands. */}
-                                <IconButton
-                                    appearance="primary"
-                                    spacing={buttonSpacing}
-                                    icon="check"
-                                    label={confirmLabel}
-                                    isLoading={busy}
-                                    onMouseDown={pressKeepsFocus}
-                                    onClick={() => confirm(true)}
-                                />
-                                <IconButton
-                                    spacing={buttonSpacing}
-                                    icon="xmark"
-                                    label={cancelLabel}
-                                    disabled={busy}
-                                    onMouseDown={pressKeepsFocus}
-                                    onClick={cancel}
-                                />
-                            </div>
-                        </div>
+    const renderRead = () => {
+        const readContent = readView();
+        return (
+            <>
+                {/* A read view longer than its room ends in an ellipsis and opens its
+                    full text in a Tooltip while it is clipped. The button already takes
+                    focus, so the Tooltip adds no tab stop. Only plain text can be shown
+                    that way; a placeholder or other markup has no Tooltip. */}
+                <ClippedTooltip text={typeof readContent === 'string' ? readContent : ''}>
+                    {({ measureRef }) => (
+                        <ReadView
+                            className={`plus-inline-edit__read${readViewFitContainerWidth ? ' plus-inline-edit__read--fill' : ''}`}
+                            aria-labelledby={label ? `${labelId} ${textId}` : textId}
+                            aria-describedby={hintId}
+                        >
+                            <span id={textId} ref={measureRef} className="plus-inline-edit__text">{readContent}</span>
+                        </ReadView>
                     )}
-                </>
-            ) : (
-                <>
-                    {/* A read view longer than its room ends in an ellipsis and opens its
-                        full text in a Tooltip while it is clipped. The button already takes
-                        focus, so the Tooltip adds no tab stop. Only plain text can be shown
-                        that way; a placeholder or other markup has no Tooltip. */}
-                    <ClippedTooltip text={typeof readContent === 'string' ? readContent : ''}>
-                        {({ measureRef }) => (
-                            <button
-                                type="button"
-                                ref={readRef}
-                                className={`plus-inline-edit__read${readViewFitContainerWidth ? ' plus-inline-edit__read--fill' : ''}`}
-                                aria-labelledby={label ? `${labelId} ${textId}` : textId}
-                                aria-describedby={hintId}
-                                onClick={open}
-                            >
-                                <span id={textId} ref={measureRef} className="plus-inline-edit__text">{readContent}</span>
-                            </button>
-                        )}
-                    </ClippedTooltip>
-                    <span id={hintId} className="plus-inline-edit__hint">{editLabel}</span>
-                </>
+                </ClippedTooltip>
+                <span id={hintId} className="plus-inline-edit__hint">{editLabel}</span>
+            </>
+        );
+    };
+
+    const renderEdit = ({ draft, saving, error }) => (
+        <>
+            {editView({
+                id: baseId,
+                value: draft ?? undefined,
+                onChange: (next) => api.write(next?.target ? next.target.value : next),
+                validation: error ? 'invalid' : 'none',
+                validationMessage: error || undefined,
+                isSaving: saving,
+            })}
+            <EditControl api={api} />
+            {!hideActionButtons && (
+                <div className="plus-inline-edit__anchor">
+                    <div className="plus-inline-edit__actions">
+                        {/* A press here must not blur the field, which would confirm before the click lands. */}
+                        <IconButton
+                            appearance="primary"
+                            spacing={buttonSpacing}
+                            icon="check"
+                            label={confirmLabel}
+                            isLoading={saving}
+                            onMouseDown={pressKeepsFocus}
+                            onClick={api.confirm}
+                        />
+                        <IconButton
+                            spacing={buttonSpacing}
+                            icon="xmark"
+                            label={cancelLabel}
+                            disabled={saving}
+                            onMouseDown={pressKeepsFocus}
+                            onClick={api.cancel}
+                        />
+                    </div>
+                </div>
             )}
-        </div>
+        </>
     );
+
+    return usePart(handle, 'root', {}, {
+        className: ({ editing }) => [
+            'plus-inline-edit',
+            spacing === 'compact' && 'plus-inline-edit--compact',
+            editing && 'plus-inline-edit--editing',
+            className,
+        ].filter(Boolean).join(' '),
+        render: (props, state) => (
+            <div {...props}>
+                {label && (
+                    <FieldLabel id={labelId} htmlFor={state.editing ? baseId : undefined}>
+                        <LabelText>{label}</LabelText>
+                    </FieldLabel>
+                )}
+                {state.editing ? renderEdit(state) : renderRead()}
+            </div>
+        ),
+    });
 };
 
 InlineEdit.propTypes = {
