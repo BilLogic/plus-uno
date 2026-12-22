@@ -40,6 +40,11 @@
     "prototypes/**/*.{js,jsx,tsx,scss,css}",
     "docs/engineering/ds-usage-rules.md",
     "docs/conventions/design-system-glossary.md",
+    "docs/engineering/ui-sdk.md",
+    "docs/engineering/ui-sdk-parts.md",
+    "node_modules/@ui-sdk/core/package.json",
+    "node_modules/@ui-sdk/core/LICENSE",
+    "node_modules/@ui-sdk/core/skills/**",
   ]
 
 # The hosted design-system MCP

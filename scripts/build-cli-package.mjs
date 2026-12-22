@@ -15,6 +15,7 @@ import path from 'node:path';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { parseDsIndex, serializeDsIndex } from './lib/ds-lookup.mjs';
 import { isEntry } from './lib/findings.mjs';
+import { BAKED, PLUS_PAGES, SDK_CORE, SDK_SKILL, readSkill } from './lib/ui-sdk-skill.mjs';
 import { displayScreenName } from '../design-system/src/storybook-docs/flow-parts/screenLabels.mjs';
 import { generate } from './generate-registry.mjs';
 
@@ -32,6 +33,8 @@ export const SNAPSHOT_DIRS = [
 ];
 export const SNAPSHOT_FILES = [
   'docs/conventions/design-system-glossary.md',
+  // PLUS's rules for ui-sdk, for `ds guide ui-sdk`.
+  ...PLUS_PAGES,
 ];
 // Generated for the Figma sync. The lookup never reads it, and it is the largest file under `design-system/src`.
 export const SNAPSHOT_EXCLUDED = new Set(['design-system/src/tokens/color/figma-spec.json']);
@@ -111,6 +114,10 @@ export function build(root = REPO_ROOT, dist = DIST) {
     }
     fs.copyFileSync(path.join(root, f), target);
   }
+  // ui-sdk's own skill, for `ds guide ui-sdk`. Outside a `node_modules` folder, which npm leaves out of a tarball, and with its license, which Apache 2.0 asks for.
+  if (!readSkill(root)) throw new Error(`${SDK_CORE}/${SDK_SKILL} is missing, and the package carries it. Run npm ci; if it is installed, npm run check:skill-surfaces says what moved.`);
+  const skillFiles = ['package.json', 'LICENSE', SDK_SKILL];
+  for (const f of skillFiles) fs.cpSync(path.join(root, SDK_CORE, f), path.join(dist, BAKED, f), { recursive: true });
   // The copy-in registry `ds add` installs from: one item JSON per foundation/component, dependencies by name.
   const { items, problems } = generate(root);
   if (problems.length) throw new Error(`registry cannot ship:\n${problems.map((x) => `  - ${x}`).join('\n')}`);
@@ -118,7 +125,7 @@ export function build(root = REPO_ROOT, dist = DIST) {
   for (const item of items) fs.writeFileSync(path.join(dist, 'registry', `${item.name}.json`), `${JSON.stringify(item)}\n`);
   // The scripts import design-system/src/lib as ESM and read the repo's package type.
   fs.writeFileSync(path.join(dist, 'package.json'), '{"type":"module","private":true}\n');
-  return [...list, ...items.map((i) => `registry/${i.name}.json`)];
+  return [...list, ...skillFiles.map((f) => `${BAKED}/${f}`), ...items.map((i) => `registry/${i.name}.json`)];
 }
 
 if (isEntry(import.meta.url)) {

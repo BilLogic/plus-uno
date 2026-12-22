@@ -111,3 +111,19 @@ test("with no subrequest left, nothing is sent and the answer says why", async (
   assert.equal(!out.ok && out.reason, "budget");
   assert.equal(mcp.sent.length, 0);
 });
+
+test("a guide topic is one ds_guide call, and a release without the topic falls back", async () => {
+  const answers: Record<string, string> = {
+    "ui-sdk": "(docs/engineering/ui-sdk.md)\nBuilding new behavior with ui-sdk 1.2.3",
+    "ui-sdk testing": 'No guideline "ui-sdk testing". Pick a topic or rule listed.',
+    "ui-sdk patterns": "(design-system/agent-views/patterns/PatternsOverview.md)\n# Patterns",
+  };
+  const mcp = fakeMcp(({ params }) => rpcText(answers[String(params.arguments.topic)]!));
+  const client = dsMcpClient({ key: "k1", post: mcp.post });
+  assert.deepEqual(await client.guide("ui-sdk"), { ok: true, text: answers["ui-sdk"] });
+  assert.equal(JSON.parse(String(mcp.sent[0]!.init.body)).params.name, "ds_guide");
+  for (const topic of ["ui-sdk testing", "ui-sdk patterns"]) {
+    const out = await client.guide(topic);
+    assert.equal(!out.ok && out.reason, "no-topic", topic);
+  }
+});

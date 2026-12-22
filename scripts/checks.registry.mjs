@@ -276,7 +276,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/generate-uno-skill-surfaces.mjs',
-    guards: 'the generated .claude/skills/ stubs against each SKILL.md, and the ui-sdk skill link and the version its PLUS page was reviewed against.',
+    guards: 'the generated .claude/skills/ stubs against each SKILL.md, the ui-sdk skill against the PLUS rules and its link to the installed package, what an update moved or renamed, and the version the rules were reviewed against.',
   },
   {
     name: 'check:check-registry',
@@ -1597,8 +1597,8 @@ export const GENERATED = [
     name: 'Claude Code and Cursor skill stubs',
     generator: 'scripts/generate-uno-skill-surfaces.mjs',
     check: 'check:skill-surfaces',
-    inputs: ['skills/*/SKILL.md'],
-    outputs: ['.claude/skills/uno-*/SKILL.md', '.claude/skills/ui-sdk'],
+    inputs: ['skills/*/SKILL.md', 'docs/engineering/ui-sdk.md', 'docs/engineering/ui-sdk-parts.md'],
+    outputs: ['.claude/skills/*/SKILL.md', '.claude/skills/ui-sdk/package'],
   },
   {
     name: 'uno-bot Storybook links',

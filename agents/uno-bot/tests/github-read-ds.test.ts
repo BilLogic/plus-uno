@@ -9,10 +9,11 @@ import { dsFacts } from "../src/integrations/ds-facts";
 import type { DsMcpClient, DsMcpResult, DsSection } from "../src/integrations/ds-mcp";
 
 function fakeClient(answer: DsMcpResult) {
-  const calls: Array<{ tool: "find" | "get"; arg: string; section?: DsSection }> = [];
+  const calls: Array<{ tool: "find" | "get" | "guide"; arg: string; section?: DsSection }> = [];
   const client: DsMcpClient = {
     find: async (query) => (calls.push({ tool: "find", arg: query }), answer),
     get: async (name, section) => (calls.push({ tool: "get", arg: name, ...(section ? { section } : {}) }), answer),
+    guide: async (topic) => (calls.push({ tool: "guide", arg: topic }), answer),
   };
   return { calls, client };
 }
@@ -109,4 +110,24 @@ test("a section reaches ds_get as practices, under its old name examples too", a
     { tool: "get", arg: "Modal", section: "practices" },
     { tool: "get", arg: "Modal", section: "practices" },
   ]);
+});
+
+test("ui-sdk, or one of its files, asks the hosted ds_guide", async () => {
+  const { calls, client } = fakeClient({ ok: true, text: "both" });
+  const out = await parse(lookupDesignSystem("ui-sdk", { ds: client }));
+  await lookupDesignSystem("UI-SDK testing", { ds: client });
+  assert.deepEqual(calls, [{ tool: "guide", arg: "ui-sdk" }, { tool: "guide", arg: "ui-sdk testing" }]);
+  assert.deepEqual([out.source, out.tool, out.text], ["hosted", "ds_guide", "both"]);
+});
+
+test("when the hosted guide misses, PLUS's rules come from the bundle, with their version and where ui-sdk's own skill is", async () => {
+  const { client } = fakeClient({ ok: false, reason: "no-key", detail: "" });
+  const out = await parse(lookupDesignSystem("ui-sdk", { ds: client }));
+  assert.equal(out.source, "built-in");
+  assert.equal(out.fallback, "no-key");
+  assert.match(out.text, /## What PLUS does differently/);
+  assert.match(out.text, /# What a person needs to do → the PLUS component/);
+  assert.match(out.version, /^\d+\.\d+\.\d+/);
+  assert.equal(out.skill, `https://unpkg.com/@ui-sdk/core@${out.version}/skills/ui-sdk/SKILL.md`);
+  assert.ok(out.text.includes(`Reviewed against ui-sdk \`${out.version}\``));
 });
