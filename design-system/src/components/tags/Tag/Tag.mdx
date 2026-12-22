@@ -74,7 +74,7 @@ category.
 
 <ComponentExample of={TagStories.Types} title="Person, agent and team" description="A person, an agent or a team leads with a 16 avatar: round, hexagon and square, with the color filling the avatar." />
 
-<ComponentExample of={TagStories.AvatarFallback} title="Avatar fallback" description={<>With no <code>avatar</code>, or one that fails to load, initials stand in the same 16 box, so the tag does not move.</>} />
+<ComponentExample of={TagStories.AvatarFallback} title="Avatar fallback" description={<>With no <code>avatar</code>, or one that is loading or fails, initials stand in the same 16 box, so the tag does not move.</>} />
 
 <ComponentExample of={TagStories.OnImages} title="Elevated" description={<><code>isElevated</code> lifts a read-only or link tag onto a photo, a thumbnail or a video, on the overlay surface with its shadow and no border.</>} />
 
@@ -316,8 +316,8 @@ Person, agent and team tell people who something belongs to; topics stay plain.
     dontCaption="Plain tags hide the owner."
 />
 
-`avatar` takes an image source or a node. Leave it out, or let it fail, and
-initials stand in without moving the tag. On a plain tag it is ignored with a
+`avatar` takes an image source or a node. Leave it out and
+initials stand in, as they do while an image loads or if it fails, without moving the tag. On a plain tag it is ignored with a
 warning.
 
 ### Lift a tag onto an image with `isElevated`.

@@ -141,11 +141,13 @@ export const Fallbacks = () => (
 Fallbacks.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const photo = canvas.getByTestId('photo');
-    await expect(photo.querySelector('img')).not.toBeNull();
+    await waitFor(() => expect(photo.querySelector('img')).toBeVisible());
+    await expect(photo.textContent, 'the picture replaces the initials').toBe('');
     await expect(getComputedStyle(photo.querySelector('img')).objectFit).toBe('cover');
 
     const broken = canvas.getByTestId('broken');
-    await waitFor(() => expect(broken.querySelector('img')).toBeNull());
+    await waitFor(() => expect(broken).toHaveAttribute('data-loading-status', 'error'));
+    await expect(broken.querySelector('img'), 'no broken image icon').not.toBeVisible();
     await expect(broken.textContent).toBe('JP');
 
     await expect(canvas.getByTestId('icon').querySelector('i.fa-robot')).not.toBeNull();

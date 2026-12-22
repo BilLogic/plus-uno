@@ -2604,6 +2604,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 |---|---|---|
 | `accordion` | `Accordion` | |
 | `autocomplete` | `SearchField` | |
+| `avatar` | `Avatar`, `Tag` | |
 | `button` | `Button` | |
 | `calendar` | `Calendar`, `DatePicker` | |
 | `carousel` | `Carousel` | |
