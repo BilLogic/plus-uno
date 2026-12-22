@@ -205,25 +205,25 @@ export const NotificationsInboxPanel = ({
                 )}
             />
             <Tabs
-                activeKey={tab}
-                onSelect={setTab}
+                value={tab}
+                onValueChange={setTab}
                 style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, width: '100%' }}
             >
-                <Tabs.Tab eventKey="unread">
+                <Tabs.Tab value="unread">
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                         <span>Unread</span>
                         {unreadCount > 0 ? <CountTag value={unreadCount} /> : null}
                     </span>
                 </Tabs.Tab>
-                <Tabs.Tab eventKey="all">All</Tabs.Tab>
+                <Tabs.Tab value="all">All</Tabs.Tab>
 
-                <Tabs.Panel eventKey="unread" style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column' }}>
+                <Tabs.Panel value="unread" style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column' }}>
                     <PanelBody style={{ padding: 'var(--pad-x-md)' }}>
                         <InboxDayList items={unreadItems} onMarkRead={onMarkRead} />
                     </PanelBody>
                 </Tabs.Panel>
 
-                <Tabs.Panel eventKey="all" style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column' }}>
+                <Tabs.Panel value="all" style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column' }}>
                     <PanelBody style={{ padding: 'var(--pad-x-md)' }}>
                         <InboxDayList items={items} onMarkRead={onMarkRead} />
                     </PanelBody>

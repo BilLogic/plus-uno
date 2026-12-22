@@ -13,7 +13,7 @@ export const webAppSourceSnippets = {
         '    { header: "Accordion Item #2", body: "This is the second accordion item\'s content." },',
         '    { header: "Accordion Item #3", body: "This is the third accordion item\'s content." },',
         '  ]}',
-        '  defaultActiveKey="0"',
+        '  defaultValue="0"',
         '/>'
     ]),
     sectionMessage: snippet([
@@ -164,10 +164,10 @@ export const webAppSourceSnippets = {
         '/>'
     ]),
     tabs: snippet([
-        '<Tabs defaultActiveKey="1">',
-        '  <Tabs.Tab eventKey="1">Home</Tabs.Tab>',
-        '  <Tabs.Tab eventKey="2">Profile</Tabs.Tab>',
-        '  <Tabs.Tab eventKey="3">Messages</Tabs.Tab>',
+        '<Tabs defaultValue="1">',
+        '  <Tabs.Tab value="1">Home</Tabs.Tab>',
+        '  <Tabs.Tab value="2">Profile</Tabs.Tab>',
+        '  <Tabs.Tab value="3">Messages</Tabs.Tab>',
         '</Tabs>'
     ]),
     pagination: snippet([

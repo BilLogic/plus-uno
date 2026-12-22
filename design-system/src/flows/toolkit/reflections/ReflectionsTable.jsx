@@ -120,8 +120,8 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
             data-testid="reflections-table"
             title="All reflections"
             views={(
-                <Tabs appearance="pill" activeKey={view} onSelect={handleSelectView} aria-label="Which reflections">
-                    {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
+                <Tabs appearance="pill" value={view} onValueChange={handleSelectView} aria-label="Which reflections">
+                    {VIEWS.map((v) => <Tabs.Tab key={v.key} value={v.key}>{v.label}</Tabs.Tab>)}
                 </Tabs>
             )}
         >

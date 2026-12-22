@@ -649,8 +649,8 @@ const SessionsTable = ({
                 data-testid="sessions-schedule"
                 title="Schedule"
                 views={(
-                    <Tabs appearance="pill" activeKey={view} onSelect={setView} aria-label="Which sessions">
-                        {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
+                    <Tabs appearance="pill" value={view} onValueChange={setView} aria-label="Which sessions">
+                        {VIEWS.map((v) => <Tabs.Tab key={v.key} value={v.key}>{v.label}</Tabs.Tab>)}
                     </Tabs>
                 )}
                 format={(

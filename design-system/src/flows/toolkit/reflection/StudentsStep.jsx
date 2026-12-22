@@ -206,7 +206,7 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
             onKeyDownCapture={(event) => { lastKey.current = event.key; }}
             onPointerDownCapture={() => { lastKey.current = null; }}
         >
-            <Accordion activeKey={open ?? []} onSelect={(key) => setOpen(key)}>
+            <Accordion value={open ?? []} onValueChange={(key) => setOpen(key)}>
                 {students.map((student, index) => {
                     const id = student.id;
                     const left = questionsLeft(answers, id);
@@ -306,7 +306,7 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
     const attendance = flowAnswers['session-information']?.attendance ?? {};
 
     return (
-        <Accordion alwaysOpen activeKey={open} onSelect={setOpen}>
+        <Accordion alwaysOpen value={open} onValueChange={setOpen}>
             {students.map((student, index) => {
                 const id = student.id;
                 const recorded = attendance[id] ?? student;

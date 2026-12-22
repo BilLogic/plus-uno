@@ -67,13 +67,13 @@ pad-y = (height − 20) ÷ 2, so space-0125 at a 24 control and space-0375 at 32
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
-| `--pad-x-xs` | `Pad/pad-x-xs` | `space-025` | Tag, Status, Count |
-| `--pad-x-sm` | `Pad/pad-x-sm` | `space-050` | Compact 24 controls |
-| `--pad-x-md` | `Pad/pad-x-md` | `space-075` | Default 32 controls, fields |
-| `--pad-x-lg` | `Pad/pad-x-lg` | `space-100` | Spacious 48 controls |
-| `--pad-y-sm` | `Pad/pad-y-sm` | `space-0125` | Compact 24 controls |
-| `--pad-y-md` | `Pad/pad-y-md` | `space-0375` | Default 32 controls |
-| `--pad-y-lg` | `Pad/pad-y-lg` | `space-050` | Spacious controls |
+| `--pad-x-xs` | `Pad/x-xs` | `space-025` | Tag, Status, Count |
+| `--pad-x-sm` | `Pad/x-sm` | `space-050` | Compact 24 controls |
+| `--pad-x-md` | `Pad/x-md` | `space-075` | Default 32 controls, fields |
+| `--pad-x-lg` | `Pad/x-lg` | `space-100` | Spacious 48 controls |
+| `--pad-y-sm` | `Pad/y-sm` | `space-0125` | Compact 24 controls |
+| `--pad-y-md` | `Pad/y-md` | `space-0375` | Default 32 controls |
+| `--pad-y-lg` | `Pad/y-lg` | `space-050` | Spacious controls |
 
 ### A container
 
@@ -84,7 +84,7 @@ A Card, Modal or Popup carries its own pad on every side. Every Card pads space-
 | `--card-pad` | `Card/pad` | `space-100` | Every side of every Card, at every size |
 | `--modal-pad` | `Modal/pad` | `space-125` | Every side of a Modal |
 | `--popup-pad` | `Popup/pad` | `space-100` | Popup, Flag |
-| `--frame-sidebar-pad` | — | `space-075` | The Sidebar, every side |
+| `--frame-sidebar-pad` | `Frame/sidebar-pad` | `space-075` | The Sidebar, every side |
 | `--page-pad` | `Page/pad` | `space-150` | Every side of the Page |
 
 ### A table cell
@@ -105,7 +105,7 @@ Stack is the vertical gap between rows. It comes in tiers that grow from a contr
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
-| `--stack-sm · md · lg · xl · 2xl · 3xl` | `Stack/stack-sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control; xl, 2xl and 3xl for the larger general gaps |
+| `--stack-sm · md · lg · xl · 2xl · 3xl` | `Stack/sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control; xl, 2xl and 3xl for the larger general gaps |
 | `--card-stack-sm · md · lg` | `Card/stack-…` | `space-025 · space-050 · space-075` | Inside a card |
 | `--modal-stack-sm · md · lg` | `Modal/stack-…` | `space-050 · space-100 · space-150` | Inside a modal |
 | `--section-stack-sm · md · lg` | `Section/stack-…` | `space-050 · space-100 · space-150` | Inside a section |
@@ -117,7 +117,7 @@ Inline is the horizontal gap between things side by side: an icon and its label,
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
-| `--inline-sm · md · lg · xl · 2xl · 3xl` | `Inline/inline-sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control: icon and label; xl, 2xl and 3xl for the larger general gaps |
+| `--inline-sm · md · lg · xl · 2xl · 3xl` | `Inline/sm · md · lg · xl · 2xl · 3xl` | `space-025 · space-050 · space-075 · space-100 · space-150 · space-200` | Inside a control: icon and label; xl, 2xl and 3xl for the larger general gaps |
 | `--card-inline-sm · md · lg` | `Card/inline-…` | `space-025 · space-050 · space-075` | Side by side inside a card |
 | `--modal-inline-sm · md · lg` | `Modal/inline-…` | `space-050 · space-100 · space-150` | Side by side inside a modal; footer actions take sm |
 

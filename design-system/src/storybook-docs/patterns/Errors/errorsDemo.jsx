@@ -132,7 +132,7 @@ export const BackgroundJob = ({ padded = true }) => {
                         appearance="success"
                         title="Session note saved"
                         autohide={false}
-                        show={show}
+                        open={show}
                         onDismiss={() => setShow(false)}
                     >
                         Your note is now synced.
@@ -142,7 +142,7 @@ export const BackgroundJob = ({ padded = true }) => {
                         appearance="error"
                         title="Couldn't save your session note"
                         defaultExpanded
-                        show={show}
+                        open={show}
                         actions={[{ text: 'Try again', onClick: () => setSaved(true) }]}
                     >
                         Your note is kept on this device.

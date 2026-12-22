@@ -98,7 +98,7 @@ const WholeSessionSection = ({
     showErrors = false,
     open = true,
     inAccordion = false,
-    eventKey = 'wrap-up-session',
+    value = 'wrap-up-session',
     summary: summaryProp,
     onToggle,
     onFinish,
@@ -198,7 +198,7 @@ const WholeSessionSection = ({
     const item = (
         <Accordion.Item
             data-testid="whole-session-section"
-            eventKey={eventKey}
+            value={value}
             elemBefore={<Tile icon="users" size={32} data-testid="whole-session-icon" />}
             header={<SectionHeader title="Whole session" isDone={!left} />}
             summary={sessionSummary}
@@ -256,7 +256,7 @@ const WholeSessionSection = ({
     if (inAccordion) return item;
 
     return (
-        <Accordion activeKey={open ? [eventKey] : []} onSelect={onToggle}>
+        <Accordion value={open ? [value] : []} onValueChange={onToggle}>
             {item}
         </Accordion>
     );
@@ -269,7 +269,7 @@ WholeSessionSection.propTypes = {
     showErrors: PropTypes.bool,
     open: PropTypes.bool,
     inAccordion: PropTypes.bool,
-    eventKey: PropTypes.string,
+    value: PropTypes.string,
     summary: PropTypes.node,
     onToggle: PropTypes.func,
     onFinish: PropTypes.func,

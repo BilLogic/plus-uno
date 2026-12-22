@@ -524,10 +524,10 @@ const SwitchViewsDemo = () => {
                                 description="Grade 8 · Math"
                                 actions={<PageActions />}
                                 tabs={(
-                                    <Tabs activeKey={tab} onSelect={setTab} aria-label="Student views">
-                                        <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-                                        <Tabs.Tab eventKey="sessions">Sessions</Tabs.Tab>
-                                        <Tabs.Tab eventKey="notes">Notes</Tabs.Tab>
+                                    <Tabs value={tab} onValueChange={setTab} aria-label="Student views">
+                                        <Tabs.Tab value="overview">Overview</Tabs.Tab>
+                                        <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
+                                        <Tabs.Tab value="notes">Notes</Tabs.Tab>
                                     </Tabs>
                                 )}
                             />

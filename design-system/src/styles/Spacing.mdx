@@ -134,13 +134,13 @@ pad-y = (height − 20) ÷ 2, so space-0125 at a 24 control and space-0375 at 32
 <RefTable
     head={['Token', 'Figma', 'Value', 'Use']}
     rows={[
-        [<><C>--pad-x-xs</C></>, <><C>Pad/pad-x-xs</C></>, <><C>space-025</C></>, 'Tag, Status, Count'],
-        [<><C>--pad-x-sm</C></>, <><C>Pad/pad-x-sm</C></>, <><C>space-050</C></>, 'Compact 24 controls'],
-        [<><C>--pad-x-md</C></>, <><C>Pad/pad-x-md</C></>, <><C>space-075</C></>, 'Default 32 controls, fields'],
-        [<><C>--pad-x-lg</C></>, <><C>Pad/pad-x-lg</C></>, <><C>space-100</C></>, 'Spacious 48 controls'],
-        [<><C>--pad-y-sm</C></>, <><C>Pad/pad-y-sm</C></>, <><C>space-0125</C></>, 'Compact 24 controls'],
-        [<><C>--pad-y-md</C></>, <><C>Pad/pad-y-md</C></>, <><C>space-0375</C></>, 'Default 32 controls'],
-        [<><C>--pad-y-lg</C></>, <><C>Pad/pad-y-lg</C></>, <><C>space-050</C></>, 'Spacious controls'],
+        [<><C>--pad-x-xs</C></>, <><C>Pad/x-xs</C></>, <><C>space-025</C></>, 'Tag, Status, Count'],
+        [<><C>--pad-x-sm</C></>, <><C>Pad/x-sm</C></>, <><C>space-050</C></>, 'Compact 24 controls'],
+        [<><C>--pad-x-md</C></>, <><C>Pad/x-md</C></>, <><C>space-075</C></>, 'Default 32 controls, fields'],
+        [<><C>--pad-x-lg</C></>, <><C>Pad/x-lg</C></>, <><C>space-100</C></>, 'Spacious 48 controls'],
+        [<><C>--pad-y-sm</C></>, <><C>Pad/y-sm</C></>, <><C>space-0125</C></>, 'Compact 24 controls'],
+        [<><C>--pad-y-md</C></>, <><C>Pad/y-md</C></>, <><C>space-0375</C></>, 'Default 32 controls'],
+        [<><C>--pad-y-lg</C></>, <><C>Pad/y-lg</C></>, <><C>space-050</C></>, 'Spacious controls'],
     ]}
 />
 
@@ -160,7 +160,7 @@ A Card, Modal or Popup carries its own pad on every side. Every Card pads space-
         [<><C>--card-pad</C></>, <><C>Card/pad</C></>, <><C>space-100</C></>, 'Every side of every Card, at every size'],
         [<><C>--modal-pad</C></>, <><C>Modal/pad</C></>, <><C>space-125</C></>, 'Every side of a Modal'],
         [<><C>--popup-pad</C></>, <><C>Popup/pad</C></>, <><C>space-100</C></>, 'Popup, Flag'],
-        [<><C>--frame-sidebar-pad</C></>, '—', <><C>space-075</C></>, 'The Sidebar, every side'],
+        [<><C>--frame-sidebar-pad</C></>, <><C>Frame/sidebar-pad</C></>, <><C>space-075</C></>, 'The Sidebar, every side'],
         [<><C>--page-pad</C></>, <><C>Page/pad</C></>, <><C>space-150</C></>, 'Every side of the Page'],
     ]}
 />
@@ -201,7 +201,7 @@ Stack is the vertical gap between rows. It comes in tiers that grow from a contr
 <RefTable
     head={['Token', 'Figma', 'Value', 'Use']}
     rows={[
-        [<><C>--stack-sm · md · lg · xl · 2xl · 3xl</C></>, <><C>Stack/stack-sm · md · lg · xl · 2xl · 3xl</C></>, <><C>space-025 · space-050 · space-075 · space-100 · space-150 · space-200</C></>, 'Inside a control; xl, 2xl and 3xl for the larger general gaps'],
+        [<><C>--stack-sm · md · lg · xl · 2xl · 3xl</C></>, <><C>Stack/sm · md · lg · xl · 2xl · 3xl</C></>, <><C>space-025 · space-050 · space-075 · space-100 · space-150 · space-200</C></>, 'Inside a control; xl, 2xl and 3xl for the larger general gaps'],
         [<><C>--card-stack-sm · md · lg</C></>, <><C>Card/stack-…</C></>, <><C>space-025 · space-050 · space-075</C></>, 'Inside a card'],
         [<><C>--modal-stack-sm · md · lg</C></>, <><C>Modal/stack-…</C></>, <><C>space-050 · space-100 · space-150</C></>, 'Inside a modal'],
         [<><C>--section-stack-sm · md · lg</C></>, <><C>Section/stack-…</C></>, <><C>space-050 · space-100 · space-150</C></>, 'Inside a section'],
@@ -222,7 +222,7 @@ Inline is the horizontal gap between things side by side: an icon and its label,
 <RefTable
     head={['Token', 'Figma', 'Value', 'Use']}
     rows={[
-        [<><C>--inline-sm · md · lg · xl · 2xl · 3xl</C></>, <><C>Inline/inline-sm · md · lg · xl · 2xl · 3xl</C></>, <><C>space-025 · space-050 · space-075 · space-100 · space-150 · space-200</C></>, 'Inside a control: icon and label; xl, 2xl and 3xl for the larger general gaps'],
+        [<><C>--inline-sm · md · lg · xl · 2xl · 3xl</C></>, <><C>Inline/sm · md · lg · xl · 2xl · 3xl</C></>, <><C>space-025 · space-050 · space-075 · space-100 · space-150 · space-200</C></>, 'Inside a control: icon and label; xl, 2xl and 3xl for the larger general gaps'],
         [<><C>--card-inline-sm · md · lg</C></>, <><C>Card/inline-…</C></>, <><C>space-025 · space-050 · space-075</C></>, 'Side by side inside a card'],
         [<><C>--modal-inline-sm · md · lg</C></>, <><C>Modal/inline-…</C></>, <><C>space-050 · space-100 · space-150</C></>, 'Side by side inside a modal; footer actions take sm'],
     ]}

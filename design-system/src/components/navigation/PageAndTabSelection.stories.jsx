@@ -9,11 +9,11 @@ import Pagination from './Pagination';
  *
  * WHY THIS FILE EXISTS (#209). `Tabs` (11 files) and `Pagination` (13) are
  * the two navigation components with measured usage, and both are pure
- * controlled widgets: neither holds the answer. `Tabs` takes `activeKey` and
- * reports through `onSelect`; `Pagination` takes `currentPage` and reports
+ * controlled widgets: neither holds the answer. `Tabs` takes `value` and
+ * reports through `onValueChange`; `Pagination` takes `currentPage` and reports
  * through `onPageChange`. The component's whole job is the callback — which
  * means the component's whole job is invisible to a render assertion. A tab
- * strip whose `onSelect` never fires renders the same tab strip.
+ * strip whose `onValueChange` never fires renders the same tab strip.
  *
  * Two halves matter, the same two in each, and both are the shape of the defect
  * #207 found by reading source rather than by a test:
@@ -98,15 +98,15 @@ export const TabSelection = () => {
     return (
         <div style={stack}>
             <Tabs
-                activeKey={active}
-                onSelect={(key) => {
+                value={active}
+                onValueChange={(key) => {
                     setLog((prev) => [...prev, key]);
                     setActive(key);
                 }}
             >
-                <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-                <Tabs.Tab eventKey="attendees">Attendees</Tabs.Tab>
-                <Tabs.Tab eventKey="billing" disabled>Billing</Tabs.Tab>
+                <Tabs.Tab value="overview">Overview</Tabs.Tab>
+                <Tabs.Tab value="attendees">Attendees</Tabs.Tab>
+                <Tabs.Tab value="billing" disabled>Billing</Tabs.Tab>
             </Tabs>
             <p data-testid="panel">{`Panel: ${active}`}</p>
             <p data-testid="select-log">{log.join(',')}</p>

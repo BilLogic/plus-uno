@@ -141,16 +141,16 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     Accordion: ({ step }) => (
         <div style={{ width: '100%' }}>
             <Accordion
-                activeKey={step === 'landing' ? 'goals' : null}
-                onSelect={NOOP}
+                value={step === 'landing' ? 'goals' : null}
+                onValueChange={NOOP}
                 items={[
                     {
-                        eventKey: 'goals',
+                        value: 'goals',
                         header: 'Session goals',
                         body: 'Compare fractions using number lines.',
                     },
                     {
-                        eventKey: 'notes',
+                        value: 'notes',
                         header: 'Warm-up check',
                         body: 'Review exit ticket before starting.',
                     },
@@ -423,7 +423,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                             ? 'success'
                             : 'information'
                 }
-                show
+                open
                 autohide={false}
                 sound={false}
                 onDismiss={NOOP}
@@ -928,11 +928,11 @@ export const COMPONENT_SUBJECTS = Object.freeze({
 
     Tabs: ({ step }) => (
         <div style={{ width: '100%' }}>
-            <Tabs activeKey={step === 'landing' ? 'notes' : 'goals'} onSelect={NOOP}>
-                <Tabs.Tab eventKey="goals">Goals</Tabs.Tab>
-                <Tabs.Tab eventKey="notes">Notes</Tabs.Tab>
-                <Tabs.Panel eventKey="goals">Compare fractions on a number line.</Tabs.Panel>
-                <Tabs.Panel eventKey="notes">Completed 4 of 5 warm-up items.</Tabs.Panel>
+            <Tabs value={step === 'landing' ? 'notes' : 'goals'} onValueChange={NOOP}>
+                <Tabs.Tab value="goals">Goals</Tabs.Tab>
+                <Tabs.Tab value="notes">Notes</Tabs.Tab>
+                <Tabs.Panel value="goals">Compare fractions on a number line.</Tabs.Panel>
+                <Tabs.Panel value="notes">Completed 4 of 5 warm-up items.</Tabs.Panel>
             </Tabs>
         </div>
     ),

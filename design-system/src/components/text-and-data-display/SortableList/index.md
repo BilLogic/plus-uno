@@ -118,6 +118,10 @@ Events: `onValueChange`, `onRemove`.
 
 From `design-system/src/components/text-and-data-display/SortableList/SortableList.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Sortable list" node 25133:474 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 
 > Authored guidance is partial: missing correct/incorrect.

@@ -28,7 +28,7 @@ A spring has two settings: stiffness (how quick it is) and damping ratio (how bo
 
 ### Modes and tokens
 
-Elsewhere in the docs a token drops its `motion.` prefix (`spatial.fast`), and "Expressive `spatial.fast`" means that token in Expressive mode. All tokens are mass 1. Figma has no motion tokens; a Figma prototype uses the nearest spring with Smart Animate, splitting any move into x then y.
+Elsewhere in the docs a token drops its `motion.` prefix (`spatial.fast`), and "Expressive `spatial.fast`" means that token in Expressive mode. All tokens are mass 1. Figma holds the same springs in its `motion` collection, one variable each for stiffness, damping, mass and duration, with Productive and Expressive as modes; a Figma prototype uses the nearest spring with Smart Animate, splitting any move into x then y.
 
 **Productive** is the mode for everything. **Expressive** is switched on for one container at a time (`data-motion="expressive"`) for these moments only:
 

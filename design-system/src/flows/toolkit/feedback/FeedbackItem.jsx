@@ -244,11 +244,11 @@ const FeedbackItem = ({
         <div ref={rootRef}>
             <Accordion
                 data-testid="feedback-item"
-                activeKey={open ? [item.id] : []}
-                onSelect={(key) => setOpen(key === item.id)}
+                value={open ? [item.id] : []}
+                onValueChange={(key) => setOpen(key === item.id)}
             >
                 <Accordion.Item
-                    eventKey={item.id}
+                    value={item.id}
                     elemBefore={<Icon name={kindIcon.name} color={kindIcon.color} />}
                     header={<ItemRow item={item} supervisor={supervisor} ratedAs={ratedAs} />}
                 >

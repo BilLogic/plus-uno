@@ -11,12 +11,12 @@ const DEFAULT_TAB_LABELS = ['Overview', 'Sessions', 'Notes'];
 /** Page tabs: they switch the whole page. */
 export const PageTabs = ({ active = 'overview', onSelect, labels = DEFAULT_TAB_LABELS, 'aria-label': ariaLabel = 'Student pages' }) => (
     <Tabs
-        {...(onSelect ? { activeKey: active, onSelect } : { defaultActiveKey: active })}
+        {...(onSelect ? { value: active, onValueChange: onSelect } : { defaultValue: active })}
         aria-label={ariaLabel}
     >
         {labels.map((entry) => {
             const [key, label] = Array.isArray(entry) ? entry : [entry.toLowerCase(), entry];
-            return <Tabs.Tab key={key} eventKey={key}>{label}</Tabs.Tab>;
+            return <Tabs.Tab key={key} value={key}>{label}</Tabs.Tab>;
         })}
     </Tabs>
 );

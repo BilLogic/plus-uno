@@ -80,7 +80,7 @@ Sits inside the Page, after the Sidebar, a docked Panel and the Page pad. Cards,
     rows={[
         [<><C>--grid-columns</C></>, <><C>Grid/columns</C></>, <><C>space-075</C></>, 'Both grids'],
         [<><C>--grid-gutter</C></>, <><C>Grid/gutter</C></>, <><C>space-100</C></>, 'Both grids, every width'],
-        [<><C>--content-width</C></>, <><C>Content/width-content</C></>, '720 · 736 · 1152', 'Per mode'],
+        [<><C>--content-width</C></>, <><C>Content/width</C></>, '720 · 736 · 1152', 'Per mode'],
         [<><C>--grid-width-column</C></>, <><C>Grid/width-column</C></>, '45.33 · 46.67 · 81.33', 'Computed'],
     ]}
 />
@@ -98,8 +98,8 @@ Spans the whole screen inside the screen pad and ignores the Sidebar. Only modal
 <RefTable
     head={['Token', 'Figma', 'Value', 'Use']}
     rows={[
-        [<><C>--screen-width</C></>, <><C>Screen/width-screen</C></>, '768 · 1024 · 1440', 'Per mode'],
-        [<><C>--screen-pad-x</C></>, <><C>Screen/pad-x-screen</C></>, <><C>space-150 · space-150 · space-200</C></>, 'The screen grid’s margin'],
+        [<><C>--screen-width</C></>, <><C>Screen/width</C></>, '768 · 1024 · 1440', 'Per mode'],
+        [<><C>--screen-pad-x</C></>, <><C>Screen/pad-x</C></>, <><C>space-150 · space-150 · space-200</C></>, 'The screen grid’s margin'],
         [<><C>--grid-width-column-screen</C></>, <><C>Grid/width-column-screen</C></>, '45.33 · 66.67 · 88', 'Computed'],
     ]}
 />
@@ -141,10 +141,10 @@ Sidebar 240, Page pad 24. The Page runs to the top of the screen. A Panel opens 
 <RefTable
     head={['Token', 'Figma', 'Value', 'Use']}
     rows={[
-        [<><C>--frame-sidebar-width</C></>, <><C>Sidebar/width-sidebar</C></>, '240', 'Docked from 1024'],
+        [<><C>--frame-sidebar-width</C></>, <><C>Frame/sidebar-width</C></>, '240', 'Docked from 1024'],
         [<><C>--page-pad</C></>, <><C>Page/pad</C></>, <><C>space-150</C></>, 'Every side of the Page'],
-        [<><C>--panel-width-default</C></>, '—', '400', 'Where a Panel opens'],
-        [<><C>--panel-min-width · max-width</C></>, '—', '320 · 640', 'The splitter’s reach'],
+        [<><C>--panel-width-default</C></>, <><C>Panel/width-default</C></>, '400', 'Where a Panel opens'],
+        [<><C>--panel-min-width · max-width</C></>, <><C>Panel/min-width · max-width</C></>, '320 · 640', 'The splitter’s reach'],
     ]}
 />
 
@@ -180,9 +180,9 @@ A card size sets a minimum width, and each row holds as many cards as stay at or
 <RefTable
     head={['Token', 'Figma', 'Value', 'Use']}
     rows={[
-        [<><C>--card-min-width-sm</C></>, '—', '224', 'Small cards, four per row at X-Large'],
-        [<><C>--card-min-width-md</C></>, '—', '304', 'Most cards'],
-        [<><C>--card-min-width-lg</C></>, '—', '480', 'A featured card; side images start here'],
+        [<><C>--card-min-width-sm</C></>, <><C>Card/min-width-sm</C></>, '224', 'Small cards, four per row at X-Large'],
+        [<><C>--card-min-width-md</C></>, <><C>Card/min-width-md</C></>, '304', 'Most cards'],
+        [<><C>--card-min-width-lg</C></>, <><C>Card/min-width-lg</C></>, '480', 'A featured card; side images start here'],
     ]}
 />
 
@@ -205,7 +205,7 @@ A modal’s content area spans 4, 6, 8 or 10 screen-grid columns, and its pad (-
         [<><C>--modal-width-6-col</C></>, <><C>Modal/width-6-col</C></>, '392 · 520 · 648', '6 columns'],
         [<><C>--modal-width-8-col</C></>, <><C>Modal/width-8-col</C></>, '515 · 685 · 856', '8 columns'],
         [<><C>--modal-width-10-col</C></>, <><C>Modal/width-10-col</C></>, '637 · 851 · 1064', '10 columns'],
-        [<><C>--popup-width-3-col · 4-col</C></>, '—', '200 · 264 · 328 · 261 · 347 · 432', 'Popups on the screen grid'],
+        [<><C>--popup-width-3-col · 4-col</C></>, <><C>Popup/width-3-col · 4-col</C></>, '200 · 264 · 328 · 261 · 347 · 432', 'Popups on the screen grid'],
     ]}
 />
 

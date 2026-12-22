@@ -49,7 +49,7 @@ authored half, counted rather than assumed.
 | [Banner](Banner/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Dialog](Dialog/index.md) | 24 | ✅ | ✅ | ✅ |
 | [EmptyState](EmptyState/index.md) | 8 | ✅ | ✅ | ✅ |
-| [Flag](Flag/index.md) | 22 | ✅ | ✅ | ✅ |
+| [Flag](Flag/index.md) | 21 | ✅ | ✅ | ✅ |
 | [InlineMessage](InlineMessage/index.md) | 11 | ✅ | ✅ | ✅ |
 | [NotificationItem](NotificationItem/index.md) | 13 | ✅ | ✅ | ✅ |
 | [SectionMessage](SectionMessage/index.md) | 10 | ✅ | ✅ | ✅ |

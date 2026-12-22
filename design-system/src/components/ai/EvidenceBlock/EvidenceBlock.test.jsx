@@ -66,19 +66,17 @@ describe('EvidenceBlock', () => {
         expect(screen.queryByRole('button', { name: /conversation around it/ })).toBeNull();
     });
 
-    it('can be controlled with open/onOpenChange and still supports the deprecated isExpanded/defaultExpanded/onToggle', () => {
+    it('can be controlled with open and onOpenChange', () => {
         const onOpenChange = vi.fn();
-        const onToggle = vi.fn();
-        const { rerender } = render(excerpt({ open: false, onOpenChange, onToggle }));
+        const { rerender } = render(excerpt({ open: false, onOpenChange }));
         fireEvent.click(screen.getByRole('button', { name: 'Show conversation around it' }));
         expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.anything());
-        expect(onToggle).toHaveBeenLastCalledWith(true);
         // Controlled: nothing changes until the page says so.
         expect(screen.queryByText('Welcome, everyone.')).toBeNull();
-        rerender(excerpt({ open: true, onOpenChange, onToggle }));
+        rerender(excerpt({ open: true, onOpenChange }));
         expect(screen.getByText('Welcome, everyone.')).toBeInTheDocument();
 
-        rerender(excerpt({ isExpanded: false, onToggle }));
+        rerender(excerpt({ open: false, onOpenChange }));
         expect(screen.queryByText('Welcome, everyone.')).toBeNull();
     });
 
