@@ -7044,7 +7044,10 @@
         "FocusRingInCells",
         "ErrorView",
         "RemoveRows",
-        "RemoveRowsFromMenu"
+        "RemoveRowsAfterModal",
+        "RemoveRowsFromMenu",
+        "RemoveSelectedRows",
+        "RemoveRowsAcrossPages"
       ],
       "behavior": {
         "parts": [
@@ -19940,7 +19943,8 @@
         "EmptyHiddenByFilter",
         "EmptyNothingToCreate",
         "Interactive",
-        "RemoveRows"
+        "RemoveRows",
+        "RemoveRowsAfterModal"
       ],
       "tokens": [
         "--body-default",
@@ -23434,7 +23438,9 @@
         "Interactive",
         "MotionOpenClose",
         "MotionReduced",
-        "RemoveRows"
+        "RemoveFocusedRow",
+        "RemoveRows",
+        "RemoveRowsAfterModal"
       ],
       "tokens": [
         "--control-sm",

@@ -350,14 +350,15 @@ const revealFocused = ({ currentTarget: region, target }) => {
 };
 
 /**
- * Whether the scroll region itself has focus, which it takes when its last row
+ * Whether the scroll region holds focus it was lent, as it is when its last row
  * goes. It needs a name then, even while the table fits.
  */
 const useHoldsFocus = () => {
     const [holdsFocus, setHoldsFocus] = useState(false);
     return [holdsFocus, {
         onFocus: (event) => {
-            if (event.target === event.currentTarget) setHoldsFocus(true);
+            // No tab stop: `useFocusRecovery` lent it focus.
+            if (event.target === event.currentTarget) setHoldsFocus(event.target.tabIndex < 0);
             else revealFocused(event);
         },
         onBlur: () => setHoldsFocus(false),

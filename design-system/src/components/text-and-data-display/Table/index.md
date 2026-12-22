@@ -20,7 +20,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RemoveRows
+**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RemoveRows, RemoveRowsAfterModal
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Table/Table.mdx`
 
@@ -228,8 +228,9 @@ Don't: A link in the row, where a press means two things.
 - Mark the sorted column with `aria-sort`, and give every icon-only control a name, such as "Actions for Ava Thompson".
 - Mark a selected row with `aria-selected="true"`. That attribute belongs to a row of a table with `role="grid"`.
 - Selection is never color alone. The row's checkbox is checked, and the head row says "2 selected".
-- A scroll region takes keyboard focus, and a name from the table's label, only while its rows overflow it: sideways, or past `maxHeight`. A table that fits takes no tab stop.
-- When the row with focus is removed, focus moves to the same control in the next row, or in the previous row at the end. When the last row goes, it moves to the empty state, or to the table's scroll region if there is none.
+- A scroll region takes keyboard focus, and a name from the table's label, only while its rows overflow it: sideways, or past `maxHeight`. A table that fits takes no tab stop. The region keeps its name while it holds focus after the last row goes.
+- When the row with focus is removed, focus moves to the next row, or to the previous row at the end. When the last row goes, it moves to the empty state, or to the table's scroll region if there is none.
+- In that row, focus lands on the first control ahead of the one that removed the row, or on the row's menu button. With neither, it lands on the name cell. It never lands on the next Remove, so removing another row takes a deliberate move. A key held down does nothing more until it is let go.
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
 - Name the table with its `label`, or `label` on the Table for the empty state box, when no caption names it.
 
