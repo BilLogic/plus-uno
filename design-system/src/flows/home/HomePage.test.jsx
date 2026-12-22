@@ -24,6 +24,7 @@ import {
 } from './fixtures.js';
 
 afterEach(() => {
+    vi.restoreAllMocks();
     cleanup();
 });
 
@@ -39,6 +40,17 @@ describe('HomePageBody', () => {
 
         expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
         expect(screen.getByText('Thursday, Nov 19')).toBeInTheDocument();
+    });
+
+    it.each([
+        [720, 'right after Next session under the split floor', ['Next session', 'Next 5 days', 'To do']],
+        [736, 'in the side column from the split floor up', ['Next session', 'To do', '58 sessions tutored so far']],
+    ])('at a %i content width reads Next 5 days %s', (width, _where, firstHeadings) => {
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(width);
+        render(<HomePageBody now={DEFAULT_NOW} session={HOME_SESSION_DEFAULT} account={TUTOR} />);
+        const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+        expect(headings.slice(0, 3)).toEqual(firstHeadings);
+        expect(headings.filter((h) => h === 'Next 5 days')).toHaveLength(1);
     });
 
     describe('Primary action states based on fixed now', () => {

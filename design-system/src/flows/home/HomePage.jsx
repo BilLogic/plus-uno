@@ -15,6 +15,7 @@ import {
     Page,
     PanelOverlay,
     Section,
+    useOwnWidth,
 } from '@/components';
 
 import {
@@ -224,6 +225,13 @@ HomeSidebar.propTypes = {
 };
 
 /**
+ * The content width where the main column's 8 of 12 columns reach 480, the
+ * grid's split floor. Under it Next 5 days moves into the main column, right
+ * after Next session, so it is read in the order it is seen.
+ */
+const SPLIT_FLOOR = 728;
+
+/**
  * The inner body of the Home page (greeting, date line, notice, Today card,
  * To do, Semester map, Clips, Next 5 days, and Students card).
  */
@@ -347,6 +355,9 @@ export const HomePageBody = ({
         }
         onSemesterChange?.(newSemester);
     };
+
+    const contentRef = useRef(null);
+    const isStacked = useOwnWidth(contentRef) < SPLIT_FLOOR;
 
     const renderStageContent = () => {
         if (isNew) {
@@ -586,6 +597,14 @@ export const HomePageBody = ({
             );
         }
 
+        const nextDaysCard = (
+            <Next5DaysCard
+                session={resolved.session}
+                status={status}
+                asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
+            />
+        );
+
         return (
             <div
                 data-testid="home-columns"
@@ -614,6 +633,7 @@ export const HomePageBody = ({
                         asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
                         isLead={resolved.isLead}
                     />
+                    {isStacked && nextDaysCard}
                     <ToDoSection
                         items={resolved.todoItems}
                         activeFilter={todoFilter}
@@ -650,11 +670,7 @@ export const HomePageBody = ({
                         alignSelf: 'start',
                     }}
                 >
-                    <Next5DaysCard
-                        session={resolved.session}
-                        status={status}
-                        asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
-                    />
+                    {!isStacked && nextDaysCard}
                     <StudentsCard
                         title={resolved.studentsTitle || (resolved.students.length === 0 ? 'Student progress' : DEFAULT_STUDENTS_TITLE)}
                         moreCount={resolved.studentsMoreCount ?? (resolved.students.length > 0 ? DEFAULT_STUDENTS_MORE_COUNT : 0)}
@@ -701,7 +717,7 @@ export const HomePageBody = ({
                 </div>
             )}
         >
-            <div className="plus-home-fit">{renderStageContent()}</div>
+            <div ref={contentRef}>{renderStageContent()}</div>
         </Page>
     );
 };

@@ -162,6 +162,7 @@ export const TestColumnsStackTablet = {
         await withTestViewport(768, 1024, async () => {
             await waitFor(() => expect(nextDays().top).toBeGreaterThanOrEqual(nextSession().bottom));
             await waitFor(() => expect(nextDays().bottom).toBeLessThanOrEqual(toDo().top));
+            await expect(canvas.getAllByRole('heading', { level: 2 }).slice(0, 3).map((h) => h.textContent)).toEqual(['Next session', 'Next 5 days', 'To do']);
             await waitFor(() => expect(Math.abs(nextDays().width - nextSession().width)).toBeLessThan(1));
             for (const tile of canvas.getByTestId('next-5-days').querySelectorAll('.plus-home-day-tile')) {
                 await expect(tile.getBoundingClientRect().right).toBeLessThanOrEqual(nextDays().right);
