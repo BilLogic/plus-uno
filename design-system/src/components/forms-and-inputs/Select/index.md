@@ -110,13 +110,13 @@ A form's multi-select should fire `onValueChange` on every pick. `commitOnClose`
 
 `recent` and `suggested` only change the order once a list passes the long-list size; `loadOptions` is for a list too large to ship as a static array.
 
-`loadOptions` is `(text, { offset, limit }) => Promise<{ options, total }>`. The first page loads when the list opens and whenever the typed text changes; the next page loads as the list scrolls near its end (one `limit` at a time), and an older answer never overwrites a newer one. `isCreatable` works with it.
+`loadOptions` is `(text, { offset, limit, signal }) => Promise<{ options, total }>`. The first page loads when the list opens and whenever the typed text changes; the next page loads as the list scrolls near its end (one `limit` at a time), and an older answer never overwrites a newer one. Pass `signal` to `fetch` so a request that a newer one replaced is canceled. While someone types Japanese, Chinese or Korean, the load waits for the finished word. `isCreatable` works with it.
 
 ```jsx
 <Select
     label="Student"
     isCreatable
-    loadOptions={(text, { offset, limit }) => fetchStudents(text, offset, limit)}
+    loadOptions={(text, { offset, limit, signal }) => fetchStudents(text, { offset, limit, signal })}
 />
 ```
 
@@ -258,7 +258,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `maxSelections` | number | — | With `isMulti`: the most values; past it the other rows are disabled and the list says why. |
 | `dependsOn` | shape | — | The field this one depends on: `{ value, label }`. Until `value` is set the field is disabled with "Choose {label} first"; when it changes, this field clears. |
 | `isLoading` | bool | `false` | The options are on their way: the list shows a loading row. |
-| `loadOptions` | func | — | `(text, { offset, limit })` → `Promise<{ options, total }>`. Options load as the list opens, as you type and as you scroll, 50 at a time. |
+| `loadOptions` | func | — | `(text, { offset, limit, signal })` → `Promise<{ options, total }>`. Options load as the list opens, as you type and as you scroll, 50 at a time. `signal` aborts when a newer request replaces this one. |
 | `recent` | arrayOf | — | Ids shown under "Recent" before typing, in a list of more than 50. |
 | `suggested` | arrayOf | — | Ids shown under "Suggested" before typing, in a list of more than 50. |
 | `marker` | enum | `'check'` | How a single pick is marked: `check` (default) or `radio`. `isMulti` always draws checkboxes. |
@@ -282,7 +282,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/combobox`, `react/field`, `react/listbox`, `react/select`. Composes: `Button`, `Icon`, `IconButton`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/listbox`, `react/select`. Composes: `Button`, `Icon`, `IconButton`.
 States: `open`, `defaultOpen`, `disabled`, `readOnly`, `required`, `invalid`, `isValid`, `isLoading`.
 Events: `onCreate`, `onOpenChange`, `onValueChange`, `onChange`, `onFocus`, `onBlur`.
 
