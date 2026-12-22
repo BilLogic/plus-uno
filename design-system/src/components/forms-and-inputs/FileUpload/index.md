@@ -179,7 +179,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/file-input`. Composes: `Button`, `Icon`.
+ui-sdk: `react/field`, `react/file-input`, `react/label`. Composes: `Button`, `Icon`.
 Agent layer `file-upload`: state `label`, `accept`, `required`, `invalid`, `message`, `disabled`, `readOnly`.
 States: `required`, `disabled`, `readOnly`.
 Events: `onValueChange`, `onReject`, `onFocus`, `onBlur`.

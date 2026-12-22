@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Label } from '@ui-sdk/react/label';
 import DatePicker from '../DatePicker/DatePicker';
 import TimePicker from '../TimePicker/TimePicker';
 import useFieldId from '../useFieldId';
@@ -206,13 +207,13 @@ onBlur,
                 .filter(Boolean).join(' ') || undefined}
         >
             {hasLabel && (
-                <label
+                <Label
                     id={labelId}
                     htmlFor={showDate ? dateInputId : timeInputId}
                     className={`plus-datetime-label${isLabelHidden ? ' plus-datetime-label-hidden' : ''}`}
                 >
                     {label}<LabelMarker marker={labelMarker} required={required} />
-                </label>
+                </Label>
             )}
 
             <div className="plus-datetime-sections">

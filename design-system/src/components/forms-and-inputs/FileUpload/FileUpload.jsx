@@ -7,6 +7,7 @@ import {
     FileInputDropzone,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
+import { Label } from '@ui-sdk/react/label';
 import { acceptedTypes, announceFiles, describeHeld, describeRejection, isSystemFile } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
@@ -187,7 +188,7 @@ const FileUpload = ({
         'aria-describedby': descriptions,
     } : {};
 
-    const Label = readOnly ? 'span' : 'label';
+    const LabelPart = readOnly ? 'span' : Label;
     const Zone = readOnly ? 'div' : FileInputDropzone;
     const noteHeld = (event) => {
         if (!event.currentTarget.hasAttribute('data-drag-reject')) return;
@@ -302,13 +303,13 @@ const FileUpload = ({
                 {(label || batchStatus) && (
                     <div className="plus-file-upload-label-row">
                         {label && (
-                            <Label
+                            <LabelPart
                                 id={labelId}
                                 htmlFor={readOnly ? undefined : fieldId}
                                 className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}
                             >
                                 {label}<LabelMarker marker={labelMarker} required={required} />
-                            </Label>
+                            </LabelPart>
                         )}
                         {batchStatus && (
                             <span className="plus-file-upload-batch-status" role="status" aria-live="polite">

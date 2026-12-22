@@ -282,7 +282,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/listbox`, `react/select`. Composes: `Button`, `Icon`, `IconButton`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/select`. Composes: `Button`, `Icon`, `IconButton`.
 States: `open`, `defaultOpen`, `disabled`, `readOnly`, `required`, `invalid`, `isValid`, `isLoading`.
 Events: `onCreate`, `onOpenChange`, `onValueChange`, `onChange`, `onFocus`, `onBlur`.
 

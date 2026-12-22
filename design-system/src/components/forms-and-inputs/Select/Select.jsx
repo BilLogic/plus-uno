@@ -633,7 +633,7 @@ const Select = ({
     return (
         <FieldFrame disabled={disabledProp} invalid={tone === 'invalid'} className={wrapperClasses} style={style}>
             {label && (
-                <FieldLabel id={labelId} htmlFor={typeable ? fieldId : undefined} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
+                <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
                 </FieldLabel>
             )}

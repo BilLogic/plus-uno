@@ -136,7 +136,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`.
+ui-sdk: `react/field`, `react/label`.
 States: `disabled`, `required`.
 
 ## Tokens touched

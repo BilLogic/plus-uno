@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Label } from '@ui-sdk/react/label';
 import { useAgentLayer } from '@/lib/agentLayer';
 import Button from '../../buttons/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
@@ -137,7 +138,7 @@ const AiNoteCleanup = ({
     // Beside the label: when the note was written, or that it may be left empty.
     const legend = (labelProps) => (
         <div className="plus-ai-note__legend">
-            {labelProps ? <label className="plus-ai-note__label" {...labelProps}>{label}</label> : <span className="plus-ai-note__label">{label}</span>}
+            {labelProps ? <Label className="plus-ai-note__label" {...labelProps}>{label}</Label> : <span className="plus-ai-note__label">{label}</span>}
             {time && <span className="plus-ai-note__time">{time}</span>}
             {!time && text.trim() === '' && <span className="plus-ai-note__time">(optional)</span>}
         </div>
