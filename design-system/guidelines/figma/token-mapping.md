@@ -139,6 +139,10 @@ The `spacing / primitives`, `spacing / semantics` and `spacing / components` col
 | `Calendar/day-{sm\|md\|lg}` | `var(--calendar-day-sm)` · `var(--calendar-day-md)` · `var(--calendar-day-lg)` | 24 / 32 / 40 calendar days by size |
 | `Join/row-width` | `var(--join-row-width)` | 520, the Home Join button with the session Select beside it |
 | `Select/check-size` | `var(--select-check-size)` | 14, the check box in a Select option, drawn as OptionRow draws its mark |
+| `Timeline/dot-size` · `Timeline/gap` · `Timeline/event-radius` | `var(--timeline-dot-size)` · `var(--timeline-gap)` · `var(--timeline-event-radius)` | 10 · 20 · 2, the Timeline dot, the space between events and the event card's corner |
+| `Picker/area-height` · `Picker/track-height` · `Picker/thumb-size` · `Picker/chip-radius` | `var(--picker-area-height)` · `var(--picker-track-height)` · `var(--picker-thumb-size)` · `var(--picker-chip-radius)` | 128 · 12 · 16 · 2, the Color picker's color area, hue track, drag thumb and swatch chip |
+| `Cropper/max-height` · `Cropper/frame-pad` · `Cropper/edge` · `Cropper/handle-size` · `Cropper/handle-radius` · `Cropper/radius` | `var(--cropper-max-height)` · `var(--cropper-frame-pad)` · `var(--cropper-edge)` · `var(--cropper-handle-size)` · `var(--cropper-handle-radius)` · `var(--cropper-radius)` | 400 · 20 · 12 · 16 · 4 · 8, the Image cropper's stage, the space around the image, the crop edge, the corner handles and the stage's corner |
+| `Waterfall/bar-height` · `Waterfall/bar-label-width` · `Waterfall/bar-min-width` · `Waterfall/bar-radius` | `var(--waterfall-bar-height)` · `var(--waterfall-bar-label-width)` · `var(--waterfall-bar-min-width)` · `var(--waterfall-bar-radius)` | 12 · 64 · 4 · 2, a Waterfall bar, its label column, the narrowest bar drawn and its corner |
 
 ## Rules for create_design_system_rules
 
