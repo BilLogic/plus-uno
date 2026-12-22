@@ -24,6 +24,11 @@
     &:focus-visible {
         @include plus-ring(calc(-1 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
     }
+
+    // It scrolls sideways only: a cell's content past the last row must not add an up and down scroll.
+    > table {
+        overflow-y: clip;
+    }
 }
 
 .plus-table-framed {
