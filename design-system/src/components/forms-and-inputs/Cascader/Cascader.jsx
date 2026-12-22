@@ -93,8 +93,10 @@ FieldInput.propTypes = {
 /** One column of options in the open Cascader popup. */
 const CascaderColumn = ({
     index,
+    id,
     options,
     label,
+    labelledBy,
     value,
     spacing,
     disabled,
@@ -134,7 +136,9 @@ const CascaderColumn = ({
     return (
         <Listbox
             className="plus-listbox-options plus-cascader-column"
+            id={id}
             aria-label={label}
+            aria-labelledby={labelledBy}
             value={value}
             itemToValue={String}
             activation="manual"
@@ -183,8 +187,10 @@ const CascaderColumn = ({
 
 CascaderColumn.propTypes = {
     index: PropTypes.number.isRequired,
+    id: PropTypes.string,
     options: PropTypes.arrayOf(optionShape).isRequired,
-    label: PropTypes.string.isRequired,
+    label: PropTypes.string,
+    labelledBy: PropTypes.string,
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     spacing: PropTypes.oneOf(CASCADER_SPACINGS).isRequired,
     disabled: PropTypes.bool.isRequired,
@@ -230,7 +236,10 @@ const Cascader = ({
 
     const fieldId = useFieldId(id);
     const menuId = `${fieldId}-menu`;
+    const listId = `${fieldId}-list`;
     const labelId = label ? `${fieldId}-label` : undefined;
+    // The field and its first column share a name.
+    const labelledBy = props['aria-labelledby'] || labelId;
 
     // Sync with value prop; when open, the visible columns follow too.
     useEffect(() => {
@@ -448,8 +457,8 @@ const Cascader = ({
                                 role="combobox"
                                 aria-haspopup="listbox"
                                 aria-expanded={isOpen}
-                                aria-controls={isOpen ? menuId : undefined}
-                                aria-labelledby={props['aria-labelledby'] || labelId}
+                                aria-controls={isOpen ? listId : undefined}
+                                aria-labelledby={labelledBy}
                                 aria-required={required || undefined}
                                 aria-describedby={describedBy}
                                 {...tones.control}
@@ -466,6 +475,8 @@ const Cascader = ({
                     onClose={handleClose}
                     className="plus-cascader-menu"
                     id={menuId}
+                    // An agent reads and sets the path on the field, where the field's own marks apply.
+                    data-agent-hidden=""
                 >
                     <div className="plus-listbox-body plus-cascader-columns">
                         {columns.map((column, index) => (
@@ -473,7 +484,9 @@ const Cascader = ({
                                 key={JSON.stringify(trail.slice(0, index))}
                                 index={index}
                                 options={column.options}
-                                label={index === 0 ? 'Options' : `Options under ${column.parentLabel}`}
+                                id={index === 0 ? listId : undefined}
+                                label={index === 0 ? (props['aria-label'] ?? 'Options') : `Options under ${column.parentLabel}`}
+                                labelledBy={index === 0 ? labelledBy : undefined}
                                 value={samePrefix(trail, path, index) ? (path[index] ?? null) : null}
                                 spacing={spacing}
                                 disabled={disabled}

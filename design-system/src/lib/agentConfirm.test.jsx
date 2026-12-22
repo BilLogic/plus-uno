@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-    Dialog, FileItem, Flag, Modal, SectionMessage, SortableList, TagInput,
+    Cascader, Dialog, FileItem, Flag, Modal, SectionMessage, SortableList, Tag, TagInput,
 } from '@/components';
 import TableBulkActions from '@/components/text-and-data-display/Table/TableBulkActions';
 
@@ -234,6 +234,27 @@ describe('data-agent-confirm survives', () => {
             fireEvent.click(screen.getByRole('option', { name: 'Delete' }));
             expect(onDelete).toHaveBeenCalledWith('Ana');
         });
+    });
+
+    it.each([['', {}], [' with a link', { href: '/tutors/ana' }]])('Tag%s: on the tag, so an agent cannot remove it', async (_, link) => {
+        const agent = createAgent();
+        const onRemove = vi.fn();
+        render(<Tag {...link} isRemovable onAfterRemoveAction={onRemove} data-agent-confirm={MARK}>Ana</Tag>);
+        await expectRefused(agent, ['Ana', 'remove'], onRemove);
+        fireEvent.click(screen.getByRole('button', { name: 'Remove Ana' }));
+        expect(onRemove).toHaveBeenCalledTimes(1);
+    });
+
+    it('Cascader: on the field, which its open list does not get around', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        render(<Cascader label="Region" options={['Wales', 'England']} onValueChange={onValueChange} data-agent-confirm={MARK} />);
+        fireEvent.click(screen.getByRole('combobox', { name: 'Region' }));
+        await screen.findByRole('listbox');
+        const lists = agent.snapshot().filter((entry) => entry.component === 'listbox');
+        for (const { ref } of lists) await run(agent, ref, 'setValue', 'Wales');
+        expect(onValueChange).not.toHaveBeenCalled();
+        await expectRefused(agent, ['Region', 'setValue', ['Wales']], onValueChange);
     });
 
     it('Table bulk actions: on a button and in the overflow menu', async () => {

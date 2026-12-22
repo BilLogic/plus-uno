@@ -6,6 +6,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import {
     Breadcrumb,
     ButtonItem,
+    Cascader,
     DateTag,
     FileItem,
     FileUpload,
@@ -18,9 +19,13 @@ import {
     ProgressIndicator,
     RichTextEditor,
     SectionMessage,
+    Sidebar,
     StatusTag,
     Tag,
+    Tooltip,
 } from '@/components';
+import OptionRow from '@/lib/menu/OptionRow';
+import ClippedTooltip from '@/lib/ClippedTooltip';
 import Card from '@/components/containers/Card/Card';
 
 afterEach(() => {
@@ -254,8 +259,8 @@ describe('agent layer across PLUS components', () => {
             </div>
         );
         const both = agent.snapshot();
-        const link = both.find((item) => item.component === 'link');
-        expect(link).toMatchObject({ label: 'Art', href: '/subjects/art' });
+        const link = both.find((item) => item.label === 'Art');
+        expect(link).toMatchObject({ component: 'tag', href: '/subjects/art', actions: ['press', 'remove'] });
         await agent.act({ steps: [{ ref: link.ref, action: 'press', args: [] }] });
         expect(onOpen).toHaveBeenCalledTimes(1);
         expect(both.find((item) => item.text === 'Music')).toMatchObject({ disabled: true, actions: [] });
@@ -576,5 +581,158 @@ describe('agent layer across PLUS components', () => {
         expect(disabledEntry.disabled).toBe(true);
         expect(disabledEntry.actions).toEqual([]);
         expect([...document.querySelectorAll('[role="toolbar"] button')].every((button) => button.disabled)).toBe(true);
+    });
+});
+
+describe('an agent finds each control once, by its own name', () => {
+    const run = (agent, ref, action, ...args) => agent.act({ steps: [{ ref, action, args }] });
+    const named = (agent, label) => agent.snapshot().filter((entry) => entry.label === label && !entry.offPage);
+    /** jsdom lays nothing out, so every element reads as wider than its box, or as fitting. */
+    const layOut = (clipped) => {
+        vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(clipped ? 200 : 100);
+        vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    };
+
+    describe('Sidebar', () => {
+        const groups = [
+            { id: 'home', items: [{ id: 'home', text: 'Home', icon: 'house' }] },
+            {
+                id: 'toolkit',
+                title: 'Toolkit',
+                lockedDuringOnboarding: true,
+                items: [
+                    { id: 'sessions', text: 'Sessions', icon: 'calendar' },
+                    { id: 'students', text: 'Students', icon: 'user', href: '/students', count: 3, countLabel: '3 new' },
+                ],
+            },
+        ];
+        const draw = (props) => {
+            const onSelect = vi.fn();
+            const onSelectTab = vi.fn();
+            render(
+                <Sidebar
+                    storageKey={null}
+                    groups={groups}
+                    activeId="home"
+                    tabs={{ sessions: [{ id: 't1', label: 'Rosa Chen' }, { id: 't2', label: 'Ben Carter' }] }}
+                    onSelect={onSelect}
+                    onSelectTab={onSelectTab}
+                    onCloseTab={() => {}}
+                    {...props}
+                />,
+            );
+            return { onSelect, onSelectTab };
+        };
+
+        it('"Sessions" is the Sessions row, with its open tabs shown and hidden', async () => {
+            const agent = createAgent();
+            const { onSelect } = draw();
+            expect(named(agent, 'Sessions')).toHaveLength(1);
+            expect((await run(agent, 'Sessions', 'press')).ok).toBe(true);
+            expect(onSelect).toHaveBeenLastCalledWith('sessions', expect.anything());
+
+            expect((await run(agent, 'Hide Sessions tabs', 'press')).ok).toBe(true);
+            expect(screen.queryByRole('button', { name: 'Rosa Chen' })).toBeNull();
+            expect(named(agent, 'Sessions')).toHaveLength(1);
+            expect((await run(agent, 'Sessions', 'press')).ok).toBe(true);
+            expect(onSelect).toHaveBeenCalledTimes(2);
+        });
+
+        it('lists every row and open tab with where it is and where it goes', async () => {
+            const agent = createAgent();
+            const { onSelect, onSelectTab } = draw();
+            expect(named(agent, 'Home')).toEqual([expect.objectContaining({ component: 'button', current: true, href: null, actions: ['press'] })]);
+            expect(named(agent, 'Students')).toEqual([expect.objectContaining({ component: 'link', current: false, href: '/students', actions: ['press'] })]);
+            expect((await run(agent, 'Students', 'press')).ok).toBe(true);
+            expect(onSelect).toHaveBeenLastCalledWith('students', expect.anything());
+
+            const [tab, ...more] = named(agent, 'Rosa Chen');
+            expect(more).toEqual([]);
+            expect((await run(agent, tab.ref, 'press')).ok).toBe(true);
+            expect(onSelectTab).toHaveBeenCalledTimes(1);
+        });
+
+        it('a locked row takes no press from an agent', async () => {
+            const agent = createAgent();
+            const { onSelect } = draw({ modulesLeft: 2 });
+            expect(named(agent, 'Sessions')).toEqual([expect.objectContaining({ disabled: true, actions: [] })]);
+            expect((await run(agent, 'Sessions', 'press')).ok).toBe(false);
+            expect(onSelect).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('Tooltip', () => {
+        const tooltips = (agent) => agent.snapshot().filter((entry) => entry.component === 'tooltip');
+        const cases = [
+            ['ClippedTooltip', <ClippedTooltip key="c" text="Long name">{({ measureRef }) => <span ref={measureRef}>Long name</span>}</ClippedTooltip>],
+            ['Tag', <Tag key="t">Long name</Tag>],
+            ['OptionRow', <OptionRow key="o" label="Long name" />],
+        ];
+
+        it.each(cases)('%s: listed only while the text is clipped', (_, element) => {
+            const agent = createAgent();
+            layOut(false);
+            const { unmount } = render(element);
+            expect(tooltips(agent)).toEqual([]);
+            unmount();
+
+            layOut(true);
+            render(element);
+            expect(tooltips(agent)).toEqual([expect.objectContaining({ label: 'Long name' })]);
+        });
+
+        it('comes and goes with the clipping, on the same element', async () => {
+            const agent = createAgent();
+            const draw = (on) => <Tooltip text="Help" trigger={on ? ['hover', 'focus'] : []}><button type="button">Name</button></Tooltip>;
+            const { rerender } = render(draw(false));
+            const button = screen.getByRole('button', { name: 'Name' });
+            button.focus();
+            expect(tooltips(agent)).toEqual([]);
+            rerender(draw(true));
+            expect(tooltips(agent)).toHaveLength(1);
+            rerender(draw(false));
+            await waitFor(() => expect(tooltips(agent)).toEqual([]));
+            expect(screen.getByRole('button', { name: 'Name' })).toBe(button);
+            expect(button).toHaveFocus();
+        });
+    });
+
+    describe('Tag', () => {
+        it.each([false, true])('is removed by its own name (clipped: %s)', async (clipped) => {
+            layOut(clipped);
+            const agent = createAgent();
+            const onRemove = vi.fn();
+            render(<Tag isRemovable onAfterRemoveAction={onRemove}>History</Tag>);
+            expect(named(agent, 'History')).toHaveLength(1);
+            expect((await run(agent, 'History', 'remove')).ok).toBe(true);
+            expect(onRemove).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([false, true])('a link with a remove button is one entry that opens and removes (clipped: %s)', async (clipped) => {
+            layOut(clipped);
+            const agent = createAgent();
+            const onRemove = vi.fn();
+            const onOpen = vi.fn((event) => event.preventDefault());
+            render(<Tag href="/art" isRemovable onClick={onOpen} onAfterRemoveAction={onRemove}>Art</Tag>);
+            expect(named(agent, 'Art')).toEqual([expect.objectContaining({ component: 'tag', href: '/art' })]);
+            expect((await run(agent, 'Art', 'press')).ok).toBe(true);
+            expect(onOpen).toHaveBeenCalledTimes(1);
+            expect(onRemove).not.toHaveBeenCalled();
+            expect((await run(agent, 'Art', 'remove')).ok).toBe(true);
+            expect(onRemove).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    it('Cascader: the open list is not listed again beside the field', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        const options = [{ label: 'Scotland', value: 's', children: [{ label: 'Glasgow', value: 'g' }] }, { label: 'Wales', value: 'w' }];
+        render(<Cascader label="Region" options={options} onValueChange={onValueChange} />);
+        expect((await run(agent, 'Region', 'setOpen', true)).ok).toBe(true);
+        const list = await screen.findByRole('listbox', { name: 'Region' });
+        expect(screen.getByRole('combobox', { name: 'Region' }).getAttribute('aria-controls')).toBe(list.id);
+        expect(agent.snapshot().filter((entry) => !entry.offPage).map((entry) => entry.component)).toEqual(['cascader']);
+        await run(agent, 'Region', 'setValue', ['s', 'g']);
+        expect(onValueChange).toHaveBeenCalledWith(['s', 'g'], expect.anything());
     });
 });
