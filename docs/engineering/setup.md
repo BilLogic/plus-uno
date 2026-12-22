@@ -161,6 +161,9 @@ generate:skill-surfaces` publishes a stub there for each skill from the
 canonical frontmatter, which puts it in both slash menus. Slack reaches skills
 by DM and @mention, so it has no generated surface.
 
+The same command copies the `ui-sdk` skill, whole and unedited, out of the
+installed `@ui-sdk/core` (`docs/engineering/ui-sdk.md` § Updating ui-sdk).
+
 Edit the canonical `SKILL.md` and regenerate; `npm run check:skill-surfaces`
 fails the harness gate on drift.
 

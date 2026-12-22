@@ -35,10 +35,11 @@ How to draft a design-system fix once the intake routes there. Harness maintenan
 ## Workflow B — component API update
 
 1. Read the component source, its co-located `*.stories.jsx`, and SCSS before changing anything.
-2. Update the API and usage; follow existing prop-naming conventions (`appearance`, `spacing`).
-3. Update the co-located stories (controls + examples) in the same change.
-4. Regenerate the barrel (`npm run generate:component-barrel` → `design-system/src/components/index.js`) if the surface changed.
-5. Validate stories and any affected specs in Storybook.
+2. A new component, or a change to keys, focus, selection, popups or drag, is built with the `ui-sdk` skill by `docs/engineering/ui-sdk.md`; a new component also takes its row in `docs/engineering/ui-sdk-parts.md`.
+3. Update the API and usage; follow existing prop-naming conventions (`appearance`, `spacing`).
+4. Update the co-located stories (controls + examples) in the same change.
+5. Regenerate the barrel (`npm run generate:component-barrel` → `design-system/src/components/index.js`) if the surface changed.
+6. Validate stories and any affected specs in Storybook.
 
 ## Workflow C — Figma ↔ DS reconcile
 

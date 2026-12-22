@@ -191,9 +191,9 @@ what you propose. Filling a gap with invented behavior is a defect, not a draft.
 3. **Local component.** A named component in the build's own `components/`
    folder (`prototypes/<slug>/src/components/`), when an arrangement is used
    twice in the build or carries its own state or behavior. Built from existing
-   components and tokens, with new interactive behavior on ui-sdk (hard rule 5):
-   describe the interaction, build the smallest version, check it, then refine.
-   Look a component's behavior up first (`ds get <name> --section behavior`).
+   components and tokens, with new interactive behavior by the **`ui-sdk` skill** (hard rule 5):
+   `docs/engineering/ui-sdk.md` picks the path, holds the interaction note
+   written before the code, and says when the behavior is done.
 4. **Core candidate.** A local component that another area would use unchanged.
    Keep it local so the build proceeds, record the gap in the artifact manifest,
    and file a `uno-maintain` intake for the missing core component (with the
@@ -226,7 +226,8 @@ Before any artifact leaves the skill:
    `references/deliverables/coded-build.md`. Major findings loop back to the route
    decision (§2).
 3. **Artifact manifest** — one line: fidelity · tools used · PRD link · issue link ·
-   stories built (IDs) and stories deferred (IDs), plus any unresolved check failures
+   stories built (IDs) and stories deferred (IDs) · each new behavior
+   (its interaction note, and what was not checked), plus any unresolved check failures
    and any new `proposed` stories. A Figma spec after a canvas adds the
    detached and unbound counts (`references/deliverables/static-mockup.md`). A coded build adds the `ds check`
    (`check:ds-usage`) result (clean, or escapes by rule). Review's

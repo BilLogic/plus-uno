@@ -258,6 +258,8 @@ try {
   run('/uno-prototype', sMachine);
   const machineTurn = run('<task-notification>subagent done</task-notification>', sMachine);
   assert.equal(machineTurn.agent_message, undefined);
+  const relayed = run('<agent-message from="a1">\nThe report covers uno-prototype.\n</agent-message>', 'relayed-session');
+  assert.equal(relayed.agent_message, undefined);
 
   // 9. Unified CLI adapter (`run.mjs`) handles Cursor, Claude Code, and Codex stdin/stdout.
   const cursorRaw = execFileSync(
