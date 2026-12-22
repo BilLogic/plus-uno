@@ -4,6 +4,7 @@ import { Dialog as UiDialog, DialogViewport, DialogContent } from '@ui-sdk/react
 import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '../../messaging/Dialog';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useOverlaySlot, reportFocusLost, useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, closeDetails } from '@/lib/overlay';
+import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
 import './Modal.scss';
@@ -105,6 +106,9 @@ const Modal = ({
 
     const finalFocus = () => {
         if (sidebarFocusFallback.current?.isConnected) return sidebarFocusFallback.current;
+        // A trigger that went with its row hands over to the row that takes its place.
+        const successor = focusSuccessor(triggerRef.current);
+        if (successor) return successor;
         if (triggerRef.current?.isConnected) return triggerRef.current;
         return undefined;
     };

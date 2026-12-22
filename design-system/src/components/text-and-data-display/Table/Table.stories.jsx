@@ -1,5 +1,6 @@
 import React from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
+import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRowsPlays';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import Table, { TABLE_KINDS } from './Table';
@@ -329,33 +330,22 @@ export const Interactive = {
     },
 };
 
-const RemovableMembers = () => {
-    const [names, setNames] = React.useState(['Jordan Blake', 'Casey Rivera', 'Morgan Lee']);
+const RemovableMembers = ({ asks = false }) => {
+    const { names, removeButton, modal } = useRemovable({ asks });
     return (
-        <Table title="Team members" label="Team members" empty={names.length === 0} emptyState={emptyStateSlot}>
-            <StaticTable
-                headers={['Name', 'Action']}
-                rows={names.map((name) => [
-                    name,
-                    <Button text={`Remove ${name}`} appearance="subtle" spacing="compact" onClick={() => setNames((rest) => rest.filter((other) => other !== name))} />,
-                ])}
-            />
-        </Table>
+        <>
+            <Table title="Team members" label="Members left" empty={names.length === 0} emptyState={emptyStateSlot}>
+                <StaticTable headers={['Name', 'Action']} rows={names.map((name) => [name, removeButton(name)])} />
+            </Table>
+            {modal}
+        </>
     );
 };
 
-/** Removing a row by keyboard keeps focus in the table, and moves it to the empty state box when the last row goes. */
-export const RemoveRows = {
-    render: () => <RemovableMembers />,
-    play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
-        const remove = (name) => canvas.getByRole('button', { name: `Remove ${name}` });
-        remove('Casey Rivera').focus();
-        await userEvent.keyboard('{Enter}');
-        await waitFor(() => expect(remove('Morgan Lee')).toHaveFocus());
-        await userEvent.keyboard('{Enter}');
-        await waitFor(() => expect(remove('Jordan Blake')).toHaveFocus());
-        await userEvent.keyboard('{Enter}');
-        await waitFor(() => expect(canvasElement.querySelector('.plus-table-shell-empty')).toHaveFocus());
-    },
-};
+const removal = { landing: nameCellOf, whenEmpty: (canvas) => canvas.getByRole('region', { name: 'Members left' }) };
+
+/** Removing a row by keyboard: focus goes to the next row's name, never its Remove, and to the empty state when the last row goes. */
+export const RemoveRows = { render: () => <RemovableMembers />, play: removeRowsPlay(removal) };
+
+/** The same after a Modal asks first. */
+export const RemoveRowsAfterModal = { render: () => <RemovableMembers asks />, play: removeRowsPlay({ ...removal, asks: true }) };

@@ -349,11 +349,32 @@ const revealFocused = ({ currentTarget: region, target }) => {
     if (top) region.scrollTop += top;
 };
 
-/** The rows people can be on: not a message row, and not one that is leaving. */
-const BODY_ROWS = 'tbody > tr:not([inert], .plus-table-message-row, .plus-table-shell-message-row)';
+/**
+ * Whether the scroll region itself has focus, which it takes when its last row
+ * goes. It needs a name then, even while the table fits.
+ */
+const useHoldsFocus = () => {
+    const [holdsFocus, setHoldsFocus] = useState(false);
+    return [holdsFocus, {
+        onFocus: (event) => {
+            if (event.target === event.currentTarget) setHoldsFocus(true);
+            else revealFocused(event);
+        },
+        onBlur: () => setHoldsFocus(false),
+    }];
+};
+
+/** The rows people can be on: not a message row, not one that is leaving, and not one of a table inside a cell. */
+const BODY_ROWS = ':scope > :is(.plus-table-shell-scroll, .plus-table-scroll) > table > tbody > tr:not([inert], .plus-table-message-row, .plus-table-shell-message-row)';
+
+/** Where focus goes in a row with no control but the one that would remove it. */
+const nameCell = (row) => row.querySelector(':scope > th[scope="row"]') ?? row.cells[0];
 
 /** Where focus goes when no row can take it: the empty state, else the region that held the rows. */
 const withoutRows = (container) => container.querySelector('.plus-table-shell-empty, .plus-table-shell-scroll, .plus-table-scroll');
+
+/** A row that goes hands focus to a neighbor, never to the control that would remove that one too. */
+const ROW_RECOVERY = { items: BODY_ROWS, onto: 'other', name: nameCell, empty: withoutRows };
 
 /**
  * The table shell the Dynamic and Tree tables draw on: table children (consumers pass their own thead/tbody), a
@@ -379,9 +400,11 @@ const withoutRows = (container) => container.querySelector('.plus-table-shell-em
  *   past `maxHeight`), the region takes a tab stop and is a named `region`,
  *   named by the table's label, so it can be scrolled without a pointer. A
  *   table that fits takes neither.
- * - **Focus.** When the row with focus goes away, focus moves to the same
- *   control in the next row, or the previous one at the end, then to the empty
- *   state or the scroll region (`useFocusRecovery`).
+ * - **Focus.** When the row with focus goes away, focus moves to the
+ *   next row, or the previous one at the end, then to the empty state or the
+ *   scroll region (`useFocusRecovery`). It lands on the row's first control
+ *   ahead of the one that had focus, on its menu, or on its name cell, so
+ *   pressing again never removes a second row.
  */
 export const TableShell = ({
     id,
@@ -392,6 +415,7 @@ export const TableShell = ({
     stickyColumn = false,
     maxHeight,
     tableProps,
+    hasRowKeys = true,
     className = '',
     style,
     children,
@@ -429,9 +453,10 @@ export const TableShell = ({
     // table that fits keeps no stray tab stop.
     const scrollRef = useRef(null);
     const overflows = useOverflows(scrollRef, bounded, [showEmptyState, maxHeight]);
-    const named = overflows && Boolean(tableLabel || tableLabelledBy);
+    const [holdsFocus, focusProps] = useHoldsFocus();
+    const named = (overflows || holdsFocus) && Boolean(tableLabel || tableLabelledBy);
     const shellRef = useRef(null);
-    useFocusRecovery(shellRef, { items: BODY_ROWS, empty: withoutRows });
+    useFocusRecovery(shellRef, { ...ROW_RECOVERY, reused: !hasRowKeys });
 
     return (
         <div ref={shellRef} id={id} className={classes} style={style} {...props}>
@@ -449,7 +474,7 @@ export const TableShell = ({
                     aria-label={named ? tableLabel : undefined}
                     aria-labelledby={named && !tableLabel ? tableLabelledBy : undefined}
                     onScroll={tracksScroll ? onScroll : undefined}
-                    onFocus={revealFocused}
+                    {...focusProps}
                     data-scrolled-x={tracksScroll && scrolled.x ? '' : undefined}
                     data-scrolled-y={tracksScroll && scrolled.y ? '' : undefined}
                 >
@@ -490,6 +515,8 @@ TableShell.propTypes = {
     maxHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Props for the `table` element itself: an accessible name, a class a wrapper styles it by */
     tableProps: PropTypes.object,
+    /** `false` when the rows are keyed by their place, so removing one moves the rest up into its element */
+    hasRowKeys: PropTypes.bool,
     className: PropTypes.string,
     style: PropTypes.object,
     /** Table content slot — pass thead/tbody elements
@@ -553,7 +580,8 @@ export const TableBase = ({
     const scrollRef = useRef(null);
     const overflows = useOverflows(scrollRef, false, []);
     const wrapperRef = useRef(null);
-    useFocusRecovery(wrapperRef, { items: BODY_ROWS, empty: withoutRows });
+    const [holdsFocus, focusProps] = useHoldsFocus();
+    useFocusRecovery(wrapperRef, { ...ROW_RECOVERY, reused: true });
 
     return (
         <div
@@ -563,7 +591,7 @@ export const TableBase = ({
             style={style}
             {...props}
         >
-            <div ref={scrollRef} className="plus-table-scroll" tabIndex={overflows ? 0 : undefined} onFocus={revealFocused}>
+            <div ref={scrollRef} className="plus-table-scroll" tabIndex={overflows ? 0 : undefined} role={holdsFocus ? 'region' : undefined} aria-label={holdsFocus && !props['aria-labelledby'] ? (props['aria-label'] ?? 'Table') : undefined} aria-labelledby={holdsFocus ? props['aria-labelledby'] : undefined} {...focusProps}>
                 <table id={id} className={tableClasses}>
                     {headers && headers.length > 0 && (
                         <thead>

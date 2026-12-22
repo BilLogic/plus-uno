@@ -1,6 +1,7 @@
 import React, { StrictMode, useRef } from 'react';
 import { describe, expect, it } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { focusSuccessor } from './focusSuccessor';
 import { useFocusRecovery } from './useFocusRecovery';
 
 const List = ({ names, leaving = [], disabled = [], noButtonFor = [], options, children }) => {
@@ -125,6 +126,99 @@ describe('useFocusRecovery', () => {
         await show(view, <List names={['B']} />);
         await act(async () => { await new Promise((done) => { setTimeout(done, 10); }); });
         expect(document.body).toHaveFocus();
+    });
+
+    it('does nothing for a key still held down after a removal, until it is let go', async () => {
+        await lose('Remove A', <List names={['A', 'B', 'C']} />, <List names={['B', 'C']} />);
+        const next = button('Remove B');
+        expect(fireEvent.keyDown(next, { key: 'Enter', repeat: true })).toBe(false);
+        expect(fireEvent.keyDown(next, { key: 'ArrowDown', repeat: true })).toBe(true);
+        fireEvent.keyUp(next, { key: 'Enter' });
+        expect(fireEvent.keyDown(next, { key: 'Enter', repeat: true })).toBe(true);
+    });
+
+    it('takes the item that filled the gap over the one before it', async () => {
+        await lose('Remove B', <List names={['A', 'B']} />, <List names={['A', 'C']} />);
+        expect(button('Remove C')).toHaveFocus();
+    });
+
+    it('passes over an item that is not shown', async () => {
+        const shown = Element.prototype.checkVisibility;
+        Element.prototype.checkVisibility = function checkVisibility() { return !this.closest('li')?.textContent.includes('B'); };
+        try {
+            await lose('Remove A', <List names={['A', 'B', 'C']} />, <List names={['B', 'C']} />);
+            expect(button('Remove C')).toHaveFocus();
+        } finally {
+            if (shown) Element.prototype.checkVisibility = shown;
+            else delete Element.prototype.checkVisibility;
+        }
+    });
+
+    it('waits for the layer that removed the item to let go of focus', async () => {
+        const layer = <div role="dialog"><button type="button">Confirm</button></div>;
+        const view = render(<List names={['A', 'B']}>{layer}</List>);
+        button('Remove A').focus();
+        button('Confirm').focus();
+        await show(view, <List names={['B']}>{layer}</List>);
+        await act(async () => { await new Promise((done) => { setTimeout(done, 120); }); });
+        expect(button('Confirm')).toHaveFocus();
+        await show(view, <List names={['B']} />);
+        await waitFor(() => expect(button('Remove B')).toHaveFocus());
+    });
+
+    it('tells a closing layer what took the place of its trigger', async () => {
+        const view = render(<List names={['A', 'B']} />);
+        const trigger = button('Remove A');
+        expect(focusSuccessor(trigger)).toBeUndefined();
+        await show(view, <List names={['B']} />);
+        expect(focusSuccessor(trigger)).toBe(button('Remove B'));
+    });
+
+    describe('onto other', () => {
+        const options = { onto: 'other', name: (item) => item.firstElementChild };
+
+        it('lands on the control ahead of the same one', async () => {
+            await lose('Remove A', <List names={['A', 'B']} options={options} />, <List names={['B']} options={options} />);
+            expect(button('Edit B')).toHaveFocus();
+        });
+
+        it('lands on the name when only the same control, or one after it, is there', async () => {
+            await lose('Edit A', <List names={['A', 'B']} options={options} />, <List names={['B']} options={options} />);
+            expect(button('B')).toHaveFocus();
+            act(() => button('B').blur());
+            expect(button('B')).not.toHaveAttribute('tabindex');
+        });
+
+        it('trusts no place in a part with another number of controls', async () => {
+            await lose('Remove A', <List names={['A', 'B']} noButtonFor={['B']} options={options} />, <List names={['B']} noButtonFor={['B']} options={options} />);
+            expect(button('B')).toHaveFocus();
+        });
+    });
+
+    describe('reused elements', () => {
+        const Reused = ({ names, onto = 'other' }) => {
+            const ref = useRef(null);
+            useFocusRecovery(ref, { items: 'li', onto, name: (item) => item.firstElementChild, reused: true });
+            // eslint-disable-next-line react/no-array-index-key
+            return <ul ref={ref}>{names.map((name, index) => <li key={index}><span>{name}</span><span><button type="button">{`Remove ${name}`}</button></span></li>)}</ul>;
+        };
+
+        it('leaves the control that now removes the next item', async () => {
+            await lose('Remove B', <Reused names={['A', 'B', 'C']} />, <Reused names={['A', 'C']} />);
+            expect(button('C')).toHaveFocus();
+        });
+
+        it('tells two items that say the same apart', async () => {
+            const view = render(<Reused names={['A', 'A']} />);
+            screen.getAllByText('Remove A')[0].focus();
+            await show(view, <Reused names={['A']} />);
+            expect(button('A')).toHaveFocus();
+        });
+
+        it('follows an item that only moved up', async () => {
+            await lose('Remove C', <Reused names={['A', 'B', 'C']} />, <Reused names={['B', 'C']} />);
+            expect(button('Remove C')).toHaveFocus();
+        });
     });
 
     it('works in StrictMode, and lets go when the list itself goes', async () => {

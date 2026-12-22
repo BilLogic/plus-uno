@@ -2,6 +2,7 @@ import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { TreeTable } from '@/components';
+import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRowsPlays';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 
 /**
@@ -222,8 +223,8 @@ const RemovableTree = () => {
     );
 };
 
-/** Removing the focused row: focus goes to the next row, the one before at the end, then the table. */
-export const RemoveRows = {
+/** Removing the row with focus: focus goes to the next row, the one before at the end, then the table. */
+export const RemoveFocusedRow = {
     render: () => <RemovableTree />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -235,6 +236,28 @@ export const RemoveRows = {
         await userEvent.keyboard('{Delete}');
         await waitFor(() => expect(row(canvas, 'Ana Ruiz')).toHaveFocus());
         await userEvent.keyboard('{Delete}');
-        await waitFor(() => expect(canvasElement.querySelector('.plus-table-shell-scroll')).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('region', { name: 'Students' })).toHaveFocus());
     }
 };
+
+const RemovableRows = ({ asks = false }) => {
+    const { names, removeButton, modal } = useRemovable({ asks });
+    return (
+        <>
+            <TreeTable
+                label="Students"
+                head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'actions', content: 'Actions' }] }}
+                items={names.map((name) => ({ id: name, cells: [{ content: name }, { content: removeButton(name) }] }))}
+            />
+            {modal}
+        </>
+    );
+};
+
+const removal = { landing: nameCellOf, whenEmpty: (canvas) => canvas.getByRole('region', { name: 'Students' }) };
+
+/** Removing a row from its button: focus goes to the next row's name, never its Remove. */
+export const RemoveRows = { render: () => <RemovableRows />, play: removeRowsPlay(removal) };
+
+/** The same after a Modal asks first. */
+export const RemoveRowsAfterModal = { render: () => <RemovableRows asks />, play: removeRowsPlay({ ...removal, asks: true }) };

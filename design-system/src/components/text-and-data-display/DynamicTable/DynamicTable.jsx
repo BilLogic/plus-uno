@@ -439,6 +439,7 @@ const DynamicTable = ({
             <TableShell
                 footer={footer}
                 empty={isEmptyState}
+                hasRowKeys={visible.every((row) => row.key !== undefined)}
                 stickyHeader={stickyHeader}
                 stickyColumn={isFrozen}
                 maxHeight={maxHeight}
