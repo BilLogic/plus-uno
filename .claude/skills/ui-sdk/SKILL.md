@@ -67,6 +67,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 |---|---|---|
 | `accordion` | `Accordion` | |
 | `autocomplete` | `SearchField` | |
+| `avatar` | `Avatar`, `Tag` | |
 | `button` | `Button` | |
 | `calendar` | `Calendar`, `DatePicker` | |
 | `carousel` | `Carousel` | |
@@ -204,7 +205,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Filter content | `FilterButton`, `FilterMenu` |
 | Type text, a number or a password | `TextField`, `TextArea` |
 | Search with suggestions | `SearchField` |
-| Edit text where it is read | `InlineEdit` |
+| Edit text where it is read | `InlineEdit` for one line, `TextArea` with `appearance="subtle"` for more |
 | Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
 | Enter several values as tags | `TagInput` |
 | Enter a one-time code | `OneTimeCode` |
@@ -252,7 +253,6 @@ differs from the rest of its component's.
 | ui-sdk component | Use |
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
-| `avatar` | `Avatar`, written by hand |
 | `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |

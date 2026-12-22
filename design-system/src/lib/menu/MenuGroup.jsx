@@ -1,4 +1,4 @@
-import React, { cloneElement, createContext, useCallback, useContext, useId, useMemo, useRef } from 'react';
+import React, { cloneElement, createContext, useContext, useEffect, useId, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import {
@@ -9,9 +9,10 @@ import {
     MenuRadioGroup,
     MenuRadioItem,
 } from '@ui-sdk/react/menu';
-import { mergeProps } from '@ui-sdk/react/primitive';
+import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import ClippedTooltip from '../ClippedTooltip';
 import { useAgentLayer } from '../agentLayer';
+import { menuGroup } from './menuGroupBehavior';
 import './MenuGroup.scss';
 
 /**
@@ -31,40 +32,54 @@ MenuRowsProvider.propTypes = { children: PropTypes.node };
 /** The chosen value of a `Section` that is a radio group, so a radio row can report if it is chosen. */
 const RadioValueContext = createContext(undefined);
 
-/**
- * Arrow-key navigation for a standalone `MenuGroup`'s items: ArrowDown and
- * ArrowUp move focus between enabled items and wrap at the ends. Inside a
- * DropdownMenu ui-sdk does this. Every enabled item is still a tab stop.
- */
-const RovingContext = createContext(null);
+/** The behavior of the standalone `MenuGroup` around a row, or null. */
+const GroupContext = createContext(null);
 
-function useRoving() {
-    return useContext(RovingContext);
-}
+const StandaloneGroup = ({ element }) => {
+    const group = usePrimitive(menuGroup, {});
+    const root = usePart(group, 'root', {}, { render: element });
+    return <GroupContext.Provider value={group}>{root}</GroupContext.Provider>;
+};
+
+StandaloneGroup.propTypes = { element: PropTypes.element.isRequired };
+
+const GroupRow = ({ group, element, disabled, custom, passed }) => {
+    // A row that turns disabled hands the tab stop on, which the group can't see from its own state.
+    useEffect(() => { group.api.roving.check(); }, [group, disabled]);
+    return usePart(group, 'item', { value: useId(), disabled, custom }, { ...passed, render: element });
+};
+
+GroupRow.propTypes = {
+    group: PropTypes.object.isRequired,
+    element: PropTypes.element.isRequired,
+    disabled: PropTypes.bool,
+    custom: PropTypes.bool,
+    passed: PropTypes.object,
+};
+
+/**
+ * Joins a standalone row to its `MenuGroup`, which gives the row its tab stop
+ * and keys. The Tooltip around a row clones its handlers and ref onto this
+ * component, which passes them on to the row's element.
+ */
+const StandaloneRow = ({ element, disabled, custom = false, ...passed }) => {
+    const group = useContext(GroupContext);
+    if (!group) return cloneElement(element, mergeProps(passed, element.props));
+    return <GroupRow group={group} element={element} disabled={disabled} custom={custom} passed={passed} />;
+};
+
+StandaloneRow.propTypes = {
+    element: PropTypes.element.isRequired,
+    disabled: PropTypes.bool,
+    /** The element is the caller's own and may hold the control that takes focus. */
+    custom: PropTypes.bool,
+};
 
 /**
  * MenuGroup: the scrollable list a menu's sections sit in.
  */
 export const MenuGroup = ({ spacing = 'default', maxHeight, maxWidth, minWidth, testId, className, children, ...props }) => {
     const inMenu = useContext(MenuRowsContext);
-    const itemsRef = useRef([]);
-
-    const register = useCallback((node) => {
-        if (node && !itemsRef.current.includes(node)) itemsRef.current.push(node);
-        return () => {
-            itemsRef.current = itemsRef.current.filter((n) => n !== node);
-        };
-    }, []);
-
-    const moveFocus = useCallback((fromNode, delta) => {
-        const items = itemsRef.current.filter((n) => n && !n.disabled && n.getAttribute('aria-disabled') !== 'true');
-        const index = items.indexOf(fromNode);
-        if (index === -1 || items.length === 0) return;
-        const next = items[(index + delta + items.length) % items.length];
-        next.focus();
-    }, []);
-
-    const context = useMemo(() => ({ register, moveFocus }), [register, moveFocus]);
     const classes = clsx('plus-menu-group', 'plus-menu-group--' + spacing, className);
     const style = { maxHeight, maxWidth, minWidth };
 
@@ -77,11 +92,11 @@ export const MenuGroup = ({ spacing = 'default', maxHeight, maxWidth, minWidth, 
     }
 
     return (
-        <RovingContext.Provider value={context}>
+        <StandaloneGroup element={(
             <div role="menu" data-testid={testId} className={classes} style={style} {...props}>
                 {children}
             </div>
-        </RovingContext.Provider>
+        )} />
     );
 };
 
@@ -173,7 +188,7 @@ ItemRow.propTypes = {
  */
 const ItemTooltip = ({ label, children }) => (
     <ClippedTooltip text={typeof label === 'string' ? label : ''} placement="right">
-        {({ measureRef, truncated }) => children(measureRef, truncated)}
+        {({ measureRef }) => children(measureRef)}
     </ClippedTooltip>
 );
 
@@ -181,19 +196,6 @@ ItemTooltip.propTypes = {
     label: PropTypes.node,
     children: PropTypes.func.isRequired,
 };
-
-function useRovingHandlers(roving) {
-    return useCallback((event) => {
-        if (!roving) return;
-        if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            roving.moveFocus(event.currentTarget, 1);
-        } else if (event.key === 'ArrowUp') {
-            event.preventDefault();
-            roving.moveFocus(event.currentTarget, -1);
-        }
-    }, [roving]);
-}
 
 /**
  * Gives a row its agent layer. The Tooltip around a row clones its handlers and
@@ -283,8 +285,6 @@ const partPropsOf = (row, extra) => ({
 /** ButtonItem: a menu row that performs an action. */
 export const ButtonItem = (props) => {
     const inMenu = useContext(MenuRowsContext);
-    const roving = useRoving();
-    const onKeyDown = useRovingHandlers(roving);
     const {
         elemBefore, elemAfter, description, isSelected, testId, className, children, ...others
     } = props;
@@ -314,22 +314,22 @@ export const ButtonItem = (props) => {
     return (
         <ItemTooltip label={children}>
             {(labelRef) => (
-                <button
-                    type="button"
-                    ref={(node) => roving?.register(node)}
-                    role="menuitem"
-                    disabled={disabled || undefined}
-                    aria-disabled={disabled || undefined}
-                    aria-current={isSelected || undefined}
-                    onClick={onClick}
-                    onKeyDown={onKeyDown}
-                    data-keep-open={row.keepOpen}
-                    data-testid={testId}
-                    className={classes}
-                    {...rest}
-                >
-                    <ItemRow elemBefore={elemBefore} elemAfter={elemAfter} description={description} labelRef={labelRef}>{children}</ItemRow>
-                </button>
+                <StandaloneRow disabled={disabled} element={(
+                    <button
+                        type="button"
+                        role="menuitem"
+                        disabled={disabled || undefined}
+                        aria-disabled={disabled || undefined}
+                        aria-current={isSelected || undefined}
+                        onClick={onClick}
+                        data-keep-open={row.keepOpen}
+                        data-testid={testId}
+                        className={classes}
+                        {...rest}
+                    >
+                        <ItemRow elemBefore={elemBefore} elemAfter={elemAfter} description={description} labelRef={labelRef}>{children}</ItemRow>
+                    </button>
+                )} />
             )}
         </ItemTooltip>
     );
@@ -355,8 +355,6 @@ ButtonItem.propTypes = rowPropTypes;
 /** LinkItem: a menu row that navigates. */
 export const LinkItem = (props) => {
     const inMenu = useContext(MenuRowsContext);
-    const roving = useRoving();
-    const onKeyDown = useRovingHandlers(roving);
     const {
         href, elemBefore, elemAfter, description, isSelected, testId, className, children, ...others
     } = props;
@@ -392,22 +390,21 @@ export const LinkItem = (props) => {
     return (
         <ItemTooltip label={children}>
             {(labelRef) => (
-                <a
-                    href={disabled ? undefined : href}
-                    ref={(node) => roving?.register(node)}
-                    role="menuitem"
-                    aria-disabled={disabled || undefined}
-                    aria-current={isSelected || undefined}
-                    tabIndex={disabled ? -1 : undefined}
-                    onClick={onClick}
-                    onKeyDown={onKeyDown}
-                    data-keep-open={row.keepOpen}
-                    data-testid={testId}
-                    className={classes}
-                    {...rest}
-                >
-                    <ItemRow elemBefore={elemBefore} elemAfter={elemAfter} description={description} labelRef={labelRef}>{children}</ItemRow>
-                </a>
+                <StandaloneRow disabled={disabled} element={(
+                    <a
+                        href={disabled ? undefined : href}
+                        role="menuitem"
+                        aria-disabled={disabled || undefined}
+                        aria-current={isSelected || undefined}
+                        onClick={onClick}
+                        data-keep-open={row.keepOpen}
+                        data-testid={testId}
+                        className={classes}
+                        {...rest}
+                    >
+                        <ItemRow elemBefore={elemBefore} elemAfter={elemAfter} description={description} labelRef={labelRef}>{children}</ItemRow>
+                    </a>
+                )} />
             )}
         </ItemTooltip>
     );
@@ -418,8 +415,6 @@ LinkItem.propTypes = { ...rowPropTypes, href: PropTypes.string.isRequired };
 /** CustomItem: a menu row rendered through a caller's own component, for a row that isn't a button or a link. */
 export const CustomItem = (props) => {
     const inMenu = useContext(MenuRowsContext);
-    const roving = useRoving();
-    const onKeyDown = useRovingHandlers(roving);
     const {
         component: Component, elemBefore, elemAfter, description, isSelected, testId, className, children, ...others
     } = props;
@@ -463,50 +458,27 @@ export const CustomItem = (props) => {
     // wrapped in a plain, unstyled `menuitem` so the parent `menu` still sees an allowed
     // child. The row's own look goes on `Component` itself: it is the visible, clickable
     // box, and a native control like `button` paints its own opaque background otherwise.
-    //
-    // A plain `div` row is not a control, so it takes a tab stop only while its label
-    // is clipped, to make the Tooltip reachable by keyboard.
+    const isWrapped = Tag !== 'div';
+    const rowOf = (labelRef) => (
+        <Tag
+            role={isWrapped ? undefined : 'menuitem'}
+            aria-disabled={disabled || undefined}
+            aria-current={isSelected || undefined}
+            onClick={onClick}
+            data-testid={testId}
+            className={classes}
+            {...rest}
+        >
+            <ItemRow elemBefore={elemBefore} elemAfter={elemAfter} description={description} labelRef={labelRef}>{children}</ItemRow>
+        </Tag>
+    );
     return (
         <ItemTooltip label={children}>
-            {(labelRef, truncated) => {
-                const body = (
-                    <ItemRow elemBefore={elemBefore} elemAfter={elemAfter} description={description} labelRef={labelRef}>{children}</ItemRow>
-                );
-                if (Tag !== 'div') {
-                    return (
-                        <div role="menuitem">
-                            <Tag
-                                ref={(node) => roving?.register(node)}
-                                aria-disabled={disabled || undefined}
-                                aria-current={isSelected || undefined}
-                                onClick={onClick}
-                                onKeyDown={onKeyDown}
-                                data-testid={testId}
-                                className={classes}
-                                {...rest}
-                            >
-                                {body}
-                            </Tag>
-                        </div>
-                    );
-                }
-                return (
-                    <Tag
-                        ref={(node) => roving?.register(node)}
-                        role="menuitem"
-                        tabIndex={truncated && !disabled ? 0 : undefined}
-                        aria-disabled={disabled || undefined}
-                        aria-current={isSelected || undefined}
-                        onClick={onClick}
-                        onKeyDown={onKeyDown}
-                        data-testid={testId}
-                        className={classes}
-                        {...rest}
-                    >
-                        {body}
-                    </Tag>
-                );
-            }}
+            {(labelRef) => (
+                isWrapped
+                    ? <div role="menuitem"><StandaloneRow custom disabled={disabled} element={rowOf(labelRef)} /></div>
+                    : <StandaloneRow disabled={disabled} element={rowOf(labelRef)} />
+            )}
         </ItemTooltip>
     );
 };
