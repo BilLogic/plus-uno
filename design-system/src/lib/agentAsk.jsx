@@ -44,6 +44,8 @@ const Question = ({ step, signal, onAnswered }) => {
                 onClose={() => answer(false)}
                 secondaryButton={{ text: 'Cancel', onClick: () => answer(false) }}
                 primaryButton={{ text: 'Allow', onClick: () => answer(true) }}
+                // Solid, unlike other Modals: this one can lie over an open Modal, whose text would show through.
+                style={{ backgroundColor: 'var(--ds-surface-overlay)' }}
                 data-agent-hidden=""
             >
                 <WhenGone onGone={onGone}>{`${step.confirm}.`}</WhenGone>
