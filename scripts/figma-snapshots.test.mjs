@@ -101,6 +101,12 @@ test('the component snapshot is held to the same file key — when it carries on
   assert.deepEqual(failures(sound(), OPTS), []);
 });
 
+test('a variables snapshot that names no Figma file is a finding', () => {
+  const files = sound();
+  delete files.variables.figmaFileKey;
+  assert.match(failures(files, OPTS).join(), /figmaFileKey is undefined, not this/);
+});
+
 test('names stored out of order are a finding, naming the collection and the first one', () => {
   const files = sound();
   files.variables.collections.a.variables = ['y', 'x'];

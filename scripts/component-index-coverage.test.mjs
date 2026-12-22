@@ -9,8 +9,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
-import { absentFromIndex } from './generate-knowledge-components.js';
+import { absentFromIndex, exportedComponents } from './generate-knowledge-components.js';
 
 const BARREL = `
 export { default as Button } from './buttons/Button';
@@ -36,6 +37,11 @@ test('a component the index drops is named, whichever form its line took', () =>
   for (const [line, name] of [[0, 'Card'], [1, 'Table'], [2, 'Button'], [3, 'Scale']]) {
     assert.deepEqual(absentFromIndex(BARREL, INDEX.filter((_, i) => i !== line).join('\n')), [name]);
   }
+});
+
+test('the reading reaches the real barrel, so leaving nothing out is never an empty list', () => {
+  const barrel = fs.readFileSync(new URL('../design-system/src/components/index.js', import.meta.url), 'utf8');
+  assert.ok(exportedComponents(barrel).length > 40);
 });
 
 test('a mention in prose does not count as a listing', () => {

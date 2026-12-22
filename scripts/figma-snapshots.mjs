@@ -118,7 +118,7 @@ export function failures(files, opts) {
     );
   }
 
-  if (variables?.figmaFileKey && variables.figmaFileKey !== fileKey) {
+  if (variables && variables.figmaFileKey !== fileKey) {
     found.push(
       `figma-variables-snapshot.json: figmaFileKey is ${variables.figmaFileKey}, not this ` +
         `library's ${fileKey}. A variable name only means anything inside its own file.`,
@@ -132,7 +132,7 @@ export function failures(files, opts) {
     (n, c) => n + (c.variables?.length ?? 0),
     0,
   );
-  if (variables?.totalVariables !== undefined && variables.totalVariables !== counted) {
+  if (variables && variables.totalVariables !== counted) {
     found.push(
       `figma-variables-snapshot.json: says ${variables.totalVariables} variables, contains ` +
         `${counted}. One of the two was edited without the other.`,

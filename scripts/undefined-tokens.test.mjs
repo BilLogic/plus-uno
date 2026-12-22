@@ -169,6 +169,10 @@ test('uses and bare are judged apart, and a new name is said once', () => {
 
 /* ------------------------------------------------------------- the corpus */
 
+test('the record holds no bare use, so none can be excused by adding it there', () => {
+  assert.equal(openRatchet({ file: 'scripts/baselines/undefined-token-baseline.json', set: 'bare' }).entries.size, 0);
+});
+
 test('a property no file defines is a finding; only the runtime properties ui-sdk sets are external', () => {
   const { undefinedTokens } = audit([file('docs.jsx', 'const c = "calc(var(--spacing)*4) var(--anchor-width)";')]);
   assert.deepEqual(Object.keys(undefinedTokens), ['--spacing']);

@@ -123,19 +123,21 @@ Regenerate: \`npm run generate:agent\`
   return doc;
 }
 
+/** Component names a barrel exports: every live `default as X` in its source. */
+export const exportedComponents = (barrel) => [...stripComments(barrel).matchAll(/default\s+as\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
+
 /**
- * The components a barrel exports (every live `default as X`) that an index
- * does not list. It reads the barrel's text rather than `readBarrel`, so a
- * regression in that reader cannot hide the components it drops.
+ * The components a barrel exports that an index does not list. It reads the
+ * barrel's text rather than `readBarrel`, so a regression in that reader
+ * cannot hide the components it drops.
  *
  * @param {string} barrel the barrel's source
  * @param {string} index the rendered index
  * @returns {string[]}
  */
 export function absentFromIndex(barrel, index) {
-  const exported = [...stripComments(barrel).matchAll(/default\s+as\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
   // A container or Table is listed in the Containers section, in a row or a line that links its page.
-  return exported.filter((name) => !new RegExp(`^- (\\[${name}\\]\\(|${name} — )|^(?:\\|[^|\\n]*\\|\\s*)?\\[\\x60${name}\\x60\\]\\(`, 'm').test(index));
+  return exportedComponents(barrel).filter((name) => !new RegExp(`^- (\\[${name}\\]\\(|${name} — )|^(?:\\|[^|\\n]*\\|\\s*)?\\[\\x60${name}\\x60\\]\\(`, 'm').test(index));
 }
 
 function main() {
