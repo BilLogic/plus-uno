@@ -142,7 +142,7 @@ export const Tutor = {
     },
 };
 
-/** At 768 the side column moves under the main one, so each takes the page's width. */
+/** At 768 the page is one column with Next 5 days right under Next session; at 1280 the side column sits beside the main one. */
 export const TestColumnsStackTablet = {
     name: 'Test: columns stack at 768',
     tags: ['!dev'],
@@ -156,14 +156,21 @@ export const TestColumnsStackTablet = {
         if (navigator.userAgent.includes('jsdom')) return;
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
-        const columns = [...canvasElement.querySelector('.plus-home-columns').children];
-        const [main, side] = columns.map((column) => () => column.getBoundingClientRect());
+        const nextSession = () => canvas.getByTestId('next-session-card').getBoundingClientRect();
+        const nextDays = () => canvas.getByTestId('next-5-days').getBoundingClientRect();
+        const toDo = () => canvas.getByRole('heading', { level: 2, name: 'To do' }).getBoundingClientRect();
         await withTestViewport(768, 1024, async () => {
-            await waitFor(() => expect(side().top).toBeGreaterThanOrEqual(main().bottom));
-            await waitFor(() => expect(Math.abs(side().width - main().width)).toBeLessThan(1));
+            await waitFor(() => expect(nextDays().top).toBeGreaterThanOrEqual(nextSession().bottom));
+            await waitFor(() => expect(nextDays().bottom).toBeLessThanOrEqual(toDo().top));
+            await waitFor(() => expect(Math.abs(nextDays().width - nextSession().width)).toBeLessThan(1));
+            for (const tile of canvas.getByTestId('next-5-days').querySelectorAll('.plus-home-day-tile')) {
+                await expect(tile.getBoundingClientRect().right).toBeLessThanOrEqual(nextDays().right);
+                await expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth);
+            }
         });
         await withTestViewport(1280, 800, async () => {
-            await waitFor(() => expect(side().left).toBeGreaterThanOrEqual(main().right));
+            await waitFor(() => expect(nextDays().left).toBeGreaterThanOrEqual(nextSession().right));
+            await waitFor(() => expect(Math.abs(nextDays().top - nextSession().top)).toBeLessThan(1));
         });
     },
 };
