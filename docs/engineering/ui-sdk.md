@@ -23,7 +23,7 @@ underneath wherever it has the behavior. Take the first that fits:
    and each ui-sdk component to it, and `npm run ds -- find "<need>"` finds it by
    words. Use it through its props. `npm run ds -- get <Name> --section behavior`
    says what it runs on; a few, like `Pagination`, are written by hand.
-2. **`@ui-sdk/react` has the component and PLUS has no twin for it.** Import it
+2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
    directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
 3. **Neither has it.** Build a ui-sdk primitive from `@ui-sdk/core` behaviors,
@@ -73,7 +73,7 @@ the two large files by heading.
 
 | The skill says | In PLUS |
 |---|---|
-| Install the packages | Both are installed. A new version arrives in its own pull request (§ Updating ui-sdk) |
+| Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
 | Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |

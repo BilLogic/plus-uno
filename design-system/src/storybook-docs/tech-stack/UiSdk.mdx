@@ -13,13 +13,13 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 
 <FoundationSection title="What it is for">
 
-`@ui-sdk/react` and `@ui-sdk/core` (in beta, requiring React 19) supply open and closed state, focus management, keyboard navigation, ARIA roles, drag and an agent layer. PLUS styles ui-sdk's components and their state with `--ds-*` tokens. Each new version arrives in its own pull request and is checked before it merges.
+`@ui-sdk/react` and `@ui-sdk/core` (in beta, requiring React 19) supply open and closed state, focus management, keyboard navigation, ARIA roles, drag and an agent layer. PLUS styles ui-sdk's components and their state with `--ds-*` tokens. Take each new version in a pull request of its own, and check it before it merges.
 
 </FoundationSection>
 
 <FoundationSection title="What wraps it">
 
-Every interactive PLUS component runs on ui-sdk. Each line names the component, then the ui-sdk component under it.
+Interactive PLUS components run on ui-sdk, apart from the few written by hand. Each line names the component, then the ui-sdk component under it.
 
 - **Buttons.** <DocsLink id="components-buttons-button">Button</DocsLink>, <DocsLink id="components-buttons-icon-button">Icon button</DocsLink>, <DocsLink id="components-buttons-link-button">Link button</DocsLink>, <DocsLink id="components-buttons-link-icon-button">Link icon button</DocsLink>, <DocsLink id="components-buttons-close-button">Close button</DocsLink> and <DocsLink id="components-buttons-filter-button">Filter button</DocsLink> on `@ui-sdk/react/button`, and a Button that stays pressed on `@ui-sdk/react/toggle`.
 - **Fields.** <DocsLink id="components-forms-and-inputs-text-field">Text field</DocsLink> on `@ui-sdk/react/input`, with `@ui-sdk/react/number-input` for numbers and `@ui-sdk/react/password-input` for passwords; <DocsLink id="components-forms-and-inputs-text-area">Text area</DocsLink> on `@ui-sdk/react/textarea`; <DocsLink id="components-forms-and-inputs-search-field">Search field</DocsLink> on `@ui-sdk/react/input`, or `@ui-sdk/react/autocomplete` when it suggests; <DocsLink id="components-forms-and-inputs-one-time-code">One-time code</DocsLink> on `@ui-sdk/react/otp-input`; <DocsLink id="components-forms-and-inputs-fieldset">Fieldset</DocsLink> on `@ui-sdk/react/field`, as does the frame every field shares; <DocsLink id="components-forms-and-inputs-rich-text-editor">Rich text editor</DocsLink> on `@ui-sdk/react/toolbar` for its row of buttons.

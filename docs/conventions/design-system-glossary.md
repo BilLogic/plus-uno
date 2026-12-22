@@ -255,7 +255,7 @@ The name for an on or off **State**: ui-sdk's bare `disabled`, `readOnly`, `requ
 _Avoid_: `is…` names like `isDisabled`, `isOpen` or `isChecked`
 
 **ui-sdk**:
-The behavior, drag and agent layer (`@ui-sdk/react`, `@ui-sdk/core`) under every interactive **PLUS component** and all drag, used directly where no **Twin** exists (ADR-055).
+The behavior, drag and agent layer (`@ui-sdk/react`, `@ui-sdk/core`) that interactive **PLUS component**s and drag build on, used directly where no **PLUS component** exists (ADR-055).
 _Avoid_: Bootstrap or React-Bootstrap as a precedent; PLUS ships neither (ADR-042)
 
 **Base UI**:
