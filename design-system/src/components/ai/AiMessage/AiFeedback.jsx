@@ -62,7 +62,7 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
 
     return (
         <div className={['plus-ai-feedback', className].filter(Boolean).join(' ')}>
-            <div role="group" aria-label="Rate this answer" data-agent-confirm="Rates this answer in the person's name" className="plus-ai-feedback__buttons">
+            <div role="group" aria-label="Rate this answer" data-agent-confirm="Rates this answer in your name" className="plus-ai-feedback__buttons">
                 <IconButton
                     icon={thumb('up', rating === 'up')}
                     label="Good answer"

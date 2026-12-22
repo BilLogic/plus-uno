@@ -6,7 +6,7 @@ FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's
 
 **Import:** `import { FooterActions } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Modal (`ds guide modal`)
+**Used in:** Card (`ds guide card`); Modal (`ds guide modal`); Modal (`ds guide modal`); Modal (`ds guide modal`)
 
 **Governed by:** Common actions (`ds guide common-actions`)
 

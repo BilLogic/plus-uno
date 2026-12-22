@@ -46,8 +46,14 @@
  * the last tag and wraps with them.
  */
 .plus-tag-input__content--expanded {
+    /* Room for a tag's focus ring and its gap, which the scroll would clip. The margin takes it back. */
+    --plus-tag-input-ring-room: calc(2 * var(--focus-ring-width));
+
     flex-wrap: wrap;
-    max-height: var(--plus-tag-input-max-height);
+    width: calc(100% + 2 * var(--plus-tag-input-ring-room));
+    max-height: calc(var(--plus-tag-input-max-height) + 2 * var(--plus-tag-input-ring-room));
+    margin: calc(-1 * var(--plus-tag-input-ring-room));
+    padding: var(--plus-tag-input-ring-room);
     overflow-y: auto;
 
     .plus-tag-input__tags {

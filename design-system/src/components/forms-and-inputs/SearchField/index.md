@@ -26,7 +26,9 @@ Use `SearchField` to find a record by typing. In `active` and `basic` modes, mat
 
 In `focused`, pass `recent` (a list of strings) for the searches shown on focus while the field is empty, and `results` (groups of `{ value, label, count?, items }`) for the matches; feed `results` from `onResults` or filter your own rows. A `SearchFieldAction` child, whose `onSelect` receives the text, adds one last row such as "Create student". Matches appear in the panel only in `focused` mode.
 
-`name` is the input's form key: a plain form submits the text under it.
+`name` is the input's form key: a plain form submits the text under it, and resetting the form brings back `defaultValue`.
+
+`loadResults` gets a `signal` that aborts when newer text or another scope replaces the request. Pass it to `fetch`.
 
 `isCollapsible` starts the field as an icon button (`defaultOpen` starts it open). Default strings can be overridden via `clearLabel` ("Clear search"), `panelLabel` ("Suggestions"), `recentLabel` ("Recent searches"), `noMatchesLabel` ("No matches for") and `seeAllLabel` ("See all results for").
 
@@ -108,7 +110,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | Key | What it does |
 | --- | --- |
-| Esc | Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. In `focused`, an open panel closes first and keeps the text; the next Esc clears. |
+| Esc | Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. An open panel closes first and keeps the text; the next Esc clears. |
 | Enter | In `basic`, runs `onSearch` with the text (or chooses the highlighted suggestion). In `focused`, chooses the highlighted row; with no row highlighted, runs `onSearch` when there is text. |
 | Arrow down and up | Inside the scope list, move and choose. In `focused` or when `suggestions` are open, open the panel and move through its rows. |
 | Tab | In `focused`, leaves the field and closes the panel; the panel is not a tab stop. |
@@ -141,7 +143,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `value` | string | — | The search text, when the caller holds it. Pair with `onValueChange`. |
 | `defaultValue` | string | `''` | Starting text when the field holds its own. |
 | `onValueChange` | func | — | `(text)`: called on every edit, on Esc and on the clear button. |
-| `loadResults` | func | — | `(text, { offset, limit, scope })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing) and after a short pause in typing; an older answer never replaces a newer one. `scope` is sent when `scopes` is set. |
+| `loadResults` | func | — | `(text, { offset, limit, scope, signal })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing), at once for a new scope, and after a short pause in typing. `signal` aborts when a newer request replaces this one: pass it to `fetch`. `scope` is sent when `scopes` is set. |
 | `onResults` | func | — | `({ results, total })`: called with each answer of `loadResults`. |
 | `onSearch` | func | — | `(text)`: the search to run. Called on Enter in `basic`, and on Enter or the "See all" row in `focused`. |
 | `results` | arrayOf | — | `focused` panel: groups of matches, `{ value, label, count?, items: [{ value, label, description?, icon? }] }`. Feed it from `onResults`, or filter your own rows. |
@@ -180,7 +182,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/autocomplete`, `react/field`, `react/input`. Composes: `Icon`, `IconButton`, `Select`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`. Composes: `Icon`, `IconButton`, `Select`.
 Agent layer `search-panel`: state `open`, `rows`; actions `choose`.
 States: `isLoading`, `defaultOpen`, `disabled`.
 Events: `onValueChange`, `onResults`, `onSearch`, `onSelect`, `onScopeChange`.
