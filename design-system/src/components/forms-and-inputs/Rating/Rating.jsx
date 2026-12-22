@@ -69,10 +69,6 @@ const Rating = ({
         return () => clearTimeout(timer);
     }, [staggering, numericValue]);
 
-    const handleValueChange = (next, details) => {
-        onValueChange?.(next, details);
-    };
-
     // The icon fills every star up to the score; ARIA reports the one that is checked.
     const renderStar = ({ className: itemClass, style: itemStyle, ...item }, { index, disabled: off }) => {
         const selected = numericValue >= index;
@@ -115,7 +111,7 @@ const Rating = ({
                 id={fieldId}
                 name={name}
                 value={checkedValue}
-                onValueChange={handleValueChange}
+                onValueChange={onValueChange}
                 disabled={disabled}
                 required={required}
                 // A hover tints the one star under the pointer; it does not fill the stars before it.

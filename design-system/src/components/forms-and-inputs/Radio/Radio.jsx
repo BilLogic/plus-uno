@@ -80,10 +80,7 @@ const Radio = ({
     });
 
     const handleValueChange = (nextStr, details) => {
-        const nextChecked = nextStr !== null;
-        onCheckedChange?.(nextChecked, details);
-        if (nextChecked) {
-        }
+        onCheckedChange?.(nextStr !== null, details);
     };
 
     const wrapperClasses = [

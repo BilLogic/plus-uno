@@ -69,10 +69,6 @@ const SegmentedControl = ({
     }
     if (!label) warn('`label` names the group for assistive technology; pass it.');
 
-    const handleValueChange = (next, details) => {
-        onValueChange?.(next, details);
-    };
-
     const renderSegment = (option) => {
         const glyph = option.icon
             ? <span className="plus-segmented-control__icon">{typeof option.icon === 'string' ? <Icon name={option.icon} /> : option.icon}</span>
@@ -98,7 +94,7 @@ const SegmentedControl = ({
         <SdkSegmentedControl
             value={value}
             defaultValue={value === undefined ? defaultValue ?? options.find((o) => !isOff(o))?.value : undefined}
-            onValueChange={handleValueChange}
+            onValueChange={onValueChange}
             disabled={disabled}
             aria-label={label}
             className={clsx(

@@ -7,10 +7,10 @@ import Checkbox from './Checkbox';
 import Fieldset from '../Fieldset';
 
 describe('Checkbox', () => {
-    it('supports controlled and uncontrolled state, onCheckedChange, and the deprecated onChange payload', async () => {
+    it('supports controlled and uncontrolled state and onCheckedChange', async () => {
         const user = userEvent.setup();
         const onCheckedChange = vi.fn();
-        const onLegacyChange = vi.fn();
+        const onOtherChange = vi.fn();
 
         const Controlled = () => {
             const [val, setVal] = useState(false);
@@ -40,7 +40,7 @@ describe('Checkbox', () => {
                     readOnly={false}
                     required
                     invalid
-                    onCheckedChange={onLegacyChange}
+                    onCheckedChange={onOtherChange}
                 />
             </>
         );
@@ -54,7 +54,7 @@ describe('Checkbox', () => {
         expect(legacy).toHaveAttribute('aria-invalid', 'true');
         expect(legacy).toHaveAttribute('aria-required', 'true');
         await user.click(legacy);
-        expect(onLegacyChange).toHaveBeenCalledWith(true, expect.anything());
+        expect(onOtherChange).toHaveBeenCalledWith(true, expect.anything());
     });
 
     it('supports form submit, required blocking, reset, invalid, and readOnly focus without change', async () => {

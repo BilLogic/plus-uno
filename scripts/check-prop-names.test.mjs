@@ -186,10 +186,57 @@ test('an object imported from another file is read there, and named there once',
   assert.deepEqual(uses(`${select}import { base } from './gone';\nimport { other } from 'other';\nexport default () => <Select {...base} {...other} />;`), []);
 });
 
-test('a name only one prop ever had fails as any object key', () => {
-  assert.deepEqual(uses('prototypes/a/src/App.jsx', "import { Table } from '@/components';\n<Table kind=\"tree\" tableProps={{ defaultExpandedIds: ['a'] }} />;"), [
-    '2 `TreeTable` no longer takes `defaultExpandedIds`: name it `defaultExpanded`',
-  ]);
+test('a name only one prop ever had fails in an object handed to a PLUS component', () => {
+  const tree = '`TreeTable` no longer takes `defaultExpandedIds`: name it `defaultExpanded`';
+  const table = "import { Table } from '@/components';\n";
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${table}<Table kind="tree" tableProps={{ defaultExpandedIds: ['a'] }} />;`), [`2 ${tree}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${table}const rows = { defaultExpandedIds: ['a'] };\n<Table kind="tree" tableProps={rows} />;`), [`2 ${tree}`]);
+  assert.deepEqual(uses('prototypes/a/src/App.jsx', `${table}const all = { tableProps: { defaultExpandedIds: ['a'] } };\n<Table {...all} />;`), [`2 ${tree}`]);
+  assert.deepEqual(uses('design-system/src/components/x/Table/Table.stories.jsx', `${table}export default { component: Table };\nexport const A = { args: { tableProps: { defaultExpandedIds: ['a'] } } };`), [`3 ${tree}`]);
+  const files = { 'prototypes/a/src/rows.js': "export const rows = { defaultExpandedIds: ['a'] };\n" };
+  assert.deepEqual(
+    renamedUses({ path: 'prototypes/a/src/App.jsx', text: `${table}import { rows } from './rows';\n<Table tableProps={rows} />;` }, (file) => files[file] ?? null).map((f) => [f.file, f.message]),
+    [['prototypes/a/src/rows.js', tree]],
+  );
+});
+
+test('the same names in state, a destructure or another library\'s props pass', () => {
+  const head = "import { Table, Select } from '@/components';\nimport { Grid } from 'other';\n";
+  for (const code of [
+    'const s = { expandedIds: [], isMulti: true };',
+    'const { expandedIds: open, isMulti: many } = s;',
+    'save({ alwaysOpen: true, onSetPage: go });',
+    '<Grid view={{ expandedIds: [] }} isMulti />;',
+    '<div data={{ isMulti: true }} />;',
+    '<Table rows={rows.map((row) => pick(row, { isMulti: true }))} />;',
+  ]) assert.deepEqual(uses('prototypes/a/src/App.jsx', `${head}${code}`), [], code);
+});
+
+test('a wrapper that takes its props whole is held to the same names; one it reads itself is not', () => {
+  const at = 'prototypes/a/src/App.jsx';
+  const head = "import { Select } from '@/components';\n";
+  for (const wrapper of [
+    'const Held = (props) => <Select {...props} />;',
+    'const Held = props => <Select {...props} />;',
+    'function Held(props) { return <Select {...props} />; }',
+    'const Held = forwardRef((props, ref) => <Select ref={ref} {...props} />);',
+    'const Held = React.memo(({ size, ...rest }) => <Select {...rest} />);',
+  ]) assert.deepEqual(uses(at, `${head}${wrapper}\n<Held onChange={x} />;`), [`3 ${select}`], wrapper);
+  assert.deepEqual(uses(at, `${head}const Held = (props) => <Select {...props} onValueChange={props.onChange} />;\n<Held onChange={x} />;`), []);
+  assert.deepEqual(uses(at, `${head}const Held = (props) => { const { onChange, ...rest } = props; return <Select {...rest} />; };\n<Held onChange={x} />;`), []);
+  assert.deepEqual(uses(at, `${head}const Other = (props) => <input {...props} />;\nconst page = <Select {...props} />;\n<Other onChange={x} />;`), []);
+});
+
+test('the props a page gives for the component it documents are read', () => {
+  const at = 'design-system/src/screens/a/A.stories.jsx';
+  const page = "import { Select, TextField } from '@/components';\nconst given = { onChange: fn() };\n";
+  assert.deepEqual(uses(at, `${page}<PartPage component={Select} defaultProps={given} />;`), [`2 ${select}`]);
+  assert.deepEqual(uses(at, `${page}<PartPage component={Select} defaultProps={{ onChange: fn() }} />;`), [`3 ${select}`]);
+  assert.deepEqual(uses(at, `${page}<PartPage component={TextField} defaultProps={given} />;`), []);
+});
+
+test('an example kept as a list of code lines is read', () => {
+  assert.deepEqual(uses('design-system/src/a.js', "export const code = snippet([\n  'const [v, setV] = useState(\"\");',\n  '<Select',\n  '  label=\"A\"',\n  '  onChange={setV}',\n  '/>'\n]);"), [`5 ${select}`]);
 });
 
 test('a story\'s args and argTypes are read for the component they are given to', () => {
@@ -198,6 +245,19 @@ test('a story\'s args and argTypes are read for the component they are given to'
   assert.deepEqual(uses(at, story('{ onChange: fn() }')), [`2 ${select}`]);
   assert.deepEqual(uses(at, story('{ onValueChange: fn(), options: [{ onChange: 1 }] }')), []);
   assert.deepEqual(uses(at, "import Select from './Select';\nexport const A = { argTypes: { onChange: {} }, render: (args) => <Select {...args} /> };"), [`2 ${select}`]);
+});
+
+test('one story\'s args are held to the component that story draws, not to every component in the file', () => {
+  const at = 'design-system/src/components/x/Form/Form.stories.jsx';
+  const head = "import { Select, TextField } from '@/components';\n";
+  const both = (meta, story) => uses(at, `${head}export default { component: ${meta} };\nexport const A = { render: (args) => <Select {...args} /> };\n${story}`);
+  assert.deepEqual(both('Select', 'export const B = { args: { onChange: fn() }, render: (args) => <TextField {...args} /> };'), []);
+  assert.deepEqual(both('TextField', 'export const B = { args: { onChange: fn() } };'), []);
+  assert.deepEqual(both('Select', 'export const B = { args: { onChange: fn() } };'), [`4 ${select}`]);
+  assert.deepEqual(both('TextField', 'export const B = { args: { onChange: fn() }, render: (args) => <Select {...args} /> };'), [`4 ${select}`]);
+  assert.deepEqual(both('TextField', 'const draw = (args) => <Select {...args} />;\nexport const B = { args: { onChange: fn() }, render: draw };'), [`5 ${select}`]);
+  assert.deepEqual(both('Select', 'export const B = {};\nB.args = { onChange: fn() };'), [`5 ${select}`]);
+  assert.deepEqual(both('TextField', 'export const B = {};\nB.args = { onChange: fn() };'), []);
 });
 
 test('examples in Markdown, MDX and strings are read; prose is not', () => {

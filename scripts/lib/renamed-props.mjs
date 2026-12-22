@@ -1,10 +1,11 @@
 /**
  * Props that were renamed to ui-sdk's name for the same job, per component.
  *
- * No old name has an alias, and React ignores a prop a component does not take,
- * so a leftover would do nothing and say nothing. This table is what makes it
- * fail instead: `check:prop-names` reads it for every use in the tree, and
- * `ds/no-unknown-prop` reads it for its fix, in the repo and in `ds check`.
+ * No old name has an alias. A component ignores one, or hands it to a DOM
+ * element with the rest of its props: a leftover `onChange` there gets the
+ * browser's event in place of the value. Nothing says so either way. This table
+ * makes it fail instead: `check:prop-names` reads it for every use in the tree,
+ * and `ds/no-unknown-prop` reads it for its fix, in the repo and in `ds check`.
  *
  * A name is per component: `TextField` keeps the native `onChange` that
  * `Select` lost. When a component is renamed, move its row with it; the check
@@ -57,12 +58,18 @@ function namesIn(from, text) {
 
 const messageFor = (component, prop, use) => `\`${component}\` no longer takes \`${prop}\`: name it \`${use}\``;
 
-/** Old names no other component or library here uses. */
+/** Old names no other component here had: one in an object a component hands on, as Table's `tableProps`, is old whoever gets it. */
 const ONLY_ONE = new Map([
   ['defaultTags', 'TagInput'], ['expandedIds', 'TreeTable'], ['defaultExpandedIds', 'TreeTable'],
   ['onSetPage', 'DynamicTable'], ['defaultSearchTerm', 'Select'], ['onViewDateChange', 'Calendar'], ['onSlideChange', 'Carousel'],
   ['isMulti', 'Select'], ['alwaysOpen', 'Accordion'],
 ]);
+
+/** Where the top-level statement at an offset ends: the next one's start. */
+function endOfStatement(text, index) {
+  const next = text.slice(index + 1).search(/^(?:export\s+)?(?:const|function|describe)\b/m);
+  return next === -1 ? text.length : index + 1 + next;
+}
 
 /** This file's own functions, by name, that spread a parameter onto a renamed component. */
 function helpersIn(text, nameOf) {
@@ -71,8 +78,7 @@ function helpersIn(text, nameOf) {
     const params = text[h.index + h[0].length - 1] === '(' ? text.slice(h.index + h[0].length, closeOf(text, h.index + h[0].length - 1)) : '';
     const rest = h[2] ?? h[3] ?? params.match(/\.\.\.\s*([\w$]+)\s*,?\s*\}/)?.[1];
     if (!rest) continue;
-    const next = text.slice(h.index + 1).search(/^(?:export\s+)?(?:const|function|describe)\b/m);
-    const body = text.slice(h.index, next === -1 ? undefined : h.index + 1 + next);
+    const body = text.slice(h.index, endOfStatement(text, h.index));
     const el = jsxElementsOf(body).find((e) => e.spread && nameOf(e.name) in RENAMED_PROPS && new RegExp(`\\{\\s*\\.\\.\\.\\s*${rest}\\s*\\}`).test(body.slice(e.index, e.end)));
     if (el) out.set(h[1], { component: nameOf(el.name), own: new Set(topLevelParts(params.replace(/^\s*\{|\}[\s\S]*$/g, ''), 0).map((p) => p.text.match(/[\w$]+/)?.[0])) });
   }
@@ -87,16 +93,21 @@ function wrappersIn(text, nameOf) {
     const component = [m[2], m[3]].map(nameOf).find((name) => name in RENAMED_PROPS);
     if (component) out.set(m[1], { component, own: new Set() });
   }
-  const heads = [...text.matchAll(/^(?:export\s+)?(?:const|function)\s+([A-Z][\w$]*)\s*(?:=\s*)?\(\s*\{/gm)];
+  const heads = [...text.matchAll(/^(?:export\s+)?(?:default\s+)?(?:const|function)\s+([A-Z][\w$]*)\s*(?:=\s*)?(?:(?:React\.)?(?:forwardRef|memo)\(\s*)*(?:function\s*[\w$]*\s*)?(?:\(\s*(?:\{|([\w$]+)\s*[,)])|([\w$]+)\s*=>)/gm)];
   for (const el of jsxElementsOf(text)) {
     const component = nameOf(el.name);
     const head = component in RENAMED_PROPS && el.spread && heads.findLast((h) => h.index < el.index);
-    if (!head) continue;
+    if (!head || el.index > endOfStatement(text, head.index)) continue;
+    const whole = head[2] ?? head[3];
     const open = head.index + head[0].length - 1;
-    const params = text.slice(open, closeOf(text, open));
-    const rest = params.match(/\.\.\.\s*([\w$]+)\s*,?\s*\}$/)?.[1];
+    const params = whole ? '' : text.slice(open, closeOf(text, open));
+    const rest = whole ?? params.match(/\.\.\.\s*([\w$]+)\s*,?\s*\}$/)?.[1];
     if (!rest || !new RegExp(`\\{\\s*\\.\\.\\.\\s*${rest}\\s*\\}`).test(text.slice(el.index, el.end))) continue;
-    out.set(head[1], { component, own: new Set(topLevelParts(params.slice(1, -1), 0).map((p) => p.text.match(/[\w$]+/)?.[0])) });
+    // What it takes for itself: a name it destructures, or reads as `props.name`.
+    const own = whole
+      ? [...text.slice(head.index, endOfStatement(text, head.index)).matchAll(new RegExp(`\\b${whole}\\.([\\w$]+)`, 'g'))].map((m) => m[1])
+      : topLevelParts(params.slice(1, -1), 0).map((p) => p.text.match(/[\w$]+/)?.[0]);
+    out.set(head[1], { component, own: new Set(own) });
   }
   return out;
 }
@@ -131,10 +142,49 @@ function importedObject(from, text, name, read) {
   return null;
 }
 
+/** The object literals an expression can give: `{ a }`, `on ? { a } : { b }`, `on && { a }`. `from` is the brace around it. */
+function objectsIn(text, from, to) {
+  const out = [];
+  for (let i = text.indexOf('{', from + 1); i !== -1 && i < to; i = text.indexOf('{', i + 1)) {
+    if (/^\{\s*$|[(:?]\s*$|&&\s*$|\|\|\s*$|\.\.\.\s*$/.test(text.slice(from, i))) out.push(i);
+    i = Math.max(i, closeOf(text, i) - 1);
+  }
+  return out;
+}
+
+/** The brace of the nearest object or block around an offset, or -1 at the top of the file. */
+function braceAround(text, index) {
+  for (let i = text.lastIndexOf('{', index - 1); i !== -1; i = i === 0 ? -1 : text.lastIndexOf('{', i - 1)) {
+    if (closeOf(text, i) > index) return i;
+  }
+  return -1;
+}
+
+/** Examples kept as a list of code lines, `['<Select', '  value={v}', '/>']`: each as code, at its own offsets. */
+function lineListsOf(text) {
+  const out = [];
+  let run = [];
+  let at = 0;
+  const close = () => {
+    if (run.length > 1 && run.some((line) => /^\s*<[A-Z]/.test(line.code))) {
+      out.push(text.slice(0, run[0].at).replace(/[^\n]/g, ' ') + run.map((line) => line.code).join('\n'));
+    }
+    run = [];
+  };
+  for (const line of text.split('\n')) {
+    const m = line.match(/^(\s*)(['"])(.*)\2(,?\s*)$/);
+    if (m) run.push({ at, code: `${m[1]} ${m[3].replace(/\\(['"])/g, ' $1')} ${m[4].replace(',', ' ')}` });
+    else close();
+    at += line.length + 1;
+  }
+  close();
+  return out;
+}
+
 /**
- * Every use of a renamed prop in one file: on a tag, on a helper that hands its props on, in an object spread onto
- * one, in `createElement`, and in a story's `args` and `argTypes`. An object
- * literal imported from another file is read there. One that a function or a
+ * Every use of a renamed prop in one file: on a tag, on a wrapper or a helper in this file that hands its props on, in
+ * an object spread onto one, in `createElement`, in a docs page's `defaultProps`, and in a story's `args` and
+ * `argTypes`. An object literal imported from another file is read there. One that a function or a
  * hook returns, or that is imported and then picked from, is out of reach.
  * @param {{path: string, text: string}} file
  * @param {(path: string) => string|null} [read] another file's text
@@ -146,43 +196,68 @@ export function renamedUses({ path: file, text: raw }, read = () => null) {
   const bound = namesIn(file, text);
   const wrappers = wrappersIn(text, bound);
   const nameOf = (tag, prop) => bound(tag) ?? (wrappers.get(tag)?.own.has(prop) ? null : wrappers.get(tag)?.component ?? null);
+  const here = { file, text };
   const found = new Map();
   const away = new Map();
-  const add = (component, prop, index) => {
+  const add = (component, prop, index, place = here) => {
     const use = newNameOf(component, prop);
-    if (use) found.set(index, { file, line: positionAt(text, index).line, message: messageFor(component, prop, use) });
+    if (!use) return;
+    const finding = { file: place.file, line: positionAt(place.text, index).line, message: messageFor(component, prop, use) };
+    if (place === here) found.set(index, finding);
+    else away.set(`${place.file}:${index}`, finding);
   };
-  const addKeys = (component, open) => { for (const key of keysAt(text, open)) add(component, key.name, key.index); };
-  /** The objects a local name is set to. */
-  const addObject = (component, name) => {
-    for (const m of text.matchAll(new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*\\{`, 'g'))) addKeys(component, m.index + m[0].length - 1);
+  /** The object literals a local name is set to, here or in the file it is imported from. */
+  const objectsNamed = (name) => {
+    const out = [...text.matchAll(new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*\\{`, 'g'))].map((m) => ({ place: here, open: m.index + m[0].length - 1 }));
     const other = importedObject(file, text, name, read);
-    for (const key of other ? keysAt(other.text, other.open) : []) {
-      const use = newNameOf(component, key.name);
-      if (use) away.set(`${other.file}:${key.index}`, { file: other.file, line: positionAt(other.text, key.index).line, message: messageFor(component, key.name, use) });
+    return other ? [...out, { place: other, open: other.open }] : out;
+  };
+  /** An object of props a component hands on to another, as Table's `tableProps`: `from` is the brace before its value. */
+  const addHandedOn = (prop, from, to, place) => {
+    if (!/Props$/.test(prop)) return;
+    const name = place.text.slice(from + 1, to).trim();
+    const objects = /^[\w$]+$/.test(name) && place === here ? objectsNamed(name) : objectsIn(place.text, from, to).map((open) => ({ place, open }));
+    for (const it of objects) for (const key of keysAt(it.place.text, it.open)) if (ONLY_ONE.has(key.name)) add(ONLY_ONE.get(key.name), key.name, key.index, it.place);
+  };
+  const addKeys = (component, open, place = here) => {
+    for (const key of keysAt(place.text, open)) {
+      add(component, key.name, key.index, place);
+      const value = place.text.slice(key.index).match(/^[\w$'"]+\s*:\s*(?=\{)/);
+      if (!value || !/Props$/.test(key.name)) continue;
+      const at = key.index + value[0].length;
+      for (const inner of keysAt(place.text, at)) if (ONLY_ONE.has(inner.name)) add(ONLY_ONE.get(inner.name), inner.name, inner.index, place);
     }
   };
+  const addObject = (component, name) => { for (const it of objectsNamed(name)) addKeys(component, it.open, it.place); };
 
-  const storied = new Set();
-  for (const el of jsxElementsOf(text)) {
+  /** Each tag a story's `args` are spread onto. */
+  const argTags = [];
+  const elements = jsxElementsOf(text);
+  for (const el of elements) {
     const component = nameOf(el.name);
-    if (!(component in RENAMED_PROPS)) continue;
-    for (const attr of el.attributes) add(nameOf(el.name, attr.name), attr.name, attr.index);
+    const given = (name) => el.attributes.find((attr) => attr.name === name && attr.end);
+    // `<PartPage component={Select} defaultProps={…} />`: the docs page draws the component with them.
+    const [shown, props] = [given('component'), given('defaultProps')];
+    if (shown && props) {
+      const documented = nameOf(text.slice(text.indexOf('{', shown.index) + 1, shown.end - 1).trim());
+      const from = text.indexOf('{', props.index);
+      const name = text.slice(from + 1, props.end - 1).trim();
+      if (documented && /^[\w$]+$/.test(name)) addObject(documented, name);
+      else if (documented) for (const open of objectsIn(text, from, props.end - 1)) addKeys(documented, open);
+    }
+    for (const m of el.spread ? text.slice(el.index, el.end).matchAll(/\{\s*\.\.\.\s*([\w$]*args)\s*\}/gi) : []) argTags.push({ component, index: el.index + m.index });
+    if (!component || !/^[A-Z]/.test(component)) continue;
+    for (const attr of el.attributes) {
+      add(nameOf(el.name, attr.name), attr.name, attr.index);
+      if (attr.end) addHandedOn(attr.name, text.indexOf('{', attr.index), attr.end - 1, here);
+    }
     if (!el.spread) continue;
     for (const m of text.slice(el.index, el.end).matchAll(/\{\s*\.\.\.\s*/g)) {
       const from = el.index + m.index;
       const to = closeOf(text, from) - 1;
       const name = text.slice(from + m[0].length, to).trim();
-      if (/^[\w$]+$/.test(name)) {
-        if (/args$/i.test(name)) storied.add(component);
-        else addObject(component, name);
-        continue;
-      }
-      // `{...(open ? { value, onChange } : {})}`: every object the spread can give.
-      for (let i = text.indexOf('{', from + 1); i !== -1 && i < to; i = text.indexOf('{', i + 1)) {
-        if (/[(:?]\s*$|&&\s*$|\|\|\s*$|\.\.\.\s*$/.test(text.slice(from, i))) addKeys(component, i);
-        i = Math.max(i, closeOf(text, i) - 1);
-      }
+      if (!/^[\w$]+$/.test(name)) for (const open of objectsIn(text, from, to)) addKeys(component, open);
+      else if (!/args$/i.test(name)) addObject(component, name);
     }
   }
   // `const setup = (props) => render(<TagInput {...props} />)`: what each call passes.
@@ -191,19 +266,37 @@ export function renamedUses({ path: file, text: raw }, read = () => null) {
       for (const key of keysAt(text, m.index + m[0].length - 1)) if (!own.has(key.name)) add(component, key.name, key.index);
     }
   }
-  // A name only one prop ever had is old as an object key whoever the object goes to, as Table's `tableProps`.
-  for (const [prop, component] of ONLY_ONE) {
-    for (const m of text.matchAll(new RegExp(`[{,]\\s*(${prop})\\s*:`, 'g'))) if (!found.has(m.index + m[0].indexOf(prop))) add(component, prop, m.index + m[0].indexOf(prop));
-  }
   for (const m of text.matchAll(/\bcreateElement\(\s*([\w$.]+)\s*,\s*\{/g)) {
     const component = nameOf(m[1]);
-    if (component in RENAMED_PROPS) addKeys(component, m.index + m[0].length - 1);
+    if (component) addKeys(component, m.index + m[0].length - 1);
   }
   if (/\.stories\.[jt]sx?$/.test(file)) {
-    for (const m of text.matchAll(/\bcomponent\s*:\s*([\w$.]+)/g)) if (nameOf(m[1]) in RENAMED_PROPS) storied.add(nameOf(m[1]));
-    for (const m of text.matchAll(/\b(?:args|argTypes)\s*[:=]\s*\{/g)) for (const component of storied) addKeys(component, m.index + m[0].length - 1);
+    for (const m of text.matchAll(/(\bconst\s+|\.)?\b(?:args|argTypes)\s*[:=]\s*\{/g)) {
+      for (const component of new Set(argsReach(text, m, argTags, nameOf))) if (component) addKeys(component, m.index + m[0].length - 1);
+    }
   }
-  return [...[...found].sort(([a], [b]) => a - b).map(([, finding]) => finding), ...away.values()];
+  for (const code of lineListsOf(text)) for (const f of renamedUses({ path: file, text: code })) found.set(`${f.line}:${f.message}`, f);
+  return [...[...found.values()].sort((a, b) => a.line - b.line), ...away.values()];
+}
+
+/** The components one `args` object is spread onto: its own story's, or the file's when it is the meta's or the story draws nothing itself. */
+function argsReach(text, match, argTags, nameOf) {
+  const within = (from, to) => argTags.filter((tag) => from <= tag.index && tag.index < to).map((tag) => tag.component);
+  const shown = text.match(/\bcomponent\s*:\s*([\w$.]+)/);
+  const meta = shown ? [nameOf(shown[1])] : [];
+  // `Story.args = {…}`: the story draws what the file's `component` names.
+  const open = match[1] === '.' ? -1 : braceAround(text, match.index);
+  if (open === -1) return match[1] === '.' ? meta : [...meta, ...within(0, text.length)];
+  const keys = keysAt(text, open).map((key) => key.name);
+  if (keys.includes('component')) return [...meta, ...within(0, text.length)];
+  const own = within(open, closeOf(text, open));
+  if (own.length) return own;
+  const drawer = text.slice(open, closeOf(text, open)).match(/\brender\s*:\s*([\w$]+)\s*[,}]/)?.[1];
+  const at = drawer ? text.search(new RegExp(`\\b(?:const|function)\\s+${drawer}\\b`)) : -1;
+  const drawn = at === -1 ? [] : within(at, endOfStatement(text, at));
+  if (drawn.length) return drawn;
+  const file = shown ? braceAround(text, shown.index) : -1;
+  return [...meta, ...(file === -1 ? [] : within(file, closeOf(text, file)))];
 }
 
 function pageUses(file, text, read) {

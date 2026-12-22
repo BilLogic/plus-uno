@@ -40,10 +40,6 @@ const Range = ({
     const fieldId = useFieldId(id);
     const labelId = label ? `${fieldId}-label` : undefined;
 
-    const handleValueChange = (next, details) => {
-        onValueChange?.(next, details);
-    };
-
     return (
         <div className="plus-form-range-wrapper">
             <FieldFrame disabled={disabled}>
@@ -66,7 +62,7 @@ const Range = ({
                         value={value}
                         defaultValue={defaultValue}
                         disabled={disabled}
-                        onValueChange={handleValueChange}
+                        onValueChange={onValueChange}
                         className={['plus-form-range', className].filter(Boolean).join(' ')}
                         style={style}
                         {...props}

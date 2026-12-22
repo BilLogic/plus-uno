@@ -509,7 +509,7 @@ Flag.propTypes = {
 /**
  * FlagGroup: where flags sit: top-right by default, fixed to the screen,
  * Popup/gap-screen 8 from its edges, stacking Popup/stack-flag 16 apart.
- * Accepts either `<Flag>` children or a `flags` queue list (`useFlagQueue`) with `onOpenChange`.
+ * Accepts either `<Flag>` children or a `flags` queue list (`useFlagQueue`) with the group's `onDismiss`.
  */
 export const FlagGroup = ({
     position = 'top-end', // 'top-start', 'top-center', 'top-end', 'middle-start', etc.

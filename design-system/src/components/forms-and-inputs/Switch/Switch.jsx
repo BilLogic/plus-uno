@@ -49,10 +49,6 @@ const Switch = ({
         className,
     ].filter(Boolean).join(' ');
 
-    const handleCheckedChange = (next, details) => {
-        onCheckedChange?.(next, details);
-    };
-
     return (
         <div className={wrapperClasses} style={style}>
             <SdkSwitch
@@ -72,7 +68,7 @@ const Switch = ({
                     />
                 )}
                 aria-busy={isLoading || undefined}
-                onCheckedChange={handleCheckedChange}
+                onCheckedChange={onCheckedChange}
                 className="plus-switch"
                 data-testid={testId}
                 {...props}

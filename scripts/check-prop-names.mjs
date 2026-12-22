@@ -9,9 +9,9 @@
  * entry). Any old `is…` name fails; the rules live in `scripts/lib/prop-names.mjs`.
  *
  * A prop renamed to ui-sdk's name for the same job (`value`, `onValueChange`,
- * `onCheckedChange`) has no alias, so an old name left on a tag would do nothing.
- * It fails here instead, with the new name, wherever it is still written: the
- * per-component table is `scripts/lib/renamed-prop-table.mjs`.
+ * `onCheckedChange`) has no alias, so an old name left on a tag is ignored or
+ * handed to a DOM element. It fails here instead, with the new name, wherever
+ * it is still written: the per-component table is `scripts/lib/renamed-prop-table.mjs`.
  *
  * WHAT IT READS. `design-system/agent-views/components.json`, the generated
  * component facts: every component's and container's props with their types. A

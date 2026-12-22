@@ -111,7 +111,7 @@ describe('SegmentedControl', () => {
         expect(screen.getByRole('radiogroup')).toHaveClass('plus-segmented-control--fit-container');
     });
 
-    it('reads disabled on the control and on a segment, and calls onChange with the value', async () => {
+    it('reads disabled on the control and on a segment, and calls onValueChange with the value', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(

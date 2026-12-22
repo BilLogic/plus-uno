@@ -90,7 +90,7 @@ failure is announced.
 // Incorrect — controlled with no handler, so no tag can be removed and none shows a ×.
 <TagInput label="Topics" options={topics} value={picked} />
 
-// Correct — onChange receives the new list.
+// Correct — onValueChange receives the new list.
 <TagInput label="Topics" options={topics} value={picked} onValueChange={setPicked} />
 ```
 

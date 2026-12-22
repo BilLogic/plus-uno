@@ -40,7 +40,7 @@ const writeText = (control, next, caret) => {
  * above it; a toolbar row sits beneath, with tools at the start and extra
  * actions plus send at the end.
  *
- * - **value / defaultValue / onChange** control or seed the text. Uncontrolled,
+ * - **value / defaultValue / onValueChange** control or seed the text. Uncontrolled,
  *   the field clears itself after a send; controlled, the owner clears it in
  *   `onSubmit`.
  * - **onSubmit(text, { skill, attachments })** runs on Enter or the send button.

@@ -29,10 +29,10 @@ const tileOptions = [
 ];
 
 describe('RadioGroup', () => {
-    it('supports numeric values, null unanswered value, onValueChange, and the deprecated onChange', async () => {
+    it('supports numeric values, null unanswered value and onValueChange', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onLegacyChange = vi.fn();
+        const onOtherChange = vi.fn();
 
         render(
             <>
@@ -47,7 +47,7 @@ describe('RadioGroup', () => {
                     options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B', disabled: true }]}
                     required
                     invalid
-                    onValueChange={onLegacyChange}
+                    onValueChange={onOtherChange}
                 />
             </>
         );
@@ -59,7 +59,7 @@ describe('RadioGroup', () => {
         expect(screen.getByRole('radio', { name: 'B' })).toHaveAttribute('data-disabled');
         expect(screen.getByRole('radio', { name: 'A' })).toHaveAttribute('aria-invalid', 'true');
         await user.click(screen.getByRole('radio', { name: 'A' }));
-        expect(onLegacyChange).toHaveBeenCalledWith('a', expect.anything());
+        expect(onOtherChange).toHaveBeenCalledWith('a', expect.anything());
     });
 
     it('supports form submit, required blocking, reset, readOnly arrow keys, and disabled Fieldset', async () => {

@@ -32,7 +32,7 @@ export const useRemovable = ({ asks = false, initial = NAMES } = {}) => {
         type: 'confirm',
         open: asking !== null,
         title: 'Remove this person?',
-        onClose: () => setAsking(null),
+        onOpenChange: (open) => !open && setAsking(null),
         primaryButton: { text: 'Yes, remove', onClick: () => { remove(asking); setAsking(null); } },
     };
     return { names, setNames, remove, removeButton, editAndRemove, modalProps };
@@ -60,6 +60,17 @@ export const removeRowsPlay = ({ asks = false, whenEmpty }) => async ({ canvasEl
         yes.focus();
         await userEvent.keyboard('{Enter>5/}');
     };
+    /** Escape answers no: the question closes, everyone stays and focus is back on the button. */
+    const backOut = async (name) => {
+        const rows = left();
+        removeOf(name).focus();
+        await userEvent.keyboard('{Enter}');
+        await page.findByRole('alertdialog');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(page.queryByRole('alertdialog'), 'Escape closes the question').toBeNull());
+        await expect(left(), 'and removes no one').toBe(rows);
+        await waitFor(() => expect(removeOf(name)).toHaveFocus());
+    };
     const expectOn = async (name, rows) => {
         await waitFor(() => expect(nameCellOf(canvas, name)).toHaveFocus());
         await pause(500);
@@ -71,6 +82,7 @@ export const removeRowsPlay = ({ asks = false, whenEmpty }) => async ({ canvasEl
     };
 
     for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
+    if (asks) await backOut('Casey Rivera');
     await press('Casey Rivera');
     await expectOn('Morgan Lee', 3);
     await press('Priya Shah');

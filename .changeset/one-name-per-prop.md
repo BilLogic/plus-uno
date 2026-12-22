@@ -2,7 +2,7 @@
 "plus-ds": major
 ---
 
-**Breaking:** Props that do a job ui-sdk already names take ui-sdk's name and its arguments. The old names have no aliases: React ignores them, so a leftover does nothing. Run `npm run check:prop-names` in this repo, or `ds check` in a project that uses the CLI, to find each one with its new name.
+**Breaking:** Props that do a job ui-sdk already names take ui-sdk's name and its arguments. The old names have no aliases. A leftover is ignored or, for a DOM event name such as `onChange`, may receive the browser's event instead of the value. Run `npm run check:prop-names` in this repo, or `ds check` in a project that uses the CLI, to find each one with its new name.
 
 ### Renamed, same value
 

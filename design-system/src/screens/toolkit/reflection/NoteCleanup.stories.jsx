@@ -27,7 +27,7 @@ const defaultProps = {
     time: '3:52 PM',
     placeholder: 'Add a note about Iris',
     value: sampleNote,
-    onChange: fn(),
+    onValueChange: fn(),
     status: 'review',
     step: 1,
     segments,
