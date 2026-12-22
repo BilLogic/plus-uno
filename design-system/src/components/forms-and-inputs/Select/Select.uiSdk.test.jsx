@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -173,8 +173,119 @@ describe('Select, create and load', () => {
         await user.keyboard('{End}');
         await screen.findByText("Couldn't load options");
         await user.click(screen.getByRole('button', { name: 'Retry' }));
-        await waitFor(() => expect(loadOptions).toHaveBeenLastCalledWith('', { offset: 50, limit: 50 }));
+        await waitFor(() => expect(loadOptions).toHaveBeenLastCalledWith('', expect.objectContaining({ offset: 50, limit: 50 })));
         await screen.findByRole('option', { name: 'School 50' });
+    });
+});
+
+/** A loader whose answers arrive when the test says, so they can come back out of order. */
+const heldLoader = () => {
+    const calls = [];
+    const loadOptions = vi.fn((text, paging) => new Promise((resolve, reject) => {
+        calls.push({ text, ...paging, resolve, reject });
+    }));
+    const lastFor = (text) => calls.filter((call) => call.text === text).at(-1);
+    const answer = (call, labels, total = labels.length) => act(async () => {
+        call.resolve({ options: labels.map((label) => ({ value: label, label })), total });
+    });
+    const fail = (call) => act(async () => { call.reject(new Error('down')); });
+    return { calls, loadOptions, lastFor, answer, fail };
+};
+
+const labels = () => options().map((row) => row.textContent);
+
+describe('Select, answers that arrive late', () => {
+    it('keeps the newer answer when an older one arrives after it', async () => {
+        const user = userEvent.setup();
+        const { loadOptions, lastFor, answer } = heldLoader();
+        render(<Select label="School" loadOptions={loadOptions} />);
+        await user.click(field());
+        await waitFor(() => expect(lastFor('')).toBeTruthy());
+        await user.type(field(), 'n');
+        await waitFor(() => expect(lastFor('n')).toBeTruthy());
+        await user.type(field(), 'o');
+        await waitFor(() => expect(lastFor('no')).toBeTruthy());
+        await answer(lastFor('no'), ['North High']);
+        await waitFor(() => expect(labels()).toEqual(['North High']));
+        await answer(lastFor('n'), ['Nope Nap']);
+        await answer(lastFor(''), ['Everything not']);
+        expect(labels()).toEqual(['North High']);
+    });
+
+    it('tells the loader when a newer search replaces its request', async () => {
+        const user = userEvent.setup();
+        const { loadOptions, lastFor } = heldLoader();
+        render(<Select label="School" loadOptions={loadOptions} />);
+        await user.click(field());
+        await waitFor(() => expect(lastFor('')).toBeTruthy());
+        expect(lastFor('').signal.aborted).toBe(false);
+        await user.type(field(), 'n');
+        await waitFor(() => expect(lastFor('n')).toBeTruthy());
+        expect(lastFor('').signal.aborted).toBe(true);
+        expect(lastFor('n').signal.aborted).toBe(false);
+    });
+
+    it('ignores a late failure from a replaced request', async () => {
+        const user = userEvent.setup();
+        const { loadOptions, lastFor, answer, fail } = heldLoader();
+        render(<Select label="School" loadOptions={loadOptions} />);
+        await user.click(field());
+        await waitFor(() => expect(lastFor('')).toBeTruthy());
+        await user.type(field(), 'n');
+        await waitFor(() => expect(lastFor('n')).toBeTruthy());
+        await answer(lastFor('n'), ['North High']);
+        await fail(lastFor(''));
+        expect(labels()).toEqual(['North High']);
+        expect(screen.queryByText("Couldn't load options")).toBeNull();
+    });
+
+    it('drops a next page that arrives after a new search', async () => {
+        const user = userEvent.setup();
+        const { calls, loadOptions, lastFor, answer } = heldLoader();
+        render(<Select label="School" loadOptions={loadOptions} />);
+        await user.click(field());
+        await waitFor(() => expect(calls).toHaveLength(1));
+        await answer(calls[0], ['Anna', 'Nell'], 4);
+        await user.keyboard('{End}');
+        await waitFor(() => expect(calls).toHaveLength(2));
+        // The next page starts after the rows that came, however many the server sent.
+        expect(calls[1].offset).toBe(2);
+        await user.type(field(), 'n');
+        await waitFor(() => expect(lastFor('n')).toBeTruthy());
+        await answer(lastFor('n'), ['Nell'], 1);
+        await answer(calls[1], ['Nina', 'Noor'], 4);
+        expect(labels()).toEqual(['Nell']);
+    });
+
+    it('Enter asks again when the first page failed, and shows what comes back', async () => {
+        const user = userEvent.setup();
+        const { calls, loadOptions, answer, fail } = heldLoader();
+        render(<Select label="School" loadOptions={loadOptions} />);
+        await user.click(field());
+        await waitFor(() => expect(calls).toHaveLength(1));
+        await fail(calls[0]);
+        await screen.findByText("Couldn't load options");
+        await user.keyboard('{Enter}');
+        await waitFor(() => expect(calls).toHaveLength(2));
+        expect(calls[1]).toMatchObject({ text: '', offset: 0 });
+        await answer(calls[1], ['North High']);
+        expect(labels()).toEqual(['North High']);
+    });
+
+    it('waits for an input method to finish a word before it searches', async () => {
+        const { loadOptions, lastFor, calls } = heldLoader();
+        render(<Select label="School" loadOptions={loadOptions} />);
+        fireEvent.click(field());
+        await waitFor(() => expect(calls).toHaveLength(1));
+        fireEvent.compositionStart(field());
+        fireEvent.input(field(), { target: { value: 'に' }, isComposing: true });
+        fireEvent.input(field(), { target: { value: 'にほ' }, isComposing: true });
+        await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 20); }); });
+        expect(calls.map((call) => call.text)).toEqual(['']);
+        fireEvent.input(field(), { target: { value: '日本' }, isComposing: true });
+        fireEvent.compositionEnd(field(), { data: '日本' });
+        await waitFor(() => expect(lastFor('日本')).toBeTruthy());
+        expect(calls.map((call) => call.text)).toEqual(['', '日本']);
     });
 });
 

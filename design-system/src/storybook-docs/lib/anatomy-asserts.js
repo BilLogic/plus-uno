@@ -149,51 +149,55 @@ export const anatomyFigureIsSound = async (canvasElement, parts) => {
     expect(figure, 'the Anatomy figure exists').not.toBeNull();
     await waitFor(() => expect(figure.querySelectorAll('[data-anatomy-marker]'), 'a marker for each part').toHaveLength(parts.length));
     await anatomyPartsAreWhole(canvasElement, parts);
-    const canvas = rect(figure.querySelector('[data-anatomy-marker]').offsetParent);
-    const boxes = parts.map((_, i) => figure.querySelector(`[data-anatomy-box="${i + 1}"]`));
-    const texts = textBoxes(figure);
-    parts.forEach(({ selector, label, side, holds }, i) => {
-        const n = i + 1;
-        const box = boxes[i];
-        expect(box, `${n} (${label}): its box exists`).not.toBeNull();
-        const b = rect(box);
-        expect(b.width > 0 && b.height > 0, `${n} (${label}): its box is not empty`).toBe(true);
-        expect(b.left, `${n} (${label}): box starts inside the canvas`).toBeGreaterThanOrEqual(canvas.left - 1);
-        expect(b.right, `${n} (${label}): box ends inside the canvas`).toBeLessThanOrEqual(canvas.right + 1);
-        expect(b.top, `${n} (${label}): box starts inside the canvas`).toBeGreaterThanOrEqual(canvas.top - 1);
-        expect(b.bottom, `${n} (${label}): box ends inside the canvas`).toBeLessThanOrEqual(canvas.bottom + 1);
-        const named = [...figure.querySelectorAll(selector)].map(rect).some((r) => (
-            r.left - 1.5 <= b.left && r.top - 1.5 <= b.top && r.right + 1.5 >= b.right && r.bottom + 1.5 >= b.bottom
-        ));
-        expect(named, `${n} (${label}): its box sits on an element its selector names`).toBe(true);
-        const marker = rect(figure.querySelector(`[data-anatomy-marker="${n}"]`));
-        // A table column's marker sits over its head, above the first body cell its box is on.
-        const drawn = figure.querySelector(`[data-anatomy-leader="${n}"]`);
-        if (drawn.hasAttribute('data-anatomy-corner')) {
-            // No clear way in: the marker sits on a corner of the part, over its box edge.
-            const cx = marker.left + marker.width / 2;
-            const cy = marker.top + marker.height / 2;
-            const touches = marker.right > b.left && marker.left < b.right && marker.bottom > b.top && marker.top < b.bottom && (cx < b.left + 1 || cx > b.right - 1 || cy < b.top + 1 || cy > b.bottom - 1);
-            expect(touches, `${n} (${label}): marker sits on a corner of its part`).toBe(true);
-        } else if (side === 'top' || drawn.hasAttribute('data-anatomy-column')) {
-            expect(marker.bottom, `${n} (${label}): marker sits above its part`).toBeLessThanOrEqual(b.top + 1);
-        } else {
-            const middle = marker.top + marker.height / 2;
-            expect(middle, `${n} (${label}): marker is level with its part`).toBeGreaterThanOrEqual(b.top - 1);
-            expect(middle, `${n} (${label}): marker is level with its part`).toBeLessThanOrEqual(b.bottom + 1);
-        }
-        const leaderEl = figure.querySelector(`[data-anatomy-leader="${n}"]`);
-        const leader = rect(leaderEl);
-        // A leader runs through empty space: no segment of it touches a run of text, so no text reads as struck through.
-        leaderSegments(leaderEl).forEach((seg) => texts.forEach(({ text, r: t }) => {
-            const strikes = seg.right > t.left + 1 && seg.left < t.right - 1 && seg.bottom > t.top + 1 && seg.top < t.bottom - 1;
-            expect(strikes, `leader ${n} (${label}) does not run through the text "${text}"`).toBe(false);
-        }));
-        parts.forEach((other, j) => {
-            if (j === i || other.holds || holds || leaderEl.hasAttribute('data-anatomy-column')) return;
-            const o = rect(boxes[j]);
-            const crosses = leader.right > o.left + 1 && leader.left < o.right - 1 && leader.bottom > o.top + 1 && leader.top < o.bottom - 1;
-            expect(crosses, `leader ${n} (${label}) does not cross ${j + 1} (${other.label})`).toBe(false);
+    // The figure redraws its boxes a render after a menu floats into place. One pass reads everything at once, and
+    // runs again until the boxes have caught up; a figure that stays wrong still fails.
+    await waitFor(() => {
+        const canvas = rect(figure.querySelector('[data-anatomy-marker]').offsetParent);
+        const boxes = parts.map((_, i) => figure.querySelector(`[data-anatomy-box="${i + 1}"]`));
+        const texts = textBoxes(figure);
+        parts.forEach(({ selector, label, side, holds }, i) => {
+            const n = i + 1;
+            const box = boxes[i];
+            expect(box, `${n} (${label}): its box exists`).not.toBeNull();
+            const b = rect(box);
+            expect(b.width > 0 && b.height > 0, `${n} (${label}): its box is not empty`).toBe(true);
+            expect(b.left, `${n} (${label}): box starts inside the canvas`).toBeGreaterThanOrEqual(canvas.left - 1);
+            expect(b.right, `${n} (${label}): box ends inside the canvas`).toBeLessThanOrEqual(canvas.right + 1);
+            expect(b.top, `${n} (${label}): box starts inside the canvas`).toBeGreaterThanOrEqual(canvas.top - 1);
+            expect(b.bottom, `${n} (${label}): box ends inside the canvas`).toBeLessThanOrEqual(canvas.bottom + 1);
+            const named = [...figure.querySelectorAll(selector)].map(rect).some((r) => (
+                r.left - 1.5 <= b.left && r.top - 1.5 <= b.top && r.right + 1.5 >= b.right && r.bottom + 1.5 >= b.bottom
+            ));
+            expect(named, `${n} (${label}): its box sits on an element its selector names`).toBe(true);
+            const marker = rect(figure.querySelector(`[data-anatomy-marker="${n}"]`));
+            // A table column's marker sits over its head, above the first body cell its box is on.
+            const drawn = figure.querySelector(`[data-anatomy-leader="${n}"]`);
+            if (drawn.hasAttribute('data-anatomy-corner')) {
+                // No clear way in: the marker sits on a corner of the part, over its box edge.
+                const cx = marker.left + marker.width / 2;
+                const cy = marker.top + marker.height / 2;
+                const touches = marker.right > b.left && marker.left < b.right && marker.bottom > b.top && marker.top < b.bottom && (cx < b.left + 1 || cx > b.right - 1 || cy < b.top + 1 || cy > b.bottom - 1);
+                expect(touches, `${n} (${label}): marker sits on a corner of its part`).toBe(true);
+            } else if (side === 'top' || drawn.hasAttribute('data-anatomy-column')) {
+                expect(marker.bottom, `${n} (${label}): marker sits above its part`).toBeLessThanOrEqual(b.top + 1);
+            } else {
+                const middle = marker.top + marker.height / 2;
+                expect(middle, `${n} (${label}): marker is level with its part`).toBeGreaterThanOrEqual(b.top - 1);
+                expect(middle, `${n} (${label}): marker is level with its part`).toBeLessThanOrEqual(b.bottom + 1);
+            }
+            const leaderEl = figure.querySelector(`[data-anatomy-leader="${n}"]`);
+            const leader = rect(leaderEl);
+            // A leader runs through empty space: no segment of it touches a run of text, so no text reads as struck through.
+            leaderSegments(leaderEl).forEach((seg) => texts.forEach(({ text, r: t }) => {
+                const strikes = seg.right > t.left + 1 && seg.left < t.right - 1 && seg.bottom > t.top + 1 && seg.top < t.bottom - 1;
+                expect(strikes, `leader ${n} (${label}) does not run through the text "${text}"`).toBe(false);
+            }));
+            parts.forEach((other, j) => {
+                if (j === i || other.holds || holds || leaderEl.hasAttribute('data-anatomy-column')) return;
+                const o = rect(boxes[j]);
+                const crosses = leader.right > o.left + 1 && leader.left < o.right - 1 && leader.bottom > o.top + 1 && leader.top < o.bottom - 1;
+                expect(crosses, `leader ${n} (${label}) does not cross ${j + 1} (${other.label})`).toBe(false);
+            });
         });
     });
 };
