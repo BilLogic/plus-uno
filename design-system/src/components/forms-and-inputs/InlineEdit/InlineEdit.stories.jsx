@@ -24,7 +24,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'A read view that opens into an edit view when pressed, at the same size so nothing moves. '
+                    'A one-line read view that opens into an edit view when pressed, at the same size so nothing moves. '
                     + 'Enter or leaving the field confirms; Escape cancels. Not for use inside a form.',
             },
         },
@@ -59,11 +59,12 @@ Textfield.play = async ({ canvasElement, args }) => {
     const read = canvas.getByRole('button', { name: 'Display name Ada Lovelace' });
     await expect(canvas.queryByRole('textbox')).toBeNull();
 
-    // Pressing it opens the field, with the text in it and the caret there.
+    // Pressing it opens the field, with its text selected.
     await userEvent.click(read);
     const field = canvas.getByRole('textbox', { name: 'Display name' });
     await expect(field).toHaveValue('Ada Lovelace');
     await expect(field).toHaveFocus();
+    await expect([field.selectionStart, field.selectionEnd]).toEqual([0, 'Ada Lovelace'.length]);
     await expect(canvas.getByRole('button', { name: 'Confirm' })).toBeTruthy();
     await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeTruthy();
 
@@ -79,6 +80,14 @@ Textfield.play = async ({ canvasElement, args }) => {
     await userEvent.type(canvas.getByRole('textbox'), ' Byron{Escape}');
     await waitFor(() => expect(canvas.queryByRole('textbox')).toBeNull());
     await expect(args.onCancel).toHaveBeenCalledTimes(1);
+    await expect(args.onConfirm).toHaveBeenCalledTimes(1);
+    await expect(canvas.getByRole('button', { name: 'Display name Ada Lovelace King' })).toHaveFocus();
+
+    // F2 opens it too, and an unchanged value closes without saving again.
+    await userEvent.keyboard('{F2}');
+    await expect(canvas.getByRole('textbox')).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(canvas.queryByRole('textbox')).toBeNull());
     await expect(args.onConfirm).toHaveBeenCalledTimes(1);
     await expect(canvas.getByRole('button', { name: 'Display name Ada Lovelace King' })).toHaveFocus();
 
@@ -124,7 +133,7 @@ LeavingConfirms.play = async ({ canvasElement, args }) => {
 export const KeepOpenOnBlur = (args) => (
     <div style={column}>
         <InlineEditableTextfield
-            label="Bio"
+            label="Role"
             defaultValue="Tutor"
             keepEditViewOpenOnBlur
             onConfirm={args.onConfirm}
@@ -137,7 +146,7 @@ KeepOpenOnBlur.args = { onConfirm: fn() };
 KeepOpenOnBlur.play = async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Bio Tutor' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Role Tutor' }));
     await userEvent.type(canvas.getByRole('textbox'), 's');
     await userEvent.click(canvas.getByRole('button', { name: 'Somewhere else' }));
     // Leaving did not confirm.

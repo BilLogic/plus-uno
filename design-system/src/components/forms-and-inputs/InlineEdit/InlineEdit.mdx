@@ -35,8 +35,8 @@ export const figmaMeta = {
 <Meta of={InlineEditStories} tags={['dev']} />
 
 <Title />
-Text that reads as text and becomes a field when it is pressed. `InlineEdit` holds
-any edit view; `InlineEditableTextfield` is the one built on `TextField`.
+A one-line value that reads as text and becomes a field when it is pressed. `InlineEdit`
+holds any one-line edit view; `InlineEditableTextfield` is the one built on `TextField`.
 
 <DocsTabs of={InlineEditStories}>
 
@@ -126,8 +126,8 @@ any edit view; `InlineEditableTextfield` is the one built on `TextField`.
 
 ## Usage
 
-Use `InlineEdit` for a value that is read far more often than it is changed and
-that can be saved on its own: a title, a name or a short note on a record or a
+Use `InlineEdit` for a one-line value that is read far more often than it is changed
+and that can be saved on its own: a title, a name or a level on a record or a
 profile page.
 
 </div>
@@ -137,6 +137,7 @@ profile page.
 ## Alternatives
 
 - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
+- For a note or anything longer than a line, edited in place, use `TextArea` with `appearance="subtle"`: it grows with its text, and Enter starts a new line.
 - For several lines edited in a form, use `TextArea`.
 
 </div>
@@ -147,7 +148,7 @@ profile page.
 
 1. **Label** (optional). Shown above both views.
 2. **Read view.** The value as plain text on the field's own box. The whole view is one button.
-3. **Edit view.** The field it opens into: a `TextField` in `InlineEditableTextfield`, or any edit view passed to `InlineEdit`.
+3. **Edit view.** The field it opens into: a `TextField` in `InlineEditableTextfield`, or any one-line field, such as a `Select`, passed to `InlineEdit`.
 4. **Actions.** The confirm and cancel icon buttons, on an overlay under the field. `hideActionButtons` leaves them off.
 
 ### States
@@ -159,7 +160,7 @@ profile page.
 <tbody>
 <tr><td>Rest</td><td>The read view: text on a transparent box with a transparent <code>--border-width-default</code> edge.</td></tr>
 <tr><td>Hovered</td><td>The read view takes <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
-<tr><td>Pressed</td><td>Pressing the read view opens the edit view in the same box, with the caret in it.</td></tr>
+<tr><td>Pressed</td><td>Pressing the read view opens the edit view in the same box, with its text selected.</td></tr>
 <tr><td>Focused</td><td>The read view draws the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Disabled</td><td>None. An inline edit has no disabled state.</td></tr>
 <tr><td>Editing</td><td>The field's fill and <code>--border-width-default</code> input edge appear; nothing else moves.</td></tr>
@@ -206,7 +207,7 @@ reached or pressed, so put those beside it.
 
 ### Confirm an InlineEdit on Enter and on leaving.
 
-Both save; Escape cancels. The inline edit saves itself, so it needs no Save button of its own.
+Both save; Escape cancels. A value that did not change closes without saving again. The inline edit saves itself, so it needs no Save button of its own.
 
 <DoDontPair
     doExample={<InlineEditableTextfield label="Session title" defaultValue="Fractions" />}
@@ -240,10 +241,10 @@ value leaves the editor open, so the person can fix it without retyping.
 
 The Tooltip is on only while the text is clipped, and the read view keeps its height. The edit view follows the field it holds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
-### Leave the InlineEdit editor open for long text.
+### Leave the InlineEdit editor open where a stray click would do harm.
 
-Set `keepEditViewOpenOnBlur` where a stray click would publish an unfinished
-thought, and keep the buttons so there is a clear way out.
+Set `keepEditViewOpenOnBlur` where saving a half-typed value would reach someone
+else, and keep the buttons so there is a clear way out.
 
 </div>
 
@@ -270,16 +271,15 @@ thought, and keep the buttons so there is a clear way out.
 
 - **The read view is a button.** It is named by the label and the text ("Display
   name Ada Lovelace") and described as "Edit" (`editLabel`).
-- **Focus follows the editor.** Opening it puts the caret in the field. Enter,
-  the check or Escape returns focus to the read view. Leaving the field
-  confirms and leaves focus where the person sent it.
-- **Enter confirms and Escape cancels.** In a multi-line edit view, Enter adds a
-  line and Cmd or Ctrl and Enter confirms.
+- **The keyboard opens it.** Enter, Space or F2 on the read view opens the field with its text selected, so typing replaces it and an arrow key keeps it.
+- **Focus follows the editor.** Enter, the check or Escape returns focus to the
+  read view. Leaving the field confirms and leaves focus where the person sent it.
+- **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. Tab moves to the check and the cross, then out, which confirms.
 - **Refusals are announced.** The message is in the field's caption with
   `role="alert"`, and the field is `aria-invalid`.
 - **The buttons are named.** The check and the cross are icon-only, named by
   `confirmLabel` and `cancelLabel`.
-- **Agents.** Reads `label`, `value`, `draft`, `editing`, `saving`, and `error`, and drives the flow with `edit`, `change`, `confirm`, and `cancel`.
+- **Agents.** Finds it by its label, reads `label`, `value`, `draft`, `editing`, `saving`, and `error`, and drives the flow with `edit`, `change`, `confirm`, and `cancel`.
 
 </div>
 
@@ -288,7 +288,7 @@ thought, and keep the buttons so there is a clear way out.
 ## Related
 
 - `TextField`: use when configuring the text input inside `InlineEditableTextfield` or editing in place with `appearance="subtle"`.
-- `TextArea`: use when passing a multi-line edit view to `InlineEdit`.
+- `TextArea`: use for a longer note, with `appearance="subtle"` to edit it in place.
 
 </div>
 

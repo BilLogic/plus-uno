@@ -7373,11 +7373,11 @@
   .plus-flag .plus-flag-timer[data-counting] .plus-progressbar-fill {
     animation: plus-flag-countdown var(--toast-duration) linear forwards;
   }
+  .plus-flag .plus-flag-timer[data-paused] .plus-progressbar-fill {
+    animation-play-state: paused;
+  }
   .plus-flag[data-paused] .plus-flag-timer {
     opacity: var(--ds-opacity-disabled);
-  }
-  .plus-flag[data-paused] .plus-flag-timer .plus-progressbar-fill {
-    animation-play-state: paused;
   }
   .plus-flag .plus-flag-icon {
     display: flex;
