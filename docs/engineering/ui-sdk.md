@@ -44,9 +44,9 @@ they can do today, or meets a bug with no workaround.
 About to import a ui-sdk component? Import the PLUS component on its row
 instead, from `@/components`. When the row names several, or one that does a
 narrower job, `docs/engineering/ui-sdk-parts.md` picks by need. "Also inside"
-lists the PLUS components that reach it through a shared file. A ui-sdk component
-with no row has no twin: `docs/engineering/ui-sdk-parts.md` § What imports can't
-say names what to use.
+lists the PLUS components that reach it through a shared file. For `field`,
+`scroll-area`, `toolbar` and any ui-sdk component with no row, use what
+`docs/engineering/ui-sdk-parts.md` § What imports can't say names instead.
 
 The table is generated from the imports; `npm run regenerate` refreshes it.
 
