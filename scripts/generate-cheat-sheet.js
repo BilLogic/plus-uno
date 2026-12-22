@@ -197,7 +197,7 @@ function main() {
 
     if (check) {
         if (!checkArtifacts(artifacts)) {
-            console.error('  -> run `npm run generate:agent-views`');
+            console.error('  -> run `npm run regenerate`');
             process.exit(1);
         }
         console.log('✓ agent views (tokens) up to date');

@@ -264,8 +264,8 @@ export function run({ repoRoot = REPO_ROOT, build = artifacts } = {}) {
   for (const { file, content } of build(repoRoot)) {
     const abs = path.join(repoRoot, file);
     const current = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
-    if (current === null) found.push({ file, message: `${file} is missing. Run \`npm run generate:ds-stylesheet\`.` });
-    else if (current !== content) found.push({ file, message: `${file} is stale. Run \`npm run generate:ds-stylesheet\`.` });
+    if (current === null) found.push({ file, message: `${file} is missing. Run \`npm run regenerate\`.` });
+    else if (current !== content) found.push({ file, message: `${file} is stale. Run \`npm run regenerate\`.` });
   }
   return found;
 }

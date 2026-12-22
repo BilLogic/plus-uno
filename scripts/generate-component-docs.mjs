@@ -651,8 +651,8 @@ for (const [out, doc] of written) {
 }
 
 if (CHECK) {
-  if (stale) fail(`${stale} generated component doc(s) out of date — run \`npm run generate:component-docs\``);
-  if (described) fail(`${described} recorded gap(s) are described now — take them off the record with \`npm run generate:component-docs -- --update\``);
+  if (stale) fail(`${stale} generated component doc(s) out of date — run \`npm run regenerate\``);
+  if (described) fail(`${described} recorded gap(s) are described now — take them off the record with \`npm run regenerate\``);
   if (!failed) {
     console.log(`✓ component docs up to date (${written.length} files across ${groups.length} groups)`);
   }

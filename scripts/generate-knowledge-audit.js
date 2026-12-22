@@ -104,7 +104,7 @@ function main() {
 
   if (check) {
     if (!checkArtifacts(artifacts)) {
-      console.error('  -> run `npm run generate:knowledge-audit`');
+      console.error('  -> run `npm run regenerate`');
       process.exit(1);
     }
     console.log('✓ knowledge-audit.md is up to date');

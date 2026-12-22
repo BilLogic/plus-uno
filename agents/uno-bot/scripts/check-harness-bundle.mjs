@@ -27,7 +27,7 @@ import { REPO_ROOT, assemble, staleArtifacts } from "./bundle-harness.mjs";
 
 export const REMEDY =
   "  -> Nothing under agents/uno-bot/src/generated/ or harness-bundle.md is a source.\n" +
-  "     Edit the doc, then run `npm run bundle:harness` and commit what it wrote.\n" +
+  "     Edit the doc, then run `npm run regenerate` and commit what it wrote.\n" +
   "     The prompt is the cached prefix of every request, so a stale bundle is the\n" +
   "     bot answering from the harness as it was, with nothing to say that it is.";
 
@@ -50,7 +50,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
       message:
         `is STALE — ${committed.length.toLocaleString("en-US")} committed chars against ` +
         `${expected.length.toLocaleString("en-US")} regenerated. A bundled harness doc changed and ` +
-        "this artifact was not regenerated: run `npm run bundle:harness`.",
+        "this artifact was not regenerated: run `npm run regenerate`.",
     })),
   ];
 }
