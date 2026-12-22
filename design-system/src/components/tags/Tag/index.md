@@ -99,8 +99,8 @@ Person, agent and team tell people who something belongs to; topics stay plain.
 Do: Types name the owner.
 Don't: Plain tags hide the owner.
 
-`avatar` takes an image source or a node. Leave it out, or let it fail, and
-initials stand in without moving the tag. On a plain tag it is ignored with a
+`avatar` takes an image source or a node. Leave it out and
+initials stand in, as they do while an image loads or if it fails, without moving the tag. On a plain tag it is ignored with a
 warning.
 
 ### Lift a tag onto an image with `isElevated`. {#lift-a-tag-onto-an-image-with-iselevated}
@@ -261,7 +261,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk component of its own, agent layer only. Composes: `CountTag`, `Icon`, `Tooltip`.
+ui-sdk: `react/avatar`. Composes: `CountTag`, `Icon`, `Tooltip`.
 Agent layer `tag`.
 States: `isSelected`, `disabled`, `isLoading`.
 Events: `onClick`, `onAfterRemoveAction`.

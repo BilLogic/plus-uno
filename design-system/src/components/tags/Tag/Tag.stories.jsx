@@ -357,7 +357,8 @@ AvatarFallback.play = async ({ canvasElement }) => {
         const none = canvas.getByTestId(`${type}-none`);
 
         // The broken image gives up and shows initials, like the tag with none.
-        await waitFor(() => expect(broken.querySelector('img'), `${type} drops a broken image`).toBeNull());
+        await waitFor(() => expect(avatarOf(broken)).toHaveAttribute('data-loading-status', 'error'));
+        await expect(broken.querySelector('img'), `${type} hides a broken image`).not.toBeVisible();
         await expect(within(broken).getByText(initials[type])).toBeInTheDocument();
         await expect(within(none).getByText(initials[type])).toBeInTheDocument();
 
@@ -583,7 +584,7 @@ export const AvatarEdgeCases = {
             // A broken avatar stays broken through a save: once the save ends,
             // the tag is back on initials and does not retry the image.
             const brokenSaved = canvas.getByTestId('broken-saved');
-            await waitFor(() => expect(brokenSaved.querySelector('img'), 'the broken image gives up').toBeNull());
+            await waitFor(() => expect(avatarOf(brokenSaved)).toHaveAttribute('data-loading-status', 'error'));
             const toggle = canvas.getByRole('button', { name: 'Toggle saving' });
             await userEvent.click(toggle);
             await expect(brokenSaved.querySelector('svg'), 'saving shows the spinner').not.toBeNull();
@@ -603,7 +604,7 @@ export const AvatarEdgeCases = {
                 .toBeInTheDocument());
             watch.disconnect();
             await expect(retried, 'no image is retried').toBe(0);
-            await expect(brokenSaved.querySelector('img')).toBeNull();
+            await expect(brokenSaved.querySelector('img')).not.toBeVisible();
         } finally {
             warn.mockRestore();
         }

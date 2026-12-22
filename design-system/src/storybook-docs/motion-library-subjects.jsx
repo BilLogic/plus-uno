@@ -571,8 +571,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
 
     Pagination: ({ step }) => (
         <Pagination
-            currentPage={step === 'landing' ? 2 : 1}
-            totalPages={4}
+            page={step === 'landing' ? 2 : 1}
+            pageCount={4}
             onPageChange={NOOP}
         />
     ),

@@ -1233,7 +1233,7 @@
       "import": "import { Avatar } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Avatar/Avatar.jsx",
-      "summary": "A person or an agent shown as a picture, initials or an icon. The picture wins when it loads, then the initials, then the icon, then a plain person glyph.",
+      "summary": "A person or an agent shown as a picture, initials or an icon. The picture shows once it loads; until then the initials do, then the icon, then a plain person glyph.",
       "props": [
         {
           "name": "src",
@@ -1241,7 +1241,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picture's URL. If it is missing or fails to load, the initials show.",
+          "description": "The picture's URL. While it loads, and if it is missing or fails, the initials show.",
           "deprecated": null
         },
         {
@@ -1409,7 +1409,9 @@
         "--radius-xxl"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/avatar"
+        ],
         "uses": [
           "Icon"
         ],
@@ -1515,7 +1517,9 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu"
+          "core",
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "DropdownMenu"
@@ -6385,7 +6389,9 @@
         "--plus-overlay-max-height"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/scroll-area"
+        ],
         "uses": [
           "Button",
           "CloseButton",
@@ -6624,7 +6630,8 @@
       "behavior": {
         "parts": [
           "core",
-          "react/menu"
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "Button",
@@ -7074,7 +7081,8 @@
         "parts": [
           "core",
           "react/menu",
-          "react/primitive"
+          "react/primitive",
+          "react/scroll-area"
         ],
         "uses": [
           "Checkbox",
@@ -9403,7 +9411,8 @@
         "parts": [
           "core",
           "core/shortcuts",
-          "react/dialog"
+          "react/dialog",
+          "react/scroll-area"
         ],
         "uses": [
           "Breadcrumb",
@@ -12984,24 +12993,33 @@
       "import": "import { Pagination } from '@/components';",
       "group": "navigation",
       "source": "design-system/src/components/navigation/Pagination/Pagination.jsx",
-      "summary": "A numbered page trail with Previous and Next controls. It shows a window of pages around the current one and always keeps the first and last reachable.",
+      "summary": "A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last.",
       "props": [
         {
-          "name": "currentPage",
+          "name": "page",
           "type": "number",
-          "required": true,
+          "required": false,
           "default": null,
           "values": null,
-          "description": "Current active page",
+          "description": "The current page, from 1",
           "deprecated": null
         },
         {
-          "name": "totalPages",
+          "name": "defaultPage",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The page it starts on when `page` is not passed",
+          "deprecated": null
+        },
+        {
+          "name": "pageCount",
           "type": "number",
           "required": true,
           "default": null,
           "values": null,
-          "description": "Total number of pages",
+          "description": "How many pages there are",
           "deprecated": null
         },
         {
@@ -13010,7 +13028,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the page number to move to.",
+          "description": "Called with the page to move to and ui-sdk's `details`; `details.cancel()` keeps the page.",
           "deprecated": null
         },
         {
@@ -13035,15 +13053,6 @@
             "compact"
           ],
           "description": "Row height: default is 32, compact is 24",
-          "deprecated": null
-        },
-        {
-          "name": "max",
-          "type": "number",
-          "required": false,
-          "default": "5",
-          "values": null,
-          "description": "Maximum number of visible page numbers",
           "deprecated": null
         },
         {
@@ -13105,7 +13114,8 @@
         "Focused",
         "Current",
         "Disabled",
-        "OuterHeight"
+        "OuterHeight",
+        "StepsInPlace"
       ],
       "tokens": [
         "--body-default",
@@ -13134,104 +13144,14 @@
         "--radius-full",
         "--type-weight-medium"
       ],
-      "subComponents": [
-        {
-          "name": "Page",
-          "impl": "PaginationPage",
-          "deprecated": false,
-          "props": [
-            {
-              "name": "page",
-              "type": "number",
-              "required": true,
-              "default": null,
-              "description": "The page number, shown as the button text and passed to `onSelect`."
-            },
-            {
-              "name": "isCurrent",
-              "type": "bool",
-              "required": false,
-              "default": null,
-              "description": "Marks the current page: sets `aria-current=\"page\"` and the current styling."
-            },
-            {
-              "name": "onSelect",
-              "type": "func",
-              "required": false,
-              "default": null,
-              "description": "Called with the page number when the button is pressed."
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "required": false,
-              "default": null,
-              "description": "Accessible name; the number alone when omitted."
-            }
-          ]
-        },
-        {
-          "name": "Navigator",
-          "impl": "PaginationNavigator",
-          "deprecated": false,
-          "props": [
-            {
-              "name": "direction",
-              "type": "enum",
-              "required": true,
-              "default": null,
-              "description": "`previous` draws a left caret and `next` a right caret."
-            },
-            {
-              "name": "navigator",
-              "type": "enum",
-              "required": false,
-              "default": null,
-              "description": "`icon` shows a caret named by `label`; `text` shows `label` as visible text."
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "required": true,
-              "default": null,
-              "description": "The control's name: its accessible name with `icon`, its visible text with `text`."
-            },
-            {
-              "name": "disabled",
-              "type": "bool",
-              "required": false,
-              "default": null,
-              "description": "Keeps the control in the tab order with `aria-disabled`, and pressing it does nothing."
-            },
-            {
-              "name": "onSelect",
-              "type": "func",
-              "required": false,
-              "default": null,
-              "description": "Called with no arguments when the control is pressed and not disabled."
-            }
-          ]
-        }
-      ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/pagination"
+        ],
         "uses": [
           "Icon"
         ],
-        "agent": [
-          {
-            "name": "pagination",
-            "state": [
-              "page",
-              "pageCount"
-            ],
-            "actions": [
-              "setPage",
-              "next",
-              "previous"
-            ]
-          }
-        ],
+        "agent": [],
         "states": [],
         "events": [
           "onPageChange"
@@ -16024,7 +15944,9 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/menu",
+          "react/primitive",
           "react/toolbar"
         ],
         "uses": [
@@ -16140,7 +16062,8 @@
         "Rest",
         "Hovered",
         "Pressed",
-        "Focused"
+        "Focused",
+        "TabStop"
       ],
       "tokens": [
         "--ds-border",
@@ -16149,7 +16072,9 @@
         "--scroll-bar-size"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/scroll-area"
+        ],
         "uses": [],
         "agent": [],
         "states": [],
@@ -19395,7 +19320,8 @@
       ],
       "behavior": {
         "parts": [
-          "core"
+          "core",
+          "react/scroll-area"
         ],
         "uses": [],
         "agent": [],
@@ -20104,7 +20030,8 @@
       ],
       "behavior": {
         "parts": [
-          "core"
+          "core",
+          "react/scroll-area"
         ],
         "uses": [
           "DynamicTable",
@@ -20347,7 +20274,9 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/menu",
+          "react/primitive",
           "react/tabs"
         ],
         "uses": [
@@ -20765,7 +20694,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/avatar"
+        ],
         "uses": [
           "CountTag",
           "Icon",
@@ -20924,7 +20855,9 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu"
+          "core",
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "DropdownMenu",
@@ -23561,6 +23494,7 @@
         "Overview",
         "LoadingChildren",
         "Keyboard",
+        "NarrowPage",
         "ExpandOnRowPress",
         "Rest",
         "Focused",
@@ -23586,7 +23520,8 @@
       "behavior": {
         "parts": [
           "core",
-          "react/primitive"
+          "react/primitive",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon",

@@ -27,7 +27,7 @@ authored half, counted rather than assumed.
   - `Menubar`: use for a row of menus containing commands and actions rather than site links.
   - `DropdownMenu`: use for one button that opens a list of actions.
   - `Link`: use for a single link inside text or a sentence.
-- **[Pagination](Pagination/index.md)** — Use `Pagination` when a list is split into numbered pages and the user needs to move between them or jump to a known one — admin tables of sessions, students, tutors. It is fully controlled: `currentPage` and `totalPages` are required, and every click calls `onPageChange` with the target page. It holds no state.
+- **[Pagination](Pagination/index.md)** — Use `Pagination` when a list is split into numbered pages and the user needs to move between them or jump to a known one — admin tables of sessions, students, tutors. Pass `page` and `onPageChange` to hold the page yourself, or `defaultPage` to let the row hold its own. `pageCount` is required.
   - For a step-by-step workflow rather than pages of results, use `ProgressTracker`.
   - For a bounded list that scrolls inside a fixed region, use `ScrollBar`.
 - **[Sidebar](Sidebar/index.md)** — Use `Sidebar` for the app's main areas. `Sidebar` (`@/components`) fills the rail from the role's config (`user`), and a prototype passes `groups` to add or override its own areas by `id` while keeping the role's navigation. The Frame decides whether it docks, collapses or floats; this page covers what is inside it. Every default Frame passes one, `sidebar={<Sidebar user activeId />}`, even when the brief names no navigation: see Frame.

@@ -1,8 +1,9 @@
 import { HeightCell } from '@/lib/heightMotion';
-import React, { Children, Fragment, isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { Children, Fragment, isValidElement, useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { TableBodyMotion } from '@/lib/listMotion';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
+import { ScrollRegion } from '@/lib/ScrollRegion';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import './Table.scss';
 import './TableShell.scss';
@@ -301,32 +302,6 @@ const captionLabel = (children) => {
 };
 
 /**
- * Whether the scroll region in `ref` overflows: wider than its box, or, when
- * `bounded` by a `maxHeight`, taller. Measured after layout and again whenever
- * the region or the table inside it resizes. A 1 tolerance absorbs the rounding
- * of a fractional width, so a table that fits never reads as overflowing.
- */
-const useOverflows = (ref, bounded, deps) => {
-    const [overflows, setOverflows] = useState(false);
-    useLayoutEffect(() => {
-        const el = ref.current;
-        if (!el) return undefined;
-        const measure = () => setOverflows(
-            el.scrollWidth > el.clientWidth + 1
-            || (bounded && el.scrollHeight > el.clientHeight + 1),
-        );
-        measure();
-        if (typeof ResizeObserver === 'undefined') return undefined;
-        const observer = new ResizeObserver(measure);
-        observer.observe(el);
-        if (el.firstElementChild) observer.observe(el.firstElementChild);
-        return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [bounded, ...deps]);
-    return overflows;
-};
-
-/**
  * The browser can stop a focused control under a pinned cell, or half past the
  * region's edge. On keyboard focus, scroll the region until the control and its
  * ring show whole. A press never scrolls: the control would move from under the
@@ -398,9 +373,9 @@ const ROW_RECOVERY = { items: BODY_ROWS, onto: nameCell, empty: withoutRows };
  *   bounded region scrolls vertically, so without `maxHeight` the header is
  *   not pinned.
  * - **Overflow**: while the rows overflow the scroll region (sideways, or
- *   past `maxHeight`), the region takes a tab stop and is a named `region`,
- *   named by the table's label, so it can be scrolled without a pointer. A
- *   table that fits takes neither.
+ *   past `maxHeight`), it is a `region` named by the table's label. Its
+ *   controls scroll it with the arrow keys; with no control, or with
+ *   `ownTabStop`, the region is a tab stop itself.
  * - **Focus.** When the row with focus goes away, focus moves to the
  *   next row, or the previous one at the end, then to the empty state or the
  *   scroll region (`useFocusRecovery`). It lands on the row's name cell,
@@ -412,6 +387,7 @@ export const TableShell = ({
     emptyState,
     empty = false,
     stickyHeader = false,
+    ownTabStop = false,
     stickyColumn = false,
     maxHeight,
     tableProps,
@@ -449,13 +425,13 @@ export const TableShell = ({
     const emptyLabel = showEmptyState ? tableLabel : undefined;
     const emptyLabelledBy = showEmptyState ? tableLabelledBy : undefined;
     const tracksScroll = pinsHeader || stickyColumn;
-    // A region that scrolls must be reachable by keyboard, and a focusable
-    // region needs a name. Both last only while the rows overflow it, so a
-    // table that fits keeps no stray tab stop.
-    const scrollRef = useRef(null);
-    const overflows = useOverflows(scrollRef, bounded, [showEmptyState, maxHeight]);
+    // While the rows overflow it, the region has a role and the table's name.
+    const regionName = tableLabel || tableLabelledBy ? {
+        role: 'region',
+        'aria-label': tableLabel,
+        'aria-labelledby': tableLabel ? undefined : tableLabelledBy,
+    } : undefined;
     const [holdsFocus, focusProps] = useHoldsFocus();
-    const named = (overflows || holdsFocus) && Boolean(tableLabel || tableLabelledBy);
     const shellRef = useRef(null);
     useFocusRecovery(shellRef, { ...ROW_RECOVERY, start: rowStart, reused: !hasRowKeys });
 
@@ -466,14 +442,12 @@ export const TableShell = ({
                     {emptyState}
                 </TableEmptyBox>
             ) : (
-                <div
-                    ref={scrollRef}
+                <ScrollRegion
                     className="plus-table-shell-scroll"
                     style={bounded ? { maxHeight } : undefined}
-                    tabIndex={overflows ? 0 : undefined}
-                    role={named ? 'region' : undefined}
-                    aria-label={named ? tableLabel : undefined}
-                    aria-labelledby={named && !tableLabel ? tableLabelledBy : undefined}
+                    {...(holdsFocus ? regionName : null)}
+                    scrollingProps={regionName}
+                    ownTabStop={ownTabStop}
                     onScroll={tracksScroll ? onScroll : undefined}
                     {...focusProps}
                     data-scrolled-x={tracksScroll && scrolled.x ? '' : undefined}
@@ -485,7 +459,7 @@ export const TableShell = ({
                     >
                         {withBodyMotion(children)}
                     </table>
-                </div>
+                </ScrollRegion>
             )}
             {footer && !showEmptyState && (
                 <TableFooterRow>{footer}</TableFooterRow>
@@ -508,6 +482,8 @@ TableShell.propTypes = {
     emptyState: PropTypes.node,
     /** Replace the table with the `emptyState` slot; with `empty` and no `emptyState`, the table renders normally */
     empty: PropTypes.bool,
+    /** The rows use Left and Right for themselves, so the scroll region keeps a tab stop of its own while it scrolls */
+    ownTabStop: PropTypes.bool,
     /** Pin the head row while the rows scroll under it; needs `maxHeight`, since only a bounded region scrolls vertically */
     stickyHeader: PropTypes.bool,
     /** Pin the first column while the other columns scroll under it */
@@ -579,12 +555,14 @@ export const TableBase = ({
 
     const columnCount = headers.length || (rows[0] ? rows[0].length : 1);
     const showEmpty = rows.length === 0 && emptyState != null && emptyState !== false;
-    // A header keeps its column wide, so the table may scroll sideways: then the region takes a tab stop.
-    const scrollRef = useRef(null);
-    const overflows = useOverflows(scrollRef, false, []);
     const wrapperRef = useRef(null);
     const [holdsFocus, focusProps] = useHoldsFocus();
     useFocusRecovery(wrapperRef, { ...ROW_RECOVERY, reused: true });
+    const heldName = holdsFocus ? {
+        role: 'region',
+        'aria-label': props['aria-labelledby'] ? undefined : (props['aria-label'] ?? 'Table'),
+        'aria-labelledby': props['aria-labelledby'],
+    } : undefined;
 
     return (
         <div
@@ -594,7 +572,8 @@ export const TableBase = ({
             style={style}
             {...props}
         >
-            <div ref={scrollRef} className="plus-table-scroll" tabIndex={overflows ? 0 : undefined} role={holdsFocus ? 'region' : undefined} aria-label={holdsFocus && !props['aria-labelledby'] ? (props['aria-label'] ?? 'Table') : undefined} aria-labelledby={holdsFocus ? props['aria-labelledby'] : undefined} {...focusProps}>
+            {/* A header keeps its column wide, so the table may scroll sideways. */}
+            <ScrollRegion className="plus-table-scroll" {...heldName} {...focusProps}>
                 <table id={id} className={tableClasses}>
                     {headers && headers.length > 0 && (
                         <thead>
@@ -678,7 +657,7 @@ export const TableBase = ({
                         </tfoot>
                     )}
                 </table>
-            </div>
+            </ScrollRegion>
             {footer}
         </div>
     );

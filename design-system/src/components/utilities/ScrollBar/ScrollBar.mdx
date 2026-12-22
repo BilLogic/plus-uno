@@ -104,7 +104,7 @@ A wrapper that caps a region's height and draws the design system's thin scrollb
 
 <ComponentExample of={ScrollBarStories.Pressed} title="Pressed" description="No pressed layer on the region." />
 
-<ComponentExample of={ScrollBarStories.Focused} title="Focused" description="Tab lands on the region so the arrow keys can scroll it." />
+<ComponentExample of={ScrollBarStories.Focused} title="Focused" description="Tab lands on a region that holds no control, so the arrow keys can scroll it." />
 
 </div>
 
@@ -169,7 +169,7 @@ from the container.
 <tr><td>Rest</td><td>A thin thumb in the border color on a transparent track.</td></tr>
 <tr><td>Hovered</td><td>The thumb takes the bold border color.</td></tr>
 <tr><td>Pressed</td><td>No pressed layer.</td></tr>
-<tr><td>Focused</td><td>The region takes focus from Tab, named by <code>aria-label</code>.</td></tr>
+<tr><td>Focused</td><td>A region that scrolls and holds no control takes focus from Tab, named by <code>aria-label</code>.</td></tr>
 <tr><td>Disabled</td><td>A scroll region has no disabled state.</td></tr>
 </tbody>
 </DocsTable>
@@ -212,7 +212,7 @@ The scrollbar stays at its natural width; stretching it competes with the conten
 
 ### Wrap only content that overflows.
 
-A region around content that already fits shows no bar and still adds a tab stop with nothing to scroll.
+A region around content that already fits shows no bar and has nothing to scroll.
 
 <DoDontPair
     doExample={<FigureBox><ScrollBar maxHeight={smallCap} aria-label="Notes, long list"><Notes count={12} /></ScrollBar></FigureBox>}
@@ -273,9 +273,10 @@ each container.
 
 ## Accessibility
 
-- **The region is focusable on purpose.** `tabIndex={0}` lets a keyboard user
-  scroll it with the arrow keys and satisfies the scrollable-region-focusable
-  rule.
+- **A keyboard can always scroll it.** A region that scrolls and holds no
+  control is a tab stop, and the arrow keys scroll it. When it holds links,
+  buttons or fields, Tab goes to them instead and the arrow keys scroll from
+  there. A region whose content fits is no tab stop.
 - **Give multiple regions distinct names.** `aria-label` defaults to
   "Scrollable content". When a page has more than one scroll region, name each
   for what it holds.

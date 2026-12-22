@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
+import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import Icon from '../Icon';
 import './Avatar.scss';
 
@@ -7,8 +8,8 @@ import './Avatar.scss';
  * A person or an agent, as a picture, their initials or an icon.
  *
  * One frame for every kind of face, so a list of people lines up whether or not
- * each has a photo. The picture wins when it loads; when it is missing or
- * fails, the initials stand in, then the icon, then a plain person glyph.
+ * each has a photo. The picture shows once it loads; until then, or when it is
+ * missing or fails, the initials stand in, then the icon, then a plain person glyph.
  * Circles are people; squares are teams and agents.
  */
 
@@ -39,7 +40,7 @@ const renderIcon = (icon) => {
     return <Icon name={icon} />;
 };
 
-/** A person or an agent shown as a picture, initials or an icon. The picture wins when it loads, then the initials, then the icon, then a plain person glyph. */
+/** A person or an agent shown as a picture, initials or an icon. The picture shows once it loads; until then the initials do, then the icon, then a plain person glyph. */
 export const Avatar = ({
     src,
     name,
@@ -53,22 +54,8 @@ export const Avatar = ({
     className = '',
     ...rest
 }) => {
-    const [failed, setFailed] = useState(false);
-    // A new picture gets a new chance.
-    useEffect(() => setFailed(false), [src]);
-
     // Too small to read two letters: the 16 and 20 avatars keep one.
     const letters = initials ?? initialsOf(name, size <= 20 ? 1 : 2);
-    const showImage = Boolean(src) && !failed;
-
-    let face;
-    if (showImage) {
-        face = <img className="plus-avatar__image" src={src} alt="" onError={() => setFailed(true)} />;
-    } else if (letters) {
-        face = <span className="plus-avatar__initials">{letters}</span>;
-    } else {
-        face = <span className="plus-avatar__icon">{renderIcon(icon ?? 'user')}</span>;
-    }
 
     // Decorative beside a name; one image with a name when it stands alone. The
     // status is said in the name too, since a dot's color says nothing to a
@@ -79,24 +66,27 @@ export const Avatar = ({
         ? { role: 'img', 'aria-label': named }
         : { 'aria-hidden': 'true' };
 
-    const classes = [
+    const classes = ({ loadingStatus }) => [
         'plus-avatar',
         `plus-avatar--${size}`,
         `plus-avatar--${shape}`,
-        showImage ? 'plus-avatar--photo' : `plus-avatar--${color}`,
+        loadingStatus === 'loaded' ? 'plus-avatar--photo' : `plus-avatar--${color}`,
         className,
     ].filter(Boolean).join(' ');
 
     return (
-        <span className={classes} {...a11y} {...rest}>
-            {face}
+        <AvatarRoot className={classes} {...a11y} {...rest}>
+            {src && <AvatarImage className="plus-avatar__image" src={src} alt="" />}
+            <AvatarFallback className={letters ? 'plus-avatar__initials' : 'plus-avatar__icon'}>
+                {letters || renderIcon(icon ?? 'user')}
+            </AvatarFallback>
             {status && <span className={`plus-avatar__status plus-avatar__status--${status}`} data-status={status} />}
-        </span>
+        </AvatarRoot>
     );
 };
 
 Avatar.propTypes = {
-    /** The picture's URL. If it is missing or fails to load, the initials show. */
+    /** The picture's URL. While it loads, and if it is missing or fails, the initials show. */
     src: PropTypes.string,
     /** The person's or agent's name. Gives the initials and, unless `label` is set, the accessible name. */
     name: PropTypes.string,

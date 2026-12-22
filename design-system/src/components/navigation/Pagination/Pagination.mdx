@@ -60,6 +60,8 @@ Numbered page controls with Previous and Next, for moving through a long list sp
 
 <ComponentExample of={PaginationStories.Spacing} title="Spacing" description={<>Default draws 32 high; compact draws 24.</>} />
 
+<ComponentExample of={PaginationStories.StepsInPlace} title="Steps in place" description="Every number is as wide as the last page's, so Previous and Next hold their places on every page." />
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -115,15 +117,16 @@ Numbered page controls with Previous and Next, for moving through a long list sp
 
 Use `Pagination` when a list is split into numbered pages and the user needs to
 move between them or jump to a known one — admin tables of sessions, students,
-tutors. It is fully controlled: `currentPage` and `totalPages` are required, and
-every click calls `onPageChange` with the target page. It holds no state.
+tutors. Pass `page` and `onPageChange` to hold the page yourself, or
+`defaultPage` to let the row hold its own. `pageCount` is required.
 
 Reach for it to page through results too many for one screen: a table's rows,
 a search's matches, a long history. A continuously loading feed takes no pages, so it takes no `Pagination`.
 
-The window of numbers is computed for you. `max` (default `5`) centers the
-window on the current page, and first and last pages are pinned with an ellipsis
-whenever the window does not reach them.
+The numbers are computed for you: the current page, one page either side, and
+the first and last page, with an ellipsis for each gap. The row keeps its length
+on every page, so Previous and Next hold their places and people can press
+either one repeatedly.
 
 </div>
 
@@ -142,7 +145,7 @@ whenever the window does not reach them.
 
 1. **Navigator.** Previous and Next, as a caret alone (named by its label) or as the label text.
 2. **Page.** A numbered button; the current one is selected.
-3. **Gap.** An ellipsis where the window skips pages; hidden from assistive technology.
+3. **Gap.** An ellipsis where the row skips pages; hidden from assistive technology.
 4. **Pill.** One bordered, fully rounded row holding every segment, divided by a hairline.
 
 ### States
@@ -186,15 +189,15 @@ whenever the window does not reach them.
 
 ## Best practices
 
-### Pass both `currentPage` and `onPageChange`.
+### Pass `onPageChange` with `page`.
 
 ```jsx
-// Incorrect — nothing happens on click. The component never tracks a page of
-// its own, and without onPageChange a click changes nothing.
-<Pagination currentPage={1} totalPages={12} />
+// Incorrect — nothing happens on click. With `page` the caller holds the page,
+// and without onPageChange a click changes nothing.
+<Pagination page={1} pageCount={12} />
 
 // Correct.
-<Pagination currentPage={page} totalPages={12} onPageChange={setPage} />
+<Pagination page={page} pageCount={12} onPageChange={setPage} />
 ```
 
 ### Use `navigator="text"` to show visible Previous and Next labels.
@@ -202,12 +205,12 @@ whenever the window does not reach them.
 ```jsx
 // Incorrect — in the default `icon` navigator, previousLabel and nextLabel are used only
 // as the arrows' accessible names, so these strings are never visible.
-<Pagination currentPage={page} totalPages={9} onPageChange={setPage}
+<Pagination page={page} pageCount={9} onPageChange={setPage}
             previousLabel="Back a page" nextLabel="On a page" />
 
 // Correct — navigator="text" renders the words; otherwise leave the defaults, which
 // already label the arrows "Previous" and "Next".
-<Pagination currentPage={page} totalPages={9} onPageChange={setPage} navigator="text" />
+<Pagination page={page} pageCount={9} onPageChange={setPage} navigator="text" />
 ```
 
 ### Name the navigation when there is more than one on the page.
@@ -215,41 +218,30 @@ whenever the window does not reach them.
 ```jsx
 // Incorrect — two paginated tables produce two landmarks both called
 // "Page navigation", the component's default.
-<Pagination currentPage={p1} totalPages={4} onPageChange={setP1} />
-<Pagination currentPage={p2} totalPages={7} onPageChange={setP2} />
+<Pagination page={p1} pageCount={4} onPageChange={setP1} />
+<Pagination page={p2} pageCount={7} onPageChange={setP2} />
 
 // Correct.
-<Pagination label="Sessions pages" currentPage={p1} totalPages={4} onPageChange={setP1} />
-<Pagination label="Students pages" currentPage={p2} totalPages={7} onPageChange={setP2} />
+<Pagination label="Sessions pages" page={p1} pageCount={4} onPageChange={setP1} />
+<Pagination label="Students pages" page={p2} pageCount={7} onPageChange={setP2} />
 ```
 
 <DoDontPair
-    doExample={<FigureStack gap="lg"><FigureStack gap="sm"><Pagination label="Sessions pages" currentPage={3} totalPages={7} onPageChange={() => {}} /><span>Landmark: Sessions pages</span></FigureStack><FigureStack gap="sm"><Pagination label="Students pages" currentPage={3} totalPages={7} onPageChange={() => {}} /><span>Landmark: Students pages</span></FigureStack></FigureStack>}
+    doExample={<FigureStack gap="lg"><FigureStack gap="sm"><Pagination label="Sessions pages" page={3} pageCount={7} onPageChange={() => {}} /><span>Landmark: Sessions pages</span></FigureStack><FigureStack gap="sm"><Pagination label="Students pages" page={3} pageCount={7} onPageChange={() => {}} /><span>Landmark: Students pages</span></FigureStack></FigureStack>}
     doCaption="Each navigation landmark has its own name."
-    dontExample={<FigureStack gap="lg"><FigureStack gap="sm"><Pagination label="Page navigation" currentPage={3} totalPages={7} onPageChange={() => {}} /><span>Landmark: Page navigation</span></FigureStack><FigureStack gap="sm"><Pagination label="Page navigation" currentPage={3} totalPages={7} onPageChange={() => {}} /><span>Landmark: Page navigation</span></FigureStack></FigureStack>}
+    dontExample={<FigureStack gap="lg"><FigureStack gap="sm"><Pagination label="Page navigation" page={3} pageCount={7} onPageChange={() => {}} /><span>Landmark: Page navigation</span></FigureStack><FigureStack gap="sm"><Pagination label="Page navigation" page={3} pageCount={7} onPageChange={() => {}} /><span>Landmark: Page navigation</span></FigureStack></FigureStack>}
     dontCaption="Two landmarks with the default name are indistinguishable to a screen reader."
-/>
-
-### Show a window, not every page.
-
-`max` keeps the row short. Page one and the last page stay reachable with an ellipsis between, so a long list never pushes the controls off the screen.
-
-<DoDontPair
-    doExample={<Pagination currentPage={6} totalPages={40} max={5} onPageChange={() => {}} />}
-    doCaption="A window of five pages, with the first and last pinned."
-    dontExample={<Pagination currentPage={6} totalPages={14} max={14} onPageChange={() => {}} />}
-    dontCaption="Every page in the row pushes the controls wide."
 />
 
 ### Say how many pages there are.
 
-When the total matters, such as a table of sessions, show it beside the pagination. The row alone only shows a window.
+When the total matters, such as a table of sessions, show it beside the pagination. The row alone shows only some of the pages.
 
 <DoDontPair
-    doExample={<FigureRow gap="lg"><span>Page 3 of 12</span><Pagination currentPage={3} totalPages={12} onPageChange={() => {}} /></FigureRow>}
+    doExample={<FigureRow gap="lg"><span>Page 3 of 12</span><Pagination page={3} pageCount={12} onPageChange={() => {}} /></FigureRow>}
     doCaption="The total beside the row."
-    dontExample={<Pagination currentPage={3} totalPages={12} onPageChange={() => {}} />}
-    dontCaption="Only a window of numbers, with no total."
+    dontExample={<Pagination page={3} pageCount={12} onPageChange={() => {}} />}
+    dontCaption="Only some of the numbers, with no total."
 />
 
 </div>
@@ -282,9 +274,10 @@ When the total matters, such as a table of sessions, show it beside the paginati
 - **Every page has a name.** Each page button is labeled "Page 3", "Page 4", so
   a screen reader never reads a bare number. Naming the `nav` says which list
   the pages belong to.
-- **Parts are buttons.** `Pagination.Page` and `Pagination.Navigator` are
-  `button` elements: Tab reaches each, Enter and Space activate it, and none
-  follows a link.
+- **Parts are buttons.** Tab reaches each page, Previous and Next; Enter and
+  Space press it, and none follows a link.
+- **Focus stays put.** A pressed page, Previous or Next keeps focus while the
+  numbers move around it.
 - **A disabled Navigator stays reachable.** At the first or last page the
   Previous or Next control keeps its tab stop and carries `aria-disabled="true"`;
   activating it does nothing. It is announced as unavailable rather than
@@ -295,7 +288,7 @@ When the total matters, such as a table of sessions, show it beside the paginati
   shareable, render your own anchors with real URLs.
 - **Focus is a ring inside the segment** (`--focus-ring-width`), and the current page keeps an
   outline in forced-colors mode.
-- **Agents.** Reads `page` and `pageCount` and navigates via `setPage`, `next`, and `previous`.
+- **Agents.** Reads `page` and moves with `setPage`, `next`, `previous`, `first` and `last`.
 
 </div>
 
