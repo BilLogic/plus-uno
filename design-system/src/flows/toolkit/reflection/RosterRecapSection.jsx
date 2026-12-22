@@ -19,7 +19,7 @@ const RosterRecapSection = ({
     open = true,
     inAccordion = false,
     onToggle,
-    eventKey = 'wrap-up-roster',
+    value = 'wrap-up-roster',
     summary,
     ...props
 }) => {
@@ -28,7 +28,7 @@ const RosterRecapSection = ({
     const item = (
         <Accordion.Item
             data-testid="roster-recap-section"
-            eventKey={eventKey}
+            value={value}
             elemBefore={<Tile icon="user" size={32} data-testid="roster-recap-icon" />}
             header="Roster changes you sent"
             summary={summaryText}
@@ -49,12 +49,12 @@ const RosterRecapSection = ({
                                 <>
                                     <StatusTag appearance="warning">Pending</StatusTag>
                                     <Button appearance="subtle" spacing="compact" text="Edit" />
-                                    <Button appearance="subtle" spacing="compact" text="Withdraw" />
+                                    <Button appearance="subtle" spacing="compact" text="Withdraw" data-agent-confirm={`Withdraws the roster change for ${itemRow.student}`} />
                                 </>
                             ) : (
                                 <>
                                     <StatusTag appearance="success">Saved</StatusTag>
-                                    <Button appearance="subtle" spacing="compact" text="Undo" />
+                                    <Button appearance="subtle" spacing="compact" text="Undo" data-agent-confirm={`Undoes the roster change for ${itemRow.student}`} />
                                 </>
                             )}
                         </li>
@@ -67,7 +67,7 @@ const RosterRecapSection = ({
     if (inAccordion) return item;
 
     return (
-        <Accordion activeKey={open ? [eventKey] : []} onSelect={onToggle}>
+        <Accordion value={open ? [value] : []} onValueChange={onToggle}>
             {item}
         </Accordion>
     );
@@ -86,7 +86,7 @@ RosterRecapSection.propTypes = {
     open: PropTypes.bool,
     inAccordion: PropTypes.bool,
     onToggle: PropTypes.func,
-    eventKey: PropTypes.string,
+    value: PropTypes.string,
     summary: PropTypes.node,
 };
 

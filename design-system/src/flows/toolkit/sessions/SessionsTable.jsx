@@ -18,6 +18,7 @@ import {
 
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
+import { takeConfirm } from './takeConfirm.js';
 import { dayOf, toDate } from './slotDates.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
@@ -135,7 +136,7 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
     const text = actionText(row);
     if (!text) return null;
     const onClick = row.kind === 'fill-in' ? () => onTakeSession?.(row, { from }) : () => onSignUp?.(row, { from });
-    return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={onClick} />;
+    return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={onClick} data-agent-confirm={takeConfirm(row)} />;
 };
 
 // The columns. Every column but School sets a width, so the school name takes
@@ -649,8 +650,8 @@ const SessionsTable = ({
                 data-testid="sessions-schedule"
                 title="Schedule"
                 views={(
-                    <Tabs appearance="pill" activeKey={view} onSelect={setView} aria-label="Which sessions">
-                        {VIEWS.map((v) => <Tabs.Tab key={v.key} eventKey={v.key}>{v.label}</Tabs.Tab>)}
+                    <Tabs appearance="pill" value={view} onValueChange={setView} aria-label="Which sessions">
+                        {VIEWS.map((v) => <Tabs.Tab key={v.key} value={v.key}>{v.label}</Tabs.Tab>)}
                     </Tabs>
                 )}
                 format={(

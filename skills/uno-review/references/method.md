@@ -39,7 +39,7 @@ What each lens applies (the rules live in the docs, not here):
 
 - `reviewers/ds-lens` — coded artifacts: `check:ds-usage` escapes first, reported by rule ID as the checker gives them; then the redline check on the rendered page (`design-system/guidelines/foundations/craft-rules.md`); then components, layout and hierarchy vs the DS agent-views and `AGENTS.md` § Hard rules, for what no checker sees.
 - `reviewers/uno-lens` — artifact vs PRD, its story set, and uno-blueprint constraints, queried live at review time (§ Story coverage). It also names sample data that contradicts the PRD: a row that breaks a stated rule or acceptance criterion (a flag for "2 Stuck notes" on students last seen outside the PRD's 3-week window) is a finding, with the row, the rule and the PRD line as evidence.
-- `reviewers/a11y-lens` — `design-system/src/styles/Accessibility.mdx`: WCAG AA contrast, 44×44 targets, keyboard reach, focus order + visibility, semantic HTML / screen readers, color-not-alone, reduced motion.
+- `reviewers/a11y-lens` — `design-system/src/styles/Accessibility.mdx`: WCAG AA contrast, 44×44 targets, keyboard reach, focus order + visibility, semantic HTML / screen readers, color-not-alone, reduced motion. A control the build made for itself is also judged against its interaction note (linked from the manifest) and `docs/engineering/ui-sdk.md` § Done when; a missing note is a finding.
 - `reviewers/design-qa` — the 📐 Specs pages' Dev Mode annotations (`docs/connectors/figma/overview.md`) + the Design QA checklist (Notion 🧩 Templates): components, tokens, spacing, typography, states, interaction behavior.
 
 ## Story coverage

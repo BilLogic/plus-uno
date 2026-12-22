@@ -4,8 +4,7 @@
  * ui-sdk owns the WAI-ARIA tabs pattern itself (roving tabindex, arrow-key
  * navigation, the `aria-controls`/`aria-labelledby` pairing) — these tests
  * cover this wrapper's own contract: the `value`/`defaultValue`/`onValueChange`
- * and the deprecated `eventKey`/`activeKey`/`onSelect` aliases, the appearance/alignment
- * classes, the narrow forms, and that arbitrary props still reach the underlying tab.
+ * props, the appearance/alignment classes, the narrow forms, and that arbitrary props still reach the underlying tab.
  */
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -173,7 +172,7 @@ describe('Tabs — keyboard', () => {
     });
 
     it('wraps from the last tab to the first', async () => {
-        renderTabs({ defaultActiveKey: 'three' });
+        renderTabs({ defaultValue: 'three' });
         const tabs = screen.getAllByRole('tab');
         tabs[2].focus();
         fireEvent.keyDown(tabs[2], { key: 'ArrowRight' });
@@ -186,12 +185,12 @@ describe('Tabs — keyboard', () => {
         // path so its existence is discoverable, but `activateOnFocus` never
         // selects it.
         render(
-            <Tabs defaultActiveKey="one">
-                <Tabs.Tab eventKey="one">One</Tabs.Tab>
-                <Tabs.Tab eventKey="two" disabled>
+            <Tabs defaultValue="one">
+                <Tabs.Tab value="one">One</Tabs.Tab>
+                <Tabs.Tab value="two" disabled>
                     Two
                 </Tabs.Tab>
-                <Tabs.Tab eventKey="three">Three</Tabs.Tab>
+                <Tabs.Tab value="three">Three</Tabs.Tab>
             </Tabs>,
         );
         const tabs = screen.getAllByRole('tab');
@@ -204,29 +203,29 @@ describe('Tabs — keyboard', () => {
 });
 
 describe('Tabs — selection', () => {
-    it('calls onSelect with the eventKey when a tab is clicked', () => {
-        const onSelect = vi.fn();
-        renderTabs({ onSelect });
+    it('calls onValueChange with the value when a tab is clicked', () => {
+        const onValueChange = vi.fn();
+        renderTabs({ onValueChange });
         fireEvent.click(screen.getByRole('tab', { name: 'Three' }));
-        expect(onSelect).toHaveBeenCalledWith('three', expect.anything());
+        expect(onValueChange).toHaveBeenCalledWith('three', expect.anything());
     });
 
-    it('follows activeKey when the caller controls it, and does not self-select', () => {
-        const onSelect = vi.fn();
+    it('follows value when the caller controls it, and does not self-select', () => {
+        const onValueChange = vi.fn();
         const { rerender } = render(
-            <Tabs activeKey="one" onSelect={onSelect}>
-                <Tabs.Tab eventKey="one">One</Tabs.Tab>
-                <Tabs.Tab eventKey="two">Two</Tabs.Tab>
+            <Tabs value="one" onValueChange={onValueChange}>
+                <Tabs.Tab value="one">One</Tabs.Tab>
+                <Tabs.Tab value="two">Two</Tabs.Tab>
             </Tabs>,
         );
         fireEvent.click(screen.getByRole('tab', { name: 'Two' }));
         expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
-        expect(onSelect).toHaveBeenCalledWith('two', expect.anything());
+        expect(onValueChange).toHaveBeenCalledWith('two', expect.anything());
 
         rerender(
-            <Tabs activeKey="two" onSelect={onSelect}>
-                <Tabs.Tab eventKey="one">One</Tabs.Tab>
-                <Tabs.Tab eventKey="two">Two</Tabs.Tab>
+            <Tabs value="two" onValueChange={onValueChange}>
+                <Tabs.Tab value="one">One</Tabs.Tab>
+                <Tabs.Tab value="two">Two</Tabs.Tab>
             </Tabs>,
         );
         expect(screen.getAllByRole('tab')[1]).toHaveAttribute('aria-selected', 'true');
@@ -254,8 +253,8 @@ describe('Tabs — appearance', () => {
 
     it('passes arbitrary props through to the underlying tab', () => {
         render(
-            <Tabs defaultActiveKey="one">
-                <Tabs.Tab eventKey="one" data-testid="custom-tab">
+            <Tabs defaultValue="one">
+                <Tabs.Tab value="one" data-testid="custom-tab">
                     One
                 </Tabs.Tab>
             </Tabs>,
@@ -288,9 +287,9 @@ describe('Tabs — overflow collapse', () => {
     afterEach(() => restore());
 
     const renderFolded = (props = {}) => render(
-        <Tabs defaultActiveKey="a" {...props}>
-            {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} eventKey={k}>{`Tab ${k}`}</Tabs.Tab>)}
-            <Tabs.Panel eventKey="e">Panel e</Tabs.Panel>
+        <Tabs defaultValue="a" {...props}>
+            {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+            <Tabs.Panel value="e">Panel e</Tabs.Panel>
         </Tabs>,
     );
 
@@ -302,14 +301,14 @@ describe('Tabs — overflow collapse', () => {
     });
 
     it('lists every hidden tab by name and selects one from the menu', async () => {
-        const onSelect = vi.fn();
+        const onValueChange = vi.fn();
         const user = userEvent.setup();
-        renderFolded({ onSelect });
+        renderFolded({ onValueChange });
         await user.click(screen.getByRole('tab', { name: /^More/ }));
         const rows = await screen.findAllByRole('menuitemradio');
         expect(rows.map((r) => r.textContent)).toEqual(['Tab d', 'Tab e']);
         await user.click(rows[1]);
-        expect(onSelect).toHaveBeenCalledWith('e', undefined);
+        expect(onValueChange).toHaveBeenCalledWith('e', undefined);
         await waitFor(() => expect(screen.queryAllByRole('menu')).toHaveLength(0));
         expect(screen.getByRole('tab', { name: /^More/ })).toHaveAttribute('aria-selected', 'true');
         expect(screen.getByText('Panel e')).toBeInTheDocument();
@@ -394,9 +393,9 @@ describe('Tabs — overflow collapse', () => {
 
     it('has no More when every tab fits', () => {
         render(
-            <Tabs defaultActiveKey="a">
-                <Tabs.Tab eventKey="a">A</Tabs.Tab>
-                <Tabs.Tab eventKey="b">B</Tabs.Tab>
+            <Tabs defaultValue="a">
+                <Tabs.Tab value="a">A</Tabs.Tab>
+                <Tabs.Tab value="b">B</Tabs.Tab>
             </Tabs>,
         );
         expect(screen.queryByRole('tab', { name: /^More/ })).toBeNull();
@@ -406,9 +405,9 @@ describe('Tabs — overflow collapse', () => {
 describe('Tabs — narrow', () => {
     const VIEWS = ['Active', 'Inactive', 'All'];
     const renderViews = (props = {}) => render(
-        <Tabs appearance="pill" defaultActiveKey="Active" {...props}>
-            {VIEWS.map((k) => <Tabs.Tab key={k} eventKey={k}>{k}</Tabs.Tab>)}
-            {VIEWS.map((k) => <Tabs.Panel key={k} eventKey={k}>{`${k} list`}</Tabs.Panel>)}
+        <Tabs appearance="pill" defaultValue="Active" {...props}>
+            {VIEWS.map((k) => <Tabs.Tab key={k} value={k}>{k}</Tabs.Tab>)}
+            {VIEWS.map((k) => <Tabs.Panel key={k} value={k}>{`${k} list`}</Tabs.Panel>)}
         </Tabs>,
     );
 
@@ -423,25 +422,25 @@ describe('Tabs — narrow', () => {
     });
 
     it('menu: lists every view, the selected one checked, and picking one selects it', async () => {
-        const onSelect = vi.fn();
+        const onValueChange = vi.fn();
         const user = userEvent.setup();
-        renderViews({ overflow: 'menu', onSelect });
+        renderViews({ overflow: 'menu', onValueChange });
         await user.click(screen.getByRole('button', { name: 'Active' }));
         const rows = await screen.findAllByRole('menuitemradio');
         expect(rows.map((r) => r.textContent)).toEqual(VIEWS);
         expect(rows.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);
         expect(rows[0].querySelector('.fa-check')).not.toBeNull();
         await user.click(rows[1]);
-        expect(onSelect).toHaveBeenCalledWith('Inactive', undefined);
+        expect(onValueChange).toHaveBeenCalledWith('Inactive', undefined);
         await waitFor(() => expect(screen.queryAllByRole('menu')).toHaveLength(0));
         expect(screen.getByRole('button', { name: 'Inactive' })).toBeInTheDocument();
         expect(screen.getByText('Inactive list')).toBeInTheDocument();
     });
 
     it('menu: opens from the keyboard on the checked row, and ArrowDown then Enter picks the next view', async () => {
-        const onSelect = vi.fn();
+        const onValueChange = vi.fn();
         const user = userEvent.setup();
-        renderViews({ overflow: 'menu', onSelect });
+        renderViews({ overflow: 'menu', onValueChange });
         screen.getByRole('button', { name: 'Active' }).focus();
         await user.keyboard('{Enter}');
         const rows = await screen.findAllByRole('menuitemradio');
@@ -450,7 +449,7 @@ describe('Tabs — narrow', () => {
         await user.keyboard('{ArrowDown}');
         expect(rows[1]).toHaveFocus();
         await user.keyboard('{Enter}');
-        expect(onSelect).toHaveBeenCalledWith('Inactive', undefined);
+        expect(onValueChange).toHaveBeenCalledWith('Inactive', undefined);
         await waitFor(() => expect(screen.queryAllByRole('menuitemradio')).toHaveLength(0));
         expect(screen.getByRole('button', { name: 'Inactive' })).toBeInTheDocument();
         expect(screen.getByText('Inactive list')).toBeInTheDocument();
@@ -458,7 +457,7 @@ describe('Tabs — narrow', () => {
 
     it('menu: opens on the checked row when it is not the first, by keyboard and by mouse', async () => {
         const user = userEvent.setup();
-        renderViews({ overflow: 'menu', defaultActiveKey: 'Inactive' });
+        renderViews({ overflow: 'menu', defaultValue: 'Inactive' });
         const trigger = screen.getByRole('button', { name: 'Inactive' });
         const checked = () => screen.getByRole('menuitemradio', { name: 'Inactive' });
         trigger.focus();
@@ -491,8 +490,8 @@ describe('Tabs — narrow', () => {
     describe('auto (the default), read from the page width', () => {
         const onPage = (narrow, props) => render(
             <PageWidthContext.Provider value={narrow === undefined ? null : { narrow }}>
-                <Tabs defaultActiveKey="Active" {...props}>
-                    {VIEWS.map((k) => <Tabs.Tab key={k} eventKey={k}>{k}</Tabs.Tab>)}
+                <Tabs defaultValue="Active" {...props}>
+                    {VIEWS.map((k) => <Tabs.Tab key={k} value={k}>{k}</Tabs.Tab>)}
                 </Tabs>
             </PageWidthContext.Provider>,
         );
@@ -552,8 +551,8 @@ describe('Tabs — narrow', () => {
 
             it('a pill strip becomes the view menu inside a Frame under 768', () => {
                 atWidth(600, (
-                    <Tabs appearance="pill" defaultActiveKey="Active">
-                        {VIEWS.map((k) => <Tabs.Tab key={k} eventKey={k}>{k}</Tabs.Tab>)}
+                    <Tabs appearance="pill" defaultValue="Active">
+                        {VIEWS.map((k) => <Tabs.Tab key={k} value={k}>{k}</Tabs.Tab>)}
                     </Tabs>
                 ));
                 expect(screen.queryByRole('tablist')).toBeNull();

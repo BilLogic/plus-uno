@@ -47,8 +47,8 @@ const Roster = ({ value, query = '' }) => (
 );
 
 const Views = ({ names }) => (
-    <Tabs appearance="pill" defaultActiveKey={names[0]} aria-label="Views">
-        {names.map((name) => <Tabs.Tab key={name} eventKey={name}>{name}</Tabs.Tab>)}
+    <Tabs appearance="pill" defaultValue={names[0]} aria-label="Views">
+        {names.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
     </Tabs>
 );
 

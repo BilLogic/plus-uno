@@ -168,6 +168,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-radio-choice-grid--docs"
   ],
   [
+    "design-system/src/components/forms-and-inputs/ColorPicker/",
+    "ColorPicker",
+    "components-forms-and-inputs-color-picker--docs"
+  ],
+  [
     "design-system/src/components/forms-and-inputs/Comment/",
     "Comment",
     "components-forms-and-inputs-comment--docs"
@@ -211,6 +216,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/forms-and-inputs/LabelAndCaption.stories.",
     "LabelAndCaption",
     "components-forms-and-inputs-label-and-caption--docs"
+  ],
+  [
+    "design-system/src/components/forms-and-inputs/OneTimeCode/",
+    "OneTimeCode",
+    "components-forms-and-inputs-one-time-code--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/PopupSelect/",
@@ -313,6 +323,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-images-and-icons-image--docs"
   ],
   [
+    "design-system/src/components/images-and-icons/ImageCropper/",
+    "ImageCropper",
+    "components-images-and-icons-image-cropper--docs"
+  ],
+  [
     "design-system/src/components/images-and-icons/Object/",
     "Object",
     "components-images-and-icons-object--docs"
@@ -373,9 +388,19 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-navigation-breadcrumb--docs"
   ],
   [
+    "design-system/src/components/navigation/CommandMenu/",
+    "CommandMenu",
+    "components-navigation-command-menu--docs"
+  ],
+  [
     "design-system/src/components/navigation/Link/",
     "Link",
     "components-navigation-link--docs"
+  ],
+  [
+    "design-system/src/components/navigation/NavigationMenu/",
+    "NavigationMenu",
+    "components-navigation-navigation-menu--docs"
   ],
   [
     "design-system/src/components/navigation/Pagination/",
@@ -498,9 +523,24 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-text-and-data-display-heading--docs"
   ],
   [
+    "design-system/src/components/text-and-data-display/SortableList/",
+    "SortableList",
+    "components-text-and-data-display-sortable-list--docs"
+  ],
+  [
     "design-system/src/components/text-and-data-display/StaticTable/",
     "StaticTable",
     "components-text-and-data-display-table--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/Timeline/",
+    "Timeline",
+    "components-text-and-data-display-timeline--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/Tree/",
+    "Tree",
+    "components-text-and-data-display-tree--docs"
   ],
   [
     "design-system/src/components/text-and-data-display/TreeTable/",
@@ -508,9 +548,19 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-text-and-data-display-table--docs"
   ],
   [
+    "design-system/src/components/text-and-data-display/Waterfall/",
+    "Waterfall",
+    "components-text-and-data-display-waterfall--docs"
+  ],
+  [
     "design-system/src/components/utilities/ScrollBar/",
     "ScrollBar",
     "components-utilities-scrollbar--docs"
+  ],
+  [
+    "design-system/src/components/utilities/Separator/",
+    "Separator",
+    "components-utilities-separator--docs"
   ],
   [
     "design-system/src/components/utilities/VisuallyHidden/",

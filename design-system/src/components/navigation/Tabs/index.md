@@ -206,11 +206,8 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagi
 | `className` | string | `''` | Extra class on the tabs root, beside `plus-tabs`. |
 | `id` | string | — | Id set on the tabs root. |
 | `defaultValue` | string or number | — | The `value` of the tab selected at first, for uncontrolled use. |
-| `defaultActiveKey` | string or number | — | Deprecated alias for `defaultValue`. |
 | `value` | string or number | — | The `value` of the selected tab, for controlled use. Pair it with `onValueChange`. |
-| `activeKey` | string or number | — | Deprecated alias for `value`. |
 | `onValueChange` | func | — | Called with `(value, details)` whenever selection moves. |
-| `onSelect` | func | — | Deprecated alias for `onValueChange`. |
 
 ## Variants
 
@@ -231,7 +228,6 @@ Implemented as `Tab`.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `value` | string or number | — | Identifies this tab; matched against the root's `value`/`defaultValue`. |
-| `eventKey` | string or number | — | Deprecated alias for `value`. |
 | `children` | node | — | The tab's label. |
 | `disabled` | bool | — | Disables this tab: it cannot be selected. |
 | `className` | string | — | Extra class on the tab, beside `plus-tab`. |
@@ -243,14 +239,13 @@ Implemented as `Panel`.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `value` | string or number | — | Matches the `Tab` with the same `value`. |
-| `eventKey` | string or number | — | Deprecated alias for `value`. |
 | `children` | node | — | The content shown while the matching tab is selected. |
 | `className` | string | — | Extra class on the panel, beside `plus-tabs-panel`. |
 
 ## Behavior
 
 ui-sdk: `react/menu`, `react/tabs`. Composes: `CountTag`, `DropdownMenu`, `Icon`.
-Events: `onValueChange`, `onSelect`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createChange, createReorder, definePrimitive } from '@ui-sdk/core';
-import { usePrimitive } from '@ui-sdk/react/primitive';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 
 const makePrimitive = (name) =>
   definePrimitive({
@@ -61,7 +61,7 @@ const makePrimitive = (name) =>
         },
       };
     },
-    slots: (slot) => ({ root: slot({}) }),
+    slots: (slot) => ({ root: slot({}), row: slot({ props: { value: { kind: 'key', required: true } } }) }),
     agent: {
       actions: ['move', 'remove'],
       items: (api) => api.items(),
@@ -86,6 +86,13 @@ export function dropLine(value, draft) {
   }
   return { key: others[others.length - 1], edge: 'after' };
 }
+
+/**
+ * A row an agent can name in `move` and `remove`, keyed by its id, so ui-sdk
+ * reads the row's `data-agent-confirm` before it runs either. `handle` is what
+ * `useSortable` returned.
+ */
+export const SortableRow = ({ handle, value, ...props }) => usePart(handle, 'row', { value }, props, 'li');
 
 export function useSortable({ name, value, items, onValueChange, disabled, exposed, onRemove }) {
   const [primitive] = useState(() => makePrimitive(name));

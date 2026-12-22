@@ -28,6 +28,7 @@ const NoticeMessage = ({
                     e?.preventDefault?.();
                     onAction?.(resolved);
                 },
+                'data-agent-confirm': resolved.actionConfirm,
             },
         ]
         : undefined;
@@ -60,6 +61,8 @@ NoticeMessage.propTypes = {
             description: PropTypes.node,
             actionText: PropTypes.string,
             actionHref: PropTypes.string,
+            /** What the action does, when only a person may run it. */
+            actionConfirm: PropTypes.string,
             dismissible: PropTypes.bool,
         }),
     ]),

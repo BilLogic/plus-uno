@@ -232,7 +232,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
         },
         secondaryButton: { text: 'Back', onClick: back },
         primaryButton: isLast
-            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving }
+            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName}` }
             : { text: 'Next', onClick: () => goTo(at + 1) },
     };
 };

@@ -96,7 +96,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `items` | arrayOf (required) | — | Items shown in the list. |
+| `items` | arrayOf (required) | — | Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. Marking one item doesn't hold its place, since moving another can shift it: mark the whole list when the order matters. |
 | `value` | arrayOf | — | Controlled order of item ids. |
 | `defaultValue` | arrayOf | — | Initial order of item ids when uncontrolled. |
 | `onValueChange` | func | — | Called when the order changes. |
@@ -117,6 +117,10 @@ Events: `onValueChange`, `onRemove`.
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-lg` · `--control-sm` · `--drag-x` · `--drag-y` · `--ds-background-neutral-subtle-hovered` · `--ds-border` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--pad-x-md` · `--pad-x-xs` · `--radius-control-md` · `--radius-control-sm`
 
 From `design-system/src/components/text-and-data-display/SortableList/SortableList.scss`. Override these through the token layer, never with a literal.
+
+## Figma
+
+- "Sortable list" node 25133:474 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 

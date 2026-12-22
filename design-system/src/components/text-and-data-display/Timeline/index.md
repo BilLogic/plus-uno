@@ -131,4 +131,8 @@ States: `isLoading`.
 
 From `design-system/src/components/text-and-data-display/Timeline/Timeline.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Timeline" node 25130:309 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

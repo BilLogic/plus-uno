@@ -185,7 +185,7 @@ function NotificationExample() {
         <>
             <Button text="Log session" appearance="primary" onClick={() => setLogged(true)} />
             <FlagGroup>
-                <Flag icon="circle-check" title="Session logged" show={logged} onDismiss={() => setLogged(false)}>
+                <Flag icon="circle-check" title="Session logged" open={logged} onDismiss={() => setLogged(false)}>
                     Maya's supervisor will see it Friday.
                 </Flag>
             </FlagGroup>

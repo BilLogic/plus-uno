@@ -18,15 +18,15 @@ border-width: var(--border-width-selected);
 border-width: var(--border-width-focused);
 ```
 
-Figma holds `Border/default`, `Border/selected` and `Border/focused` in `spacing / semantics`, paired with `color/border/*` in `color / semantics`.
+Figma holds `Border/width-default`, `Border/width-selected` and `Border/width-focused` in `spacing / semantics`, paired with `color/border/*` in `color / semantics`.
 
 ## Width tokens
 
 Three widths cover every border. Pick by what the line says, never by how heavy you want it to look. Values are indicative; the tokens are the contract.
 
-- `--border-width-default` (Border/default): Every standard border and divider: field edges, table lines, section rules.
-- `--border-width-selected` (Border/selected): The chosen option in a group: an active tab, a selected tile or row.
-- `--border-width-focused` (Border/focused): The focus ring that shows keyboard users where they are.
+- `--border-width-default` (Border/width-default): Every standard border and divider: field edges, table lines, section rules.
+- `--border-width-selected` (Border/width-selected): The chosen option in a group: an active tab, a selected tile or row.
+- `--border-width-focused` (Border/width-focused): The focus ring that shows keyboard users where they are.
 
 ## Pair width with color
 
@@ -34,12 +34,12 @@ Take both width and color from this table.
 
 | Width | Color | Where |
 | --- | --- | --- |
-| `Border/default` | `color/border/default` | Edges and dividers that only separate. |
-| `Border/default` | `color/border/input` | A field’s outline. |
-| `Border/default` | `color/border/danger` | An invalid field. |
-| `Border/default` | `color/border/disabled` | A disabled control. |
-| `Border/selected` | `color/border/selected` | The selected option in a group. |
-| `Border/focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface. |
+| `Border/width-default` | `color/border/default` | Edges and dividers that only separate. |
+| `Border/width-default` | `color/border/input` | A field’s outline. |
+| `Border/width-default` | `color/border/danger` | An invalid field. |
+| `Border/width-default` | `color/border/disabled` | A disabled control. |
+| `Border/width-selected` | `color/border/selected` | The selected option in a group. |
+| `Border/width-focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface. |
 
 ## Focus ring
 
@@ -58,11 +58,11 @@ Don't: A filled field reads as selected and hides what is typed.
 
 ## Selected states
 
-A selected option, active tab or chosen tile takes `Border/selected` (2 px) in `color/border/selected` on every side, paired with a second cue such as a check or a fill. State and emphasis use the whole shape, never a colored stripe on one edge.
+A selected option, active tab or chosen tile takes `Border/width-selected` (2 px) in `color/border/selected` on every side, paired with a second cue such as a check or a fill. State and emphasis use the whole shape, never a colored stripe on one edge.
 
 ## Dividers
 
-- Space comes first. Add a Separator, a 1 px line (`Border/default` in `color/border/default`), only when spacing alone does not separate two groups.
+- Space comes first. Add a Separator, a 1 px line (`Border/width-default` in `color/border/default`), only when spacing alone does not separate two groups.
 - A horizontal rule spans the content width of its container. A vertical rule sits between controls and takes their height.
 - A heavier or colored line is a state, not a divider.
 
@@ -95,9 +95,9 @@ Don't: A colored stripe on one edge marks nothing the system recognizes. Use the
 
 ### Use the selected width only for selection
 
-`Border/default` is the width for everything that is not a state.
+`Border/width-default` is the width for everything that is not a state.
 
-Do: Resting rows and cards keep Border/default.
+Do: Resting rows and cards keep Border/width-default.
 Don't: The 2 px width on a resting row reads as selected, so users cannot tell what is chosen.
 
 ## Accessibility

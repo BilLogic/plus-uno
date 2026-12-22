@@ -48,13 +48,13 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
                 alwaysOpen
                 items={[
                     {
-                        eventKey: 'modules',
+                        value: 'modules',
                         header: `All ${modules.rows.length} modules done`,
                         elemBefore: <Icon name="circle-check" iconStyle="solid" color="success" />,
                         body: <ModulesTable modules={modules} isFolded onOpenModule={onOpenModule} />,
                     },
                     {
-                        eventKey: 'lessons',
+                        value: 'lessons',
                         header: `All ${lessons.rows.length} lessons done`,
                         elemBefore: <Icon name="circle-check" iconStyle="solid" color="success" />,
                         body: <LessonsTable lessons={lessons} isFolded onOpenLesson={onOpenLesson} />,

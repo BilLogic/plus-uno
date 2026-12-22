@@ -135,7 +135,7 @@ Build in ${number} stages:
 ${stages.map((s, i) => `${i + 1}. ${s.text}`).join('\n')}
 
 Hard rules:
-- ${order.length > 1 ? `${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}; build` : 'Build'} new interactive behavior on @ui-sdk/react styled with tokens.
+- ${order.length > 1 ? `${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}; build` : 'Build'} new interactive behavior on @ui-sdk/react styled with tokens, by the ui-sdk skill and docs/engineering/ui-sdk.md.
 - Props and values come from ds_get, never from memory.
 - Style with semantic or component tokens (ds_tokens); never a literal, never a primitive (--palette-*, --space-<n>).
 - Icons are Font Awesome Free: fa-solid, fa-regular, fa-brands.
@@ -279,6 +279,14 @@ export function speaksTokens(query) {
   return ql.startsWith('--') || (ql.match(/[a-z0-9]+/g) ?? []).some((w) => TOKEN_WORDS.has(w));
 }
 const SECTIONS = ['props', 'usage', 'practices', 'a11y', 'behavior', 'figma'];
+
+const SDK_PART_DOCS = 'node_modules/@ui-sdk/react/docs/components';
+
+/** The installed ui-sdk page of each `react/<part>` a Behavior block names; a part without a page of its own is left out. */
+const sdkDocsOf = (behavior, root) =>
+  [...new Set([...(behavior ?? '').matchAll(/`react\/([a-z-]+)`/g)].map((m) => `${SDK_PART_DOCS}/${m[1]}.md`))].filter((rel) =>
+    fs.existsSync(path.join(root, rel)),
+  );
 /** A page section as `get` prints it: its heading, then its text. */
 const headed = (page, title) => {
   const text = sectionText(page, title);
@@ -1175,6 +1183,13 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       record.text = section
         ? [`# ${a.name}`, a.import, ...(section !== 'a11y' && usedIn ? [`**Used in:** ${usedIn}`] : []), ...(section !== 'a11y' && governedBy ? [`**Governed by:** ${governedBy}`] : []), sectionsOf(text, SECTION_TITLES[section]) ?? `## ${section}\n\n${section === 'behavior' ? 'No ui-sdk part and nothing interactive of its own.' : 'None in the generated doc.'}`].join('\n\n') + '\n'
         : text;
+      if (section === 'behavior') {
+        const docs = sdkDocsOf(record.behavior, root);
+        if (docs.length) {
+          record.sdkDocs = docs;
+          record.text += `\n**How the ui-sdk part works:** ${docs.map((d) => `\`${d}\``).join(', ')}. Building on it: \`docs/engineering/ui-sdk.md\`.\n`;
+        }
+      }
     } else record.next = 'Next: ds_tokens for the roles you style; ds_check once the code is written.';
     return record;
   }

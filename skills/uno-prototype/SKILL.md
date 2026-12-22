@@ -100,6 +100,7 @@ coded build. Each rung optional; the canvas exit offers the next
 | Grounding done, before the Q3 deliverable suggestion | `references/routing.md` (already in code? which canvas surface?) |
 | Brief card confirmed | the ONE deliverable doc the confirmed deliverable selects (table above) |
 | Figma design input or static hi-fi mockup | `design-system/guidelines/figma/registry-load-gate.md` (MANDATORY, registries first) → `design-system/guidelines/figma/mcp-guide.md` |
+| Planning or building an interaction | `docs/engineering/ui-sdk-parts.md` (which PLUS component does it); none does → `docs/engineering/ui-sdk.md` + the `ui-sdk` skill |
 | Building UI (components/tokens) | DS agent-views per **AGENTS.md § Progressive loading**; estate conventions per **AGENTS.md § Conventions** |
 
 ## Constraints

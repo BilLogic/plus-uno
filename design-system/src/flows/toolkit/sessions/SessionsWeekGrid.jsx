@@ -8,6 +8,7 @@ import { TipTag } from './describedControls.jsx';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { weekLabel } from './slotDates.js';
+import { takeConfirm } from './takeConfirm.js';
 import { clockLabel, hourLabel, hoursOfNow, weekOf } from './weekGrid.js';
 import './SessionsWeekGrid.scss';
 
@@ -38,7 +39,7 @@ const idOf = (block) => `week-${block.key.replace(/[^a-z0-9]+/gi, '-')}`;
 const actionOf = ({ row, kind }, dayLabel, on) => {
     const where = `${row.school}, ${dayLabel}`;
     if (kind === 'open') {
-        return { text: 'Take session', appearance: 'primary', label: `Take session, ${row.school}, ${row.date}`, covers: false, onClick: () => on.onTakeSession?.(row, { from: 'calendar' }) };
+        return { text: 'Take session', appearance: 'primary', label: `Take session, ${row.school}, ${row.date}`, covers: false, confirm: takeConfirm(row), onClick: () => on.onTakeSession?.(row, { from: 'calendar' }) };
     }
     if (kind === 'sign') {
         return { text: 'Sign up', label: `Sign up, ${row.school}, ${row.date}`, covers: true, onClick: () => on.onSignUp?.(row, { from: 'calendar' }) };
@@ -64,7 +65,7 @@ const actionOf = ({ row, kind }, dayLabel, on) => {
  */
 const BlockButton = ({ id, action, ...buttonProps }) => {
     const described = action.tip ? { 'aria-describedby': id } : {};
-    const button = <Button spacing="compact" aria-label={action.label} onClick={action.onClick} {...described} {...buttonProps} />;
+    const button = <Button spacing="compact" aria-label={action.label} onClick={action.onClick} data-agent-confirm={action.confirm} {...described} {...buttonProps} />;
     return (
         <>
             {action.showsTip ? <Tooltip text={action.tip} placement="bottom">{button}</Tooltip> : button}

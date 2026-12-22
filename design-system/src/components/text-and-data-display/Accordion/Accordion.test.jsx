@@ -165,20 +165,20 @@ describe('Accordion — interaction and disclosure', () => {
         expect(within(region).getByText('Notes from the session.')).toBeInTheDocument();
     });
 
-    it('supports the deprecated activeKey, defaultActiveKey, eventKey, and onSelect', async () => {
+    it('reports the item opened from a default value', async () => {
         const user = userEvent.setup();
-        const onSelect = vi.fn();
+        const onValueChange = vi.fn();
         render(
             <MotionPreferenceContext.Provider value>
-                <Accordion defaultActiveKey="1" onSelect={onSelect}>
-                    <Accordion.Item eventKey="1" header="Legacy one">Body one</Accordion.Item>
-                    <Accordion.Item eventKey="2" header="Legacy two">Body two</Accordion.Item>
+                <Accordion defaultValue="1" onValueChange={onValueChange}>
+                    <Accordion.Item value="1" header="First">Body one</Accordion.Item>
+                    <Accordion.Item value="2" header="Second">Body two</Accordion.Item>
                 </Accordion>
             </MotionPreferenceContext.Provider>,
         );
         expect(screen.getByText('Body one')).toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: 'Legacy two' }));
-        expect(onSelect).toHaveBeenCalledWith('2');
+        await user.click(screen.getByRole('button', { name: 'Second' }));
+        expect(onValueChange).toHaveBeenCalledWith('2', expect.anything());
         expect(screen.getByText('Body two')).toBeInTheDocument();
     });
 });
