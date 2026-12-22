@@ -45,6 +45,12 @@ const startOf = (panel, isConfirm) => (isConfirm
     ? safeChoiceIn(panel)
     : panel?.querySelector('[data-autofocus]') ?? panel?.querySelector(CONTROLS) ?? panel);
 
+/** The control the page itself focused as the Modal closed, so ui-sdk's later hand-back keeps it. Nothing when focus is still inside, or lost. */
+const movedOutOf = (panel) => {
+    const now = document.activeElement;
+    return now && now !== document.body && !panel?.contains(now) ? now : undefined;
+};
+
 /**
  * Modal container (`@/components`): a Dialog on a Blanket with modal behavior on
  * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
@@ -240,6 +246,7 @@ const Modal = ({
                         <DialogContent
                             inline
                             initialFocus={() => startOf(panelRef.current, isConfirm)}
+                            finalFocus={() => movedOutOf(panelRef.current)}
                             data-reduced={reduced ? 'true' : undefined}
                             ref={setPanel}
                             render={drawPanel}

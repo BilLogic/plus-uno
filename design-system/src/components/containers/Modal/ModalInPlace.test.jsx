@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -59,6 +59,30 @@ describe('Modal in place', () => {
         await user.keyboard('{Escape}');
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
         expect(button('Open it')).toHaveFocus();
+    });
+
+    it('leaves focus where the page put it as the Modal closed', async () => {
+        const Adds = () => {
+            const [open, setOpen] = useState(false);
+            const [added, setAdded] = useState(false);
+            const result = useRef(null);
+            useEffect(() => { if (added) result.current.focus(); }, [added]);
+            return (
+                <main>
+                    <button type="button" onClick={() => setOpen(true)}>Open it</button>
+                    {added && <button type="button" ref={result}>See it</button>}
+                    <Modal inline open={open} title="Add" footer={<Button data-autofocus text="Add" onClick={() => { setOpen(false); setAdded(true); }} />} />
+                </main>
+            );
+        };
+        const user = userEvent.setup();
+        render(<Adds />);
+        await user.click(button('Open it'));
+        await waitFor(() => expect(button('Add')).toHaveFocus());
+        await user.click(button('Add'));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        await new Promise((resolve) => { setTimeout(resolve, 50); });
+        expect(button('See it')).toHaveFocus();
     });
 
     it('puts what is behind it out of reach, and leaves the page around its container alone', async () => {
