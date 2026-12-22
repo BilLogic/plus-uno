@@ -75,8 +75,10 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `color-picker` | `ColorPicker` | |
 | `combobox` | `PopupSelect`, `Select`, `TagInput` | |
 | `command` | `CommandMenu` | |
+| `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
 | `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `file-input` | `FileUpload` | |
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
@@ -250,7 +252,7 @@ differs from the rest of its component's.
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `avatar` | `Avatar`, written by hand |
-| `date-input`, `date-picker` | `DatePicker`, `DateTimePicker` |
+| `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |

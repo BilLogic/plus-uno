@@ -108,9 +108,15 @@ export const FullScreen = {
     await expect(box.width, "the layer fills the viewport").toBeCloseTo(window.innerWidth, 0);
     await expect(box.height).toBeCloseTo(window.innerHeight, 0);
     await expect(within(dialog).getByTestId("wide-page").offsetWidth).toBe(PAGE_WIDTH);
+    const exit = within(dialog).getByRole("button", { name: "Exit full screen" });
+    await waitFor(() => expect(exit, "focus moves to the way out").toHaveFocus());
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(exit, "Tab goes round inside the layer").toHaveFocus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(canvas.getByRole("button", { name: "Full screen" })).toHaveFocus());
+    await expect(canvas.getByTestId("wide-page"), "the page is still there").toBeVisible();
   },
 };
 

@@ -1,5 +1,8 @@
-import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { createPopup, definePrimitive, popupContent, popupDescription, popupState, popupTitle } from '@ui-sdk/core';
+import { dialogPreset } from '@ui-sdk/core/dialog';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { IconButton, SegmentedControl } from '@/components';
 import { inDocsPage } from '../lib/use-fit-scale.js';
 import './PageView.scss';
@@ -31,32 +34,54 @@ export const PageViewProvider = PageViewContext.Provider;
 /** Rounds down to two decimals, so a scaled page is never a pixel wider than its column. */
 const floor2 = (n) => Math.floor(n * 100) / 100;
 
-/** Marks every sibling along the path to the layer inert, and returns the undo. */
-const inertAround = (layer) => {
-    const marked = [];
-    for (let node = layer; node && node !== document.body && node.parentNode; node = node.parentNode) {
-        for (const sibling of node.parentNode.children) {
-            if (sibling !== node && !sibling.hasAttribute('inert')) {
-                sibling.setAttribute('inert', '');
-                marked.push(sibling);
-            }
-        }
-    }
-    return () => marked.forEach((el) => el.removeAttribute('inert'));
-};
+/**
+ * Full screen on ui-sdk's dialog behavior: Tab stays in, the rest of the page is
+ * inert and holds still, and Escape closes it after anything open inside. The
+ * layer is the page's own element, so it is a dialog only while it is open and
+ * the page in it is never mounted again.
+ */
+const fullScreenDialog = definePrimitive({
+    name: 'page-view',
+    options: { open: 'boolean', onOpenChange: 'callback', onOpenChangeComplete: 'callback' },
+    state: (options) => ({ ...popupState(options), modal: true }),
+    sync: (options) => ({ open: options.open }),
+    api: (context) => createPopup(context, { preset: dialogPreset, slot: 'layer' }),
+    slots: (slot) => ({
+        layer: popupContent((content) => slot({
+            ...content,
+            props: { ...content.props, inline: 'boolean' },
+            present: () => true,
+            role: (state, part) => (state.mounted ? content.role(state, part) : undefined),
+            attrs: (state, part) => (state.mounted ? content.attrs(state, part) : {}),
+        })),
+        title: popupTitle(slot),
+        hint: popupDescription(slot),
+    }),
+});
 
 /**
  * The zoom and the full-screen state of one page, and the width it lays out
  * at: its natural width (what it needs, or the well's width when it fits),
  * measured with the page set to the well's width so a fluid page never reads a
  * stale size. Full screen turns the same layer into a fixed, full-viewport
- * one: siblings are inert, Escape closes it and focus returns to the control.
+ * one, and focus returns to the control when it closes.
  */
 export const usePageView = (mode = 'always') => {
     // On a docs page the default is Fit; a story's own canvas and the test runner keep the page at real size.
     const [picked, setZoom] = useState(null);
     const [inDocs, setInDocs] = useState(false);
     const [fullScreen, setFullScreen] = useState(false);
+    // Opens once the way out is drawn, so focus can move to it.
+    const [opened, setOpened] = useState(false);
+    useLayoutEffect(() => setOpened(fullScreen), [fullScreen]);
+    const dialog = usePrimitive(fullScreenDialog, {
+        open: opened,
+        onOpenChange: (next) => setFullScreen(next),
+        // ui-sdk hides a popup as it closes. This one is the page itself, so it stays.
+        onOpenChangeComplete: (next) => {
+            if (!next) layerRef.current?.removeAttribute('hidden');
+        },
+    });
     const layerRef = useRef(null);
     const wellRef = useRef(null);
     const pageRef = useRef(null);
@@ -108,25 +133,7 @@ export const usePageView = (mode = 'always') => {
         };
     }, []);
 
-    useEffect(() => {
-        if (!fullScreen) return undefined;
-        const layer = layerRef.current;
-        const undo = layer ? inertAround(layer) : () => {};
-        const overflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        const onKey = (event) => {
-            if (event.key === 'Escape' && !event.defaultPrevented) setFullScreen(false);
-        };
-        document.addEventListener('keydown', onKey);
-        layer?.querySelector('[data-page-view-exit]')?.focus();
-        return () => {
-            undo();
-            document.body.style.overflow = overflow;
-            document.removeEventListener('keydown', onKey);
-        };
-    }, [fullScreen]);
-
-    // Focus returns to the control that opened it, which the closed bar draws again.
+    // Focus returns to the control that opened it, which only the closed bar draws, inside the layer.
     const wasFull = useRef(false);
     useEffect(() => {
         if (wasFull.current && !fullScreen) layerRef.current?.querySelector('[data-page-view-open]')?.focus();
@@ -144,36 +151,42 @@ export const usePageView = (mode = 'always') => {
     useLayoutEffect(() => {
         if (pageRef.current) setPageHeight(pageRef.current.scrollHeight);
     }, [windowed]);
-    return { windowed, overflowsDown, zoom, setZoom, fullScreen, setFullScreen, layerRef, wellRef, pageRef, layoutWidth, pageHeight, scale, showBar, needed };
+    return { windowed, overflowsDown, zoom, setZoom, fullScreen, setFullScreen, dialog, layerRef, wellRef, pageRef, layoutWidth, pageHeight, scale, showBar, needed };
 };
 
-/** The props of the layer that holds the bar and the well: a fixed full-viewport dialog in full screen. */
-export const layerProps = (view, ids, base) => ({
-    ref: view.layerRef,
-    className: [base, view.fullScreen && 'plus-page-view--full'].filter(Boolean).join(' '),
-    role: view.fullScreen ? 'dialog' : undefined,
-    'aria-modal': view.fullScreen ? 'true' : undefined,
-    'aria-labelledby': view.fullScreen ? ids.title : undefined,
-    'aria-describedby': view.fullScreen ? ids.hint : undefined,
-});
+/** The layer that holds the bar and the well: a fixed, full-viewport dialog in full screen. */
+export const PageViewLayer = ({ view, className, children, ref }) => usePart(
+    view.dialog,
+    'layer',
+    { inline: true, keepMounted: true, finalFocus: 'none' },
+    {
+        ref: (el) => {
+            view.layerRef.current = el;
+            if (typeof ref === 'function') ref(el);
+            else if (ref) ref.current = el;
+        },
+        className: [className, view.fullScreen && 'plus-page-view--full'].filter(Boolean).join(' '),
+        children,
+    },
+    'div',
+);
 
-export const usePageViewIds = () => {
-    const id = useId();
-    return { title: `${id}-title`, hint: `${id}-hint` };
-};
+const PageViewTitle = ({ view, ...props }) => usePart(view.dialog, 'title', {}, props, 'span');
+PageViewTitle.propTypes = { view: PropTypes.object.isRequired };
+const PageViewHint = ({ view, ...props }) => usePart(view.dialog, 'hint', {}, props, 'span');
+PageViewHint.propTypes = { view: PropTypes.object.isRequired };
 
 /** The control bar: the zoom steps as one segmented control and Full screen as an icon button; in full screen, the way out. */
-export const PageViewBar = ({ view, ids }) => {
+export const PageViewBar = ({ view }) => {
     if (view.fullScreen) {
         return (
             <div className="plus-page-view__bar plus-page-view__bar--full">
-                <span id={ids.title} className="plus-page-view__title">Full screen preview</span>
-                <span id={ids.hint} className="plus-page-view__hint">Press Escape to exit.</span>
+                <PageViewTitle view={view} className="plus-page-view__title">Full screen preview</PageViewTitle>
+                <PageViewHint view={view} className="plus-page-view__hint">Press Escape to exit.</PageViewHint>
                 <IconButton
                     icon="compress"
                     label="Exit full screen"
                     spacing="compact"
-                    data-page-view-exit
                     onClick={() => view.setFullScreen(false)}
                 />
             </div>
@@ -198,7 +211,7 @@ export const PageViewBar = ({ view, ids }) => {
         </div>
     );
 };
-PageViewBar.propTypes = { view: PropTypes.object.isRequired, ids: PropTypes.object.isRequired };
+PageViewBar.propTypes = { view: PropTypes.object.isRequired };
 
 /** The page at its real width, scaled to the zoom; the well's height follows the scaled page. */
 export const PageViewWell = ({ view, children }) => {
@@ -243,19 +256,12 @@ PageView.propTypes = { mode: PropTypes.oneOf(['always', 'auto']), children: Prop
 
 const PageViewRoot = ({ mode, rootRef, children }) => {
     const view = usePageView(mode);
-    const ids = usePageViewIds();
-    const props = layerProps(view, ids, 'plus-page-view');
-    const setRef = (el) => {
-        view.layerRef.current = el;
-        if (typeof rootRef === 'function') rootRef(el);
-        else if (rootRef) rootRef.current = el;
-    };
     return (
         <PageViewProvider value>
-            <div {...props} ref={setRef}>
-                {view.showBar && <PageViewBar view={view} ids={ids} />}
+            <PageViewLayer view={view} className="plus-page-view" ref={rootRef}>
+                {view.showBar && <PageViewBar view={view} />}
                 <PageViewWell view={view}>{children}</PageViewWell>
-            </div>
+            </PageViewLayer>
         </PageViewProvider>
     );
 };
