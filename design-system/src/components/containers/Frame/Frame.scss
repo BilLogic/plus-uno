@@ -139,7 +139,7 @@
     @include surface-edge;
 }
 
-// A page that scrolls and holds nothing to Tab to is itself a tab stop (`useScrollTabStop`).
+// A page that scrolls and holds nothing to Tab to is itself a tab stop (`ScrollRegion`).
 // The row clips anything outside, so the ring is drawn inside.
 .plus-frame__surface:focus-visible {
     @include plus-ring(calc(var(--focus-ring-width) * -1), --ds-border-focused, false, var(--focus-ring-width));

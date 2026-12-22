@@ -7775,6 +7775,9 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
+  .plus-table-scroll > table {
+    overflow-y: clip;
+  }
   .plus-table-shell-table tbody > tr > :is(td, th):focus-visible,
   .plus-table tbody > tr > :is(td, th):focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
@@ -20405,6 +20408,7 @@
   .plus-table-shell-table {
     --plus-table-shell-row-state: transparent;
     width: 100%;
+    overflow-y: clip;
     border-collapse: separate;
     border-spacing: 0;
     background-color: transparent;

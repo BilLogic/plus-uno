@@ -600,7 +600,7 @@ export const LinkNameTruncates = {
     }
 };
 
-/** A narrow page: the table keeps its 720 content minimum, so its scroll region overflows sideways and takes a tab stop. */
+/** A narrow page: the table keeps its 720 content minimum, so its scroll region overflows sideways. */
 export const NarrowPage = {
     render: (args) => (
         <div data-testid="narrow-stage" style={{ width: '375px' /* demo frame */ }}>
@@ -612,7 +612,7 @@ export const NarrowPage = {
         rows: rows.slice(0, 4),
         label: 'Students',
     },
-    parameters: { docs: { description: { story: 'At 375 the table keeps its 720 content minimum and scrolls sideways. While it overflows, the scroll region is a region named by the table\'s label and takes a tab stop, so the rows past the edge can be scrolled with the arrow keys; a table that fits takes neither.' } } },
+    parameters: { docs: { description: { story: 'At 375 the table keeps its 720 content minimum and scrolls sideways. While it overflows, the scroll region is a region named by the table\'s label. Tab goes to the controls in it, and Left and Right scroll it from there.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
@@ -620,14 +620,11 @@ export const NarrowPage = {
         const region = await canvas.findByRole('region', { name: 'Students' });
         await expect(region).toBe(scroll);
         await userEvent.tab();
-        await expect(region, 'the scroll region is the first tab stop').toHaveFocus();
-        await expect(getComputedStyle(region).outlineStyle, 'focus shows a ring').toBe('solid');
-        await expect(getComputedStyle(region).outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expect(region.contains(document.activeElement) && region !== document.activeElement, 'Tab goes to a control in the region').toBe(true);
         canvas.getByTestId('narrow-stage').style.width = '960px' /* demo frame */;
-        await waitFor(() => expect(scroll).not.toHaveAttribute('tabindex'));
-        await expect(scroll, 'a table that fits is no region').not.toHaveAttribute('role');
+        await waitFor(() => expect(scroll, 'a table that fits is no region').not.toHaveAttribute('role'));
         canvas.getByTestId('narrow-stage').style.width = '375px' /* demo frame */;
-        await waitFor(() => expect(scroll).toHaveAttribute('tabindex', '0'));
+        await waitFor(() => expect(scroll).toHaveAttribute('role', 'region'));
     }
 };
 

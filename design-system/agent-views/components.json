@@ -6388,7 +6388,9 @@
         "--plus-overlay-max-height"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/scroll-area"
+        ],
         "uses": [
           "Button",
           "CloseButton",
@@ -7078,7 +7080,8 @@
         "parts": [
           "core",
           "react/menu",
-          "react/primitive"
+          "react/primitive",
+          "react/scroll-area"
         ],
         "uses": [
           "Checkbox",
@@ -9405,7 +9408,8 @@
         "parts": [
           "core",
           "core/shortcuts",
-          "react/dialog"
+          "react/dialog",
+          "react/scroll-area"
         ],
         "uses": [
           "Breadcrumb",
@@ -16059,7 +16063,8 @@
         "Rest",
         "Hovered",
         "Pressed",
-        "Focused"
+        "Focused",
+        "TabStop"
       ],
       "tokens": [
         "--ds-border",
@@ -16068,7 +16073,9 @@
         "--scroll-bar-size"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/scroll-area"
+        ],
         "uses": [],
         "agent": [],
         "states": [],
@@ -19314,7 +19321,8 @@
       ],
       "behavior": {
         "parts": [
-          "core"
+          "core",
+          "react/scroll-area"
         ],
         "uses": [],
         "agent": [],
@@ -20286,7 +20294,8 @@
       ],
       "behavior": {
         "parts": [
-          "core"
+          "core",
+          "react/scroll-area"
         ],
         "uses": [
           "DynamicTable",
@@ -23770,6 +23779,7 @@
         "Overview",
         "LoadingChildren",
         "Keyboard",
+        "NarrowPage",
         "ExpandOnRowPress",
         "Rest",
         "Focused",
@@ -23795,7 +23805,8 @@
       "behavior": {
         "parts": [
           "core",
-          "react/primitive"
+          "react/primitive",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon",

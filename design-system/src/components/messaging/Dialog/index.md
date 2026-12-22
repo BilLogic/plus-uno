@@ -100,8 +100,9 @@ Don't: Render a bare `Dialog` over page content on your own.
   `aria-labelledby`: the panel reads as its own page. The `description`
   describes it, through `aria-describedby`. A `Dialog` with no title takes
   `ariaLabel`.
-- **A body that scrolls is focusable.** Once the content runs past the cap, the
-  body gets `tabIndex={0}` so a keyboard user can scroll it.
+- **A keyboard can scroll the body.** Once the content runs past the cap, Tab
+  goes to the controls in the body and the arrow keys scroll from there. A body
+  with no control is a tab stop itself.
 - **Loading is announced as busy.** `loading` sets `aria-busy` on the body while
   the skeleton bars stand in for it.
 - **`Dialog` has no Blanket, focus trap or Escape handling.** Use
@@ -170,7 +171,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk component of its own. Composes: `Button`, `CloseButton`, `FooterActions`, `Skeleton`, `Tabs`.
+ui-sdk: `react/scroll-area`. Composes: `Button`, `CloseButton`, `FooterActions`, `Skeleton`, `Tabs`.
 States: `loading`.
 Events: `onTabChange`, `onClose`.
 
