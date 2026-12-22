@@ -8681,7 +8681,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. `data-agent-confirm` says what an action does when only a person may press it.",
+          "description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. While `onClick`'s promise runs, the flag waits and another press does nothing. `data-agent-confirm` says what an action does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -8918,6 +8918,7 @@
       ],
       "behavior": {
         "parts": [
+          "core/renderer",
           "core/toast",
           "react/primitive"
         ],
