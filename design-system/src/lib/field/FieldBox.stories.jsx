@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { FieldBox } from './index';
+import IconButton from '@/components/buttons/IconButton';
 import Tag from '@/components/tags/Tag';
 import { iconClass } from '../icon';
 
@@ -188,7 +189,7 @@ LiveFocus.play = async ({ canvasElement }) => {
 export const OneFocusRing = () => (
     <div style={row}>
         {[['neutral', {}], ['invalid', { invalid: true }], ['subtle', { subtle: true }]].map(([name, props]) => (
-            <FieldBox key={name} data-testid={name} {...props} elemAfter={<button type="button">Clear {name}</button>}>
+            <FieldBox key={name} data-testid={name} {...props} elemAfter={<IconButton icon="xmark" label={`Clear ${name}`} appearance="subtle" spacing="compact" />}>
                 <Tag tabIndex={-1} data-testid={`${name} tag`}>Fractions</Tag>
                 {control(name)}
             </FieldBox>
