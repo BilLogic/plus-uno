@@ -10,7 +10,7 @@ TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobo
 
 **Source:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
+**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.mdx`
 
@@ -136,6 +136,8 @@ No blank line is drawn under the last row, and past its maximum height the field
   move through the list.
 - **The tags are a named list.** `TagGroup` is a list named "Selected:" and the
   label, and each × is named `Remove <tag>`.
+- **Removing a tag keeps focus in the field.** After a key, focus goes to the
+  tag beside it. After a pointer press on a ×, it goes to the entry.
 - **Changes are announced.** Adding or removing a tag says so once, through
   ui-sdk's announcer, such as "Music added".
 - **Invalid is announced.** The message under the field has `role="alert"`,
@@ -188,6 +190,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | ↑ ↓ | Move the highlight; opens the list when it is closed. |
 | Enter | Adds the highlighted option, or creates the typed text when Create is highlighted. Text matching an option, ignoring case, picks that option. |
 | Backspace | In an empty entry, removes the last tag. |
+| ← → | ← at the start of the entry moves to the last tag. Then both move between the tags, and → from the last tag returns to the entry. |
+| Delete or Backspace on a tag | Removes it. Focus moves to the tag before it, else the one after, else the entry. |
+| Enter or Space on a × | Removes the tag, with the same focus move. Focus lands on the tag, not its ×, so a second press removes nothing. |
 | Esc | Closes the list and clears only the typed text. The tags stay. |
 | Paste | Text with commas or line breaks becomes one tag per part, trimmed. |
 | Tab | With a handler for the menu or reordering, moves from the entry to the highlighted row's handle, then its "…". |
@@ -235,7 +240,7 @@ The tags take Tag's own tokens.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | — |
-| `name` | string | — | — |
+| `name` | string | — | Submits each picked tag's `value` under this name. |
 | `label` | node | — | Names the field. Give every TagInput one. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |

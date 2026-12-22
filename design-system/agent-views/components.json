@@ -20964,7 +20964,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Submits each picked tag's `value` under this name.",
           "deprecated": null
         },
         {
@@ -21232,6 +21232,7 @@
         "MatchIgnoresCase",
         "ClickPicks",
         "BackspaceRemovesTheLastTag",
+        "KeysRemoveTags",
         "EscClearsOnlyTheText",
         "PasteSplitsOnCommas",
         "PastedTagsGetTagColors",

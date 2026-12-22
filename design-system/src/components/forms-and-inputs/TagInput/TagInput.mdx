@@ -93,6 +93,8 @@ from a list or adds, such as the topics a session covers.
 
 <ComponentExample of={TagInputStories.BackspaceRemovesTheLastTag} title="Backspace" description="Backspace in an empty entry removes the last tag, and Esc clears only the typed text." />
 
+<ComponentExample of={TagInputStories.KeysRemoveTags} title="Remove tags by key" description="← from the entry reaches the tags, Delete removes one, and focus moves to the tag beside it." />
+
 <ComponentExample of={TagInputStories.PickLimit} title="Pick limit" description="At maxTags, Create hides and the list says why." />
 
 <ComponentExample of={TagInputStories.OptionMenu} title="Option menu" description="With onRename, onDelete or onColorChange, a row's … opens a menu to rename, delete or recolor the option." />
@@ -215,6 +217,9 @@ Use `TagInput` when a field's value is a set of short labels the person picks fr
 <tr><td>↑ ↓</td><td>Move the highlight; opens the list when it is closed.</td></tr>
 <tr><td>Enter</td><td>Adds the highlighted option, or creates the typed text when Create is highlighted. Text matching an option, ignoring case, picks that option.</td></tr>
 <tr><td>Backspace</td><td>In an empty entry, removes the last tag.</td></tr>
+<tr><td>← →</td><td>← at the start of the entry moves to the last tag. Then both move between the tags, and → from the last tag returns to the entry.</td></tr>
+<tr><td>Delete or Backspace on a tag</td><td>Removes it. Focus moves to the tag before it, else the one after, else the entry.</td></tr>
+<tr><td>Enter or Space on a ×</td><td>Removes the tag, with the same focus move. Focus lands on the tag, not its ×, so a second press removes nothing.</td></tr>
 <tr><td>Esc</td><td>Closes the list and clears only the typed text. The tags stay.</td></tr>
 <tr><td>Paste</td><td>Text with commas or line breaks becomes one tag per part, trimmed.</td></tr>
 <tr><td>Tab</td><td>With a handler for the menu or reordering, moves from the entry to the highlighted row's handle, then its "…".</td></tr>
@@ -395,6 +400,8 @@ No blank line is drawn under the last row, and past its maximum height the field
   move through the list.
 - **The tags are a named list.** `TagGroup` is a list named "Selected:" and the
   label, and each × is named `Remove <tag>`.
+- **Removing a tag keeps focus in the field.** After a key, focus goes to the
+  tag beside it. After a pointer press on a ×, it goes to the entry.
 - **Changes are announced.** Adding or removing a tag says so once, through
   ui-sdk's announcer, such as "Music added".
 - **Invalid is announced.** The message under the field has `role="alert"`,
