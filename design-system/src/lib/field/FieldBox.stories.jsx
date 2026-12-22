@@ -2,6 +2,8 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { FieldBox } from './index';
+import IconButton from '@/components/buttons/IconButton';
+import Tag from '@/components/tags/Tag';
 import { iconClass } from '../icon';
 
 /**
@@ -181,6 +183,35 @@ LiveFocus.play = async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('textbox', { name: 'Your name' }));
     await expect(getComputedStyle(box).outlineStyle).toBe('solid');
     await expect(px(getComputedStyle(box).outlineWidth)).toBe(2);
+};
+
+/** One focus ring at a time: while a tag or a button inside shows its own, the box shows none. */
+export const OneFocusRing = () => (
+    <div style={row}>
+        {[['neutral', {}], ['invalid', { invalid: true }], ['subtle', { subtle: true }]].map(([name, props]) => (
+            <FieldBox key={name} data-testid={name} {...props} elemAfter={<IconButton icon="xmark" label={`Clear ${name}`} appearance="subtle" spacing="compact" />}>
+                <Tag tabIndex={-1} data-testid={`${name} tag`}>Fractions</Tag>
+                {control(name)}
+            </FieldBox>
+        ))}
+    </div>
+);
+
+OneFocusRing.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ['neutral', 'invalid', 'subtle']) {
+        const ring = () => getComputedStyle(canvas.getByTestId(name)).outlineStyle;
+        canvas.getByRole('textbox', { name }).focus();
+        await expect(ring(), `${name}: in the text`).toBe('solid');
+        await userEvent.keyboard('{Tab}');
+        await expect(canvas.getByRole('button', { name: `Clear ${name}` })).toHaveFocus();
+        await expect(ring(), `${name}: on the button`).toBe('none');
+        canvas.getByTestId(`${name} tag`).focus();
+        await expect(ring(), `${name}: on the tag`).toBe('none');
+        await expect(getComputedStyle(canvas.getByTestId(`${name} tag`)).outlineStyle, `${name}: the tag's own`).not.toBe('none');
+        canvas.getByRole('textbox', { name }).focus();
+        await expect(ring(), `${name}: back in the text`).toBe('solid');
+    }
 };
 
 /** Subtle: plain text at rest, a gray fill and the caret on hover, the standard field while editing. */

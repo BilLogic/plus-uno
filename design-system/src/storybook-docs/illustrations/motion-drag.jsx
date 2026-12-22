@@ -1,20 +1,21 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@ui-sdk/react/button';
 import { animate } from 'motion';
-import { bindDrag, dragThreshold } from '@ui-sdk/core';
+import { bindDrag, createChange, createTransfer, definePrimitive, dragThreshold } from '@ui-sdk/core';
+import { usePrimitive } from '@ui-sdk/react/primitive';
 import { useReducedMotion } from 'motion/react';
 
-import { Icon, VisuallyHidden } from '@/components';
+import { Icon } from '@/components';
 import { CORNER_TOKEN, PAINT } from './paint.js';
 import { Pointer, Trail } from './primitives-motion.jsx';
 import { springFor } from './motion.jsx';
-import { dropInto, dropOnto, locate, orderKey, step } from './drag-model.js';
+import { dropInto, dropOnto, locate, orderKey } from './drag-model.js';
 
 /**
  * Reorder items, with a hand on them: drag within a list, drag between two
- * lists, or move by keyboard through each item's grab handle. Built on
- * ui-sdk for the pointer and the handle; every
- * motion reads a spring token, never a time of its own.
+ * lists, or move by keyboard through each item's grab handle. ui-sdk follows
+ * the pointer, and does the whole keyboard move: the keys, what is read out,
+ * and where focus goes. Every motion reads a spring token, never a time of its own.
  *
  *  - What you carry follows by weight (02-physics § Weight): a tag trails on
  *    `spatial.fast`, a card on `spatial.default`. Neither bounces.
@@ -33,6 +34,38 @@ const LISTS = {
 const WEIGHT = { tag: 'spatial.fast', card: 'spatial.default' };
 const SUBJECT = 'a';
 const LABEL = (id) => `Item ${id.toUpperCase()}`;
+
+/** What a screen reader hears at each step; a pair of lists names the list too. */
+const said = ({ type, label, list, position, total, between }) => {
+  const at = `${between ? `${list} list, ` : ''}position ${position} of ${total}`;
+  if (type === 'grab') return `${label} grabbed at ${at}. Use the arrow keys to move it, Space to drop, Escape to cancel.`;
+  if (type === 'move') return `${label} moved to ${at}.`;
+  if (type === 'drop') return `${label} dropped at ${at}.`;
+  return `${label} returned to ${at}.`;
+};
+
+/** Moving an item by keyboard. The pointer drag below has its own weight, so it stays on `bindDrag`. */
+const keyboardMove = definePrimitive({
+  name: 'docs-reorder',
+  options: { value: 'value', between: 'boolean', onValueChange: 'callback', onStep: 'callback' },
+  state: (options) => ({ value: options.value, moving: null }),
+  sync: (options) => ({ value: options.value }),
+  api: (context) => {
+    const change = createChange(context);
+    return createTransfer(context, {
+      key: 'value',
+      draft: 'moving',
+      set: (value, details) => change('value', value, details),
+      label: LABEL,
+      message: (step) => said({ ...step, between: context.options().between }),
+      step: (commit) => {
+        context.options().onStep?.();
+        commit();
+      },
+    });
+  },
+  slots: (slot) => ({ root: slot({}) }),
+});
 
 const px = (n) => `${n}px`;
 const rectOf = (el) => el.getBoundingClientRect();
@@ -88,8 +121,6 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
   const [lists, setLists] = useState(() => LISTS[between ? 'between' : 'single']);
   const [phase, setPhase] = useState('idle');
   const [heldId, setHeldId] = useState(null);
-  const [grabbed, setGrabbed] = useState(null);
-  const [message, setMessage] = useState('');
   const [float, setFloat] = useState(null);
   const [over, setOver] = useState(null);
   const [hint, setHint] = useState(null);
@@ -98,18 +129,12 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
   const listNodes = useRef(new Map());
   const before = useRef(new Map());
   const origin = useRef(null);
-  const latest = useRef(lists);
-  latest.current = lists;
   const motions = useRef(new Set());
   const root = useRef(null);
   const pointerTrail = useRef([]);
 
   // Cards in the single list; tags in the second list of the pair.
   const kindOf = (id, list) => (between && list === 'right' ? 'tag' : between ? 'tag' : 'card');
-  const register = useCallback((id, el, handle, kind) => {
-    nodes.current.set(id, { el, handle, kind });
-    return () => nodes.current.delete(id);
-  }, []);
 
   /** Runs motion controls to the end, then marks the demo settled. */
   const track = useCallback((controls) => {
@@ -127,6 +152,22 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
   const snapshot = () => {
     before.current = new Map([...nodes.current].map(([id, { el }]) => [id, rectOf(el)]));
   };
+  const keyboard = usePrimitive(keyboardMove, { value: lists, between, onValueChange: setLists, onStep: snapshot });
+  useSyncExternalStore(keyboard.instance.subscribe, keyboard.instance.get, keyboard.instance.get);
+  const transfer = keyboard.api;
+  const grabbed = keyboard.state.moving?.keys.length ? keyboard.state.moving.key : null;
+  /** The order on screen: the move in progress while an item is up, else the lists. */
+  const shown = transfer.lists(keyboard.state);
+  const latest = useRef(shown);
+  latest.current = shown;
+  const register = useCallback((id, el, handle, kind) => {
+    nodes.current.set(id, { el, handle, kind });
+    const unbind = transfer.bindItem(el, id);
+    return () => {
+      unbind?.();
+      nodes.current.delete(id);
+    };
+  }, [transfer]);
   useLayoutEffect(() => {
     const moved = [];
     for (const [id, { el }] of nodes.current) {
@@ -145,13 +186,7 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
         track(animate(1, 0, { ...springFor('spatial.default', mode), onUpdate: (t) => { el.style.transform = `translate(${dx * t}px, ${dy * t}px)`; }, onComplete: () => { el.style.transform = ''; } }));
       }
     }
-  }, [lists]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const commit = (next) => {
-    if (orderKey(Object.values(next).flat()) === orderKey(Object.values(latest.current).flat()) && JSON.stringify(next) === JSON.stringify(latest.current)) return;
-    snapshot();
-    setLists(next);
-  };
+  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dragCleanup = useRef(null);
   useEffect(() => () => {
@@ -307,55 +342,21 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
     };
   };
 
-  // ---- Keyboard: grab, move, drop, cancel ----
-  const where = (ls, id) => {
-    const at = locate(ls, id);
-    return `position ${at.index + 1} of ${ls[at.list].length}`;
-  };
-  const onKeyDown = (e, id) => {
-    const key = e.key;
-    if (key === ' ' || key === 'Enter') {
-      e.preventDefault();
-      if (grabbed === id) {
-        setGrabbed(null);
-        setMessage(`${LABEL(id)} dropped at ${where(lists, id)}.`);
-        setPhase((p) => (p === 'grabbed' ? 'settled' : p));
-      } else {
-        origin.current = lists;
-        setHint(null);
-        setGrabbed(id);
-        setPhase('grabbed');
-        setMessage(`${LABEL(id)} grabbed at ${where(lists, id)}. Use the arrow keys to move it, Space to drop, Escape to cancel.`);
-      }
-      return;
+  // ---- Keyboard: ui-sdk ----
+  const onKeyDown = (e, id) => transfer.keydown(e.nativeEvent, id);
+  useEffect(() => {
+    if (grabbed) {
+      setHint(null);
+      setPhase('grabbed');
+    } else {
+      setPhase((p) => (p === 'grabbed' ? 'settled' : p));
     }
-    if (grabbed !== id) return;
-    if (key === 'Escape') {
-      e.preventDefault();
-      snapshot();
-      setLists(origin.current);
-      setGrabbed(null);
-      setMessage(`${LABEL(id)} returned to ${where(origin.current, id)}.`);
-      return;
-    }
-    const direction = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: between ? 'left' : null, ArrowRight: between ? 'right' : null }[key];
-    if (!direction) return;
-    e.preventDefault();
-    const next = step(lists, id, direction);
-    if (next === lists) return;
-    snapshot();
-    setLists(next);
-    setMessage(`${LABEL(id)} moved to ${where(next, id)}.`);
-  };
-  // A move that crosses lists remounts the handle: keep it focused while it is held.
-  useLayoutEffect(() => {
-    if (grabbed) nodes.current.get(grabbed)?.handle?.focus();
-  }, [lists, grabbed]);
+  }, [grabbed]);
   // Dropping with the keyboard has no flight to wait for: settled once the neighbors have closed up.
   useEffect(() => {
     if (phase === 'grabbed' || phase === 'dragging') return;
     if (motions.current.size === 0 && phase === 'settling') setPhase('settled');
-  }, [phase, lists]);
+  }, [phase, shown]);
 
   // Rest frame: the arrow from the dragged item to its landing spot, and the pointer on it.
   useEffect(() => {
@@ -374,7 +375,7 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
     }
   }, [between]);
 
-  const listIds = Object.keys(lists);
+  const listIds = Object.keys(shown);
   return (
     <div
       ref={root}
@@ -387,11 +388,11 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
           key={list}
           ref={(el) => (el ? listNodes.current.set(list, el) : listNodes.current.delete(list))}
           data-reorder-list={list}
-          data-order={orderKey(lists[list])}
+          data-order={orderKey(shown[list])}
           aria-label={between ? `${list} list` : 'List'}
           style={{ flex: 1, margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', minHeight: 140, borderRadius: CORNER_TOKEN.shape, background: over === list && between ? PAINT.rowSelected : 'transparent' }}
         >
-          {lists[list].map((id) => (
+          {shown[list].map((id) => (
             <Item key={id} id={id} kind={kindOf(id, list)} held={heldId === id} accent={id === SUBJECT || grabbed === id} grabbed={grabbed === id} onKeyDown={onKeyDown} onPointerDown={onPointerDown} register={register} />
           ))}
         </ul>
@@ -419,9 +420,6 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
           </svg>
         </div>
       )}
-      <VisuallyHidden>
-        <div aria-live="polite" role="status">{message}</div>
-      </VisuallyHidden>
     </div>
   );
 };
