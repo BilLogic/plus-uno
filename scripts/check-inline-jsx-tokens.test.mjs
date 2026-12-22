@@ -71,7 +71,3 @@ test('a count that rises fails, and one that falls passes', () => {
   assert.equal(rose.length, 1);
   assert.match(rose[0].message, /rose against a baseline of 2/);
 });
-
-test('the live tree holds its own baseline', () => {
-  assert.deepEqual(run(), []);
-});

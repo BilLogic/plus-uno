@@ -6,8 +6,10 @@ import test from 'node:test';
 
 import { artifacts, run } from './generate-uno-skill-surfaces.mjs';
 
-const LINK = '.claude/skills/ui-sdk';
-const TARGET = '../../node_modules/@ui-sdk/core/skills/ui-sdk';
+const SKILL = '.claude/skills/ui-sdk/SKILL.md';
+const LINK = '.claude/skills/ui-sdk/package';
+const TARGET = '../../../node_modules/@ui-sdk/core/skills/ui-sdk';
+const SOURCE = 'node_modules/@ui-sdk/core/skills/ui-sdk';
 
 /** The PLUS page, reviewed at a version, with the steps a new version asks for. */
 const page = (version) => `# Page
@@ -36,8 +38,10 @@ function fixture() {
   write('skills/uno-a/SKILL.md', '---\nname: uno-a\ndescription: Does a.\n---\n\n# A\n');
   write('node_modules/@ui-sdk/core/package.json', '{"name":"@ui-sdk/core","version":"1.2.3"}');
   write('node_modules/@ui-sdk/react/package.json', '{"name":"@ui-sdk/react","version":"1.2.3"}');
-  write('node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md', '# Build\n');
+  write(`${SOURCE}/SKILL.md`, '---\nname: ui-sdk\n---\n\n# Build\n');
+  write(`${SOURCE}/references/testing.md`, '# Test it\n');
   write('docs/engineering/ui-sdk.md', page('1.2.3'));
+  write('docs/engineering/ui-sdk-parts.md', '# Parts\n\nUse `Button`. Test by `references/testing.md`.\n');
   for (const { path: rel, content } of artifacts({ repoRoot: root })) write(rel, content);
   fs.symlinkSync(TARGET, path.join(root, LINK), 'junction');
   const files = () => run({ repoRoot: root }).map(({ file }) => file);
@@ -95,4 +99,44 @@ test('a package that is not installed asks for npm ci', () => {
   const { root } = fixture();
   fs.rmSync(path.join(root, 'node_modules'), { recursive: true });
   assert.match(run({ repoRoot: root })[0].message, /npm ci/);
+});
+
+test("the ui-sdk skill is PLUS's rules in its own text, pulls ui-sdk's in through the link, and is regenerated when a rule changes", () => {
+  const { root, write, files } = fixture();
+  const text = fs.readFileSync(path.join(root, SKILL), 'utf8');
+  assert.match(text, /^---\nname: ui-sdk\ndescription: .+\n---\n/);
+  assert.match(text, /^# Page$/m);
+  assert.match(text, /^# Parts$/m);
+  assert.doesNotMatch(text, /# Build|Reviewed against/, "ui-sdk's text is linked, and the update steps stay in the page");
+  // Claude Code expands an `@` path when it loads the skill.
+  assert.match(text, /^@\$\{CLAUDE_SKILL_DIR\}\/package\/SKILL\.md$/m);
+  assert.ok(fs.existsSync(path.join(root, path.dirname(SKILL), 'package/SKILL.md')));
+  write('docs/engineering/ui-sdk-parts.md', '# Parts\n\nUse `IconButton`.\n');
+  assert.deepEqual(files(), [SKILL]);
+});
+
+test('a fresh clone, before npm ci, still has the rules and the uno skills, and the check names only the link', () => {
+  const { root, files } = fixture();
+  fs.rmSync(path.join(root, 'node_modules'), { recursive: true });
+  assert.deepEqual(files(), [LINK]);
+  assert.match(fs.readFileSync(path.join(root, SKILL), 'utf8'), /^# Page$/m);
+});
+
+test('a skill ui-sdk moved is named with where it went, and a renamed one with its new name', () => {
+  const { root, write } = fixture();
+  fs.renameSync(path.join(root, SOURCE), path.join(root, 'node_modules/@ui-sdk/core/skills/build-ui'));
+  const [moved] = run({ repoRoot: root });
+  assert.match(moved.message, /@ui-sdk\/core 1\.2\.3 has no skill at skills\/ui-sdk\. It ships skills\/build-ui\..*SDK_SKILL/);
+
+  write(`${SOURCE}/SKILL.md`, '---\nname: vercel-ui\n---\n\n# Build\n');
+  write(`${SOURCE}/references/testing.md`, '# Test it\n');
+  assert.match(run({ repoRoot: root })[0].message, /renamed its skill from "ui-sdk" to "vercel-ui"/);
+});
+
+test("a skill file PLUS's rules cite and an update dropped fails by name", () => {
+  const { root } = fixture();
+  fs.rmSync(path.join(root, SOURCE, 'references/testing.md'));
+  const [{ file, message }] = run({ repoRoot: root });
+  assert.equal(file, 'docs/engineering/ui-sdk-parts.md');
+  assert.match(message, /references\/testing\.md, which ui-sdk 1\.2\.3 does not ship/);
 });

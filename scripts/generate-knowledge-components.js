@@ -22,8 +22,11 @@ import { isEntry } from './lib/findings.mjs';
 import { checkArtifacts, writeArtifacts } from './lib/generated-artifact.js';
 import { renderSelfCheck } from './lib/inventions.mjs';
 import { loadRetirement } from './lib/retirement.mjs';
-import { NOT_CONTAINERS, readContainers, renderContainers } from './lib/containers-index.mjs';
+import { NOT_CONTAINERS, OVERVIEW_FILE, readContainers, renderContainers } from './lib/containers-index.mjs';
+import { stripComments } from './lib/js-comments.mjs';
 import { partFolders } from './lib/part-folders.mjs';
+
+const BARREL = 'design-system/src/components/index.js';
 
 /** Repo-relative path of a component's generated doc, or null if it has none. */
 function generatedDocFor(name) {
@@ -120,6 +123,23 @@ Regenerate: \`npm run generate:agent\`
   return doc;
 }
 
+/** Component names a barrel exports: every live `default as X` in its source. */
+export const exportedComponents = (barrel) => [...stripComments(barrel).matchAll(/default\s+as\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
+
+/**
+ * The components a barrel exports that an index does not list. It reads the
+ * barrel's text rather than `readBarrel`, so a regression in that reader
+ * cannot hide the components it drops.
+ *
+ * @param {string} barrel the barrel's source
+ * @param {string} index the rendered index
+ * @returns {string[]}
+ */
+export function absentFromIndex(barrel, index) {
+  // A container or Table is listed in the Containers section, in a row or a line that links its page.
+  return exportedComponents(barrel).filter((name) => !new RegExp(`^- (\\[${name}\\]\\(|${name} — )|^(?:\\|[^|\\n]*\\|\\s*)?\\[\\x60${name}\\x60\\]\\(`, 'm').test(index));
+}
+
 function main() {
   const check = process.argv.includes('--check');
   // The index mirrors `design-system/src/components/`, and `export *` into
@@ -139,6 +159,12 @@ function main() {
   ];
 
   if (check) {
+    const absent = absentFromIndex(fs.readFileSync(path.join(REPO_ROOT, BARREL), 'utf8'), artifacts[0].content);
+    if (absent.length) {
+      console.error(`✗ ${OVERVIEW_FILE} leaves out ${absent.join(', ')}, which ${BARREL} exports`);
+      console.error('  -> fix how scripts/generate-knowledge-components.js lists it, then run `npm run regenerate`');
+      process.exit(1);
+    }
     if (!checkArtifacts(artifacts)) {
       console.error('  -> run `npm run regenerate`');
       process.exit(1);

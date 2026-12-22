@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 170,393 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 183,990 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -55,6 +55,8 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
 | `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,484 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
+| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,227 |
+| `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,370 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
 | `figma-comments` | [`agents/uno-bot/scheduled-actions/figma-comments/ACTION.md`](../../agents/uno-bot/scheduled-actions/figma-comments/ACTION.md) | 8,820 |
@@ -2543,6 +2545,270 @@ THE standing-automation registry. An automation absent from the table below is u
 | Storybook gate | every `pull_request` + on demand | Bill | [`storybook-gate.yml`](../../.github/workflows/storybook-gate.yml) |
 | Design QA trigger (planned, unbuilt) | Roadmap card → `Dev Status: Ready for QA (RTT)`; needs a daily status poll and a `Design QA` status column first | — | [`agents/reviewers/design-qa.md`](../../agents/reviewers/design-qa.md) |
 | Notion comment sweep (planned, unbuilt) | each flow run touching a page + monthly | — | [`skills/uno-maintain/SKILL.md`](../../skills/uno-maintain/SKILL.md) |
+
+
+
+---
+
+<!-- reference: docs/engineering/ui-sdk -->
+
+# Building behavior with ui-sdk
+
+**ui-sdk's own skill** is the method for any new interaction: choosing a
+behavior, composing parts, building a missing component, making it agent-ready
+and testing it. This page holds what PLUS decides for itself, and it wins where
+the two differ. The two load together. ADR-055 is the decision behind both.
+
+## Pick the path
+
+**Use the PLUS component if one exists. Otherwise use ui-sdk directly, styled as
+PLUS with `--ds-*` tokens.** This is the one rule for everything built here: a
+component, a pattern, a Part, a Screen, a Flow and a prototype. Everything a
+person sees is PLUS (its look, tokens, names and wording), with ui-sdk
+underneath wherever it has the behavior. Take the first that fits:
+
+1. **PLUS has the component.** From a need, `docs/engineering/ui-sdk-parts.md`
+   names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
+   component, § Use ours instead names it. Use it through its props.
+   `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
+   like `Pagination`, are written by hand.
+2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
+   directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
+   following the skill's `references/build-interface.md`.
+3. **Neither has it.** Build a ui-sdk primitive from `@ui-sdk/core` behaviors,
+   following the skill's `references/create-component.md`. Name the gap in the
+   PR or the artifact manifest.
+
+A piece built on path 2 or 3 stays beside its first user. On its second use,
+propose it for the design system; Bill approves the move
+(`docs/engineering/local-components.md`, rung 4).
+
+When ui-sdk's version is worse than what PLUS has, keep PLUS's for that piece,
+record the reason in the PR and carry on. Worse means a person loses something
+they can do today, or meets a bug with no workaround.
+
+## Use ours instead
+
+About to import a ui-sdk component? Import the PLUS component on its row
+instead, from `@/components`. When the row names several, or one that does a
+narrower job, `docs/engineering/ui-sdk-parts.md` picks by need. "Also inside"
+lists the PLUS components that reach it through a shared file. For `field`,
+`listbox`, `scroll-area`, `toolbar`, `trigger-menu` and any ui-sdk component with
+no row, use what `docs/engineering/ui-sdk-parts.md` § What imports can't say
+names instead. `npm run check:ds-usage` fails on an import with a twin, and
+`-- --fix` swaps the ones it can (`docs/engineering/ds-usage-rules.md`,
+`ds/use-plus-twin`).
+
+The table is generated from the imports; `npm run regenerate` refreshes it.
+
+<!-- plus-twins:start -->
+| ui-sdk component | Use ours | Also inside |
+|---|---|---|
+| `accordion` | `Accordion` | |
+| `autocomplete` | `SearchField` | |
+| `button` | `Button` | |
+| `calendar` | `Calendar`, `DatePicker` | |
+| `carousel` | `Carousel` | |
+| `checkbox` | `Checkbox`, `CheckboxGroup` | |
+| `collapsible` | `AiQuestionBlock`, `AiSources`, `EvidenceBlock`, `NavigationMenu`, `Section`, `Sidebar` | `AiMessage` |
+| `color-picker` | `ColorPicker` | |
+| `combobox` | `PopupSelect`, `Select`, `TagInput` | |
+| `command` | `CommandMenu` | |
+| `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
+| `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `hover-card` | `Popup` | |
+| `image-cropper` | `ImageCropper` | |
+| `input` | `SearchField`, `TextField` | |
+| `listbox` | `Cascader`, `PopupSelect`, `TagInput` | `Select` |
+| `menu` | `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
+| `menubar` | `Menubar` | |
+| `meter` | `ProgressBar` | |
+| `navigation-menu` | `NavigationMenu` | |
+| `number-input` | `TextField` | |
+| `otp-input` | `OneTimeCode` | |
+| `password-input` | `TextField` | |
+| `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
+| `progress` | `ProgressBar` | |
+| `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
+| `rating` | `Rating` | |
+| `scroll-area` | `AiChat` | |
+| `segmented-control` | `SegmentedControl` | |
+| `select` | `Select` | `PopupSelect`, `TagInput` |
+| `separator` | `Separator` | |
+| `slider` | `Range` | |
+| `stepper` | `ProgressTracker` | |
+| `switch` | `Toggle` | |
+| `tabs` | `Tabs` | |
+| `textarea` | `TextArea` | |
+| `timeline` | `Timeline` | |
+| `toast` | `Flag` | |
+| `toggle` | `Button` | |
+| `toolbar` | `RichTextEditor` | |
+| `tooltip` | `Tooltip` | |
+| `tree` | `Tree`, `TreeSelect` | |
+| `trigger-menu` | `PromptInput` | |
+| `waterfall` | `Waterfall` | |
+<!-- plus-twins:end -->
+
+## The interaction note
+
+Write one before any code on path 2 or 3. It is the brief for the build, the
+list the tests press, and what review and handoff read. In a prototype it lives
+in `prototypes/<slug>/INTERACTIONS.md`, linked from the manifest; for a
+design-system component, in the PR.
+
+- **Does:** what the person can do, one line per action, by pointer and by touch.
+- **Keys:** each key and its result, for the first version.
+- **Focus:** where it lands on open, on close, and when the focused thing leaves.
+- **Heard:** the name, the state and what is announced after a change.
+- **Agent:** the control's name, its actions, and any that need a person's yes.
+- **Runs on:** the ui-sdk components or behaviors chosen, or what is missing from both.
+
+A line the PRD leaves open is a question for the designer. Build the smallest
+version that satisfies the note, try it, then refine one change at a time.
+
+## Where to read
+
+The docs in `node_modules` match the installed version, so read them there. Search
+the two large files by heading.
+
+| Need | File |
+|---|---|
+| Every part and guide | `node_modules/@ui-sdk/react/docs/llms.txt` |
+| One part's composition and props | `node_modules/@ui-sdk/react/docs/components/<part>.md` |
+| A behavior: roving focus, listbox, drag, reorder, resize, selection | `node_modules/@ui-sdk/core/docs/core.md` § All Behaviors, then its own heading |
+| Rendering a ui-sdk primitive in React | `node_modules/@ui-sdk/react/docs/rendering.md` |
+| Roles and keys for common shapes | `.claude/skills/ui-sdk/package/references/patterns.md` |
+| Agent names, permissions, undo, WebMCP | `node_modules/@ui-sdk/core/docs/agents.md` |
+
+## What PLUS does differently
+
+| The skill says | In PLUS |
+|---|---|
+| Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
+| Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. Icons are Font Awesome Free |
+| Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
+| Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
+| End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
+| Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
+| Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
+| Any value and change prop names | `docs/engineering/coding.md` § Prop names |
+
+`design-system/src/storybook-docs/tech-stack/UiSdk.mdx` documents the shared
+helpers in full. Working examples of a ui-sdk primitive: `treeTableBehavior.js`
+and `tableBehavior.js`, beside their components.
+
+## Done when
+
+- Every key and focus move in the interaction note has a test that presses it, including
+  where focus lands after a close or a removal. For a ui-sdk primitive, add
+  `checkDirection` from `@ui-sdk/core/testing`, plus `checkPattern` where its
+  role is one the installed version covers (`treegrid`, `grid` and `separator`
+  are not), and break each key once to see a test fail. A prototype has no test
+  setup: press each line in the running preview and record the result beside it
+  in the note.
+- `window.agent.snapshot()` lists every new control by a unique name, with its
+  state and actions. An action that affects someone else in a way they would
+  notice, or that can't be undone, carries `data-agent-confirm`: sending a
+  message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
+  your own draft or clearing a filter runs without it. With nobody there to
+  answer, a marked action is refused.
+- You pressed through it in a real browser.
+- `npm run check:ds-usage` has zero failing findings and, for a design-system
+  component, so does `npm run check:agent-layer`.
+- The report says what you could not check.
+
+## Updating ui-sdk
+
+Reviewed against ui-sdk `0.1.0-beta.26`.
+
+`.claude/skills/ui-sdk/package` links to the skill inside the installed
+`@ui-sdk/core`, so `npm ci` brings it and an update moves it. The `SKILL.md`
+beside the link is generated from this page and `ui-sdk-parts.md`; `npm run
+regenerate` refreshes it. `npm run check:skill-surfaces` fails by name when the
+link is broken, or when an update moves or renames the skill or a file these
+pages cite. With another version installed it fails and prints these steps:
+
+1. Read what changed:
+   `npm diff --diff=@ui-sdk/core@<old> --diff=@ui-sdk/core@<new> ./skills ./docs`,
+   then the same for `@ui-sdk/react` with `./docs`.
+2. Correct this page where it no longer holds, § What PLUS does differently first.
+3. Run `node --test scripts/ui-sdk-parts.test.mjs`, and place each new ui-sdk
+   component it names in `docs/engineering/ui-sdk-parts.md`.
+4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx`: an agent
+   is still refused every action marked `data-agent-confirm`. The marks inside a
+   component rest on ui-sdk's keyed parts (`kind: "key"`).
+5. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
+   `npm run check:harness` and `cd design-system && npx vitest run`.
+
+
+
+---
+
+<!-- reference: docs/engineering/ui-sdk-parts -->
+
+# What a person needs to do → the PLUS component
+
+PLUS's version of the component table in the `ui-sdk` skill's
+`references/build-interface.md`. Use the PLUS component wherever one is named;
+read its page with `npm run ds -- get <Name>`. A row marked **not wrapped** is a
+gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. To start from a
+ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
+§ Use ours instead.
+
+| The person needs to | PLUS component |
+|---|---|
+| Run an action, or keep a button pressed | `Button`, `IconButton` |
+| Choose an action from a button | `DropdownMenu`, `SplitButton` |
+| Use an application menu bar | Menubar, on the `DropdownMenu` page |
+| Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
+| Turn a setting on or off | `Toggle` |
+| Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` |
+| Choose one of a few options, all visible | `RadioGroup`, `ChoiceGrid`, `SegmentedControl` |
+| Choose from a list that opens | `Select`, `PopupSelect` |
+| Choose through nested levels | `Cascader`, `TreeSelect` |
+| Filter content | `FilterButton`, `FilterMenu` |
+| Type text, a number or a password | `TextField`, `TextArea` |
+| Search with suggestions | `SearchField` |
+| Edit text where it is read | `InlineEdit` |
+| Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
+| Enter several values as tags | `TagInput` |
+| Enter a one-time code | `OneTimeCode` |
+| Enter a date or a time | `DatePicker`, `TimePicker`, `DateTimePicker` |
+| Pick days from a month | `Calendar` |
+| Pick a number by dragging | `Range` |
+| Give a score | `Rating` |
+| Pick a color | `ColorPicker` |
+| Add files | `FileUpload` |
+| Crop a picture | `ImageCropper` |
+| Search for a command and run it | `CommandMenu` |
+| Write to the AI, with `/` and `@` lists | `PromptInput` |
+| Confirm before going on | `Modal` with `type="confirm"` |
+| Finish a short task before going on | `Modal` |
+| Work beside the page | `Panel` |
+| See or edit something beside its trigger | `Popup` |
+| Read a short hint | `Tooltip` |
+| Notice a passing message | `Flag` |
+| Be shown a feature once | `Spotlight` |
+| Move between views | `Tabs` |
+| Move around the site | `Sidebar`, `NavigationMenu` |
+| Move through pages of results | `Pagination` |
+| Open and close sections | `Accordion`, `Section` |
+| Follow steps | `ProgressTracker` |
+| See progress or an amount | `ProgressBar` |
+| Browse things that nest | `Tree`, `TreeTable` |
+| Sort, select or act on rows | `DynamicTable` |
+| Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
+| Put a list in order | `SortableList` |
+| Follow events or timings | `Timeline`, `Waterfall` |
+| Page through items sideways | `Carousel` |
+| Tell people apart | `Avatar`, `AvatarGroup` |
+| Separate content | `Separator` |
+| Scroll inside a region | The container that owns the region, or `ScrollBar` |
+| Resize two areas against each other | `Frame` resizes its docked `Panel`; otherwise **not wrapped** (ui-sdk `resizable`) |
+| Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
+| Drag on a canvas, connect, draw or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
+
 
 
 

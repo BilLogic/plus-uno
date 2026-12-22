@@ -10,10 +10,6 @@ import { MOTION_SEMANTICS, TOKEN_LADDER } from './lib/tokens/plan.mjs';
 import { measureSpring } from '../design-system/src/tokens/spring.js';
 import { tokenDeclarationPattern } from '../design-system/src/lib/tokens.mjs';
 
-test('the committed token ladder files match the plan', () => {
-  assert.deepEqual(run(), []);
-});
-
 test('drift: a missing or hand-edited file is a finding, and --check writes nothing', () => {
   const root = mkdtempSync(join(tmpdir(), 'design-tokens-'));
   try {

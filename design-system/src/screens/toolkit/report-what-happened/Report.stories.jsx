@@ -59,7 +59,7 @@ export const WholeFlow = {
         await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
         await expect(canvas.queryByRole('navigation', { name: 'Reflection steps' }), 'the report has no step tracker').toBeNull();
         await expect(canvas.getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
-        await expect(canvas.queryByLabelText('Zoom recording', { selector: 'input[type="file"]' }), 'the upload waits for Yes').toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Zoom recording Choose files' }), 'the upload waits for Yes').toBeNull();
 
         await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: WHAT_HAPPENED, recording: 'Yes' });
         await pickRecording(canvas);
@@ -95,7 +95,7 @@ export const RecordingYes = {
     args: { initialAnswers: { reasons: ['Technical difficulties'], whatHappened: WHAT_HAPPENED, hasRecording: 'yes' } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await canvas.findByLabelText('Zoom recording', { selector: 'input[type="file"]' })).toBeInTheDocument();
+        await expect(await canvas.findByRole('button', { name: 'Zoom recording Choose files' })).toBeInTheDocument();
         await expect(canvas.getByText('Upload the whole Zoom folder so video, audio and chat come in together.')).toBeInTheDocument();
         await expect(canvas.getByRole('status')).toHaveTextContent('Saved');
     },
@@ -127,7 +127,7 @@ export const RecordingMissingOnSubmit = {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
         await expect(await canvas.findByText('Attach the Zoom recording to submit.')).toBeInTheDocument();
-        await waitFor(() => expect(canvas.getByLabelText('Zoom recording', { selector: 'input[type="file"]' })).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Zoom recording Choose files' })).toHaveFocus());
         await expect(canvas.queryByRole('dialog', { name: 'Report sent' })).toBeNull();
     },
 };

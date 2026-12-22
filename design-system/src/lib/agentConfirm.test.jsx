@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-    Button, Cascader, Dialog, FileItem, Flag, FooterActions, Modal, SectionMessage, Sidebar, SortableList, Tag, TagInput,
+    Button, Cascader, DatePicker, Dialog, FileItem, Flag, FooterActions, Modal, SectionMessage, Sidebar, SortableList, Tag, TagInput,
 } from '@/components';
 import TableBulkActions from '@/components/text-and-data-display/Table/TableBulkActions';
 
@@ -376,5 +376,25 @@ describe('data-agent-confirm survives', () => {
         await expectRefused(agent, ['More actions', 'press', 'Remove'], onRemove);
         expect((await run(agent, 'Export', 'press')).ok).toBe(true);
         expect(onExport).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['on the field', (props) => <DatePicker aria-label="Due" defaultValue="2026-10-21" today="2026-10-21" {...props} />],
+        ['on a field with presets', (props) => <DatePicker aria-label="Due" presets defaultValue={['2026-10-20', '2026-10-21']} today="2026-10-21" {...props} />],
+        ['on a filter', (props) => <DatePicker label="Due" defaultValue={['2026-10-20', '2026-10-21']} today="2026-10-21" {...props} />],
+    ])('DatePicker: %s, closed and with its calendar open', async (_, draw) => {
+        const agent = createAgent();
+        const onChange = vi.fn();
+        render(draw({ onChange, 'data-agent-confirm': MARK }));
+        const next = Array.isArray(agent.snapshot().find((entry) => entry.component === 'date-picker').value)
+            ? ['2026-10-01', '2026-10-02'] : '2026-10-01';
+        for (const open of [false, true]) {
+            if (open) fireEvent.click(screen.queryByRole('combobox') ?? screen.getByRole('button', { name: /Due/ }));
+            expect(Boolean(screen.queryByRole('dialog'))).toBe(open);
+            await expectRefused(agent, [refOf(agent, 'date-picker'), 'setValue', next], onChange);
+            await expectRefused(agent, [refOf(agent, 'date-picker'), 'clear'], onChange);
+            // Nothing else on the page changes the dates.
+            expect(agent.snapshot().filter((entry) => !entry.offPage).map((entry) => entry.label).filter((name) => /^(Clear|Apply)|October/.test(name))).toEqual([]);
+        }
     });
 });
