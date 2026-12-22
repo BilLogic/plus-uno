@@ -1202,15 +1202,13 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       record.text = section
         ? [`# ${a.name}`, a.import, ...(section !== 'a11y' && usedIn ? [`**Used in:** ${usedIn}`] : []), ...(section !== 'a11y' && governedBy ? [`**Governed by:** ${governedBy}`] : []), sectionsOf(text, SECTION_TITLES[section]) ?? `## ${section}\n\n${section === 'behavior' ? 'No ui-sdk component and nothing interactive of its own.' : 'None in the generated doc.'}`].join('\n\n') + '\n'
         : text;
-      const named = partsNamed(homeName, record.behavior, sdk);
       if (section === 'behavior') {
+        const named = partsNamed(homeName, record.behavior, sdk);
         if (named.length) {
           record.uiSdk = { version: sdk.version, parts: Object.fromEntries(named.map((n) => [n, sdk.parts[n]])) };
           record.sdkDocs = named.map((n) => `${SDK_PART_DOCS}/${n}.md`);
           record.text += `\n${UNDERNEATH}\n\n${named.map((n) => partLines(n, sdk)).join('\n\n')}\n\n**How the ui-sdk component works:** ${record.sdkDocs.map((d) => `\`${d}\``).join(', ')}. Building on it: \`docs/engineering/ui-sdk.md\`.\n`;
         }
-      } else if (!section && named.length) {
-        record.text = `${record.text.trimEnd()}\n\nKeys, states and events of ${named.map((n) => `\`${n}\``).join(', ')}, from ui-sdk ${sdk.version}: section "behavior".\n`;
       }
     } else record.next = 'Next: ds_tokens for the roles you style; ds_check once the code is written.';
     return record;

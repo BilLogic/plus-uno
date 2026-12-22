@@ -71,11 +71,6 @@ test('ds_get answers with the keys, states and events of the ui-sdk parts, and t
   assert.ok(record.uiSdk.parts.dialog.keys.length);
 });
 
-test('a full ds_get says where the keys, states and events are', () => {
-  assert.match(render('get', lookup.get(['Modal'])), /Keys, states and events of `dialog`, from ui-sdk [\w.-]+: section "behavior"\./);
-  assert.doesNotMatch(render('get', lookup.get(['Heading'])), /from ui-sdk/);
-});
-
 const parts = fs.readFileSync(`${REPO_ROOT}/docs/engineering/ui-sdk-parts.md`, 'utf8');
 
 test('every row marked not wrapped is a gap, with the ui-sdk names it gives', () => {
