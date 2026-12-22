@@ -139,9 +139,11 @@ $-dragging: (
     }
 
     // The hover lift clears the border, and the browser would then paint its own hovered button edge.
-    button.plus-container-card--clickable:not(.plus-container-card--dragging):hover {
-        border-color: CanvasText;
-    }
+    @include plus-state(
+        (hovered: (border-color: CanvasText)),
+        $ring: false,
+        $hovered-selector: 'button.plus-container-card--clickable:not(.plus-container-card--dragging):hover'
+    );
 }
 
 .plus-container-card-inner {
