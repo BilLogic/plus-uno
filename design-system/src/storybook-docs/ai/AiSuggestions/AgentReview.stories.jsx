@@ -33,7 +33,7 @@ export const BesidePage = {
     render: () => <ScreenStage width={1280} scrollable><BesideThePage /></ScreenStage>,
 };
 
-// Below every PLUS breakpoint: a tutor's phone, or a page zoomed in.
+// docs-literal: a phone's screen, below every PLUS breakpoint, so no token holds it.
 const SMALL = { options: { small: { name: 'Small', styles: { width: '390px', height: '844px' } } } };
 
 /** On a small screen Keep and Undo stay in view beside each change, with no sideways scroll. */
