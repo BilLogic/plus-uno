@@ -8,7 +8,7 @@ Also asked as: dialog panel, dialog layout.
 
 **Import:** `import { Dialog } from '@/components';`
 
-**Used in:** Modal (`ds guide modal`); Modal (`ds guide modal`); Modal (`ds guide modal`); Page (`ds guide page`)
+**Used in:** Modal (`ds guide modal`); Page (`ds guide page`)
 
 **Governed by:** Errors (`ds guide errors`); Forms (`ds guide forms`); Notifications (`ds guide notifications`)
 

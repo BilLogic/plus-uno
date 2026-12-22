@@ -6,7 +6,7 @@ One Font Awesome Free glyph, drawn from its name. - **name** is a Free name: reg
 
 **Import:** `import { Icon } from '@/components';`
 
-**Used in:** Modal (`ds guide modal`); Modal (`ds guide modal`); Modal (`ds guide modal`); Panel (`ds guide panel`); Section (`ds guide section`)
+**Used in:** Modal (`ds guide modal`); Panel (`ds guide panel`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +2 more
 

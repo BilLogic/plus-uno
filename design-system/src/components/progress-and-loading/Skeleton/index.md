@@ -8,7 +8,7 @@ Also asked as: loading placeholder, shimmer, ghost.
 
 **Import:** `import { Skeleton } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Modal (`ds guide modal`); Modal (`ds guide modal`); Modal (`ds guide modal`); Section (`ds guide section`)
+**Used in:** Card (`ds guide card`); Modal (`ds guide modal`); Section (`ds guide section`)
 
 **Governed by:** Empty (`ds guide empty`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Search (`ds guide search`)
 

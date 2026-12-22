@@ -8,7 +8,7 @@ Also asked as: icon only button, icon action.
 
 **Import:** `import { IconButton } from '@/components';`
 
-**Used in:** Modal (`ds guide modal`); Modal (`ds guide modal`); Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
+**Used in:** Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Filtering (`ds guide filtering`); Overflow (`ds guide overflow`)
 
