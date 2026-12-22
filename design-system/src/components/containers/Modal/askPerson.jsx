@@ -6,21 +6,45 @@ import Modal from './Modal';
 /** The words on the control, where the step gives them. A menu's item and a message's action are the first argument; the label is what holds them. */
 const nameOf = ({ label, action, args }) => {
     const isPress = action === 'press' || action === 'choose';
-    return { isPress, name: isPress && typeof args?.[0] === 'string' ? args[0] : label };
+    return isPress && typeof args?.[0] === 'string' ? args[0] : label;
 };
 
-/** What the agent is about to do, in the words on the control. */
-const questionFor = (step) => {
-    const { isPress, name } = nameOf(step);
-    if (!name) return 'An agent wants to change this page';
-    return `An agent wants to ${isPress ? 'press' : 'change'} “${name}”`;
+/** "Finishes" as "finish": a mark's sentence says what the action does, and the question asks to do it. */
+const baseVerb = (verb) => {
+    if (/[^aeiou]ies$/.test(verb)) return verb.replace(/ies$/, 'y');
+    return verb.replace(/(sh|ch|ss|x|zz|o)es$|s$/, '$1');
 };
+
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
+
+/** Second words that are not the thing acted on: "Undo all", "Take it", "Sign up". */
+const NOT_A_THING = new Set(['all', 'it', 'this', 'them', 'me', 'up', 'out', 'off', 'in', 'on', 'back', 'again', 'now', 'anyway']);
+
+/**
+ * What the action does, to follow "Let Claude": the control's own words where
+ * they are the sentence's verb and one thing ("Delete student" is "delete this
+ * student"), else the mark's sentence ("Sends the message" is "send the
+ * message"), since a control may read only "Send" or "Absent". A sentence with
+ * a second action gives its first; the line under the question has them all.
+ */
+const actionFor = (step) => {
+    const [, adverb = '', verb, rest] = lowerFirst(step.confirm.trim()).match(/^(\w+ly )?(\S+)(.*)$/);
+    const does = baseVerb(verb);
+    const [, own, thing] = nameOf(step)?.match(/^(\w+) ([a-z]+)$/) ?? [];
+    if (own?.toLowerCase() === does && !NOT_A_THING.has(thing)) {
+        return `${does} ${/[^s]s$/.test(thing) ? 'these' : 'this'} ${thing}`;
+    }
+    return `${adverb}${does}${rest.replace(/,? and [a-z]+s .*$/, '')}`;
+};
+
+/** Names the assistant only where it is known: "Let Claude delete this student?" */
+const questionFor = (step) => `Let ${step.assistant ?? 'the AI assistant'} ${actionFor(step)}?`;
 
 const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
 
 /** The control the step is about: the one marked with this sentence and, where several are, with these words. ui-sdk gives no element. */
 const controlFor = (step) => {
-    const { name } = nameOf(step);
+    const name = nameOf(step);
     const marked = [...document.querySelectorAll('[data-agent-confirm]')].filter((el) => step.confirm.includes(el.dataset.agentConfirm));
     const el = marked.find((each) => name && each.textContent.includes(name)) ?? marked[0];
     if (!el || el.matches(FOCUSABLE)) return el ?? null;
@@ -61,7 +85,7 @@ const Question = ({ title, text, tone, signal, onAnswered }) => {
                 width="4-col"
                 title={title}
                 onClose={() => answer(false)}
-                secondaryButton={{ text: 'Cancel', onClick: () => answer(false) }}
+                secondaryButton={{ text: "Don't allow", onClick: () => answer(false) }}
                 primaryButton={{ text: 'Allow', appearance: tone, onClick: () => answer(true) }}
                 data-agent-hidden=""
             >
@@ -92,7 +116,7 @@ const askInOwnModal = (question, signal) => new Promise((resolve) => {
  * the open Modal, whose content comes back afterward, or in a confirm Modal
  * when none is open. The agent can neither read the question nor press it.
  *
- * @param {{ label?: string, action: string, args?: unknown[], confirm: string }} step
+ * @param {{ label?: string, action: string, args?: unknown[], confirm: string, assistant?: string }} step
  * @param {AbortSignal} signal
  * @returns {Promise<boolean>} true only for Allow
  */

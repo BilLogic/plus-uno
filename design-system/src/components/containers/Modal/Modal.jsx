@@ -57,7 +57,7 @@ const useStep = (canHost, panelRef) => {
     useLayoutEffect(() => {
         if (step) {
             announce(`${step.title}. ${step.text}`);
-            panelRef.current?.querySelector('.plus-dialog-step-cancel')?.focus({ preventScroll: true });
+            panelRef.current?.querySelector('.plus-dialog-step-refuse')?.focus({ preventScroll: true });
             return;
         }
         const last = answered.current;

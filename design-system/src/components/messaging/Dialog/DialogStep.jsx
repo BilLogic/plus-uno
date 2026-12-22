@@ -23,7 +23,7 @@ const DialogStep = ({ titleId, textId, title, text, tone, onAnswer }) => (
         </div>
         <div className="plus-dialog-footer" data-agent-hidden="">
             <FooterActions>
-                <Button text="Cancel" onClick={() => onAnswer(false)} className="plus-dialog-button plus-dialog-step-cancel" />
+                <Button text="Don't allow" onClick={() => onAnswer(false)} className="plus-dialog-button plus-dialog-step-refuse" />
                 <Button text="Allow" appearance={tone} onClick={() => onAnswer(true)} className="plus-dialog-button" />
             </FooterActions>
         </div>

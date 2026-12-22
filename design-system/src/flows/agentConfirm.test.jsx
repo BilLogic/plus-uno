@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import ApprovalsTable from './admin/sessions/ApprovalsTable.jsx';
 import { CALL_OFFS } from './admin/sessions/fixtures.js';
 import CallOffModal from './toolkit/sessions/CallOffModal.jsx';
+import StudentTable from './toolkit/session/StudentTable.jsx';
 import SessionsTable from './toolkit/sessions/SessionsTable.jsx';
 import { SESSIONS_PAGE } from './toolkit/fixtures.js';
 import ReflectionFlow from './toolkit/reflection/ReflectionFlow.jsx';
@@ -88,6 +89,35 @@ describe('An agent acting on someone else is refused', () => {
         const row = SESSIONS_PAGE.open.open.find((one) => one.kind === 'fill-in');
         render(<SessionsTable {...SESSIONS_PAGE.open} view="open" onTakeSession={onTakeSession} />);
         await expectRefused(`Take session, ${row.school}, ${row.date}`, onTakeSession);
+    });
+});
+
+describe('A student\'s row in a session', () => {
+    const maya = { id: 'maya', name: 'Maya Torres' };
+    const choose = async (menu, value, props) => {
+        const agent = createAgent();
+        render(<StudentTable students={[maya]} {...props} />);
+        const { ref } = agent.snapshot().find((entry) => entry.label?.startsWith(menu));
+        return agent.act({ steps: [{ ref, action: 'press', args: [value] }] });
+    };
+
+    it('changing attendance is refused; a person still can', async () => {
+        const onRecord = vi.fn();
+        const result = await choose('Attendance for Maya Torres', 'Absent', { onRecord });
+        expect(result.ok).toBe(false);
+        expect(JSON.stringify(result)).toContain('Marks Maya Torres Absent');
+        expect(onRecord).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('button', { name: /^Attendance for Maya Torres/ }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Absent' }));
+        expect(onRecord).toHaveBeenCalledWith('maya', { attendance: 'Absent', engagement: null });
+    });
+
+    it('changing engagement is free', async () => {
+        const onRecord = vi.fn();
+        const result = await choose('Engagement for Maya Torres', 'Not engaged', { onRecord, recorded: { maya: { attendance: 'Present' } } });
+        expect(result.ok, JSON.stringify(result)).toBe(true);
+        expect(onRecord).toHaveBeenCalledWith('maya', { attendance: 'Present', engagement: 'Not engaged' });
     });
 });
 

@@ -49334,7 +49334,7 @@
 					"\n",
 					"## Stacking\n",
 					"\n",
-					"A confirm Modal may open over a Panel, a Popup or a multi-step task, and brings its own Blanket. A Modal never opens on another Modal: there is one Modal and one Blanket at a time, and a second confirmation is a step inside the same Modal. That holds for an agent's question too. When an agent tries a button in an open Modal that needs a person's yes, the question takes the place of the Modal's content, and Cancel brings the content back as it was, with focus on that button.\n",
+					"A confirm Modal may open over a Panel, a Popup or a multi-step task, and brings its own Blanket. A Modal never opens on another Modal: there is one Modal and one Blanket at a time, and a second confirmation is a step inside the same Modal. That holds for an agent's question too. When an agent tries a button in an open Modal that needs a person's yes, the question takes the place of the Modal's content, and Don't allow brings the content back as it was, with focus on that button.\n",
 					"\n",
 					"## Sizes\n",
 					"\n",

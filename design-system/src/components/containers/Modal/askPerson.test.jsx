@@ -7,7 +7,7 @@ import { openOverlayCount } from '@/lib/overlay';
 import { startAgentBridge } from '@/lib/agentBridge';
 
 const MARK = 'Removes Ben Carter from PLUS';
-const QUESTION = 'An agent wants to press “Remove tutor”';
+const QUESTION = 'Let the AI assistant remove this tutor?';
 
 const press = (agent, ref) => agent.act({ steps: [{ ref, action: 'press' }] });
 const question = () => screen.findByRole('alertdialog', { name: QUESTION });
@@ -39,9 +39,9 @@ describe('an agent asks a person before a marked action', () => {
     });
 
     it.each([
-        ['Cancel', () => answer('Cancel')],
+        ["Don't allow", () => answer("Don't allow")],
         ['Close', () => answer('Close')],
-        ['Escape', async () => fireEvent.keyDown(within(await question()).getByRole('button', { name: 'Cancel' }), { key: 'Escape' })],
+        ['Escape', async () => fireEvent.keyDown(within(await question()).getByRole('button', { name: "Don't allow" }), { key: 'Escape' })],
     ])('%s refuses it', async (_, refuse) => {
         const agent = start();
         const onRemove = vi.fn();
@@ -55,13 +55,13 @@ describe('an agent asks a person before a marked action', () => {
         await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     });
 
-    it('starts on Cancel, so Enter never allows it', async () => {
+    it('starts on Don\'t allow, so Enter never allows it', async () => {
         const agent = start();
         draw(vi.fn());
         const done = press(agent, 'Remove tutor');
         const dialog = await question();
-        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus());
-        await answer('Cancel');
+        await waitFor(() => expect(within(dialog).getByRole('button', { name: "Don't allow" })).toHaveFocus());
+        await answer("Don't allow");
         await done;
     });
 
@@ -69,7 +69,7 @@ describe('an agent asks a person before a marked action', () => {
         const agent = start();
         const onRemove = vi.fn();
         draw(onRemove);
-        for (const name of ['Allow', 'Cancel']) {
+        for (const name of ['Allow', "Don't allow"]) {
             const done = press(agent, 'Remove tutor');
             await answer(name);
             await done;
@@ -94,7 +94,7 @@ describe('an agent asks a person before a marked action', () => {
         await question();
         expect(agent.snapshot().map((entry) => entry.label)).not.toContain('Allow');
         const self = press(agent, 'Allow');
-        await answer('Cancel');
+        await answer("Don't allow");
         expect((await done).ok).toBe(false);
         expect((await self).ok).toBe(false);
         expect(onRemove).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe('an agent asks a person before a marked action', () => {
         );
         const { ref } = agent.snapshot().find((entry) => entry.component === 'section-message');
         const done = agent.act({ steps: [{ ref, action: 'choose', args: ['Take it'] }] });
-        const dialog = await screen.findByRole('alertdialog', { name: 'An agent wants to press “Take it”' });
+        const dialog = await screen.findByRole('alertdialog', { name: 'Let the AI assistant take the fill-in?' });
         fireEvent.click(within(dialog).getByRole('button', { name: 'Allow' }));
         expect((await done).ok).toBe(true);
         expect(onTake).toHaveBeenCalledTimes(1);
@@ -148,22 +148,22 @@ describe('a marked action inside the open Modal', () => {
     };
     const blankets = () => document.querySelectorAll('.plus-modal-blanket');
 
-    it('asks in the same Modal: one panel, one Blanket, and only Cancel and Allow', async () => {
+    it('asks in the same Modal: one panel, one Blanket, and only Don\'t allow and Allow', async () => {
         const { done, dialog } = await askInModal();
         expect(blankets()).toHaveLength(1);
         expect(openOverlayCount()).toBe(1);
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(dialog).toHaveAccessibleDescription(`${MARK}.`);
-        expect(within(dialog).getAllByRole('button').map((each) => each.textContent)).toEqual(['Cancel', 'Allow']);
-        expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
-        await answer('Cancel');
+        expect(within(dialog).getAllByRole('button').map((each) => each.textContent)).toEqual(["Don't allow", 'Allow']);
+        expect(within(dialog).getByRole('button', { name: "Don't allow" })).toHaveFocus();
+        await answer("Don't allow");
         await done;
     });
 
     it.each([
-        ['Cancel', () => answer('Cancel'), true],
-        ['Escape', async () => fireEvent.keyDown(within(await question()).getByRole('button', { name: 'Cancel' }), { key: 'Escape' }), true],
-        ['Escape, where Escape does not close the Modal', async () => fireEvent.keyDown(within(await question()).getByRole('button', { name: 'Cancel' }), { key: 'Escape' }), false],
+        ["Don't allow", () => answer("Don't allow"), true],
+        ['Escape', async () => fireEvent.keyDown(within(await question()).getByRole('button', { name: "Don't allow" }), { key: 'Escape' }), true],
+        ['Escape, where Escape does not close the Modal', async () => fireEvent.keyDown(within(await question()).getByRole('button', { name: "Don't allow" }), { key: 'Escape' }), false],
     ])('%s brings the content back as it was, with focus on the button the agent tried', async (_, refuse, keyboard) => {
         const { done, onRemove, onClose } = await askInModal({ keyboard });
         await refuse();
@@ -191,7 +191,7 @@ describe('a marked action inside the open Modal', () => {
         fireEvent.click(blanket);
         expect(screen.getByRole('alertdialog', { name: QUESTION })).toBeInTheDocument();
         expect(onClose).not.toHaveBeenCalled();
-        await answer('Cancel');
+        await answer("Don't allow");
         await done;
     });
 
@@ -216,7 +216,7 @@ describe('how the question looks and where it comes from', () => {
         render(<Button text="Remove tutor" appearance={appearance} data-agent-confirm={MARK} />);
         const done = press(agent, 'Remove tutor');
         expect(within(await question()).getByRole('button', { name: 'Allow' })).toHaveClass(`plus-btn--${tone}`);
-        await answer('Cancel');
+        await answer("Don't allow");
         await done;
     });
 
@@ -232,6 +232,43 @@ describe('how the question looks and where it comes from', () => {
         await answer('Allow');
         expect((await done).ok).toBe(true);
         expect(onRemove).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('what the question says', () => {
+    const titleOf = async (label, confirm, bridge = {}) => {
+        const agent = startAgentBridge({ ask: askPerson, isPersonThere: () => true, ...bridge });
+        render(<Button text={label} data-agent-confirm={confirm} />);
+        const done = press(agent, label);
+        const dialog = await screen.findByRole('alertdialog');
+        const title = within(dialog).getByRole('heading').textContent;
+        fireEvent.click(within(dialog).getByRole('button', { name: "Don't allow" }));
+        await done;
+        return title;
+    };
+
+    it.each([
+        ['Delete student', 'Deletes the student for everyone', 'delete this student'],
+        ['Save goals', 'Saves goals for Maya', 'save these goals'],
+        ['Send', 'Sends the message', 'send the message'],
+        ['Finish', 'Finishes the lesson', 'finish the lesson'],
+        ['Undo all', 'Undoes every change', 'undo every change'],
+        ['Take it', 'Takes the fill-in at Lincoln Middle', 'take the fill-in at Lincoln Middle'],
+        ['Request lead tutor', 'Asks for a lead tutor in Slack', 'ask for a lead tutor in Slack'],
+        ['Delete roster.pdf', 'Permanently deletes roster.pdf', 'permanently delete roster.pdf'],
+        ['Add tutor to PLUS', 'Adds the tutor and sends them an invite', 'add the tutor'],
+        ['Delete session now', 'Deletes the session for Ana and her tutor', 'delete the session for Ana and her tutor'],
+        ['Absent', 'Marks Maya Torres Absent', 'mark Maya Torres Absent'],
+    ])('%s, which "%s"', async (label, confirm, does) => {
+        expect(await titleOf(label, confirm)).toBe(`Let the AI assistant ${does}?`);
+    });
+
+    it('names Claude when the bridge was told, or the browser says so', async () => {
+        expect(await titleOf('Delete student', 'Deletes the student for everyone', { assistant: 'Claude' })).toBe('Let Claude delete this student?');
+        cleanup();
+        delete window.agent;
+        vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 Claude/1.2 Chrome/140 Safari/537');
+        expect(await titleOf('Delete student', 'Deletes the student for everyone')).toBe('Let Claude delete this student?');
     });
 });
 
