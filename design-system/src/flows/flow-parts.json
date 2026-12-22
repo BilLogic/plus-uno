@@ -28,7 +28,7 @@
           "Tooltip",
           "VisuallyHidden"
         ],
-        "templates": [
+        "containers": [
           "Modal",
           "PanelBody",
           "PanelCloseAction",
@@ -76,7 +76,7 @@
         "components": [
           "Tooltip"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [
@@ -113,7 +113,7 @@
           "StatusTag",
           "Tooltip"
         ],
-        "templates": [
+        "containers": [
           "Section",
           "Table"
         ],
@@ -161,7 +161,7 @@
           "Tabs",
           "Tile"
         ],
-        "templates": [
+        "containers": [
           "PanelBody",
           "PanelCloseAction",
           "PanelContainer",
@@ -193,7 +193,7 @@
         "components": [
           "SectionMessage"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": [
           "Notifications"
         ]
@@ -221,7 +221,7 @@
         "components": [
           "SidebarAccount"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [],
@@ -248,7 +248,7 @@
           "ProgressBar",
           "Skeleton"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": [
@@ -282,7 +282,7 @@
           "Tabs",
           "Tile"
         ],
-        "templates": [
+        "containers": [
           "Section"
         ],
         "patterns": [
@@ -321,7 +321,7 @@
           "Tag",
           "Tile"
         ],
-        "templates": [
+        "containers": [
           "Section"
         ],
         "patterns": [
@@ -356,7 +356,7 @@
           "StatusTag",
           "Tooltip"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": []
@@ -396,7 +396,7 @@
           "StatusTag",
           "Tooltip"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": []
@@ -428,7 +428,7 @@
           "SectionMessage",
           "Separator"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": []
@@ -459,7 +459,7 @@
           "Link",
           "Logo"
         ],
-        "templates": [
+        "containers": [
           "Page"
         ],
         "patterns": []
@@ -485,7 +485,7 @@
         "components": [
           "AiNoteCleanup"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [
@@ -510,7 +510,7 @@
         "components": [
           "AiQuestionBlock"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [
@@ -542,7 +542,7 @@
           "Tooltip",
           "VisuallyHidden"
         ],
-        "templates": [
+        "containers": [
           "Card",
           "Modal"
         ],
@@ -576,7 +576,7 @@
           "SectionMessage",
           "Select"
         ],
-        "templates": [
+        "containers": [
           "Modal"
         ],
         "patterns": [
@@ -610,7 +610,7 @@
         "components": [
           "Checkbox"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [
@@ -647,7 +647,7 @@
           "TextArea",
           "VisuallyHidden"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": [
           "Forms",
           "Indicators",
@@ -679,7 +679,7 @@
           "Heading",
           "Icon"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": [
           "Indicators"
         ]
@@ -705,7 +705,7 @@
           "FlagGroup",
           "Icon"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": [
           "Notifications"
         ]
@@ -739,7 +739,7 @@
           "Tile",
           "Tooltip"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": []
@@ -771,7 +771,7 @@
           "Select",
           "TextField"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": [
           "Errors",
           "Forms"
@@ -809,7 +809,7 @@
           "Select",
           "TextArea"
         ],
-        "templates": [
+        "containers": [
           "Modal"
         ],
         "patterns": []
@@ -837,7 +837,7 @@
           "FileItem",
           "FileUpload"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [
@@ -865,7 +865,7 @@
           "LineChart",
           "StackedBarChart"
         ],
-        "templates": [
+        "containers": [
           "Card",
           "Section"
         ],
@@ -890,7 +890,7 @@
         "components": [
           "Button"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": []
@@ -919,7 +919,7 @@
           "Tabs",
           "Tooltip"
         ],
-        "templates": [
+        "containers": [
           "Table"
         ],
         "patterns": []
@@ -949,7 +949,7 @@
           "Tile",
           "Tooltip"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": []
@@ -983,7 +983,7 @@
           "TextArea",
           "TextField"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": [
           "Errors",
           "Forms",
@@ -1018,7 +1018,7 @@
           "StatusTag",
           "Tile"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [
@@ -1044,7 +1044,7 @@
           "Select",
           "Tile"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": []
@@ -1082,7 +1082,7 @@
           "Tabs",
           "Tooltip"
         ],
-        "templates": [
+        "containers": [
           "Table"
         ],
         "patterns": [
@@ -1118,7 +1118,7 @@
           "Facts",
           "SectionMessage"
         ],
-        "templates": [
+        "containers": [
           "Modal"
         ],
         "patterns": [
@@ -1174,7 +1174,7 @@
           "TextField",
           "VisuallyHidden"
         ],
-        "templates": [
+        "containers": [
           "Modal",
           "Section",
           "Table"
@@ -1229,7 +1229,7 @@
           "TextArea",
           "Tooltip"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [
@@ -1266,7 +1266,7 @@
           "StatusTag",
           "VisuallyHidden"
         ],
-        "templates": [
+        "containers": [
           "Table"
         ],
         "patterns": [
@@ -1312,7 +1312,7 @@
           "Tabs",
           "VisuallyHidden"
         ],
-        "templates": [
+        "containers": [
           "Table"
         ],
         "patterns": [
@@ -1346,7 +1346,7 @@
           "Button",
           "FooterActions"
         ],
-        "templates": [
+        "containers": [
           "Modal"
         ],
         "patterns": []
@@ -1379,7 +1379,7 @@
           "Tile",
           "Tooltip"
         ],
-        "templates": [],
+        "containers": [],
         "patterns": []
       },
       "whereUsed": [
@@ -1418,7 +1418,7 @@
           "Tooltip",
           "VisuallyHidden"
         ],
-        "templates": [
+        "containers": [
           "Card",
           "Table"
         ],
@@ -1451,7 +1451,7 @@
           "Tile",
           "VisuallyHidden"
         ],
-        "templates": [
+        "containers": [
           "Card",
           "Section"
         ],
@@ -1492,7 +1492,7 @@
           "HeadingContextProvider",
           "Icon"
         ],
-        "templates": [
+        "containers": [
           "Card"
         ],
         "patterns": []
@@ -1521,7 +1521,7 @@
           "Tooltip",
           "VisuallyHidden"
         ],
-        "templates": [
+        "containers": [
           "Table"
         ],
         "patterns": [

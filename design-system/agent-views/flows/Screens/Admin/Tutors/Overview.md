@@ -8,7 +8,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Tutors: a supervisor's roster of tutors.
 
-**Summary:** main template `Frame`; 23 states; 0 parts.
+**Summary:** main container `Frame`; 23 states; 0 parts.
 
 **Source:** `design-system/src/flows/admin/tutors/`
 
@@ -32,5 +32,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `Modal`, `Page`, `Section`, `Table`
+- **Container:** `Frame`, `Modal`, `Page`, `Section`, `Table`
 - **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`

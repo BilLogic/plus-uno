@@ -132,7 +132,7 @@ const SHORT = { xxlarge: 'xxl', xlarge: 'xl', large: 'lg', medium: 'md', small: 
 
 /**
  * Rules for the collection naming convention: a tier readable from the prefix,
- * a scope prefix on every component or template token, and size steps in the
+ * a scope prefix on every component token, and size steps in the
  * short sm / md / lg form (primitives in rem × 100). Each rule says what it
  * found and proposes a name; nothing here renames a token.
  */

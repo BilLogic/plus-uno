@@ -10,8 +10,8 @@ import { PAST_SESSIONS, SessionsTable, STUDENT_SESSION_CARDS, UPCOMING_SESSIONS 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { slotContent } from '@/storybook-docs/lib/template-demo.jsx';
-import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
+import { slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
+import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { ScreenStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { STORY_CODE } from './SectionCases.jsx';

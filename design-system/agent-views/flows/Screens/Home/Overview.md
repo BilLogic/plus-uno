@@ -8,7 +8,7 @@ A Screen in Home: what one page in the app shows across all its states.
 
 Home is the landing page after logging in for three roles: Tutor, Lead tutor, and Supervisor.
 
-**Summary:** main template `Frame`; 20 states; 8 parts.
+**Summary:** main container `Frame`; 20 states; 8 parts.
 
 **Source:** `design-system/src/flows/home/`
 
@@ -50,5 +50,5 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`, `PanelOverlay`, `Section`
+- **Container:** `Card`, `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`, `PanelOverlay`, `Section`
 - **Components:** `Avatar`, `Button`, `CountTag`, `EmptyState`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `NotificationItem`, `ProgressBar`, `ProgressRing`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `Tooltip`, `VisuallyHidden`

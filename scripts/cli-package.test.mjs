@@ -130,7 +130,7 @@ test('npm pack, install in a scratch project, `npx ds find Button` answers from 
     const after = spawnSync('npx', ['--no-install', 'ds', 'check', 'src', '--json'], { cwd: project, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     assert.equal(JSON.parse(after.stdout).failing, 0, `ds check finds no fail-level escape: ${after.stdout.slice(0, 400)}`);
 
-    // A page template and a chart: patterns and the chart theme come along, and the project builds.
+    // A page starter and a chart: patterns and the chart theme come along, and the project builds.
     const more = JSON.parse(sh('npx', ['--no-install', 'ds', 'add', 'ListPage', 'BarChart', '--json'], project));
     for (const name of ['ListPage', 'Frame', 'Page', 'PageHeader', 'StaticTable', 'BarChart', 'chart-theme']) assert.ok(more.items.includes(name), `${name} comes along`);
     assert.ok(more.added.includes('highcharts'), 'the chart brings highcharts');

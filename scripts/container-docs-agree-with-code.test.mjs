@@ -19,7 +19,7 @@ test('AI chat docks or floats its Panel and never sits on a Blanket', () => {
 });
 
 test('a long task with steps names the Sidebar inner mode and FooterActions, not a ProgressTracker', () => {
-  const row = read('design-system/src/storybook-docs/templates/TemplatesOverview.mdx')
+  const row = read('design-system/src/storybook-docs/containers/ContainersOverview.mdx')
     .split('\n').find((line) => line.includes('A long task with steps'));
   assert.ok(row, 'the overview has the row');
   assert.match(row, /Sidebar<\/code> \(inner mode\)/);

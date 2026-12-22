@@ -204,7 +204,7 @@ export function loadFacts(root) {
   const containersRaw = fs.existsSync(path.join(views, '_containers.json'))
     ? readJson(path.join(views, '_containers.json'))
     : optional('_containers.json', { containers: [] });
-  const containers = containersRaw.containers ?? containersRaw.templates ?? [];
+  const containers = containersRaw.containers ?? [];
   const placements = [
     ...placementsFromSlots(optional('_slots.json', { slots: [] })),
     ...optional('_placements.json', { placements: [] }).placements,
@@ -255,7 +255,7 @@ export function loadFacts(root) {
       const kind = record.kind ?? 'component';
       const aliasOf = kind === 'component' ? barrel.aliases[name] ?? null : null;
       const props = record.props ?? (aliasOf ? records.get(aliasOf)?.props ?? null : null);
-      const row = (kind === 'container' || kind === 'template') ? containerRows.get(name) : undefined;
+      const row = kind === 'container' ? containerRows.get(name) : undefined;
       return answer(name, 'exists', {
         kind,
         import: record.import,

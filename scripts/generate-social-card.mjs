@@ -26,7 +26,7 @@ const out = path.join(root, 'design-system/src/assets/social-card.png');
 
 const COPY = {
     title: 'PLUS design system',
-    lede: 'Components, templates, patterns and tokens for the PLUS tutoring platform, documented in Storybook.',
+    lede: 'Components, containers, patterns and tokens for the PLUS tutoring platform, documented in Storybook.',
     url: 'plus-uno.netlify.app',
 };
 

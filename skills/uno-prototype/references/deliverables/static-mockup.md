@@ -72,7 +72,7 @@ go through **writers/figma** (`agents/writers/figma.md`), registries first (§ 1
   (`mcp-guide.md` § The Core library); every one linked and drawn by the
   library. A slot's placeholder frame is replaced by the content.
 - **Variables for every value**: color, spacing, type and radius bind to
-  semantic, template or component variables.
+  semantic or component variables.
 - **Annotations** are native Figma annotations on the layer they describe, in
   the category `docs/connectors/figma/annotations.md` names. Each text leads
   with the bold number and part name (`**7 Flag row** · …`), carrying over the

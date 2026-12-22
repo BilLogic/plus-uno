@@ -28,7 +28,7 @@ test('buildFlowParts discovers Login flow Parts and computes Built from, Where u
   assert.ok(LoginCard, 'LoginCard is discovered');
   assert.equal(LoginCard.name, 'Login card');
   assert.deepEqual(LoginCard.builtFrom.components, ['Button', 'Link', 'SectionMessage', 'Separator']);
-  assert.deepEqual(LoginCard.builtFrom.templates, ['Card']);
+  assert.deepEqual(LoginCard.builtFrom.containers, ['Card']);
   assert.deepEqual(LoginCard.builtFrom.patterns, []);
   assert.deepEqual(LoginCard.whereUsed, ['Overview']);
   assert.ok(Array.isArray(LoginCard.states));
@@ -37,13 +37,13 @@ test('buildFlowParts discovers Login flow Parts and computes Built from, Where u
   assert.ok(LoginPage, 'LoginPage is discovered');
   assert.equal(LoginPage.name, 'Login page');
   assert.deepEqual(LoginPage.builtFrom.components, ['Heading', 'Link', 'Logo']);
-  assert.deepEqual(LoginPage.builtFrom.templates, ['Page']);
+  assert.deepEqual(LoginPage.builtFrom.containers, ['Page']);
   assert.deepEqual(LoginPage.builtFrom.patterns, []);
   assert.deepEqual(LoginPage.whereUsed, ['Before you start', 'Overview', 'Try a demo']);
   assert.deepEqual(LoginPage.states, []);
 });
 
-test('partBuiltFrom extracts components and templates drawn as JSX in source', () => {
+test('partBuiltFrom extracts components and containers drawn as JSX in source', () => {
   const src = `
     import React from 'react';
     import { Button, Link } from '@/components';
@@ -58,7 +58,7 @@ test('partBuiltFrom extracts components and templates drawn as JSX in source', (
   `;
   const built = partBuiltFrom(src);
   assert.deepEqual(built.components, ['Button']);
-  assert.deepEqual(built.templates, ['Card']);
+  assert.deepEqual(built.containers, ['Card']);
 });
 
 test('buildFlowParts discovers a second Flow and Part on a fixture tree with no Login-specific code', () => {
@@ -127,7 +127,7 @@ test('buildFlowParts discovers a second Flow and Part on a fixture tree with no 
     assert.equal(part.componentName, 'CheckoutSummary');
     assert.deepEqual(part.whereUsed, ['Review']);
     assert.deepEqual(part.builtFrom.components, ['Button']);
-    assert.deepEqual(part.builtFrom.templates, ['Card']);
+    assert.deepEqual(part.builtFrom.containers, ['Card']);
     assert.deepEqual(part.builtFrom.patterns, ['Forms']);
     assert.deepEqual(part.states, ['Default', 'Processing']);
   } finally {
@@ -173,12 +173,12 @@ test('buildFlowParts marks Core Part with isCore and lists its own component nam
   assert.ok(AiNoteCleanup, 'AiNoteCleanup is discovered');
   assert.equal(AiNoteCleanup.isCore, true);
   assert.deepEqual(AiNoteCleanup.builtFrom.components, ['AiNoteCleanup']);
-  assert.deepEqual(AiNoteCleanup.builtFrom.templates, []);
+  assert.deepEqual(AiNoteCleanup.builtFrom.containers, []);
 
   assert.ok(AiQuestionBlock, 'AiQuestionBlock is discovered');
   assert.equal(AiQuestionBlock.isCore, true);
   assert.deepEqual(AiQuestionBlock.builtFrom.components, ['AiQuestionBlock']);
-  assert.deepEqual(AiQuestionBlock.builtFrom.templates, []);
+  assert.deepEqual(AiQuestionBlock.builtFrom.containers, []);
 });
 
 test('buildFlowParts computes Flow-local Part without isCore and with imported components in builtFrom', () => {
@@ -191,7 +191,7 @@ test('buildFlowParts computes Flow-local Part without isCore and with imported c
   assert.ok(ReflectionDueCard, 'ReflectionDueCard is discovered');
   assert.equal(ReflectionDueCard.isCore, undefined);
   assert.deepEqual(ReflectionDueCard.builtFrom.components, ['Button']);
-  assert.deepEqual(ReflectionDueCard.builtFrom.templates, ['Card']);
+  assert.deepEqual(ReflectionDueCard.builtFrom.containers, ['Card']);
 });
 
 

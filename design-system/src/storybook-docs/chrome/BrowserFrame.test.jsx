@@ -139,7 +139,7 @@ describe('BrowserFrame', () => {
             join(__dirname, 'BrowserFrame.jsx'),
             join(__dirname, 'PageView.scss'),
             join(__dirname, 'PageView.jsx'),
-            join(__dirname, '..', 'lib', 'template-page.jsx'),
+            join(__dirname, '..', 'lib', 'docs-page-parts.jsx'),
         ]) {
             const source = readFileSync(file, 'utf8');
             expect(source, file).not.toMatch(PRIMITIVE_READ);

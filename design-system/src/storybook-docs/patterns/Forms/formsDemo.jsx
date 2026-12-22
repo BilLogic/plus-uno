@@ -21,8 +21,8 @@ import { stepItems } from '@/storybook-docs/lib/multi-step-task.jsx';
 /** A form in steps: four or fewer run across the top; five or more go down a rail 256 wide. */
 const STEPS_ACROSS_MAX = 4;
 const STEPS_RAIL = 256; // docs-literal
-import { InAppFrame } from '@/storybook-docs/lib/template-demo.jsx';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { FormFields, FILLED } from './formHosts.jsx';
 
 /**

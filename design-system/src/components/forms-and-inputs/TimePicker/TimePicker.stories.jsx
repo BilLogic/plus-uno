@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { expectFieldDisabled, expectFieldFocused, expectFieldHovered, expectFieldInvalid, expectFieldReadOnly, fieldBox } from '@/storybook-docs/lib/field-states.js';
 import TimePicker from './TimePicker';
-import { DemoLabel } from '@/storybook-docs/lib/template-demo';
+import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { expectNoSilentClip, expectInsideWell, expectReachableByFocus } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 

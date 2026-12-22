@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. Answers live in memory.
 
-**Summary:** main template `Frame`; 13 states; 0 parts.
+**Summary:** main container `Frame`; 13 states; 0 parts.
 
 **Source:** `design-system/src/flows/training/lessons/`
 
@@ -32,5 +32,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `FrameToggle`, `Page`, `Popup`
+- **Container:** `Frame`, `FrameToggle`, `Page`, `Popup`
 - **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`

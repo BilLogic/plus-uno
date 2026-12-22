@@ -6,7 +6,7 @@ import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import Breadcrumb from './Breadcrumb';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
-import { DemoLabel } from '@/storybook-docs/lib/template-demo';
+import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_SCHOOL, LONG_TOPIC, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
 const sampleItems = [

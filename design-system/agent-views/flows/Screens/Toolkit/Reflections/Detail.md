@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation.
 
-**Summary:** main template `Frame`; 40 states; 9 parts.
+**Summary:** main container `Frame`; 40 states; 9 parts.
 
 **Source:** `design-system/src/flows/toolkit/reflection/`
 
@@ -45,5 +45,5 @@ WholeFlow, SessionInformation, SessionInformationUploading, SessionInformationUp
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`
+- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`
 - **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `TextArea`, `Tile`, `Toggle`, `Tooltip`

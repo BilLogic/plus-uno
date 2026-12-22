@@ -11,7 +11,7 @@ import {
     Section,
 } from '@/components';
 import { Do, Dont, DoDont, RingDemo } from '@/storybook-docs/foundation-blocks.jsx';
-import { InAppFrame } from '@/storybook-docs/lib/template-demo';
+import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 /**

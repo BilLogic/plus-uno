@@ -37,26 +37,26 @@ const CONTAINER_EXPORTS = new Set([
 ]);
 
 /**
- * Computes components and templates drawn as JSX in `src` that are imported
+ * Computes components and containers drawn as JSX in `src` that are imported
  * from `@/components`.
  */
 export function partBuiltFrom(src) {
   const clean = blankComments(src);
   const tags = jsxElementsOf(clean).map((el) => el.name.split('.'));
   const components = new Set();
-  const templates = new Set();
+  const containers = new Set();
 
   for (const imp of importsOf(clean)) {
     if (imp.source !== COMPONENTS) continue;
     for (const { imported, local } of imp.named) {
       if (tags.some(([head]) => head === local)) {
-        (CONTAINER_EXPORTS.has(imported) ? templates : components).add(imported);
+        (CONTAINER_EXPORTS.has(imported) ? containers : components).add(imported);
       }
     }
     if (imp.namespace) {
       for (const [head, member] of tags) {
         if (head === imp.namespace && member) {
-          (CONTAINER_EXPORTS.has(member) ? templates : components).add(member);
+          (CONTAINER_EXPORTS.has(member) ? containers : components).add(member);
         }
       }
     }
@@ -64,7 +64,7 @@ export function partBuiltFrom(src) {
 
   return {
     components: [...components].sort(),
-    templates: [...templates].sort(),
+    containers: [...containers].sort(),
   };
 }
 
@@ -328,14 +328,14 @@ export function buildFlowParts(repoRoot) {
 
     const flowKey = flowArea.includes('/') ? flowArea.split('/').pop() : flowArea;
 
-    // Built from: reuse flows.mjs builtFrom for components & templates
+    // Built from: reuse flows.mjs builtFrom for components & containers
     const isCore = compFile.startsWith('design-system/src/components/');
     const flowSourceDir =
       flow && compFile.startsWith(`${flow.source}/`) ? flow.source : posix.dirname(compFile);
     const coreName =
       (imp?.source === COMPONENTS && imp.named.find((n) => n.local === compName)?.imported) || compName;
-    const { components, templates } = isCore
-      ? { components: [coreName], templates: [] }
+    const { components, containers } = isCore
+      ? { components: [coreName], containers: [] }
       : builtFrom(repoRoot, compFile, flowSourceDir);
 
     // Compute patterns from what the Part itself declares
@@ -370,7 +370,7 @@ export function buildFlowParts(repoRoot) {
       ...(isCore ? { isCore: true } : {}),
       builtFrom: {
         components: [...components].sort(),
-        templates: [...templates].sort(),
+        containers: [...containers].sort(),
         patterns: [...declaredPatterns].sort(),
       },
       whereUsed,

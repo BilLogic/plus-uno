@@ -72,7 +72,7 @@ const FACTS: BakedDsFacts = {
     { name: "Tooltip", kind: "component", doc: "design-system/src/components/messaging/Tooltip/index.md" },
     { name: "TreeSelect", kind: "component", doc: "design-system/src/components/forms-and-inputs/TreeSelect.md" },
     { name: "Scale", kind: "component", doc: "design-system/src/components/forms-and-inputs/RadioButtonGroup.md", aliasOf: "RadioButtonGroup" },
-    { name: "Card", kind: "template", import: "import { Card } from '@/components';" },
+    { name: "Card", kind: "container", import: "import { Card } from '@/components';" },
   ],
   barrels: { "@/components": ["Button", "Card", "Scale", "Tooltip", "TreeSelect"] },
   tokenGroups: [],
@@ -252,7 +252,7 @@ describe("the comparison", () => {
     assert.equal(losingSide("code", "spec-pages"), "spec-pages");
   });
 
-  it("reads the baked facts as the existence list, aliases and templates left out", () => {
+  it("reads the baked facts as the existence list, aliases and containers left out", () => {
     assert.deepEqual(
       INDEX.map((e) => [e.name, e.docPath]),
       [

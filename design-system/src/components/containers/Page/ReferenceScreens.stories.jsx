@@ -4,7 +4,7 @@ import { Banner, Button, EmptyState, FooterActions, Frame, PageHeader, PanelBody
 import Page from './';
 import { usePanelControl } from '../Frame/PanelControl';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
-import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 
 export default {
     title: 'Components/Containers/Page/Reference screens',

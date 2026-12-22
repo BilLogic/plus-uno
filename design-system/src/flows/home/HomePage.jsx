@@ -701,7 +701,7 @@ export const HomePageBody = ({
                 </div>
             )}
         >
-            {renderStageContent()}
+            <div className="plus-home-fit">{renderStageContent()}</div>
         </Page>
     );
 };

@@ -53,7 +53,7 @@ import {
   ModalHero,
   PanelHero,
   PopupHero,
-} from './TemplateHeroes.jsx';
+} from './ContainerHeroes.jsx';
 
 import { OverviewHero as SoundOverviewHero, WhenToPlayHero, WithMotionHero, SoundsHero, SettingsHero } from './SoundHeroes.jsx';
 

@@ -3,7 +3,7 @@ import { showCode } from '@/storybook-docs/lib/show-code.js';
 import { CaseSurface } from '@/storybook-docs/lib/case-surface.jsx';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import * as Example from './FrameExamples.jsx';
 import examplesSource from './FrameExamples.jsx?raw';
 

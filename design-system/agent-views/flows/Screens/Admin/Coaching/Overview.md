@@ -8,7 +8,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first.
 
-**Summary:** main template `Frame`; 2 states; 1 part.
+**Summary:** main container `Frame`; 2 states; 1 part.
 
 **Source:** `design-system/src/flows/admin/coaching/`
 
@@ -28,5 +28,5 @@ Mine, RecordingOpen
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`, `Table`
+- **Container:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`, `Table`
 - **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`

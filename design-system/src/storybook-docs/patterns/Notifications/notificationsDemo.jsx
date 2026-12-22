@@ -9,7 +9,7 @@ import {
     Section,
 } from '@/components';
 import { DemoPageHeader } from '../../../components/containers/Page/pageDemo.jsx';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { StudentsTable } from '@/storybook-docs/lib/view-bar.jsx';
 
 /**

@@ -5,7 +5,7 @@ import { toId, storyNameFromExport } from 'storybook/internal/csf';
 import { Heading, Tag } from '@/components';
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
 import { DocsTable, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
-import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
+import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { flowsFigmaUrl } from './flowsFigmaLink.js';
 import StatePicker from './StatePicker.jsx';
@@ -228,10 +228,9 @@ export const PartPage = ({
     const computed = customData ?? flowEntry?.[partKey] ?? {};
     const flow = flowKey ?? computed.flow;
 
-    // `builtFrom.templates` is the flow-parts.json key for the container layer; the data key keeps its old name.
     const {
         name = partKey,
-        builtFrom = { components: [], templates: [], patterns: [] },
+        builtFrom = { components: [], containers: [], patterns: [] },
         whereUsed = [],
         states = [],
     } = computed;
@@ -245,7 +244,7 @@ export const PartPage = ({
     const hasRules = Array.isArray(rules) && rules.length > 0;
     const hasBuiltFrom =
         (builtFrom.components?.length > 0) ||
-        (builtFrom.templates?.length > 0) ||
+        (builtFrom.containers?.length > 0) ||
         (builtFrom.patterns?.length > 0);
     const hasWhereUsed = Array.isArray(whereUsed) && whereUsed.length > 0;
     const hasStates = Array.isArray(states) && states.length > 0;
@@ -401,14 +400,13 @@ export const PartPage = ({
                 <Heading id="heading-built-from" as="h2" size="md">Built from</Heading>
                 {hasBuiltFrom ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                        {/* flow-parts.json still keys the container layer as `templates`. */}
-                        {builtFrom.templates?.length > 0 && (
+                                                {builtFrom.containers?.length > 0 && (
                             <div>
                                 <div style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-sm)' }}>
                                     Containers
                                 </div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
-                                    {builtFrom.templates.map((t) => (
+                                    {builtFrom.containers.map((t) => (
                                         <Tag key={t} text={t} color="purple" />
                                     ))}
                                 </div>

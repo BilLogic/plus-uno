@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 
 import { Button, EmptyState, Heading, Section, StaticTable, StatusTag, TextArea, TextField } from '@/components';
 import { PanelBody, PanelCloseAction, PanelContainer, PanelDownAction, PanelFooter, PanelHeader, PanelMoreAction, PanelSubheader, PanelUpAction } from './';
-import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
-import { InAppFrame } from '@/storybook-docs/lib/template-demo.jsx';
+import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { FullBleedFooter } from '@/storybook-docs/patterns/Forms/formHosts.jsx';
 import { typeStyle } from '../../../storybook-docs/lib/type-style.js';

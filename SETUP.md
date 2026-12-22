@@ -32,7 +32,7 @@ confusion:
 
 | Thing | Where | What it is |
 |-------|-------|------------|
-| **Design system** | `design-system/src/` | Components, templates, data visualizations (`src/dataviz/`) and tokens (`src/tokens/`, generated, never hand-edited), with guidelines in `design-system/guidelines/`. Published as Storybook. |
+| **Design system** | `design-system/src/` | Components (containers included), data visualizations (`src/dataviz/`) and tokens (`src/tokens/`, generated, never hand-edited), with guidelines in `design-system/guidelines/`. Published as Storybook. |
 | **Prototypes** | `prototypes/` | Standalone Vite apps, one per idea. `skills/uno-prototype/scripts/scaffold-prototype.sh` writes a new one. |
 | **The harness** | `AGENTS.md`, `skills/`, `agents/`, `docs/` | What agents read. Not shipped to users. |
 | **uno-bot** | `agents/uno-bot/` | The Slack embodiment — a Cloudflare Worker, deployed separately. |

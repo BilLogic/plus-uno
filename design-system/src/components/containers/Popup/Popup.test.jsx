@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';
+import { TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import {
     AsWideAsTrigger,
     AtCap,

@@ -10,7 +10,7 @@ import { CountTag } from '@/components';
 import { PageWidthContext } from '@/lib/pageWidth';
 import Tabs from './Tabs';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { DemoLabel } from '@/storybook-docs/lib/template-demo';
+import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
 export default {
