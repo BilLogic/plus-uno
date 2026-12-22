@@ -25,7 +25,7 @@ describe('TagInput, announcements', () => {
         await user.click(screen.getByRole('combobox'));
         await user.click(await screen.findByRole('option', { name: 'Goals' }));
         await waitFor(() => expect(heard()).toBe('Goals added'));
-        const saying = [...document.querySelectorAll('[aria-live], [role="status"]')]
+        const saying = Array.from(document.querySelectorAll('[aria-live], [role="status"]'))
             .filter((region) => region.textContent.includes('Goals added'));
         expect(saying).toHaveLength(1);
         await user.click(screen.getByRole('button', { name: 'Remove Goals' }));

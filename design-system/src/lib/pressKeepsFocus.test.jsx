@@ -5,7 +5,7 @@ import { pressKeepsFocus } from './pressKeepsFocus';
 
 describe('pressKeepsFocus', () => {
     it('stops a press on a button from taking focus', () => {
-        render(<button type="button" onMouseDown={pressKeepsFocus}><i data-testid="icon" /></button>);
+        render(<button type="button" aria-label="Clear" onMouseDown={pressKeepsFocus}><i data-testid="icon" /></button>);
         // `fireEvent` answers false when the browser's own move of focus was stopped.
         expect(fireEvent.mouseDown(screen.getByRole('button'))).toBe(false);
         expect(fireEvent.mouseDown(screen.getByTestId('icon'))).toBe(false);
