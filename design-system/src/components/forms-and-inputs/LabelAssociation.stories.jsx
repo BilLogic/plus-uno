@@ -1,9 +1,12 @@
 import React from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { DateTimePicker, TextField, TextArea } from '@/components';
 import FileUpload from './FileUpload';
 import RadioGroup from './RadioGroup';
+import RichTextEditor from './RichTextEditor';
+import Select from './Select';
+import Switch from './Switch';
 import Radio from './Radio';
 import Rating from './Rating';
 import TagInput from './TagInput';
@@ -336,4 +339,30 @@ ExplicitIds.play = async ({ canvasElement }) => {
     // Additive, never a rename: the id the caller passed is on the control.
     await expect(doc.getElementById('la-cadence').getAttribute('role')).toBe('radio');
     await expect(doc.getElementById('la-reminder-option-0').getAttribute('role')).toBe('radio');
+};
+
+/** Test: a press on a label puts focus in its field, also where a browser's own label can't. */
+export const PressingALabel = () => (
+    <div style={stack}>
+        <TextField label="Email address" />
+        <Select label="School" isSearchable={false} options={reminderOptions} />
+        <Rating label="Overall rating" value={3} />
+        <RichTextEditor label="Session notes" />
+        <Switch label="Send reminders" />
+    </div>
+);
+
+PressingALabel.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pressing = async (text, control) => {
+        await userEvent.click(canvas.getByText(text));
+        await waitFor(() => expect(document.activeElement, text).toBe(control()));
+    };
+    await pressing('Email address', () => canvas.getByRole('textbox', { name: 'Email address' }));
+    await pressing('School', () => canvas.getByRole('combobox', { name: 'School' }));
+    await expect(canvas.getByRole('combobox', { name: 'School' }).getAttribute('aria-expanded')).toBe('false');
+    await pressing('Overall rating', () => canvas.getByRole('radio', { name: 'Rate 3' }));
+    await pressing('Session notes', () => canvas.getByRole('textbox', { name: 'Session notes' }));
+    await pressing('Send reminders', () => canvas.getByRole('switch', { name: 'Send reminders' }));
+    await expect(canvas.getByRole('switch').getAttribute('aria-checked')).toBe('true');
 };
