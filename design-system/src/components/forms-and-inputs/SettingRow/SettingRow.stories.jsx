@@ -299,8 +299,7 @@ const SavedExample = () => {
     const [digest, setDigest] = useState(true);
     const [flagTitle, setFlagTitle] = useState(null);
 
-    const handleChange = (name, setter) => (e) => {
-        const next = e.target.checked;
+    const handleChange = (name, setter) => (next) => {
         setter(next);
         setFlagTitle(`${name} turned ${next ? 'on' : 'off'}`);
     };
@@ -310,12 +309,12 @@ const SavedExample = () => {
             <SettingRow
                 label="Session reminders"
                 description="Send an email before each scheduled tutoring session."
-                control={<Toggle checked={checked} onChange={handleChange('Session reminders', setChecked)} />}
+                control={<Toggle checked={checked} onCheckedChange={handleChange('Session reminders', setChecked)} />}
             />
             <SettingRow
                 label="Weekly digest"
                 description="Receive a Monday summary of completed sessions."
-                control={<Toggle checked={digest} onChange={handleChange('Weekly digest', setDigest)} />}
+                control={<Toggle checked={digest} onCheckedChange={handleChange('Weekly digest', setDigest)} />}
             />
             {flagTitle && (
                 <FlagGroup containerPosition="absolute">

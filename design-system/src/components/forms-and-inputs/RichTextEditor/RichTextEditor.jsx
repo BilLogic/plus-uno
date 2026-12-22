@@ -442,6 +442,7 @@ RichTextEditor.propTypes = {
     toolbarPreset: PropTypes.oneOf(['compact', 'full']),
     className: PropTypes.string,
     style: PropTypes.object,
+    /** Called with the new content as HTML after each edit. */
     onChange: PropTypes.func,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func

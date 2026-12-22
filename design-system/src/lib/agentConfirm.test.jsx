@@ -236,7 +236,7 @@ describe('data-agent-confirm survives', () => {
 
     describe('Tag input', () => {
         const draw = (props) => {
-            const calls = { onChange: vi.fn(), onDelete: vi.fn(), onColorChange: vi.fn() };
+            const calls = { onValueChange: vi.fn(), onDelete: vi.fn(), onColorChange: vi.fn() };
             render(<TagInput label="Tutors" options={['Ana', 'Ben']} defaultTags={['Ana']} {...calls} {...props} />);
             return { agent: createAgent(), ...calls };
         };
@@ -248,18 +248,18 @@ describe('data-agent-confirm survives', () => {
         };
 
         it('marked: its actions and a tag\'s remove button', async () => {
-            const { agent, onChange } = draw({ 'data-agent-confirm': MARK });
+            const { agent, onValueChange } = draw({ 'data-agent-confirm': MARK });
             const ref = refOf(agent, 'tag-input');
-            await expectRefused(agent, [ref, 'removeTag', 'Ana'], onChange);
-            await expectRefused(agent, [ref, 'addTag', 'Ben'], onChange);
-            await expectRefused(agent, [refOf(agent, 'tag'), 'remove'], onChange);
+            await expectRefused(agent, [ref, 'removeTag', 'Ana'], onValueChange);
+            await expectRefused(agent, [ref, 'addTag', 'Ben'], onValueChange);
+            await expectRefused(agent, [refOf(agent, 'tag'), 'remove'], onValueChange);
         });
 
         it('marked: its list', async () => {
-            const { agent, onChange } = draw({ 'data-agent-confirm': MARK });
+            const { agent, onValueChange } = draw({ 'data-agent-confirm': MARK });
             fireEvent.focus(screen.getByRole('combobox'));
             await screen.findByRole('listbox');
-            await expectRefused(agent, [refOf(agent, 'combobox'), 'setValue', ['Ana', 'Ben']], onChange);
+            await expectRefused(agent, [refOf(agent, 'combobox'), 'setValue', ['Ana', 'Ben']], onValueChange);
         });
 
         it('marked: its option menu', async () => {

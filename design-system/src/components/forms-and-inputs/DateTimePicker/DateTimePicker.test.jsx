@@ -44,13 +44,11 @@ describe('DateTimePicker, prop names', () => {
         expect(screen.getByRole('combobox', { name: /Date/ })).toHaveAttribute('aria-invalid', 'true');
     });
 
-    it('reports through onValueChange and the deprecated onChange', async () => {
+    it('reports through onValueChange', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onChange = vi.fn();
-        render(<DateTimePicker label="Start" onValueChange={onValueChange} onChange={onChange} />);
+        render(<DateTimePicker label="Start" onValueChange={onValueChange} />);
         await user.type(screen.getByRole('combobox', { name: /Date/ }), '10/21/2026{Enter}');
         expect(onValueChange).toHaveBeenCalled();
-        expect(onChange).toHaveBeenCalledTimes(onValueChange.mock.calls.length);
     });
 });

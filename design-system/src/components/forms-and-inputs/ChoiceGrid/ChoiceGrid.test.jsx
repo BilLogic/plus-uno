@@ -19,7 +19,6 @@ describe('ChoiceGrid', () => {
     it('renders radio rows as <tr> radiogroups named by row label, supports arrow keys and numeric column ids', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onLegacyChange = vi.fn();
 
         const Controlled = () => {
             const [values, setValues] = useState({ clarity: 1 });
@@ -33,7 +32,6 @@ describe('ChoiceGrid', () => {
                         onValueChange(next, details);
                         setValues(next);
                     }}
-                    onChange={onLegacyChange}
                 />
             );
         };
@@ -55,13 +53,11 @@ describe('ChoiceGrid', () => {
         expect(document.activeElement).toBe(clarityHigh);
         expect(clarityHigh).toHaveAttribute('aria-checked', 'true');
         expect(onValueChange).toHaveBeenLastCalledWith({ clarity: 2 }, expect.objectContaining({ reason: 'list-navigation' }));
-        expect(onLegacyChange).toHaveBeenLastCalledWith('clarity', 2);
     });
 
-    it('supports checkbox mode with onValueChange and the deprecated onChange', async () => {
+    it('supports checkbox mode with onValueChange', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onLegacyChange = vi.fn();
         const initial = { clarity: { 1: true } };
 
         render(
@@ -71,7 +67,6 @@ describe('ChoiceGrid', () => {
                 columns={columns}
                 values={initial}
                 onValueChange={onValueChange}
-                onChange={onLegacyChange}
             />
         );
 
@@ -80,7 +75,6 @@ describe('ChoiceGrid', () => {
             { clarity: { 1: true, 2: true } },
             expect.objectContaining({ reason: 'press' }),
         );
-        expect(onLegacyChange).toHaveBeenCalledWith({ clarity: { 1: true, 2: true } });
         expect(initial.clarity[2]).toBeUndefined();
     });
 

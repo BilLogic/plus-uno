@@ -1111,7 +1111,7 @@ TagInput.propTypes = {
             color: PropTypes.oneOf(ACCEPTED_COLORS),
         }),
     ])).isRequired,
-    /** The picked tags, controlled. Pass `onValueChange` or `onChange` with it. */
+    /** The picked tags, controlled. Pass `onValueChange` with it. */
     tags: PropTypes.arrayOf(tagShape),
     /** The picked tags at first, uncontrolled. */
     defaultTags: PropTypes.arrayOf(tagShape),

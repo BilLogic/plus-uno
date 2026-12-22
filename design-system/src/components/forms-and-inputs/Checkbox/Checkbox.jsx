@@ -146,11 +146,11 @@ const Checkbox = ({
 Checkbox.propTypes = {
     /** The `id` of the checkbox; the label points at it. Generated when omitted. */
     id: PropTypes.string,
-    /** The form key the box submits under, and sent in the `onChange` payload. */
+    /** The form key the box submits under. */
     name: PropTypes.string,
     /** The text that names the checkbox. */
     label: PropTypes.node,
-    /** The value submitted with a form when the box is selected, and sent in the `onChange` payload. */
+    /** The value submitted with a form when the box is selected. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Whether the box is selected. Pass it, with `onCheckedChange`, to control the checkbox. */
     checked: PropTypes.bool,

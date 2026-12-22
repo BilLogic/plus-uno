@@ -135,7 +135,7 @@ Interactive.args = {
     disabled: false,
 };
 
-/** The old `onChange` still receives the value as a number, then the event. */
+/** `onValueChange` gets the value as a number, then the details with the event. */
 export const ReportsNumber = () => {
     const [value, setValue] = useState(50);
     const [seen, setSeen] = useState('none');

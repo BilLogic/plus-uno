@@ -275,11 +275,11 @@ Interactive.args = {
  */
 export const CalendarColors = () => (
     <Calendar
-        viewDate={new Date(2020, 2, 1)}
-        onViewDateChange={() => {}}
-        rangeStart="2020-03-09"
-        rangeEnd="2020-03-13"
-        onPick={() => {}}
+        mode="range"
+        month="2020-03"
+        onMonthChange={() => {}}
+        value={['2020-03-09', '2020-03-13']}
+        onValueChange={() => {}}
     />
 );
 CalendarColors.parameters = { docs: { disable: true } };

@@ -311,7 +311,7 @@ describe('RadioGroup soft appearance', () => {
 
         expect(snapshot(softGroup)).toEqual(snapshot(plainGroup));
         expect(onSoftChange).toHaveBeenLastCalledWith('small-group');
-        expect(onSoftChange.mock.calls).toEqual(onPlainChange.mock.calls);
+        expect(onSoftChange.mock.calls.map(([next]) => next)).toEqual(onPlainChange.mock.calls.map(([next]) => next));
 
         // Clicking a soft row's description activates its radio, matching clicking the plain option.
         await user.click(within(plainGroup).getByRole('radio', { name: 'Drop-in help' }));

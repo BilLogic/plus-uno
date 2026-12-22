@@ -94,11 +94,11 @@ const Toggle = ({
 Toggle.propTypes = {
     /** Id of the switch, which the label points at. A generated id is used when omitted. */
     id: PropTypes.string,
-    /** Form key sent with the hidden checkbox and sent in the `onChange` payload. */
+    /** Form key sent with the hidden checkbox. */
     name: PropTypes.string,
     /** Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. */
     label: PropTypes.node,
-    /** Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`. */
+    /** Form value sent when the toggle is on. Defaults to `on`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
     checked: PropTypes.bool,

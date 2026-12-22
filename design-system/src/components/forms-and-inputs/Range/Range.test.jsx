@@ -101,20 +101,20 @@ describe('Range', () => {
         expect(sent()).toBeNull();
     });
 
-    it('disables with disabled, and calls onChange with the number and the event', async () => {
+    it('disables with disabled, and calls onValueChange with the number and the details', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
         render(
             <>
                 <Range label="Off" disabled />
-                <Range label="Zoom" defaultValue={50} onChange={onChange} />
+                <Range label="Zoom" defaultValue={50} onValueChange={onValueChange} />
             </>,
         );
         expect(slider('Off')).toBeDisabled();
         await user.tab();
         await user.keyboard('{ArrowRight}');
-        expect(onChange.mock.calls[0][0]).toBe(51);
-        expect(onChange.mock.calls[0][1].type).toEqual(expect.any(String));
+        expect(onValueChange.mock.calls[0][0]).toBe(51);
+        expect(onValueChange.mock.calls[0][1].event.type).toEqual(expect.any(String));
     });
 
     it('shares its name, value and limits with an agent, which can set it', async () => {

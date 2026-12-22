@@ -126,7 +126,6 @@ describe('TreeSelect', () => {
     it('keeps numeric option values as numbers', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onChange = vi.fn();
         render(
             <TreeSelect
                 id="ts-num"
@@ -136,12 +135,10 @@ describe('TreeSelect', () => {
                     { value: 8, label: 'Grade 8' },
                 ]}
                 onValueChange={onValueChange}
-                onChange={onChange}
             />,
         );
         await open(user);
         await user.click(screen.getByRole('treeitem', { name: 'Grade 8' }));
-        expect(onChange).toHaveBeenCalledWith(8);
         expect(onValueChange).toHaveBeenCalledWith(8, expect.objectContaining({ reason: expect.any(String) }));
     });
 

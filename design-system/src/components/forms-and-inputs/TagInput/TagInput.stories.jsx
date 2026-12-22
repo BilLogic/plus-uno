@@ -388,16 +388,16 @@ SmallFitsItsTags.play = async ({ canvasElement }) => {
 
 /**
  * A created tag holds a temporary id, saving, until the caller confirms it
- * with the id it stored. `onChange` reports both.
+ * with the id it stored. `onValueChange` reports both.
  */
-const Confirming = ({ onChange }) => {
+const Confirming = ({ onValueChange }) => {
     const [confirm, setConfirm] = useState(null);
     return (
         <div style={stack}>
             <TagInput
                 label="Topics"
                 options={TOPICS}
-                onChange={onChange}
+                onValueChange={onValueChange}
                 onCreate={() => new Promise((resolve) => setConfirm(() => resolve))}
             />
             <Button disabled={!confirm} onClick={() => confirm('topic-42')}>Confirm</Button>
@@ -406,7 +406,7 @@ const Confirming = ({ onChange }) => {
 };
 
 export const TemporaryIdUntilConfirmed = {
-    args: { onChange: fn() },
+    args: { onValueChange: fn() },
     render: (args) => <Confirming {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -414,12 +414,12 @@ export const TemporaryIdUntilConfirmed = {
 
         await userEvent.click(input);
         await userEvent.type(input, 'Music{Enter}');
-        const pending = args.onChange.mock.lastCall[0][0];
+        const pending = args.onValueChange.mock.lastCall[0][0];
         await expect(pending.value).toMatch(/^new-/);
         await expect(pending.text).toBe('Music');
 
         await userEvent.click(canvas.getByRole('button', { name: 'Confirm' }));
-        await waitFor(() => expect(args.onChange.mock.lastCall[0][0].value).toBe('topic-42'));
+        await waitFor(() => expect(args.onValueChange.mock.lastCall[0][0].value).toBe('topic-42'));
     },
 };
 
@@ -497,7 +497,7 @@ Disabled.play = async ({ canvasElement }) => {
 
 const ControlledField = () => {
     const [tags, setTags] = useState(['Session prep', 'Tutor coaching']);
-    return <TagInput label="With onChange" options={TOPICS} tags={tags} onChange={setTags} />;
+    return <TagInput label="With onValueChange" options={TOPICS} tags={tags} onChange={setTags} />;
 };
 
 /** A controlled field offers a × only when it has a handler to tell. */
@@ -511,8 +511,8 @@ export const Controlled = () => (
 Controlled.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(tagsIn(canvas, 'No handler').queryAllByRole('button', { name: /^Remove/ })).toHaveLength(0);
-    await userEvent.click(tagsIn(canvas, 'With onChange').getByRole('button', { name: 'Remove Session prep' }));
-    await expect(tagsIn(canvas, 'With onChange').queryByText('Session prep')).not.toBeInTheDocument();
+    await userEvent.click(tagsIn(canvas, 'With onValueChange').getByRole('button', { name: 'Remove Session prep' }));
+    await expect(tagsIn(canvas, 'With onValueChange').queryByText('Session prep')).not.toBeInTheDocument();
 };
 
 /**

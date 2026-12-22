@@ -70,17 +70,17 @@ const splitRange = (text) => text.split(text.includes('/') ? /\s*[–—-]\s*/ :
  *   `range`, two dates joined by a dash), and shows MM/DD/YYYY. It is checked
  *   when you press Enter or leave the field: a real day inside
  *   `minDate`…`maxDate` is picked, anything else is kept as typed and marked
- *   invalid, and `onChange` is not called.
+ *   invalid, and `onValueChange` is not called.
  * - **Form value:** the field shows the text as typed, but `name` belongs to a
  *   hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with
  *   `range`), empty until a day is accepted.
  * - **Range:** the first click sets the first day, the second the last; a click
- *   before the first day ends the range with the two days in order. `onChange`
+ *   before the first day ends the range with the two days in order. `onValueChange`
  *   receives `[start, end]` once both are picked; Escape drops a lone first day.
  * - **Clearing:** when a value or typed text is in a live field, a subtle
  *   `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a
  *   subtle "Clear" button (in the tab order) sits in the calendar footer. Both
- *   empty the field, call `onChange` with `''` (or `[null, null]` with `range`)
+ *   empty the field, call `onValueChange` with `''` (or `[null, null]` with `range`)
  *   when a pick was set, and keep focus in the input.
  * - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned
  *   (or as `calendarAlign` asks), and flips above with the same gap when there

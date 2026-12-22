@@ -112,9 +112,6 @@ const CarouselCaption = ({ slides, index, playing, reduced, fade }) => {
  * a bar that fills on the same CSS clock, and a caption that changes with the
  * slide. Under reduced motion it never moves on its own: arrows replace the
  * play button, the current bar shows full and every move fades in place.
- *
- * - **Old props:** `defaultIndex` (0-based) and `onSlideChange` still work;
- *   `defaultPage` (1-based) wins when both are given, and both callbacks run.
  */
 const Carousel = ({
     slides = [],
@@ -124,10 +121,8 @@ const Carousel = ({
     loop = true,
     aspectRatio = 16 / 10,
     page: controlledPage,
-    defaultPage,
+    defaultPage = 1,
     onPageChange,
-    defaultIndex = 0,
-    onSlideChange,
     className,
     style,
     'aria-label': ariaLabel,
@@ -145,8 +140,7 @@ const Carousel = ({
     // there are enough slides for one on each side.
     const ringWraps = wraps && count >= 3;
 
-    const initialPage = defaultPage ?? Math.min(Math.max(defaultIndex + 1, 1), Math.max(count, 1));
-    const [restedPage, setRestedPage] = useState(controlledPage ?? initialPage);
+    const [restedPage, setRestedPage] = useState(controlledPage ?? defaultPage);
     const [wantsToPlay, setWantsToPlay] = useState(true);
     // Flips on each step so the reduced-motion fade restarts, a wrap included.
     const [fade, setFade] = useState(undefined);
@@ -160,7 +154,6 @@ const Carousel = ({
 
     const handlePageChange = (nextPage, details) => {
         onPageChange?.(nextPage, details);
-        onSlideChange?.(nextPage - 1);
         if (reduced) setFade((current) => (current === 'on' ? 'off' : 'on'));
     };
 
@@ -172,7 +165,7 @@ const Carousel = ({
             loop={wraps}
             interval={interval}
             page={controlledPage}
-            defaultPage={controlledPage === undefined ? initialPage : undefined}
+            defaultPage={controlledPage === undefined ? defaultPage : undefined}
             onPageChange={handlePageChange}
             onPageChangeComplete={setRestedPage}
             playing={playing}
@@ -351,10 +344,6 @@ Carousel.propTypes = {
     defaultPage: PropTypes.number,
     /** Called with `(page, details)` whenever the page changes. */
     onPageChange: PropTypes.func,
-    /** Old `defaultPage`: 0-based index of the slide shown first. Defaults to `0`. */
-    defaultIndex: PropTypes.number,
-    /** Old `onPageChange`: called with the 0-based index whenever the slide changes. */
-    onSlideChange: PropTypes.func,
     /** Extra class names on the root, beside `plus-carousel`. */
     className: PropTypes.string,
     /** Inline styles on the root. */

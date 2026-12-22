@@ -178,11 +178,11 @@ const Radio = ({
 Radio.propTypes = {
     /** Id of the radio button, which the label points at. A generated id is used when omitted. */
     id: PropTypes.string,
-    /** Form key of the radio group. Options that belong together share it, and it is reported in `onChange`. */
+    /** Form key of the radio group. Options that belong together share it. */
     name: PropTypes.string.isRequired,
     /** The text that names this option. */
     label: PropTypes.node,
-    /** Form value of this option, and the `target.value` that `onChange` reports when it is chosen. */
+    /** Form value of this option. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
     checked: PropTypes.bool,

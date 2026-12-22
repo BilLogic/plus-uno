@@ -940,7 +940,7 @@ describe('DatePicker, focus events', () => {
 });
 
 describe('DatePicker, in a form', () => {
-    // The field keeps the typed text; the form posts the ISO date `onChange` reports.
+    // The field keeps the typed text; the form posts the ISO date `onValueChange` reports.
     it('submits the ISO date under its name while the field keeps the typed text', async () => {
         const user = userEvent.setup();
         const { container } = render(
@@ -1016,14 +1016,12 @@ describe('DatePicker, prop names', () => {
         expect(field()).toHaveAttribute('aria-invalid', 'true');
     });
 
-    it('reports through onValueChange and the deprecated onChange', async () => {
+    it('reports through onValueChange', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onChange = vi.fn();
-        render(<Dated text="Session date" onValueChange={onValueChange} onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onValueChange} />);
         await user.type(field(), '10/21/2026{Enter}');
         expect(onValueChange).toHaveBeenCalledWith('2026-10-21');
-        expect(onChange).toHaveBeenCalledWith('2026-10-21');
     });
 
     it('hands a trigger function open, and Enter picks a preset', async () => {

@@ -379,7 +379,7 @@ describe('CheckboxGroup', () => {
 
         expect(snapshot(softGroup)).toEqual(snapshot(plainGroup));
         expect(onSoftChange).toHaveBeenLastCalledWith(['math', 'reading']);
-        expect(onSoftChange.mock.calls).toEqual(onPlainChange.mock.calls);
+        expect(onSoftChange.mock.calls.map(([next]) => next)).toEqual(onPlainChange.mock.calls.map(([next]) => next));
 
         // Clicking the soft row's description toggles its checkbox, matching clicking the plain option.
         await user.click(within(plainGroup).getByRole('checkbox', { name: 'Science' }));

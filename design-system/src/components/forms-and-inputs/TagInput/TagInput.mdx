@@ -101,7 +101,7 @@ from a list or adds, such as the topics a session covers.
 
 <ComponentExample of={TagInputStories.Reordering} title="Reordering" description="With onReorder, each row has a handle to drag, or to pick up with Space and move with the arrows." />
 
-<ComponentExample of={TagInputStories.Controlled} title="Controlled" description="With onChange or onRemove the × removes the tag; with neither there is no ×." />
+<ComponentExample of={TagInputStories.Controlled} title="Controlled" description="With onValueChange or onRemove the × removes the tag; with neither there is no ×." />
 
 </div>
 
@@ -326,7 +326,7 @@ failure is announced.
 />
 ```
 
-### Give a controlled field an `onChange` handler.
+### Give a controlled field an `onValueChange` handler.
 
 ```jsx
 // Incorrect — controlled with no handler, so no tag can be removed and none shows a ×.
@@ -358,7 +358,7 @@ A field with none of them works as before, with no "…" and no handle.
 ```
 
 - **Delete** also removes a picked tag made from that option, through
-  `onChange` and `onRemove`. Rename and a color change update that tag too.
+  `onValueChange` and `onRemove`. Rename and a color change update that tag too.
 - **Reorder** works on the whole list, so the handles hide while text is
   typed. `onReorder(fromIndex, toIndex)` gives places in `options`.
 

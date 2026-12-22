@@ -86,8 +86,8 @@ import { typeStyle } from './lib/type-style.js';
 
 const NOOP = () => {};
 
-const CALENDAR_BASE_DATE = new Date(2026, 10, 1);
-const CALENDAR_NEXT_DATE = new Date(2026, 11, 1);
+const CALENDAR_BASE_MONTH = '2026-11';
+const CALENDAR_NEXT_MONTH = '2026-12';
 
 const CASCADER_OPTIONS = [
     {
@@ -239,11 +239,11 @@ export const COMPONENT_SUBJECTS = Object.freeze({
 
     Calendar: ({ step }) => (
         <Calendar
-            viewDate={step === 'landing' ? CALENDAR_NEXT_DATE : CALENDAR_BASE_DATE}
-            selected="2026-11-16"
+            month={step === 'landing' ? CALENDAR_NEXT_MONTH : CALENDAR_BASE_MONTH}
+            value="2026-11-16"
             size={24}
-            onViewDateChange={NOOP}
-            onPick={NOOP}
+            onMonthChange={NOOP}
+            onValueChange={NOOP}
         />
     ),
 
@@ -255,7 +255,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 autoplay={false}
                 peek={false}
                 aspectRatio={16 / 7}
-                defaultIndex={step === 'landing' ? 1 : 0}
+                defaultPage={step === 'landing' ? 2 : 1}
                 slides={[
                     { media: 'Warm-up check', title: 'Step 1', description: 'Number lines' },
                     { media: 'Guided practice', title: 'Step 2', description: 'Equivalent fractions' },

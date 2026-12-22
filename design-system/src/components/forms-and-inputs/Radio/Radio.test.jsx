@@ -31,10 +31,9 @@ describe('Radio', () => {
         expect(new Set(ids).size).toBe(ids.length);
     });
 
-    it('supports onCheckedChange, the deprecated onChange, form submit, required blocking, reset, invalid, and readOnly focus without change', async () => {
+    it('supports onCheckedChange, form submit, required blocking, reset, invalid, and readOnly focus without change', async () => {
         const user = userEvent.setup();
         const onCheckedChange = vi.fn();
-        const onLegacyChange = vi.fn();
 
         const { container } = render(
             <form>
@@ -45,7 +44,6 @@ describe('Radio', () => {
                     required
                     invalid
                     onCheckedChange={onCheckedChange}
-                    onChange={onLegacyChange}
                 />
                 <Radio
                     name="def"
@@ -72,9 +70,6 @@ describe('Radio', () => {
         expect(form.checkValidity()).toBe(false);
 
         await user.click(reqRadio);
-        expect(onLegacyChange).toHaveBeenCalledWith({
-            target: { name: 'req', value: 'yes', checked: true },
-        });
         expect(form.checkValidity()).toBe(true);
 
         roRadio.focus();

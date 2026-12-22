@@ -335,16 +335,14 @@ describe('Select, open and names', () => {
         await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'));
     });
 
-    it('takes disabled, onChange and onValueChange', async () => {
+    it('takes disabled and onValueChange', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
         const onValueChange = vi.fn();
-        const { rerender } = render(<Select label="School" options={SCHOOLS} disabled onChange={onChange} />);
+        const { rerender } = render(<Select label="School" options={SCHOOLS} disabled />);
         expect(field()).toBeDisabled();
-        rerender(<Select label="School" options={SCHOOLS} onChange={onChange} onValueChange={onValueChange} />);
+        rerender(<Select label="School" options={SCHOOLS} onValueChange={onValueChange} />);
         await user.click(field());
         await user.click(await screen.findByRole('option', { name: 'North High' }));
-        expect(onChange).toHaveBeenCalledWith('north');
         expect(onValueChange).toHaveBeenCalledWith('north', expect.anything());
     });
 

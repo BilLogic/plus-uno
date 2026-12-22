@@ -306,10 +306,9 @@ export const Disabled = {
 
 /** The calendar a Date tag opens: pick a day and the popup keeps showing it. */
 const PickCalendar = ({ date = '2026-12-04' }) => {
-    const [year, month] = date.split('-').map(Number);
-    const [viewDate, setViewDate] = useState(new Date(year, month - 1, 1));
-    const [selected, setSelected] = useState(date);
-    return <Calendar viewDate={viewDate} onViewDateChange={setViewDate} selected={selected} onPick={setSelected} />;
+    const [month, setMonth] = useState(date.slice(0, 7));
+    const [value, setValue] = useState(date);
+    return <Calendar month={month} onMonthChange={setMonth} value={value} onValueChange={(next) => next && setValue(next)} />;
 };
 
 /** The date each tag says, which the Calendar opens on and has picked. */

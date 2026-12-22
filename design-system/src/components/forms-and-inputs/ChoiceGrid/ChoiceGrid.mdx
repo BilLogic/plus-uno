@@ -206,7 +206,7 @@ It is fully controlled: `values` is `{ rowId: columnId }` in `radio` mode and `{
 
 ### `onValueChange` returns the full next `values` object for both types.
 
-`onValueChange(nextValues, details)` passes the updated `values` object in both `radio` and `checkbox` modes. The deprecated `onChange` still keeps its two shapes (`(rowId, columnId)` for radio and `(nextValues)` for checkbox).
+`onValueChange(nextValues, details)` passes the updated `values` object in both `radio` and `checkbox` modes.
 
 ```jsx
 <ChoiceGrid type="radio" values={v} rows={rows} columns={cols}
