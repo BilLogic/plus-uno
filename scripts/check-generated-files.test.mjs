@@ -114,6 +114,10 @@ else process.exit(found === held ? 0 : 1);
   assert.deepEqual(refreshed, []);
   assert.deepEqual(failed.map((f) => f.name), ['check:ratchet']);
   assert.equal(read('baseline.json'), record(1));
+
+  fs.rmSync(path.join(root, 'baseline.json'));
+  assert.deepEqual(go().failed.map((f) => f.name), ['check:ratchet']);
+  assert.ok(!fs.existsSync(path.join(root, 'baseline.json')));
 });
 
 test('a generated file with no record fails, by name', (t) => {

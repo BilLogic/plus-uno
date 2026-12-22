@@ -168,6 +168,11 @@ export function refresh({ repoRoot, records, baselines = [], log = console.log }
     const { ok, output } = sh(check, repoRoot);
     if (ok) continue;
     const abs = path.join(repoRoot, file);
+    // A missing record is a person's to make: everything it would hold is new.
+    if (!fs.existsSync(abs)) {
+      failed.push({ name, output });
+      continue;
+    }
     const before = fs.readFileSync(abs, 'utf8');
     sh(update, repoRoot);
     const after = fs.readFileSync(abs, 'utf8');
