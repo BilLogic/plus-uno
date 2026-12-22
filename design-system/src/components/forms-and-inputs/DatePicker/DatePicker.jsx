@@ -340,6 +340,9 @@ style,
             event.preventDefault();
             if (interactive) commitText();
             setOpen(false);
+        } else if (event.key === 'Tab') {
+            // Tab finishes a typed date, as Enter does, wherever focus goes next.
+            commitText();
         } else if (event.key === 'Escape') {
             if (open) event.preventDefault();
             setOpen(false);
@@ -349,8 +352,7 @@ style,
         }
     };
 
-    // Leaving the field reads what was typed, including a Tab into the
-    // calendar, which then shows the typed day.
+    // Leaving the field reads what was typed.
     const handleBlur = (event) => {
         commitText();
         onBlur?.(event);
