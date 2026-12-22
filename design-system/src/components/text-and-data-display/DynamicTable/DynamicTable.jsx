@@ -440,6 +440,7 @@ const DynamicTable = ({
                 footer={footer}
                 empty={isEmptyState}
                 hasRowKeys={visible.every((row) => row.key !== undefined)}
+                rowStart={start}
                 stickyHeader={stickyHeader}
                 stickyColumn={isFrozen}
                 maxHeight={maxHeight}

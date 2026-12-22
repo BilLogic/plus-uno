@@ -30,11 +30,10 @@ const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 /**
  * Removes rows by keyboard. Focus goes to the next row, the one before at the
- * end, then where `whenEmpty` says. It never lands on Remove, so a second
- * press, or a key held down, takes no second row. `landing` finds what takes
- * focus in a person's row.
+ * end, then where `whenEmpty` says. It lands on the name cell, never on a
+ * control, so a second press, or a key held down, takes no second row.
  */
-export const removeRowsPlay = ({ asks = false, landing, whenEmpty }) => async ({ canvasElement }) => {
+export const removeRowsPlay = ({ asks = false, whenEmpty }) => async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
     const removeOf = (name) => canvas.getByRole('button', { name: `Remove ${name}` });
@@ -50,9 +49,9 @@ export const removeRowsPlay = ({ asks = false, landing, whenEmpty }) => async ({
         await userEvent.keyboard('{Enter>5/}');
     };
     const expectOn = async (name, rows) => {
-        await waitFor(() => expect(landing(canvas, name)).toHaveFocus());
+        await waitFor(() => expect(nameCellOf(canvas, name)).toHaveFocus());
         await pause(500);
-        await expect(landing(canvas, name), 'focus stays once the rows have settled').toHaveFocus();
+        await expect(nameCellOf(canvas, name), 'focus stays once the rows have settled').toHaveFocus();
         await userEvent.keyboard('{Enter}');
         await pause(100);
         await expect(left(), 'pressing Enter again removes no one').toBe(rows);

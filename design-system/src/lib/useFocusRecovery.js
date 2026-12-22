@@ -25,20 +25,14 @@ const pathTo = (item, el) => {
     return path;
 };
 
-/** The elements from the item down as far as the path goes, the deepest first. */
-const follow = (item, path) => {
+/** The control in `item` that sits where the lost one did, else the nearest one to it, else the item itself. */
+const sameControl = (item, path) => {
     const steps = [item];
     for (const index of path) {
         const next = steps[0].children[index];
         if (!next) break;
         steps.unshift(next);
     }
-    return steps;
-};
-
-/** The control in `item` that sits where the lost one did, else the nearest one to it, else the item itself. */
-const sameControl = (item, path) => {
-    const steps = follow(item, path);
     if (steps.length > path.length && canFocus(steps[0])) return steps[0];
     for (const step of steps) {
         const control = [...step.querySelectorAll(FOCUSABLE)].find((el) => el.tabIndex >= 0 && canFocus(el));
@@ -47,50 +41,33 @@ const sameControl = (item, path) => {
     return canFocus(item) ? item : null;
 };
 
-const countIn = (el) => el?.querySelectorAll(FOCUSABLE).length;
-
-/** A control a person can use. A checkbox that waits its turn for the tab stop counts; a cell or a hidden input does not. */
-const isControl = (el) => canFocus(el) && !el.matches('td, th') && !el.closest('[aria-hidden="true"]')
-    && (el.tabIndex >= 0 || el.matches('a, button, input, select, textarea, [role]'));
-
-const opensMenu = (el) => el.getAttribute('aria-haspopup') === 'menu';
-
-/**
- * A control in `item` that cannot act as the lost one did: the first one ahead
- * of the lost one's counterpart, or a menu's trigger, which only opens a menu.
- * What comes after the counterpart is left out, since a row's last control is
- * often the one that removes it. `count` is how many controls the lost one's
- * part of the item had. When this item has another number there, no place in
- * that part can be trusted, so it ends where that part starts.
- */
-const otherControl = (item, path, count) => {
-    const controls = [...item.querySelectorAll(FOCUSABLE)].filter(isControl);
-    // The lost control was beside the items, as a bulk action is.
-    if (!path) return controls.find((el) => el.getAttribute('role') === 'checkbox' || opensMenu(el)) ?? null;
-    const part = item.children[path[0]];
-    const [match] = follow(item, path);
-    const end = countIn(part) === count ? match : part;
-    const isAhead = (el) => Boolean(end.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
-    return controls.find((el) => opensMenu(el) || (part && !el.contains(end) && isAhead(el))) ?? null;
-};
-
 /** Lets a box that is no tab stop take focus once, until focus leaves it. */
 const borrowFocus = (el) => {
     if (!el || canFocus(el)) return el;
     el.setAttribute('tabindex', '-1');
-    el.addEventListener('blur', () => {
+    const onBlur = () => {
+        // The browser window went away, not focus: it comes back to this element.
+        if (document.activeElement === el) return;
+        el.removeEventListener('blur', onBlur);
         if (el.getAttribute('tabindex') === '-1') el.removeAttribute('tabindex');
-    }, { once: true });
+    };
+    el.addEventListener('blur', onBlur);
     return el;
 };
 
 const createTracker = (containerRef, latest) => {
     const bound = new Map();
     let order = [];
+    // How many items come before the first one shown.
+    let start = 0;
     // The control that last had focus in the container, and the element that last had it on the page.
     let control = null;
     let last = null;
+    // The element that is to take focus from an item that went.
     let landed = null;
+    // The keys that are down, and those of them that do nothing until they are let go.
+    const down = new Set();
+    let ignored = new Set();
     // What each item says, kept only while items have no keys of their own (`reused`).
     let texts = [];
 
@@ -99,30 +76,29 @@ const createTracker = (containerRef, latest) => {
         return landed;
     };
 
-    /** Where the item was, as a place among the items left. */
-    const gapOf = (item, before) => {
+    /** Focus has moved to the next item while the key that removed this one may still be down. */
+    const ignoreHeldKeys = () => { ignored = new Set(down); };
+
+    /** Where the item was, as a place among the items left. `was` is the `start` it had. */
+    const gapOf = (item, before, was) => {
         const at = before.indexOf(item);
         const previous = before.slice(0, at).reverse().find((el) => bound.has(el));
         if (previous) return order.indexOf(previous) + 1;
-        // Every item is a new one, as after a reload: the old place is what is left.
-        return before.some((el) => bound.has(el)) ? 0 : at;
+        // Every item is a new one, as after a reload or on another page: the old place in the whole list is what is left.
+        return before.some((el) => bound.has(el)) ? 0 : Math.max(0, was + at - start);
     };
 
     /** What takes focus from `lost`, a control in `item`, or one beside the items. */
     const successorOf = (item, gap, lost) => {
         const container = containerRef.current;
         if (!container?.isConnected) return null;
-        const { toward, onto, name, empty } = latest.current;
-        const path = item.contains(lost) ? pathTo(item, lost) : null;
-        const count = path?.length ? countIn(item.children[path[0]]) : 0;
+        const { toward, onto, empty } = latest.current;
         const after = order.slice(gap);
         const ahead = order.slice(0, gap).reverse();
         for (const next of toward === 'previous' ? [...ahead, ...after] : [...after, ...ahead]) {
-            // Focus was on the item itself, so it stays on items.
-            const found = onto === 'same' || path?.length === 0 ? sameControl(next, path ?? []) : otherControl(next, path, count);
-            if (found) return land(found);
-            const label = onto === 'other' && name(next);
-            if (label && isShown(label)) return land(borrowFocus(label));
+            // Focus that was on the item itself stays on items.
+            const part = onto && item !== lost ? onto(next) : sameControl(next, item.contains(lost) ? pathTo(item, lost) : []);
+            if (part && isShown(part)) return land(borrowFocus(part));
         }
         return land(borrowFocus(empty(container)));
     };
@@ -151,7 +127,7 @@ const createTracker = (containerRef, latest) => {
      * item's content, and takes away the last element. What the items say tells
      * whether the one with focus went, or only moved.
      */
-    const reuse = (holder, before, said, lost) => {
+    const reuse = (holder, before, said, lost, was) => {
         const at = before.indexOf(holder);
         const text = said[at];
         const times = (list) => list.filter((other) => other === text).length;
@@ -160,8 +136,10 @@ const createTracker = (containerRef, latest) => {
             const nth = times(said.slice(0, at));
             const moved = order.filter((el, index) => texts[index] === text)[nth];
             const path = pathTo(holder, lost);
-            return () => land(sameControl(moved, path));
+            return () => sameControl(moved, path);
         }
+        // Nothing it said is left, as on another page.
+        if (!said.some((other) => texts.includes(other))) return () => successorOf(holder, gapOf(holder, before, was), lost);
         const left = [...texts];
         const gap = said.slice(0, at).filter((other) => {
             const index = left.indexOf(other);
@@ -171,31 +149,23 @@ const createTracker = (containerRef, latest) => {
         return () => successorOf(holder, gap, lost);
     };
 
-    // Focus has moved to the next item while the key that removed this one may still be down.
-    const ignoreHeldKey = () => {
-        const page = document;
-        const stop = () => {
-            page.removeEventListener('keydown', onKeyDown, true);
-            page.removeEventListener('keyup', stop, true);
-        };
-        const onKeyDown = (event) => {
-            if (!event.repeat) {
-                stop();
-                return;
-            }
-            const here = containerRef.current?.contains(event.target) || event.target === landed;
-            if (!here || !PRESS_KEYS.includes(event.key)) return;
-            event.preventDefault();
-            event.stopImmediatePropagation();
-        };
-        page.addEventListener('keydown', onKeyDown, true);
-        page.addEventListener('keyup', stop, true);
-        return stop;
-    };
-    let releaseKey = null;
-
     return {
+        onKeyDown(event) {
+            if (event.repeat && ignored.has(event.key)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            } else if (!event.repeat && PRESS_KEYS.includes(event.key)) {
+                down.add(event.key);
+                ignored.delete(event.key);
+            }
+        },
+        onKeyUp({ key }) {
+            down.delete(key);
+            ignored.delete(key);
+        },
         onFocusIn({ target }) {
+            if (target === landed) ignoreHeldKeys();
+            landed = null;
             last = target;
             if (!containerRef.current?.contains(target)) return;
             control = target;
@@ -206,6 +176,8 @@ const createTracker = (containerRef, latest) => {
         sync() {
             const before = order;
             const said = texts;
+            const was = start;
+            start = latest.current.start;
             order = [...(containerRef.current?.querySelectorAll(latest.current.items) ?? [])];
             texts = latest.current.reused ? order.map((el) => el.textContent) : [];
             const present = new Set(order);
@@ -213,7 +185,7 @@ const createTracker = (containerRef, latest) => {
             const items = removed.map((el) => {
                 const item = bound.get(el);
                 bound.delete(el);
-                successors.set(el, (from) => successorOf(el, gapOf(el, before), from));
+                successors.set(el, (from) => successorOf(el, gapOf(el, before, was), from));
                 return item;
             });
             for (const el of order) {
@@ -227,14 +199,12 @@ const createTracker = (containerRef, latest) => {
             if (lost && !lost.isConnected) control = null;
             if (!removed.length) return;
 
-            releaseKey?.();
-            releaseKey = ignoreHeldKey();
             // The item that held the control, or the first to go when the control was beside the items and went too.
             const holder = before.findLast((el) => el.contains(lost));
-            const reused = holder && said.length ? reuse(holder, before, said, lost) : null;
+            const reused = holder && said.length ? reuse(holder, before, said, lost, was) : null;
             const held = removed.includes(holder) || reused ? holder : null;
             const item = held ?? (lost && !lost.isConnected ? removed[0] : null);
-            const find = item && (reused ?? (() => successorOf(item, gapOf(item, before), lost)));
+            const find = item && (reused ?? (() => successorOf(item, gapOf(item, before, was), lost)));
             items.forEach(({ part, unbind }) => {
                 part.props = { find: () => find?.() };
                 unbind();
@@ -243,7 +213,10 @@ const createTracker = (containerRef, latest) => {
             // The layer the item opened looks for what takes focus from its trigger.
             successors.set(held ?? lost, find);
             if (reused && document.activeElement === lost) {
-                find()?.focus({ preventScroll: true });
+                const next = find();
+                // The same element now belongs to the next item.
+                if (next === lost) ignoreHeldKeys();
+                next?.focus({ preventScroll: true });
                 return;
             }
             if (item.contains(last)) return;
@@ -252,7 +225,6 @@ const createTracker = (containerRef, latest) => {
             recoverLater(find);
         },
         release() {
-            releaseKey?.();
             for (const { unbind } of bound.values()) unbind();
             bound.clear();
         },
@@ -268,7 +240,8 @@ const createTracker = (containerRef, latest) => {
  * when something else has taken focus. A control beside the items that goes with
  * them, such as a bulk action, hands over in the same way.
  *
- * A key held down removes one item: its repeats do nothing until it is let go.
+ * A key held down removes one item: once focus has moved, its repeats do nothing
+ * until it is let go.
  *
  * `containerRef` is an element that stays while the items come and go, in the
  * component that renders them. `items` is a selector for one item; leave out
@@ -277,11 +250,11 @@ const createTracker = (containerRef, latest) => {
  *
  * - `toward`: `next` (default), or `previous` where removing reads as deleting
  *   a character, as in a row of tags.
- * - `onto`: `same` (default) lands on the same control in that item. `other`
- *   lands on its first control ahead of that one, or its menu, so pressing
- *   again cannot remove it too, else on `name`.
- * - `name`: given an item with no other control, the part that names it. The
- *   item by default. Read with `onto: 'other'` only.
+ * - `onto`: given that item, the part of it to focus. It needs no `tabindex` of
+ *   its own. By default focus lands on the same control, so pressing again acts
+ *   on that item too; name a part that is no control where it must not.
+ *   Focus that was on an item itself goes to that item itself.
+ * - `start`: how many items come before the first one shown, when they are paged.
  * - `reused`: the items have no keys of their own, so an element can go on to
  *   show another item.
  * - `empty`: given the container, the element to focus with no item left. The
@@ -290,8 +263,8 @@ const createTracker = (containerRef, latest) => {
 export const useFocusRecovery = (containerRef, {
     items,
     toward = 'next',
-    onto = 'same',
-    name = (item) => item,
+    onto,
+    start = 0,
     reused = false,
     empty = (container) => container,
 }) => {
@@ -300,15 +273,19 @@ export const useFocusRecovery = (containerRef, {
 
     // Every render: the items may have changed.
     useLayoutEffect(() => {
-        latest.current = { items, toward, onto, name, reused, empty };
+        latest.current = { items, toward, onto, start, reused, empty };
         tracker.sync();
     });
 
     useLayoutEffect(() => {
-        const { onFocusIn, sync } = tracker;
+        const { onKeyDown, onKeyUp, onFocusIn, sync } = tracker;
+        document.addEventListener('keydown', onKeyDown, true);
+        document.addEventListener('keyup', onKeyUp, true);
         document.addEventListener('focusin', onFocusIn);
         lists.add(sync);
         return () => {
+            document.removeEventListener('keydown', onKeyDown, true);
+            document.removeEventListener('keyup', onKeyUp, true);
             document.removeEventListener('focusin', onFocusIn);
             lists.delete(sync);
         };

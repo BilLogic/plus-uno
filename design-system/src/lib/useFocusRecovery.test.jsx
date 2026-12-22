@@ -129,12 +129,45 @@ describe('useFocusRecovery', () => {
     });
 
     it('does nothing for a key still held down after a removal, until it is let go', async () => {
-        await lose('Remove A', <List names={['A', 'B', 'C']} />, <List names={['B', 'C']} />);
+        const view = render(<List names={['A', 'B', 'C']} />);
+        button('Remove A').focus();
+        fireEvent.keyDown(button('Remove A'), { key: 'Enter' });
+        await show(view, <List names={['B', 'C']} />);
         const next = button('Remove B');
         expect(fireEvent.keyDown(next, { key: 'Enter', repeat: true })).toBe(false);
         expect(fireEvent.keyDown(next, { key: 'ArrowDown', repeat: true })).toBe(true);
+        fireEvent.keyDown(next, { key: 'Shift' });
+        fireEvent.keyUp(next, { key: 'Shift' });
+        expect(fireEvent.keyDown(next, { key: 'Enter', repeat: true }), 'another key does not let it go').toBe(false);
         fireEvent.keyUp(next, { key: 'Enter' });
         expect(fireEvent.keyDown(next, { key: 'Enter', repeat: true })).toBe(true);
+    });
+
+    it('leaves a held key alone when the removal moved no focus', async () => {
+        const field = <input aria-label="Find" />;
+        const view = render(<List names={['A', 'B']}>{field}</List>);
+        screen.getByLabelText('Find').focus();
+        fireEvent.keyDown(screen.getByLabelText('Find'), { key: 'Backspace' });
+        await show(view, <List names={['B']}>{field}</List>);
+        expect(fireEvent.keyDown(screen.getByLabelText('Find'), { key: 'Backspace', repeat: true })).toBe(true);
+        const inside = button('Edit B');
+        inside.focus();
+        expect(fireEvent.keyDown(inside, { key: 'Backspace', repeat: true })).toBe(true);
+    });
+
+    it('keeps the lent tabindex while the browser window is away', async () => {
+        await lose('Remove A', <List names={['A']} />, <List names={[]} />);
+        const list = screen.getByTestId('list');
+        // The window blurs: the element hears it and stays the active one.
+        fireEvent.blur(list);
+        expect(list).toHaveAttribute('tabindex', '-1');
+        act(() => list.blur());
+        expect(list).not.toHaveAttribute('tabindex');
+    });
+
+    it('keeps the place in the whole list when the items before it are shown instead', async () => {
+        await lose('Remove C', <List names={['C']} options={{ start: 2 }} />, <List names={['A', 'B']} options={{ start: 0 }} />);
+        expect(button('Remove B')).toHaveFocus();
     });
 
     it('takes the item that filled the gap over the one before it', async () => {
@@ -174,31 +207,21 @@ describe('useFocusRecovery', () => {
         expect(focusSuccessor(trigger)).toBe(button('Remove B'));
     });
 
-    describe('onto other', () => {
-        const options = { onto: 'other', name: (item) => item.firstElementChild };
+    describe('onto', () => {
+        const options = { onto: (item) => item.firstElementChild };
 
-        it('lands on the control ahead of the same one', async () => {
-            await lose('Remove A', <List names={['A', 'B']} options={options} />, <List names={['B']} options={options} />);
-            expect(button('Edit B')).toHaveFocus();
-        });
-
-        it('lands on the name when only the same control, or one after it, is there', async () => {
-            await lose('Edit A', <List names={['A', 'B']} options={options} />, <List names={['B']} options={options} />);
+        it.each(['Remove A', 'Edit A'])('lands on the part it names, never on a control: from %s', async (from) => {
+            await lose(from, <List names={['A', 'B']} options={options} />, <List names={['B']} options={options} />);
             expect(button('B')).toHaveFocus();
             act(() => button('B').blur());
             expect(button('B')).not.toHaveAttribute('tabindex');
         });
-
-        it('trusts no place in a part with another number of controls', async () => {
-            await lose('Remove A', <List names={['A', 'B']} noButtonFor={['B']} options={options} />, <List names={['B']} noButtonFor={['B']} options={options} />);
-            expect(button('B')).toHaveFocus();
-        });
     });
 
     describe('reused elements', () => {
-        const Reused = ({ names, onto = 'other' }) => {
+        const Reused = ({ names }) => {
             const ref = useRef(null);
-            useFocusRecovery(ref, { items: 'li', onto, name: (item) => item.firstElementChild, reused: true });
+            useFocusRecovery(ref, { items: 'li', onto: (item) => item.firstElementChild, reused: true });
             // eslint-disable-next-line react/no-array-index-key
             return <ul ref={ref}>{names.map((name, index) => <li key={index}><span>{name}</span><span><button type="button">{`Remove ${name}`}</button></span></li>)}</ul>;
         };

@@ -7045,6 +7045,7 @@
         "ErrorView",
         "RemoveRows",
         "RemoveRowsAfterModal",
+        "AnswerRequests",
         "RemoveRowsFromMenu",
         "RemoveSelectedRows",
         "RemoveRowsAcrossPages"
@@ -23448,7 +23449,8 @@
         "MotionReduced",
         "RemoveFocusedRow",
         "RemoveRows",
-        "RemoveRowsAfterModal"
+        "RemoveRowsAfterModal",
+        "RemoveRowsAfterPopup"
       ],
       "tokens": [
         "--control-sm",

@@ -368,14 +368,14 @@ const useHoldsFocus = () => {
 /** The rows people can be on: not a message row, not one that is leaving, and not one of a table inside a cell. */
 const BODY_ROWS = ':scope > :is(.plus-table-shell-scroll, .plus-table-scroll) > table > tbody > tr:not([inert], .plus-table-message-row, .plus-table-shell-message-row)';
 
-/** Where focus goes in a row with no control but the one that would remove it. */
-const nameCell = (row) => row.querySelector(':scope > th[scope="row"]') ?? row.cells[0];
+/** The cell that names a row: its row header, or its first cell after the checkbox. */
+const nameCell = (row) => row.querySelector(':scope > th[scope="row"]') ?? row.querySelector(':scope > :not(.plus-dynamic-table-select)');
 
 /** Where focus goes when no row can take it: the empty state, else the region that held the rows. */
 const withoutRows = (container) => container.querySelector('.plus-table-shell-empty, .plus-table-shell-scroll, .plus-table-scroll');
 
-/** A row that goes hands focus to a neighbor, never to the control that would remove that one too. */
-const ROW_RECOVERY = { items: BODY_ROWS, onto: 'other', name: nameCell, empty: withoutRows };
+/** A row that goes hands focus to a neighbor's name cell. Any control there might take that row away too, and the table cannot tell which. */
+const ROW_RECOVERY = { items: BODY_ROWS, onto: nameCell, empty: withoutRows };
 
 /**
  * The table shell the Dynamic and Tree tables draw on: table children (consumers pass their own thead/tbody), a
@@ -403,9 +403,8 @@ const ROW_RECOVERY = { items: BODY_ROWS, onto: 'other', name: nameCell, empty: w
  *   table that fits takes neither.
  * - **Focus.** When the row with focus goes away, focus moves to the
  *   next row, or the previous one at the end, then to the empty state or the
- *   scroll region (`useFocusRecovery`). It lands on the row's first control
- *   ahead of the one that had focus, on its menu, or on its name cell, so
- *   pressing again never removes a second row.
+ *   scroll region (`useFocusRecovery`). It lands on the row's name cell,
+ *   never on a control, so pressing again never removes a second row.
  */
 export const TableShell = ({
     id,
@@ -417,6 +416,7 @@ export const TableShell = ({
     maxHeight,
     tableProps,
     hasRowKeys = true,
+    rowStart = 0,
     className = '',
     style,
     children,
@@ -457,7 +457,7 @@ export const TableShell = ({
     const [holdsFocus, focusProps] = useHoldsFocus();
     const named = (overflows || holdsFocus) && Boolean(tableLabel || tableLabelledBy);
     const shellRef = useRef(null);
-    useFocusRecovery(shellRef, { ...ROW_RECOVERY, reused: !hasRowKeys });
+    useFocusRecovery(shellRef, { ...ROW_RECOVERY, start: rowStart, reused: !hasRowKeys });
 
     return (
         <div ref={shellRef} id={id} className={classes} style={style} {...props}>
@@ -518,6 +518,8 @@ TableShell.propTypes = {
     tableProps: PropTypes.object,
     /** `false` when the rows are keyed by their place, so removing one moves the rest up into its element */
     hasRowKeys: PropTypes.bool,
+    /** How many rows come before the first one shown, when the table is paged */
+    rowStart: PropTypes.number,
     className: PropTypes.string,
     style: PropTypes.object,
     /** Table content slot — pass thead/tbody elements

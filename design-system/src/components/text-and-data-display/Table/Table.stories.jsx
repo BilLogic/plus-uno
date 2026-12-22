@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
-import { nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
+import { removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import Table, { TABLE_KINDS } from './Table';
@@ -342,7 +342,7 @@ const RemovableMembers = ({ asks = false }) => {
     );
 };
 
-const removal = { landing: nameCellOf, whenEmpty: (canvas) => canvas.getByRole('region', { name: 'Members left' }) };
+const removal = { whenEmpty: (canvas) => canvas.getByRole('region', { name: 'Members left' }) };
 
 /** Removing a row by keyboard: focus goes to the next row's name, never its Remove, and to the empty state when the last row goes. */
 export const RemoveRows = { render: () => <RemovableMembers />, play: removeRowsPlay(removal) };

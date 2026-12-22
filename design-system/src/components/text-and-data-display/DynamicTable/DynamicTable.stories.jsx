@@ -1227,14 +1227,13 @@ const RemovableRows = ({ asks = false, inMenu = false }) => {
     );
 };
 
-const editOf = (canvas, name) => canvas.getByRole('button', { name: `Edit ${name}` });
 const emptyBox = (canvas) => canvas.getByRole('region', { name: 'Team members' });
 
-/** Removing a row by keyboard: focus goes to the next row's Edit, never its Remove. The row before takes it at the end, then the empty state. */
+/** Removing a row by keyboard: focus goes to the next row's name, never to one of its controls. The row before takes it at the end, then the empty state. */
 export const RemoveRows = {
     render: () => <RemovableRows />,
     play: async (context) => {
-        await removeRowsPlay({ landing: editOf, whenEmpty: emptyBox })(context);
+        await removeRowsPlay({ whenEmpty: emptyBox })(context);
         const { canvasElement } = context;
         const box = emptyBox(within(canvasElement));
         await expect(getComputedStyle(box).outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
@@ -1246,10 +1245,42 @@ export const RemoveRows = {
 /** The same after a Modal asks first. */
 export const RemoveRowsAfterModal = {
     render: () => <RemovableRows asks />,
-    play: removeRowsPlay({ asks: true, landing: editOf, whenEmpty: emptyBox })
+    play: removeRowsPlay({ asks: true, whenEmpty: emptyBox })
 };
 
-/** Removing a row from its own menu: focus goes to the menu button in the next row, then the empty state. */
+const Requests = () => {
+    const { names, remove } = useRemovable();
+    return (
+        <DynamicTable
+            label="Requests to join"
+            head={actionHead}
+            rows={names.map((name, index) => {
+                const buttons = ['Decline', 'Approve'].map((action) => (
+                    <Button key={action} text={`${action} ${name}`} appearance="subtle" spacing="compact" onClick={() => remove(name)} />
+                ));
+                // Every other row has its buttons the other way around.
+                return { key: name, cells: [{ content: name }, { content: index % 2 ? buttons : buttons.reverse() }] };
+            })}
+        />
+    );
+};
+
+/** Both buttons take the row away, and their order differs from row to row. Focus still lands on neither, so approving one person cannot decline the next. */
+export const AnswerRequests = {
+    render: () => <Requests />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        canvas.getByRole('button', { name: 'Approve Casey Rivera' }).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus());
+        await userEvent.keyboard('{Enter}');
+        await expect(canvas.getAllByRole('button', { name: /^Approve/ })).toHaveLength(3);
+        await userEvent.tab();
+        await expect(document.activeElement, 'the row\'s first control is one Tab away').toHaveAccessibleName(/ Morgan Lee$/);
+    }
+};
+
+/** Removing a row from its own menu: focus goes to the next row's name, then the empty state. */
 export const RemoveRowsFromMenu = {
     render: () => <RemovableRows inMenu />,
     play: async ({ canvasElement }) => {
@@ -1263,13 +1294,13 @@ export const RemoveRowsFromMenu = {
         };
         actions('Casey Rivera').focus();
         await removeFromMenu();
-        await waitFor(() => expect(actions('Morgan Lee')).toHaveFocus());
-        await expect(within(document.body).queryByRole('menu'), 'a held key opens no menu').toBeNull();
-        await removeFromMenu();
-        await waitFor(() => expect(actions('Priya Shah')).toHaveFocus());
-        await removeFromMenu();
-        await waitFor(() => expect(actions('Jordan Blake')).toHaveFocus());
-        await removeFromMenu();
+        for (const name of ['Morgan Lee', 'Priya Shah', 'Jordan Blake']) {
+            await waitFor(() => expect(nameCellOf(canvas, name)).toHaveFocus());
+            await expect(within(document.body).queryByRole('menu'), 'a held key opens no menu').toBeNull();
+            await userEvent.tab();
+            await expect(actions(name), 'the menu is one Tab away').toHaveFocus();
+            await removeFromMenu();
+        }
         await waitFor(() => expect(emptyBox(canvas)).toHaveFocus());
     }
 };
@@ -1307,7 +1338,7 @@ export const RemoveSelectedRows = {
         await userEvent.click(box('Morgan Lee'));
         canvas.getByRole('button', { name: 'Remove selected' }).focus();
         await userEvent.keyboard('{Enter}');
-        await waitFor(() => expect(box('Priya Shah')).toHaveFocus());
+        await waitFor(() => expect(nameCellOf(canvas, 'Priya Shah'), 'the name, not the checkbox').toHaveFocus());
         await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all rows' }));
         canvas.getByRole('button', { name: 'Remove selected' }).focus();
         await userEvent.keyboard('{Enter}');
@@ -1327,7 +1358,7 @@ const PagedRemovable = () => {
     );
 };
 
-/** Removing the last row of a page: focus goes to the row that fills its place, and to the page before when the page is gone. */
+/** Removing the last row of a page: focus goes to the row that fills its place, and to the last row of the page before when the page is gone. */
 export const RemoveRowsAcrossPages = {
     render: () => <PagedRemovable />,
     play: async ({ canvasElement }) => {
@@ -1347,8 +1378,6 @@ export const RemoveRowsAcrossPages = {
         await removeByKey('Dee');
         await expectHeld('Eli');
         await removeByKey('Eli');
-        await waitFor(() => expect(canvasElement.querySelector('tbody').contains(document.activeElement)).toBe(true));
-        await new Promise((done) => { setTimeout(done, 900); });
-        await expect(canvasElement.querySelector('tbody').contains(document.activeElement), 'focus stays in the page before').toBe(true);
+        await expectHeld('Cam');
     }
 };
