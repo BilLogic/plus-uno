@@ -41,7 +41,7 @@ underneath wherever it has the behavior. Take the first that fits:
    following the skill's `references/create-component.md`. Name the gap in the
    PR or the artifact manifest.
 
-A piece built on path 2 or 3 stays beside its first user. On its second use,
+A piece built on path 2 or 3 stays beside its first user. When a second screen needs it,
 propose it for the design system; Bill approves the move
 (`docs/engineering/local-components.md`, rung 4).
 
@@ -204,7 +204,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Filter content | `FilterButton`, `FilterMenu` |
 | Type text, a number or a password | `TextField`, `TextArea` |
 | Search with suggestions | `SearchField` |
-| Edit text where it is read | `InlineEdit` |
+| Edit text where it is read | `InlineEdit` for one line, `TextArea` with `appearance="subtle"` for more |
 | Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
 | Enter several values as tags | `TagInput` |
 | Enter a one-time code | `OneTimeCode` |
