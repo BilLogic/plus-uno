@@ -697,7 +697,7 @@ export const FooterWrapsAtPhoneWidth = {
         <div data-testid="column" style={{ inlineSize: 'calc(var(--card-min-width-md) * 1.2)' }}>
             <TableShell footer={(
                 <TableFooter range="1–10 of 340 students">
-                    <Pagination currentPage={1} totalPages={34} onPageChange={() => {}} />
+                    <Pagination page={1} pageCount={34} onPageChange={() => {}} />
                 </TableFooter>
             )}
             >

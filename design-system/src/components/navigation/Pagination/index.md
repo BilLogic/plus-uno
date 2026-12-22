@@ -2,7 +2,7 @@
 
 # Pagination
 
-A numbered page trail with Previous and Next controls. It shows a window of pages around the current one and always keeps the first and last reachable.
+A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last.
 
 Also asked as: paging, pager, next page, page numbers.
 
@@ -12,7 +12,7 @@ Also asked as: paging, pager, next page, page numbers.
 
 **Source:** `design-system/src/components/navigation/Pagination/Pagination.jsx`
 
-**Stories:** `design-system/src/components/navigation/Pagination/Pagination.stories.jsx` — Content, Spacing, InteractionStates, Overview, Interactive, Accessibility, Rest, Hovered, Pressed, Focused, Current, Disabled, OuterHeight
+**Stories:** `design-system/src/components/navigation/Pagination/Pagination.stories.jsx` — Content, Spacing, InteractionStates, Overview, Interactive, Accessibility, Rest, Hovered, Pressed, Focused, Current, Disabled, OuterHeight, StepsInPlace
 
 **Storybook page:** `design-system/src/components/navigation/Pagination/Pagination.mdx`
 
@@ -22,15 +22,16 @@ Also asked as: paging, pager, next page, page numbers.
 
 Use `Pagination` when a list is split into numbered pages and the user needs to
 move between them or jump to a known one — admin tables of sessions, students,
-tutors. It is fully controlled: `currentPage` and `totalPages` are required, and
-every click calls `onPageChange` with the target page. It holds no state.
+tutors. Pass `page` and `onPageChange` to hold the page yourself, or
+`defaultPage` to let the row hold its own. `pageCount` is required.
 
 Reach for it to page through results too many for one screen: a table's rows,
 a search's matches, a long history. A continuously loading feed takes no pages, so it takes no `Pagination`.
 
-The window of numbers is computed for you. `max` (default `5`) centers the
-window on the current page, and first and last pages are pinned with an ellipsis
-whenever the window does not reach them.
+The numbers are computed for you: the current page, one page either side, and
+the first and last page, with an ellipsis for each gap. The row keeps its length
+on every page, so Previous and Next hold their places and people can press
+either one repeatedly.
 
 ## Motion
 
@@ -47,15 +48,15 @@ Pagination reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Pass both `currentPage` and `onPageChange`. {#pass-both-currentpage-and-onpagechange}
+### Pass `onPageChange` with `page`. {#pass-onpagechange-with-page}
 
 ```jsx
-// Incorrect — nothing happens on click. The component never tracks a page of
-// its own, and without onPageChange a click changes nothing.
-<Pagination currentPage={1} totalPages={12} />
+// Incorrect — nothing happens on click. With `page` the caller holds the page,
+// and without onPageChange a click changes nothing.
+<Pagination page={1} pageCount={12} />
 
 // Correct.
-<Pagination currentPage={page} totalPages={12} onPageChange={setPage} />
+<Pagination page={page} pageCount={12} onPageChange={setPage} />
 ```
 
 ### Use `navigator="text"` to show visible Previous and Next labels. {#use-navigator-text-to-show-visible-previous-and-next-labels}
@@ -63,12 +64,12 @@ Pagination reads these motion tokens and no literal duration or curve.
 ```jsx
 // Incorrect — in the default `icon` navigator, previousLabel and nextLabel are used only
 // as the arrows' accessible names, so these strings are never visible.
-<Pagination currentPage={page} totalPages={9} onPageChange={setPage}
+<Pagination page={page} pageCount={9} onPageChange={setPage}
             previousLabel="Back a page" nextLabel="On a page" />
 
 // Correct — navigator="text" renders the words; otherwise leave the defaults, which
 // already label the arrows "Previous" and "Next".
-<Pagination currentPage={page} totalPages={9} onPageChange={setPage} navigator="text" />
+<Pagination page={page} pageCount={9} onPageChange={setPage} navigator="text" />
 ```
 
 ### Name the navigation when there is more than one on the page. {#name-the-navigation-when-there-is-more-than-one-on-the-page}
@@ -76,30 +77,23 @@ Pagination reads these motion tokens and no literal duration or curve.
 ```jsx
 // Incorrect — two paginated tables produce two landmarks both called
 // "Page navigation", the component's default.
-<Pagination currentPage={p1} totalPages={4} onPageChange={setP1} />
-<Pagination currentPage={p2} totalPages={7} onPageChange={setP2} />
+<Pagination page={p1} pageCount={4} onPageChange={setP1} />
+<Pagination page={p2} pageCount={7} onPageChange={setP2} />
 
 // Correct.
-<Pagination label="Sessions pages" currentPage={p1} totalPages={4} onPageChange={setP1} />
-<Pagination label="Students pages" currentPage={p2} totalPages={7} onPageChange={setP2} />
+<Pagination label="Sessions pages" page={p1} pageCount={4} onPageChange={setP1} />
+<Pagination label="Students pages" page={p2} pageCount={7} onPageChange={setP2} />
 ```
 
 Do: Each navigation landmark has its own name.
 Don't: Two landmarks with the default name are indistinguishable to a screen reader.
 
-### Show a window, not every page. {#show-a-window-not-every-page}
-
-`max` keeps the row short. Page one and the last page stay reachable with an ellipsis between, so a long list never pushes the controls off the screen.
-
-Do: A window of five pages, with the first and last pinned.
-Don't: Every page in the row pushes the controls wide.
-
 ### Say how many pages there are. {#say-how-many-pages-there-are}
 
-When the total matters, such as a table of sessions, show it beside the pagination. The row alone only shows a window.
+When the total matters, such as a table of sessions, show it beside the pagination. The row alone shows only some of the pages.
 
 Do: The total beside the row.
-Don't: Only a window of numbers, with no total.
+Don't: Only some of the numbers, with no total.
 
 ## Accessibility
 
@@ -109,9 +103,10 @@ Don't: Only a window of numbers, with no total.
 - **Every page has a name.** Each page button is labeled "Page 3", "Page 4", so
   a screen reader never reads a bare number. Naming the `nav` says which list
   the pages belong to.
-- **Parts are buttons.** `Pagination.Page` and `Pagination.Navigator` are
-  `button` elements: Tab reaches each, Enter and Space activate it, and none
-  follows a link.
+- **Parts are buttons.** Tab reaches each page, Previous and Next; Enter and
+  Space press it, and none follows a link.
+- **Focus stays put.** A pressed page, Previous or Next keeps focus while the
+  numbers move around it.
 - **A disabled Navigator stays reachable.** At the first or last page the
   Previous or Next control keeps its tab stop and carries `aria-disabled="true"`;
   activating it does nothing. It is announced as unavailable rather than
@@ -122,7 +117,7 @@ Don't: Only a window of numbers, with no total.
   shareable, render your own anchors with real URLs.
 - **Focus is a ring inside the segment** (`--focus-ring-width`), and the current page keeps an
   outline in forced-colors mode.
-- **Agents.** Reads `page` and `pageCount` and navigates via `setPage`, `next`, and `previous`.
+- **Agents.** Reads `page` and moves with `setPage`, `next`, `previous`, `first` and `last`.
 
 ## Related
 
@@ -135,7 +130,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Side
 
 1. **Navigator.** Previous and Next, as a caret alone (named by its label) or as the label text.
 2. **Page.** A numbered button; the current one is selected.
-3. **Gap.** An ellipsis where the window skips pages; hidden from assistive technology.
+3. **Gap.** An ellipsis where the row skips pages; hidden from assistive technology.
 4. **Pill.** One bordered, fully rounded row holding every segment, divided by a hairline.
 
 ### States
@@ -176,12 +171,12 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Side
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `currentPage` | number (required) | — | Current active page |
-| `totalPages` | number (required) | — | Total number of pages |
-| `onPageChange` | func | — | Called with the page number to move to. |
+| `page` | number | — | The current page, from 1 |
+| `defaultPage` | number | — | The page it starts on when `page` is not passed |
+| `pageCount` | number (required) | — | How many pages there are |
+| `onPageChange` | func | — | Called with the page to move to and ui-sdk's `details`; `details.cancel()` keeps the page. |
 | `navigator` | enum | `'icon'` | Previous and Next as a caret (icon) or as their labels (text) |
 | `spacing` | enum | `'default'` | Row height: default is 32, compact is 24 |
-| `max` | number | `5` | Maximum number of visible page numbers |
 | `previousLabel` | string | `'Previous'` | Accessible name of the Previous control. |
 | `nextLabel` | string | `'Next'` | Accessible name of the Next control. |
 | `label` | string | `'Page navigation'` | Accessible label of the navigation region. |
@@ -196,35 +191,9 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Side
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-## Sub-components
-
-### `Pagination.Page`
-
-Implemented as `PaginationPage`.
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `page` | number (required) | — | The page number, shown as the button text and passed to `onSelect`. |
-| `isCurrent` | bool | — | Marks the current page: sets `aria-current="page"` and the current styling. |
-| `onSelect` | func | — | Called with the page number when the button is pressed. |
-| `label` | string | — | Accessible name; the number alone when omitted. |
-
-### `Pagination.Navigator`
-
-Implemented as `PaginationNavigator`.
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `direction` | enum (required) | — | `previous` draws a left caret and `next` a right caret. |
-| `navigator` | enum | — | `icon` shows a caret named by `label`; `text` shows `label` as visible text. |
-| `label` | string (required) | — | The control's name: its accessible name with `icon`, its visible text with `text`. |
-| `disabled` | bool | — | Keeps the control in the tab order with `aria-disabled`, and pressing it does nothing. |
-| `onSelect` | func | — | Called with no arguments when the control is pressed and not disabled. |
-
 ## Behavior
 
-No ui-sdk component of its own, agent layer only. Composes: `Icon`.
-Agent layer `pagination`: state `page`, `pageCount`; actions `setPage`, `next`, `previous`.
+ui-sdk: `react/pagination`. Composes: `Icon`.
 Events: `onPageChange`.
 
 ## Tokens touched

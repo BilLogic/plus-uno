@@ -10,7 +10,7 @@ import Pagination from './Pagination';
  * WHY THIS FILE EXISTS (#209). `Tabs` (11 files) and `Pagination` (13) are
  * the two navigation components with measured usage, and both are pure
  * controlled widgets: neither holds the answer. `Tabs` takes `value` and
- * reports through `onValueChange`; `Pagination` takes `currentPage` and reports
+ * reports through `onValueChange`; `Pagination` takes `page` and reports
  * through `onPageChange`. The component's whole job is the callback — which
  * means the component's whole job is invisible to a render assertion. A tab
  * strip whose `onValueChange` never fires renders the same tab strip.
@@ -150,9 +150,8 @@ TabSelection.play = async ({ canvasElement }) => {
 /**
  * Page numbers, Previous and Next all report the page they land on.
  *
- * Twenty pages rather than five so the windowing is exercised too: first and
- * last stay reachable behind an ellipsis, which is the only reason `max`
- * exists and is otherwise asserted nowhere.
+ * Twenty pages rather than five so the row has gaps: the first and last page
+ * stay reachable behind an ellipsis.
  */
 export const PageSelection = () => {
     const [page, setPage] = useState(1);
@@ -163,8 +162,8 @@ export const PageSelection = () => {
             <Pagination
                 id="pts-pages"
                 navigator="text"
-                currentPage={page}
-                totalPages={20}
+                page={page}
+                pageCount={20}
                 onPageChange={(next) => {
                     setLog((prev) => [...prev, next]);
                     setPage(next);
@@ -215,7 +214,7 @@ PageSelection.play = async ({ canvasElement }) => {
     await expect(log).toHaveTextContent(/^3,4,3,20,19$/);
 
     // Previous and Next are separate items from the pages they point at: on
-    // page 19 of 20, `currentPage + 1` is 20 and `currentPage - 1` is 18, and
+    // page 19 of 20, Next goes to 20 and Previous to 18, and
     // both numbers are also pages in the same list. Exactly one control holds
     // `aria-current`, the current page.
     const current = canvasElement.querySelectorAll('[aria-current="page"]');

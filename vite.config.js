@@ -179,6 +179,7 @@ export default defineConfig({
             '@ui-sdk/react/navigation-menu',
             '@ui-sdk/react/number-input',
             '@ui-sdk/react/otp-input',
+            '@ui-sdk/react/pagination',
             '@ui-sdk/react/password-input',
             '@ui-sdk/react/popover',
             '@ui-sdk/react/primitive',
