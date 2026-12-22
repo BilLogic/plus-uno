@@ -7,7 +7,6 @@ import {
   filterMotionLibrary,
   motionEventsOf,
   motionFamilyOf,
-  motionLibraryOf,
   motionLibraryTableOf,
   motionLineOf,
   motionRowOf,
@@ -15,6 +14,7 @@ import {
   motionVarOf,
   soundTextOf,
 } from './motion-docs.mjs';
+import { motionLibraryOf } from './motion-library.mjs';
 
 const row = {
   name: 'Widget',

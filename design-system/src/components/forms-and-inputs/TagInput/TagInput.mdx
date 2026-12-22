@@ -409,7 +409,7 @@ No blank line is drawn under the last row, and past its maximum height the field
   each say the row and its position through ui-sdk's live region, such as "Dropped Design judgment at position 3 of 4.".
 - **The menu takes focus and gives it back.** Opening it moves focus to the
   name field, and arrow keys move real focus into the list. Closing it returns focus to the "…".
-- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `deleteOption`, `changeOptionColor`, and `moveOption` actions.
+- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, and `moveOption` actions. Deleting an option is not one of them: it goes through the option's menu, where an agent is refused Delete because a person presses it. `data-agent-confirm` on the field refuses every change to it.
 
 </div>
 

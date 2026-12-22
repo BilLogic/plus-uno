@@ -109,7 +109,11 @@ const CallOffModal = ({
                 showCloseButton={false}
                 headerActions={<CloseButton label="Close" onClick={onClose} />}
                 secondaryButton={{ text: 'Keep session', onClick: onClose }}
-                primaryButton={{ text: SEND_TEXT[mode], onClick: send }}
+                primaryButton={{
+                    text: SEND_TEXT[mode],
+                    onClick: send,
+                    'data-agent-confirm': mode === 'swap' ? 'Asks other tutors to swap' : `Calls off the session and tells ${supervisor}`,
+                }}
             >
                 <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                     {late ? (

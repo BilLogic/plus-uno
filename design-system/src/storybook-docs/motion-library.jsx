@@ -19,8 +19,8 @@ import {
     MOTION_TIERS,
     MOTION_TRANSITIONS,
     filterMotionLibrary,
-    motionLibraryOf,
 } from '../../../scripts/lib/tokens/motion-docs.mjs';
+import { motionLibraryOf } from '../../../scripts/lib/tokens/motion-library.mjs';
 import { MotionDemo } from './illustrations/motion.jsx';
 import {
     COMPONENT_SUBJECTS,

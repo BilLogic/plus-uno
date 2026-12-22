@@ -128,7 +128,7 @@ export const NoShowFlowBody = ({
             header={pageHeader}
             actionsLabel="Missed session actions"
             leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
-            actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} />}
+            actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} data-agent-confirm={`Sends your explanation to ${supervisor}`} />}
             overlay={sent ? <SentConfirmation supervisor={supervisor} onLeave={leave} /> : null}
         >
             <NoShowModal

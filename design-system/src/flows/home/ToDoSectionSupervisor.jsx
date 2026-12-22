@@ -23,6 +23,15 @@ import {
 
 export const PART_PATTERNS = ['Filtering', 'Common actions'];
 
+/** The row actions that decide a request or message tutors, each with what it does: an agent needs a person for these. */
+const ACTION_CONFIRMS = {
+    excuse: 'Excuses the call-off',
+    unexcused: 'Marks the call-off Unexcused',
+    approve: 'Approves the request',
+    decline: 'Declines the request',
+    'remind-slack': 'Messages the tutors on Slack',
+};
+
 /**
  * To do section (Supervisor): the supervisor's list of decisions and jobs, each row ending in the action that settles it.
  * Kind filters the list and shows a count per kind in its menu.
@@ -123,6 +132,7 @@ const ToDoSectionSupervisor = ({
                                 key={act.value}
                                 appearance={act.appearance || 'default'}
                                 onClick={() => onAction?.(act.value, item)}
+                                data-agent-confirm={ACTION_CONFIRMS[act.value]}
                             >
                                 {act.label}
                             </Button>

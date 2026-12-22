@@ -150,7 +150,7 @@ No blank line is drawn under the last row, and past its maximum height the field
   each say the row and its position through ui-sdk's live region, such as "Dropped Design judgment at position 3 of 4.".
 - **The menu takes focus and gives it back.** Opening it moves focus to the
   name field, and arrow keys move real focus into the list. Closing it returns focus to the "…".
-- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `deleteOption`, `changeOptionColor`, and `moveOption` actions.
+- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, and `moveOption` actions. Deleting an option is not one of them: it goes through the option's menu, where an agent is refused Delete because a person presses it. `data-agent-confirm` on the field refuses every change to it.
 
 ## Related
 
@@ -263,6 +263,7 @@ The tags take Tag's own tokens.
 | `onReorder` | func | — | `(fromIndex, toIndex)`: an option was moved by its handle, by drag or by the keyboard. Both are places in `options`; move the option there. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
+| `data-agent-confirm` | string | — | What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good. |
 
 ## Variants
 
@@ -275,7 +276,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `core`, `react/combobox`, `react/field`, `react/listbox`, `react/popover`, `react/primitive`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
-Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `deleteOption`, `changeOptionColor`, `moveOption`.
+Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, `moveOption`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onChange`, `onRename`, `onDelete`, `onColorChange`, `onReorder`.
 

@@ -18,7 +18,7 @@
  * its seconds. Four rules decided the set:
  *
  *   1. No member that another member already runs. `check:agent` is itself a
- *      composite of seven generators (`scripts/generate-agent.js`), so
+ *      composite of generators (`scripts/generate-agent.js`), so
  *      `check:component-docs`, `check:index`, `check:component-registry`,
  *      `check:token-registry` and `check:knowledge-audit` are its steps, not
  *      peers. Listing them twice would double the runtime and split the report.
@@ -61,7 +61,7 @@
  * A CHECK RETURNS FINDINGS INSTEAD OF EXITING (#509). A registry row carrying a
  * `module` exports `run(ctx) => Finding[]`; this runner calls it in-process and
  * renders one banner (`scripts/lib/findings.mjs`). The rows that cannot answer
- * that interface — a browser suite, `tsc`, a test runner, the seven-generator
+ * that interface — a browser suite, `tsc`, a test runner, the generator
  * composite `check:agent` — declare `kind: 'spawn'` and the reason, and are run
  * as `npm run <name>` and read by exit code. Those are the only two kinds:
  * "legacy" was a row that declared nothing and got spawned on a guess, and it
@@ -101,6 +101,7 @@ import { fileURLToPath } from 'node:url';
 
 import { CHECKS, EXCLUDED, triggersOf } from './checks.registry.mjs';
 import { ORPHAN_REMEDY, exitDrained, orphansInRepo, runAll } from './harness-runner.mjs';
+import { REFRESH, recordsBehind } from './lib/generated-files.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -165,7 +166,9 @@ if (!failures.length) {
 
 for (const failure of failures) {
   console.error(`\n${'─'.repeat(72)}\n✗ ${failure.name}   (${failure.invocation})`);
-  console.error(`  guards: ${failure.guards}\n`);
+  console.error(`  guards: ${failure.guards}`);
+  if (recordsBehind(failure.name).length) console.error(`  a stale file here: \`${REFRESH}\`, then commit`);
+  console.error('');
   console.error(failure.output || '  (the sub-check exited non-zero without output)');
 }
 
@@ -173,11 +176,7 @@ console.error(
   `\n${'─'.repeat(72)}\n` +
     `✗ check:harness — ${failures.length} of ${total} sub-checks FAILED in ${elapsed}s: ` +
     failures.map((f) => f.name).join(', ') +
-    '\n\n  -> Fix each one above, then re-run `npm run check:harness`. When a generated' +
-    '\n     artifact is stale, the fix is to regenerate and commit it:' +
-    '\n       npm run generate:agent' +
-    '\n       npm run generate:index' +
-    '\n       npm run generate:check-registry' +
-    '\n       npm --prefix agents/uno-bot run bundle:harness',
+    '\n\n  -> Fix each one above, then re-run `npm run check:harness`. Every stale generated' +
+    `\n     file has one fix: \`${REFRESH}\`, then commit what it wrote.`,
 );
 await exitDrained(1);

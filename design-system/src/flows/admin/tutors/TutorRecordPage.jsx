@@ -551,6 +551,7 @@ export const TutorRecordPageBody = ({
                                                                     text={hasSaveFailed ? 'Try again' : 'Save and update'}
                                                                     onClick={handleSaveProfile}
                                                                     isLoading={isSaving}
+                                                                    data-agent-confirm={`Changes ${tutor.name}’s profile`}
                                                                 />
                                                                 <Button
                                                                     appearance="default"
@@ -725,6 +726,7 @@ export const TutorRecordPageBody = ({
                                     text={isRemoveFailed ? 'Try again' : 'Remove tutor'}
                                     onClick={handleConfirmRemove}
                                     isLoading={isRemoving}
+                                    data-agent-confirm={`Removes ${tutor.name} from PLUS`}
                                 />
                             </FooterActions>
                         )}
