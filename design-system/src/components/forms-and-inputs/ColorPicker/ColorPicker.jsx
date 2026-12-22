@@ -263,13 +263,7 @@ function ColorPicker({
                                             id={`${fieldId}-hex`}
                                             className="plus-field__control plus-color-picker__hex"
                                             onKeyDownCapture={(event) => {
-                                                if (event.key !== 'Enter') return;
-                                                // ui-sdk would read a word its input method has not finished.
-                                                if (isComposing(event)) {
-                                                    event.stopPropagation();
-                                                } else {
-                                                    announceInvalidText(event.currentTarget.value);
-                                                }
+                                                if (event.key === 'Enter' && !isComposing(event)) announceInvalidText(event.currentTarget.value);
                                             }}
                                             onBlurCapture={(event) => {
                                                 announceInvalidText(event.currentTarget.value);

@@ -37,7 +37,6 @@ const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)'
 
 const bodyOf = (canvasElement) => within(canvasElement.ownerDocument.body);
 const tagsIn = (canvas, label) => within(canvas.getByRole('list', { name: `Selected: ${label}` }));
-/** The field's own live region. Each Tag carries one too, for its saving state. */
 
 /** Typing filters the list and highlights the first match; Enter picks it. */
 export const TypingFilters = () => (

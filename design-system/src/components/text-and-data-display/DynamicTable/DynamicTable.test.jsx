@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { prepareAnnouncements } from '@ui-sdk/core';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DynamicTable, EmptyState } from '@/components';
@@ -453,19 +454,69 @@ describe('DynamicTable sticky header and frozen column', () => {
 });
 
 describe('DynamicTable announcements and highlights', () => {
-    it('announces the first selection, and nothing the page cancels', async () => {
-        const { unmount } = render(<DynamicTable head={head} rows={rows} isSelectable />);
-        fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
-        await waitFor(() => expect(heard()).toBe('1 selected'));
-        unmount();
+    const settled = () => new Promise((resolve) => { setTimeout(resolve, 200); });
+    /** Every message the shared announcer gets from here on. */
+    const listen = async () => {
+        // An earlier test's last message can still be on its way.
+        await settled();
+        prepareAnnouncements(document);
+        const region = document.querySelector('[data-ui-sdk-announcer][aria-live="polite"]');
+        const said = [];
+        const watch = new MutationObserver(() => { if (region.textContent) said.push(region.textContent); });
+        watch.observe(region, { childList: true });
+        return said;
+    };
+    const box = (n) => screen.getByRole('checkbox', { name: `Select row ${n}` });
+    const keysOf = (count) => people.slice(0, count).map(([name]) => name);
+    const Page = ({ start = [], choose = (keys) => keys }) => {
+        const [keys, setKeys] = useState(start);
+        return (
+            <>
+                <button type="button" onClick={() => setKeys(keysOf(3))}>Select three</button>
+                <button type="button" onClick={() => setKeys((all) => all.slice(0, 1))}>Search</button>
+                <DynamicTable head={head} rows={rows} isSelectable selectedRowKeys={keys} onSelectionChange={(next) => setKeys(choose(next))} />
+            </>
+        );
+    };
+
+    it('announces one press once, and says nothing when the table first draws or empties', async () => {
+        const said = await listen();
+        render(<DynamicTable head={head} rows={rows} isSelectable defaultSelectedRowKeys={keysOf(1)} />);
+        await settled();
+        expect(said).toEqual([]);
+        fireEvent.click(box(2));
+        await settled();
+        expect(said).toEqual(['2 selected']);
+        fireEvent.click(box(1));
+        fireEvent.click(box(2));
+        await settled();
+        expect(said).not.toContain('0 selected');
+    });
+
+    it('says nothing for a change the page cancels', async () => {
         render(<DynamicTable head={head} rows={rows} isSelectable onSelectionChange={(_, details) => details.cancel()} />);
-        const said = vi.fn();
-        const watch = new MutationObserver(said);
-        watch.observe(document.querySelector('[data-ui-sdk-announcer][aria-live="polite"]'), { childList: true });
-        fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
-        await new Promise((resolve) => { setTimeout(resolve, 150); });
-        expect(said).not.toHaveBeenCalled();
-        watch.disconnect();
+        const said = await listen();
+        fireEvent.click(box(1));
+        await settled();
+        expect(said).toEqual([]);
+    });
+
+    it('announces the selection the page kept, not the one asked for', async () => {
+        render(<Page start={keysOf(3)} choose={(keys) => keys.slice(0, 1)} />);
+        const said = await listen();
+        fireEvent.click(box(1));
+        await settled();
+        expect(said).toEqual(['1 selected']);
+    });
+
+    it('announces a selection the page itself makes or trims', async () => {
+        render(<Page />);
+        const said = await listen();
+        fireEvent.click(screen.getByRole('button', { name: 'Select three' }));
+        await settled();
+        fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+        await settled();
+        expect(said).toEqual(['3 selected', '1 selected']);
     });
 
     it('highlights a list of rows', () => {

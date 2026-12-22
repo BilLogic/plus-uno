@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import EmptyState from '@/components/messaging/EmptyState';
@@ -265,9 +265,7 @@ const DynamicTable = ({
     const onSelectedChange = (keys, details) => {
         const next = keys.map(originalKey);
         if (onSelectionChange) onSelectionChange(next, details);
-        if (details.canceled) return;
-        if (!selectionControlled) setOwnSelection(next);
-        if (next.length > 0) announce(`${next.length} selected`);
+        if (!selectionControlled && !details.canceled) setOwnSelection(next);
     };
     const onSortChange = ({ key, order }, details) => {
         const next = { key: headCellKey(key), sortOrder: order };
@@ -282,6 +280,15 @@ const DynamicTable = ({
         if (onColumnWidthsChange) onColumnWidthsChange(next, details);
         if (!widthsControlled && !details.canceled) setOwnWidths(next);
     };
+
+    // Said once the count has changed, so it is the count the page kept: a page can trim what was asked for, or select rows itself.
+    const selectedCount = isSelectable ? selected.length : 0;
+    const lastCount = useRef(selectedCount);
+    useEffect(() => {
+        if (lastCount.current === selectedCount) return;
+        lastCount.current = selectedCount;
+        if (selectedCount > 0) announce(`${selectedCount} selected`);
+    }, [selectedCount]);
 
     const bodyState = deriveState(state, isLoading, rows.length);
 
