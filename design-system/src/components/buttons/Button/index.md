@@ -8,7 +8,7 @@ Also asked as: cta, submit.
 
 **Import:** `import { Button } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Modal (`ds guide modal`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
+**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +3 more
 
