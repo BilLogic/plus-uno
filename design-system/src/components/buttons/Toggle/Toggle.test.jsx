@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { Toggle, ToggleGroup } from '@/components';
 
 afterEach(() => {
@@ -127,5 +128,57 @@ describe('ToggleGroup', () => {
         await user.click(button('Bold'));
         expect(pressed()).toEqual([]);
         expect(button('Bold')).toHaveAttribute('aria-disabled', 'true');
+    });
+});
+
+describe('An agent on a Toggle and a ToggleGroup', () => {
+    const run = (agent, ref, action, value) => agent.act({ steps: [{ ref, action, args: [value] }] });
+    const shared = (agent, label) => agent.snapshot().find((item) => item.label === label);
+
+    it('presses a Toggle by its name, an icon-only one too, and is refused while disabled', async () => {
+        const agent = createAgent();
+        const onPressedChange = vi.fn();
+        render(
+            <>
+                <Toggle text="Pin" onPressedChange={onPressedChange} />
+                <Toggle iconBefore="star" aria-label="Favorite" />
+                <Toggle text="Off limits" disabled />
+            </>,
+        );
+        expect(agent.snapshot().every((item) => item.label)).toBe(true);
+        expect(shared(agent, 'Pin')).toMatchObject({ component: 'toggle', pressed: false });
+
+        expect((await run(agent, 'Pin', 'setPressed', true)).ok).toBe(true);
+        expect(onPressedChange).toHaveBeenLastCalledWith(true, expect.objectContaining({ source: 'agent' }));
+        expect(button('Pin')).toHaveAttribute('aria-pressed', 'true');
+        expect((await run(agent, 'Favorite', 'setPressed', true)).ok).toBe(true);
+        expect(button('Favorite')).toHaveAttribute('aria-pressed', 'true');
+
+        expect((await run(agent, 'Off limits', 'setPressed', true)).ok).toBe(false);
+        expect(button('Off limits')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('sets a ToggleGroup by its values, and needs a person where the group is marked', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        render(
+            <>
+                <ToggleGroup label="Text format" multiple onValueChange={onValueChange}>
+                    <Toggle value="bold" text="Bold" />
+                    <Toggle value="italic" text="Italic" />
+                </ToggleGroup>
+                <ToggleGroup label="Rating" data-agent-confirm="Rates this answer">
+                    <Toggle value="good" text="Good" />
+                </ToggleGroup>
+            </>,
+        );
+        expect(agent.snapshot().every((item) => item.label)).toBe(true);
+        expect((await run(agent, 'Text format', 'setValue', ['bold', 'italic'])).ok).toBe(true);
+        expect(onValueChange).toHaveBeenLastCalledWith(['bold', 'italic'], expect.anything());
+        expect(pressed()).toEqual(['Bold', 'Italic']);
+
+        const refused = await run(agent, 'Rating', 'setValue', ['good']);
+        expect(JSON.stringify(refused)).toContain('Needs a person');
+        expect(pressed()).toEqual(['Bold', 'Italic']);
     });
 });
