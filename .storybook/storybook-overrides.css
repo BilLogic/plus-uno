@@ -249,6 +249,18 @@ body,
     font-family: var(--type-family-code) !important;
 }
 
+/* A CodeBlock on a docs page keeps its own text style and outline: Storybook resets every `pre`, sets a font on every `span`, and the `pre` rule below is for Storybook's own source blocks. */
+.sbdocs pre.plus-code-block {
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--card-radius);
+    font: var(--body-default);
+    font-family: var(--type-family-code);
+}
+
+.sbdocs pre.plus-code-block span {
+    font: inherit;
+}
+
 /* A code block scrolls inside its own box instead of widening the page. */
 .sbdocs .docblock-source,
 .sbdocs pre:not(:where(.docs-story *, .sb-ds-dodont-card *)) {

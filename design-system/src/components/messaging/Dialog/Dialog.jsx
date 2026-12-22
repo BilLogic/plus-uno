@@ -1,4 +1,4 @@
-import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import Button from '@/components/buttons/Button';
 import CloseButton from '@/components/buttons/CloseButton';
@@ -7,6 +7,7 @@ import Skeleton from '@/components/progress-and-loading/Skeleton';
 import Tabs from '@/components/navigation/Tabs';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import { ScrollRegion } from '@/lib/ScrollRegion';
+import DialogStep, { DialogStepContext } from './DialogStep';
 // The body scrolls on the system's own thin scrollbar.
 import '@/components/utilities/ScrollBar/ScrollBar.scss';
 import './Dialog.scss';
@@ -124,11 +125,19 @@ const Dialog = React.forwardRef(({
     const titleId = `${reactId}-title`;
     const descriptionId = `${reactId}-description`;
     const bodyRef = useRef(null);
+    const step = useContext(DialogStepContext);
+    const isAsking = Boolean(step);
     const tabState = useDialogTabs(tabs, { activeTab, defaultActiveTab, onTabChange });
 
     useLayoutEffect(() => {
         if (bodyRef.current) bodyRef.current.scrollTop = 0;
     }, [tabState?.current]);
+
+    // A hidden body forgets how far it was scrolled.
+    const scrolledTo = useRef(0);
+    useLayoutEffect(() => {
+        if (!isAsking && bodyRef.current && scrolledTo.current) bodyRef.current.scrollTop = scrolledTo.current;
+    }, [isAsking]);
 
     const hasFooter = showBottomButtons && Boolean(footer || primaryButton || secondaryButton);
     const bodyOnly = !header && !title && !description && !headerActions && !tabState && !showBottomButtons;
@@ -137,7 +146,7 @@ const Dialog = React.forwardRef(({
         'plus-dialog',
         DIALOG_WIDTHS.includes(width) ? `plus-dialog-width-${width}` : '',
         `plus-dialog-height-${height}`,
-        bodyOnly ? 'plus-dialog-body-only' : '',
+        bodyOnly && !isAsking ? 'plus-dialog-body-only' : '',
         className,
         rest.className,
     ].filter(Boolean).join(' ');
@@ -151,6 +160,8 @@ const Dialog = React.forwardRef(({
     const tabId = (key) => `${reactId}-tab-${tabs.findIndex((tab) => tab.key === key)}`;
     const panelId = `${reactId}-panel`;
 
+    const stepTitleId = `${reactId}-step-title`;
+    const stepTextId = `${reactId}-step-text`;
     const labelledBy = rest['aria-labelledby'] ?? (title && !header ? titleId : undefined);
     // An alert dialog is read out whole when it opens: its question, then what hangs on the answer.
     const bodyId = rest.role === 'alertdialog' && !tabState && (body || children) ? `${reactId}-body` : undefined;
@@ -163,9 +174,9 @@ const Dialog = React.forwardRef(({
         : { id: bodyId };
 
     const headerRow = header ? (
-        <div className="plus-dialog-header plus-dialog-header-custom">{header}</div>
+        <div className="plus-dialog-header plus-dialog-header-custom" hidden={isAsking}>{header}</div>
     ) : (
-        <div className="plus-dialog-header">
+        <div className="plus-dialog-header" hidden={isAsking}>
             {(title || description) && (
                 <div className="plus-dialog-heading">
                     {title && <h1 id={titleId} className="plus-dialog-title">{title}</h1>}
@@ -220,14 +231,16 @@ const Dialog = React.forwardRef(({
                 className={classes}
                 style={dialogStyle}
                 data-testid={dataTestId ?? rest['data-testid']}
-                aria-labelledby={labelledBy}
-                aria-describedby={describedBy}
-                aria-label={resolvedAriaLabel}
+                aria-labelledby={isAsking ? stepTitleId : labelledBy}
+                aria-describedby={isAsking ? stepTextId : describedBy}
+                aria-label={isAsking ? undefined : resolvedAriaLabel}
             >
+                <DialogStepContext.Provider value={null}>
+                {isAsking && <DialogStep {...step} titleId={stepTitleId} textId={stepTextId} />}
                 {!bodyOnly && (
                     <>
                         {tabState ? (
-                            <div className="plus-dialog-header-group">
+                            <div className="plus-dialog-header-group" hidden={isAsking}>
                                 {headerRow}
                                 <Tabs
                                     className="plus-dialog-tabs"
@@ -249,13 +262,15 @@ const Dialog = React.forwardRef(({
                                 </Tabs>
                             </div>
                         ) : headerRow}
-                        {dividers && <div className="plus-dialog-divider" aria-hidden="true" />}
+                        {dividers && <div className="plus-dialog-divider" aria-hidden="true" hidden={isAsking} />}
                     </>
                 )}
 
                 <ScrollRegion
                     ref={bodyRef}
                     className="plus-dialog-body plus-scrollbar"
+                    hidden={isAsking}
+                    onScroll={(event) => { if (event.target === event.currentTarget) scrolledTo.current = event.currentTarget.scrollTop; }}
                     aria-busy={loading ? 'true' : undefined}
                     {...bodyAriaProps}
                 >
@@ -281,12 +296,13 @@ const Dialog = React.forwardRef(({
 
                 {hasFooter && (
                     <>
-                        {dividers && <div className="plus-dialog-divider" aria-hidden="true" />}
-                        <div className="plus-dialog-footer">
+                        {dividers && <div className="plus-dialog-divider" aria-hidden="true" hidden={isAsking} />}
+                        <div className="plus-dialog-footer" hidden={isAsking}>
                             {footerContent}
                         </div>
                     </>
                 )}
+                </DialogStepContext.Provider>
             </div>
         </HeadingLevelContext.Provider>
     );

@@ -6,7 +6,7 @@ The one dismiss control for a surface that closes as a whole — Modal, Section 
 
 **Import:** `import { CloseButton } from '@/components';`
 
-**Used in:** Modal (`ds guide modal`)
+**Used in:** Modal (`ds guide modal`); Modal (`ds guide modal`); Modal (`ds guide modal`)
 
 **Source:** `design-system/src/components/buttons/CloseButton/CloseButton.jsx`
 

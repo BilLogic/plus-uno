@@ -11595,7 +11595,7 @@
       "import": "import { Modal } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Modal/Modal.jsx",
-      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
+      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
       "props": [
         {
           "name": "id",
@@ -16162,7 +16162,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(text, { offset, limit, scope })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing) and after a short pause in typing; an older answer never replaces a newer one. `scope` is sent when `scopes` is set.",
+          "description": "`(text, { offset, limit, scope, signal })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing), at once for a new scope, and after a short pause in typing. `signal` aborts when a newer request replaces this one: pass it to `fetch`. `scope` is sent when `scopes` is set.",
           "deprecated": null
         },
         {
@@ -16456,6 +16456,7 @@
         "parts": [
           "core",
           "core/text-match",
+          "react/async-options",
           "react/autocomplete",
           "react/field",
           "react/input"
@@ -20896,7 +20897,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Submits each picked tag's `value` under this name.",
           "deprecated": null
         },
         {
@@ -21164,6 +21165,7 @@
         "MatchIgnoresCase",
         "ClickPicks",
         "BackspaceRemovesTheLastTag",
+        "KeysRemoveTags",
         "EscClearsOnlyTheText",
         "PasteSplitsOnCommas",
         "PastedTagsGetTagColors",
@@ -21206,11 +21208,13 @@
         "--ds-border",
         "--ds-icon-subtle",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--option-menu-width",
         "--pad-x-md",
         "--pad-x-sm",
         "--pad-x-xs",
         "--plus-tag-input-max-height",
+        "--plus-tag-input-ring-room",
         "--stack-md"
       ],
       "behavior": {

@@ -21,6 +21,20 @@
     "componentName": null
   },
   {
+    "file": "design-system/src/components/containers/Modal/Modal.mdx",
+    "title": "Components/Containers/Modal",
+    "categoryRoot": "Containers",
+    "componentSource": "design-system/src/components/containers/Modal/Modal.jsx",
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/components/containers/Modal/Modal.mdx",
+    "title": "Components/Containers/Modal",
+    "categoryRoot": "Containers",
+    "componentSource": "design-system/src/components/containers/Modal/Modal.jsx",
+    "componentName": null
+  },
+  {
     "file": "design-system/src/components/containers/Page/Page.mdx",
     "title": "Components/Containers/Page",
     "categoryRoot": "Containers",

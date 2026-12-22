@@ -97,11 +97,12 @@ cat > "$dest/src/main.jsx" <<'EOF'
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import '@/styles/main.scss';
+import { askPerson } from '@/components';
 import { startAgentBridge } from '@/lib/agentBridge';
 import App from './App';
 import './index.css';
 
-startAgentBridge();
+startAgentBridge({ ask: askPerson });
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
