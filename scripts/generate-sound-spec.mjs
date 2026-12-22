@@ -72,7 +72,7 @@ export function run({ repoRoot = ROOT } = {}) {
       const abs = join(repoRoot, path);
       return !existsSync(abs) || NORM(readFileSync(abs, 'utf8')) !== content;
     })
-    .map(({ path }) => ({ file: path, message: 'is stale or missing — run: npm run generate:sound-spec' }));
+    .map(({ path }) => ({ file: path, message: 'is stale or missing — run: npm run regenerate' }));
 }
 
 export const summary = () => `the sound spec matches the plan (${SOUND_SEMANTICS.length} tokens)`;

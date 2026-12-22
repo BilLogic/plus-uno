@@ -446,7 +446,7 @@ function main() {
     let failed = false;
     const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
     if (current !== serialized) {
-      console.error('✗ token-registry.json is stale. Run `npm run generate:token-registry`.');
+      console.error('✗ token-registry.json is stale. Run `npm run regenerate`.');
       failed = true;
     }
     if (unknown.size) {

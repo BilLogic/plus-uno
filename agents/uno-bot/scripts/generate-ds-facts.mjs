@@ -202,7 +202,7 @@ export function run({ repoRoot = ROOT, budget = DS_FACTS_BYTE_BUDGET } = {}) {
     if (!existsSync(abs) || NORM(readFileSync(abs, "utf8")) !== content) {
       found.push({
         file: path,
-        message: "is stale or missing — run: npm --prefix agents/uno-bot run generate:ds-facts",
+        message: "is stale or missing — run: npm run regenerate",
       });
     }
   }
