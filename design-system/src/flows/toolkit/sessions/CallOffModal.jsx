@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { CloseButton, RadioGroup, SectionMessage, Select, Modal } from '@/components';
 
 import { SUPERVISOR } from '../fixtures.js';
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 import { CALL_OFF_MODES, isLate, sessionLine } from './callOff.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */

@@ -29,7 +29,7 @@ import {
 } from '@/components';
 
 import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 import { DescribedText } from '../sessions/describedControls.jsx';
 import { goalTone } from './StudentTable.jsx';
 import RosterChangesSection, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChangesSection.jsx';

@@ -36,7 +36,7 @@ import {
 } from '@/components';
 
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 import { formatTime } from '../../shared/sessionTimes.js';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */

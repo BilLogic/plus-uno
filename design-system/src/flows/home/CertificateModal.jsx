@@ -11,7 +11,7 @@ import {
     Modal,
 } from '@/components';
 
-import InPlaceModalLayer from '../shared/InPlaceModalLayer.jsx';
+import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
 
 /**

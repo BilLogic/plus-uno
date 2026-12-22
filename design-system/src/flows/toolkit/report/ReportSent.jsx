@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Button, FooterActions, Modal } from '@/components';
 
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 
 /**
  * The confirmation after Submit: the Reflection flow's confirmation Modal,

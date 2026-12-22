@@ -2,7 +2,7 @@ import React, { createContext, useContext, useLayoutEffect, useMemo, useRef, use
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import InPlaceModalLayer from './InPlaceModalLayer.jsx';
+import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 
 /**
  * Where a page body draws its Modal, from whoever owns the Frame: `host`, the

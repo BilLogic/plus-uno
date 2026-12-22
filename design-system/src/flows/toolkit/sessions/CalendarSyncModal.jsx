@@ -17,7 +17,7 @@ import {
 import googleCalendarMark from '@/assets/images/icons/google-calendar.png';
 import appleCalendarMark from '@/assets/images/icons/apple-calendar.png';
 
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Common actions', 'Notifications'];

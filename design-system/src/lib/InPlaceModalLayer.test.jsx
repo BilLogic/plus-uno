@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Button, ButtonItem, DropdownMenu, Modal, TextField } from '@/components';
-import { FrameModalLayer, FrameOverlayHost } from './FrameOverlay.jsx';
+import { FrameModalLayer, FrameOverlayHost } from '@/flows/shared/FrameOverlay';
 import InPlaceModalLayer from './InPlaceModalLayer.jsx';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });

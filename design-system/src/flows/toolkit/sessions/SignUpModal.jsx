@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Facts, SectionMessage, Modal } from '@/components';
 
-import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
+import InPlaceModalLayer from '@/lib/InPlaceModalLayer';
 import { formatRowTime } from './sessionTimes.js';
 import { monthDay, weekdayOf, weekdaysOf } from './slotDates.js';
 
