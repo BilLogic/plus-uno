@@ -21322,14 +21322,6 @@
   .plus-menu-group--compact .plus-menu-item:has(.plus-option-row-description, .plus-menu-item-description) {
     height: auto;
   }
-  .plus-menu-group--spacious .plus-menu-item {
-    height: var(--control-lg);
-    min-height: var(--control-lg);
-    padding-block: var(--pad-y-lg);
-  }
-  .plus-menu-group--spacious .plus-menu-item:has(.plus-option-row-description, .plus-menu-item-description) {
-    height: auto;
-  }
   .plus-menu-section--separated {
     border-top: var(--border-width-default) solid var(--ds-border);
     margin-top: var(--stack-md);

@@ -3,8 +3,8 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { CountTag } from '@/components';
-import { MenuGroup, ButtonItem } from '.';
+import { Button, CountTag, DropdownMenu } from '@/components';
+import { ButtonItem } from '.';
 import OptionRow from './OptionRow';
 import { iconClass } from '@/lib/icon';
 
@@ -233,15 +233,15 @@ Colors.play = async ({ canvasElement }) => {
     });
 };
 
-/** MenuGroup and OptionRow side by side: same surface padding, row height, row padding, gap, radius and type size. */
+/** A DropdownMenu's rows and OptionRow side by side: same surface padding, row height, row padding, gap, radius and type size. */
 export const RowSpecParity = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
         {['default', 'compact'].map((spacing) => (
-            <div key={spacing} style={{ display: 'flex', gap: 'var(--inline-lg)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <MenuGroup spacing={spacing} id={`parity-menu-${spacing}`}>
+            <div key={spacing} style={{ display: 'flex', gap: 'var(--inline-lg)', flexWrap: 'wrap', alignItems: 'flex-start', minHeight: '128px' /* demo frame: room for the open menu */ }}>
+                <DropdownMenu trigger={<Button text={`${spacing} menu`} />} open onOpenChange={() => {}} spacing={spacing} id={`parity-menu-${spacing}`}>
                     <ButtonItem elemBefore={<i className={iconClass('plus')} aria-hidden="true" />}>Create</ButtonItem>
                     <ButtonItem elemBefore={<i className={iconClass('pen')} aria-hidden="true" />}>Rename</ButtonItem>
-                </MenuGroup>
+                </DropdownMenu>
                 <div
                     role="listbox"
                     aria-label={`${spacing} options`}
@@ -268,7 +268,8 @@ RowSpecParity.play = async ({ canvasElement }) => {
     const rowRadius = tokenLength(canvasElement, '--radius-control-md');
 
     for (const [spacing, expectedHeight] of [['default', 32], ['compact', 24]]) {
-        const menu = canvasElement.querySelector(`#parity-menu-${spacing}`);
+        // The menu mounts on the page, outside the story.
+        const menu = canvasElement.ownerDocument.querySelector(`#parity-menu-${spacing} .plus-menu-group`);
         const listbox = canvasElement.querySelector(`#parity-listbox-${spacing}`);
         const menuStyle = getComputedStyle(menu);
         const listStyle = getComputedStyle(listbox);

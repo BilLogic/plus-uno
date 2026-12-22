@@ -117,7 +117,7 @@ A dropdown menu is a trigger that opens a menu of actions or navigation items.
 
 <ComponentExample of={DropdownMenuStories.Overflow} title="Truncate" description="An item longer than the menu keeps one line and ends in an ellipsis; its full text opens in a Tooltip on focus." />
 
-<ComponentExample of={MenuItemStories.Overflow} title="Truncate: custom row" description="A custom row follows the same rule as a button or link row: one line, an ellipsis, and a Tooltip while it is clipped. A row that is not a control takes a tab stop only while it is clipped." />
+<ComponentExample of={MenuItemStories.Overflow} title="Truncate: custom row" description="A custom row follows the same rule as a button or link row: one line, an ellipsis, and a Tooltip while it is clipped." />
 
 </div>
 
@@ -179,7 +179,7 @@ Use `DropdownMenu` for a trigger that opens a menu of actions or navigation link
 
 ### Menu items
 
-Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open="true"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `Section` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `Section` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between enabled rows and wrap at the ends, and typing the start of a label jumps to that row. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40).
+Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open="true"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `Section` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `Section` takes a `title` and `hasSeparator` and groups rows. The rows only work inside a `DropdownMenu`, which is one tab stop: arrow keys move between rows and wrap at the ends, Home and End go to the first and last, and typing the start of a label jumps to that row.
 
 <ComponentExample of={MenuItemStories.ButtonAndLinkItems} title="Sections, buttons and links" description={<>A group of button and link items, with a titled section and a separator.</>} />
 
@@ -220,7 +220,7 @@ An agent can read the menu's name and whether it is open, open it, and read whic
 </thead>
 <tbody>
 <tr><td>Surface padding</td><td><code>--dropdown-menu-pad</code> (4).</td></tr>
-<tr><td>Row height</td><td><code>--control-md</code> (32) default; <code>--control-sm</code> (24) compact; <code>--control-lg</code> (40) spacious on <code>MenuGroup</code>.</td></tr>
+<tr><td>Row height</td><td><code>--control-md</code> (32) default; <code>--control-sm</code> (24) compact.</td></tr>
 <tr><td>Row text</td><td><code>--ds-text</code>, <code>--body-default</code> (14); disabled <code>--ds-text-disabled</code>.</td></tr>
 <tr><td>Row icon</td><td><code>--ds-icon-subtle</code>.</td></tr>
 <tr><td>Row padding, gap, radius</td><td><code>--pad-x-md</code> and <code>--pad-y-md</code> (12 × 6); gap <code>--inline-md</code> (8); <code>--radius-control-md</code> (8).</td></tr>
@@ -327,8 +327,8 @@ The Tooltip is on only while the label is clipped, and the item keeps its row he
 ## Accessibility
 
 - **The trigger announces the menu.** Its trigger carries `aria-haspopup="menu"` and an `aria-expanded` that tracks the open state.
-- **Arrow keys move between rows**, Enter and Space pick the row at the cursor, and Escape closes the menu and returns focus to the trigger.
-- **Disabled rows.** Arrow keys skip disabled rows (`aria-disabled`), which cannot be picked and carry no tooltip; put the reason in `description`. Menu rows are not tab stops. Disable a row only for something the person can fix on the same screen: leave an action enabled and explain on press when it is merely not ready, and leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+- **Arrow keys move between rows**, Home and End go to the first and last, typing the start of a label jumps to it, Enter and Space pick the row at the cursor, and Escape closes the menu and returns focus to the trigger.
+- **Disabled rows.** Arrow keys stop on disabled rows (`aria-disabled`), so a screen reader can read them; they cannot be picked and carry no tooltip, so put the reason in `description`. Menu rows are not tab stops. Disable a row only for something the person can fix on the same screen: leave an action enabled and explain on press when it is merely not ready, and leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 </div>
 

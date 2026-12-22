@@ -101,8 +101,8 @@ The Tooltip is on only while the label is clipped, and the item keeps its row he
 ## Accessibility
 
 - **The trigger announces the menu.** Its trigger carries `aria-haspopup="menu"` and an `aria-expanded` that tracks the open state.
-- **Arrow keys move between rows**, Enter and Space pick the row at the cursor, and Escape closes the menu and returns focus to the trigger.
-- **Disabled rows.** Arrow keys skip disabled rows (`aria-disabled`), which cannot be picked and carry no tooltip; put the reason in `description`. Menu rows are not tab stops. Disable a row only for something the person can fix on the same screen: leave an action enabled and explain on press when it is merely not ready, and leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+- **Arrow keys move between rows**, Home and End go to the first and last, typing the start of a label jumps to it, Enter and Space pick the row at the cursor, and Escape closes the menu and returns focus to the trigger.
+- **Disabled rows.** Arrow keys stop on disabled rows (`aria-disabled`), so a screen reader can read them; they cannot be picked and carry no tooltip, so put the reason in `description`. Menu rows are not tab stops. Disable a row only for something the person can fix on the same screen: leave an action enabled and explain on press when it is merely not ready, and leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 ## Related
 
@@ -121,7 +121,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `FilterButton` · `Foo
 
 ### Menu items
 
-Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open="true"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `Section` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `Section` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between enabled rows and wrap at the ends, and typing the start of a label jumps to that row. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40).
+Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open="true"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `Section` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `Section` takes a `title` and `hasSeparator` and groups rows. The rows only work inside a `DropdownMenu`, which is one tab stop: arrow keys move between rows and wrap at the ends, Home and End go to the first and last, and typing the start of a label jumps to that row.
 
 ### Menubar
 
@@ -148,7 +148,7 @@ An agent can read the menu's name and whether it is open, open it, and read whic
 | Part | Token |
 | --- | --- |
 | Surface padding | `--dropdown-menu-pad` (4). |
-| Row height | `--control-md` (32) default; `--control-sm` (24) compact; `--control-lg` (40) spacious on `MenuGroup`. |
+| Row height | `--control-md` (32) default; `--control-sm` (24) compact. |
 | Row text | `--ds-text`, `--body-default` (14); disabled `--ds-text-disabled`. |
 | Row icon | `--ds-icon-subtle`. |
 | Row padding, gap, radius | `--pad-x-md` and `--pad-y-md` (12 × 6); gap `--inline-md` (8); `--radius-control-md` (8). |

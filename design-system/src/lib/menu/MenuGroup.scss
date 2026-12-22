@@ -8,13 +8,9 @@
     min-width: var(--menu-group-min-width);
     padding: var(--dropdown-menu-pad);
 
-    // The same rows as OptionRow: Item 32 by default, Item 24 compact, Item 40 spacious.
+    // The same rows as OptionRow: Item 32 by default, Item 24 compact.
     &--compact .plus-menu-item {
         @include row-spacing.size('compact');
-    }
-
-    &--spacious .plus-menu-item {
-        @include row-spacing.size('spacious');
     }
 }
 

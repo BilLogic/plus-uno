@@ -1,24 +1,46 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectInk } from '@/storybook-docs/lib/navigation-states.js';
-import { MenuGroup, ButtonItem, CustomItem, LinkItem, Section } from '@/lib/menu';
-import { Checkbox } from '@/components';
+import { ButtonItem, CustomItem, LinkItem, Section } from '@/lib/menu';
+import { Button, Checkbox, DropdownMenu } from '@/components';
 import { iconClass } from '../icon';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '@/components/_internal/overflowPlays';
 
 export default {
     title: 'Components/Forms and inputs/Menu items',
-    component: MenuGroup,
+    component: DropdownMenu,
     tags: ['!dev', '!autodocs'],
     argTypes: {
-        spacing: { control: 'select', options: ['default', 'compact', 'spacious'], table: { category: 'Design' } },
+        spacing: { control: 'select', options: ['default', 'compact'], table: { category: 'Design' } },
     },
 };
 
+const noop = () => {};
+
+/** The rows where a person meets them: in an open DropdownMenu, with room under its trigger. */
+const OpenMenu = ({ label = 'Actions', children, ...props }) => (
+    <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 256px' /* demo frame */ }}>
+        <DropdownMenu trigger={<Button text={label} />} open onOpenChange={noop} {...props}>
+            {children}
+        </DropdownMenu>
+    </div>
+);
+
+OpenMenu.propTypes = { label: PropTypes.string, children: PropTypes.node };
+
+/** The open menu's popup. It mounts on the page, outside the story. */
+const menuOf = async (canvasElement, id) => {
+    const doc = canvasElement.ownerDocument;
+    const find = () => (id ? doc.getElementById(id) : doc.querySelector('.plus-dropdown-menu'));
+    await waitFor(() => expect(find()).toBeVisible());
+    return find();
+};
+
 export const ButtonAndLinkItems = () => (
-    <MenuGroup id="menu-basic">
+    <OpenMenu id="menu-basic">
         <Section title="Recent">
             <ButtonItem id="menu-item-recent">Recent board</ButtonItem>
             <LinkItem href="#" id="menu-item-recent-link">Recent doc</LinkItem>
@@ -27,41 +49,46 @@ export const ButtonAndLinkItems = () => (
             <ButtonItem elemBefore={<i className={iconClass('plus')} aria-hidden="true" />} id="menu-item-create">Create</ButtonItem>
             <ButtonItem disabled id="menu-item-disabled">Archive (disabled)</ButtonItem>
         </Section>
-    </MenuGroup>
+    </OpenMenu>
 );
 
 ButtonAndLinkItems.play = async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const first = canvas.getByText('Recent board');
-    await expect(first).toBeInTheDocument();
-    const disabled = canvasElement.querySelector('#menu-item-disabled');
-    await expect(disabled).toBeDisabled();
+    const menu = await menuOf(canvasElement);
+    await expect(within(menu).getByText('Recent board')).toBeVisible();
+    await expect(menu.querySelector('#menu-item-disabled')).toHaveAttribute('aria-disabled', 'true');
 };
 
 export const KeyboardNavigation = () => (
-    <MenuGroup>
+    <OpenMenu>
         <ButtonItem id="kbd-item-1">One</ButtonItem>
         <ButtonItem id="kbd-item-2">Two</ButtonItem>
         <ButtonItem id="kbd-item-3">Three</ButtonItem>
-    </MenuGroup>
+    </OpenMenu>
 );
 
-/** ArrowDown/ArrowUp move focus between items, wrapping at the ends. */
+/** The menu is one tab stop: the arrows, Home, End and a row's first letter move inside it. */
 KeyboardNavigation.play = async ({ canvasElement }) => {
-    const first = canvasElement.querySelector('#kbd-item-1');
-    const second = canvasElement.querySelector('#kbd-item-2');
+    const menu = await menuOf(canvasElement);
+    const [first, second, third] = within(menu).getAllByRole('menuitem');
+    for (const row of [first, second, third]) await expect(row, 'no row is a tab stop').toHaveAttribute('tabindex', '-1');
     first.focus();
     await userEvent.keyboard('{ArrowDown}');
-    await expect(document.activeElement).toBe(second);
-    await userEvent.keyboard('{ArrowUp}');
-    await expect(document.activeElement).toBe(first);
+    await expect(second).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    await expect(third, 'the arrows wrap').toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    await expect(first).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    await expect(third).toHaveFocus();
+    await userEvent.keyboard('tw');
+    await expect(second, 'typing finds a row').toHaveFocus();
 };
 
 export const Selected = () => (
-    <MenuGroup>
+    <OpenMenu>
         <ButtonItem isSelected id="menu-item-selected">Current view</ButtonItem>
         <ButtonItem id="menu-item-other">Other view</ButtonItem>
-    </MenuGroup>
+    </OpenMenu>
 );
 
 function CustomRow() {
@@ -74,80 +101,80 @@ function CustomRow() {
 }
 
 export const CustomRowExample = () => (
-    <MenuGroup>
+    <OpenMenu>
         <CustomRow />
-    </MenuGroup>
+    </OpenMenu>
 );
 
-/** Spacing: default rows (32), compact rows (24) and spacious rows (40). */
+/** Spacing: default rows (32) and compact rows (24). */
 export const Spacing = () => (
-    <div style={{ display: 'flex', gap: 'var(--inline-lg)', flexWrap: 'wrap' }}>
-        {['default', 'compact', 'spacious'].map((spacing) => (
-            <MenuGroup key={spacing} spacing={spacing} id={`menu-spacing-${spacing}`}>
+    <div style={{ display: 'flex', gap: '160px' /* demo frame */ }}>
+        {['default', 'compact'].map((spacing) => (
+            <OpenMenu key={spacing} label={spacing} spacing={spacing} id={`menu-spacing-${spacing}`}>
                 <ButtonItem>{spacing} one</ButtonItem>
                 <ButtonItem>{spacing} two</ButtonItem>
-            </MenuGroup>
+            </OpenMenu>
         ))}
     </div>
 );
 
 Spacing.play = async ({ canvasElement }) => {
-    for (const [spacing, height] of [['default', 32], ['compact', 24], ['spacious', 40]]) {
-        const rows = canvasElement.querySelectorAll(`#menu-spacing-${spacing} .plus-menu-item`);
-        for (const row of rows) await expect(row.getBoundingClientRect().height).toBe(height);
+    for (const [spacing, height] of [['default', 32], ['compact', 24]]) {
+        const menu = await menuOf(canvasElement, `menu-spacing-${spacing}`);
+        for (const row of menu.querySelectorAll('.plus-menu-item')) await expect(row.getBoundingClientRect().height).toBe(height);
     }
 };
 
 /** A description grows past the spacing floor in every spacing. */
 export const MultilineSpacing = {
     render: () => (
-        <div>
-            {['default', 'compact', 'spacious'].map((spacing) => (
-                <MenuGroup key={spacing} spacing={spacing}>
+        <div style={{ display: 'flex', gap: '160px' /* demo frame */ }}>
+            {['default', 'compact'].map((spacing) => (
+                <OpenMenu key={spacing} label={spacing} spacing={spacing} id={`menu-multiline-${spacing}`}>
                     <ButtonItem description="A second line">{spacing}</ButtonItem>
-                </MenuGroup>
+                </OpenMenu>
             ))}
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const rows = canvasElement.querySelectorAll('.plus-menu-item');
-        await expect(rows[0].getBoundingClientRect().height).toBeGreaterThan(32);
-        await expect(rows[1].getBoundingClientRect().height).toBeGreaterThan(24);
-        await expect(rows[2].getBoundingClientRect().height).toBeGreaterThan(40);
+        for (const [spacing, height] of [['default', 32], ['compact', 24]]) {
+            const menu = await menuOf(canvasElement, `menu-multiline-${spacing}`);
+            await expect(menu.querySelector('.plus-menu-item').getBoundingClientRect().height).toBeGreaterThan(height);
+        }
     },
 };
 
 export const Interactive = {
     args: { spacing: 'default' },
     render: (args) => (
-        <MenuGroup {...args}>
+        <OpenMenu {...args}>
             <ButtonItem>Item one</ButtonItem>
             <ButtonItem>Item two</ButtonItem>
-        </MenuGroup>
+        </OpenMenu>
     ),
 };
 
 /* ------------------------------------------------------------------- states */
 
 const StateMenu = () => (
-    <MenuGroup>
+    <OpenMenu>
         <ButtonItem id="state-item">Rename board</ButtonItem>
         <ButtonItem isSelected id="state-selected">Current board</ButtonItem>
         <ButtonItem disabled id="state-disabled">Archive board</ButtonItem>
         <LinkItem href="#" disabled id="state-disabled-link">Open archive</LinkItem>
         <LinkItem href="#" id="state-link">Open in a new view</LinkItem>
-    </MenuGroup>
+    </OpenMenu>
 );
-const itemOf = (canvasElement, id) => canvasElement.querySelector(`#state-${id}`);
+const itemOf = async (canvasElement, id) => (await menuOf(canvasElement)).querySelector(`#state-${id}`);
 
 /** Rest: a row is body ink on a clear ground; the selected row is marked with aria-current. */
 export const Rest = {
     render: () => <StateMenu />,
     play: async ({ canvasElement }) => {
-        const item = itemOf(canvasElement, 'item');
+        const item = await itemOf(canvasElement, 'item');
         await expectInk(canvasElement, item, undefined, '--ds-text', 'item');
         await expect(getComputedStyle(item).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-        await expect(itemOf(canvasElement, 'selected')).toHaveAttribute('aria-current', 'true');
+        await expect(await itemOf(canvasElement, 'selected')).toHaveAttribute('aria-current', 'true');
     },
 };
 
@@ -156,7 +183,7 @@ export const Hovered = {
     render: () => <StateMenu />,
     play: async ({ canvasElement }) => {
         for (const id of ['item', 'link']) {
-            await expectGroundUnder(canvasElement, itemOf(canvasElement, id), ':hover', '--ds-background-neutral-subtle-hovered', `${id} row`);
+            await expectGroundUnder(canvasElement, await itemOf(canvasElement, id), ':hover', '--ds-background-neutral-subtle-hovered', `${id} row`);
         }
     },
 };
@@ -166,21 +193,21 @@ export const Pressed = {
     render: () => <StateMenu />,
     play: async ({ canvasElement }) => {
         for (const id of ['item', 'link']) {
-            await expectGroundUnder(canvasElement, itemOf(canvasElement, id), ':active', '--ds-background-neutral-subtle-pressed', `${id} row`);
+            await expectGroundUnder(canvasElement, await itemOf(canvasElement, id), ':active', '--ds-background-neutral-subtle-pressed', `${id} row`);
         }
     },
 };
 
-/** Focused: the 2px ring, 2px off the row; Arrow Down moves it to the next enabled row. */
+/** Focused: the 2px ring, 2px off the row; Arrow Down moves it to the next row. */
 export const Focused = {
     render: () => <StateMenu />,
     play: async ({ canvasElement }) => {
-        const item = itemOf(canvasElement, 'item');
+        const item = await itemOf(canvasElement, 'item');
         // Inset: a row spans the scrolling menu's full width, so a ring outside it would be clipped.
         await expectFocusRing(canvasElement, item, 'menu row', -2);
         item.focus();
         await userEvent.keyboard('{ArrowDown}');
-        await expect(itemOf(canvasElement, 'selected')).toHaveFocus();
+        await expect(await itemOf(canvasElement, 'selected')).toHaveFocus();
     },
 };
 
@@ -188,46 +215,46 @@ export const Focused = {
 export const SelectedRow = {
     render: () => <StateMenu />,
     play: async ({ canvasElement }) => {
-        await expectGroundUnder(canvasElement, itemOf(canvasElement, 'selected'), undefined, '--ds-background-selected', 'selected row');
+        await expectGroundUnder(canvasElement, await itemOf(canvasElement, 'selected'), undefined, '--ds-background-selected', 'selected row');
     },
 };
 
-/** Disabled: disabled ink, no pointer events, skipped by the arrow keys. */
+/** Disabled: disabled ink and no pointer events. The arrow keys stop on it, so it can be read, and choosing it does nothing. */
 export const Disabled = {
     render: () => <StateMenu />,
     play: async ({ canvasElement }) => {
-        const disabled = itemOf(canvasElement, 'disabled');
-        await expect(disabled).toBeDisabled();
+        const disabled = await itemOf(canvasElement, 'disabled');
+        await expect(disabled).toHaveAttribute('aria-disabled', 'true');
         await expectInk(canvasElement, disabled, undefined, '--ds-text-disabled', 'disabled row');
         await expect(getComputedStyle(disabled).pointerEvents, 'a pointer never reaches it').toBe('none');
-        itemOf(canvasElement, 'selected').focus();
+        (await itemOf(canvasElement, 'selected')).focus();
         await userEvent.keyboard('{ArrowDown}');
-        await expect(itemOf(canvasElement, 'link'), 'disabled button and link rows are skipped').toHaveFocus();
-        await expect(itemOf(canvasElement, 'disabled-link')).toHaveAttribute('aria-disabled', 'true');
+        await expect(disabled).toHaveFocus();
+        await userEvent.keyboard('{ArrowDown}');
+        const link = await itemOf(canvasElement, 'disabled-link');
+        await expect(link).toHaveFocus();
+        await expect(link).toHaveAttribute('aria-disabled', 'true');
+        await expect(link, 'it goes nowhere').not.toHaveAttribute('href');
     },
 };
 
 /** Truncate: a custom row longer than its menu keeps one line and ends in an ellipsis; its full text opens in a Tooltip on hover and focus, only while it is clipped. */
 export const Overflow = {
     render: () => (
-        // Padded so the row is not at the screen's corner, where the play's pointer goes when it leaves.
-        <div style={{ width: '240px' /* demo frame */, padding: 'var(--pad-x-lg)' }}>
-            <MenuGroup>
-                <CustomItem>{LONG_SCHOOL}</CustomItem>
-                <CustomItem>Lincoln Middle</CustomItem>
-            </MenuGroup>
-        </div>
+        <OpenMenu>
+            <CustomItem>{LONG_SCHOOL}</CustomItem>
+            <CustomItem>Lincoln Middle</CustomItem>
+        </OpenMenu>
     ),
     play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
-        const long = canvas.getByRole('menuitem', { name: LONG_SCHOOL });
-        const short = canvas.getByRole('menuitem', { name: 'Lincoln Middle' });
+        const menu = await menuOf(canvasElement);
+        const long = within(menu).getByRole('menuitem', { name: LONG_SCHOOL });
+        const short = within(menu).getByRole('menuitem', { name: 'Lincoln Middle' });
         const label = long.querySelector('.plus-menu-item-label');
         await waitFor(() => expect(label.scrollWidth).toBeGreaterThan(label.clientWidth));
-        await expectNoSilentClip(canvasElement);
-        await expectInsideWell(canvasElement.querySelector('.plus-menu-group'), canvasElement.firstElementChild);
+        await expectNoSilentClip(menu);
+        await expectInsideWell(menu.querySelector('.plus-menu-group'), menu);
         await expect(Math.round(long.getBoundingClientRect().height)).toBe(Math.round(short.getBoundingClientRect().height));
-        await expect(short, 'a row that fits takes no tab stop').not.toHaveAttribute('tabindex');
         await expectFullTextReachable(canvasElement, long, LONG_SCHOOL);
     },
 };

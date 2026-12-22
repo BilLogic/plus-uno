@@ -15,7 +15,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | The person needs to | PLUS component |
 |---|---|
 | Run an action, or keep a button pressed | `Button`, `IconButton` |
-| Choose an action from a button | `DropdownMenu`, `SplitButton` |
+| Choose an action from a button | `DropdownMenu`, `SplitButton`; keep menu rows inside a `DropdownMenu` |
 | Use an application menu bar | Menubar, on the `DropdownMenu` page |
 | Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
 | Turn a setting on or off | `Toggle` |
