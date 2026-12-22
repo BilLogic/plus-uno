@@ -591,6 +591,10 @@ export const pullRequestRuns = () =>
  * report — `test:workerd` was one for three months, gated as a hand-written
  * step while the registry said it ran nowhere (#587).
  *
+ * A row with a `workflow` is reached by a step there and nowhere else: the
+ * harness job leaves it out, so the composite does not count for it. A composed
+ * row without one that a step also names would run twice, and fails.
+ *
  * @param {Map<string, string[]>} workflowRuns
  * @returns {import('./lib/findings.mjs').Finding[]}
  */
@@ -602,8 +606,26 @@ export function pullRequestFindings(workflowRuns, { rows = ALL, composed = CHECK
 
   for (const [file, names] of workflowRuns) {
     for (const name of names) {
-      named.set(name, file);
       const row = byRowName.get(name);
+      if (named.has(name)) {
+        found.push({
+          file,
+          message: `${name} already runs in a step of ${named.get(name)}. Run it once per pull request.`,
+        });
+      } else if (row?.workflow && row.workflow !== file) {
+        found.push({
+          file,
+          message: `${name} belongs to ${row.workflow}. Run it there, or correct the row's \`workflow\`.`,
+        });
+      } else if (row && !row.workflow && composedNames.has(name)) {
+        found.push({
+          file,
+          message:
+            `${name} is composed into ${COMPOSITE}, so this step runs it a second time. ` +
+            "Drop the step, or name this file as the row's `workflow`.",
+        });
+      }
+      named.set(name, file);
       if (!row) {
         found.push({
           file,
@@ -624,6 +646,7 @@ export function pullRequestFindings(workflowRuns, { rows = ALL, composed = CHECK
     if (seen.has(row.name)) return false;
     seen.add(row.name);
     if (named.has(row.name)) return true;
+    if (row.workflow) return false;
     if (composedNames.has(row.name) && named.has(COMPOSITE)) return true;
     const parent = row.stepOf && byRowName.get(row.stepOf);
     return parent ? reaches(parent, seen) : false;

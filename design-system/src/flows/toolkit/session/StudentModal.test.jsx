@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { heard } from '@/lib/heard';
 import { GOAL_WEEKS, PEAK_ROSTER, PRE_SESSION_ROSTER, SESSIONS_LEFT, STUDENT_GOALS, STUDENT_NOTES, STUDENT_TIPS, TODAYS_SESSIONS } from '../fixtures.js';
 import StudentModal, { NOTE_MAX, NOTE_SAVE_AFTER_MS, NOTE_SAVED_FOR_MS, goalChartOf, goalHistoryOf } from './StudentModal.jsx';
 
@@ -524,13 +525,13 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
             expect(onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Quiet');
             await settle();
             expect(screen.getByText('Saved')).toBeInTheDocument();
-            expect(screen.getByText('Note saved')).toHaveAttribute('role', 'status');
+            act(() => { vi.advanceTimersByTime(100); });
+            expect(heard()).toBe('Note saved');
 
-            act(() => { vi.advanceTimersByTime(NOTE_SAVED_FOR_MS - 1); });
+            act(() => { vi.advanceTimersByTime(NOTE_SAVED_FOR_MS - 101); });
             expect(screen.getByText('Saved')).toBeInTheDocument();
             act(() => { vi.advanceTimersByTime(1); });
             expect(screen.queryByText('Saved')).toBeNull();
-            expect(screen.queryByText('Note saved')).toBeNull();
             expect(onSaveNote).toHaveBeenCalledTimes(1);
         });
 

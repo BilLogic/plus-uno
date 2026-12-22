@@ -10700,6 +10700,16 @@
   .plus-container-card--clickable {
     cursor: pointer;
   }
+  button.plus-container-card {
+    appearance: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: start;
+  }
+  :where([class^=plus-], [class*=" plus-"]) button.plus-container-card {
+    letter-spacing: inherit;
+  }
   .plus-container-card--clickable:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
@@ -10747,6 +10757,9 @@
   }
   @media (forced-colors: active) {
     .plus-container-card {
+      border-color: CanvasText;
+    }
+    button.plus-container-card--clickable:not(.plus-container-card--dragging):hover {
       border-color: CanvasText;
     }
   }

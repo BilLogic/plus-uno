@@ -296,7 +296,7 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 <tr><td>Rest</td><td><code>sunken</code> (default): <code>--ds-surface-sunken</code>, flat. <code>default</code>: <code>--ds-surface</code> with a 1px <code>--ds-border</code>, flat. <code>raised</code>: <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>. Every surface keeps a 1px border (transparent on sunken and raised) for forced colors.</td></tr>
 <tr><td>Hovered</td><td>A clickable card only: <code>sunken</code> and <code>default</code> lift in place to <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>; <code>raised</code> lifts to <code>--ds-surface-raised-hovered</code> with <code>--ds-shadow-overlay</code>. A card with no <code>onClick</code> does not change.</td></tr>
 <tr><td>Pressed</td><td>A clickable card only: settles to <code>--ds-surface-raised-pressed</code> with <code>--ds-shadow-raised</code>.</td></tr>
-<tr><td>Focused</td><td>A card made clickable as a whole draws the focus ring when the keyboard reaches it; a pointer click does not. It takes <code>role</code> and <code>tabIndex</code> from you.</td></tr>
+<tr><td>Focused</td><td>A card made clickable as a whole draws the focus ring when the keyboard reaches it; a pointer click does not. <code>role="button"</code> with <code>onClick</code> makes it one.</td></tr>
 <tr><td>Disabled</td><td>A card is never disabled. Disable the controls inside it.</td></tr>
 <tr><td>Dragging</td><td><code>--ds-surface-overlay</code> with <code>--ds-shadow-overlay</code>, held under hover and press.</td></tr>
 <tr><td>Loading</td><td>Skeleton bars in the body, with <code>aria-busy</code> on the card. Figma's <code>loading?</code> has no prop in code.</td></tr>
@@ -400,7 +400,8 @@ A card's footer actions hug the start, under the content. One action that goes s
 ## Accessibility
 
 - The title is a heading one level below the section the card sits in: an h3 in a section, an h2 straight on a page. Nest the card in a Section rather than choosing a tag.
-- A card that is clickable as a whole needs a role and a tab stop, and it must answer Enter and Space. When the card has one action, put a Button in the footer instead.
+- `role="button"` with `onClick` draws a card that is clickable as a whole as a native button: Tab reaches it, and Enter and Space press it, with no `tabIndex` or `onKeyDown`. It fills its container's width. Its content is read as the button's name, so give a long one an `aria-label`.
+- A card that holds other controls is not a button. Put one Button or link inside it for the main action; the card may keep `onClick` as a larger press area.
 - Mark the card `aria-busy` while it loads. The skeleton bars are hidden from assistive technology.
 - The hover lift is never the only cue that a card is clickable. Pair it with a visible action or a link in the card.
 - Every card keeps a 1px border (transparent on sunken and raised) so forced colors draw its edge.
