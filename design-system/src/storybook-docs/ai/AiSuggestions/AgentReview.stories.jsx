@@ -4,7 +4,8 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { FitStage, ScreenStage } from '@/storybook-docs/lib/fit-stage.jsx';
-import { BesideThePage, InTheTable } from './agentReviewDemo.jsx';
+import { TextField } from '@/components';
+import { BesideThePage, CHANGES, InTheTable } from './agentReviewDemo.jsx';
 
 /**
  * Reviewing several of an agent's changes: the page's two live examples, one
@@ -67,7 +68,57 @@ export const BesidePageSmallScreen = {
         await waitFor(() => expect(name).toHaveFocus());
         await userEvent.click(page.getByRole('button', { name: 'Keep 6 Present' }));
         await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
-        await userEvent.click(page.getByRole('button', { name: 'Undo all' }));
+        await userEvent.click(page.getByRole('button', { name: 'Undo the other 2' }));
         await waitFor(() => expect(page.getByRole('group', { name: 'Review finished' })).toHaveTextContent('6 changes saved. 2 left as they were.'));
+    },
+};
+
+const handOver = { current: null };
+const Arriving = () => (
+    <>
+        <TextField label="Note" />
+        <BesideThePage initialChanges={null} proposeRef={handOver} />
+    </>
+);
+const isListOpen = (page) => page.queryByRole('button', { name: 'Undo all' }) !== null;
+const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+
+/** The list docks beside a person who is on something else, and leaves their focus there. */
+export const BesidePageLeavesFocus = {
+    name: 'Beside the page, a person is elsewhere',
+    tags: ['test'],
+    parameters: { layout: 'fullscreen', viewport: { options: { wide: { name: 'Wide', styles: { width: '1280px', height: '800px' } } } } }, // docs-literal: a screen wide enough to dock the Panel
+    globals: { viewport: { value: 'wide' } },
+    render: () => <Arriving />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        const held = page.getByRole('button', { name: 'Notes and goals, Dev Patel' });
+        held.focus();
+        handOver.current(CHANGES);
+        await waitFor(() => expect(isListOpen(page)).toBe(true));
+        await wait(500);
+        await expect(held).toHaveFocus();
+    },
+};
+
+/** On a small screen the list would cover what a person is typing, so it waits, then starts on the first name. */
+export const BesidePageWaits = {
+    name: 'Beside the page, a person is typing',
+    tags: ['test'],
+    parameters: { layout: 'fullscreen', viewport: SMALL },
+    globals: { viewport: { value: 'small' } },
+    render: () => <Arriving />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        const note = page.getByLabelText('Note');
+        await userEvent.type(note, 'Ben is');
+        handOver.current(CHANGES);
+        await wait(700);
+        await expect(isListOpen(page)).toBe(false);
+        await userEvent.type(note, ' late');
+        await expect(note).toHaveValue('Ben is late');
+        note.blur();
+        await waitFor(() => expect(isListOpen(page)).toBe(true));
+        await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
     },
 };

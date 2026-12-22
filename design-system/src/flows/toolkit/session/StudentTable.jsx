@@ -143,7 +143,7 @@ const reviewRow = (student, row, { onRecord, review, isNarrow }) => {
     const isLeft = change?.state === 'open';
     const attendance = <Attendance student={student} row={row} onRecord={onRecord} />;
     const value = change ? <ReviewChange review={review} change={change} current={attendance} /> : attendance;
-    const why = isLeft || change?.state === 'outdated' ? <ReviewReason review={review} change={change} /> : null;
+    const why = change && review.reasonOf(change) ? <ReviewReason review={review} change={change} /> : null;
     return {
         key: student.id,
         cells: [

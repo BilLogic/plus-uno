@@ -109,8 +109,8 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   when it closes. An overlay AI panel (and a full-width Details Panel under
  *   768) is modal with the Page and Sidebar inert. Docked or peeking it is not
  *   modal. Docked, a Panel takes focus when it opens and closes on Escape from
- *   inside it (the Page's own Escape leaves it alone); a peek, or a Panel open
- *   when the Frame mounts, leaves focus where it is. Its open state, dismissal
+ *   inside it (the Page's own Escape leaves it alone); a peek, a Panel open when
+ *   the Frame mounts, or a docked one with `panelTakesFocus` off leaves focus where it is. Its open state, dismissal
  *   and focus run on a ui-sdk `Dialog` written inline in the Frame's row, so a
  *   dock or overlay switch never remounts the Panel's content. Its splitter resizes
  *   it from 320 to 640 (when docked, never past what keeps 720 beside a docked
@@ -141,6 +141,7 @@ const Frame = ({
     onPanelOpenChange,
     panelDefaultWidth = FRAME_LAYOUT.panelDefault,
     panelPeek = false,
+    panelTakesFocus = true,
     panelStorageKey = PANEL_STORAGE_KEY,
     width = 'default',
     contentAs: Content = 'main',
@@ -566,12 +567,13 @@ const Frame = ({
 
     // Opening moves focus in, docked or floating. A peek never takes it, and
     // neither does a docked Panel that no person just opened: one already open
-    // when the Frame mounted (a reload must not steal focus), or an agent's.
+    // when the Frame mounted (a reload must not steal focus), an agent's, or one
+    // with `panelTakesFocus` off.
     const panelOpenedQuietlyRef = useRef(panelShown);
     useEffect(() => {
         if (!panelShown) panelOpenedQuietlyRef.current = false;
     }, [panelShown]);
-    const panelInitialFocus = panelPeekShown || (panelOpenedQuietlyRef.current && panelState === 'docked') ? 'none' : 'auto';
+    const panelInitialFocus = panelPeekShown || ((panelOpenedQuietlyRef.current || !panelTakesFocus) && panelState === 'docked') ? 'none' : 'auto';
 
     // Closing hands focus back to what opened it, or to the toggle that is left
     // if that opener left the page. ui-sdk only asks when focus was inside or lost.
@@ -876,6 +878,8 @@ Frame.propTypes = {
     panelDefaultWidth: PropTypes.number,
     /** Hovering the Frame's right edge peeks a closed Panel over the Page, with no Blanket. Off by default. */
     panelPeek: PropTypes.bool,
+    /** Whether a docked Panel takes focus as it opens. Turn it off when the page opens the Panel by itself while a person is on something else. A Panel that covers the Page always takes it. */
+    panelTakesFocus: PropTypes.bool,
     /** The sessionStorage key the Panel's width and open state are kept under; null keeps nothing. */
     panelStorageKey: PropTypes.string,
     /** Content type: default caps the grid at 1232, full has no cap (chat, a board, a wide table), reading caps it at 864. */

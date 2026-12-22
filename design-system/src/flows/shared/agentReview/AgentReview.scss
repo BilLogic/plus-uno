@@ -9,6 +9,8 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--stack-md) var(--inline-xl);
+    /* As tall without its buttons, so the table holds its place when they go. */
+    min-height: calc(var(--control-sm) + 2 * var(--stack-md));
     padding: var(--stack-md) var(--pad-x-md);
     border-radius: var(--radius-lg);
     background: var(--ds-background-discovery-subtler);
@@ -76,6 +78,14 @@
     gap: var(--stack-lg);
 
     > ul { width: 100%; }
+
+    &-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--inline-lg);
+        width: 100%;
+    }
 }
 
 .plus-agent-review-item {
@@ -95,16 +105,15 @@
         min-height: var(--control-sm);
     }
 
+    &--compact {
+        gap: 0;
+        padding-block: var(--stack-md);
+    }
+
     .plus-agent-review-name { font-weight: var(--type-weight-medium); }
 }
 
 .plus-agent-review-where {
     margin-inline-start: var(--inline-md);
     color: var(--ds-text-subtle);
-}
-
-.plus-agent-review-names li {
-    display: inline;
-
-    &:not(:last-child)::after { content: ', '; }
 }

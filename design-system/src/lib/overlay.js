@@ -80,6 +80,22 @@ export function openOverlay({ keepsSidebar = false } = {}) {
 /** How many Modals are open: zero or one. */
 export const openOverlayCount = () => count;
 
+// Surfaces a person is in the middle of: menus, popups, floating Panels and Sidebars.
+// A Tooltip, a docked Panel and an AI chat that stays open beside the page are not.
+const openSurfaces = new Set();
+
+function useOpenSurface(isOpen) {
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const surface = {};
+        openSurfaces.add(surface);
+        return () => { openSurfaces.delete(surface); };
+    }, [isOpen]);
+}
+
+/** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page. */
+export const isAnythingOpen = () => count > 0 || openSurfaces.size > 0;
+
 let stepHost = null;
 
 /**
@@ -435,6 +451,7 @@ export const closeDetails = (reason, event) => {
 export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEscape }) {
     const latest = useRef(onEscape);
     latest.current = onEscape;
+    useOpenSurface(open && anywhere);
     useEffect(() => {
         if (!open) return undefined;
         const entry = { owner, surface, takesFocus: true, isHost: true, anywhere, escape: (event) => latest.current?.(event) };
@@ -637,6 +654,7 @@ export function useLayer({
         : container;
     const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
 
+    useOpenSurface(open && takesFocus);
     const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;

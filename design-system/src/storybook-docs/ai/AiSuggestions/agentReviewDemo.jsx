@@ -62,19 +62,21 @@ export const InTheTable = () => {
 const PERIOD_3 = STUDENTS.slice(0, 4);
 const ACROSS = STUDENTS.map((each) => ({ ...each, where: PERIOD_3.includes(each) ? 'Period 3' : 'Period 5' }));
 
-/** The changes reach a second session, so they sit in a list beside the page. */
-export const BesideThePage = () => {
-    const { records, save, review } = useDemo({ subjects: ACROSS, tableIds: PERIOD_3.map(({ id }) => id) });
+/** The changes reach a second session, so they sit in a list beside the page. A test hands the plan over itself, through `proposeRef`. */
+export const BesideThePage = ({ initialChanges = CHANGES, proposeRef }) => {
+    const { records, save, review } = useDemo({ subjects: ACROSS, tableIds: PERIOD_3.map(({ id }) => id), initialChanges });
+    if (proposeRef) proposeRef.current = review.propose;
     return (
         <InAppFrame
             activeTabId="toolkit"
-            height="620px" // docs-literal: room for the whole list
+            height="720px" // docs-literal: room for the whole list
             panel={<ReviewList review={review} />}
             panelKind="ai"
             panelLabel="Changes to review"
             panelOpen={review.view === 'list'}
             onPanelOpenChange={(isOpen) => { if (!isOpen) review.close(); }}
             panelStorageKey={null}
+            panelTakesFocus={review.takesFocus}
         >
             <Page title="Work with students">
                 <Section title="Period 3">

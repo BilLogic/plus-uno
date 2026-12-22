@@ -35,6 +35,7 @@ export const AgentReviewStatus = ({ review }) => useAgentLayer(
         name: PLAN_ENTRY,
         state: {
             isOpen: review.isReviewing,
+            isWaiting: review.isWaiting,
             left: review.left.length,
             saved: review.saved,
             outOfDate: review.changes.filter((change) => change.state === 'outdated').length,
@@ -78,10 +79,10 @@ export const ReviewChange = ({ review, change, current }) => (
 
 ReviewChange.propTypes = { review: reviewShape.isRequired, change: changeShape.isRequired, current: PropTypes.node };
 
-/** Why the agent wants it, or that a person's own edit has put it out of date. */
+/** Why the agent wants it, or what became of it: out of date, not saved, or saved as something else. */
 export const ReviewReason = ({ review, change }) => (
-    <span className={clsx('plus-agent-review-reason', !(change.needsLook && change.state === 'open') && 'plus-agent-review-reason--quiet')}>
-        {change.state === 'outdated' ? `Out of date. You set this to ${review.valueOf(change) ?? NOT_SET}.` : review.reasonOf(change)}
+    <span className={clsx('plus-agent-review-reason', !(change.state === 'open' && (change.needsLook || change.hasFailed)) && 'plus-agent-review-reason--quiet')}>
+        {review.reasonOf(change)}
     </span>
 );
 
@@ -97,7 +98,9 @@ export const ReviewDecision = ({ review, change }) => (
 
 ReviewDecision.propTypes = { review: reviewShape.isRequired, change: changeShape.isRequired };
 
-const UndoAll = ({ review }) => <Button appearance="subtle" spacing="compact" text="Undo all" onClick={review.undoAll} />;
+const UndoAll = ({ review }) => (review.undoAllLabel
+    ? <Button appearance="subtle" spacing="compact" text={review.undoAllLabel} onClick={review.undoAll} />
+    : null);
 const KeepRoutine = ({ review }) => (review.routine.length > 0
     ? <Button appearance="primary" spacing="compact" text={review.routineLabel} onClick={review.keepRoutine} />
     : null);
@@ -137,15 +140,46 @@ export const ReviewHeader = ({ review }) => {
 
 ReviewHeader.propTypes = { review: reviewShape.isRequired };
 
+/** One change in the list: whose it is, the two buttons, the values where they are not in the heading, and why. */
+const ReviewItem = ({ review, change, isFirst, hasValues }) => (
+    <li className={clsx('plus-agent-review-item', !hasValues && 'plus-agent-review-item--compact')}>
+        <div className="plus-agent-review-item-head">
+            <span>
+                <ReviewName review={review} change={change} isFirst={isFirst} />
+                {change.where && <span className="plus-agent-review-where">{change.where}</span>}
+            </span>
+            {change.state === 'open' && <ReviewDecision review={review} change={change} />}
+        </div>
+        {change.state === 'open' && hasValues && <ReviewChange review={review} change={change} />}
+        <ReviewReason review={review} change={change} />
+    </li>
+);
+
+const ReviewGroup = ({ title, changes, first, review, hasValues = true, action }) => (changes.length > 0 ? (
+    <section className="plus-agent-review-group">
+        <div className="plus-agent-review-group-head">
+            <Heading size="xxs">{title}</Heading>
+            {action}
+        </div>
+        <ul>
+            {changes.map((change) => <ReviewItem key={change.id} review={review} change={change} isFirst={change === first} hasValues={hasValues} />)}
+        </ul>
+    </section>
+) : null);
+
 /**
  * The same review as a list beside the page, for changes that are not all rows
  * of one table on screen. Goes in the Frame's `panel` with `panelKind="ai"`,
- * open while `review.view` is `list`. Draws nothing when the table has the
- * review.
+ * open while `review.view` is `list`, with `panelTakesFocus={review.takesFocus}`
+ * so it takes focus from nobody. Draws nothing when the table has the review.
  */
 export const ReviewList = ({ review }) => {
     if (review.view !== 'list') return null;
-    const shown = review.changes.filter((change) => (change.needsLook && change.state === 'open') || change.state === 'outdated');
+    const { changes, routine, routineValue } = review;
+    const toCheck = changes.filter((change) => change.state === 'open' && change.needsLook);
+    // Out of date, or saved as something else: nothing to decide, but the person should see it.
+    const settled = changes.filter((change) => change.state !== 'open' && review.reasonOf(change));
+    const shown = changes.filter((change) => toCheck.includes(change) || settled.includes(change));
     const first = review.left[0];
     return (
         <PanelContainer aria-label="Changes to review" className="plus-agent-review-panel">
@@ -161,34 +195,18 @@ export const ReviewList = ({ review }) => {
             <PanelBody>
                 <div className="plus-agent-review-list">
                     {review.isFinished && <ReviewResult review={review} />}
-                    {review.isReviewing && shown.length > 0 && (
-                        <section className="plus-agent-review-group">
-                            <Heading size="xxs">Check these yourself</Heading>
-                            <ul>
-                                {shown.map((change) => (
-                                    <li key={change.id} className="plus-agent-review-item">
-                                        <div className="plus-agent-review-item-head">
-                                            <span>
-                                                <ReviewName review={review} change={change} isFirst={change === first} />
-                                                {change.where && <span className="plus-agent-review-where">{change.where}</span>}
-                                            </span>
-                                            {change.state === 'open' && <ReviewDecision review={review} change={change} />}
-                                        </div>
-                                        {change.state === 'open' && <ReviewChange review={review} change={change} />}
-                                        <ReviewReason review={review} change={change} />
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
-                    {review.routine.length > 0 && (
-                        <section className="plus-agent-review-group">
-                            <Heading size="xxs">{`Marked ${review.routineValue}`}</Heading>
-                            <ul className="plus-agent-review-names">
-                                {review.routine.map((change) => <li key={change.id}><ReviewName review={review} change={change} isFirst={change === first} /></li>)}
-                            </ul>
-                            <span data-agent-hidden=""><KeepRoutine review={review} /></span>
-                        </section>
+                    {review.isReviewing && (
+                        <>
+                            <ReviewGroup title={toCheck.length > 0 ? 'Check these yourself' : 'Changed since'} changes={shown} first={first} review={review} />
+                            <ReviewGroup
+                                title={routineValue ? `Marked ${routineValue}` : 'Routine changes'}
+                                changes={routine}
+                                first={first}
+                                review={review}
+                                hasValues={!routineValue}
+                                action={<span data-agent-hidden=""><KeepRoutine review={review} /></span>}
+                            />
+                        </>
                     )}
                 </div>
             </PanelBody>
