@@ -161,6 +161,8 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     const [isSaving, setIsSaving] = useState(false);
     const step = steps[Math.min(at, steps.length - 1)];
     const isLast = at >= steps.length - 1;
+    // A check keeps the student's goals; any other cycle saves the ones chosen here.
+    const kept = cycle === 'check' ? goals : held;
 
     const start = () => {
         const fresh = draftOf(goals);
@@ -190,13 +192,12 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
             setTried(true);
             return;
         }
-        const edits = cycle !== 'check';
         setSaveFailed(false);
         setIsSaving(true);
         try {
             await onFinish?.({
-                effort: edits ? held.effort : goals.effort,
-                progress: edits ? held.progress : goals.progress,
+                effort: kept.effort,
+                progress: kept.progress,
                 strategy,
             });
         } catch {
@@ -232,7 +233,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
         },
         secondaryButton: { text: 'Back', onClick: back },
         primaryButton: isLast
-            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName}` }
+            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName} and sets ${kept.progress} ${kept.progress === 1 ? 'skill' : 'skills'} and ${kept.effort} minutes a week` }
             : { text: 'Next', onClick: () => goTo(at + 1) },
     };
 };

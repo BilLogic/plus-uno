@@ -123,6 +123,7 @@ export const coverageOf = (request, leadMade = false) => {
 export const describeRequest = (request, leadMade = false) => {
     const weekly = request.type === 'weekly';
     const first = firstNameOf(request.name);
+    const weeklySeat = `${request.schoolShort} ${weekdaysOf(request)}`;
     let staffTip = 'Staffing is the same either way';
     if (request.noLead && !leadMade) staffTip = 'Excused or Unexcused, the session still needs a lead';
     else if (weekly) staffTip = 'The open seat goes to fill-ins';
@@ -144,8 +145,8 @@ export const describeRequest = (request, leadMade = false) => {
         history: request.history ?? NO_HISTORY,
         noButton: weekly ? 'Decline' : 'Unexcused',
         yesButton: weekly ? 'Approve and next' : 'Excuse, next',
-        noConfirm: weekly ? `Declines ${request.name}’s weekly change` : `Marks ${request.name}’s call-off Unexcused`,
-        yesConfirm: weekly ? `Approves ${request.name}’s weekly change` : `Excuses ${request.name}’s call-off`,
+        noConfirm: weekly ? `Declines ${request.name}’s weekly change and keeps ${first} on ${weeklySeat}` : `Marks ${request.name}’s call-off Unexcused and makes ${request.unexcused + 1} this term`,
+        yesConfirm: weekly ? `Approves ${request.name}’s weekly change and takes ${first} off ${weeklySeat} from ${request.startsFrom}` : `Excuses ${request.name}’s call-off and keeps the unexcused count at ${request.unexcused} this term`,
         noTip,
         yesTip: weekly
             ? `${first} leaves ${request.schoolShort} ${weekdaysOf(request)} from ${request.startsFrom}.`
@@ -744,13 +745,13 @@ const ApprovalsTable = ({
                 ...(request.noLead && !leadMade
                     ? [{ text: `Make ${firstNameOf(request.fillIn)} lead`, onClick: () => makeLead(request), 'data-agent-confirm': makeLeadConfirm(request) }]
                     : []),
-                { text: 'Undo', onClick: () => undo(flag.id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s call-off` },
+                { text: 'Undo', onClick: () => undo(flag.id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s call-off and returns it to the queue` },
             ],
             // Undo with a countdown: the excuse is reported when it ends or the Flag is dismissed.
             timer: true,
             onDismiss: commitExcused,
             // Dismissing it early makes the decision final, so an agent is refused that too.
-            'data-agent-confirm': `Makes the decision on ${request.name}’s call-off final`,
+            'data-agent-confirm': `Makes the decision on ${request.name}’s call-off final and removes Undo`,
         };
     });
 
@@ -1018,7 +1019,7 @@ const ApprovalsTable = ({
     );
 
     const bulkActions = selectedCallOffs.length > 0 ? [
-        { label: `Excused, ${selectedCallOffs.length}`, onClick: excuseSelected, 'data-agent-confirm': 'Excuses each selected call-off' },
+        { label: `Excused, ${selectedCallOffs.length}`, onClick: excuseSelected, 'data-agent-confirm': `Excuses ${selectedCallOffs.length} ${selectedCallOffs.length === 1 ? 'call-off' : 'call-offs'} and leaves unexcused counts as they are` },
         { label: `Unexcused, ${selectedCallOffs.length}`, onClick: askUnexcused },
     ] : [];
 

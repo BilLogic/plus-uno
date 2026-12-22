@@ -122,7 +122,7 @@ export const ReportFlowBody = ({
             header={<PageHeader title="Report what happened" />}
             actionsLabel="Report actions"
             leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
-            actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} data-agent-confirm="Sends the report to your supervisor" />}
+            actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} data-agent-confirm="Sends the report to your supervisor and closes it to edits" />}
             overlay={sent ? <ReportSent session={session} onLeave={leave} /> : null}
         >
             {shownLeft.length ? (

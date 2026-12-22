@@ -341,6 +341,10 @@ export const TutorRecordPageBody = ({
     const isSaving = profileState === 'saving';
     const hasSaveFailed = profileState === 'failed';
 
+    const savedValues = getInitialFormValues(tutor);
+    const changedCount = Object.keys(savedValues).filter((field) => formValues[field] !== savedValues[field]).length;
+    const seatCount = tutor.schedule?.length ?? 0;
+
     const preferredDisplayName = formValues.preferredName || tutor.preferredName;
     const flagMessage = preferredDisplayName.endsWith('.')
         ? `Preferred name is now “${preferredDisplayName}”`
@@ -550,7 +554,7 @@ export const TutorRecordPageBody = ({
                                                                     text={hasSaveFailed ? 'Try again' : 'Save and update'}
                                                                     onClick={handleSaveProfile}
                                                                     isLoading={isSaving}
-                                                                    data-agent-confirm={`Changes ${tutor.name}’s profile`}
+                                                                    data-agent-confirm={`Changes ${tutor.name}’s profile and updates ${changedCount || 'no'} ${changedCount === 1 ? 'field' : 'fields'}`}
                                                                 />
                                                                 <Button
                                                                     appearance="default"
@@ -723,7 +727,7 @@ export const TutorRecordPageBody = ({
                                     text={isRemoveFailed ? 'Try again' : 'Remove tutor'}
                                     onClick={handleConfirmRemove}
                                     isLoading={isRemoving}
-                                    data-agent-confirm={`Removes ${tutor.name} from PLUS`}
+                                    data-agent-confirm={`Removes ${tutor.name} from PLUS and ${seatCount ? `gives ${seatCount} weekly ${seatCount === 1 ? 'seat' : 'seats'} to fill-ins` : 'leaves no weekly seats to fill'}`}
                                 />
                             </FooterActions>
                         )}

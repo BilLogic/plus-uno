@@ -103,7 +103,7 @@ const SignUpModal = ({
             secondaryButton={{ text: 'Not now', onClick: onClose }}
             primaryButton={filled
                 ? { text: 'See other slots', onClick: onSeeOtherSlots }
-                : { text: 'Sign up', onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school}` }}
+                : { text: 'Sign up', onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school} and adds ${slot.sessions} sessions through ${monthDay(slot.lastDay)}` }}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 {filled ? (

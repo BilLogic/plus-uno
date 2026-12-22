@@ -578,7 +578,7 @@ export default function AddTutorsModal({
                         appearance="primary"
                         onClick={handlePrimaryClick}
                         disabled={isPrimaryDisabled}
-                        data-agent-confirm={activeTab === 'individual' ? 'Adds the tutor and sends them an invite' : 'Adds every tutor who is ready to import'}
+                        data-agent-confirm={activeTab === 'individual' ? 'Adds the tutor and sends them an invite' : `Adds ${readyCount} ${readyCount === 1 ? 'tutor' : 'tutors'} and gives each one a supervisor`}
                         className="plus-dialog-button plus-dialog-button-primary"
                     />
                 </FooterActions>

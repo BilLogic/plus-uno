@@ -85,7 +85,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
         <div
             role="group"
             aria-label={label}
-            data-agent-confirm="Rates this item in your name"
+            data-agent-confirm="Rates this item in your name and replaces any rating you gave it"
             className="plus-feedback-rating__buttons"
         >
             {FEEDBACK_RATINGS.map((key) => (
@@ -114,7 +114,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
                         onChange={(event) => setComment(event.target.value)}
                     />
                     <div className="plus-feedback-rating__actions">
-                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm="Sends the comment" />
+                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm={`Sends the comment and attaches your ${RATINGS[rating].label} rating`} />
                     </div>
                 </div>
             )}

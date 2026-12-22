@@ -163,7 +163,7 @@ export const PreferredNameEdit = ({
                     aria-describedby={failed ? errorId : undefined}
                     onClick={save}
                     isLoading={isSaving}
-                    data-agent-confirm={`Changes the name every tutor sees for ${legalName}`}
+                    data-agent-confirm={`Changes the name every tutor sees for ${legalName} and shows “${value.trim() || defaultValue}”`}
                 />
                 <Button text="Cancel" onClick={onCancel} />
             </div>
@@ -330,7 +330,7 @@ export const WalkInPrompt = ({ student, teacher, onAnswer }) => {
                             text={answer}
                             spacing="default"
                             onClick={() => onAnswer?.(student.id, answer)}
-                            data-agent-confirm={`Tells your supervisor about ${first}’s class`}
+                            data-agent-confirm={`Tells your supervisor about ${first}’s class and answers “${answer}”`}
                         />
                     ))}
                 </ButtonGroup>

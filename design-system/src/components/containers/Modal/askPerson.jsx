@@ -25,7 +25,8 @@ const NOT_A_THING = new Set(['all', 'it', 'this', 'them', 'me', 'up', 'out', 'of
  * they are the sentence's verb and one thing ("Delete student" is "delete this
  * student"), else the mark's sentence ("Sends the message" is "send the
  * message"), since a control may read only "Send" or "Absent". A sentence with
- * a second action gives its first; the line under the question has them all.
+ * more to say (", and messages …", ", which can't be undone") gives its first
+ * part; the line under the question has it all.
  */
 const actionFor = (step) => {
     const [, adverb = '', verb, rest] = lowerFirst(step.confirm.trim()).match(/^(\w+ly )?(\S+)(.*)$/);
@@ -34,11 +35,14 @@ const actionFor = (step) => {
     if (own?.toLowerCase() === does && !NOT_A_THING.has(thing)) {
         return `${does} ${/[^s]s$/.test(thing) ? 'these' : 'this'} ${thing}`;
     }
-    return `${adverb}${does}${rest.replace(/,? and [a-z]+s .*$/, '')}`;
+    return `${adverb}${does}${rest.replace(/(,? and [a-z]+s |, which ).*$/, '')}`;
 };
 
 /** Names the assistant only where it is known: "Let Claude delete this student?" */
 const questionFor = (step) => `Let ${step.assistant ?? 'the AI assistant'} ${actionFor(step)}?`;
+
+/** The question's title, and the line under it. A sentence may end in a name that has its own period, such as "Sam R." */
+export const wordsFor = (step) => ({ title: questionFor(step), text: step.confirm.replace(/\.?$/, '.') });
 
 const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
 
@@ -122,7 +126,7 @@ const askInOwnModal = (question, signal) => new Promise((resolve) => {
  */
 export const askPerson = (step, signal) => {
     const control = controlFor(step);
-    const question = { title: questionFor(step), text: `${step.confirm}.`, tone: toneOf(control) };
+    const question = { ...wordsFor(step), tone: toneOf(control) };
     let takeAway = null;
     const inModal = new Promise((resolve) => {
         takeAway = showModalStep({ ...question, returnFocus: control, onAnswer: resolve });

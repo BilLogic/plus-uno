@@ -23,13 +23,15 @@ import {
 
 export const PART_PATTERNS = ['Filtering', 'Common actions'];
 
-/** The row actions that decide a request or message tutors, each with what it does: an agent needs a person for these. */
-const ACTION_CONFIRMS = {
-    excuse: 'Excuses the call-off',
-    unexcused: 'Marks the call-off Unexcused',
-    approve: 'Approves the request',
-    decline: 'Declines the request',
-    'remind-slack': 'Messages the tutors on Slack',
+/** What a row action does when it decides a request or messages tutors: an agent needs a person for these. */
+const actionConfirm = (value, { avatar, tutorCount }) => {
+    const whose = avatar?.name ? `${avatar.name}’s` : 'the';
+    if (value === 'excuse') return `Excuses ${whose} call-off and keeps it off this term’s unexcused count`;
+    if (value === 'unexcused') return `Marks ${whose} call-off Unexcused and adds 1 to this term’s count`;
+    if (value === 'approve') return `Approves ${whose} weekly change and opens the seat to fill-ins`;
+    if (value === 'decline') return `Declines ${whose} weekly change and leaves the schedule as it is`;
+    if (value === 'remind-slack') return `Messages the tutors on Slack and asks ${tutorCount ? `all ${tutorCount}` : 'each one'} for the reflections they owe`;
+    return undefined;
 };
 
 /**
@@ -132,7 +134,7 @@ const ToDoSectionSupervisor = ({
                                 key={act.value}
                                 appearance={act.appearance || 'default'}
                                 onClick={() => onAction?.(act.value, item)}
-                                data-agent-confirm={ACTION_CONFIRMS[act.value]}
+                                data-agent-confirm={actionConfirm(act.value, item)}
                             >
                                 {act.label}
                             </Button>
@@ -410,6 +412,8 @@ ToDoSectionSupervisor.propTypes = {
                     appearance: PropTypes.string,
                 }),
             ),
+            /** How many tutors a reminder goes to. */
+            tutorCount: PropTypes.number,
             dependsOnCallOffs: PropTypes.bool,
             isCallOff: PropTypes.bool,
         }),

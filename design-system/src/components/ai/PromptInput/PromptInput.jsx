@@ -229,7 +229,7 @@ const PromptInput = ({
             className="plus-prompt-input__send"
             disabled={!canSend}
             onClick={submit}
-            data-agent-confirm="Sends the message"
+            data-agent-confirm={`Sends the message and ${uploaded.length ? `shares ${uploaded.length} ${uploaded.length === 1 ? 'file' : 'files'} with` : 'asks for an answer from'} the AI`}
         />
     );
 

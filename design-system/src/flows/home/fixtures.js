@@ -747,7 +747,7 @@ export const HOME_NOTICES = {
         title: 'Wed Nov 25, 10:00–11:00 AM',
         description: 'Fill-in open · Roosevelt Middle',
         actionText: 'Take fill-in',
-        actionConfirm: 'Takes the fill-in at Roosevelt Middle',
+        actionConfirm: 'Takes the fill-in at Roosevelt Middle and puts Wed Nov 25, 10:00–11:00 AM on your schedule',
         dismissible: true,
     },
     filltaken: {
@@ -1022,6 +1022,7 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         kind: 'tutors',
         type: 'Reflections',
         title: 'Remind 3 tutors who owe reflections',
+        tutorCount: 3,
         detail: '3 or more each · 15 owed, oldest Sep 10',
         due: 'This week',
         dueAppearance: 'neutral',

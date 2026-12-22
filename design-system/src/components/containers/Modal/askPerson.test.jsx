@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { askPerson, Button, DropdownMenu, ButtonItem, Modal, SectionMessage } from '@/components';
+import { wordsFor } from './askPerson';
 import { openOverlayCount } from '@/lib/overlay';
 import { startAgentBridge } from '@/lib/agentBridge';
 
@@ -259,8 +260,15 @@ describe('what the question says', () => {
         ['Add tutor to PLUS', 'Adds the tutor and sends them an invite', 'add the tutor'],
         ['Delete session now', 'Deletes the session for Ana and her tutor', 'delete the session for Ana and her tutor'],
         ['Absent', 'Marks Maya Torres Absent', 'mark Maya Torres Absent'],
+        ['Delete', 'Permanently deletes plan.pdf, which can’t be undone', 'permanently delete plan.pdf'],
     ])('%s, which "%s"', async (label, confirm, does) => {
         expect(await titleOf(label, confirm)).toBe(`Let the AI assistant ${does}?`);
+    });
+
+    it('gives the line one period, where a name brings its own', () => {
+        const textOf = (confirm) => wordsFor({ label: 'Send', action: 'press', confirm }).text;
+        expect(textOf('Sends your reply to Sam R.')).toBe('Sends your reply to Sam R.');
+        expect(textOf('Sends your reply to Sam')).toBe('Sends your reply to Sam.');
     });
 
     it('names Claude when the bridge was told, or the browser says so', async () => {

@@ -541,7 +541,7 @@ const TagInput = ({
                 label: 'Delete',
                 elemBefore: <Icon name="trash" />,
                 // The option goes for everyone who picks from the list, with no undo.
-                agentConfirm: agentConfirm || `Permanently deletes the option ${menuEntry?.text}`,
+                agentConfirm: agentConfirm || `Permanently deletes the option ${menuEntry?.text} and removes it for everyone who picks from the list`,
             });
         }
         if (onColorChange) {

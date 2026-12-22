@@ -792,7 +792,7 @@ const StudentModal = ({
                     appearance="primary"
                     onClick={send}
                     isLoading={isSendingReport}
-                    data-agent-confirm={`Sends the roster change to ${supervisor}`}
+                    data-agent-confirm={`Sends the roster change to ${supervisor} and keeps ${first} on this roster until it’s approved`}
                 />
             </FooterActions>
         );

@@ -82,6 +82,7 @@ const AiNoteCleanup = ({
 
     const changes = segments.filter((segment) => typeof segment !== 'string');
     const left = changes.filter((change) => !decisions[change.id]).length;
+    const places = `${left} ${left === 1 ? 'place' : 'places'}`;
 
     // Whether focus is in here, the change popups included, read before the DOM changes under it.
     const hasFocus = () => {
@@ -184,8 +185,8 @@ const AiNoteCleanup = ({
                                     >
                                         <div className="plus-ai-note__was">
                                             <span>Was <s>{segment.from}</s></span>
-                                            <Button appearance="subtle" spacing="compact" iconBefore="check" text="Keep" onClick={() => decide([segment.id], 'kept')} data-agent-confirm="Keeps this change" />
-                                            <Button appearance="subtle" spacing="compact" iconBefore="rotate-left" text="Undo" onClick={() => decide([segment.id], 'undone')} data-agent-confirm="Undoes this change" />
+                                            <Button appearance="subtle" spacing="compact" iconBefore="check" text="Keep" onClick={() => decide([segment.id], 'kept')} data-agent-confirm={`Keeps this change and replaces “${segment.from}” with “${segment.to}”`} />
+                                            <Button appearance="subtle" spacing="compact" iconBefore="rotate-left" text="Undo" onClick={() => decide([segment.id], 'undone')} data-agent-confirm={`Undoes this change and puts back “${segment.from}”`} />
                                         </div>
                                     </Popup>
                                 );
@@ -194,9 +195,9 @@ const AiNoteCleanup = ({
                         <div className="plus-ai-note__actions">
                             <span className="plus-ai-note__count">{`${left} ${left === 1 ? 'change' : 'changes'}`}</span>
                             <span className="plus-ai-note__separator" aria-hidden="true">·</span>
-                            <Button appearance="subtle" spacing="compact" text="Undo all" onClick={() => decide(undecided(), 'undone')} data-agent-confirm="Undoes every change" />
+                            <Button appearance="subtle" spacing="compact" text="Undo all" onClick={() => decide(undecided(), 'undone')} data-agent-confirm={`Undoes every change and puts back the original words in ${places}`} />
                             <span className="plus-ai-note__separator" aria-hidden="true">·</span>
-                            <Button appearance="primary" spacing="compact" text="Keep all" onClick={() => decide(undecided(), 'kept')} data-agent-confirm="Keeps every change" />
+                            <Button appearance="primary" spacing="compact" text="Keep all" onClick={() => decide(undecided(), 'kept')} data-agent-confirm={`Keeps every change and replaces the original words in ${places}`} />
                         </div>
                     </div>
                 </>

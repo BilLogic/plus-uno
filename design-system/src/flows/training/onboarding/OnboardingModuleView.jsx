@@ -488,7 +488,7 @@ export const OnboardingModuleViewBody = ({
                         text="Finish module"
                         disabled={!reflection.trim()}
                         onClick={finish}
-                        data-agent-confirm="Finishes the module"
+                        data-agent-confirm="Finishes the module and lets your supervisor read your reflection"
                     />
                 ) : (
                     <Button

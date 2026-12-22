@@ -90,6 +90,13 @@ FieldMenu.propTypes = {
     confirmFor: PropTypes.func,
 };
 
+/** What changing attendance does to what is already recorded for this session. */
+const attendanceConfirm = (student, { attendance, engagement }, value) => {
+    if (value === 'Absent' && engagement) return `Marks ${student.name} ${value} and clears “${engagement}” from engagement`;
+    if (attendance && attendance !== value) return `Marks ${student.name} ${value} and replaces “${attendance}”`;
+    return `Marks ${student.name} ${value} and adds it to this session’s record`;
+};
+
 /**
  * A student's row: avatar and full name (with its roster tag, when it has
  * one, which says more on hover and focus), attendance, engagement, goal status
@@ -134,7 +141,7 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                         value={attendance}
                         options={ATTENDANCE_OPTIONS}
                         onPick={setAttendance}
-                        confirmFor={(value) => `Marks ${student.name} ${value}`}
+                        confirmFor={(value) => attendanceConfirm(student, row, value)}
                     />
                 ),
             },

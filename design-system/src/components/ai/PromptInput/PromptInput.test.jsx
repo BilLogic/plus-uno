@@ -235,7 +235,7 @@ describe('PromptInput for an agent', () => {
         const onSubmit = vi.fn();
         render(<PromptInput label="Message" defaultValue="Hello" onSubmit={onSubmit} />);
         const send = agent.snapshot().find((item) => item.label === 'Send');
-        expect(send.confirm).toBe('Sends the message');
+        expect(send.confirm).toBe('Sends the message and asks for an answer from the AI');
         const result = await agent.act({ steps: [{ ref: send.ref, action: 'press', args: [] }] });
         expect(result.ok).toBe(false);
         expect(JSON.stringify(result)).toContain('Needs a person');

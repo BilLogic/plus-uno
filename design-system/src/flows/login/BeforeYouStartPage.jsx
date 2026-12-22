@@ -118,7 +118,7 @@ const BeforeYouStartPage = ({
                         appearance="primary"
                         shouldFitContainer
                         isLoading={status === 'saving'}
-                        data-agent-confirm="Accepts the agreements in your name"
+                        data-agent-confirm="Accepts the agreements in your name and covers the Terms of use and tutor agreements"
                     >
                         Continue to PLUS
                     </Button>

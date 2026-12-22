@@ -107,7 +107,7 @@ describe('FeedbackRating for an agent', () => {
         const entry = agent.snapshot().find((item) => item.component === 'feedback-rating');
         expect(entry).toMatchObject({ label: 'Rate this item', rating: 'helpful', asking: false });
         expect(entry.actions).toContain('setRating');
-        expect(entry.confirm).toBe("Rates this item in your name");
+        expect(entry.confirm).toBe('Rates this item in your name and replaces any rating you gave it');
 
         const refused = await agent.act({ steps: [{ ref: entry.ref, action: 'setRating', args: ['inaccurate'] }] });
         expect(refused.ok).toBe(false);
@@ -124,7 +124,7 @@ describe('FeedbackRating for an agent', () => {
         const find = (test) => agent.snapshot().find(test);
         expect(find((item) => item.actions?.includes('setValue')).confirm).toBeUndefined();
         const send = find((item) => item.label === 'Send');
-        expect(send.confirm).toBe('Sends the comment');
+        expect(send.confirm).toBe('Sends the comment and attaches your Not helpful rating');
         expect((await agent.act({ steps: [{ ref: send.ref, action: 'press', args: [] }] })).ok).toBe(false);
         expect(onFeedback).not.toHaveBeenCalled();
     });
