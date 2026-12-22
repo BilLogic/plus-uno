@@ -93,14 +93,16 @@
  *
  * Usage:
  *   npm run check:harness            run every sub-check; exit 1 naming the failures
+ *   npm run check:harness -- --ci    leave out the rows another pull-request
+ *                                    workflow runs (a row's `workflow`), and name them
  *   npm run check:harness -- --list  print the composition and the reasons; run nothing
  */
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CHECKS, EXCLUDED, triggersOf } from './checks.registry.mjs';
-import { ORPHAN_REMEDY, exitDrained, orphansInRepo, runAll } from './harness-runner.mjs';
+import { CHECKS, CI_FLAG, EXCLUDED, triggersOf } from './checks.registry.mjs';
+import { ORPHAN_REMEDY, compositionFor, exitDrained, orphansInRepo, runAll } from './harness-runner.mjs';
 import { REFRESH, recordsBehind } from './lib/generated-files.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -134,10 +136,14 @@ if (found.length) {
   process.exit(1);
 }
 
-console.log(`check:harness — ${CHECKS.length} sub-checks, one exit code\n`);
+const { rows, elsewhere } = compositionFor({ ci: process.argv.includes(CI_FLAG) });
+
+console.log(`check:harness — ${rows.length} sub-checks, one exit code\n`);
+for (const row of elsewhere) console.log(`  – ${row.name.padEnd(28)} runs in ${row.workflow}`);
 
 const { failures, warned, seconds, total } = await runAll({
   repoRoot: REPO_ROOT,
+  rows,
   onResult: (row, result) =>
     console.log(
       `  ${result.ok ? '✓' : '✗'} ${row.name.padEnd(28)} ${result.seconds.toFixed(1).padStart(5)}s` +

@@ -42,6 +42,11 @@
  *             step with no row fails. 'storybook-gate' against
  *             `WORKFLOW_STEPS`, 'pull_request' against the run lines of
  *             `PULL_REQUEST_WORKFLOWS`, 'deploy' against `DEPLOY_CHAIN`.
+ *   workflow  the one pull-request workflow that runs this row in a step of its
+ *             own. The harness job then leaves the row out
+ *             (`check:harness -- --ci`), so it runs once per pull request; run by
+ *             hand, `check:harness` still runs it. The drift check fails the row
+ *             when that workflow has no step for it, or when another one does.
  *   stepOf    the composed row that runs this row as a sub-process, for a row
  *             that reaches its trigger through another. The five generators of
  *             `check:agent` are the only ones: each is uncomposed, so the
@@ -904,6 +909,7 @@ export const CHECKS = [
     script: 'tsc --noEmit',
     pkg: 'bot',
     trigger: ['pull_request', 'deploy'],
+    workflow: '.github/workflows/uno-bot-checks.yml',
     kind: 'spawn',
     spawnReason: "`tsc --noEmit`: the type errors are the compiler's, in the compiler's format.",
     guards: "the Worker's TypeScript, every file under agents/uno-bot/src/.",
@@ -913,6 +919,7 @@ export const CHECKS = [
     script: 'node --test scripts/*.test.mjs measurement/*/*.test.mjs',
     pkg: 'bot',
     trigger: ['pull_request', 'deploy'],
+    workflow: '.github/workflows/uno-bot-checks.yml',
     kind: 'spawn',
     spawnReason: '`node --test`, for the same reason as test:scripts.',
     guards: "the bot's own script tests: cutover, secrets, deploy, the harness bundler and the measurement tools.",
@@ -922,6 +929,7 @@ export const CHECKS = [
     script: `node -e "require('fs').rmSync('.test-build',{recursive:true,force:true})" && tsc -p tsconfig.test.json && node --test .test-build/tests/*.test.js`,
     pkg: 'bot',
     trigger: ['pull_request', 'deploy'],
+    workflow: '.github/workflows/uno-bot-checks.yml',
     kind: 'spawn',
     spawnReason: '`tsc -p tsconfig.test.json && node --test` after clearing `.test-build`: a build and a test runner, neither a comparison this process makes.',
     guards: "the Worker's unit suite, the largest in this repository.",
@@ -1102,6 +1110,7 @@ export const EXCLUDED = [
     script: 'vitest run --config vitest.workerd.config.mts',
     pkg: 'bot',
     trigger: ['pull_request', 'deploy'],
+    workflow: '.github/workflows/uno-bot-checks.yml',
     kind: 'spawn',
     spawnReason: "vitest in a pool that boots workerd; its failures are a Durable Object's, in vitest's own format.",
     reason: 'it boots workerd, so it runs as its own job in uno-bot-checks.yml and in the deploy chain; red means the two ThreadState adapters disagree.',
@@ -1212,6 +1221,9 @@ export const WORKFLOW_STEPS = [
  * it, so the assertion below needs it as a datum rather than as prose.
  */
 export const COMPOSITE = 'check:harness';
+
+/** What the harness job passes `COMPOSITE`: leave out the rows with a `workflow`. */
+export const CI_FLAG = '--ci';
 
 /**
  * The workflows that honor the `pull_request` trigger.
