@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import Button from '../buttons/Button';
 import Cascader from './Cascader';
 import DatePicker from './DatePicker';
 import TreeSelect from './TreeSelect';
@@ -334,11 +335,11 @@ export const TabGoesThroughThePopup = () => {
     return (
         <div style={stack}>
             <TreeSelect label="Site" options={SITES} value={site} onValueChange={setSite} />
-            <button type="button">After site</button>
+            <Button>After site</Button>
             <Cascader label="Region" options={REGIONS} value={region} onValueChange={setRegion} />
-            <button type="button">After region</button>
+            <Button>After region</Button>
             <DatePicker aria-label="Date" value={date} onValueChange={setDate} />
-            <button type="button">After date</button>
+            <Button>After date</Button>
         </div>
     );
 };
