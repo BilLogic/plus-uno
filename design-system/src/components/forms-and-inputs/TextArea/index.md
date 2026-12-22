@@ -2,7 +2,7 @@
 
 # TextArea
 
-Text area — free text over several lines, on `_Field`. The field is 80 high at least, and `rows` grows it from there. With `maxLength`, the caption counts characters on the right. With `appearance="subtle"`, it reads as plain text until hovered or edited, shows Save and Cancel while editing, and stays open when it loses focus.
+Text area — free text over several lines, on `_Field`. The field starts 80 high, or taller with `rows`, grows with its text to 10 lines and then scrolls. It has no resize handle. With `maxLength`, the caption counts characters on the right. With `appearance="subtle"`, it reads as plain text until hovered or edited, shows Save and Cancel while editing, and stays open when it loses focus.
 
 Also asked as: multi-line, multiline text, long text input, notes field, comment box.
 
@@ -12,7 +12,7 @@ Also asked as: multi-line, multiline text, long text input, notes field, comment
 
 **Source:** `design-system/src/components/forms-and-inputs/TextArea/TextArea.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TextArea/TextArea.stories.jsx` — Overview, Rows, Spacing, Rows1, Rows3, Rows6, SpacingDefault, SpacingCompact, Filled, Success, Warning, FocusRing, Count, Subtle, Interactive, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/TextArea/TextArea.stories.jsx` — Overview, Rows, Spacing, Rows1, Rows3, Rows6, SpacingDefault, SpacingCompact, Filled, Success, Warning, FocusRing, Count, Subtle, Interactive, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, GrowsToTenLines, SubtleLongNote, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TextArea/TextArea.mdx`
 
@@ -58,7 +58,7 @@ Don't: Help in the placeholder disappears when the person starts typing.
 
 ### Match `rows` to the expected answer. {#match-rows-to-the-expected-answer}
 
-One or three rows fit a short note; six rows fit a longer paragraph. The box always starts at `--field-min-height-sm` (`80px`) regardless of `rows`.
+One or three rows fit a short note; six rows fit a longer paragraph. The box starts at `--field-min-height-sm` (`80px`), or taller when `rows` needs more. A subtle text area starts at two lines whatever `rows` says, or one line with `rows={1}`.
 
 ### Set a count only for a real limit. {#set-a-count-only-for-a-real-limit}
 
@@ -107,8 +107,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 ## Parts
 
 1. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text, and an info tooltip sits beside it.
-2. **Box.** 80 high at least, growing with `rows`, and scrolls past it.
-3. **Control.** The native textarea. It resizes vertically.
+2. **Box.** 80 high at least, or taller with `rows`. It grows with the text to 10 lines, then scrolls.
+3. **Control.** The native textarea, with no resize handle.
 4. **Caption.** A message on the left and, with `maxLength`, a count on the right.
 5. **Save and Cancel** (subtle only). Shown below a subtle text area while it is edited.
 
@@ -130,9 +130,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Part | Token |
 | --- | --- |
 | Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |
-| Height | At least `--field-min-height-sm` (80). |
+| Height | At least `--field-min-height-sm` (80). A subtle one is as tall as its text, from two lines (64), or one line (44) with `rows={1}`. |
 | Radius | 10: `--radius-control-lg`, including compact. A compact text area is taller than 40. |
-| Padding | `--pad-y-md` top and bottom, `--pad-x-md` either side. |
+| Padding | `--pad-x-md` on every side. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`; the count `--ds-text-subtle`, over the limit `--ds-text-danger`. |
 | Save and Cancel | `--stack-sm` apart, aligned to the end. |
@@ -161,7 +161,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `value` | string | — | The text. Pass it, with `onValueChange` or `onChange`, to control the field. |
 | `defaultValue` | string | — | The text to start with when the field is uncontrolled. |
 | `placeholder` | string | — | Hint text shown while the field is empty. |
-| `rows` | number | `3` | Visible lines of text. One row is the short textarea. |
+| `rows` | number | `3` | Lines of text the field starts with. It grows from there to 10 lines, or to `rows` when that is more. |
 | `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |
 | `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |
 | `disabled` | bool | `false` | Dims the field and blocks focus and editing. |

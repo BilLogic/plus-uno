@@ -25,7 +25,7 @@
  * type grids and Anatomy, Parts, its Slots and Sizes, and Content guidelines; a
  * component with a row in the motion registry adds a Motion line to the header
  * facts and a Motion section after Usage. Then the facts derived from source:
- * props, variants, sub-components, behavior (ui-sdk parts, agent layer, states, events), tokens touched, the Figma set and node. No raw
+ * props, variants, sub-components, behavior (ui-sdk components, agent layer, states, events), tokens touched, the Figma set and node. No raw
  * Figma URL and no hint about which tool to call next: an adapter that wants a
  * hint adds it.
  */

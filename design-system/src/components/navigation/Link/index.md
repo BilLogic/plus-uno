@@ -139,7 +139,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own, agent layer only. Composes: `Icon`, `VisuallyHidden`.
+No ui-sdk component of its own, agent layer only. Composes: `Icon`, `VisuallyHidden`.
 Agent layer `link`: state `href`, `opensInNewTab`.
 Events: `onClick`.
 

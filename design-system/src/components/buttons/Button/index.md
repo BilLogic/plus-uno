@@ -163,7 +163,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers. |
 | `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |
-| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |
+| `onClick` | func | — | Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |
 | `disabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |
 | `focusableWhenDisabled` | bool | — | Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. |
 | `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |

@@ -65,7 +65,7 @@ export const Passive = () => (
 );
 
 export const Active = () => (
-    <ModalStage title="Move session?" footer={<TwoCells action="Move session" />}>
+    <ModalStage type="confirm" title="Move session?" footer={<TwoCells action="Move session" />}>
         {text('Move Thursday’s session with Ana Ruiz to 4:30 PM? Ana and her tutor get an email with the new time.')}
     </ModalStage>
 );
@@ -119,13 +119,13 @@ const FormFieldsStatic = () => {
 
 /** The three destructive tiers, in the words Common actions uses. */
 export const TierActive = () => (
-    <ModalStage title="Remove from this week?" footer={<TwoCells action="Remove from this week" />}>
+    <ModalStage type="confirm" title="Remove from this week?" footer={<TwoCells action="Remove from this week" />}>
         {text('Ana’s Thursday session moves to the waitlist. You can add it back.')}
     </ModalStage>
 );
 
 export const TierDanger = () => (
-    <ModalStage title="Delete note?" footer={<TwoCells secondary="Archive instead" action="Delete note" appearance="danger" />}>
+    <ModalStage type="confirm" title="Delete note?" footer={<TwoCells secondary="Archive instead" action="Delete note" appearance="danger" />}>
         {text('This removes the note from Ana’s record. This cannot be undone.')}
     </ModalStage>
 );
@@ -136,6 +136,7 @@ export const TierTypeName = () => {
     const [typed, setTyped] = useState('');
     return (
         <ModalStage
+            type="confirm"
             title="Delete group?"
             footer={<TwoCells secondary="Archive instead" action="Delete group" appearance="danger" disabled={typed !== GROUP_NAME} />}
         >
@@ -152,6 +153,7 @@ export const ConfirmInside = ({ start = 'details' }) => {
     const [confirming, setConfirming] = useState(start === 'confirm');
     return (
         <ModalStage
+            type={confirming ? 'confirm' : 'default'}
             title={confirming ? 'Delete session?' : 'Session details'}
             footer={confirming
                 ? <TwoCells secondary="Back" action="Delete session" appearance="danger" onSecondary={() => setConfirming(false)} />
@@ -216,6 +218,7 @@ export const ConfirmOverPanel = () => {
                 </div>
                 {open && (
                     <Modal
+                        type="confirm"
                         inline
                         open
                         screenWidth={SCREEN.width}

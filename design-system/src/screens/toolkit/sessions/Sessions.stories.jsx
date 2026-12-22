@@ -237,7 +237,7 @@ export const Taken = {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
         await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'open' });
-        await expect(canvas.queryByRole('dialog'), 'a take goes straight through').toBeNull();
+        await expect(canvas.queryByRole('alertdialog'), 'a take goes straight through').toBeNull();
 
         const flag = await flagOf(canvas, TAKEN);
         await expect(flag).toHaveTextContent('Added to your schedule.');
@@ -292,7 +292,7 @@ const factsOf = (dialog) => [...dialog.querySelectorAll('.plus-facts__row')]
 const openWestviewSignUp = async (canvasElement) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: SIGN_UP_WESTVIEW }));
-    return dialogNamed(canvasElement, 'Sign up for Tuesdays?');
+    return confirmNamed(canvasElement, 'Sign up for Tuesdays?');
 };
 
 /**
@@ -361,7 +361,7 @@ export const SignedUp = {
         const dialog = await openWestviewSignUp(canvasElement);
         await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
         await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
-        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('alertdialog')).toBeNull());
 
         const flag = await flagOf(canvas, SIGNED_UP);
         await expect(flag).toHaveTextContent('Westview K-8, 2:15–3:15 PM, from Dec 1. The sessions are in your schedule.');
@@ -432,7 +432,7 @@ export const SeeOtherSlots = {
         await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
         await userEvent.click(within(dialog).getByRole('button', { name: 'See other slots' }));
 
-        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('alertdialog')).toBeNull());
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
         await waitFor(() => expect(canvas.getByRole('button', { name: /^Sign up, Roosevelt Middle/ })).toHaveFocus());
 
@@ -524,11 +524,14 @@ export const PageOpenToYou = {
 /** The open Modal with this name, found on the whole page: it draws in a portal, outside the story's canvas. */
 const dialogNamed = async (canvasElement, name) => within(canvasElement.ownerDocument.body).findByRole('dialog', { name });
 
+/** The same for a Modal that asks a question. */
+const confirmNamed = async (canvasElement, name) => within(canvasElement.ownerDocument.body).findByRole('alertdialog', { name });
+
 /** Presses a Sign up, then Not now in the Modal it opens, and waits for focus to come back to the Sign up. */
 const notNow = async (canvasElement, signUp, title) => {
     await userEvent.click(signUp);
-    await userEvent.click(within(await dialogNamed(canvasElement, title)).getByRole('button', { name: 'Not now' }));
-    await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+    await userEvent.click(within(await confirmNamed(canvasElement, title)).getByRole('button', { name: 'Not now' }));
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('alertdialog')).toBeNull());
     await waitFor(() => expect(signUp).toHaveFocus());
 };
 

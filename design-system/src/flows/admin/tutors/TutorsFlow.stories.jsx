@@ -387,7 +387,7 @@ export const TestTutorRecord = {
         await waitFor(() => expect(window.getComputedStyle(removeMenuItem).pointerEvents).not.toBe('none'));
         await userEvent.click(removeMenuItem);
 
-        const removeDialog = await body.findByRole('dialog', { name: 'Remove Ben Carter from PLUS?' });
+        const removeDialog = await body.findByRole('alertdialog', { name: 'Remove Ben Carter from PLUS?' });
         await expect(removeDialog).toBeInTheDocument();
         await expect(
             within(removeDialog).getByText(

@@ -31,7 +31,7 @@ test('a commented-out import is not a part', () => {
   assert.deepEqual(behaviorOf(source, []).parts, []);
 });
 
-test('a component with no ui-sdk part has none, and no invented layer', () => {
+test('a component with no ui-sdk component has none, and no invented layer', () => {
   const source = `import React from 'react';\nimport PropTypes from 'prop-types';\nexport const Heading = () => <h1 />;\n`;
   assert.deepEqual(behaviorOf(source, []), { parts: [], uses: [], agent: [], states: [], events: [] });
 });
@@ -124,9 +124,9 @@ const render = (behavior) => {
   return renderComponent(componentFacts(manifest, 'X'), null);
 };
 
-test('the page says it plainly when there is no ui-sdk part but something else to say', () => {
+test('the page says it plainly when there is no ui-sdk component but something else to say', () => {
   const text = render({ parts: [], uses: [], agent: [], states: [], events: ['onClick'] });
-  assert.equal(sectionsOf(text, SECTION_TITLES.behavior), '## Behavior\n\nNo ui-sdk part.\nEvents: `onClick`.');
+  assert.equal(sectionsOf(text, SECTION_TITLES.behavior), '## Behavior\n\nNo ui-sdk component.\nEvents: `onClick`.');
 });
 
 test('a page with no part, no composed component, no agent layer, no state and no event has no Behavior block', () => {
@@ -151,16 +151,16 @@ test('the page lists parts, composed components, agent layer, states and events'
   ].join('\n'));
 });
 
-test('an agent layer with no part is not read as "No ui-sdk part."', () => {
+test('an agent layer with no part is not read as "No ui-sdk component."', () => {
   const text = render({ parts: [], uses: [], agent: [{ name: 'link', state: ['href'] }], states: [], events: [] });
-  assert.equal(sectionsOf(text, SECTION_TITLES.behavior), '## Behavior\n\nNo ui-sdk part, agent layer only.\nAgent layer `link`: state `href`.');
+  assert.equal(sectionsOf(text, SECTION_TITLES.behavior), '## Behavior\n\nNo ui-sdk component, agent layer only.\nAgent layer `link`: state `href`.');
   const wrapped = render({ parts: [], uses: ['Icon'], agent: [{ name: 'link' }], states: [], events: [] });
-  assert.match(sectionsOf(wrapped, SECTION_TITLES.behavior), /^## Behavior\n\nNo ui-sdk part of its own, agent layer only\. Composes: `Icon`\.\n/);
+  assert.match(sectionsOf(wrapped, SECTION_TITLES.behavior), /^## Behavior\n\nNo ui-sdk component of its own, agent layer only\. Composes: `Icon`\.\n/);
 });
 
 test('a wrapper with no part of its own says what it composes', () => {
   const text = render({ parts: [], uses: ['Tag'], agent: [], states: [], events: [] });
-  assert.match(sectionsOf(text, SECTION_TITLES.behavior), /No ui-sdk part of its own\. Composes: `Tag`\./);
+  assert.match(sectionsOf(text, SECTION_TITLES.behavior), /No ui-sdk component of its own\. Composes: `Tag`\./);
 });
 
 test('a record with no behavior has no section', () => {

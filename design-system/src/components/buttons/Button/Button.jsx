@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Button as SdkButton } from '@ui-sdk/react/button';
+import { mergeProps } from '@ui-sdk/react/primitive';
 import { Toggle as SdkToggle } from '@ui-sdk/react/toggle';
 import AiIcon from '../../ai/AiIcon';
 import Icon from '../../images-and-icons/Icon';
@@ -72,8 +73,10 @@ export const Button = ({
     rel,
     role,
     disabled = false,
+    ref,
     ...props
 }) => {
+    const element = useRef(null);
     const unavailable = Boolean(disabled || isLoading);
     const iconOnly = !text && !children;
     // The AI appearance always carries the sparkle and takes no other leading icon, so it reads as AI before its label does.
@@ -97,7 +100,8 @@ export const Button = ({
     }
 
     // A button that says whether it is selected is ui-sdk's Toggle, so an agent reads its state. The parent owns
-    // `isSelected`, and a press from code or an agent reaches `onClick` as a click does.
+    // `isSelected`. A press from code or an agent carries no event, so it clicks the element: `onClick`, and
+    // whatever wraps the button, such as a Tooltip, gets the event a person's click gives.
     // Moving between a boolean and unset rebuilds the element, so a caller passes one or the other throughout.
     const isToggle = typeof isSelected === 'boolean' && role !== 'link' && type === 'button';
     // ui-sdk keeps a failed action in its own state. The page's error handling still has to hear of it.
@@ -116,7 +120,7 @@ export const Button = ({
         ? {
             pressed: isSelected,
             onPressedChange: (_, details) => {
-                if (details.reason === 'imperative') onClick?.(details.event, details);
+                if (details.reason === 'imperative') element.current?.click();
             },
         }
         : {
@@ -139,6 +143,7 @@ export const Button = ({
             data-testid={testId}
             aria-busy={isLoading || undefined}
             {...props}
+            {...mergeProps({ ref: element }, { ref })}
             className={(sdkState) => clsx(
                 'plus-btn',
                 `plus-btn--${appearance}`,
@@ -190,7 +195,7 @@ Button.propTypes = {
     className: PropTypes.string,
 
     // Behavior
-    /** Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. */
+    /** Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. */
     onClick: PropTypes.func,
     /** Prevents interaction. Leave an action enabled and explain what is missing when it is pressed; disable only while the action is sending (`isLoading` blocks the press for you). A disabled button leaves the tab order and carries no tooltip. */
     disabled: PropTypes.bool,

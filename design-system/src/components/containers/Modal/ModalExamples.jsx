@@ -19,7 +19,7 @@ import {
 const DeleteFooter = () => (
     <FooterActions>
         <Button text="Keep session" />
-        <Button text="Delete session" appearance="danger" />
+        <Button text="Delete session" appearance="danger" data-agent-confirm="Deletes the session for Ana and her tutor" />
     </FooterActions>
 );
 
@@ -29,6 +29,7 @@ export const ConfirmNarrow = () => {
         <>
             <Button text="Delete session" appearance="danger" onClick={() => setOpen(true)} />
             <Modal
+                type="confirm"
                 open={open}
                 onClose={() => setOpen(false)}
                 width="4-col"
@@ -46,6 +47,7 @@ export const ConfirmWide = () => {
         <>
             <Button text="Delete session" appearance="danger" onClick={() => setOpen(true)} />
             <Modal
+                type="confirm"
                 open={open}
                 onClose={() => setOpen(false)}
                 width="10-col"
@@ -68,6 +70,7 @@ export const ConfirmsInside = () => {
         <>
             <Button text="Session details" onClick={() => setOpen(true)} />
             <Modal
+                type={isConfirming ? 'confirm' : 'default'}
                 open={open}
                 onClose={close}
                 title={isConfirming ? 'Delete session?' : 'Session details'}
@@ -79,7 +82,12 @@ export const ConfirmsInside = () => {
                 footer={(
                     <FooterActions>
                         <Button text={isConfirming ? 'Back' : 'Keep session'} onClick={isConfirming ? () => setIsConfirming(false) : close} />
-                        <Button text="Delete session" appearance="danger" onClick={isConfirming ? close : () => setIsConfirming(true)} />
+                        <Button
+                            text="Delete session"
+                            appearance="danger"
+                            onClick={isConfirming ? close : () => setIsConfirming(true)}
+                            data-agent-confirm={isConfirming ? 'Deletes the session for Ana and her tutor' : undefined}
+                        />
                     </FooterActions>
                 )}
             />
@@ -106,6 +114,7 @@ export const ModalOnModal = () => {
                 )}
             />
             <Modal
+                type="confirm"
                 open={confirmOpen}
                 onClose={() => setConfirmOpen(false)}
                 width="4-col"

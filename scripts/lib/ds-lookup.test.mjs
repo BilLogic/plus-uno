@@ -437,15 +437,15 @@ test('a get section is that part of the same text', () => {
   assert.doesNotMatch(full, /figma\.com|Next:/);
 });
 
-test('get --section behavior returns the ui-sdk parts, states and events, and a component with nothing to say has no block', () => {
+test('get --section behavior returns the ui-sdk components, states and events, and a component with nothing to say has no block', () => {
   const modal = render('get', lookup.get(['Modal'], 'behavior'));
   assert.match(modal, /^# Modal\n\nimport \{ Modal \} from '@\/components';\n\n[\s\S]*## Behavior\n\nui-sdk: `core`, `react\/dialog`\. Composes: `Dialog`\./);
   assert.match(modal, /\nStates: .*`open`/);
   assert.match(modal, /\nEvents: .*`onOpenChange`/);
   assert.match(modal, /node_modules\/@ui-sdk\/react\/docs\/components\/dialog\.md`\. Building on it: `docs\/engineering\/ui-sdk\.md`/);
   assert.doesNotMatch(modal, /## (Props|Usage)/);
-  assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## behavior\n\nNo ui-sdk part and nothing interactive of its own\./);
-  assert.match(render('get', lookup.get(['StaticTable'], 'behavior')), /## behavior\n\nNo ui-sdk part and nothing interactive of its own\./);
+  assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## behavior\n\nNo ui-sdk component and nothing interactive of its own\./);
+  assert.match(render('get', lookup.get(['StaticTable'], 'behavior')), /## behavior\n\nNo ui-sdk component and nothing interactive of its own\./);
   assert.equal(lookup.get(['Modal'], 'behavior').records[0].behavior, sectionsOf(lookup.get(['Modal']).records[0].text, ['Behavior']));
 });
 

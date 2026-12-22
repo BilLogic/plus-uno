@@ -357,7 +357,8 @@ export const LeavingWithEdits = {
         await userEvent.type(canvas.getByLabelText(/Student/), 'Ana');
         await userEvent.click(canvas.getByRole('button', { name: 'Discard' }));
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Discard changes?' })).toBeInTheDocument();
-        await expect(canvas.queryAllByRole('dialog'), 'the same Modal, never a third layer').toHaveLength(1);
+        await expect(canvas.queryAllByRole('alertdialog'), 'the same Modal, never a third layer').toHaveLength(1);
+        await expect(canvas.queryByRole('dialog'), 'the form is the one asking').toBeNull();
         await expect(canvas.getByRole('button', { name: 'Discard' }).className, 'Discard is the one that loses work, so it is the Primary cell').toContain('primary');
         await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
         await expect(canvas.getByLabelText(/Student/), 'Back returns without losing anything typed').toHaveValue('Ana');
