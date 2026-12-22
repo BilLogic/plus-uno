@@ -163,6 +163,13 @@ start: the 2026-07 sweep found one renamed tool still named in the live system
 prompt, a constant whose old value survived in three doc surfaces, and a path
 rename that reached `AGENTS.md` and stopped there.
 
+Grep the old word as a value too, not only as text: a `kind`, a data key, an id
+prefix, a folder map or a filter. A filter on the old word fails silent. After the
+Templates layer became Containers, the llms index still keyed its folders on
+`template`, so every container was filed under exports; a docs page filter still
+asked for `templates-` ids and dropped the container pages; the old word in three generators. Keep a compatibility alternative only while stored
+data still carries the old value, and name that data where the alternative sits.
+
 ### Retiring a name
 
 The target is that every use of a retired name is replaced in the same change.

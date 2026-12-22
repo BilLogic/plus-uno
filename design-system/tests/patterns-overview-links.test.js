@@ -36,7 +36,7 @@ const bodyRows = (text) => (text.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? '')
 const cells = (row) => [...row.matchAll(/<t[dh]>([\s\S]*?)<\/t[dh]>/g)].map((m) => m[1]);
 
 const patterns = readFileSync(resolve(DOCS, 'patterns/PatternsOverview.mdx'), 'utf8');
-const templates = readFileSync(resolve(DOCS, 'templates/ContainersOverview.mdx'), 'utf8');
+const containerOverview = readFileSync(resolve(DOCS, 'containers/ContainersOverview.mdx'), 'utf8');
 
 describe('the Patterns overview', () => {
     it('finds the thirteen pattern pages', () => expect(PATTERNS).toHaveLength(13));
@@ -83,7 +83,7 @@ describe('the Patterns overview', () => {
 
 describe('the Containers overview', () => {
     it('links every pattern in its Patterns column', () => {
-        const rows = bodyRows(section(templates, 'Which container for which job'));
+        const rows = bodyRows(section(containerOverview, 'Which container for which job'));
         expect(rows.length).toBeGreaterThan(0);
         rows.forEach((row) => {
             const cell = cells(row)[2];
