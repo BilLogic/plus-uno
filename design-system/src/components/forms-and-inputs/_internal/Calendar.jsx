@@ -6,11 +6,10 @@ import {
 } from '@ui-sdk/react/calendar';
 import { SlideViews } from '@/lib/navigationMotion';
 import Icon from '../../images-and-icons/Icon';
-import { formatIso, parseDate } from './dates';
+import { parseDate, toIso } from './dates';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import './Calendar.scss';
 
-const toIso = (date) => formatIso(parseDate(date)) || null;
 const monthIndex = (month) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7));
 
 // The old prop names, translated to ui-sdk's. Delete this when no caller uses them.
@@ -103,6 +102,39 @@ const step = (icon, label) => (props) => (
     <IconButton {...props} disabled={props.disabled} icon={<Icon name={icon} size={12} />} label={label} appearance="subtle" spacing="compact" isTooltipDisabled className="plus-calendar-nav" />
 );
 
+/** What every PLUS month grid sets on ui-sdk, whichever part holds its days. */
+export const CALENDAR_OPTIONS = { weekStartsOn: 0, weekdayFormat: 'narrow', showOutsideDays: false };
+
+// The heading knows the month on show, so it draws the rest around itself.
+const CalendarMonth = () => (
+    <CalendarHeading
+        className="plus-calendar-month"
+        render={(heading, { month }) => (
+            <LiveMonth.Provider value={month}>
+                <div className="plus-calendar-header">
+                    <CalendarPrevious render={step('chevron-left', 'Previous month')} />
+                    <div {...heading} />
+                    <CalendarNext render={step('chevron-right', 'Next month')} />
+                </div>
+                <MonthSlide month={month} />
+            </LiveMonth.Provider>
+        )}
+    />
+);
+
+/**
+ * The month grid inside a ui-sdk `DatePicker`, which holds the days, the bounds
+ * and the month. `Calendar` below holds its own.
+ *
+ * @param {{ size?: 24 | 32 | 40 }} props
+ * @returns {JSX.Element}
+ */
+export const PickerCalendar = ({ size = 32 }) => (
+    <div className="plus-calendar" data-size={size}>
+        <CalendarMonth />
+    </div>
+);
+
 /**
  * The month grid, drawn from ui-sdk's Calendar parts with the PLUS classes and
  * tokens. Props and behavior are documented on the public `Calendar`.
@@ -114,23 +146,12 @@ const Calendar = ({ size = 32, className, ...props }) => {
     const start = useRef(null);
     return (
         <SdkCalendar
-            weekStartsOn={0}
-            weekdayFormat="narrow"
-            showOutsideDays={false}
+            {...CALENDAR_OPTIONS}
             data-size={size}
             className={clsx('plus-calendar', className)}
             {...fromLegacy(start, props)}
         >
-            {({ month }) => (
-                <LiveMonth.Provider value={month}>
-                    <div className="plus-calendar-header">
-                        <CalendarPrevious render={step('chevron-left', 'Previous month')} />
-                        <CalendarHeading render={<div />} className="plus-calendar-month" />
-                        <CalendarNext render={step('chevron-right', 'Next month')} />
-                    </div>
-                    <MonthSlide month={month} />
-                </LiveMonth.Provider>
-            )}
+            <CalendarMonth />
         </SdkCalendar>
     );
 };

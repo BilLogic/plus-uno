@@ -75,7 +75,7 @@ differs from the rest of its component's.
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `avatar` | `Avatar`, written by hand |
-| `date-input`, `date-picker` | `DatePicker`, `DateTimePicker` |
+| `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel` |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
