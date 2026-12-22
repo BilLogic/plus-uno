@@ -28162,7 +28162,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.stories.jsx` — Overview, OpensWithAFade, Keyboard, Placement, Searchable, LongList, Spacing, Interactive, Overflow\n",
+					"**Stories:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.stories.jsx` — Overview, OpensWithAFade, Keyboard, Placement, Searchable, LongList, LongListGrows, Spacing, Interactive, Overflow\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.mdx`\n",
 					"\n",

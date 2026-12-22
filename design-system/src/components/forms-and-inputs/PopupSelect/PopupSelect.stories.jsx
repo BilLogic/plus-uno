@@ -327,6 +327,37 @@ export const LongList = {
     },
 };
 
+const NEW_STUDENTS = Array.from({ length: 30 }, (_, i) => ({ value: `new-${i + 1}`, label: `New student ${i + 1}` }));
+
+/** Options that arrive above the highlighted row while it is scrolled out of view: it is still the one announced. */
+export const LongListGrows = {
+    render: () => {
+        const Demo = () => {
+            const [students, setStudents] = useState(STUDENTS);
+            return (
+                <div style={pad} ref={(node) => { if (node) node.addStudents = () => setStudents([...NEW_STUDENTS, ...STUDENTS]); }}>
+                    <PopupSelect label="Student" options={students} isSearchable={false} />
+                </div>
+            );
+        };
+        return <Demo />;
+    },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Student' }));
+        const menu = await openMenu(canvasElement);
+        const list = within(menu).getByRole('listbox', { name: 'Student' });
+        await userEvent.keyboard('{Home}{PageDown}');
+        await expectActive(list, 11);
+        list.querySelector('.plus-listbox-options').scrollTop = 9000;
+        await waitFor(() => expect(list.querySelector('[data-value="student-1"]')).toBeNull());
+        canvasElement.querySelector('div').addStudents?.();
+        await waitFor(() => expect(within(list).getAllByRole('option')[0]).toHaveAttribute('aria-setsize', '1030'));
+        await expect(activeRow(list)).toHaveAttribute('data-value', 'student-11');
+        await userEvent.keyboard('{ArrowDown}');
+        await waitFor(() => expect(activeRow(list)).toHaveAttribute('data-value', 'student-12'));
+    },
+};
+
 /** Compact draws a 24 trigger and 32 rows, for a dense bar. */
 export const Spacing = {
     parameters: {

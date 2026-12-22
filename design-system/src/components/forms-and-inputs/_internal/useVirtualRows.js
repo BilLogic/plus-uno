@@ -27,8 +27,13 @@ const noRows = () => NO_ROWS;
 export default function useVirtualRows({ enabled, options, listRef, pickedAt, ref }) {
     // Set while rendering: a row is measured before any effect here runs.
     const latest = useRef(options);
-    latest.current = options;
     const highlighted = useRef(pickedAt);
+    if (latest.current !== options) {
+        const value = latest.current[highlighted.current]?.value;
+        const moved = value === undefined ? -1 : options.findIndex((option) => option.value === value);
+        if (moved >= 0) highlighted.current = moved;
+        latest.current = options;
+    }
     // Rows with a description are taller, so each kind keeps its own guess.
     const heights = useRef({});
     const learned = useRef(false);

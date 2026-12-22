@@ -13677,6 +13677,7 @@
         "Placement",
         "Searchable",
         "LongList",
+        "LongListGrows",
         "Spacing",
         "Interactive",
         "Overflow"
