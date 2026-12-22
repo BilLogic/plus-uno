@@ -68,6 +68,11 @@ test('tools/call ds_find card answers with Card', async () => {
   assert.match(out.content[0].text, /Card/);
 });
 
+test('tools/call ds_guide ui-sdk answers with PLUS\'s rules and ui-sdk\'s own skill', async () => {
+  const out = await result(await make()(rpc('tools/call', { name: 'ds_guide', arguments: { topic: 'ui-sdk' } })));
+  assert.match(out.content[0].text, /## What PLUS does differently[\s\S]*# ui-sdk's own skill/);
+});
+
 test('ds_check with code runs the checker in memory', async () => {
   const out = await result(await make()(rpc('tools/call', { name: 'ds_check', arguments: { code: "import { Nope } from '@/components';\n<Nope />", path: 'prototypes/x.jsx' } })));
   assert.notEqual(out.isError, true);
@@ -140,6 +145,7 @@ test('included_files in netlify.toml covers every file the five tools open', () 
     assert.ok(guide.text);
     const list = traced.guide('no-such-topic');
     for (const topic of list.topics) traced.guide(topic);
+    for (const name of traced.guide('ui-sdk').names) traced.guide(`ui-sdk ${name}`);
     for (const rule of list.rules) traced.guide(rule);
     const found = traced.find('a table of students');
     const names = traced.find('card').results.map((r) => r.name);

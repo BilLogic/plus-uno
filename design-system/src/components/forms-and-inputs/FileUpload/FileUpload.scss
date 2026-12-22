@@ -6,7 +6,9 @@
  * using PLUS Design System tokens.
  */
 
+// ui-sdk's own hidden file input sits inside, out of the flow.
 .plus-file-upload-wrapper {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--stack-sm);
@@ -51,9 +53,21 @@
         box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-background-success-subtler);
     }
 
-    &.plus-file-upload-drag-over {
+    &[data-dragging] {
         background-color: var(--ds-background-brand-subtlest);
         border-color: var(--ds-border-brand);
+    }
+
+    // Files this field would turn away are over it: it looks turned off, and the line below says why.
+    &[data-drag-reject] {
+        background-color: var(--ds-background-disabled);
+        border-color: var(--ds-border-disabled);
+        box-shadow: none;
+
+        .plus-file-upload-description,
+        .plus-file-upload-drop-line {
+            color: var(--ds-text-subtle);
+        }
     }
 
     // Focus comes last so the ring stays visible on an invalid or valid field;
@@ -101,10 +115,8 @@
     color: var(--ds-text-subtle);
 }
 
-.plus-file-upload-button-container {
-    position: relative;
-    display: inline-flex;
-    width: fit-content;
+.plus-file-upload-button {
+    align-self: flex-start;
 }
 
 .plus-file-upload-drop-line {
@@ -141,19 +153,11 @@
         $ring: false
     );
 
-    &:disabled {
+    &:disabled,
+    &[data-disabled] {
         background-color: transparent;
         color: var(--ds-text-disabled);
     }
-}
-
-.plus-file-upload-input {
-    position: absolute;
-    width: 0;
-    height: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
 }
 
 // Uploaded-file list, below the framed drop zone
@@ -175,6 +179,21 @@
         font-size: var(--icon-sm);
         flex-shrink: 0;
     }
+}
+
+.plus-file-upload-held {
+    visibility: hidden;
+    color: var(--ds-text-subtle);
+}
+
+[data-drag-reject] ~ .plus-file-upload-held {
+    visibility: visible;
+}
+
+// One line at a time: the message steps aside while the held line shows, and takes its place back after.
+[data-drag-reject] ~ .plus-file-upload-held ~ .plus-file-upload-validation,
+.plus-file-upload-container:not([data-drag-reject]) ~ .plus-file-upload-held:has(~ .plus-file-upload-validation) {
+    display: none;
 }
 
 .plus-file-upload-validation-invalid {

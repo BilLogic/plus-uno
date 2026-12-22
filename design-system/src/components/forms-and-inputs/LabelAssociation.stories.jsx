@@ -104,7 +104,7 @@ NameWithoutId.play = async ({ canvasElement }) => {
     await expect(canvas.getByLabelText('Email address').tagName).toBe('INPUT');
     await expect(canvas.getByLabelText('Message').tagName).toBe('TEXTAREA');
     await expect(canvas.getByLabelText('Quantity').tagName).toBe('INPUT');
-    await expect(canvas.getByLabelText('Transcript').getAttribute('type')).toBe('file');
+    await expect(canvas.getByLabelText(/^Transcript/).tagName).toBe('BUTTON');
 
     // Composite fields: one label over several controls is a group label.
     const dateTime = canvas.getByRole('group', { name: /Session start/ });

@@ -1,6 +1,6 @@
 /**
  * Every rule in `check:show-code`, watched failing, each with a green twin.
- * The last case runs the real tree.
+ * The real tree is the check's own to report.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { DEFERRED_PAGES, checkFile, run, summary } from './check-show-code.mjs';
+import { policyTree } from './lib/policy-tree.mjs';
 
 const messages = (file, text) => checkFile(file, text).map((p) => p.message);
 
@@ -97,8 +98,20 @@ test('an AI UI page in a folder of its own prints its pairs; a flat AI UI page i
   assert.ok(messages('design-system/src/storybook-docs/ai/X/XExamples.jsx', "import { Demo } from '@/storybook-docs/x';").some((m) => /staging/.test(m)));
 });
 
-test('the real tree has no hand-typed Show code', () => {
-  assert.deepEqual(run(), []);
-  assert.ok(summary().includes('page(s)'));
-  assert.match(summary(), /print Show code from source/);
+test('run passes a page that prints its code, and names a typed snippet and a hand-typed code module', () => {
+  const page = 'design-system/src/components/containers/X/X.mdx';
+  const verdict = (files) => {
+    const { root, done } = policyTree(files, { git: true });
+    try {
+      return { found: run({ repoRoot: root }).map((f) => `${f.file}:${f.line ?? ''}`), line: summary({ repoRoot: root }) };
+    } finally {
+      done();
+    }
+  };
+  const clean = verdict({ [page]: '<DoDontPair doCode={CODE.A} dontCode={CODE.B} />\n' });
+  assert.deepEqual(clean.found, []);
+  assert.match(clean.line, /^1 page\(s\) print Show code from source/);
+  assert.deepEqual(verdict({ [page]: '<DoDontPair doCode={`<Button />`} dontCode={CODE.B} />\n' }).found, [`${page}:1`]);
+  const module = 'design-system/src/components/containers/X/XCaseCode.js';
+  assert.deepEqual(verdict({ [module]: 'export const A = 1;\n' }).found, [`${module}:`]);
 });

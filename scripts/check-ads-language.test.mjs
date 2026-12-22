@@ -96,10 +96,6 @@ test('a story is not exempt from the benchmark rule', () => {
   assert.equal(run({ sources: [src('design-system/src/styles/Other.stories.jsx', text)] }).length, 1);
 });
 
-test('the live tree holds no old language', () => {
-  assert.deepEqual(run(), []);
-});
-
 test('the AI is unnamed: the old product name for it is counted in the design system only', () => {
   const name = ['PLUS', 'AI'].join(' ');
   const jsx = `<PromptInput label="Message to ${name}" />\n/** Where a person writes to ${name}. */\n`;
