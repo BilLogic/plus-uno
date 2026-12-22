@@ -87,6 +87,22 @@ describe('PopupSelect, without search', () => {
         expect(await screen.findByRole('option', { name: 'Row 299' })).toBeInTheDocument();
     });
 
+    it('points at the first match of a long list as typing changes its rows', async () => {
+        const user = userEvent.setup();
+        const many = Array.from({ length: 1000 }, (_, i) => ({ value: `r${i}`, label: `Row ${i}` }));
+        render(<PopupSelect label="Row" options={many} />);
+        await user.click(screen.getByRole('button', { name: 'Row' }));
+        const search = await screen.findByRole('combobox', { name: 'Search row' });
+        const active = () => document.getElementById(search.getAttribute('aria-activedescendant'));
+        await waitFor(() => expect(active()).toHaveTextContent('Row 0'));
+        await user.type(search, 'Row 5');
+        await waitFor(() => expect(active()).toHaveTextContent('Row 5'));
+        expect(active()).toHaveAttribute('aria-posinset', '1');
+        expect(active()).toHaveAttribute('aria-setsize', '111');
+        await user.keyboard('{ArrowDown}');
+        await waitFor(() => expect(active()).toHaveTextContent('Row 50'));
+    });
+
     it('closes when the row already picked is pressed', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
@@ -124,5 +140,23 @@ describe('PopupSelect, for an agent', () => {
         await screen.findByRole('combobox', { name: 'Search agent status' });
         await agent.act({ steps: [{ ref: entries[0].ref, action: 'setValue', args: ['past'] }] });
         await waitFor(() => expect(onValueChange).toHaveBeenCalledWith('past', STATUS[1], expect.anything()));
+    });
+});
+
+describe('PopupSelect options', () => {
+    it.each([['with search', true], ['without search', false]])('keep `disabled` and `agentConfirm`, %s', async (_name, isSearchable) => {
+        const onValueChange = vi.fn();
+        const options = [
+            { value: 'upcoming', label: 'Upcoming' },
+            { value: 'past', label: 'Past', disabled: true },
+            { value: 'closed', label: 'Closed', agentConfirm: 'Closes the session for everyone' },
+        ];
+        render(<PopupSelect label="Status" options={options} isSearchable={isSearchable} onValueChange={onValueChange} defaultOpen />);
+        const past = await screen.findByRole('option', { name: 'Past' });
+        expect(past).toHaveAttribute('aria-disabled', 'true');
+        await userEvent.click(past, { pointerEventsCheck: 0 });
+        expect(onValueChange).not.toHaveBeenCalled();
+        const closed = screen.getByRole('option', { name: 'Closed' });
+        expect(closed.querySelector('[data-agent-confirm]') ?? closed.closest('[data-agent-confirm]')).toHaveAttribute('data-agent-confirm', 'Closes the session for everyone');
     });
 });

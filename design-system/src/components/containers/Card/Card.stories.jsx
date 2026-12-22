@@ -230,9 +230,9 @@ export const Elevation = {
                     {bodyCopy}
                 </div>
             </Card>
-            <Card title="Clickable sunken" minWidth={200 /* token gap: 200px */} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
-            <Card surface="default" title="Clickable default" minWidth={200 /* token gap: 200px */} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
-            <Card surface="raised" title="Clickable raised" minWidth={200 /* token gap: 200px */} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
+            <Card title="Clickable sunken" minWidth={200 /* token gap: 200px */} style={{ width: 'auto' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
+            <Card surface="default" title="Clickable default" minWidth={200 /* token gap: 200px */} style={{ width: 'auto' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
+            <Card surface="raised" title="Clickable raised" minWidth={200 /* token gap: 200px */} style={{ width: 'auto' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
             <Card title="Dragging" minWidth={200 /* token gap: 200px */} dragging>{bodyCopy}</Card>
         </div>
     ),
@@ -583,7 +583,7 @@ export const Static = () => (
 /** A clickable sunken card lifts to Raised on hover and settles to the raised shadow while pressed. */
 export const Clickable = {
     render: () => (
-        <Card title="Clickable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
+        <Card title="Clickable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
     ),
     play: async ({ canvas, canvasElement }) => {
         const card = canvas.getByText('Clickable').closest('.plus-container-card');
@@ -598,18 +598,44 @@ export const Clickable = {
 /** Keyboard focus on a clickable card draws the focus ring; a static card never takes focus. */
 export const ClickableFocus = {
     render: () => (
-        <Card title="Focusable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
+        <Card title="Focusable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" onClick={() => {}}>{bodyCopy}</Card>
     ),
     play: async ({ canvas, canvasElement }) => {
         const card = canvas.getByText('Focusable').closest('.plus-container-card');
         card.style.transition = 'none';
         await expect(getComputedStyle(card).outlineStyle).toBe('none');
+        await expect(card.tagName).toBe('BUTTON');
         await userEvent.tab();
         await expect(card).toHaveFocus();
         const ring = getComputedStyle(card);
         await expect(ring.outlineStyle).toBe('solid');
         await expect(parseFloat(ring.outlineWidth)).toBeGreaterThan(0);
         await expect(ring.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+    },
+};
+
+/** Plain text in a clickable card is set as in a static one, alone or inside a component with its own type. */
+export const ClickableText = {
+    render: () => (
+        <>
+            {['', 'plus-text-host'].map((host) => (
+                <div key={host} className={host || undefined} style={{ display: 'grid', gap: 'var(--stack-lg)', ...(host && typeStyle('heading-xxs')) }}>
+                    <Card>Reviewed two-step equations with Ava T.</Card>
+                    <Card role="button" onClick={() => {}}>Reviewed two-step equations with Ava T.</Card>
+                </div>
+            ))}
+        </>
+    ),
+    play: async ({ canvasElement }) => {
+        const cards = [...canvasElement.querySelectorAll('.plus-container-card')];
+        const type = (card) => {
+            const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing } = getComputedStyle(card);
+            return { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing };
+        };
+        await expect(cards.map((card) => card.tagName)).toEqual(['DIV', 'BUTTON', 'DIV', 'BUTTON']);
+        await expect(type(cards[1])).toEqual(type(cards[0]));
+        await expect(type(cards[3])).toEqual(type(cards[2]));
+        await expect(type(cards[3])).not.toEqual(type(cards[1]));
     },
 };
 

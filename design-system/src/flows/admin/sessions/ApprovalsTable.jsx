@@ -401,6 +401,7 @@ const unexcusedTitle = (count) => `Mark ${count} call-off${count === 1 ? '' : 's
  */
 export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
     <Modal
+        type="confirm"
         open
         inline
         screenWidth="100%"
@@ -582,7 +583,7 @@ const ApprovalsTable = ({
         hold();
     });
 
-    // The Modal covers the page: the page behind it is put out of reach, and focus starts on its primary button.
+    // The Modal covers the page: the page behind it is put out of reach, and focus starts on its safe choice, Not now.
     const covered = Boolean(confirming);
     // Read by handlers that run before the next render: a Flag's timer, the Panel's dismissal.
     const coveredRef = useRef(covered);
@@ -636,7 +637,7 @@ const ApprovalsTable = ({
     useEffect(() => {
         onCoverChange?.(covered);
         if (covered) {
-            modalRef.current?.querySelector('.plus-dialog-button-primary')?.focus();
+            modalRef.current?.querySelector('.plus-dialog-button-secondary')?.focus();
             return;
         }
         const ids = held.current;

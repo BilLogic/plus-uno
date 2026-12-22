@@ -24,6 +24,9 @@ import './Cascader.scss';
  */
 const NO_PATH = [];
 
+/** Where focus goes on open: the first column's chosen row, or its first one. */
+const FIRST_ROW = '[role="option"][tabindex="0"]';
+
 export const CASCADER_SPACINGS = ['default', 'compact'];
 
 /** The columns on show: the first level, then the children of each value in `trail`. */
@@ -93,8 +96,10 @@ FieldInput.propTypes = {
 /** One column of options in the open Cascader popup. */
 const CascaderColumn = ({
     index,
+    id,
     options,
     label,
+    labelledBy,
     value,
     spacing,
     disabled,
@@ -134,7 +139,9 @@ const CascaderColumn = ({
     return (
         <Listbox
             className="plus-listbox-options plus-cascader-column"
+            id={id}
             aria-label={label}
+            aria-labelledby={labelledBy}
             value={value}
             itemToValue={String}
             activation="manual"
@@ -183,8 +190,10 @@ const CascaderColumn = ({
 
 CascaderColumn.propTypes = {
     index: PropTypes.number.isRequired,
+    id: PropTypes.string,
     options: PropTypes.arrayOf(optionShape).isRequired,
-    label: PropTypes.string.isRequired,
+    label: PropTypes.string,
+    labelledBy: PropTypes.string,
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     spacing: PropTypes.oneOf(CASCADER_SPACINGS).isRequired,
     disabled: PropTypes.bool.isRequired,
@@ -230,7 +239,10 @@ const Cascader = ({
 
     const fieldId = useFieldId(id);
     const menuId = `${fieldId}-menu`;
+    const listId = `${fieldId}-list`;
     const labelId = label ? `${fieldId}-label` : undefined;
+    // The field and its first column share a name.
+    const labelledBy = props['aria-labelledby'] || labelId;
 
     // Sync with value prop; when open, the visible columns follow too.
     useEffect(() => {
@@ -269,7 +281,8 @@ const Cascader = ({
 
     const openMenu = useCallback(() => {
         if (disabled) return;
-        focusRequest.current = { column: 0 };
+        // Opening moves focus in by itself; asking again from the field goes back to the first column.
+        if (isOpenRef.current) focusRequest.current = { column: 0 };
         // A new array, so an already open menu also commits and serves the request.
         setTrail([...path]);
         setIsOpen(true);
@@ -285,19 +298,6 @@ const Cascader = ({
     useEffect(() => {
         if (disabled && isOpenRef.current) dismiss();
     }, [disabled, dismiss]);
-
-    const closeAndReturnFocus = useCallback(() => {
-        dismiss();
-        if (inputRef.current) inputRef.current.focus();
-    }, []);
-
-    const handleClose = useCallback((reason) => {
-        if (reason === 'escape') {
-            closeAndReturnFocus();
-        } else {
-            dismiss();
-        }
-    }, [closeAndReturnFocus, dismiss]);
 
     const handleInputClick = () => {
         if (disabled) return;
@@ -319,18 +319,14 @@ const Cascader = ({
         }
     };
 
-    const commit = useCallback((next, details, { returnFocus = true } = {}) => {
+    const commit = useCallback((next, details) => {
         onValueChange?.(next, details);
         if (details?.canceled) return;
         onChange?.(next);
         settledRef.current = next;
         setPath(next);
-        if (returnFocus) {
-            closeAndReturnFocus();
-        } else {
-            setIsOpen(false);
-        }
-    }, [onValueChange, onChange, closeAndReturnFocus]);
+        setIsOpen(false);
+    }, [onValueChange, onChange]);
 
     const pressOption = useCallback((columnIndex, option, details) => {
         if (disabled || isOptionDisabled(option)) return;
@@ -391,7 +387,7 @@ const Cascader = ({
                     return;
                 }
             }
-            commit(resolved, { reason: 'agent', event: null }, { returnFocus: false });
+            commit(resolved, { reason: 'agent', event: null });
         },
     }), [disabled, options, openMenu, dismiss, commit]);
 
@@ -448,8 +444,8 @@ const Cascader = ({
                                 role="combobox"
                                 aria-haspopup="listbox"
                                 aria-expanded={isOpen}
-                                aria-controls={isOpen ? menuId : undefined}
-                                aria-labelledby={props['aria-labelledby'] || labelId}
+                                aria-controls={isOpen ? listId : undefined}
+                                aria-labelledby={labelledBy}
                                 aria-required={required || undefined}
                                 aria-describedby={describedBy}
                                 {...tones.control}
@@ -463,9 +459,13 @@ const Cascader = ({
                 <AnchoredListboxSurface
                     open={isOpen}
                     anchorRef={wrapperRef}
-                    onClose={handleClose}
+                    onClose={dismiss}
+                    controlRef={inputRef}
+                    initialFocus={FIRST_ROW}
                     className="plus-cascader-menu"
                     id={menuId}
+                    // An agent reads and sets the path on the field, where the field's own marks apply.
+                    data-agent-hidden=""
                 >
                     <div className="plus-listbox-body plus-cascader-columns">
                         {columns.map((column, index) => (
@@ -473,7 +473,9 @@ const Cascader = ({
                                 key={JSON.stringify(trail.slice(0, index))}
                                 index={index}
                                 options={column.options}
-                                label={index === 0 ? 'Options' : `Options under ${column.parentLabel}`}
+                                id={index === 0 ? listId : undefined}
+                                label={index === 0 ? (props['aria-label'] ?? 'Options') : `Options under ${column.parentLabel}`}
+                                labelledBy={index === 0 ? labelledBy : undefined}
                                 value={samePrefix(trail, path, index) ? (path[index] ?? null) : null}
                                 spacing={spacing}
                                 disabled={disabled}

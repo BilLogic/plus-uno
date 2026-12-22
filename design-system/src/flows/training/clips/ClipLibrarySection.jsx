@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 
 import {
     Button,
@@ -198,23 +199,22 @@ export const ClipLibrarySection = ({
         document.getElementById(libraryId)?.querySelector('button[aria-haspopup]')?.focus();
     }, [competencyId, libraryId]);
 
-    // One hidden status, always mounted, its text set after mount: the load ("Loading clips…", then
-    // "Clips loaded"), and the count when a filter first applies, since the bar's count mounts with its text.
-    const [announcement, setAnnouncement] = useState('');
+    // The load's hidden status, always mounted, its text set after mount: "Loading clips…", then "Clips loaded".
+    const [loadStatus, setLoadStatus] = useState('');
     const wasLoading = useRef(false);
     useEffect(() => {
         if (status === 'loading') {
             wasLoading.current = true;
-            setAnnouncement('Loading clips…');
+            setLoadStatus('Loading clips…');
         } else if (wasLoading.current) {
             wasLoading.current = false;
-            setAnnouncement(status === 'ready' ? 'Clips loaded' : '');
+            setLoadStatus(status === 'ready' ? 'Clips loaded' : '');
         }
     }, [status]);
+    // The bar's count mounts with its text, so a filter's first count is announced here; the bar says each change after it.
     const wasCounting = useRef(false);
     useEffect(() => {
-        if (count && !wasCounting.current) setAnnouncement(count);
-        else if (!count && wasCounting.current) setAnnouncement('');
+        if (count && !wasCounting.current) announce(count);
         wasCounting.current = Boolean(count);
     }, [count]);
 
@@ -315,7 +315,7 @@ export const ClipLibrarySection = ({
             >
                 {body()}
             </Section>
-            <VisuallyHidden role="status">{announcement}</VisuallyHidden>
+            <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
         </>
     );
 };

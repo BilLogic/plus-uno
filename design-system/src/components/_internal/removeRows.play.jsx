@@ -18,6 +18,7 @@ export const useRemovable = ({ asks = false, initial = NAMES } = {}) => {
         <Button key="remove" text={`Remove ${name}`} appearance="subtle" spacing="compact" onClick={() => (asks ? setAsking(name) : remove(name))} />
     );
     const modalProps = {
+        type: 'confirm',
         open: asking !== null,
         title: 'Remove this person?',
         onClose: () => setAsking(null),
@@ -44,7 +45,7 @@ export const removeRowsPlay = ({ asks = false, whenEmpty }) => async ({ canvasEl
         await userEvent.keyboard(asks ? '{Enter}' : '{Enter>5/}');
         if (!asks) return;
         const yes = await page.findByRole('button', { name: 'Yes, remove' });
-        await waitFor(() => expect(canvasElement.ownerDocument.activeElement.closest('[role="dialog"]')).not.toBeNull());
+        await waitFor(() => expect(canvasElement.ownerDocument.activeElement.closest('[role="alertdialog"]')).not.toBeNull());
         yes.focus();
         await userEvent.keyboard('{Enter>5/}');
     };
@@ -55,7 +56,7 @@ export const removeRowsPlay = ({ asks = false, whenEmpty }) => async ({ canvasEl
         await userEvent.keyboard('{Enter}');
         await pause(100);
         await expect(left(), 'pressing Enter again removes no one').toBe(rows);
-        await expect(page.queryByRole('dialog'), 'and asks about no one').toBeNull();
+        await expect(page.queryByRole('alertdialog'), 'and asks about no one').toBeNull();
     };
 
     await press('Casey Rivera');

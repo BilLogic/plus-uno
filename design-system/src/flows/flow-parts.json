@@ -644,8 +644,7 @@
           "Icon",
           "StatusTag",
           "Tag",
-          "TextArea",
-          "VisuallyHidden"
+          "TextArea"
         ],
         "containers": [],
         "patterns": [
@@ -1114,7 +1113,6 @@
       "storyFile": "design-system/src/screens/toolkit/sessions/SignUpModal.stories.jsx",
       "builtFrom": {
         "components": [
-          "CloseButton",
           "Facts",
           "SectionMessage"
         ],

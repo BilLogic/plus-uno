@@ -12,13 +12,13 @@ import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
  */
 const walkTutorsModals = async (canvasElement) => {
     const canvas = within(canvasElement);
-    const closesOnEscape = async (name, opener) => {
-        const getDialog = () => canvas.getByRole('dialog', { name });
-        await canvas.findByRole('dialog', { name });
+    const closesOnEscape = async (name, opener, role = 'dialog') => {
+        const getDialog = () => canvas.getByRole(role, { name });
+        await canvas.findByRole(role, { name });
         await expectModalInWindow(canvasElement, getDialog, [DESKTOP]);
         await waitFor(() => expect(getDialog()).toContainElement(canvasElement.ownerDocument.activeElement));
         await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(canvas.queryByRole('dialog', { name })).toBeNull());
+        await waitFor(() => expect(canvas.queryByRole(role, { name })).toBeNull());
         await waitFor(() => expect(opener).toHaveFocus());
     };
 
@@ -32,7 +32,7 @@ const walkTutorsModals = async (canvasElement) => {
     const more = canvas.getByRole('button', { name: 'More actions' });
     await userEvent.click(more);
     await clickWhenPointable(await within(canvasElement.ownerDocument.body).findByRole('menuitem', { name: 'Remove from PLUS' }));
-    await closesOnEscape('Remove Ben Carter from PLUS?', more);
+    await closesOnEscape('Remove Ben Carter from PLUS?', more, 'alertdialog');
 };
 
 export const openTutorsModals = async (canvasElement) => {

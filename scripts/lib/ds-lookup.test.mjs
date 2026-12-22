@@ -233,14 +233,14 @@ test('a tree without container pages, pattern pages or flows sends an orientatio
     assert.doesNotMatch(text, /ds_guide\("(?:containers|templates|patterns|frame|flow)|<pattern>|Frame with the PLUS Sidebar|A screen starts from a container|"filter"|nearest Flow|"flow <name>"|"flows"/);
     assert.doesNotMatch(bare.guide().text, /^1\. Container|^\d\. Blocks/m);
     assert.match(bare.guide().text, /^Build in three stages:\n1\. Pieces/m, 'the stages are renumbered');
-    assert.match(bare.guide().text, /^- Build new interactive behavior on @ui-sdk\/react/m);
+    assert.match(bare.guide().text, /^Hard rules:\n- Use the PLUS component if one exists; .* use ui-sdk directly, styled as PLUS with --ds-\* tokens/m);
     assert.match(bare.guide().text, /^1\. Pieces — .*\n2\. Polish — .*\n3\. Motion — /m);
     assert.match(bare.guide().text, /^PLUS design system: the React components and tokens every/);
     // A layer left in keeps its words: containers and Frame stay when only the patterns and flows go.
     const some = lookupWithout(tmp, { patterns: true, flows: true });
     assert.match(some.guide().text, /^1\. Container — .*\(a brief or component list returns the kit\), ds_guide\("containers"\)$/m);
     assert.doesNotMatch(some.guide().text, /Blocks|nearest Flow/);
-    assert.match(some.guide().text, /Container, then pieces; build new/);
+    assert.match(some.guide().text, /^Hard rules:\n- Container, then pieces\.\n- Use the PLUS component if one exists; /m);
     const noFlows = lookupWithout(tmp, { flows: true });
     assert.doesNotMatch(noFlows.guide().text, /nearest Flow|flow <name>/);
     assert.match(noFlows.guide().text, /ds_guide\("patterns"\)/);
@@ -437,16 +437,15 @@ test('a get section is that part of the same text', () => {
   assert.doesNotMatch(full, /figma\.com|Next:/);
 });
 
-test('get --section behavior returns the ui-sdk parts, states and events, and a component with nothing to say has no block', () => {
+test('get --section behavior returns the ui-sdk components, states and events, and a component with nothing to say has no block', () => {
   const modal = render('get', lookup.get(['Modal'], 'behavior'));
   assert.match(modal, /^# Modal\n\nimport \{ Modal \} from '@\/components';\n\n[\s\S]*## Behavior\n\nui-sdk: `core`, `react\/dialog`\. Composes: `Dialog`\./);
   assert.match(modal, /\nStates: .*`open`/);
   assert.match(modal, /\nEvents: .*`onOpenChange`/);
   assert.match(modal, /node_modules\/@ui-sdk\/react\/docs\/components\/dialog\.md`\. Building on it: `docs\/engineering\/ui-sdk\.md`/);
   assert.doesNotMatch(modal, /## (Props|Usage)/);
-  assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## behavior\n\nNo ui-sdk part and nothing interactive of its own\./);
-  assert.match(render('get', lookup.get(['StaticTable'], 'behavior')), /## Behavior\n\nui-sdk: `core`\./);
-  assert.match(render('get', lookup.get(['Skeleton'], 'behavior')), /## behavior\n\nNo ui-sdk part and nothing interactive of its own\./);
+  assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## behavior\n\nNo ui-sdk component and nothing interactive of its own\./);
+  assert.match(render('get', lookup.get(['StaticTable'], 'behavior')), /## behavior\n\nNo ui-sdk component and nothing interactive of its own\./);
   assert.equal(lookup.get(['Modal'], 'behavior').records[0].behavior, sectionsOf(lookup.get(['Modal']).records[0].text, ['Behavior']));
 });
 

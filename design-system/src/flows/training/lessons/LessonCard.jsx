@@ -9,13 +9,6 @@ import { Image, StatusTag, Card } from '@/components';
  * length, and an AI feedback tag when the lesson has AI feedback.
  */
 export const LessonCard = ({ lesson, color = 'teal', onOpen }) => {
-    const handleKeyDown = (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onOpen?.(lesson.id);
-        }
-    };
-
     const statusTag = lesson.status === 'done' ? (
         <StatusTag appearance="success">Done</StatusTag>
     ) : lesson.status === 'onboarding' ? (
@@ -29,9 +22,7 @@ export const LessonCard = ({ lesson, color = 'teal', onOpen }) => {
             data-drill-row={lesson.id}
             surface="sunken"
             role="button"
-            tabIndex={0}
             onClick={() => onOpen?.(lesson.id)}
-            onKeyDown={handleKeyDown}
             image={lesson.banner ? (
                 <Image src={lesson.banner} />
             ) : (

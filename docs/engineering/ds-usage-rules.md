@@ -17,6 +17,7 @@ How it runs:
 - `npm run check:ds-usage -- <paths…>`: those files or directories, each held to zero.
 - `npm run check:ds-usage -- --all`: everything, against `scripts/baselines/ds-usage.json`. A `<rule> <path>` count may only fall; `-- --update` records a fall.
 - `--json` prints the same findings as data.
+- `--fix`, with any of these, first swaps each ui-sdk import it can prove a swap for (`ds/use-plus-twin`), then checks.
 
 Rules at level **fail** block; rules at level **warn** print and let the run pass.
 
@@ -101,7 +102,16 @@ Use the component the container names and read the guide the fix points to.
 
 ## ds/no-raw-control
 
-**fail.** A raw `<button>`, `<input>`, `<select>` or `<textarea>`, or a click handler (`onClick`) on a raw `<div>`, outside a file that builds on `@ui-sdk/react` or a `render` prop.
+**fail.** A raw `<button>`, `<input>`, `<select>` or `<textarea>`, outside a file that builds on `@ui-sdk/react` or a `render` prop.
+
+**fail.** Something people press that is not a real button or link, in any file:
+
+- a click handler (`onClick`) on a raw element such as `<div>`, `<span>`, `<li>` or `<tr>`, or on an `<a>` with no `href`;
+- `role="button"` or `role="link"` typed on anything but a `Card`;
+- a `Card` with `onClick`, no `role="button"` and no control inside it;
+- a control inside a `<Card role="button">`, which is one button already.
+
+`<Card role="button" onClick={…}>` draws a native button, so it needs no `tabIndex` or `onKeyDown`. A `Card` or PLUS table row that holds other controls gets one real `Button` or `Link` inside it for its main action, and may keep its own `onClick` as a larger press area. A list or table may catch clicks from the links inside it. A `role` written as an expression is not judged, and neither is a handler that arrives through a spread.
 
 Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@ui-sdk/react` by `docs/engineering/ui-sdk.md`.
 
@@ -121,3 +131,30 @@ One exception is recorded: the Page docs' width stage, `PageStage` in `design-sy
 
 Pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app's navigation itself. See `ds guide frame`.
 
+## ds/use-plus-twin
+
+**fail.** A component imported from `@ui-sdk/react` where PLUS has its own, its **twin**. The twins are the two tables in `docs/engineering/ui-sdk.md` § Use ours instead and `docs/engineering/ui-sdk-parts.md` § What imports can't say; the second wins where they differ. A ui-sdk component those tables mark **not wrapped** for some needs is a **warn**. One marked **not wrapped** outright passes, as do ui-sdk's behaviors, controllers and types: import those directly.
+
+Use the PLUS component the fix names. Where the fix names several, choose by what the person needs.
+
+An `export … from '@ui-sdk/react/…'` and an `import()` of one count too.
+
+`npm run check:ds-usage -- --fix` swaps only what it can prove safe, for the ui-sdk components that are one element on both sides (`button`, `toggle`, `separator`). It rewrites the import and the tags, and renames each prop whose PLUS name is known. A prop with no PLUS name stays as written under its ui-sdk name, and `ds/no-unknown-prop` fails on it until a person replaces it.
+
+It leaves the rest in place, and the finding says what to change by hand:
+
+- the ui-sdk name appears anywhere but a tag it can read, or the PLUS name is already a word in the file;
+- a spread, a regex in a prop, a `className` that isn't a string, a `style` that isn't an object, or children that are one `{value}`: any of these may hide a function;
+- a prop that means something else on the PLUS component, such as `href`;
+- a `title` beside `disabled`, which the PLUS button drops;
+- a Separator with children;
+- a Toggle with a `role`, or whose `pressed` may be something other than `true` or `false`.
+
+## ds/no-hand-made-behavior
+
+**fail.** Behavior ui-sdk ships, built from raw elements:
+
+- `role="listbox"` typed on a raw element, in a file that doesn't build on ui-sdk;
+- the browser's own drag attributes on a raw element: `draggable`, `onDragStart`, `onDrag`, `onDragEnd`, `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop`. Turning a drag off passes (`draggable={false}`, or an `onDragStart` that only prevents the default), as does `draggable` on a link or a picture, which the browser drags anyway.
+
+Use `Select`, `PopupSelect` or `SearchField` for a list of options, `SortableList` to put a list in order, and `FileUpload` to take files. For anything else, build on ui-sdk by `docs/engineering/ui-sdk.md`: `listbox` for a list that stays open, `bindDrag` for a drag. A native drag has no keyboard way to do it, and a typed `listbox` role promises arrow keys nobody wrote.

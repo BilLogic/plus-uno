@@ -4,32 +4,46 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { plusTwins, shippedComponents } from './lib/plus-twins.mjs';
+
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const rows = read('docs/engineering/ui-sdk-parts.md')
-  .split('\n')
-  .filter((line) => /^\| (?!The person|-)/.test(line))
-  .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
 const codes = (cell) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+/** The rows of a page's tables, by their first header cell. */
+const table = (page, header) => {
+  const lines = page.split('\n');
+  const from = lines.findIndex((line) => line.startsWith(`| ${header} |`)) + 2;
+  const rows = lines.slice(from, lines.findIndex((line, i) => i >= from && !line.startsWith('|')));
+  return rows.map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
+};
+const map = read('docs/engineering/ui-sdk-parts.md');
+const needs = table(map, 'The person needs to');
+const untold = table(map, 'ui-sdk component');
+const isSdkName = (name) => /^[a-z]+(-[a-z]+)*$/.test(name);
 
 test('every PLUS name in the map is a real component', () => {
   const known = new Set(JSON.parse(read('design-system/agent-views/components.json')).components.map((c) => c.name));
-  assert.ok(rows.length > 30);
-  assert.deepEqual(rows.flatMap((row) => codes(row[1])).filter((name) => !known.has(name)), []);
+  assert.ok(needs.length > 30);
+  assert.ok(untold.length > 5);
+  const named = [...needs, ...untold].flatMap((row) => codes(row[1])).filter((name) => /^[A-Z]/.test(name));
+  assert.deepEqual(named.filter((name) => !known.has(name)), []);
 });
 
-test('every part the installed ui-sdk ships has a row, and no row names a part it lacks', () => {
-  const shipped = fs
-    .readdirSync(path.join(ROOT, 'node_modules/@ui-sdk/react/docs/components'))
-    .filter((file) => file.endsWith('.md'))
-    .map((file) => file.slice(0, -3))
-    .sort();
-  const mapped = new Set(rows.flatMap((row) => codes(row[2])).filter((name) => /^[a-z]+(-[a-z]+)*$/.test(name)));
-  assert.deepEqual([...mapped].sort(), shipped);
+test('every component the installed ui-sdk ships has a twin or a row in the map, and no row names one it lacks', () => {
+  const shipped = shippedComponents(ROOT);
+  const placed = untold.flatMap((row) => codes(row[0]));
+  const twins = new Set(plusTwins(ROOT).map((row) => row.sdk));
+  assert.deepEqual(shipped.filter((name) => !twins.has(name) && !placed.includes(name)), [], 'place these in docs/engineering/ui-sdk-parts.md');
+  const isExport = (name) => /^[A-Z]/.test(name);
+  const types = shipped.map((name) => read(`node_modules/@ui-sdk/react/dist/${name}.d.ts`)).join('\n');
+  assert.deepEqual(placed.filter(isExport).filter((name) => !new RegExp(`\\b${name}\\b`).test(types)), []);
+  const named = [...placed.filter((name) => !isExport(name)), ...needs.flatMap((row) => codes(row[1])).filter(isSdkName)];
+  assert.deepEqual(named.filter((name) => !shipped.includes(name)), []);
 });
 
 test('every core behavior the map names is one the installed ui-sdk exports', () => {
   const core = read('node_modules/@ui-sdk/core/docs/core.md');
-  const named = rows.flatMap((row) => codes(row[2])).filter((name) => /^(create|bind)[A-Z]/.test(name));
+  const named = needs.flatMap((row) => codes(row[1])).filter((name) => /^(create|bind)[A-Z]/.test(name));
+  assert.ok(named.length);
   assert.deepEqual(named.filter((name) => !core.includes(`\n# ${name}\n`)), []);
 });

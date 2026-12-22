@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import React, { useState } from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-    Dialog, FileItem, Flag, Modal, SectionMessage, SortableList, TagInput,
+    Button, Cascader, Dialog, FileItem, Flag, FooterActions, Modal, SectionMessage, Sidebar, SortableList, Tag, TagInput,
 } from '@/components';
 import TableBulkActions from '@/components/text-and-data-display/Table/TableBulkActions';
 
@@ -40,6 +40,8 @@ describe('data-agent-confirm survives', () => {
         ['Dialog', (buttons) => <Dialog title="Send it?" {...buttons} />],
         ['Modal drawn in place', (buttons) => <Modal open inline title="Send it?" {...buttons} />],
         ['Modal over the page', (buttons) => <Modal open title="Send it?" {...buttons} />],
+        ['Confirm drawn in place', (buttons) => <Modal type="confirm" open inline title="Send it?" {...buttons} />],
+        ['Confirm over the page', (buttons) => <Modal type="confirm" open title="Send it?" {...buttons} />],
     ])('%s: on both footer buttons, each on its own', async (_, draw) => {
         const agent = createAgent();
         const onSend = vi.fn();
@@ -58,6 +60,59 @@ describe('data-agent-confirm survives', () => {
             secondaryButton: { text: 'Discard', onClick: onDiscard, 'data-agent-confirm': MARK },
         }));
         await expectRefused(agent, ['Discard', 'press'], onDiscard);
+    });
+
+    describe.each([['a person', true], ['an agent', false]])('Confirm opened by %s', (_, byPerson) => {
+        const Notes = ({ onDelete, inFooter }) => {
+            const [isOpen, setOpen] = useState(false);
+            const close = () => setOpen(false);
+            const answers = {
+                secondaryButton: { text: 'Keep note', onClick: close },
+                primaryButton: { text: 'Delete it', appearance: 'danger', onClick: onDelete, 'data-agent-confirm': MARK },
+            };
+            const footer = (
+                <FooterActions>
+                    <Button text="Keep note" onClick={close} />
+                    <Button text="Delete it" appearance="danger" onClick={onDelete} data-agent-confirm={MARK} />
+                </FooterActions>
+            );
+            return (
+                <>
+                    <Button text="Delete note" onClick={() => setOpen(true)} />
+                    <Modal type="confirm" open={isOpen} title="Delete note?" body="This cannot be undone." onClose={close} {...(inFooter ? { footer } : answers)} />
+                </>
+            );
+        };
+        const open = async (agent) => {
+            if (byPerson) fireEvent.click(screen.getByRole('button', { name: 'Delete note' }));
+            else expect((await run(agent, 'Delete note', 'press')).ok).toBe(true);
+            await screen.findByRole('alertdialog', { name: 'Delete note?' });
+        };
+
+        it.each([['its own buttons', false], ['a custom footer', true]])('with %s: an agent reads it and cannot answer yes', async (__, inFooter) => {
+            const agent = createAgent();
+            const onDelete = vi.fn();
+            render(<Notes onDelete={onDelete} inFooter={inFooter} />);
+            await open(agent);
+            expect(agent.snapshot().find((entry) => entry.component === 'dialog')).toMatchObject({ label: 'Delete note?', open: true });
+            await expectRefused(agent, [refNamed(agent, 'Delete it'), 'press'], onDelete);
+            expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+            fireEvent.click(screen.getByRole('button', { name: 'Delete it' }));
+            expect(onDelete).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            ['the safe choice', (agent) => run(agent, refNamed(agent, 'Keep note'), 'press')],
+            ['setOpen', (agent) => run(agent, refOf(agent, 'dialog'), 'setOpen', false)],
+        ])('an agent cancels it with %s', async (__, cancel) => {
+            const agent = createAgent();
+            const onDelete = vi.fn();
+            render(<Notes onDelete={onDelete} />);
+            await open(agent);
+            expect((await cancel(agent)).ok).toBe(true);
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+            expect(onDelete).not.toHaveBeenCalled();
+        });
     });
 
     it('Modal: a person still presses a marked button', () => {
@@ -234,6 +289,71 @@ describe('data-agent-confirm survives', () => {
             fireEvent.click(screen.getByRole('option', { name: 'Delete' }));
             expect(onDelete).toHaveBeenCalledWith('Ana');
         });
+    });
+
+    it.each([['', {}], [' with a link', { href: '/tutors/ana' }]])('Tag%s: on the tag, so an agent cannot remove it', async (_, link) => {
+        const agent = createAgent();
+        const onRemove = vi.fn();
+        render(<Tag {...link} isRemovable onAfterRemoveAction={onRemove} data-agent-confirm={MARK}>Ana</Tag>);
+        await expectRefused(agent, ['Ana', 'remove'], onRemove);
+        fireEvent.click(screen.getByRole('button', { name: 'Remove Ana' }));
+        expect(onRemove).toHaveBeenCalledTimes(1);
+    });
+
+    it('Cascader: on the field, which its open list does not get around', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        render(<Cascader label="Region" options={['Wales', 'England']} onValueChange={onValueChange} data-agent-confirm={MARK} />);
+        fireEvent.click(screen.getByRole('combobox', { name: 'Region' }));
+        await screen.findByRole('listbox');
+        const lists = agent.snapshot().filter((entry) => entry.component === 'listbox');
+        for (const { ref } of lists) await run(agent, ref, 'setValue', 'Wales');
+        expect(onValueChange).not.toHaveBeenCalled();
+        await expectRefused(agent, ['Region', 'setValue', ['Wales']], onValueChange);
+    });
+
+    it('Sidebar: around it, on a row and on an open tab', async () => {
+        const agent = createAgent();
+        const onOpen = vi.fn();
+        const groups = [{
+            id: 'main',
+            items: [{ id: 'sessions', text: 'Sessions' }, { id: 'students', text: 'Students', href: '/students' }],
+        }];
+        const draw = (tabs) => (
+            <div data-agent-confirm={MARK}>
+                <Sidebar storageKey={null} groups={groups} tabs={tabs} onSelect={onOpen} onSelectTab={onOpen} onCloseTab={onOpen} />
+            </div>
+        );
+        const { rerender } = render(draw({ sessions: [{ id: 't1', label: 'Rosa Chen' }] }));
+        for (const ref of ['Sessions', 'Students', 'Rosa Chen', 'Close Rosa Chen']) await expectRefused(agent, [ref, 'press'], onOpen);
+        rerender(draw({}));
+        await expectRefused(agent, ['Sessions', 'press'], onOpen);
+        fireEvent.click(screen.getByRole('button', { name: 'Sessions' }));
+        expect(onOpen).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['a tag that selects', <Tag key="t" isSelected={false}>Ana</Tag>],
+        ['a link', <Tag key="l" href="/ana">Ana</Tag>],
+        ['a link with a remove button', <Tag key="r" href="/ana" isRemovable>Ana</Tag>],
+    ])('Tag: around %s, on a press', async (_, tag) => {
+        const agent = createAgent();
+        const onOpen = vi.fn((event) => event.preventDefault());
+        render(<div data-agent-confirm={MARK}>{React.cloneElement(tag, { onClick: onOpen })}</div>);
+        await expectRefused(agent, ['Ana', 'press'], onOpen);
+    });
+
+    it('Tag and Cascader: around them', async () => {
+        const agent = createAgent();
+        const onRun = vi.fn();
+        render(
+            <div data-agent-confirm={MARK}>
+                <Tag isRemovable onAfterRemoveAction={onRun}>Ana</Tag>
+                <Cascader label="Region" options={['Wales', 'England']} onValueChange={onRun} />
+            </div>,
+        );
+        await expectRefused(agent, ['Ana', 'remove'], onRun);
+        await expectRefused(agent, ['Region', 'setValue', ['Wales']], onRun);
     });
 
     it('Table bulk actions: on a button and in the overflow menu', async () => {

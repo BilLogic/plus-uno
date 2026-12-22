@@ -32,6 +32,9 @@ export const SNAPSHOT_DIRS = [
 ];
 export const SNAPSHOT_FILES = [
   'docs/conventions/design-system-glossary.md',
+  // The PLUS twin of each ui-sdk component, for `ds check`.
+  'docs/engineering/ui-sdk.md',
+  'docs/engineering/ui-sdk-parts.md',
 ];
 // Generated for the Figma sync. The lookup never reads it, and it is the largest file under `design-system/src`.
 export const SNAPSHOT_EXCLUDED = new Set(['design-system/src/tokens/color/figma-spec.json']);

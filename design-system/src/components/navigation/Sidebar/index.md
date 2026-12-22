@@ -97,6 +97,7 @@ Don't: Everything in the label, and the time is cut off.
 - The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
 - The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
 - A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
+- An agent finds each row and open tab by its label, without the count, and reads whether it is current, where it goes and whether it is locked. The Logo's link repeats Home, so it is not listed.
 - In the inner sidebar, focus lands on Back when it opens and returns to the open row when Back closes it. Back, then the context Select, then each row are reached with Tab; Enter picks a row.
 - The swap slides 12 and fades. With reduced motion it only fades.
 - Chevrons turn with their section. With reduced motion they fade at the new angle.
@@ -209,6 +210,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `react/collapsible`. Composes: `Button`, `CountTag`, `DropdownMenu`, `Icon`, `IconButton`, `Logo`, `Tooltip`.
+Agent layer (name not static).
 States: `visible`.
 Events: `onSelect`, `onHomeClick`, `onTabClick`, `onOpenTabSelect`, `onSelectTab`, `onCloseTab`, `onCloseAllTabs`, `onProfile`, `onSignOut`, `onInbox`, `onHome`, `onToggle`, `onBack`.
 

@@ -6,6 +6,7 @@ import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import Calendar from '../_internal/Calendar';
+import Button from '../../buttons/Button';
 import DatePicker from './DatePicker';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { expectNoSilentClip, expectInsideWell, expectTrailingKept, expectReachableByFocus } from '../../_internal/overflowPlays';
@@ -494,6 +495,8 @@ BoundedDatesBehavior.play = async ({ canvasElement }) => {
 export const TypedEntry = (args) => (
     <div style={{ maxWidth: '296px' }}>
         <DatePicker aria-label="Session date" maxDate="2026-10-25" onValueChange={args.onValueChange} />
+        {/* Somewhere for Tab to go: with one control, the simulated Tab wraps back to it and never leaves. */}
+        <Button>Next</Button>
     </div>
 );
 TypedEntry.args = { onValueChange: fn() };

@@ -177,9 +177,9 @@ Worker checks below it, and the Storybook gate further down.
 into a single exit code and a report that
 names each sub-check that failed, with that sub-check's own diagnostic under it —
 it does not stop at the first, so one run tells you everything wrong with the
-branch. The composite itself takes about 14 seconds; the job around it adds one
-`npm ci` scoped to `agents/uno-bot`, which the Worker's `typecheck` and `test`
-rows need.
+branch. On a pull request the harness job passes `--ci`, which leaves out the
+uno-bot suites: they run once, in [the Worker's own checks](#the-workers-own-checks).
+Run by hand, without the flag, it covers those too.
 
 `check:cross-repo` compares in CI when `BLUEPRINT_REPO_TOKEN` is configured: the workflow checks out `plus-uno-blueprint` into `.sibling-repos/` and points `BLUEPRINT_REPO` at it. A fork PR or an unconfigured token gets no checkout, and the check reports the blueprint pairings as SKIPPED in a `::warning::` annotation and the job summary. Locally, run `BLUEPRINT_REPO=<path to plus-uno-blueprint> npm run check:cross-repo`, or keep the checkout beside this repo.
 
@@ -306,36 +306,32 @@ To turn it off locally, set `DS_USAGE_HOOK=off` in the environment the editor or
 
 ## The Worker's own checks
 
-`.github/workflows/uno-bot-checks.yml` runs three jobs on every pull request —
-`typecheck` (`tsc --noEmit` over `agents/uno-bot/src/**`), `tests` (the Worker's
-unit suite, the largest in this repository) and `conformance` (`test:workerd`,
-the ThreadState suite against a real Durable Object under workerd, and the
-UsageLog suite against a local D1 with the real migrations applied). All three
-are registry rows; the first two are composed into `check:harness` as well, so
-the pre-push command stays whole. The jobs exist for their NAMES. A red
-`check:harness` is one GitHub check covering the whole composite, so
-"the types broke" and "a test broke" arrive as the same line, and telling them
-apart means opening the log. From the check list, `uno-bot — Worker checks /
-typecheck`, `… / tests` and `… / conformance` answer that directly (#580, #587).
+`.github/workflows/uno-bot-checks.yml` is the only workflow that runs the uno-bot
+suites on a pull request, in three jobs: `typecheck` (`tsc --noEmit` over
+`agents/uno-bot/src/**`), `tests` (the Worker's unit suite, then its script tests,
+`test:bundle`) and `conformance` (`test:workerd`, the ThreadState suite against a
+real Durable Object under workerd, and the UsageLog suite against a local D1 with
+the real migrations applied). Each job is a required check, so the check list says
+which one broke.
 
-All three commands are in the `npm run deploy` chain too, so a push straight to
+Each suite's row in the check registry names that file as its `workflow`. The
+harness job leaves those rows out, and `npm run check:check-registry` fails if the
+step goes missing or a second workflow runs the same suite. `npm run check:harness`
+by hand still runs the typecheck, the unit suite and the script tests.
+
+All four commands are in the `npm run deploy` chain too, so a push straight to
 `main` — unprotected, and 19 people can make one — meets the same gates on the
 way to production. None reads a secret: `tsc` reads the checkout, the unit suite
-is pure functions plus mocked `fetch`, and `conformance` boots workerd locally
+is pure functions plus mocked `fetch`, the script tests read files, and `conformance` boots workerd locally
 from the `wrangler` already in devDependencies, against a Durable Object and a
 D1 database miniflare creates in a temporary directory. So a fork PR runs all three.
 
-`conformance` is the one that costs a runtime, which is why it is a job of its
-own rather than a member of the fast composite: 3.1s warm and 4.5s cold locally,
-4s as a step of the harness job, against that composite's ~14s (measured
-2026-09-17). It was a step of the harness workflow from #493 until #587, where
-its red was indistinguishable from a broken doc link; moving it out shortened
-that job from 40s to 34–38s — a saving inside the runner's own spread, so the
-line in the check list is what the move was really for. `scripts/checks.registry.mjs`
-§ EXCLUDED carries the full reasoning.
+`conformance` boots a runtime, so it has a job of its own, outside
+`check:harness`.
 
 Run them locally with `npm --prefix agents/uno-bot run typecheck`,
-`npm --prefix agents/uno-bot test` and
+`npm --prefix agents/uno-bot test`,
+`npm --prefix agents/uno-bot run test:bundle` and
 `npm --prefix agents/uno-bot run test:workerd`.
 
 ## The Storybook gate

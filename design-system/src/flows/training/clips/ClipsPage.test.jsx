@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { heard } from '@/lib/heard';
 import ClipCard from './ClipCard.jsx';
 import ClipLibrarySection from './ClipLibrarySection.jsx';
 import ClipsPage from './ClipsPage.jsx';
@@ -89,6 +90,18 @@ describe('Training › ClipsPage', () => {
             expect(column.children.length > 2).toBe(hasTag);
         });
 
+        it('opens a clip with Enter and with Space, from a native button', async () => {
+            const onOpenClip = vi.fn();
+            render(<ClipsPage onOpenClip={onOpenClip} />);
+            const card = screen.getByRole('button', { name: '2:26, Asking before showing, A PLUS tutor, Middle school, video' });
+            expect(card.tagName).toBe('BUTTON');
+            card.focus();
+            await userEvent.keyboard('{Enter}');
+            expect(onOpenClip).toHaveBeenCalledTimes(1);
+            await userEvent.keyboard(' ');
+            expect(onOpenClip).toHaveBeenCalledTimes(2);
+        });
+
         it('lays the cards in a row at the card minimum width with the grid gutter between', () => {
             render(<ClipsPage />);
             const grid = group('Motivation to Learn').querySelector('[data-clip]').parentElement;
@@ -129,13 +142,12 @@ describe('Training › ClipsPage', () => {
             expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
         });
 
-        it('See all moves focus to the Competency filter and announces the count in a live region already there', async () => {
+        it('See all moves focus to the Competency filter and announces the count', async () => {
             render(<ClipsPage />);
-            const statuses = screen.getAllByRole('status');
             await userEvent.click(screen.getByRole('button', { name: 'See all 5' }));
             const trigger = screen.getByRole('button', { name: 'Competency: Motivation to Learn' });
             await waitFor(() => expect(trigger).toHaveFocus());
-            await waitFor(() => expect(statuses.some((el) => el.textContent === '5 of 12 clips')).toBe(true));
+            await waitFor(() => expect(heard()).toBe('5 of 12 clips'));
         });
 
         it('counts against the clips in the current view', async () => {

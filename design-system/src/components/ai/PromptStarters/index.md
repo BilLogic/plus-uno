@@ -117,7 +117,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `Suggestion`.
+No ui-sdk component of its own. Composes: `Suggestion`.
 Events: `onSelect`.
 
 ## Tokens touched

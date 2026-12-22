@@ -136,7 +136,7 @@ export const Default = {
         await expect(tiles[1]).toHaveAccessibleDescription(TOOLTIP_APPLE);
         for (const tile of tiles) {
             await expect(tile).toHaveClass('plus-container-card');
-            await expect(tile).toHaveAttribute('tabindex', '0');
+            await expect(tile.tagName).toBe('BUTTON');
             await expect(tile.querySelector('img')).toHaveAttribute('alt', '');
         }
         await expect(dialog.querySelector('[data-testid="calendar-sync-message"]')).toBeNull();

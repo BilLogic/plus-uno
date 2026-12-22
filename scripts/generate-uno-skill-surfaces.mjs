@@ -118,8 +118,8 @@ function stubFor(skill) {
 }
 
 /** The skill `@ui-sdk/core` ships, the link to it, and the PLUS page reviewed against it. */
-const SDK_PACKAGE = "node_modules/@ui-sdk/core";
-const SDK_SOURCE = `${SDK_PACKAGE}/skills/ui-sdk`;
+const SDK_PACKAGES = ["@ui-sdk/core", "@ui-sdk/react"];
+const SDK_SOURCE = "node_modules/@ui-sdk/core/skills/ui-sdk";
 const SDK_LINK = ".claude/skills/ui-sdk";
 const SDK_TARGET = `../../${SDK_SOURCE}`;
 const SDK_PAGE = "docs/engineering/ui-sdk.md";
@@ -135,6 +135,14 @@ function isLinked(root) {
   return realpathSync(join(root, SDK_LINK)) === realpathSync(join(root, SDK_SOURCE));
 }
 
+/** The numbered steps in the page's section on a new version, one line each, with the two versions filled in. */
+function reviewSteps(page, reviewed, version) {
+  const section = page.split(/^## /m).find((part) => part.startsWith("Updating ui-sdk")) ?? "";
+  return [...section.matchAll(/^\d+\. .*(?:\n {2,}\S.*)*/gm)].map(([step]) =>
+    step.replace(/\s*\n\s+/g, " ").replaceAll("<old>", reviewed).replaceAll("<new>", version),
+  );
+}
+
 /** @returns {import('./lib/findings.mjs').Finding[]} what is wrong with the ui-sdk skill's link or its review stamp */
 function sdkFindings(root) {
   if (!existsSync(join(root, SDK_SOURCE, "SKILL.md"))) {
@@ -144,13 +152,15 @@ function sdkFindings(root) {
   if (!isLinked(root)) {
     findings.push({ file: SDK_LINK, message: `is not a link to ${SDK_SOURCE} — run: npm run regenerate` });
   }
-  const { version } = JSON.parse(readFileSync(join(root, SDK_PACKAGE, "package.json"), "utf8"));
-  const page = existsSync(join(root, SDK_PAGE)) ? readFileSync(join(root, SDK_PAGE), "utf8") : "";
-  const reviewed = REVIEWED.exec(page)?.[1];
-  if (reviewed !== version) {
+  const versions = SDK_PACKAGES.map((name) => JSON.parse(readFileSync(join(root, "node_modules", name, "package.json"), "utf8")).version);
+  const page = existsSync(join(root, SDK_PAGE)) ? NORM(readFileSync(join(root, SDK_PAGE), "utf8")) : "";
+  const reviewed = REVIEWED.exec(page)?.[1] ?? "(no version named)";
+  const other = versions.find((version) => version !== reviewed);
+  if (other) {
+    const installed = versions[0] === versions[1] ? versions[0] : SDK_PACKAGES.map((name, i) => `${name} ${versions[i]}`).join(" and ");
     findings.push({
       file: SDK_PAGE,
-      message: `was reviewed against ui-sdk ${reviewed ?? "(no version named)"}, and ${version} is installed — read what changed in ui-sdk's skill and docs, update the page, then its "Reviewed against" line`,
+      message: [`was reviewed against ui-sdk ${reviewed}, and ${installed} is installed. Before you accept it:`, ...reviewSteps(page, reviewed, other)].join("\n    "),
     });
   }
   return findings;
