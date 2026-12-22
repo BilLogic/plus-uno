@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 
 import {
     Accordion,
@@ -295,6 +296,7 @@ const useNoteSave = ({ studentId, note, show, onSaveNote, initialStatus }) => {
                 return;
             }
             setStatus('saved');
+            announce('Note saved');
             timer.current = setTimeout(() => setStatus('idle'), NOTE_SAVED_FOR_MS);
         };
         call(text).then(() => settle(true), () => settle(false));
@@ -755,7 +757,6 @@ const StudentModal = ({
                     invalid={long || failed}
                     errorMessage={errorMessage}
                 />
-                <VisuallyHidden role="status">{saved ? 'Note saved' : ''}</VisuallyHidden>
                 <PastNotes
                     notes={notes}
                     defaultOpen={initialPastNotes === 'open' || initialPastNotes === 'all'}

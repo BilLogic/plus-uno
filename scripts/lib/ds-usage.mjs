@@ -425,7 +425,7 @@ function scriptEscapes(text, ctx, add, fragment, path) {
   }
 
   placementEscapes(text, elements, importedNames, namespaces, ctx.placements ?? [], add);
-  rawControlEscapes(imports, elements, add);
+  rawControlEscapes(text, imports, elements, importedNames, namespaces, add);
   tableHeadEscapes(text, elements, importedNames, namespaces, declared, add);
   frameSidebarEscapes(elements, importedNames, namespaces, declared, add);
   twinEscapes(text, path, imports, elements, ctx, add);
@@ -495,8 +495,39 @@ const buildsOnUiSdk = (imp) =>
   /^@ui-sdk\/react(?:\/|$)/.test(imp.source) ||
   (/^@ui-sdk\/core(?:\/|$)/.test(imp.source) && imp.named.some((n) => /^(?:definePrimitive$|create[A-Z]|bind[A-Z])/.test(n.imported)));
 
-function rawControlEscapes(imports, elements, add) {
-  if (imports.some(buildsOnUiSdk)) return;
+/** Elements whose own click handler is fine: native controls, their labels, and the lists and tables that catch clicks from the links inside them. */
+const TAKES_CLICKS = new Set(['label', 'summary', 'option', 'area', 'form', 'dialog', 'ul', 'ol', 'dl', 'table', 'thead', 'tbody']);
+
+const PRESS_FIX = 'use `Button`, `IconButton`, `Link`, `Card` (with `role="button"` and `onClick`), or a ui-sdk part (`@ui-sdk/react`: docs/engineering/ui-sdk.md)';
+
+/**
+ * What is wrong with an element people press that is not a real button or
+ * link, or null. A `role` typed as a string counts; one written as an
+ * expression is not judged. A Card is one button, or holds controls, never both.
+ */
+function pressFault(text, el, elements, name, isSdkFile) {
+  const attr = (key) => el.attributes.find((a) => a.name === key);
+  const isRaw = /^[a-z][a-z0-9]*$/.test(el.name);
+  const role = attr('role')?.value.text;
+  if ((role === 'button' || role === 'link') && !(name === 'Card' && role === 'button')) {
+    return `\`<${el.name}>\` with \`role="${role}"\` is not a real ${role}`;
+  }
+  if (!attr('onClick') || (isSdkFile && el.spread)) return null;
+  if (isRaw) {
+    if (TAKES_CLICKS.has(el.name) || (el.name === 'a' && (attr('href') || el.spread))) return null;
+    return `click handler on a raw \`<${el.name}>\` is not an accessible control`;
+  }
+  if (name !== 'Card' || (attr('role') && role !== 'button') || el.spread) return null;
+  const close = el.selfClosing ? -1 : text.indexOf(`</${el.name}>`, el.end);
+  const end = close === -1 ? el.end : close;
+  const hasControl = elements.some((inner) => inner.index > el.index && inner.index < end
+    && inner.attributes.some((a) => a.name === 'onClick' || a.name === 'href'));
+  if (role === 'button') return hasControl ? 'a `<Card role="button">` is one button, so the control inside it cannot be used' : null;
+  return hasControl ? null : 'a `<Card>` with `onClick` and no `role="button"` cannot be reached by keyboard';
+}
+
+function rawControlEscapes(text, imports, elements, importedNames, namespaces, add) {
+  const isSdkFile = imports.some(buildsOnUiSdk);
   const renderSpans = elements.flatMap((el) =>
     el.attributes.filter((a) => a.name === 'render' && a.end !== undefined).map((a) => [a.index, a.end]),
   );
@@ -504,15 +535,11 @@ function rawControlEscapes(imports, elements, add) {
   for (const el of elements) {
     if (inRenderProp(el.index)) continue;
     if (Object.hasOwn(RAW_CONTROL_FIX, el.name)) {
-      add('ds/no-raw-control', el.index + 1, `raw \`<${el.name}>\` where a design-system control belongs`, RAW_CONTROL_FIX[el.name]);
-    } else if (el.name === 'div' && el.attributes.some((a) => a.name === 'onClick')) {
-      add(
-        'ds/no-raw-control',
-        el.index + 1,
-        'click handler on a raw `<div>` is not an accessible control',
-        'use `Button`, `IconButton`, `Card` (with `onClick`), or a ui-sdk part (`@ui-sdk/react`: docs/engineering/ui-sdk.md)',
-      );
+      if (!isSdkFile) add('ds/no-raw-control', el.index + 1, `raw \`<${el.name}>\` where a design-system control belongs`, RAW_CONTROL_FIX[el.name]);
+      continue;
     }
+    const fault = pressFault(text, el, elements, canonicalTagName(el.name, importedNames, namespaces) ?? el.name, isSdkFile);
+    if (fault) add('ds/no-raw-control', el.index + 1, fault, PRESS_FIX);
   }
 }
 

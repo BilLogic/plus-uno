@@ -576,14 +576,14 @@ describe('HomePageBody', () => {
             expect(clipCard).not.toHaveAttribute('tabindex');
         });
 
-        it('clip cards are role="button", tabIndex 0, and respond to Enter and Space when onSelectClip is passed', async () => {
+        it('clip cards are native buttons and respond to Enter and Space when onSelectClip is passed', async () => {
             const user = userEvent.setup();
             const onSelectClip = vi.fn();
             render(<HomePageBody now={DEFAULT_NOW} onSelectClip={onSelectClip} />);
 
             const clipCards = screen.getAllByRole('button', { name: /0:\d\d/ });
             expect(clipCards).toHaveLength(3);
-            expect(clipCards[0]).toHaveAttribute('tabindex', '0');
+            expect(clipCards[0].tagName).toBe('BUTTON');
 
             // Click
             await user.click(clipCards[0]);

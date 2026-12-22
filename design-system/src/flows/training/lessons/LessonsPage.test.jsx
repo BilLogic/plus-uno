@@ -1,6 +1,7 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import LessonsPage, { deriveLessonsCount } from './LessonsPage';
@@ -502,6 +503,18 @@ describe('Training › LessonsPage', () => {
             const card = screen.getByRole('button', { name: /Supporting a Growth Mindset/ });
             fireEvent.click(card);
             expect(onOpenLesson).toHaveBeenCalledWith('supporting-a-growth-mindset');
+        });
+
+        it('opens a lesson card with Enter and with Space, from a native button', async () => {
+            const onOpenLesson = vi.fn();
+            render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} onOpenLesson={onOpenLesson} />);
+            const card = screen.getByRole('button', { name: /Supporting a Growth Mindset/ });
+            expect(card.tagName).toBe('BUTTON');
+            card.focus();
+            await userEvent.keyboard('{Enter}');
+            expect(onOpenLesson).toHaveBeenCalledTimes(1);
+            await userEvent.keyboard(' ');
+            expect(onOpenLesson).toHaveBeenCalledTimes(2);
         });
     });
 

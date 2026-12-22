@@ -1,8 +1,9 @@
 import React from 'react';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { heard } from '@/lib/heard';
 import FeedbackPage, { FeedbackPageBody } from './FeedbackPage.jsx';
 
 afterEach(() => {
@@ -218,20 +219,24 @@ describe('FeedbackPageBody', () => {
             expect(field).not.toHaveAttribute('aria-invalid', 'true');
         });
 
-        it('reads out the reply sent through a status line that is there before anything is sent', async () => {
+        it('announces the reply sent, and the same reply again', async () => {
             const user = userEvent.setup();
             render(<FeedbackPageBody />);
 
             await user.click(itemRow(FIRST_STEP));
-            const body = screen.getByRole('region', { name: /^Plan one step/ });
-            const status = within(body).getByRole('status');
-            expect(status).toHaveTextContent('');
-
-            await user.click(screen.getByRole('button', { name: 'Reply' }));
-            await user.type(screen.getByRole('textbox', { name: 'Reply to Sam R.' }), 'Will do.');
-            await user.click(screen.getByRole('button', { name: 'Send reply' }));
-            expect(within(body).getByRole('status')).toBe(status);
-            expect(status).toHaveTextContent('Will do.');
+            const reply = async () => {
+                await user.click(screen.getByRole('button', { name: 'Reply' }));
+                await user.type(screen.getByRole('textbox', { name: 'Reply to Sam R.' }), 'Will do.');
+                await user.click(screen.getByRole('button', { name: 'Send reply' }));
+            };
+            await reply();
+            await waitFor(() => expect(heard()).toBe('Will do.'));
+            const announced = vi.fn();
+            const observer = new MutationObserver(() => announced(heard()));
+            observer.observe(document.querySelector('[data-ui-sdk-announcer][aria-live="polite"]'), { childList: true });
+            await reply();
+            await waitFor(() => expect(announced).toHaveBeenLastCalledWith('Will do.'));
+            observer.disconnect();
         });
     });
 
