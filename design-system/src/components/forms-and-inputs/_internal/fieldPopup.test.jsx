@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { Cascader, DatePicker, Select, TreeSelect, Modal } from '@/components';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { OverlayContainer } from '@/lib/overlay';
@@ -117,5 +119,205 @@ describe('a popup that is a list', () => {
         const surface = document.querySelector('.plus-listbox');
         expect(surface).not.toHaveAttribute('role');
         expect(surface).not.toHaveAttribute('aria-labelledby');
+    });
+});
+
+/**
+ * Popups with controls of their own, so focus goes into them and has to come back. Tab out past
+ * the last control needs real layout: `TabGoesThroughThePopup` in the keyboard stories covers it.
+ */
+const TREE = [{ value: 'a', label: 'A', children: [{ value: 'a1', label: 'A1' }] }, { value: 'b', label: 'B' }];
+const focusFields = [
+    ['DatePicker', () => <DatePicker aria-label="Field" />],
+    ['DatePicker range with presets', () => <DatePicker presets aria-label="Field" />],
+    ['TreeSelect', () => <TreeSelect label="Field" options={TREE} />],
+    ['Cascader', () => <Cascader label="Field" options={TREE} />],
+];
+
+describe.each(focusFields)('%s popup focus', (_name, field) => {
+    const setup = async () => {
+        const user = userEvent.setup();
+        render(<><button type="button">Before</button>{field()}<button type="button">After</button><p>Page</p></>);
+        const trigger = screen.getByRole('combobox', { name: 'Field' });
+        await user.click(trigger);
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+        const inside = () => Boolean(document.activeElement.closest('.plus-listbox'));
+        /** Puts focus in the popup by Tab from the field, wherever opening left it. */
+        const enter = async () => {
+            act(() => trigger.focus());
+            await user.tab();
+            expect(inside()).toBe(true);
+        };
+        return { user, trigger, inside, enter };
+    };
+
+    it('takes Tab from the field into the open popup', async () => {
+        const { trigger, enter } = await setup();
+        await enter();
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('takes Shift+Tab from the first control back to the field, then closes as focus leaves', async () => {
+        const { user, trigger, enter } = await setup();
+        await enter();
+        await user.tab({ shift: true });
+        expect(trigger).toHaveFocus();
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        await user.tab({ shift: true });
+        expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+    });
+
+    it('gives focus back to the field on Escape and on a press on the empty page', async () => {
+        const { user, trigger, enter } = await setup();
+        await enter();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(trigger).toHaveFocus());
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(trigger);
+        await enter();
+        await user.click(screen.getByText('Page'));
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it('closes only itself on an Escape pressed inside it, in a Modal', async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        render(<Modal open title="Edit" onClose={onClose}>{field()}</Modal>);
+        const trigger = await screen.findByRole('combobox', { name: 'Field' });
+        await user.click(trigger);
+        act(() => trigger.focus());
+        await user.tab();
+        expect(document.activeElement.closest('.plus-listbox')).not.toBeNull();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(trigger).toHaveFocus());
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('leaves focus on another control that was pressed', async () => {
+        const { user, trigger, enter } = await setup();
+        await enter();
+        await user.click(screen.getByRole('button', { name: 'After' }));
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+        expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    });
+});
+
+describe('popup focus when an agent acts', () => {
+    const ControlledTree = () => {
+        const [value, setValue] = useState(null);
+        return <TreeSelect label="Field" options={TREE} value={value} onValueChange={setValue} />;
+    };
+
+    const setup = (field) => {
+        const agent = createAgent();
+        render(<>{field}<button type="button">Other</button><input aria-label="Name" /></>);
+        const entry = (component) => agent.snapshot().find((item) => item.component === component);
+        const run = async (component, action, ...args) => {
+            let result;
+            // Not in act(), which would hold back the render the agent waits to see.
+            agent.act({ steps: [{ ref: entry(component).ref, action, args }] }).then((done) => { result = done; });
+            // An act on a closed field opens it first, which takes longer than waitFor's one second.
+            await waitFor(() => expect(result).toBeDefined(), { timeout: 5000 });
+            expect(result.error).toBeUndefined();
+        };
+        const trigger = screen.getByRole('combobox', { name: 'Field' });
+        const inside = () => Boolean(document.activeElement.closest('.plus-listbox'));
+        const enter = async () => {
+            const user = userEvent.setup();
+            await user.click(trigger);
+            act(() => trigger.focus());
+            await user.tab();
+            expect(inside()).toBe(true);
+        };
+        const closedOnField = async () => {
+            await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+            await waitFor(() => expect(trigger).toHaveFocus());
+        };
+        const other = screen.getByRole('button', { name: 'Other' });
+        return { entry, run, trigger, inside, enter, closedOnField, other };
+    };
+
+    it.each([
+        ['Cascader', 'cascader', () => <Cascader label="Field" options={TREE} />],
+        ['TreeSelect', 'tree-select', () => <ControlledTree />],
+        ['DatePicker', 'popover', () => <DatePicker aria-label="Field" />],
+    ])('%s: closing it with focus inside gives focus back to the field', async (_name, component, field) => {
+        const { run, enter, closedOnField } = setup(field());
+        await enter();
+        await run(component, 'setOpen', false);
+        await closedOnField();
+    });
+
+    it.each([
+        ['Cascader', 'cascader', () => <Cascader label="Field" options={TREE} />, ['b']],
+        ['DatePicker', 'calendar', () => <DatePicker aria-label="Field" />, '2026-10-15'],
+    ])('%s: picking with focus inside closes it and gives focus back to the field', async (_name, component, field, value) => {
+        const { run, enter, closedOnField } = setup(field());
+        await enter();
+        await run(component, 'setValue', value);
+        await closedOnField();
+    });
+
+    it('TreeSelect: picking with focus inside leaves the tree open and focus in it', async () => {
+        const { run, trigger, inside, enter } = setup(<ControlledTree />);
+        await enter();
+        await run('tree-select', 'setValue', 'b');
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        expect(inside()).toBe(true);
+    });
+
+    it.each([
+        ['Cascader', 'cascader', () => <Cascader label="Field" options={TREE} />, ['b']],
+        ['TreeSelect', 'tree-select', () => <ControlledTree />, 'b'],
+    ])('%s: picking, opening and closing leave focus on the control the person is using', async (_name, component, field, value) => {
+        const { run, other } = setup(field());
+        act(() => other.focus());
+        await run(component, 'setValue', value);
+        expect(other).toHaveFocus();
+        await run(component, 'setOpen', true);
+        expect(other).toHaveFocus();
+        await run(component, 'setOpen', false);
+        expect(other).toHaveFocus();
+    });
+
+    it.each([
+        ['Cascader', 'setOpen', 'cascader', () => <Cascader label="Field" options={TREE} />, true],
+        ['Cascader', 'setValue', 'cascader', () => <Cascader label="Field" options={TREE} />, ['b']],
+        ['TreeSelect', 'setOpen', 'tree-select', () => <ControlledTree />, true],
+        ['TreeSelect', 'setValue', 'tree-select', () => <ControlledTree />, 'b'],
+    ])('%s: a person typing elsewhere keeps their text and caret on %s', async (_name, action, component, field, value) => {
+        const { run } = setup(field());
+        const name = screen.getByRole('textbox', { name: 'Name' });
+        const user = userEvent.setup();
+        await user.type(name, 'Maria Lo{ArrowLeft}{ArrowLeft}');
+        await run(component, action, value);
+        expect(name).toHaveFocus();
+        expect([name.selectionStart, name.selectionEnd]).toEqual([6, 6]);
+        await user.keyboard('De ');
+        expect(name).toHaveValue('Maria De Lo');
+    });
+
+    it.each([
+        ['Cascader', 'cascader', () => <Cascader label="Field" options={TREE} />],
+        ['TreeSelect', 'tree-select', () => <ControlledTree />],
+    ])('%s: focus on the box around the field, as in a Modal, still goes into the popup', async (_name, component, field) => {
+        const { run } = setup(<div tabIndex={-1} data-testid="box">{field()}</div>);
+        screen.getByTestId('box').focus();
+        await run(component, 'setOpen', true);
+        await waitFor(() => expect(document.querySelector('.plus-listbox')).toContainElement(document.activeElement));
+    });
+
+    it('DatePicker: the calendar closes as the person moves to another control, so an agent has nothing left to pick or close', async () => {
+        const { entry, trigger, enter, other } = setup(<DatePicker aria-label="Field" />);
+        await enter();
+        expect(entry('popover')).toBeDefined();
+        act(() => other.focus());
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+        await waitFor(() => expect(entry('popover')).toBeUndefined());
+        expect(other).toHaveFocus();
     });
 });
