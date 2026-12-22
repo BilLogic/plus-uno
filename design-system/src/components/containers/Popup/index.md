@@ -385,7 +385,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/hover-card`, `react/popover`.
+ui-sdk: `core`, `react/hover-card`, `react/popover`.
 States: `defaultOpen`, `open`.
 Events: `onOpenChange`.
 

@@ -245,7 +245,8 @@ const AiNoteCleanup = ({
                     </GenerativeBorder>
                 </>
             )}
-            {/* Mounted in every state, so each change of words is announced. */}
+            {/* Mounted in every state, so each change of words is announced. A region of its own, not ui-sdk's
+                shared one: several notes can be tidied at once, and the shared one keeps only the last words. */}
             <span className="visually-hidden" role="status">{announcement}</span>
         </div>,
     );
