@@ -51,15 +51,16 @@ authored half, counted rather than assumed.
   - For choosing or dropping files from a device, use `FileUpload`.
   - For overall progress across a checklist or page section rather than a row's lead slot, use `ProgressBar`.
   - For a compact inline token representing a person or category rather than an attachment, use `Tag`.
-- **[FileUpload](FileUpload/index.md)** — Use `FileUpload` where a form needs documents, recordings, or archives from the user. It wraps a native `input type="file"` inside a bordered drop zone, optionally adds a directory picker via `allowFolders`, and renders chosen `FileItem` rows through `children` without taking a `files` prop.
+- **[FileUpload](FileUpload/index.md)** — Use `FileUpload` where a form needs documents, recordings, or archives from the user. It is built on ui-sdk's file input: a person can choose files, drop them on the bordered zone, or paste them while the button has focus. `allowFolders` adds a folder picker. Draw the chosen files as `FileItem` rows in `children`.
   - For a standalone attachment row without a picker, use `FileItem`.
   - For text the user types rather than a file they hold, use `TextField` or `TextArea`.
   - For a message composer that mixes typed text with inline attachments, use `PromptInput`.
 - **[FilterMenu](FilterMenu/index.md)** — Use `FilterMenu` when a section's content takes two or more filter categories staged and applied together from one Filter icon trigger.
   - For one category in a menu that applies as you pick, use `PopupSelect`.
   - For one to three quick filter triggers in a bar, use `FilterButton`.
-- **[InlineEdit](InlineEdit/index.md)** — Use `InlineEdit` for a value that is read far more often than it is changed and that can be saved on its own: a title, a name or a short note on a record or a profile page.
+- **[InlineEdit](InlineEdit/index.md)** — Use `InlineEdit` for a one-line value that is read far more often than it is changed and that can be saved on its own: a title, a name or a level on a record or a profile page.
   - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
+  - For a note or anything longer than a line, edited in place, use `TextArea` with `appearance="subtle"`: it grows with its text, and Enter starts a new line.
   - For several lines edited in a form, use `TextArea`.
 - **[InlineEditableTextfield](InlineEditableTextfield/index.md)** — InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed.
 - **[OneTimeCode](OneTimeCode/index.md)** — No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
@@ -150,7 +151,7 @@ authored half, counted rather than assumed.
 | [DateTimePicker](DateTimePicker/index.md) | 32 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
-| [FileUpload](FileUpload/index.md) | 20 | ✅ | ✅ | ✅ |
+| [FileUpload](FileUpload/index.md) | 28 | ✅ | ✅ | ✅ |
 | [FilterMenu](FilterMenu/index.md) | 16 | ✅ | ✕ | ✅ |
 | [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |

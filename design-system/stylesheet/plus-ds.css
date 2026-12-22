@@ -7376,11 +7376,11 @@
   .plus-flag .plus-flag-timer[data-counting] .plus-progressbar-fill {
     animation: plus-flag-countdown var(--toast-duration) linear forwards;
   }
+  .plus-flag .plus-flag-timer[data-paused] .plus-progressbar-fill {
+    animation-play-state: paused;
+  }
   .plus-flag[data-paused] .plus-flag-timer {
     opacity: var(--ds-opacity-disabled);
-  }
-  .plus-flag[data-paused] .plus-flag-timer .plus-progressbar-fill {
-    animation-play-state: paused;
   }
   .plus-flag .plus-flag-icon {
     display: flex;
@@ -13091,6 +13091,7 @@
    * using PLUS Design System tokens.
    */
   .plus-file-upload-wrapper {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--stack-sm);
@@ -13126,9 +13127,18 @@
     border-color: var(--ds-border-success);
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-background-success-subtler);
   }
-  .plus-file-upload-container.plus-file-upload-drag-over {
+  .plus-file-upload-container[data-dragging] {
     background-color: var(--ds-background-brand-subtlest);
     border-color: var(--ds-border-brand);
+  }
+  .plus-file-upload-container[data-drag-reject] {
+    background-color: var(--ds-background-disabled);
+    border-color: var(--ds-border-disabled);
+    box-shadow: none;
+  }
+  .plus-file-upload-container[data-drag-reject] .plus-file-upload-description,
+  .plus-file-upload-container[data-drag-reject] .plus-file-upload-drop-line {
+    color: var(--ds-text-subtle);
   }
   .plus-file-upload-container.plus-file-upload-focused {
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-border-focused);
@@ -13163,10 +13173,8 @@
   .plus-file-upload-disabled .plus-file-upload-description {
     color: var(--ds-text-subtle);
   }
-  .plus-file-upload-button-container {
-    position: relative;
-    display: inline-flex;
-    width: fit-content;
+  .plus-file-upload-button {
+    align-self: flex-start;
   }
   .plus-file-upload-drop-line {
     margin: 0;
@@ -13200,17 +13208,9 @@
     background-color: transparent;
     color: var(--ds-text-brand);
   }
-  .plus-file-upload-inline-action.plus-btn:disabled {
+  .plus-file-upload-inline-action.plus-btn:disabled, .plus-file-upload-inline-action.plus-btn[data-disabled] {
     background-color: transparent;
     color: var(--ds-text-disabled);
-  }
-  .plus-file-upload-input {
-    position: absolute;
-    width: 0;
-    height: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
   }
   .plus-file-upload-files {
     display: flex;
@@ -13227,6 +13227,17 @@
   .plus-file-upload-validation i {
     font-size: var(--icon-sm);
     flex-shrink: 0;
+  }
+  .plus-file-upload-held {
+    visibility: hidden;
+    color: var(--ds-text-subtle);
+  }
+  [data-drag-reject] ~ .plus-file-upload-held {
+    visibility: visible;
+  }
+  [data-drag-reject] ~ .plus-file-upload-held ~ .plus-file-upload-validation,
+  .plus-file-upload-container:not([data-drag-reject]) ~ .plus-file-upload-held:has(~ .plus-file-upload-validation) {
+    display: none;
   }
   .plus-file-upload-validation-invalid {
     color: var(--ds-text-danger);
