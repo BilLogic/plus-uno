@@ -174,6 +174,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | Expanded | A bold flag shows its description and actions; collapsed, only the title. |
 | Autohide | Normal, information and success close after `delay` (default 8000 ms, `FLAG_AUTO_CLOSE_MS`; keep any `delay` at that or longer); warning and error never close themselves. |
 | Paused | The wait holds for the whole group while one flag is hovered or has keyboard focus, and while the window or tab is away; a countdown bar dims. |
+| Action working | While an action's promise runs, the wait holds and pressing the action again does nothing; a bold flag's Button shows its spinner. |
 | Dismissed | The flag leaves the stack. |
 
 ### Tokens
@@ -204,7 +205,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | `appearance` | enum | — | `normal` (default), `information`, `warning`, `error` or `success`. |
 | `title` | node (required) | — | What happened, in a few words. |
 | `children` | node | — | An optional description under the title. |
-| `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. `data-agent-confirm` says what an action does when only a person may press it. |
+| `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. While `onClick`'s promise runs, the flag waits and another press does nothing. `data-agent-confirm` says what an action does when only a person may press it. |
 | `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |
 | `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |
 | `open` | bool | — | Whether the flag is open. Defaults to true; false closes it. |
@@ -230,7 +231,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core/toast`, `react/primitive`. Composes: `Button`, `CloseButton`, `Icon`, `IconButton`, `ProgressBar`.
+ui-sdk: `core/renderer`, `core/toast`, `react/primitive`. Composes: `Button`, `CloseButton`, `Icon`, `IconButton`, `ProgressBar`.
 Agent layer (name not static).
 States: `defaultExpanded`, `open`.
 Events: `onDismiss`, `onExited`.
