@@ -168,7 +168,7 @@ authored half, counted rather than assumed.
 | [TagInput](TagInput/index.md) | 30 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
-| [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
+| [TimePicker](TimePicker/index.md) | 16 | ✅ | ✅ | ✅ |
 | [Toggle](Toggle/index.md) | 20 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
 
