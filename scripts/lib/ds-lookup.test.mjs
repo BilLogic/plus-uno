@@ -442,6 +442,7 @@ test('get --section behavior returns the ui-sdk parts, states and events, and a 
   assert.match(modal, /^# Modal\n\nimport \{ Modal \} from '@\/components';\n\n[\s\S]*## Behavior\n\nui-sdk: `react\/dialog`\. Composes: `Dialog`\./);
   assert.match(modal, /\nStates: .*`open`/);
   assert.match(modal, /\nEvents: .*`onOpenChange`/);
+  assert.match(modal, /node_modules\/@ui-sdk\/react\/docs\/components\/dialog\.md`\. Building on it: `docs\/engineering\/ui-sdk\.md`/);
   assert.doesNotMatch(modal, /## (Props|Usage)/);
   assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## behavior\n\nNo ui-sdk part and nothing interactive of its own\./);
   assert.match(render('get', lookup.get(['StaticTable'], 'behavior')), /## behavior\n\nNo ui-sdk part and nothing interactive of its own\./);

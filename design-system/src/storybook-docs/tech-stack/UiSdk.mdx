@@ -46,9 +46,17 @@ Three shared helpers, plus ui-sdk's own announcer, support components built on u
 
 </FoundationSection>
 
+<FoundationSection title="Building with an agent">
+
+The repo carries ui-sdk's own agent skill, copied unedited from the installed package, so Claude Code and Cursor can pick it up when an interaction has no PLUS component. Ask for the interaction itself: what the person does, which keys move, where focus lands and what a screen reader hears. Start with one small example, try it, then ask for the next change.
+
+`docs/engineering/ui-sdk.md` says when to use it, where the installed docs are, what PLUS does differently and when the work is done.
+
+</FoundationSection>
+
 <FoundationSection title="What not to do">
 
-- Do not import `@ui-sdk/react` or `@ui-sdk/core` in product code. Use the PLUS component, or propose one.
+- Do not import `@ui-sdk/react` or `@ui-sdk/core` in product code. Use the PLUS component, or propose one. A prototype may build a local component on them where PLUS has a gap.
 - Do not hand-write open state, focus trapping, arrow-key handling or drag. Build new interactive components and drag on ui-sdk.
 - Do not style a part with literal values. Use <DocsLink id="foundations-tokens-color">tokens</DocsLink>.
 

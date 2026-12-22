@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 //
-// generate-uno-skill-surfaces.mjs — publish the six uno skills to the IDE
-// discovery path, which can't read `skills/` directly.
+// generate-uno-skill-surfaces.mjs — publish the six uno skills, and the skill
+// ui-sdk ships for agents, to the IDE discovery path.
 //
 // WHY THIS EXISTS
 // ---------------
@@ -18,12 +18,17 @@
 // canonical file. It puts the skill in the slash menu of both IDEs. Slack has
 // no skill commands: there, skills are reached by DM, @mention and shortcuts.
 //
+// The `ui-sdk` skill is different: it ships inside `@ui-sdk/core`, and neither
+// IDE looks in `node_modules`. It is copied whole and unedited, so the committed
+// copy always matches the pinned version, and works before `npm ci` has run.
+// What PLUS does differently is in `docs/engineering/ui-sdk.md`, never here.
+//
 // Usage:
 //   node scripts/generate-uno-skill-surfaces.mjs           # write
 //   node scripts/generate-uno-skill-surfaces.mjs --check    # CI: fail on drift
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { directories, frontmatter } from "./lib/corpus.mjs";
@@ -111,8 +116,40 @@ function stubFor(skill) {
   ].join("\n");
 }
 
+/** The skill `@ui-sdk/core` ships, and where its copy goes. */
+const SDK_PACKAGE = "node_modules/@ui-sdk/core";
+const SDK_SOURCE = `${SDK_PACKAGE}/skills/ui-sdk`;
+const SDK_COPY = ".claude/skills/ui-sdk";
+
+/** Every file under `dir`, as sorted paths relative to it. */
+function filesIn(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(dir, join(entry.parentPath, entry.name)).split(sep).join("/"))
+    .sort();
+}
+
+/** The ui-sdk skill as artifacts, plus the package's license and a `.source` line naming its version. */
+function sdkArtifacts(root) {
+  const files = filesIn(join(root, SDK_SOURCE));
+  if (!files.includes("SKILL.md")) throw new Error(`${SDK_SOURCE}/SKILL.md is missing — run: npm ci`);
+  const { name, version } = JSON.parse(readFileSync(join(root, SDK_PACKAGE, "package.json"), "utf8"));
+  return [
+    { path: `${SDK_COPY}/.source`, content: `${name}@${version}:skills/ui-sdk\n` },
+    { path: `${SDK_COPY}/LICENSE`, content: readFileSync(join(root, SDK_PACKAGE, "LICENSE"), "utf8") },
+    ...files.map((file) => ({ path: `${SDK_COPY}/${file}`, content: readFileSync(join(root, SDK_SOURCE, file), "utf8") })),
+  ];
+}
+
+/** Files in the committed copy that the installed package no longer ships. */
+function sdkLeftovers(root, rendered) {
+  const kept = new Set(rendered.map(({ path }) => path));
+  return filesIn(join(root, SDK_COPY)).map((file) => `${SDK_COPY}/${file}`).filter((path) => !kept.has(path));
+}
+
 /**
- * The would-be bytes of every stub, rendered and not written.
+ * The would-be bytes of every surface, rendered and not written.
  *
  * Same split as `scripts/generate-check-scripts.mjs`: this renders, `run`
  * compares, and only the CLI entry writes. A `--check` that regenerated its own
@@ -123,7 +160,10 @@ function stubFor(skill) {
  */
 export function artifacts({ repoRoot = ROOT } = {}) {
   const { skills } = inputs(repoRoot);
-  return skills.map((s) => ({ path: `.claude/skills/${s.name}/SKILL.md`, content: stubFor(s) }));
+  return [
+    ...skills.map((s) => ({ path: `.claude/skills/${s.name}/SKILL.md`, content: stubFor(s) })),
+    ...sdkArtifacts(repoRoot),
+  ];
 }
 
 /**
@@ -158,9 +198,10 @@ export function run({ repoRoot = ROOT } = {}) {
   } catch (error) {
     return [{ message: error.message }];
   }
-  return rendered
-    .filter(({ path, content }) => !matches(join(repoRoot, path), content))
-    .map(({ path }) => ({ file: path, message: "is stale — run: npm run generate:skill-surfaces" }));
+  return [
+    ...rendered.filter(({ path, content }) => !matches(join(repoRoot, path), content)).map(({ path }) => path),
+    ...sdkLeftovers(repoRoot, rendered),
+  ].map((file) => ({ file, message: "is stale — run: npm run generate:skill-surfaces" }));
 }
 
 /** The green line, which carries how many surfaces were compared. */
@@ -185,6 +226,10 @@ if (isEntry(import.meta.url)) {
       writeFileSync(abs, content);
       console.log(`[write] ${path}`);
     }
-    console.log(`[ok] ${inputs(ROOT).skills.length} skills → ${rendered.length} artifacts`);
+    for (const path of sdkLeftovers(ROOT, rendered)) {
+      rmSync(join(ROOT, path));
+      console.log(`[remove] ${path}`);
+    }
+    console.log(`[ok] ${inputs(ROOT).skills.length} uno skills and ui-sdk → ${rendered.length} artifacts`);
   }
 }
