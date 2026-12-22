@@ -175,9 +175,9 @@ describe('the Harness tab', () => {
   const FIELDSET = 'design-system/src/components/forms-and-inputs/Fieldset.md';
   const PATTERN = 'design-system/src/components/containers/Modal/index.md';
   const PATTERN_PAGE = 'design-system/agent-views/patterns/Filtering.md';
-  const TEMPLATE_PAGE = 'design-system/agent-views/containers/ContainersOverview.md';
+  const CONTAINERS_PAGE = 'design-system/agent-views/containers/ContainersOverview.md';
   const FOUNDATION_PAGE = 'design-system/agent-views/foundations/Colors.md';
-  const modules = rawGlob([DIALOG, FIELDSET, PATTERN, PATTERN_PAGE, TEMPLATE_PAGE, FOUNDATION_PAGE]);
+  const modules = rawGlob([DIALOG, FIELDSET, PATTERN, PATTERN_PAGE, CONTAINERS_PAGE, FOUNDATION_PAGE]);
 
   it('shows exactly the generated file for a nested component', () => {
     const entry = agentViewEntry(modules, {
@@ -215,12 +215,12 @@ describe('the Harness tab', () => {
   });
 
   it('shows the generated agent file for a docs-only template page and a foundation page', () => {
-    const templateEntry = agentViewEntry(modules, {
+    const containersEntry = agentViewEntry(modules, {
       importPath: './design-system/src/storybook-docs/containers/ContainersOverview.stories.jsx',
     });
-    expect(templateEntry).toMatchObject({ path: TEMPLATE_PAGE, name: 'ContainersOverview' });
-    expect(templateEntry.value).toBe(read(TEMPLATE_PAGE));
-    expect(repoPathOfGlobKey('../../agent-views/containers/ContainersOverview.md')).toBe(TEMPLATE_PAGE);
+    expect(containersEntry).toMatchObject({ path: CONTAINERS_PAGE, name: 'ContainersOverview' });
+    expect(containersEntry.value).toBe(read(CONTAINERS_PAGE));
+    expect(repoPathOfGlobKey('../../agent-views/containers/ContainersOverview.md')).toBe(CONTAINERS_PAGE);
 
     const foundationEntry = agentViewEntry(modules, {
       importPath: './design-system/src/styles/Colors.stories.jsx',
