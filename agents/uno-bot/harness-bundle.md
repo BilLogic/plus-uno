@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 184,132 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **21 reference(s), 184,673 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -55,7 +55,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
 | `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 27,484 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,308 |
+| `docs/engineering/ui-sdk` | [`docs/engineering/ui-sdk.md`](../../docs/engineering/ui-sdk.md) | 10,849 |
 | `docs/engineering/ui-sdk-parts` | [`docs/engineering/ui-sdk-parts.md`](../../docs/engineering/ui-sdk-parts.md) | 3,431 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
@@ -2717,7 +2717,15 @@ and `tableBehavior.js`, beside their components.
   answer, a marked action is refused.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
-  component, so does `npm run check:agent-layer`.
+  component, so does `npm run check:agent-layer`. That check also needs an
+  agent test for every interactive component: a test under
+  `design-system/src` that renders it, creates an agent with `createAgent`
+  from `@ui-sdk/react/agent`, finds each control by name in `snapshot()` and
+  drives one with `act`. A component that only displays gets a
+  `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
+  reason.
+- `npm run check:storybook` reports how many stories list a control with no
+  name for an agent. The count is a report, not a gate, until it reaches zero.
 - The report says what you could not check.
 
 ## Updating ui-sdk
