@@ -7,6 +7,7 @@ import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useOverlaySlot, reportFocusLost, useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, closeDetails, hostModalStep } from '@/lib/overlay';
+import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
 import './Modal.scss';
@@ -209,6 +210,9 @@ const Modal = ({
 
     const finalFocus = () => {
         if (sidebarFocusFallback.current?.isConnected) return sidebarFocusFallback.current;
+        // A trigger that went with its row hands over to the row that takes its place.
+        const successor = focusSuccessor(triggerRef.current);
+        if (successor) return successor;
         if (triggerRef.current?.isConnected) return triggerRef.current;
         return undefined;
     };

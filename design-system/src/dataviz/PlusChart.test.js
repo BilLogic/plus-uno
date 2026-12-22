@@ -117,3 +117,37 @@ describe('ChartMotionArea slots', () => {
         expect(remounted.userOptions.plotOptions.series.animation.defer).toBe(0);
     });
 });
+
+describe('new colors while a staggered chart waits for its entrance', () => {
+    const cells = [[0, 0, 0], [1, 0, 10]];
+    const heatmap = (low, high) => ({
+        chart: { type: 'heatmap', width: 300, height: 200, margin: 0, spacing: 0 },
+        // jsdom measures no text, so nothing that takes its size from text is drawn.
+        legend: { enabled: false },
+        title: { text: undefined },
+        xAxis: { visible: false },
+        yAxis: { visible: false },
+        colorAxis: { stops: [[0, low], [1, high]], startOnTick: false, endOnTick: false },
+        series: [{ data: cells }],
+    });
+
+    it('keeps them once the entrance plays', async () => {
+        // The second chart in the area, so its entrance waits its turn.
+        const area = (options) =>
+            withMotion(false, h(ChartMotionArea, null,
+                h(PlusChart, { key: 'a', options: lineOptions }),
+                h(PlusChart, { key: 'b', options }),
+            ));
+        const { container, rerender } = render(area(heatmap('#000000', '#0000ff')));
+        const fills = () => [...container.querySelectorAll('.highcharts-heatmap-series .highcharts-point')]
+            .map((cell) => cell.getAttribute('fill'));
+        expect(fills()).toEqual(['rgb(0,0,0)', 'rgb(0,0,255)']);
+
+        rerender(area(heatmap('#ffffff', '#ff0000')));
+        expect(fills()).toEqual(['rgb(255,255,255)', 'rgb(255,0,0)']);
+
+        const { defer, duration } = chartEntrance({ defer: 20 });
+        await new Promise((resolve) => { setTimeout(resolve, defer + duration + 200); });
+        expect(fills()).toEqual(['rgb(255,255,255)', 'rgb(255,0,0)']);
+    });
+});

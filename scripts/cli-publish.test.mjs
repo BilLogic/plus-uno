@@ -80,3 +80,11 @@ test('the publish job builds the tagged commit, and the package names its reposi
   const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'packages/cli/package.json'), 'utf8'));
   assert.equal(pkg.repository.url, 'git+https://github.com/BilLogic/plus-uno.git');
 });
+
+test('a pull request queues its dry run alone, and real publishes share one queue', () => {
+  const block = WORKFLOW.match(/^concurrency:\n((?:[ ]+.*\n)+)/m)[1];
+  const live = block.replace(/^\s*#.*$/gm, '');
+  // GitHub keeps one pending run per group, so a shared group lets one pull request cancel another's run, or a release.
+  assert.match(live, /group: publish-cli\$\{\{ github\.event_name == 'pull_request' && format\('-\{0\}', github\.ref\) \|\| '' \}\}/);
+  assert.match(live, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
+});
