@@ -2399,7 +2399,8 @@ function stageBuild(folder, repoRoot) {
  * directory first, so only `screenshot.png` is written beside it.
  *
  * Reported, never gated: whatever fails (no playwright, no browser, a build
- * that does not compile) becomes `render_error` and `a11y_error`, an axe
+ * that does not compile) becomes `render_error` and `a11y_error`, as does a
+ * stylesheet that fails to load (the screenshot is still kept), an axe
  * failure after the findings `a11y_error` alone, and the run goes on. Each
  * keeps its message's first line, on purpose (later lines, such as a require
  * stack, are dropped for the public ledger), with paths and URLs replaced as
@@ -2438,6 +2439,17 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
       if (listening) errors.push(pageErrorLine(error));
     });
     out.page_errors = errors;
+    // A page missing a stylesheet (a blocked CDN) renders without its icons or styles and throws nothing.
+    const unstyled = new Set();
+    const lost = (request) => {
+      if (request.resourceType() !== 'stylesheet') return;
+      const { host, pathname } = new URL(request.url());
+      unstyled.add(host || path.basename(pathname));
+    };
+    page.on?.('requestfailed', lost);
+    page.on?.('response', (response) => {
+      if (response.status() >= 400) lost(response.request());
+    });
     const settle = () => {
       listening = false;
       out.page_errors = [...new Set(errors)].slice(0, PAGE_ERROR_CAP);
@@ -2453,6 +2465,8 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
     } finally {
       settle();
     }
+    // Thrown after the screenshot, which is kept as evidence; findings and axe would measure the wrong page.
+    if (unstyled.size) throw new Error(`stylesheet failed to load: ${[...unstyled].join(', ')}`);
     out.render_findings = await page.evaluate(renderProbe, { share: LOPSIDED_SHARE, slack: CLIP_SLACK });
     try {
       await page.addScriptTag({ path: axePath ?? createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
