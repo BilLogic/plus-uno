@@ -1242,7 +1242,6 @@ export const CONTROL_REMOVED = [
   'scripts/check-ds-usage.mjs',
   'scripts/lib/ds-usage.mjs',
   'scripts/baselines/ds-usage.json',
-  'scripts/lib/kept-colors.mjs',
   'skills',
   '.claude/skills',
   '.cursor',
@@ -1254,7 +1253,7 @@ export const CONTROL_REMOVED = [
  * its baseline and the copy's own post-edit hook, which could no longer load
  * a checker. The hook that runs instead lives in this checkout.
  */
-export const CHECKER_REMOVED = ['scripts/check-ds-usage.test.mjs', 'scripts/lib/ds-usage.test.mjs', 'scripts/lib/__fixtures__/ds-usage', 'scripts/check-ds-usage.mjs', 'scripts/lib/ds-usage.mjs', 'scripts/lib/kept-colors.mjs', 'scripts/baselines/ds-usage.json', '.cursor/hooks/ds-usage'];
+export const CHECKER_REMOVED = ['scripts/check-ds-usage.test.mjs', 'scripts/lib/ds-usage.test.mjs', 'scripts/lib/__fixtures__/ds-usage', 'scripts/check-ds-usage.mjs', 'scripts/lib/ds-usage.mjs', 'scripts/baselines/ds-usage.json', '.cursor/hooks/ds-usage'];
 
 /**
  * The control arm's AGENTS.md: the title and the Identity section, without
