@@ -3,7 +3,7 @@ import { relativePath } from '@ui-sdk/react/file-input';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { FileItem, Modal } from '@/components';
+import { FileItem } from '@/components';
 import FileUpload from './FileUpload';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_FILE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
@@ -439,7 +439,7 @@ export const DragRejected = {
         await waitFor(() => expect(zone).toHaveAttribute('data-drag-reject'));
         await expect(getComputedStyle(zone).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-disabled'));
         const canvas = within(canvasElement);
-        await expect(await canvas.findByText('You can only add a .csv file here.')).toBeVisible();
+        await expect(getComputedStyle(canvas.getByText('A .csv file, up to 200 rows.')).color).toBe(tokenColor(canvasElement, '--ds-text-disabled'));
         await expect(canvas.getByRole('button')).toBeEnabled();
         // No ring while it looks turned off, and focus stays put.
         canvas.getByRole('button').focus();
@@ -450,7 +450,7 @@ export const DragRejected = {
     },
 };
 
-/** An earlier error steps aside while a wrong file is held, and nothing above the line moves. */
+/** An earlier error stays where it is while a wrong file is held and dropped, so nothing on the page moves. */
 export const DragRejectedAfterError = {
     tags: ['!dev', '!autodocs'],
     render: () => (
@@ -461,46 +461,17 @@ export const DragRejectedAfterError = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const zone = container(canvasElement);
+        dropOn(zone, { files: [new File(['x'], 'roster.numbers')] });
+        const error = await canvas.findByText("roster.numbers wasn't added. Choose a .csv file.");
+        const { top } = error.getBoundingClientRect();
         const files = [new File(['x'], 'roster.pdf', { type: 'application/pdf' })];
-        dropOn(zone, { files });
-        const error = await canvas.findByText("roster.pdf wasn't added. Choose a .csv file.");
-        const { top } = zone.getBoundingClientRect();
         await hold(zone, { files });
-        const why = await canvas.findByText('You can only add a .csv file here.');
-        await waitFor(() => expect(why).toBeVisible());
-        await expect(error).not.toBeVisible();
-        await expect(zone.getBoundingClientRect().top).toBe(top);
-        drag(zone, 'dragleave', { files });
-        await waitFor(() => expect(error).toBeVisible());
-        await expect(why).not.toBeVisible();
-    },
-};
-
-/** In a centered Modal the line is inside the window, and leaving the drop zone doesn't move it mid-drag. */
-export const DragRejectedInModal = {
-    tags: ['!dev', '!autodocs'],
-    render: () => (
-        <Modal open onOpenChange={() => {}} title="Add tutors">
-            <FileUpload id="file-upload-drag-in-modal" label="Tutor list" description="A .csv file, up to 200 rows." accept=".csv" />
-        </Modal>
-    ),
-    play: async ({ canvasElement }) => {
-        const page = within(canvasElement.ownerDocument.body);
-        const zone = container(await page.findByRole('dialog'));
-        const files = [new File(['x'], 'roster.pdf', { type: 'application/pdf' })];
-        const top = () => Math.round(zone.getBoundingClientRect().top);
-        const atRest = top();
-        await hold(zone, { files });
-        const why = await page.findByText('You can only add a .csv file here.');
-        await waitFor(() => expect(why).toBeVisible());
-        const { left, top: y, height } = why.getBoundingClientRect();
-        await expect(why.contains(document.elementFromPoint(left + 4, y + height / 2))).toBe(true);
-        const held = top();
-        drag(zone, 'dragleave', { files });
-        await waitFor(() => expect(why).not.toBeVisible());
-        await expect(top()).toBe(held);
-        document.dispatchEvent(new PointerEvent('pointermove'));
-        await waitFor(() => expect(top()).toBe(atRest));
+        await expect(error).toBeVisible();
+        await expect(error.getBoundingClientRect().top).toBe(top);
+        drag(zone, 'drop', { files });
+        await waitFor(() => expect(zone).not.toHaveAttribute('data-dragging'));
+        await expect(error).toBeVisible();
+        await expect(canvas.queryByText(/roster\.pdf/)).toBeNull();
     },
 };
 
@@ -512,8 +483,8 @@ export const WrongFile = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        dropOn(container(canvasElement), { files: [new File(['x'], 'roster.pdf', { type: 'application/pdf' })] });
-        const message = await canvas.findByText("roster.pdf wasn't added. Choose a .csv file.");
+        dropOn(container(canvasElement), { files: [new File(['x'], 'roster.numbers')] });
+        const message = await canvas.findByText("roster.numbers wasn't added. Choose a .csv file.");
         await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
         await expect(canvas.getByRole('button')).toHaveAttribute('aria-invalid', 'true');
         await expect(container(canvasElement)).not.toHaveAttribute('data-dragging');

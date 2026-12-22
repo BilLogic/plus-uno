@@ -8,9 +8,9 @@ import { createTriggerMenuController, textFieldAdapter } from '@ui-sdk/react/tri
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
-import { announceFiles, describeHeld, describeRejection } from '@/lib/files';
+import { announceFiles, describeRejection } from '@/lib/files';
 import { useAgentLayer } from '@/lib/agentLayer';
-import useHeldFiles from '@/lib/useHeldFiles';
+import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import GenerativeBorder from '../GenerativeBorder';
 import TriggerList from './TriggerList';
@@ -113,7 +113,7 @@ const PromptInput = ({
     const takesFiles = Boolean(onAddFiles);
     const fileRules = { accept, maxFiles, multiple: true };
     const [refusal, setRefusal] = useState(null);
-    const drag = useHeldFiles();
+    const wrongDrop = useWrongFileDrop();
     // A file taken away makes room, so what was said about the last files is out of date.
     const [seenCount, setSeenCount] = useState(attachments.length);
     if (seenCount !== attachments.length) {
@@ -163,14 +163,12 @@ const PromptInput = ({
             details.cancel();
             return;
         }
-        drag.clear();
         setRefusal(null);
         onAddFiles(details.added, SOURCES[details.reason]);
     };
 
     const handleReject = (rejected, details) => {
-        if (details.source === 'agent') return;
-        drag.clear();
+        if (details.source === 'agent' || wrongDrop.ignores(details.reason, rejected)) return;
         setRefusal(describeRejection(rejected, fileRules));
     };
 
@@ -366,30 +364,13 @@ const PromptInput = ({
         </>
     );
 
-    // One line under the box, never over what the person wrote.
-    const caption = (dragging, dragReject) => {
-        if (refusal && !dragging) return <p className="plus-prompt-input__refusal">{refusal}</p>;
-        if (!drag.held) return null;
-        return (
-            <p className={`plus-prompt-input__held${dragging ? '' : ' plus-prompt-input__held--over'}`}>
-                {/* The files already there count toward the limit. */}
-                {dragReject ? describeHeld(drag.held + attachments.length, fileRules) : 'Drop files to attach'}
-            </p>
-        );
-    };
-
     const Zone = takesFiles ? FileInputDropzone : 'div';
-    const zoneProps = takesFiles ? { onDragOver: drag.note } : {};
+    const zoneProps = takesFiles ? { onDragOver: wrongDrop.note } : {};
 
     const zone = useAgentLayer(
         { name: 'prompt-input', state: agentState, actions: agentActions },
         <Zone className="plus-prompt-input__zone" {...zoneProps}>
-            {takesFiles ? ({ dragging, dragReject }) => (
-                <>
-                    {composer({ on: dragging && !dragReject, off: dragReject })}
-                    {caption(dragging, dragReject)}
-                </>
-            ) : composer()}
+            {takesFiles ? ({ dragAccept, dragReject }) => composer({ on: dragAccept, off: dragReject }) : composer()}
         </Zone>,
     );
 
@@ -407,9 +388,11 @@ const PromptInput = ({
             disabled={disabled}
             onValueChange={handleFiles}
             onReject={handleReject}
-            announcement={(change) => announceFiles(change, fileRules)}
+            announcement={(change) => (wrongDrop.ignores(change.reason, change.rejected) ? null : announceFiles(change, fileRules))}
         >
             {zone}
+            {/* Under the box, never over what the person wrote. */}
+            {refusal && <p className="plus-prompt-input__refusal">{refusal}</p>}
         </FileInput>
     );
 };

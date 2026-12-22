@@ -75,7 +75,7 @@ The composer for AI prompts: a growing text area with staged files and a picked 
 
 <ComponentExample of={PromptInputStories.AddsFiles} title="Attachments" description="With onAddFiles, files come in by drop, paste or the attach button. A file of the wrong type or past the limit is left out, and named in a line below. Pasted text stays text, however long, even with a picture of it beside it." />
 
-<ComponentExample of={PromptInputStories.DragRejected} title="Drag-over, wrong type" description="The field looks disabled while a file it doesn't take is over it, and the line below says what it takes. The draft and focus stay." />
+<ComponentExample of={PromptInputStories.DragRejected} title="Drag-over, wrong type" description="The whole field looks disabled while a file it doesn't take is over it. Dropping it there does nothing. The draft and focus stay." />
 
 <ComponentExample of={PromptInputStories.SendsAttachment} title="A file alone" description="An uploaded file can send without text." />
 
@@ -164,8 +164,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 5. **Actions** (optional). Extra controls beside the send button.
 6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
 7. **Skill list** (while open). Icon, name and description, above the composer. It closes when nothing matches. The `@` list has the same rows, and the icon is optional there.
-8. **Drop line** (while files are dragged over). Below the field: "Drop files to attach", or what it takes when it would turn the files away.
-9. **Refusal** (after files are turned away). Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
+8. **Refusal** (after files are turned away that the drag could not tell were wrong). Below the field. Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
 
 ### States
 
@@ -197,7 +196,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 <tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
 <tr><td>Attachments</td><td><code>--stack-sm</code> between files.</td></tr>
 <tr><td>Skill list</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--radius-control-lg</code>; the highlighted row <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
-<tr><td>Files held over it</td><td>The resting fill and the focus ring in <code>--ds-border-focused</code>, or the field's own disabled tokens for files it doesn't take. The line below is <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Files held over it</td><td>The resting fill and the focus ring in <code>--ds-border-focused</code>, or the field's own disabled tokens for files it doesn't take.</td></tr>
 <tr><td>Actions and send</td><td><code>--stack-sm</code> between them.</td></tr>
 <tr><td>Loading ring</td><td>GenerativeBorder at <code>radius-control-lg</code>, the field's own radius.</td></tr>
 </tbody>

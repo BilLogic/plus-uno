@@ -366,38 +366,79 @@ describe('PromptInput attachments', () => {
         expect(onAddFiles).not.toHaveBeenCalled();
     });
 
-    it('says while files are held whether it takes them', () => {
-        render(<PromptInput label="Message" accept=".pdf" maxFiles={2} attachments={[{ id: '1', name: 'plan.pdf', status: 'done' }]} onAddFiles={vi.fn()} />);
-        const hold = (files) => {
-            fireEvent.dragEnter(field(), { dataTransfer: carry(files) });
-            fireEvent.dragOver(field(), { dataTransfer: carry(files) });
-        };
-        hold([pdf('a.pdf')]);
-        expect(screen.getByText('Drop files to attach')).toBeInTheDocument();
+    const holdOver = (...files) => {
+        fireEvent.dragEnter(field(), { dataTransfer: carry(files) });
+        fireEvent.dragOver(field(), { dataTransfer: carry(files) });
+    };
+    const box = () => document.querySelector('.plus-field');
+    const refusal = () => document.querySelector('.plus-prompt-input__refusal');
+
+    it('draws the ring, with no words, while it holds a file it takes', () => {
+        render(<PromptInput label="Message" accept=".pdf" onAddFiles={vi.fn()} />);
+        const { textContent } = document.body;
+        holdOver(pdf('a.pdf'));
+        expect(box()).toHaveClass('plus-field--focus');
+        expect(box()).not.toHaveClass('plus-field--disabled');
+        expect(document.body).toHaveTextContent(textContent, { normalizeWhitespace: false });
         fireEvent.dragLeave(field(), { dataTransfer: carry([]) });
-        // The line keeps its room until the pointer moves, which ends the drag.
-        fireEvent.pointerMove(document.body);
-        expect(screen.queryByText('Drop files to attach')).toBeNull();
-        hold([png('a.png')]);
-        const why = screen.getByText('You can only add a .pdf file here.');
-        // Under the box, never in the writing field.
-        expect(document.querySelector('.plus-field')).not.toContainElement(why);
-        fireEvent.dragLeave(field(), { dataTransfer: carry([]) });
-        hold([pdf('a.pdf'), pdf('b.pdf')]);
-        expect(screen.getByText('You can only add up to 2 files here.')).toBeInTheDocument();
+        expect(box()).not.toHaveClass('plus-field--focus');
     });
 
-    it('only looks disabled while it holds a wrong file, so focus and the draft stay', () => {
+    it('only looks disabled, with no words, while it holds a wrong file', () => {
         render(<PromptInput label="Message" accept=".pdf" defaultValue="Read these notes" onAddFiles={vi.fn()} />);
         act(() => field().focus());
-        fireEvent.dragEnter(field(), { dataTransfer: carry([png('a.png')]) });
-        fireEvent.dragOver(field(), { dataTransfer: carry([png('a.png')]) });
-        expect(document.querySelector('.plus-field')).toHaveClass('plus-field--disabled');
+        const { textContent } = document.body;
+        holdOver(png('a.png'));
+        expect(box()).toHaveClass('plus-field--disabled');
+        expect(document.body).toHaveTextContent(textContent, { normalizeWhitespace: false });
         expect(field()).toBeEnabled();
         expect(field()).toHaveFocus();
         expect(field()).toHaveValue('Read these notes');
         fireEvent.dragLeave(field(), { dataTransfer: carry([]) });
-        expect(document.querySelector('.plus-field')).not.toHaveClass('plus-field--disabled');
+        expect(box()).not.toHaveClass('plus-field--disabled');
+    });
+
+    it('does nothing when that wrong file is dropped', async () => {
+        const onAddFiles = vi.fn();
+        render(<PromptInput label="Message" accept=".pdf" defaultValue="Read these notes" onAddFiles={onAddFiles} />);
+        act(() => field().focus());
+        holdOver(png('wrong.png'));
+        // False means the drop was stopped, so the browser never opens the file.
+        expect(dropOn([png('wrong.png')])).toBe(false);
+        await act(() => new Promise((done) => { setTimeout(done, 200); }));
+        expect(onAddFiles).not.toHaveBeenCalled();
+        expect(refusal()).toBeNull();
+        expect(heard()).not.toContain('wrong.png');
+        expect(box()).not.toHaveClass('plus-field--disabled');
+        expect(field()).toHaveFocus();
+        expect(field()).toHaveValue('Read these notes');
+    });
+
+    it('says why a file is refused when the drag looked fine', () => {
+        render(<PromptInput label="Message" accept=".pdf" onAddFiles={vi.fn()} />);
+        // A browser gives no type for a file it doesn't know.
+        const unknown = new File(['x'], 'notes.xyz');
+        holdOver(unknown);
+        expect(box()).toHaveClass('plus-field--focus');
+        dropOn([unknown]);
+        expect(refusal()).toHaveTextContent("notes.xyz wasn't added. Choose a .pdf file.");
+    });
+
+    it('takes the right files of a mixed drag and names the wrong ones', () => {
+        const onAddFiles = vi.fn();
+        render(<PromptInput label="Message" accept=".pdf" onAddFiles={onAddFiles} />);
+        const mixed = [pdf('plan.pdf'), png('a.png')];
+        holdOver(...mixed);
+        dropOn(mixed);
+        expect(onAddFiles).toHaveBeenCalledWith([mixed[0]], 'drop');
+        expect(refusal()).toHaveTextContent("a.png wasn't added. Choose a .pdf file.");
+    });
+
+    it('says when a dropped file is one too many', () => {
+        render(<PromptInput label="Message" accept=".pdf" maxFiles={1} attachments={[{ id: '1', name: 'plan.pdf', status: 'done' }]} onAddFiles={vi.fn()} />);
+        holdOver(pdf('over.pdf'));
+        dropOn([pdf('over.pdf')]);
+        expect(refusal()).toHaveTextContent("over.pdf wasn't added. Choose one file.");
     });
 
     it('takes no files while disabled, or without a page to hold them', () => {

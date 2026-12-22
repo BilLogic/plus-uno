@@ -115,8 +115,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 5. **Actions** (optional). Extra controls beside the send button.
 6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
 7. **Skill list** (while open). Icon, name and description, above the composer. It closes when nothing matches. The `@` list has the same rows, and the icon is optional there.
-8. **Drop line** (while files are dragged over). Below the field: "Drop files to attach", or what it takes when it would turn the files away.
-9. **Refusal** (after files are turned away). Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
+8. **Refusal** (after files are turned away that the drag could not tell were wrong). Below the field. Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
 
 ### States
 
@@ -140,7 +139,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Attachments | `--stack-sm` between files. |
 | Skill list | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--radius-control-lg`; the highlighted row `--ds-background-neutral-subtle-hovered`. |
-| Files held over it | The resting fill and the focus ring in `--ds-border-focused`, or the field's own disabled tokens for files it doesn't take. The line below is `--ds-text-subtle`. |
+| Files held over it | The resting fill and the focus ring in `--ds-border-focused`, or the field's own disabled tokens for files it doesn't take. |
 | Actions and send | `--stack-sm` between them. |
 | Loading ring | GenerativeBorder at `radius-control-lg`, the field's own radius. |
 
@@ -195,7 +194,7 @@ Events: `onChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyD
 
 ## Tokens touched
 
-`--body-sm` · `--border-width-default` · `--control-md` · `--ds-background-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--inline-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-prompt-input-max-height` · `--prompt-input-line` · `--prompt-input-min-height` · `--stack-sm`
+`--body-sm` · `--border-width-default` · `--control-md` · `--ds-background-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-danger` · `--ds-text-disabled` · `--inline-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-prompt-input-max-height` · `--prompt-input-line` · `--prompt-input-min-height` · `--stack-sm`
 
 From `design-system/src/components/ai/PromptInput/PromptInput.scss`. Override these through the token layer, never with a literal.
 

@@ -109,17 +109,6 @@
     }
 }
 
-.plus-prompt-input__held {
-    margin: var(--stack-sm) 0 0;
-    font: var(--body-sm);
-    color: var(--ds-text-subtle);
-}
-
-// The line keeps its room until the pointer moves; see `useHeldFiles`.
-.plus-prompt-input__held--over {
-    visibility: hidden;
-}
-
 .plus-prompt-input__refusal {
     margin: var(--stack-sm) 0 0;
     font: var(--body-sm);

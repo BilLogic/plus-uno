@@ -267,7 +267,7 @@ const transfer = (...files) => {
     return data;
 };
 
-/** Files it would turn away, held over it: it looks disabled, keeps the draft, and says what it takes in the line below. */
+/** Files it would turn away, held over it: it looks disabled and keeps the draft, and a drop does nothing. */
 export const DragRejected = () => (
     <div style={wrap}>
         <PromptInput label="Message to AI chat" accept=".pdf" defaultValue="Read these notes" onAddFiles={fn()} onSubmit={fn()} />
@@ -281,10 +281,7 @@ DragRejected.play = async ({ canvasElement }) => {
     const held = transfer(file('photo.png', 'image/png'));
     drag('dragenter', area, held);
     drag('dragover', area, held);
-    const why = await canvas.findByText('You can only add a .pdf file here.');
-    await expect(why).toBeVisible();
     const box = canvasElement.querySelector('.plus-field');
-    await expect(why.getBoundingClientRect().top, 'the reason is under the box').toBeGreaterThanOrEqual(box.getBoundingClientRect().bottom);
     // Read once: the probe changes the page, which would run `waitFor` again and never let the transition end.
     const edge = tokenColor(canvasElement, '--ds-border-disabled');
     await waitFor(() => expect(getComputedStyle(box).borderTopColor).toBe(edge));
@@ -312,14 +309,12 @@ AddsFiles.play = async ({ canvasElement }) => {
     // Drops land on what is under the pointer, inside the field.
     drag('dragenter', area, transfer(file('a.pdf', 'application/pdf')));
     drag('dragover', area, transfer(file('a.pdf', 'application/pdf')));
-    await expect(await canvas.findByText('Drop files to attach')).toBeVisible();
     // The resting fill with the ring says to drop it here.
     const box = canvasElement.querySelector('.plus-field');
-    await expect(getComputedStyle(box).outlineStyle).toBe('solid');
+    await waitFor(() => expect(getComputedStyle(box).outlineStyle).toBe('solid'));
     await expect(getComputedStyle(box).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-input'));
     drag('drop', area, transfer(file('a.pdf', 'application/pdf')));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'drop');
-    await waitFor(() => expect(canvas.queryByText('Drop files to attach')).toBeNull());
 
     paste(area, transfer(file('b.pdf', 'application/pdf')));
     await expect(onFiles).toHaveBeenLastCalledWith([expect.any(File)], 'paste');
@@ -331,11 +326,16 @@ AddsFiles.play = async ({ canvasElement }) => {
     onFiles.mockClear();
     drag('dragenter', area, transfer(file('d.png', 'image/png')));
     drag('dragover', area, transfer(file('d.png', 'image/png')));
-    await expect(await canvas.findByText('You can only add a .pdf file here.')).toBeVisible();
+    await waitFor(() => expect(box).toHaveClass('plus-field--disabled'));
     drag('drop', area, transfer(file('d.png', 'image/png')));
+    await waitFor(() => expect(box).not.toHaveClass('plus-field--disabled'));
     const refusal = () => canvasElement.querySelector('.plus-prompt-input__refusal');
-    await waitFor(() => expect(refusal()).toHaveTextContent("d.png wasn't added. Choose a .pdf file."));
+    // It looked disabled, so the drop does nothing.
+    await expect(refusal()).toBeNull();
     await expect(onFiles).not.toHaveBeenCalled();
+
+    paste(area, transfer(file('d.png', 'image/png')));
+    await waitFor(() => expect(refusal()).toHaveTextContent("d.png wasn't added. Choose a .pdf file."));
 
     drag('drop', area, transfer(file('e.pdf', 'application/pdf'), file('f.pdf', 'application/pdf')));
     await waitFor(() => expect(refusal()).toHaveTextContent("f.pdf wasn't added. Choose one file."));

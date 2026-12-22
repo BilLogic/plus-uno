@@ -7,11 +7,11 @@ import {
     FileInputDropzone,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
-import { acceptedTypes, announceFiles, describeHeld, describeRejection, isSystemFile } from '@/lib/files';
+import { acceptedTypes, announceFiles, describeRejection, isSystemFile } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
-import useHeldFiles from '@/lib/useHeldFiles';
+import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import Icon from '../../images-and-icons/Icon';
 import FileUploadContext from '../_internal/FileUploadContext';
 import './FileUpload.scss';
@@ -63,7 +63,7 @@ const FileUpload = ({
 }) => {
     const [isFocused, setIsFocused] = useState(false);
     const [refusal, setRefusal] = useState(null);
-    const drag = useHeldFiles();
+    const wrongDrop = useWrongFileDrop();
     const [ownController] = useState(createFileInputController);
     const files = controller ?? ownController;
     const folderInput = useRef(null);
@@ -145,7 +145,7 @@ const FileUpload = ({
 
     const handleReject = (rejected, details) => {
         if (readOnly) return;
-        setRefusal(describeRejection(rejected, rules));
+        if (!wrongDrop.ignores(details.reason, rejected)) setRefusal(describeRejection(rejected, rules));
         onReject?.(rejected, details);
     };
 
@@ -182,17 +182,13 @@ const FileUpload = ({
     const Label = readOnly ? 'span' : 'label';
     const Zone = readOnly ? 'div' : FileInputDropzone;
 
-    const noteHeld = (event) => {
-        if (event.currentTarget.hasAttribute('data-drag-reject')) drag.note(event);
-    };
-
-    // While it holds files it would turn away, the buttons look off and say so. They stay enabled, so focus stays put.
+    // While it holds files it would turn away, everything in it looks off and says so. The buttons stay enabled, so focus stays put.
     const contents = (dragReject = false) => {
         const off = dragReject ? { 'aria-disabled': true, 'data-disabled': '' } : {};
         return (
             <>
                 {descriptionText && (
-                    <p id={descriptionId} className="plus-file-upload-description">
+                    <p id={descriptionId} className="plus-file-upload-description" aria-disabled={dragReject || undefined}>
                         {descriptionText}
                     </p>
                 )}
@@ -200,7 +196,7 @@ const FileUpload = ({
                 {required && <span id={requiredId} hidden>Required.</span>}
 
                 {!readOnly && (allowFolders ? (
-                    <p className="plus-file-upload-drop-line">
+                    <p className="plus-file-upload-drop-line" aria-disabled={dragReject || undefined}>
                         <FileInputTrigger {...control} {...off} render={<Button appearance="subtle" spacing="compact" className="plus-file-upload-inline-action"><span id={actionId}>{action}</span></Button>} />
                         {' or '}
                         {/* A browser's picker opens files or folders, never both, so the folder has its own. What it finds goes through the field's rules. */}
@@ -259,8 +255,7 @@ const FileUpload = ({
         },
         <Zone
             {...readOnlyZone}
-            onDragOver={readOnly ? readOnlyZone.onDragOver : noteHeld}
-            onDrop={drag.clear}
+            onDragOver={readOnly ? readOnlyZone.onDragOver : wrongDrop.note}
             onFocus={handleFocus}
             onBlur={handleBlur}
             className={[
@@ -287,7 +282,7 @@ const FileUpload = ({
                 controller={files}
                 onValueChange={handleValueChange}
                 onReject={handleReject}
-                announcement={(change) => (readOnly ? null : announceFiles(change, rules))}
+                announcement={(change) => (readOnly || wrongDrop.ignores(change.reason, change.rejected) ? null : announceFiles(change, rules))}
                 {...props}
                 className={`plus-file-upload-wrapper ${className}`.trim()}
             >
@@ -316,11 +311,6 @@ const FileUpload = ({
                     <div className="plus-file-upload-files">
                         {children}
                     </div>
-                )}
-
-                {/* ui-sdk marks the drop zone while it holds a file it would turn away; the stylesheet shows this line for that long. */}
-                {drag.held > 0 && (
-                    <div className="plus-file-upload-validation plus-file-upload-held">{describeHeld(drag.held, rules)}</div>
                 )}
 
                 {message && (
