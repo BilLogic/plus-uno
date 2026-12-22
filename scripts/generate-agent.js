@@ -13,23 +13,21 @@ import { execSync } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { GENERATED } from './checks.registry.mjs';
+import { recordsBehind } from './lib/generated-files.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const check = process.argv.includes('--check');
 const flag = check ? ' --check' : '';
 
-const steps = [
-  ['Agent views (tokens)', `node scripts/generate-cheat-sheet.js${flag}`],
-  ['Agent views (component index)', `node scripts/generate-knowledge-components.js${flag}`],
-  ['Component docs (generated half + group coverage)', `node scripts/generate-component-docs.mjs${flag}`],
-  ['Container and pattern agent files', `node scripts/generate-docs-agent-files.mjs${flag}`],
-  ['Motion Library agent file', `node scripts/generate-motion-library.mjs${flag}`],
-  ['Root index (from frontmatter summaries)', `node scripts/generate-index.mjs${flag}`],
-  ['Figma component registry', `node scripts/generate-component-registry-from-storybook.js${flag}`],
-  ['Figma token registry', `node scripts/generate-token-registry.mjs${flag}`],
-  ['Knowledge audit spreadsheet', `node scripts/generate-knowledge-audit.js${flag}`],
-  ...(!check ? [['DS lookup index', 'node scripts/generate-ds-index.mjs']] : []),
-];
+// The records `check:agent` covers, in their run order. A refresh also writes the
+// lookup index, which is built from them and has a check row of its own.
+const covered = recordsBehind('check:agent');
+const steps = [...covered, ...(check ? [] : GENERATED.filter((r) => r.check === 'check:ds-index'))].map((record) => [
+  record.name,
+  `node ${record.generator}${flag}`,
+]);
 
 console.log(
   check

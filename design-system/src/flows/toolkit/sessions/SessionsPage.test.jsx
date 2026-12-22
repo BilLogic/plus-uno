@@ -315,21 +315,24 @@ describe('SessionsPageBody', () => {
             expect(firstCellText(page2Rows[1])).toBe('Wed, Dec 16');
         });
 
-        it('returns to page 1 when the sort, the search or the range changes', async () => {
-            const user = userEvent.setup();
+        /** The busiest week's semester, on its second page of sessions. */
+        const openPage2 = async (user) => {
             render(<SessionsPageBody state="mostInAWeek" now={SESSIONS_DEFAULT_NOW} />);
             await chooseRange(user, 'Semester');
-
-            const pager = screen.getByRole('navigation', { name: 'Your sessions pages' });
-            await user.click(within(pager).getByRole('button', { name: 'Page 2' }));
+            await user.click(within(screen.getByRole('navigation', { name: 'Your sessions pages' })).getByRole('button', { name: 'Page 2' }));
             expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
+        };
 
+        it('returns to page 1 when the sort changes', async () => {
+            const user = userEvent.setup();
+            await openPage2(user);
             await user.click(within(mine()).getByRole('button', { name: /^Date/ }));
             expect(screen.getByText('1–25 of 38')).toBeInTheDocument();
+        });
 
-            await user.click(within(pager).getByRole('button', { name: 'Page 2' }));
-            expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
-
+        it('returns to page 1 when the search changes', async () => {
+            const user = userEvent.setup();
+            await openPage2(user);
             const searchField = screen.getByRole('searchbox', { name: 'Search sessions' });
             await user.type(searchField, 'Lincoln');
             const schedule = screen.getByTestId('sessions-schedule');
@@ -339,6 +342,11 @@ describe('SessionsPageBody', () => {
             await user.clear(searchField);
             await user.click(within(screen.getByRole('navigation', { name: 'Your sessions pages' })).getByRole('button', { name: 'Page 2' }));
             expect(screen.getByText('26–38 of 38')).toBeInTheDocument();
+        });
+
+        it('returns to page 1 when the range changes', async () => {
+            const user = userEvent.setup();
+            await openPage2(user);
             await chooseRange(user, 'This week');
             await chooseRange(user, 'Semester');
             expect(screen.getByText('1–25 of 38')).toBeInTheDocument();

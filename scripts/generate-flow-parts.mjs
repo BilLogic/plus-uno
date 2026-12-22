@@ -17,7 +17,7 @@ import { isEntry, main } from './lib/findings.mjs';
 import { buildFlowParts } from './lib/flow-parts.mjs';
 
 export const FLOW_PARTS_FILE = 'design-system/src/flows/flow-parts.json';
-const DRIFT = 'Run `node scripts/generate-flow-parts.mjs` (or `npm run regenerate`).';
+const DRIFT = 'Run `npm run regenerate`.';
 
 /** Renders the flow-parts JSON representation. */
 export function renderPartsJson(data) {

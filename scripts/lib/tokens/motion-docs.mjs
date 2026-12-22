@@ -10,7 +10,6 @@
  * `design-system/src/storybook-docs/motion-section.jsx`.
  */
 
-import { MOTION_LIBRARY_LINKS } from './motion-library-links.generated.mjs';
 import { MOTION_REGISTRY } from './motion-registry.mjs';
 import { MOTION_SEMANTICS } from './plan.mjs';
 
@@ -117,8 +116,10 @@ const unique = (items) => [...new Set(items)];
  * `{ name, tier, href, events, transitions, families, sounds }`.
  * A token a row names that the plan does not declare throws, so the index can
  * never show a custom property nothing sets; so does a tier outside the three.
+ * `links` gives each row its docs page. The generator of those links reads this
+ * module, so the page binds them in `motion-library.mjs` instead.
  */
-export function motionLibraryOf(registry = MOTION_REGISTRY, links = MOTION_LIBRARY_LINKS) {
+export function motionLibraryRowsOf(registry = MOTION_REGISTRY, links = {}) {
   const valid = new Set([...MOTION_SEMANTICS.map((s) => s.name), 'linear']);
   for (const row of registry) {
     if (!MOTION_TIERS.includes(row.tier)) throw new Error(`motion registry row "${row.name}" has tier "${row.tier}", which is not one of ${MOTION_TIERS.join(', ')}`);
@@ -144,7 +145,7 @@ export function motionLibraryOf(registry = MOTION_REGISTRY, links = MOTION_LIBRA
 const asSet = (values) => (values ? new Set(values) : new Set());
 
 /**
- * Pure lookup filter over `motionLibraryOf` rows: case-insensitive `query`
+ * Pure lookup filter over `motionLibraryRowsOf` rows: case-insensitive `query`
  * substring on `row.name`, combined with AND across facets and OR within each
  * non-empty facet (`tiers`, `transitions`, `families`, `sounds`).
  */
@@ -171,7 +172,7 @@ export function filterMotionLibrary(
 /** The Library as one Markdown table: one line per event, grouped by row, with its sound, for the agent file. */
 export function motionLibraryTableOf(registry = MOTION_REGISTRY) {
   let d = `| Name | Tier | Event | Transition | Tokens | Sound |\n| --- | --- | --- | --- | --- | --- |\n`;
-  for (const r of motionLibraryOf(registry)) {
+  for (const r of motionLibraryRowsOf(registry)) {
     for (const e of r.events) {
       d += `| ${r.name} | ${r.tier} | ${e.event} | ${e.transition} | ${e.tokens.map((t) => code(motionVarOf(t))).join(' · ')} | ${soundTextOf(e.sound)} |\n`;
     }

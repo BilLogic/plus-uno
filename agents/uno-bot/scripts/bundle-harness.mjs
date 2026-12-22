@@ -1169,7 +1169,7 @@ function cli() {
                 `  ${abs(rel)}\n    committed: ${n(committed.length)} chars · regenerated: ${n(expected.length)} chars`,
             )
             .join("\n") +
-          "\n  -> run `npm run bundle:harness` and commit " +
+          "\n  -> run `npm run regenerate` at the repo root and commit " +
           stale.map(({ hint }) => hint).join(" + ") +
           ".",
       );
