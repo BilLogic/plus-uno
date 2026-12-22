@@ -77,7 +77,7 @@ Why not subagents: a subagent inherits the parent session's project instructions
 
    Uncaught page errors from navigation until the findings are read go on the row as `page_errors`: each error's name and first line, no stack, a URL of any scheme and a local path replaced (a path from a home folder takes the rest of the line with it), cut to 200 characters (`PAGE_ERROR_LENGTH`), distinct, at most five (`PAGE_ERROR_CAP`). A blank page with a page error is a build that crashed on mount; the error says where to look.
 
-   Axe violations are counted by affected node, by axe rule ID. None of it gates a run: if the build fails to render, the row records `render_error` and `a11y_error` and the run goes on. A machine without Chromium says so once per command, with the command that installs it (`npx playwright install chromium`), and its rows record nothing rather than an error; `rerender` (§ Read the ledger) measures their kept builds later.
+   Axe violations are counted by affected node, by axe rule ID. None of it gates a run: if the build fails to render, the row records `render_error` and `a11y_error` and the run goes on. A stylesheet that fails to load (a blocked host, or HTTP 400 and up) counts as a failed render: the row names its host and records no findings or axe result, and the screenshot is kept. Font files and scripts are not checked. A machine without Chromium says so once per command, with the command that installs it (`npx playwright install chromium`), and its rows record nothing rather than an error; `rerender` (§ Read the ledger) measures their kept builds later.
 
 ## Run it
 

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -1197,6 +1198,33 @@ test('render: a real page that throws from a module on mount comes back blank, w
   assert.match(crash.page_errors[0], /^TypeError: Cannot read properties of undefined/);
   const fine = await render({ folder, load: via(page('fine', "document.getElementById('root').innerHTML = '<main><h1>Review queue</h1></main>';")) });
   assert.deepEqual([fine.render_findings, fine.page_errors], [[], []]);
+});
+
+test('render: a stylesheet that is refused or answers 404 is a render error that keeps the screenshot; one that loads is not', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async (t) => {
+  const folder = inCopy(t);
+  const server = http.createServer((req, res) => {
+    const href = new URL(req.url, 'http://localhost').searchParams.get('css');
+    if (href) res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><link rel="stylesheet" href="${href}"><main>Review queue</main>`);
+    else if (req.url === '/ok.css') res.writeHead(200, { 'content-type': 'text/css' }).end('main { color: black; }');
+    else res.writeHead(404).end();
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const origin = `127.0.0.1:${server.address().port}`;
+  const { chromium } = await import('playwright');
+  const shot = path.join(path.dirname(folder), 'shot.png');
+  const withCss = (href) => render({
+    folder,
+    screenshotPath: shot,
+    load: async () => ({ chromium, vite: { createServer: async () => ({ listen: async () => {}, resolvedUrls: { local: [`http://${origin}/?css=${href}`] }, close: async () => {} }) } }),
+  });
+  for (const [href, host] of [['/missing.css', origin], ['http://127.0.0.1:1/refused.css', '127.0.0.1:1']]) {
+    const out = await withCss(href);
+    assert.equal(out.render_error, `stylesheet failed to load: ${host}`);
+    assert.equal(out.a11y_error, out.render_error);
+    assert.deepEqual([out.render_findings, out.a11y_violations, out.screenshot], [null, null, shot]);
+  }
+  assert.equal((await withCss('/ok.css')).render_error, null);
 });
 
 test('renderProbe: an app that mounts is not blank, and neither is a root holding only an image-like box', { skip: noBrowser ? `needs a browser: ${noBrowser}` : false }, async () => {
