@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
 import Tooltip from '../../messaging/Tooltip';
@@ -194,7 +194,7 @@ const TagAvatar = ({ type, avatar, label, isLoading }) => {
 };
 
 /* A component of its own, because a read-only tag has no agent layer. The rest is what a Tooltip adds. */
-const TagAgent = ({ name = 'tag', state, actions, children, ...props }) => useAgentLayer({ name, state, actions }, children, props);
+const TagAgent = ({ state, actions, children, ...props }) => useAgentLayer({ name: 'tag', state, actions }, children, props);
 
 /** A small outlined label that names a category, person, agent or team. It can also act as a link, a toggle or a removable tag, depending on its props. */
 export const Tag = ({
@@ -366,7 +366,9 @@ export const Tag = ({
             {label}
         </span>
     );
-    const labelNode = isControl ? labelSpan : withTooltip(labelSpan);
+    // The span around a removable tag, or a disabled link, has no name of its own, so its words name it to an agent.
+    const isNamedByLabel = !isControl && (isRemovable || isLink);
+    const labelNode = isControl ? labelSpan : withTooltip(isNamedByLabel ? <AgentLabel render={labelSpan} /> : labelSpan);
 
     /*
      * One live region per tag, always mounted and outside the control, so
@@ -470,22 +472,18 @@ export const Tag = ({
             // order is the DOM order, link then ×.
             return (
                 <>
-                    <TagAgent
-                        state={{ ...agentState, label: agentState.text }}
-                        actions={{ remove: () => triggerRemove() }}
-                    >
-                        <span {...shared} className={`${classes} plus-tag--split`}>
-                            {withTooltip(
-                                <TagAgent name="link" state={{ href, disabled: isLoading }}>
-                                    <Link className="plus-tag__link" {...linkProps}>
-                                        {lead}
-                                        {labelNode}
-                                    </Link>
-                                </TagAgent>,
-                            )}
-                            {removeButton}
-                        </span>
-                    </TagAgent>
+                    <span {...shared} className={`${classes} plus-tag--split`}>
+                        {withTooltip(
+                            // One entry for an agent: ui-sdk answers `press` with a click on the link.
+                            <TagAgent state={agentState} actions={{ press: () => {}, remove: () => triggerRemove() }}>
+                                <Link className="plus-tag__link" {...linkProps}>
+                                    {lead}
+                                    {labelNode}
+                                </Link>
+                            </TagAgent>,
+                        )}
+                        {removeButton}
+                    </span>
                     {status}
                 </>
             );
@@ -527,7 +525,7 @@ export const Tag = ({
         <>
             {isRemovable || isLink ? (
                 <TagAgent
-                    state={{ ...agentState, label: agentState.text }}
+                    state={agentState}
                     actions={{ remove: () => triggerRemove() }}
                 >
                     {plainSpan}

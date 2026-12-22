@@ -18472,7 +18472,11 @@
           "Logo",
           "Tooltip"
         ],
-        "agent": [],
+        "agent": [
+          {
+            "name": null
+          }
+        ],
         "states": [
           "visible"
         ],

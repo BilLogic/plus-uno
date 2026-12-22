@@ -94,13 +94,14 @@ const Tooltip = ({
             container={layer.container}
         >
             <TooltipTrigger
-                render={(sdkProps) => renderTrigger(renderTrigger(triggerElement)(outerTriggerProps), {
+                render={({ ref: sdkRef, ...sdkProps }) => renderTrigger(renderTrigger(triggerElement)(outerTriggerProps), {
                     ref: setTriggerNode,
                     'aria-describedby': [
                         triggerElement.props['aria-describedby'],
                         isOpen && !duplicatesName ? sdkProps['aria-describedby'] : undefined,
                     ].filter(Boolean).join(' ') || undefined,
-                })(sdkProps)}
+                    // A tooltip that is off has no trigger as far as ui-sdk knows, so an agent is not told of it.
+                })(disabled ? sdkProps : { ...sdkProps, ref: sdkRef })}
             />
             {(mounted || isOpen) && (
                 <TooltipContent

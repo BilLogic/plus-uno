@@ -17172,11 +17172,13 @@
   }
   .plus-container-sidebar__group,
   .plus-container-sidebar__list,
+  .plus-container-sidebar__line,
   .plus-container-sidebar__tabs {
     display: flex;
     flex-direction: column;
   }
   .plus-container-sidebar__list,
+  .plus-container-sidebar__line,
   .plus-container-sidebar__tabs {
     gap: var(--frame-sidebar-row-gap);
     margin: 0;
