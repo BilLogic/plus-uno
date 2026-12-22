@@ -72,6 +72,8 @@ import {
     TextField,
     TimePicker,
     Switch,
+    Toggle,
+    ToggleGroup,
     Tooltip,
     TreeSelect,
     Tree,
@@ -988,6 +990,17 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             checked={step === 'landing'}
             onChange={NOOP}
         />
+    ),
+
+    Toggle: ({ step }) => (
+        <Toggle text="Pin" iconBefore="thumbtack" pressed={step === 'landing'} />
+    ),
+
+    ToggleGroup: ({ step }) => (
+        <ToggleGroup label="Text format" value={[step === 'landing' ? 'italic' : 'bold']}>
+            <Toggle value="bold" text="Bold" />
+            <Toggle value="italic" text="Italic" />
+        </ToggleGroup>
     ),
 
     Tooltip: () => (
