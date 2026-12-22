@@ -1,11 +1,11 @@
 import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import './Card.scss';
 
 /* A component of its own, because only a card that can be pressed has an agent layer. */
-const CardAgent = ({ state, actions, children, ...props }) => useAgentLayer({ name: 'card', state, actions }, children, props);
+const CardAgent = ({ actions, children, ...props }) => useAgentLayer({ name: 'card', actions }, children, props);
 
 /**
  * PLUS card: an optional image, content and footer on a `sunken`, `default`, or
@@ -83,6 +83,7 @@ const Card = ({
 
     const rootRef = useRef(null);
     const Title = headingTag(useHeadingLevel() + 1);
+    const heading = <Title className="plus-container-card-title">{title}</Title>;
     const hasHeading = title || description || actions;
 
     // A button inside a form submits it unless it says otherwise. The native element carries the role.
@@ -104,7 +105,7 @@ const Card = ({
                     {!header && hasHeading && (
                         <div className="plus-container-card-header plus-container-card-header--default">
                             <div className="plus-container-card-heading">
-                                {title && <Title className="plus-container-card-title">{title}</Title>}
+                                {title && (props.onClick && !props['aria-label'] ? <AgentLabel render={heading} /> : heading)}
                                 {description && <p className="plus-container-card-description">{description}</p>}
                             </div>
                             {actions && <div className="plus-container-card-actions">{actions}</div>}
@@ -122,9 +123,6 @@ const Card = ({
     return (
         <CardAgent
             ref={rootRef}
-            state={{
-                label: typeof title === 'string' ? title : null,
-            }}
             actions={{
                 open: () => rootRef.current?.click(),
             }}

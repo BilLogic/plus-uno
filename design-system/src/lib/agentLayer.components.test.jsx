@@ -493,6 +493,11 @@ describe('agent layer across PLUS components', () => {
         await agent.act({ steps: [{ ref: entry.ref, action: 'open', args: [] }] });
         expect(onClick).toHaveBeenCalledTimes(1);
 
+        rerender(<Card role="button" aria-label="Clip A, 3 minutes" onClick={onClick}>Clip A</Card>);
+        expect(agent.snapshot().find((item) => item.component === 'card')).toMatchObject({ label: 'Clip A, 3 minutes' });
+        rerender(<Card role="button" onClick={onClick}><span>Subscribe in Google</span></Card>);
+        expect(agent.snapshot().find((item) => item.component === 'card')).toMatchObject({ label: 'Subscribe in Google' });
+
         rerender(<Card title="Static card">Details</Card>);
         expect(agent.snapshot().find((item) => item.component === 'card')).toBeUndefined();
     });

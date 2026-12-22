@@ -25,6 +25,8 @@ import { isComposing } from '@ui-sdk/core';
  *   the page's `--layer-*` scale (`pageLayerProps`).
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
+ *   The one exception is a question that comes from outside the page, an agent
+ *   asking to act: `OverOpenModal` lets it open over anything and closes nothing.
  * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes to
  *   `subscribeOverlays` and closes a peeking sidebar when the count leaves zero.
  * - **A Modal never dismisses what raised it.** `isPressInRaisedOverlay` and
@@ -50,10 +52,11 @@ const emit = (type, extra) => {
 
 /**
  * Takes the Modal slot if it is free.
+ * @param {{ isOverModal?: boolean }} [options] `isOverModal` opens even while a Modal is open
  * @returns {{ release: () => void } | null} null when a Modal is already open
  */
-export function openOverlay() {
-    if (count > 0) {
+export function openOverlay({ isOverModal = false } = {}) {
+    if (count > 0 && !isOverModal) {
         if (process.env.NODE_ENV !== 'production') {
             // eslint-disable-next-line no-console
             console.warn('[overlay] A Modal never opens on another Modal: confirm inside the open one with a warning SectionMessage and the danger button. This one did not open.');
@@ -61,19 +64,20 @@ export function openOverlay() {
         return null;
     }
     count += 1;
-    emit('open');
+    // A floating Sidebar closes on 'open', and the control the question is about may be in it.
+    emit(isOverModal ? 'open-over' : 'open');
     let released = false;
     return {
         release: () => {
             if (released) return;
             released = true;
             count -= 1;
-            emit('close');
+            emit(isOverModal ? 'close-over' : 'close');
         },
     };
 }
 
-/** How many Modals are open: zero or one. */
+/** How many Modals are open: zero or one, plus one while an agent's question is over them. */
 export const openOverlayCount = () => count;
 
 /**
@@ -126,7 +130,7 @@ export function useTooltipEscapeClaim(ref, active, onEscape) {
 /**
  * Hears overlays open and close, a closed one that lost its trigger, and an
  * Escape that only closed a Tooltip (with its `keyEvent`).
- * @param {(event: { type: 'open' | 'close' | 'focus-lost' | 'tooltip-escape', count: number, keyEvent?: KeyboardEvent }) => void} listener
+ * @param {(event: { type: 'open' | 'close' | 'open-over' | 'close-over' | 'focus-lost' | 'tooltip-escape', count: number, keyEvent?: KeyboardEvent }) => void} listener
  * @returns {() => void} unsubscribe
  */
 export function subscribeOverlays(listener) {
@@ -195,6 +199,11 @@ export function useBoundedOverlay({ container, fromNode } = {}) {
     };
 }
 
+const OverOpenModalContext = createContext(false);
+
+/** Lets the Modal inside it open over one that is already open. For an agent's question (`agentAsk`) only. */
+export const OverOpenModal = ({ children }) => createElement(OverOpenModalContext.Provider, { value: true }, children);
+
 /**
  * Takes the Modal slot while `active`. Opening tells any `subscribeOverlays` listener (`Frame`
  * closes a floating sidebar); a second Modal gets no slot and stays closed, calling
@@ -212,13 +221,14 @@ export function useBoundedOverlay({ container, fromNode } = {}) {
  */
 export function useOverlaySlot(active, onRefused) {
     const [placed, setPlaced] = useState(false);
+    const isOverModal = useContext(OverOpenModalContext);
     const trigger = useRef(null);
     const refused = useRef(onRefused);
     refused.current = onRefused;
     useLayoutEffect(() => {
         if (!active) return undefined;
         trigger.current = typeof document === 'undefined' ? null : document.activeElement;
-        const handle = openOverlay();
+        const handle = openOverlay({ isOverModal });
         if (!handle) {
             refused.current?.();
             return undefined;
@@ -228,7 +238,7 @@ export function useOverlaySlot(active, onRefused) {
             handle.release();
             setPlaced(false);
         };
-    }, [active]);
+    }, [active, isOverModal]);
     return [placed, trigger];
 }
 

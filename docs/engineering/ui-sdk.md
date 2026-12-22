@@ -140,7 +140,7 @@ the two large files by heading.
 | Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | Call `useLayer` from `@/lib/overlay`, which keeps the surface on the `--layer-*` scale |
-| Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does |
+| Call `createAgent()` | Call `startAgentBridge()` from `@/lib/agentBridge`, in Storybook and prototypes only. The prototype scaffold already does. It answers for `data-agent-confirm`: a PLUS Modal asks the person |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
 | Any value and change prop names | `docs/engineering/coding.md` § Prop names |
@@ -162,8 +162,8 @@ and `tableBehavior.js`, beside their components.
   state and actions. An action that affects someone else in a way they would
   notice, or that can't be undone, carries `data-agent-confirm`: sending a
   message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
-  your own draft or clearing a filter runs without it. With nobody there to
-  answer, a marked action is refused.
+  your own draft or clearing a filter runs without it. A marked
+  action asks the person in a Modal, and is refused with nobody there.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
   component, so does `npm run check:agent-layer`.
@@ -183,8 +183,8 @@ Reviewed against ui-sdk `0.1.0-beta.26`.
 2. Correct this page where it no longer holds, § What PLUS does differently first.
 3. Run `node --test scripts/ui-sdk-parts.test.mjs`, and place each new ui-sdk
    component it names in `docs/engineering/ui-sdk-parts.md`.
-4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx`: an agent
-   is still refused every action marked `data-agent-confirm`. The marks inside a
-   component rest on ui-sdk's keyed parts (`kind: "key"`).
+4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx src/lib/agentAsk.test.jsx`: an agent
+   still can't run an action marked `data-agent-confirm` without a person's yes.
+   The marks inside a component rest on ui-sdk's keyed parts (`kind: "key"`).
 5. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
    `npm run check:harness` and `cd design-system && npx vitest run`.
