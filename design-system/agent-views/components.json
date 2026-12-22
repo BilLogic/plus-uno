@@ -1822,7 +1822,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles.",
+          "description": "Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles.",
           "deprecated": null
         },
         {
@@ -11523,7 +11523,7 @@
       "import": "import { Modal } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Modal/Modal.jsx",
-      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
+      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
       "props": [
         {
           "name": "id",
@@ -11532,6 +11532,18 @@
           "default": null,
           "values": null,
           "description": "The `id` attribute of the dialog panel.",
+          "deprecated": null
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "confirm"
+          ],
+          "description": "Left out, the same as `default`. `confirm` for a Modal that asks one question and waits for its answer: an alert dialog that a press on the Blanket never closes, with focus starting on the secondary button, or on Close when the footer leaves the safe choice in doubt. Switch an open Modal to `confirm` to ask about the Modal itself: its panel stays, with what was typed in it. Not the page's Types, such as Passive and Active, which are layouts.",
           "deprecated": null
         },
         {
@@ -11716,7 +11728,7 @@
           "values": [
             "static"
           ],
-          "description": "`true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press.",
+          "description": "`true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. A `confirm` always refuses.",
           "deprecated": null
         },
         {
@@ -11841,6 +11853,8 @@
         "AnatomyActive",
         "WidthStrip",
         "ResponsiveWidth",
+        "ConfirmKeys",
+        "ConfirmSwapped",
         "TierActive",
         "TierDanger",
         "TierTypeName",
@@ -13693,6 +13707,8 @@
         "Keyboard",
         "Placement",
         "Searchable",
+        "LongList",
+        "LongListGrows",
         "Spacing",
         "Interactive",
         "Overflow"
@@ -21255,7 +21271,7 @@
       "import": "import { TextArea } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TextArea/TextArea.jsx",
-      "summary": "Text area — free text over several lines, on `_Field`. The field is 80 high at least, and `rows` grows it from there. With `maxLength`, the caption counts characters on the right. With `appearance=\"subtle\"`, it reads as plain text until hovered or edited, shows Save and Cancel while editing, and stays open when it loses focus.",
+      "summary": "Text area — free text over several lines, on `_Field`. The field starts 80 high, or taller with `rows`, grows with its text to 10 lines and then scrolls. It has no resize handle. With `maxLength`, the caption counts characters on the right. With `appearance=\"subtle\"`, it reads as plain text until hovered or edited, shows Save and Cancel while editing, and stays open when it loses focus.",
       "props": [
         {
           "name": "id",
@@ -21365,7 +21381,7 @@
           "required": false,
           "default": "3",
           "values": null,
-          "description": "Visible lines of text. One row is the short textarea.",
+          "description": "Lines of text the field starts with. It grows from there to 10 lines, or to `rows` when that is more.",
           "deprecated": null
         },
         {
@@ -21550,6 +21566,8 @@
         "FieldDisabled",
         "FieldInvalid",
         "FieldReadOnly",
+        "GrowsToTenLines",
+        "SubtleLongNote",
         "Overflow"
       ],
       "behavior": {

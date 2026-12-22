@@ -15,7 +15,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'A text area lets users enter long form text which spans over multiple lines. It is 80 high at least, and `rows` grows it from there.',
+                    'A text area lets users enter long form text which spans over multiple lines. It starts 80 high, or taller with `rows`, and grows with its text to 10 lines.',
             },
         },
     },
@@ -60,7 +60,7 @@ Overview.parameters = {
     }
 };
 
-/** Rows: the field is 80 high at least, and `rows` grows it from there. */
+/** Rows: the field starts 80 high, or taller with `rows`. */
 export const Rows = () => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--stack-2xl) var(--inline-2xl)', maxWidth: '1000px' /* token gap: 1000px */ }}>
         {[1, 3, 6].map((rows) => (
@@ -294,6 +294,50 @@ export const FieldReadOnly = {
     play: async ({ canvasElement }) => expectReadOnly(canvasElement, controlOf(canvasElement)),
 };
 
+const line = (n) => Array.from({ length: n }, (_, i) => `Line ${i + 1}`).join('\n');
+
+/** Grow and stop: the box follows the text both ways, and scrolls inside past 10 lines. */
+export const GrowsToTenLines = {
+    render: () => <div style={fieldWrap}><TextArea id="text-area-grows" label="Session notes" /></div>,
+    play: async ({ canvasElement }) => {
+        const area = within(canvasElement).getByRole('textbox', { name: 'Session notes' });
+        const box = area.closest('.plus-field');
+        const height = () => Math.round(box.getBoundingClientRect().height);
+        const lineHeight = parseFloat(getComputedStyle(area).lineHeight);
+        await expect(height()).toBe(80);
+
+        await userEvent.click(area);
+        await userEvent.paste(line(6));
+        await expect(area.clientHeight).toBe(Math.round(6 * lineHeight));
+
+        await userEvent.clear(area);
+        await expect(height()).toBe(80);
+
+        await userEvent.paste(line(14));
+        await expect(area.clientHeight).toBe(Math.round(10.5 * lineHeight));
+        await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
+    },
+};
+
+/** A saved note reads in full: nothing hides below the box, and one line leaves no tall empty box. */
+export const SubtleLongNote = {
+    render: () => (
+        <div style={{ width: '280px' /* demo frame */ }}>
+            <TextArea id="text-area-subtle-long" label="Session notes" appearance="subtle" defaultValue={LONG_SENTENCE} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const area = within(canvasElement).getByRole('textbox', { name: 'Session notes' });
+        await expect(area.clientHeight).toBeGreaterThanOrEqual(area.scrollHeight);
+
+        await userEvent.click(area);
+        const field = area.closest('.plus-field').getBoundingClientRect();
+        const save = within(canvasElement).getByRole('button', { name: 'Save' }).getBoundingClientRect();
+        // The ring reaches 4 past the field; Save starts beyond it.
+        await expect(save.top - field.bottom).toBeGreaterThan(4);
+    },
+};
+
 /** Grow: a long note wraps onto more lines inside the field's own width; it never scrolls sideways. */
 export const Overflow = {
     render: () => (
@@ -306,7 +350,7 @@ export const Overflow = {
         await expectNoSilentClip(canvasElement);
         await expectInsideWell(area.closest('.plus-field') || area, canvasElement.firstElementChild);
         await expect(area.scrollWidth).toBeLessThanOrEqual(area.clientWidth + 1);
-        await expect(getComputedStyle(area).resize).toBe('vertical');
+        await expect(getComputedStyle(area).resize).toBe('none');
         await expect(area.value).toBe(`${LONG_SENTENCE} ${LONG_SENTENCE}`);
         // The text is reachable: scrolling inside the field reaches the last line.
         area.scrollTop = area.scrollHeight;

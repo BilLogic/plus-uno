@@ -1,4 +1,4 @@
-import React, { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import React, { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import {
     ComboboxContent, ComboboxCreate, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, ComboboxSelectAll,
@@ -14,14 +14,11 @@ import Icon from '../../images-and-icons/Icon';
 import OptionRow from '@/lib/menu/OptionRow';
 import ListboxMessage from './ListboxMessage';
 import { normalizeOption } from './optionShape';
+import useVirtualRows from './useVirtualRows';
 import './Listbox.scss';
 
 /** Past this many options, only the rows on screen are drawn. */
 export const VIRTUALIZE_ABOVE = 100;
-/** Rows drawn beyond each edge of the visible window while virtualized. */
-const OVERSCAN = 6;
-/** A row's height before one has been measured. */
-const FALLBACK_ROW_HEIGHT = 36;
 
 /** A Listbox root is itself the list, so its List part only holds the rows. */
 const ListboxList = ({ children, ...props }) => <div {...props}>{children}</div>;
@@ -159,44 +156,39 @@ const OptionList = ({
     ...props
 }) => {
     const { List, Item, Group, GroupLabel, Create, SelectAll } = parts;
-    const all = options.map((option, index) => normalizeOption(option, index));
-    const virtual = virtualize && all.length > VIRTUALIZE_ABOVE;
+    const all = useMemo(() => options.map((option, index) => normalizeOption(option, index)), [options]);
+    const virtual = virtualize && !loading && !error && all.length > VIRTUALIZE_ABOVE;
     const bodyRef = useRef(null);
-    const [rowHeight, setRowHeight] = useState(FALLBACK_ROW_HEIGHT);
-    const [scrollTop, setScrollTop] = useState(0);
-    const [viewport, setViewport] = useState(300);
     const [actionsBox, setActionsBox] = useState(null);
 
-    // Cache merged row refs by rowRef identity so React 19 does not rebind on every render.
+    const pickedAt = value === undefined ? -1 : all.findIndex((option) => (
+        Array.isArray(value) ? value.includes(option.value) : option.value === value
+    ));
+    const virtualRows = useVirtualRows({ enabled: virtual, options: all, listRef: bodyRef, pickedAt, ref });
+
+    // Cache merged row refs by the refs they call so React 19 does not rebind on every render.
     const latestSdkRefs = useRef(new Map());
     const mergedRowRefs = useRef(new Map());
-    const getRowRef = (optionValue, sdkRef) => {
-        const key = String(optionValue);
+    const getRowRef = (option, sdkRef) => {
+        const key = String(option.value);
         latestSdkRefs.current.set(key, sdkRef);
-        const extraRef = rowRef ? rowRef(optionValue) : undefined;
-        if (!extraRef) {
+        const extraRef = rowRef ? rowRef(option.value) : undefined;
+        const measureRef = virtual ? virtualRows.measure(option.index) : undefined;
+        if (!extraRef && !measureRef) {
             mergedRowRefs.current.delete(key);
             return sdkRef;
         }
         const cached = mergedRowRefs.current.get(key);
-        if (cached && cached.extraRef === extraRef) return cached.callback;
+        if (cached && cached.extraRef === extraRef && cached.measureRef === measureRef) return cached.callback;
         const callback = (node) => {
-            const currentSdkRef = latestSdkRefs.current.get(key);
-            const cleanSdk = typeof currentSdkRef === 'function'
-                ? currentSdkRef(node)
-                : (currentSdkRef ? ((currentSdkRef.current = node), undefined) : undefined);
-            const cleanExtra = typeof extraRef === 'function'
-                ? extraRef(node)
-                : ((extraRef.current = node), undefined);
-            if (typeof cleanSdk === 'function' || typeof cleanExtra === 'function') {
-                return () => {
-                    if (typeof cleanSdk === 'function') cleanSdk();
-                    if (typeof cleanExtra === 'function') cleanExtra();
-                };
-            }
-            return undefined;
+            const cleanups = [latestSdkRefs.current.get(key), extraRef, measureRef].map((target) => {
+                if (typeof target === 'function') return target(node);
+                if (target) target.current = node;
+                return undefined;
+            }).filter((cleanup) => typeof cleanup === 'function');
+            return cleanups.length ? () => cleanups.forEach((cleanup) => cleanup()) : undefined;
         };
-        mergedRowRefs.current.set(key, { extraRef, callback });
+        mergedRowRefs.current.set(key, { extraRef, measureRef, callback });
         return callback;
     };
 
@@ -220,28 +212,7 @@ const OptionList = ({
 
     useLayoutEffect(() => {
         measureActions();
-        if (!virtual || !bodyRef.current) return;
-        const row = bodyRef.current.querySelector('.plus-option-row--option');
-        if (row && row.offsetHeight && row.offsetHeight !== rowHeight) setRowHeight(row.offsetHeight);
-        if (bodyRef.current.clientHeight) setViewport(bodyRef.current.clientHeight);
     });
-
-    /** Scrolls the body just far enough to show row `index`. */
-    const revealRow = (index) => {
-        const body = bodyRef.current;
-        if (!virtual || !body || index === undefined || index < 0) return;
-        const top = index * rowHeight;
-        if (top < body.scrollTop) body.scrollTop = top;
-        else if (top + rowHeight > body.scrollTop + body.clientHeight) body.scrollTop = top + rowHeight - body.clientHeight;
-        setScrollTop(body.scrollTop);
-    };
-    useImperativeHandle(ref, () => ({ reveal: revealRow }));
-
-    // A long list opens at the picked row. ui-sdk reports the highlight too, but only once it is in the list.
-    const pickedAt = value === undefined ? -1 : all.findIndex((option) => (
-        Array.isArray(value) ? value.includes(option.value) : option.value === value
-    ));
-    useLayoutEffect(() => { revealRow(pickedAt); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     let revealIndex = 0;
     const row = (option, extra = {}) => {
@@ -258,6 +229,7 @@ const OptionList = ({
                 disabled={option.isDisabled}
                 {...extra}
                 render={(sdkProps, state) => {
+                    if (state.highlighted) virtualRows.keepRow(option.index);
                     const before = [];
                     if (option.elemBefore) before.push(...React.Children.toArray(option.elemBefore));
                     if (multi) before.unshift(<OptionRow.Checkbox key="__check" checked={state.selected} />);
@@ -265,7 +237,7 @@ const OptionList = ({
                     return (
                         <OptionRow
                             {...sdkProps}
-                            ref={getRowRef(option.value, sdkProps.ref)}
+                            ref={getRowRef(option, sdkProps.ref)}
                             data-value={option.value}
                             data-agent-confirm={option.source?.agentConfirm}
                             label={option.label}
@@ -302,13 +274,16 @@ const OptionList = ({
     } else if (all.length === 0) {
         message = <ListboxMessage kind="empty">{emptyMessage}</ListboxMessage>;
     } else if (virtual) {
-        const first = Math.max(Math.floor(scrollTop / rowHeight) - OVERSCAN, 0);
-        const last = Math.min(Math.ceil((scrollTop + viewport) / rowHeight) + OVERSCAN, all.length);
+        // The rows stay in the list's flow, so the list is still as wide as the ones it draws.
         rows = (
             <>
-                <div aria-hidden="true" style={{ height: first * rowHeight }} />
-                {all.slice(first, last).map((option, offset) => row(option, { index: first + offset }))}
-                <div aria-hidden="true" style={{ height: (all.length - last) * rowHeight }} />
+                {virtualRows.rows.map(({ index, gap }) => (
+                    <Fragment key={index}>
+                        {gap > 0 && <div aria-hidden="true" style={{ height: gap }} />}
+                        {row(all[index], { index })}
+                    </Fragment>
+                ))}
+                <div aria-hidden="true" style={{ height: virtualRows.end }} />
             </>
         );
     } else {
@@ -345,10 +320,7 @@ const OptionList = ({
                     ref={bodyRef}
                     id={id}
                     className="plus-listbox-options"
-                    onScroll={virtual || rowActions ? (event) => {
-                        if (virtual) setScrollTop(event.currentTarget.scrollTop);
-                        if (rowActions) measureActions();
-                    } : undefined}
+                    onScroll={rowActions ? measureActions : undefined}
                     {...props}
                 >
                     {selectAll && SelectAll && (
