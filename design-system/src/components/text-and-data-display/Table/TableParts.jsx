@@ -330,10 +330,16 @@ const revealFocused = ({ currentTarget: region, target }) => {
  */
 const useHoldsFocus = () => {
     const [holdsFocus, setHoldsFocus] = useState(false);
+    const pressed = useRef(false);
     return [holdsFocus, {
+        // A press on plain text gives the region focus too, right after this event.
+        onMouseDown: () => {
+            pressed.current = true;
+            setTimeout(() => { pressed.current = false; });
+        },
         onFocus: (event) => {
-            // No tab stop: `useFocusRecovery` lent it focus.
-            if (event.target === event.currentTarget) setHoldsFocus(event.target.tabIndex < 0);
+            // No tab stop and no press: `useFocusRecovery` lent it focus.
+            if (event.target === event.currentTarget) setHoldsFocus(event.target.tabIndex < 0 && !pressed.current);
             else revealFocused(event);
         },
         onBlur: () => setHoldsFocus(false),

@@ -1,5 +1,6 @@
 import React from 'react';
 import { act, render, screen, within, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TableShell } from './TableParts';
 
@@ -245,5 +246,18 @@ describe('TableShell scroll region', () => {
         expect(region).not.toHaveAttribute('aria-label');
         resize({ clientWidth: 375 });
         await waitFor(() => expect(screen.getByRole('region', { name: 'Members' })).toHaveAttribute('tabindex', '0'));
+    });
+
+    it('takes no name when a press on plain text gives a table that fits focus, and one when it is lent focus', async () => {
+        const { container } = render(
+            <TableShell tableProps={{ 'aria-label': 'Members' }}>{head}{body}</TableShell>
+        );
+        resize();
+        const region = scrollRegion(container);
+        await userEvent.setup().click(screen.getAllByRole('columnheader')[0]);
+        expect(region).not.toHaveAttribute('role');
+        act(() => region.blur());
+        act(() => region.focus());
+        expect(screen.getByRole('region', { name: 'Members' })).toBe(region);
     });
 });
