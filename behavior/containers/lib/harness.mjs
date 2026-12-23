@@ -52,7 +52,8 @@ export const openPage = async (browser, name, { width = 1280, height = 800, touc
     page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/ERR_FAILED|net::/.test(m.text())) page.said.push(`${m.type()}: ${m.text().slice(0, 400)}`); });
     page.on('pageerror', (e) => page.said.push(`crash: ${e.message.slice(0, 400)}`));
     await page.addInitScript(listen);
-    await page.goto(`${BASE}?page=${name}${query}`);
+    // The first load on a new server builds the page, which takes longer than any step after it.
+    await page.goto(`${BASE}?page=${name}${query}`, { timeout: 90000 });
     await page.getByRole('heading', { name: /Lab|Sessions/, level: 1 }).first().waitFor({ timeout: 60000 });
     await page.waitForTimeout(150);
     return Object.assign(page, {

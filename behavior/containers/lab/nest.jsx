@@ -406,3 +406,23 @@ export const CellsAndFolds = () => {
         </main>
     );
 };
+
+/** The quiet parts together, each changed from outside while someone is on it. */
+export const QuietParts = () => {
+    const [s, setS] = useState({ card: 'Card', extra: false, words: 'Text', banner: 1, crumb: true, link: 'Next page', appearance: 'information' });
+    const [spot, setSpot] = useState(false);
+    const target = useRef(null);
+    React.useEffect(() => { window.set = (next) => setS((now) => ({ ...now, ...next })); }, []);
+    return (
+        <Page title="Lab" banner={<>{Array.from({ length: s.banner }, (_, i) => <Banner key={i}>{s.words} <a href="#b">More {i}</a></Banner>)}</>}>
+            <Card title={s.card}><button type="button">In card</button>{s.extra && <button type="button">Extra</button>}</Card>
+            <Breadcrumb items={['Home', 'A', 'B', 'C', 'D'].map((text) => ({ text, href: `#${text}`, onClick: () => log('crumb', text) }))} />
+            <Link href="#x" onClick={() => log('link')}>{s.link}</Link>
+            <SectionMessage title={s.words} appearance={s.appearance} onDismiss={() => log('dismissed')} actions={[{ text: 'Fix it', onClick: () => log('fix') }]}>{s.words}</SectionMessage>
+            <InlineMessage label="Why" title={s.words}>{s.words} <button type="button">Reason</button></InlineMessage>
+            <EmptyState header={s.words} primaryAction={<Button text="Add" onClick={() => log("add")} />} />
+            <button type="button" ref={target} onClick={() => setSpot(true)}>Target</button>
+            <Spotlight target={target} open={spot} headline={s.words} onOpenChange={setSpot} primaryAction={<SpotlightAction onClick={() => setSpot(false)}>Got it</SpotlightAction>}>{s.words}</Spotlight>
+        </Page>
+    );
+};
