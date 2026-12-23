@@ -1101,23 +1101,29 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         timer.mockRestore();
     });
 
-    /** A server whose saves land only when told, with the 30 seconds cut to a moment. */
+    /** A server whose saves land only when told, and whose 30 seconds pass only when `hang` is called. */
     const hangingServer = () => {
         const wait = window.setTimeout;
-        const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => wait(run, ms === 30000 ? 300 : ms, ...args));
+        const limits = [];
+        const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => {
+            if (ms === 30000) limits.push(run);
+            return wait(ms === 30000 ? () => {} : run, ms, ...args);
+        });
+        const hang = () => act(async () => { limits.splice(0).forEach((run) => run()); });
         const calls = [];
         const server = (id, record, put) => new Promise((done, reject) => {
             calls.push({ id, land: () => { put(id, record); done(); }, fail: () => reject(new Error('offline')) });
         });
         onTestFinished(() => timer.mockRestore());
-        return { server, calls, restore: () => timer.mockRestore() };
+        return { server, calls, hang, restore: () => timer.mockRestore() };
     };
     const unsureOf = (names) => screen.findByText(`Changes for ${names} may not have saved`, {}, { timeout: 3000 });
     const HELD = 'Keep this page open. Your Undo is waiting.';
 
     it('an Undo that starts to wait brings its Flag back after Got it', async () => {
-        const { server, restore } = hangingServer();
+        const { server, hang, restore } = hangingServer();
         const { user } = await keepSome({ server });
+        await hang();
         await unsureOf('Ana Reyes, Dev Patel');
         await user.click(button('Got it'));
         await waitFor(() => expect(screen.queryByText(/may not have saved/, ON_SCREEN)).toBeNull());
@@ -1132,8 +1138,9 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         ['gone from the page', () => page.setStudents((all) => all.filter(({ id }) => id !== 'ana' && id !== 'dev'))],
     ])('no Undo is said to wait once its student is %s, open or closed', async (_, change) => {
         for (const isClosed of [false, true]) {
-            const { server, restore } = hangingServer();
+            const { server, hang, restore } = hangingServer();
             const { user, unmount } = await keepSome({ server });
+            await hang();
             await unsureOf('Ana Reyes, Dev Patel');
             await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
             expect(screen.getByText(HELD)).toBeInTheDocument();
@@ -1161,12 +1168,13 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
     });
 
     it('a waiting plan says which students it left out, to the person and to the agent', async () => {
-        const { server, restore } = hangingServer();
+        const { server, hang, restore } = hangingServer();
         const { agent, user } = await keepSome({ server });
         await closeIt(user);
         await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
         const again = (record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' });
-        await act(async () => { await propose(agent, [again('ana'), again('ben'), again('eli')]); });
+        await act(async () => { expect((await propose(agent, [again('ana'), again('ben'), again('eli')])).ok).toBe(true); });
+        await hang();
         await waitFor(() => expect(button('Keep Late for Ben Okafor')).toBeInTheDocument(), { timeout: 3000 });
         const leftOut = 'New changes for Ana Reyes were left out.';
         await hears('2 changes from the AI assistant to check. Nothing is saved yet.');
@@ -1179,11 +1187,12 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
     });
 
     it('a waiting plan whose every student has a save that hangs says so, not that it no longer applies', async () => {
-        const { server, restore } = hangingServer();
+        const { server, hang, restore } = hangingServer();
         const { agent, user } = await keepSome({ server });
         await closeIt(user);
         await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
-        await act(async () => { await propose(agent, ['ana', 'dev'].map((record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' }))); });
+        await act(async () => { expect((await propose(agent, ['ana', 'dev'].map((record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' })))).ok).toBe(true); });
+        await hang();
         await waitFor(() => expect(heard('assertive')).toContain('New changes for Ana Reyes, Dev Patel were left out.'), { timeout: 3000 });
         expect(heard()).not.toMatch(/left out|no longer apply/);
         expect(screen.getByText('New changes for Ana Reyes, Dev Patel were left out. Reload the page to see what’s saved.')).toBeInTheDocument();
