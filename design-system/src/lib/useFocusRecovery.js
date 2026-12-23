@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createFocusRecovery } from '@ui-sdk/core';
-import { FOCUSABLE, borrowFocus, canFocus, isShown } from './borrowFocus';
+import { FOCUSABLE, borrowFocus, canFocus, isShown } from './focusable';
 import { lists, successors, waiting } from './focusSuccessor';
 import { isFocusNowhere } from './personBusy';
 

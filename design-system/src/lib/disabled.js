@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
-import { borrowFocus } from './borrowFocus';
+import { borrowFocus } from './focusable';
 
 const CONTROL = 'a[href], button, input, select, textarea, [tabindex]';
 

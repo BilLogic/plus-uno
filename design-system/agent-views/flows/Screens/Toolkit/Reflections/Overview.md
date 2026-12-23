@@ -6,21 +6,21 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 ## Purpose
 
-Toolkit › Reflections: the tutor's own reflections on one page.
+Toolkit › Reflections: the tutor's own reflections on one page. Before the first session it says when the first one is due and links to the Help Center.
 
-**Summary:** main container `Frame`; 3 states; 3 parts.
+**Summary:** main container `Frame`; 6 states; 3 parts.
 
 **Source:** `design-system/src/flows/toolkit/reflections/`
 
 ## States
 
-Owed, Submitted, WholeFlow
+Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow
 
 ## Parts
 
 - **Reflections table:** The All reflections section: view pills over a table with one row per session, owed first.
 - **Reflection charts card:** The Past week section of Reflections: three charts drawn from the tutor's own submitted answers.
-- **Reflection due card:** The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.
+- **Reflection due card:** The card at the top of Reflections: how many reflections are owed, the next one to write and the oldest, the on-time meter and one primary action.
 
 ## Flows
 
@@ -37,4 +37,4 @@ Owed, Submitted, WholeFlow
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `PageHeader`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`
+- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `Illustration`, `LineChart`, `Link`, `PageHeader`, `Sidebar`, `Skeleton`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`, `VisuallyHidden`

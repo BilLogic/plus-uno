@@ -48,7 +48,11 @@ import WrapUpStep from './WrapUpStep.jsx';
  *     - `onAnswersChange(next)`: replaces this step's answers with `next`;
  *     - `flowAnswers`: every step's answers by step id, read-only;
  *     - `showErrors`: true once Next or Submit found gaps on this step, so
- *       the Screen marks each one in place.
+ *       the Screen marks each one in place;
+ *     - `blocked`: how many times Next or Submit has found gaps. The shell
+ *       then focuses the first field marked on the page, so a Screen that
+ *       keeps its fields in sections opens the first one with a gap as this
+ *       changes, in the same render.
  * - `View` — optional: the step's page body for a submitted reflection,
  *   read-only, with the same props but `onAnswersChange` and `showErrors`
  *   unused. It shows each answer as text and takes none. Only a step with a
