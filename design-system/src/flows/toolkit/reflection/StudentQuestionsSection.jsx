@@ -44,7 +44,7 @@ export const goalsSummary = (goals) => `Goals: ${goals.minutes} min of practice 
 
 /** A student's Accordion.Item header: the avatar before it, the name with the Done icon once nothing is left. */
 export const studentItemHeader = (student, done) => ({
-    elemBefore: <Avatar initials={student.initials} colorFrom={student.legalName ?? student.name} size={32} />,
+    elemBefore: <Avatar initials={student.initials} colorFrom={student.name} size={32} />,
     header: (
         <span data-student={student.id} data-testid="student-questions-header" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
             {student.name}

@@ -13,16 +13,16 @@ import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
  * once across two sessions, so beside the page. Everything on them works.
  */
 
-const student = (id, name, goalStatus) => ({ id, name, initials: name.split(' ').map((word) => word[0]).join(''), goalStatus });
+const student = (id, name, color, goalStatus) => ({ id, name, initials: name.split(' ').map((word) => word[0]).join(''), color, goalStatus });
 const STUDENTS = [
-    student('ana', 'Ana Reyes', 'Checked'),
-    student('ben', 'Ben Okafor', 'Check due'),
-    student('dev', 'Dev Patel', 'Checked'),
-    student('eli', 'Eli Novak', 'To set'),
-    student('cleo', 'Cleo Tran', 'Update due'),
-    student('fay', 'Fay Lindqvist', 'Checked'),
-    student('gus', 'Gus Moreno', 'Check due'),
-    student('hana', 'Hana Sato', 'Checked'),
+    student('ana', 'Ana Reyes', 'blue', 'Checked'),
+    student('ben', 'Ben Okafor', 'purple', 'Check due'),
+    student('dev', 'Dev Patel', 'teal', 'Checked'),
+    student('eli', 'Eli Novak', 'orange', 'To set'),
+    student('cleo', 'Cleo Tran', 'green', 'Update due'),
+    student('fay', 'Fay Lindqvist', 'magenta', 'Checked'),
+    student('gus', 'Gus Moreno', 'blue', 'Check due'),
+    student('hana', 'Hana Sato', 'purple', 'Checked'),
 ];
 
 const BEFORE = { cleo: { attendance: 'Present', engagement: null } };

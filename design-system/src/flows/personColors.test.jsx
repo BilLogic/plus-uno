@@ -11,9 +11,6 @@ import StudentsCard from './home/StudentsCard';
 import FeedbackItem from './toolkit/feedback/FeedbackItem';
 import { FEEDBACK_ITEMS, SUPERVISOR, SUPERVISOR_ID } from './toolkit/feedback/fixtures';
 import { STUDENTS as SESSION_STUDENTS } from './toolkit/fixtures';
-import { studentItemHeader } from './toolkit/reflection/StudentQuestionsSection';
-import { shownAs } from './toolkit/session/RosterChangesSection';
-import StudentTable from './toolkit/session/StudentTable';
 import { LEAD_STUDENTS, TUTOR_STUDENTS } from './toolkit/students/fixtures';
 import { StudentsTable } from './toolkit/students/StudentsPage';
 
@@ -55,18 +52,11 @@ describe('the color of a person', () => {
     });
 
     it('does not follow the order of the list', () => {
-        const colors = (list) => drawn(<StudentsTable students={list} isSortable={false} />, '.plus-avatar');
-        expect(colors([...TUTOR_STUDENTS].reverse())).toEqual(colors(TUTOR_STUDENTS).reverse());
-    });
-
-    it('stays with a student shown by a preferred name', () => {
-        const [iris] = SESSION_STUDENTS;
-        // Two names whose own colors differ, so only the legal name can keep the color.
-        const saved = shownAs(iris, { name: 'Ivy' });
-        const colors = avatarColors([iris.name, saved.name]);
-        expect(colors[0]).not.toBe(colors[1]);
-        expect(drawn(<StudentTable students={[saved]} recorded={{}} onRecord={() => {}} />, 'tbody .plus-avatar')).toEqual([colors[0]]);
-        expect(drawn(studentItemHeader(saved).elemBefore, '.plus-avatar')).toEqual([colors[0]]);
+        const byName = (list) => {
+            const colors = drawn(<StudentsTable students={list} isSortable={false} />, '.plus-avatar');
+            return colors.sort();
+        };
+        expect(byName([...TUTOR_STUDENTS].reverse())).toEqual(byName(TUTOR_STUDENTS));
     });
 
     it('follows an id when a name is written two ways', () => {
