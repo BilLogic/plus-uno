@@ -110,7 +110,7 @@ Same group: `Button` · `ButtonGroup` · `DropdownMenu` · `FilterButton` · `Fo
 
 | Do | Don't |
 | --- | --- |
-| Say what closes: "Close filters", "Dismiss message". | A bare "Close", or a label that repeats the glyph: "X icon". |
+| Say what goes away: "Dismiss message", "Close filters". A Modal, the only thing on screen to close, takes "Close" alone. | A bare "Dismiss", or a label that repeats the glyph: "X icon". |
 | Use "Close" for a surface people can reopen and "Dismiss" for a message they are done with. | The same word for both, or "Cancel", which names a different action. |
 | Use sentence case. | Title case or all capitals. |
 

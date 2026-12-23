@@ -69,7 +69,7 @@ Don't: An instruction.
 
 ## Accessibility
 
-- **A real `fieldset` and `legend` pair.** The legend is tied to the group through native HTML semantics, which every screen reader already understands.
+- **A real `fieldset`, named by its legend.** The legend text is tied to the group with `aria-labelledby`, so a screen reader says the question on the way in.
 - **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there.
 - **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
 
@@ -77,7 +77,7 @@ Don't: An instruction.
 
 - `RadioGroup`: use when grouping radio buttons under a shared legend and error.
 - `CheckboxGroup`: use when grouping checkboxes under a shared legend and error.
-- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing the label and caption rules for individual fields.
+- [Label and caption](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing the label and caption rules for individual fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 

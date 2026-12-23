@@ -16,7 +16,7 @@ A website's main links, with groups that open as panels. Collapses into a single
 
 ## Usage
 
-No PLUS screen uses `NavigationMenu` yet. It fits the top header of a public PLUS site where visitors move between overview pages and topic groups.
+Use `NavigationMenu` in the top header of a public PLUS site, where visitors move between overview pages and topic groups. No PLUS screen uses it yet.
 
 When the row does not fit the available width, the links move into one Menu button and each group opens in place. `value` controls which group panel is open in the row and does not open a group inside the small menu.
 
@@ -32,11 +32,10 @@ NavigationMenu reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- `Sidebar`: use inside the PLUS app for persistent workspace navigation.
-- `Tabs`: use to switch views of one subject on the same page.
-- `Menubar`: use for a row of menus containing commands and actions rather than site links.
-- `DropdownMenu`: use for one button that opens a list of actions.
-- `Link`: use for a single link inside text or a sentence.
+- For navigation that stays on screen inside the PLUS app, use `Sidebar`.
+- For switching views of one subject on the same page, use `Tabs`.
+- For a menu of actions rather than site links, use `DropdownMenu`.
+- For a single link inside a sentence, use `Link`.
 
 ## Best practices
 
@@ -86,14 +85,13 @@ Reserve `elemAfter` for a single primary action like Log in so the header stays 
 - **Tab and Escape.** Tab walks through the open panel and continues to the next item in the bar. Escape closes the open panel or the small menu and returns focus to the button that opened it.
 - **Touch and hover.** Tapping or clicking opens a group reliably on touch and pointer devices. Hover is an extra convenience on desktop and never the only way to open a panel.
 - **Reduced motion.** With reduced motion enabled, panel transitions keep only a simple fade.
-- **Agent readable and controllable.** An agent reads which panel is open and can open or close one, and reads each shown link's address and whether it is the current page.
 
 ## Related
 
-- `Sidebar`: persistent vertical navigation inside the PLUS app.
-- `Tabs`: switches between views on the same page.
-- `DropdownMenu`: opens a menu of actions from a button.
-- `Link`: inline text link.
+- `Sidebar`: use when people move around inside the PLUS app.
+- `Tabs`: use when views of one subject share a page.
+- `DropdownMenu`: use when a button opens a list of actions.
+- `Link`: use when a single link sits inside text.
 
 Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar` · `Tabs`
 
@@ -114,7 +112,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar`
 | Open | The active group button stays selected with an up chevron and its panel opens below. |
 | Focused | Draws the focus ring inside links and around top-level buttons. |
 | Current page | Marks the active link with `aria-current="page"`, the selected fill and edge, and a medium label. |
-| Disabled | Disabled group buttons dim and do not open in either the row or the small menu. |
+| Disabled | Disabled group buttons take the disabled colors and do not open in either the row or the small menu. |
 | Small | The links move into one Menu, and each group opens in place. |
 
 ### Tokens

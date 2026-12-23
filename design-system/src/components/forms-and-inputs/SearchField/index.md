@@ -74,7 +74,7 @@ The clear action keeps its place at the end, and focusing the field reaches the 
 - **The collapsed icon button is named** by the same words, and its tooltip shows them.
 - **The scope filter has its own name**, "Search scope" unless `scopeLabel` says otherwise.
 - **Loading is announced** through the spinner's status text.
-- **Basic is a search box.** It keeps the search input's role and runs only on Enter.
+- **Active and basic are search boxes.** They keep the search input's role, and become a combobox when `suggestions` are passed. Basic runs only on Enter or on a chosen suggestion.
 - **Focused is a combobox.** The input reports `aria-expanded`, `aria-controls` and the row under the cursor through `aria-activedescendant`; focus stays in the input while arrow keys move the cursor.
 - **The panel is a listbox of options,** named "Suggestions" unless `panelLabel` says otherwise. Group headings label the rows under them.
 
@@ -100,7 +100,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Collapsed | An icon button named by the placeholder, with a tooltip. Only with `isCollapsible`. |
 | Rest | The placeholder shows. |
-| Focused | A 2px ring in `--ds-border-focused`, for keyboard focus only. |
+| Focused | A 2px ring in `--ds-border-focused`, 2px off the box, on a click as well as from the keyboard. |
 | Filled | The clear button appears after the text. |
 | Loading | A spinner replaces the search icon. |
 | Panel open | A panel under the field, only in `focused` mode. Recent searches while empty; grouped matches, See all and the optional action row once text is typed. |

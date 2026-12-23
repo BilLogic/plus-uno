@@ -71,7 +71,7 @@ Use a time picker when a user needs to enter a time of day.
 
 ## State
 
-<ComponentExample of={TimePickerStories.Invalid} title="Invalid" description="A danger edge. Pair it with a message that says what time is expected." />
+<ComponentExample of={TimePickerStories.Invalid} title="Invalid" description="A danger edge and icon. Pair it with a message that says what time is expected." />
 
 <ComponentExample of={TimePickerStories.ReadOnly} title="Read-only" description="Shows a time the person may read but not change." />
 
@@ -148,7 +148,8 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 <tr><td>Rest</td><td><code>--ds-background-input</code> fill with a <code>--ds-border-input</code> border.</td></tr>
 <tr><td>Hovered</td><td>The border takes <code>--ds-border-focused</code>.</td></tr>
 <tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the box.</td></tr>
-<tr><td>Invalid</td><td>The border takes <code>--ds-border-danger</code>.</td></tr>
+<tr><td>Invalid</td><td>The border takes <code>--ds-border-danger</code>, and a danger icon sits before the angle.</td></tr>
+<tr><td>Valid</td><td>With <code>isValid</code>, the border takes <code>--ds-border-success</code>.</td></tr>
 <tr><td>Read-only</td><td>The box takes <code>--ds-background-neutral</code>, at full contrast with no hover. The angle is not drawn and a press opens no list.</td></tr>
 <tr><td>Disabled</td><td>The box takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leaves the tab order.</td></tr>
 </tbody>
@@ -247,7 +248,6 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **An agent can use it.** It can read the field and its value, open the list, clear the time and set any time in the list, as with Select.
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
 - **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list, Delete clears the time. Tab closes the list and moves on.
 - **A refused typed time marks the field invalid** with `aria-invalid`, so the person hears that it was not taken.
