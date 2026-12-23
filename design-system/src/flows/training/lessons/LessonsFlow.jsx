@@ -125,7 +125,7 @@ const LessonsFlow = ({
     };
 
     return (
-        <div ref={rootRef}>
+        <div ref={rootRef} style={{ blockSize: '100%' }}>
             {screen === 'lessons' ? (
                 <LessonsPage
                     lessons={session.lessonsList}
