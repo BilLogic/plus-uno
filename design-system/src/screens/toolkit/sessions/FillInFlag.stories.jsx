@@ -20,6 +20,7 @@ export const ANATOMY = [
 
 export const RULES = [
     'A first fill-in goes straight through, with no consent form; agreements are accepted at sign-up.',
+    'After a take, focus is on a row or block and never on a button: Open to you’s next row, or the session’s own in All sessions and the Calendar. A second press does nothing, F6 moves to the Flag, and Undo is the next Tab.',
 ];
 
 /** The Lincoln Middle fill-in on Fri, Nov 20, the one every take state is about. */

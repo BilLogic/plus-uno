@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, PageHeader, Sidebar, Frame, Page } from '@/components';
+import { borrowFocus } from '@/lib/useFocusRecovery';
 
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
@@ -78,10 +79,15 @@ const buttonNamed = (scope, name) => (name && scope
     ? [...scope.querySelectorAll('button[aria-label]')].find((button) => button.getAttribute('aria-label') === name)
     : null);
 
+/** What names a session in a table or the Calendar: its row's date, or its block. No control, so pressing again does nothing. */
+const placesIn = (table) => [...(table?.querySelectorAll('[data-row-id]') ?? [])].filter((el) => !el.closest('[inert]'));
+const placeOf = (table, row) => placesIn(table).find((el) => el.dataset.rowId === row?.id);
+const firstRow = (table) => placesIn(table).find((el) => el.closest('tbody'));
+
 /** Focus the first element that is drawn; true when one took focus. */
 const focusFirst = (...elements) => {
     const element = elements.find(Boolean);
-    element?.focus();
+    borrowFocus(element)?.focus();
     return Boolean(element);
 };
 
@@ -112,13 +118,17 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * Full" in All sessions. A slot that leaves both lists, or that the tutor is
  * already on, closes the Modal: focus goes to the Open to you title.
  *
- * Focus follows the result, in the table the tutor acted in: after a take it
- * lands on that Flag's Undo, and after a sign-up on its View in schedule;
- * after Undo, on the row's Take session again; after a fill-in was taken
- * first, a slot found full, or when the tutor closes a Flag, on the action of
- * the row now in its place, or, when a refresh had already dropped it, on the
- * table's first action; after View in schedule, on the first new session.
- * Every chain ends on the Open to you title, outside the Flags, so focus
+ * Focus follows the result, in the table the tutor acted in. When a fill-in
+ * comes or goes it lands on a row's date, never on a button, so pressing Enter
+ * again takes nothing and gives nothing back; the row's button is one Tab
+ * away. After a take that is the row now in its place, or its own row or
+ * block where it stays, in All sessions and the Calendar; after Undo, the row
+ * that came back; after a fill-in was taken first, a slot found full, or when
+ * the tutor closes a Flag, the row now in its place, or, when a refresh had
+ * already dropped it, the table's first. The Flag says the take worked, to a
+ * screen reader too; F6 moves to it, and Undo is the next Tab.
+ * After a sign-up focus lands on its Flag's View in schedule, and after that
+ * on the first new session. Every chain ends on the Open to you title, outside the Flags, so focus
  * never rests on a Flag that is leaving or a row that is gone. Take session
  * and Sign up in the Calendar do what they do in the lists, and focus comes
  * back to the Calendar the same way.
@@ -185,29 +195,25 @@ const SessionsPageContent = ({
     // A button in the Flag with this id, by its name: an action by its text, the × by its label.
     const flagButton = (flagId, name) => [...(flags()?.querySelector(`[id="${flagId}"]`)?.querySelectorAll('button') ?? [])]
         .find((button) => (button.getAttribute('aria-label') ?? button.textContent) === name);
-    // The action of the row now in a taken one's place, in the table it was taken from.
+    // The row now in a taken one's place, in the table it was taken from.
     const focusInPlace = (next, from) => {
         const table = byTestId(TABLE_OF[from] ?? TABLE_OF.open);
-        return focusFirst(
-            buttonNamed(table, next && actionLabel(next)),
-            table?.querySelector('tbody button'),
-            openTitle(),
-        );
+        return focusFirst(placeOf(table, next), firstRow(table), openTitle());
     };
 
     const take = (row, { from = 'open' } = {}) => {
-        const { id, result, next } = session.take(row, { from });
-        focusAfterRender.current = result === 'taken'
-            ? () => focusFirst(flagButton(id, 'Undo'), openTitle())
-            : () => focusInPlace(next, from);
+        const { result, next } = session.take(row, { from });
+        // A row that leaves its table hands focus on by the table's own rule. One that stays has lost its button.
+        if (from !== 'open' && result === 'taken') focusAfterRender.current = () => focusInPlace(row, from);
+        else if (from === 'calendar') focusAfterRender.current = () => focusInPlace(next, from);
     };
 
     const undo = (flagId) => {
         const flag = session.undo(flagId);
         if (!flag) return;
         focusAfterRender.current = () => focusFirst(
-            buttonNamed(byTestId(TABLE_OF[flag.from]), actionLabel(flag.session)),
-            buttonNamed(byTestId(TABLE_OF.open), actionLabel(flag.session)),
+            placeOf(byTestId(TABLE_OF[flag.from]), flag.session),
+            placeOf(byTestId(TABLE_OF.open), flag.session),
             openTitle(),
         );
     };
@@ -222,7 +228,7 @@ const SessionsPageContent = ({
     // See Open to you closes the warning and lands on the first fill-in still open, or on the Open to you title.
     const seeOpen = (flagId) => {
         if (!session.dismiss(flagId)) return;
-        focusAfterRender.current = () => focusFirst(byTestId(TABLE_OF.open)?.querySelector('tbody button'), openTitle());
+        focusAfterRender.current = () => focusInPlace(null, 'open');
     };
 
     // The status of a row in the Schedule, whose tip says why there is nothing left to call off.
@@ -267,7 +273,7 @@ const SessionsPageContent = ({
             focusAfterRender.current = () => focusInPlace(next, signing.from);
         } else {
             const { opener, from } = signing;
-            focusAfterRender.current = () => focusFirst(opener?.isConnected ? opener : null, byTestId(TABLE_OF[from])?.querySelector('tbody button'), openTitle());
+            focusAfterRender.current = () => (opener?.isConnected ? focusFirst(opener) : focusInPlace(null, from));
         }
         setSigning({ ...signing, row: slot ?? signing.row, filled: slotFilled, open: false });
     };

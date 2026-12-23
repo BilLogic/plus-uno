@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import SectionMessage from './SectionMessage';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -44,6 +44,22 @@ describe('SectionMessage Component', () => {
             </SectionMessage>
         );
         expect(screen.getByRole('button', { name: 'Reschedule' })).toBeInTheDocument();
+    });
+
+    it('takes no second press on an action until its promise settles, and the other action still works', async () => {
+        let settle;
+        const onTake = vi.fn(() => new Promise((resolve) => { settle = resolve; }));
+        const onSee = vi.fn();
+        render(<SectionMessage actions={[{ text: 'Take', href: '#take', onClick: onTake }, { text: 'See', onClick: onSee }]}>Open</SectionMessage>);
+        const take = screen.getByRole('link', { name: 'Take' });
+        fireEvent.click(take);
+        expect(fireEvent.click(take), 'the link goes nowhere meanwhile').toBe(false);
+        expect(onTake).toHaveBeenCalledTimes(1);
+        fireEvent.click(screen.getByRole('button', { name: 'See' }));
+        expect(onSee).toHaveBeenCalledTimes(1);
+        await act(async () => settle());
+        fireEvent.click(take);
+        expect(onTake).toHaveBeenCalledTimes(2);
     });
 
     it('passes className and style to the outer presence slot', () => {

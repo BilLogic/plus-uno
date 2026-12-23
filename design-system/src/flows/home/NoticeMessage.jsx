@@ -26,7 +26,7 @@ const NoticeMessage = ({
                 href: resolved.actionHref || '#take-fillin',
                 onClick: (e) => {
                     e?.preventDefault?.();
-                    onAction?.(resolved);
+                    return onAction?.(resolved);
                 },
                 'data-agent-confirm': resolved.actionConfirm,
             },
@@ -68,7 +68,7 @@ NoticeMessage.propTypes = {
     ]),
     /** Called when the notice is dismissed. */
     onDismiss: PropTypes.func,
-    /** Called when the notice action is clicked. */
+    /** Called with the notice when its action is pressed. Return a promise and the action takes no other press until it settles. */
     onAction: PropTypes.func,
 };
 

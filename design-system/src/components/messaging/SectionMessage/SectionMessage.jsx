@@ -59,6 +59,8 @@ const SectionMessage = ({
     const reduced = useMotionReduced();
     const [show, setShow] = useState(true);
     const actionsRef = useRef(null);
+    // The actions whose promise has not settled yet, by their text.
+    const sending = useRef(new Set());
     const onDismissRef = useRef(onDismiss);
     onDismissRef.current = onDismiss;
     const handleExited = useCallback(() => {
@@ -67,6 +69,17 @@ const SectionMessage = ({
 
     const handleClose = () => {
         setShow(false);
+    };
+
+    const pressAction = (action) => (event) => {
+        if (sending.current.has(action.text)) {
+            event.preventDefault();
+            return;
+        }
+        const result = action.onClick?.(event);
+        if (typeof result?.then !== 'function') return;
+        sending.current.add(action.text);
+        result.then(undefined, reportError).then(() => sending.current.delete(action.text));
     };
 
     const sectionMessageAppearance = appearance || 'primary';
@@ -141,7 +154,7 @@ const SectionMessage = ({
                                                 className="plus-section-message-action"
                                                 href={action.href}
                                                 target={action.target}
-                                                onClick={action.onClick}
+                                                onClick={pressAction(action)}
                                                 data-agent-confirm={action['data-agent-confirm']}
                                             >
                                                 {action.text}
@@ -191,7 +204,7 @@ SectionMessage.propTypes = {
     children: PropTypes.node.isRequired,
     /** Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. */
     icon: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.node]),
-    /** Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. */
+    /** Link-button actions after the body, in the order given. Avoid more than two. While `onClick`'s promise runs, another press on that action does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({
         text: PropTypes.string.isRequired,
         href: PropTypes.string,

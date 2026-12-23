@@ -21,8 +21,9 @@ import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
  * the one primary, in the footer.
  *
  * It draws in place (`inline`), so Home stays inside its story canvas, and
- * covers the whole Frame, Sidebar included. Open, it focuses Add to LinkedIn;
- * Escape closes it, and focus goes back to Claim certificate.
+ * covers the whole Frame, Sidebar included. Open, it focuses Close,
+ * so pressing Enter again never shares; Escape closes it, and focus goes back
+ * to Claim certificate.
  *
  * Copy puts the link on the clipboard and says "Copied" once it is there;
  * until then its tooltip names the button.
@@ -75,7 +76,7 @@ const CertificateModal = ({
             footer={(
                 <FooterActions>
                     <Button text="Download" onClick={() => onDownload?.(certificate)} />
-                    <Button data-autofocus appearance="primary" text="Add to LinkedIn" onClick={() => onAddToLinkedIn?.(certificate)} />
+                    <Button appearance="primary" text="Add to LinkedIn" onClick={() => onAddToLinkedIn?.(certificate)} />
                 </FooterActions>
             )}
         >
