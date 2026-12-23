@@ -1102,18 +1102,22 @@ html[data-color-mode="dark"] .docs-story {
     color: var(--ds-text);
 }
 
-/* The "All props" fold under a playground: closed by default, a summary line the page's prose size. */
-.sbdocs .sb-ds-docs-all-props {
-    margin-block-start: var(--stack-md);
+/* A fold (DocsFold): its button, then what it holds. "Show all props" sits under its playground. */
+.sb-ds-docs-fold {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-md);
+    min-inline-size: 0;
 }
 
-.sbdocs .sb-ds-docs-all-props > summary {
-    font: var(--body-lg);
-    letter-spacing: var(--body-lg-tracking);
-    font-weight: var(--type-weight-medium);
-    color: var(--ds-text);
-    cursor: pointer;
-    margin-block-end: var(--stack-sm);
+.sb-ds-docs-fold__body {
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.sbdocs .sb-ds-docs-all-props {
+    margin-block-start: var(--stack-md);
 }
 
 .sbdocs .sb-ds-docs-props .docblock-argstable {

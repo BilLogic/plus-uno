@@ -247,16 +247,39 @@ export function repoPathOfGlobKey(key) {
  * @returns {{path: string, name: string, value: T} | null}
  */
 export function agentViewEntry(modules, entry) {
-  const path = generatedDocPathFor(entry);
-  if (!path) return null;
-  for (const [key, value] of Object.entries(modules || {})) {
-    if (repoPathOfGlobKey(key) !== path) continue;
+  const files = new Map(Object.entries(modules || {}).map(([key, value]) => [repoPathOfGlobKey(key), value]));
+  // A part in a folder inside its parent's (`Page/PageHeader/`) has its own file there.
+  const beside = typeof entry?.importPath === 'string' ? `${repoPath(entry.importPath).split('/').slice(0, -1).join('/')}/index.md` : null;
+  const path = files.has(beside) ? beside : generatedDocPathFor(entry);
+  if (path && files.has(path)) {
+    const value = files.get(path);
     const parts = path.split('/');
     const file = parts[parts.length - 1];
     const name = file === 'index.md' ? parts[parts.length - 2] : file.replace(/\.md$/, '');
     return { path, name, value };
   }
   return null;
+}
+
+/** The first cell of each row of a markdown table, without its backticks. */
+const firstCells = (table) => [...table.matchAll(/^\| `([^`]+)`/gm)].map((match) => match[1]);
+
+/**
+ * The body of a generated file's Props section: the table read from the
+ * component's propTypes, and its parts' tables under it.
+ *
+ * @param {string} text The generated file.
+ * @param {object} [propTypes] The propTypes of the component the page draws. When
+ *   given, the table has to be about that component: every prop in it is one of these.
+ * @returns {string | null}
+ */
+export function propsTableOf(text, propTypes) {
+  const section = String(text).split(/^## /m).find((part) => /^Props\s*\n/.test(part));
+  const body = section?.replace(/^Props\s*\n/, '').trim();
+  if (!body || !body.includes('|')) return null;
+  if (propTypes === undefined) return body;
+  const names = firstCells(body.split(/^#{3,} /m)[0]);
+  return names.length > 0 && names.every((name) => Object.hasOwn(propTypes, name)) ? body : null;
 }
 
 /**
