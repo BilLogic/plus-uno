@@ -225,6 +225,25 @@ describe('TimePicker keyboard and typing', () => {
             expect(onValueChange).not.toHaveBeenCalled();
         });
 
+        it.each([
+            ['Enter', (user) => user.keyboard('{Enter}'), (user) => user.keyboard('{Enter}')],
+            ['Enter, then a press', (user) => user.keyboard('{Enter}'), (user) => user.click(screen.getByRole('option', { name: '2:30 PM' }))],
+            ['the caret, then a press', (user, field) => user.click(field.closest('.plus-field').querySelector('.plus-select-caret')), (user) => user.click(screen.getByRole('option', { name: '2:30 PM' }))],
+        ])('refused, picking the time the field already has by %s clears it', async (_how, reopen, pick) => {
+            const user = userEvent.setup();
+            const onValueChange = vi.fn();
+            render(<Subject onValueChange={onValueChange} />);
+            const field = screen.getByRole('combobox', { name: 'Time' });
+            await user.click(field);
+            await user.keyboard('99:99{Enter}');
+            await reopen(user, field);
+            expect(highlighted(field)).toHaveTextContent(/^2:30 PM$/);
+            await pick(user);
+            expect(field).toHaveValue('2:30 PM');
+            expect(field).not.toHaveAttribute('aria-invalid');
+            expect(onValueChange).not.toHaveBeenCalled();
+        });
+
         it('a refused Create row keeps the text, and picking the saved time again clears it', async () => {
             const user = userEvent.setup();
             render(<Subject />);
@@ -239,6 +258,45 @@ describe('TimePicker keyboard and typing', () => {
             expect(field).toHaveValue('2:30 PM');
             expect(field).not.toHaveAttribute('aria-invalid');
         });
+    });
+
+    describe('with an input method', () => {
+        /** Writes `text` after what the field holds, as an input method does: the last input, then the end. */
+        const compose = (field, text) => {
+            const before = field.value;
+            fireEvent.compositionStart(field);
+            [...text].forEach((_letter, i) => {
+                fireEvent.input(field, { target: { value: before + text.slice(0, i + 1) }, isComposing: true });
+            });
+            fireEvent.compositionEnd(field, { data: text });
+        };
+
+        it.each([
+            ['', '2:30', '02:30 AM', '2:30 AM'],
+            ['2:30 ', 'pm', '02:30 PM', '2:30 PM'],
+        ])('after %j, composing %s and Enter saves %s', async (typed, composed, saved, row) => {
+            const { user, onValueChange, field } = setup();
+            await user.click(field);
+            if (typed) await user.keyboard(typed);
+            await act(async () => compose(field, composed));
+            expect(highlighted(field)).toHaveTextContent(new RegExp(`^${row}$`));
+            await user.keyboard('{Enter}');
+            expect(onValueChange.mock.calls).toEqual([[saved]]);
+        });
+    });
+
+    it.each(['disabled', 'readOnly'])('turning %s while someone types goes back to the saved time', async (prop) => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const { rerender } = render(<TimePicker aria-label="Time" value="14:30" onValueChange={onValueChange} />);
+        const field = () => screen.getByRole('combobox', { name: 'Time' });
+        await user.click(field());
+        await user.keyboard('9:3');
+        rerender(<TimePicker aria-label="Time" value="14:30" onValueChange={onValueChange} {...{ [prop]: true }} />);
+        if (prop === 'disabled') expect(field()).toHaveValue('2:30 PM');
+        rerender(<TimePicker aria-label="Time" value="14:30" onValueChange={onValueChange} />);
+        expect(field()).toHaveValue('2:30 PM');
+        expect(onValueChange).not.toHaveBeenCalled();
     });
 
     it('a list the page opens and closes itself keeps a refused text', async () => {

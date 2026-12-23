@@ -229,8 +229,8 @@ Enter and leaving the field both save what the text means, never a row that only
 </DocsTable>
 
 - **A chosen row wins.** Clicking a row picks it. So does moving to it with the arrow keys and then pressing Enter or leaving the field.
-- **Escape drops the typed text** and brings back the time the field had.
-- **Text that is not a time**, such as `99:99` or `2:3`, is not saved. It stays in the field with "Enter a time, like 2:30 PM" under it, and the last saved time stays the value. The message goes when the person types again or picks a time.
+- **Escape with the list open drops the typed text** and brings back the time the field had. With the list closed, Escape leaves the field alone, so in a `Modal` it closes the `Modal`.
+- **Text that is not a time**, such as `99:99` or `2:3`, is not saved. It stays in the field with "Enter a time, like 2:30 PM" under it, and the last saved time stays the value. The message goes when the person types again, picks a time, or opens the list and presses Escape.
 - **With `timeIsEditable={false}`**, only a time in the list is saved. Any other text gets "Choose a time from the list".
 
 ### Show a set time as read-only, not disabled.

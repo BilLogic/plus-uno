@@ -216,9 +216,10 @@ const Select = ({
     const [fieldEl, setFieldEl] = useState(null);
 
     // ui-sdk highlights the first match as the text changes; the row the text means takes its place, or none does.
+    // It does so again when an input method finishes a word, which leaves the text as it was.
     useLayoutEffect(() => {
         if (shown && (meantRow !== null || readsPastRows)) controller.highlight(meantRow);
-    }, [controller, shown, typed, meantRow, readsPastRows]);
+    }, [controller, shown, typed, composing, meantRow, readsPastRows]);
 
     const insideWidget = (node) => Boolean(node) && (
         fieldEl?.closest('.plus-select-wrapper')?.contains(node) || layer.surfaceNode?.contains(node)
@@ -322,6 +323,12 @@ const Select = ({
 
     // The close that followed the refusal is over: the next one ends the text as any other does.
     useEffect(() => { refusing.current = false; }, [refusal]);
+
+    // A field turned off while someone types goes back to its value: nothing can save the text now.
+    useEffect(() => {
+        if (readTyped && !live) endTyping();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [live]);
 
     // A pick, or a value set from outside, answers a refused text.
     useEffect(() => {
