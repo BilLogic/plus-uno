@@ -446,7 +446,7 @@ async function probeChat({ page, url, brief, pace, rec, shot }) {
   await openFresh(page, url, { pace, rec });
   const button = await page.getByRole('button', { name: opener }).first().elementHandle({ timeout: pace.draws }).catch(() => null);
   const all = (why) => { for (const id of CHAT_CHECKS) if (!rec.checks[id]) rec.check(id, false, why); };
-  if (!button) return all(`no "${opener}" button`);
+  if (!button) return all(`no "${opener}" button; the page shows ${await showing(page)}`);
   if (!(await tabTo(page, button))) return all(`Tab never reached "${opener}"`);
   await page.keyboard.press('Enter');
   const boxes = page.locator('textarea:visible, [role=textbox]:visible, [contenteditable=true]:visible, input[type=text]:visible, input:not([type]):visible');
