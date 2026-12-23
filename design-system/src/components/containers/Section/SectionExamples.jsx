@@ -27,6 +27,7 @@ import {
     PanelUpAction,
     Section,
     usePanelControl,
+    useBlockedSubmit,
 } from '@/components';
 
 /**
@@ -215,18 +216,19 @@ const contactFields = (
 const GuardianFields = () => {
     const [name, setName] = useState('');
     const [error, setError] = useState(null);
-    const input = useRef(null);
+    const form = useRef(null);
+    const { showFirstField } = useBlockedSubmit(form);
     const check = (value) => (value.trim() ? null : 'Enter the guardian’s name.');
     const submit = (event) => {
         event.preventDefault();
         const problem = check(name);
         setError(problem);
-        if (problem) input.current?.focus();
+        if (problem) showFirstField();
     };
     return (
-        <form noValidate onSubmit={submit}>
+        <form ref={form} noValidate onSubmit={submit}>
             <Fieldset legend="Guardian details">
-                <TextField label="Guardian name" labelMarker="required" value={name} inputRef={input} required
+                <TextField label="Guardian name" labelMarker="required" value={name} required
                     autoComplete="name" invalid={Boolean(error)} errorMessage={error}
                     onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
                     onBlur={() => setError(check(name))} />

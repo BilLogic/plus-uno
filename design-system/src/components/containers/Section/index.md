@@ -16,7 +16,7 @@ Also asked as: page section, section header, card group, block, region.
 
 **Source:** `design-system/src/components/containers/Section/Section.jsx`
 
-**Stories:** `design-system/src/components/containers/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
+**Stories:** `design-system/src/components/containers/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, DetailLifts, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
 
 **Storybook page:** `design-system/src/components/containers/Section/Section.mdx`
 
@@ -230,7 +230,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `--section-stack-md` | Header to body; body to footer. |
 | `--section-stack-lg` | Between subsections. |
 | `--section-min-width-main`, `--section-min-width-side` | The main and side columns of a split. |
-| `--card-pad`, `--card-radius` | The detail, which is a sunken Card, on `--ds-surface-sunken`. |
+| `--card-pad`, `--card-radius` | The detail, which is a sunken Card, on `--ds-surface-sunken`. Pointing at its row lifts it as a clickable Card lifts: `--ds-surface-raised` with `--ds-shadow-raised`, and `--ds-surface-raised-pressed` while pressed. |
 | `--heading-md`, `--heading-sm` | A Section title (20) and a subsection title (16). |
 | `--body-default` | The description under the title: 14. |
 
@@ -301,7 +301,7 @@ Events: `onClearAll`, `onOpenFilters`, `onDetailOpenChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--card-stack-md` · `--control-md` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--grid-gutter` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--inline-md` · `--section-min-width-main` · `--section-min-width-side` · `--section-stack-lg` · `--section-stack-md` · `--section-stack-sm` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--card-stack-md` · `--control-md` · `--ds-icon-subtle` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--grid-gutter` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--inline-md` · `--section-min-width-main` · `--section-min-width-side` · `--section-stack-lg` · `--section-stack-md` · `--section-stack-sm` · `--stack-sm`
 
 From `design-system/src/components/containers/Section/Section.scss`. Override these through the token layer, never with a literal.
 
