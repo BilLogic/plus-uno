@@ -117,9 +117,11 @@ const run = async ({ random, script }, steps) => {
         // The message stays until the person closes it, so each is checked as it comes.
         const lost = failuresIn(hook.lost);
         const said = announce.mock.calls.splice(0).flatMap(([text]) => failuresIn(text));
-        [...hook.lost.matchAll(/Changes for ([a-z, ]+) may not have saved/g)].flatMap(([, list]) => list.split(', ')).forEach((id) => {
+        [...hook.unsure.matchAll(/Changes for ([a-z, ]+) may not have saved/g)].flatMap(([, list]) => list.split(', ')).forEach((id) => {
             expect(calls.some((call) => call.id === id), `said ${id} may not have saved, though that is known`).toBe(true);
         });
+        // A second save of a record could overtake the first.
+        hook.left.forEach(({ record }) => expect(calls.some((call) => call.id === record), `${record} is up for review while a save of it is on its way`).toBe(false));
         [...said, ...lost.filter((key) => !lastLost.includes(key))].forEach((key) => {
             expect(owed.has(key) || may.has(key), `said "Could not ${key}", which is not so`).toBe(true);
             // It may be said again for as long as it is so.
@@ -231,7 +233,12 @@ const run = async ({ random, script }, steps) => {
             const undos = kept.map((change) => ({ id: change.record, mark: change.from, verb: 'undo', from: change.to, since: keptAt[change.record], pressedAt: clock + 1, isNeeded: isSaved.has(change.record) && !calls.some((call) => call.id === change.record && call.verb === 'undo') }));
             return press('undo saved', 'result', undos, () => { decided(kept); hook.undoSaved(); });
         },
-        'got it': () => hook.lost && press('got it', 'note', [], () => { failuresIn(hook.lost).forEach((key) => may.delete(key)); calls.forEach((call) => { call.isKnownLate ||= hook.lost.includes('may not'); }); hook.dismissLost(); }),
+        'got it': () => (hook.lost || hook.unsure) && press('got it', 'note', [], () => {
+            failuresIn(hook.lost).forEach((key) => may.delete(key));
+            calls.forEach((call) => { call.isKnownLate ||= hook.unsure !== ''; });
+            hook.dismissLost();
+            hook.dismissUnsure();
+        }),
         edit: (id = any(page.ids), mark = any([...VALUES, null].filter((value) => value !== shown(id)))) => {
             return step(`edit ${id} to ${mark}`, true, () => {
                 page.setIsMenuOpen(false);
@@ -262,7 +269,7 @@ const run = async ({ random, script }, steps) => {
         shows: () => unshown.length > 0 && showNext(),
         lands: (id) => calls.length > 0 && answer(id ? calls.find((call) => call.id === id) : any(calls), false),
         fails: (id) => calls.length > 0 && answer(id ? calls.find((call) => call.id === id) : any(calls), true),
-        time: () => wait(any([200, 600, 600, 2400, 2400, 2400, 21000])),
+        time: (ms = any([200, 600, 600, 2400, 2400, 2400, 21000])) => wait(ms),
         // One long step: a result may time out and the next plan show within it.
         'half a minute': () => step('half a minute', true, () => vi.advanceTimersByTime(31000)),
         type: () => step('type', true, () => {
@@ -297,7 +304,7 @@ const run = async ({ random, script }, steps) => {
     if (!script && calls.length > 0 && random() < 0.5) {
         await does.free();
         await does['half a minute']();
-        calls.filter((call) => !call.isKnownLate).forEach(({ id }) => expect(hook.lost, `${id} hangs and nobody said so`).toMatch(new RegExp(`Changes for [a-z, ]*${id}[a-z, ]* may not have saved`)));
+        calls.filter((call) => !call.isKnownLate).forEach(({ id }) => expect(hook.unsure, `${id} hangs and nobody said so`).toMatch(new RegExp(`Changes for [a-z, ]*${id}[a-z, ]* may not have saved`)));
         if (hook.canUndo) await does.close();
         await wait(800);
         expect(hook.isWaiting, 'a plan still waits behind a save that hangs').toBe(false);
@@ -350,6 +357,10 @@ it.each([
     ]],
     ['a plan does not replace a result while its Undo still shows, though an edit has left nothing to undo', [
         ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['lands', 'ana'], ['undo', 'ben'], ['type'], ['edit', 'ana', 'B'], ['free'], ['propose', { ben: 'A', cleo: 'A' }],
+    ]],
+    ['a plan already waiting when a save of the same record hangs shows without that record', [
+        ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['undo', 'ben'], ['close'], ['propose', { ana: 'B', cleo: 'A' }],
+        ['half a minute'], ['time', 600], ['keep', 'cleo'],
     ]],
     ['a save that hangs and then fails is reported, even once a later plan has shown', [
         ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['undo', 'ben'], ['half a minute'], ['propose', { ben: 'A', cleo: 'A' }], ['fails', 'ana'],

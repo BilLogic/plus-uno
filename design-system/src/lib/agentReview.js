@@ -327,7 +327,8 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 });
             },
             /** Clears the failures that came after a review had closed. */
-            dismissLost: () => setLost([]),
+            dismissLost: () => setLost((all) => all.filter(({ verb }) => verb === 'late')),
+            dismissUnsure: () => setLost((all) => all.filter(({ verb }) => verb !== 'late')),
             propose: (given) => {
                 if (truth.current?.changes.some(isOpen)) throw new Error('A person is already reviewing a plan. Wait until they finish.');
                 if (waiting.current) throw new Error('A plan is already waiting for the person. Wait until they have answered it.');
@@ -382,6 +383,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     const toCheck = left.length - routine.length;
     const isFinished = plan !== null && !isReviewing;
     const saved = count(changes, 'kept');
+    const lostBy = (verb) => lost.filter((each) => each.verb === verb).map(({ name }) => name).join(', ');
     const valueOf = (change) => valueIn(records[change.record], change.field);
     return {
         ...actions,
@@ -401,11 +403,12 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         canUndo: canUndo(plan),
         /** Why an agent may not close the view: the person is not done with it. Null when they are. */
         heldBecause: isReviewing ? 'A person is reviewing changes here.' : (canUndo(plan) ? 'A person can still undo changes here.' : null),
-        /** "Could not save Ana Reyes", for saves that failed after their review had closed, and "Changes for Ana Reyes may not have saved" while one hangs. */
-        lost: ['save', 'undo', 'late'].map((verb) => [verb, lost.filter((each) => each.verb === verb).map(({ name }) => name).join(', ')])
-            .filter(([, who]) => who).map(([verb, who]) => (verb === 'late' ? `Changes for ${who} may not have saved` : `Could not ${verb} ${who}`)).join('. '),
-        /** Some of `lost` is still unknown, so the page may show a value that was not saved. */
-        isUnsure: lost.some(({ verb }) => verb === 'late'),
+        /** "Could not save Ana Reyes", for saves that failed after their review had closed. */
+        lost: ['save', 'undo'].map((verb) => [verb, lostBy(verb)]).filter(([, who]) => who).map(([verb, who]) => `Could not ${verb} ${who}`).join('. '),
+        /** "Changes for Ana Reyes may not have saved", while a save hangs. */
+        unsure: lostBy('late') && `Changes for ${lostBy('late')} may not have saved`,
+        /** An Undo waits behind a save that hangs, and leaving the page would drop it. */
+        isUndoHeld: [...sending.current.values()].some(({ late, isUndoWaiting }) => late && isUndoWaiting),
         title: titleOf({ changes, left, routine, assistant }),
         toCheck,
         /** For every change still open: gone once one is left, which has its own Undo. */

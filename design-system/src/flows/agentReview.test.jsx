@@ -1031,13 +1031,29 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await user.click(button('Keep Absent for Ben Okafor'));
         expect(screen.queryByText(/may not have saved/)).toBeNull();
         expect(await screen.findByText('Changes for Ben Okafor may not have saved', {}, { timeout: 3000 })).toBeInTheDocument();
-        expect(screen.getByText('Reload the page to see what is saved.')).toBeInTheDocument();
+        expect(screen.getByText('Finish this review, then reload the page.')).toBeInTheDocument();
         await user.click(button('Undo the other 3'));
+        expect(screen.getByText(/^Finish this review/), 'its Undo is still on offer').toBeInTheDocument();
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        expect(screen.getByText('Keep this page open. Your Undo is waiting.')).toBeInTheDocument();
         const refused = await propose(agent, NEXT);
         expect(JSON.stringify(refused)).toMatch(/has not finished for Ben Okafor/);
         await act(async () => { answers[0](); });
         await waitFor(() => expect(screen.queryByText(/may not have saved/)).toBeNull());
+        timer.mockRestore();
+    });
+
+    it('a save that hangs once the review is closed says to reload, and one that failed keeps its own Flag', async () => {
+        const wait = window.setTimeout;
+        const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => wait(run, ms === 30000 ? 1000 : ms, ...args));
+        const fails = {};
+        const { user } = await keepSome({ server: (id) => new Promise((_, reject) => { fails[id] = reject; }) });
+        await closeIt(user);
+        await act(async () => { fails.dev(new Error('offline')); });
+        expect(await screen.findByText('Changes for Ana Reyes may not have saved', {}, { timeout: 3000 })).toBeInTheDocument();
+        expect(screen.getByText('Reload the page to see what’s saved.')).toBeInTheDocument();
+        expect(screen.getByText('Could not save Dev Patel').closest('.plus-flag')).toHaveClass('plus-flag--error');
+        expect(screen.getByText(/may not have saved/).closest('.plus-flag')).toHaveClass('plus-flag--warning');
         timer.mockRestore();
     });
 
