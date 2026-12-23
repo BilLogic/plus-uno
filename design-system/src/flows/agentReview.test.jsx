@@ -1289,6 +1289,7 @@ describe('a review in a table that may not fit the screen', () => {
         await user.click(button('Undo Late for Cleo Tran'));
         await turn(390);
         await waitFor(() => expect(views()).toEqual([false, true]));
+        await hears('Moved to a list. 2 left.');
         expect(screen.queryByRole('button', { name: /^(Keep|Undo) .* for (Ben Okafor|Cleo Tran)$/ })).toBeNull();
         await turn(1024);
         await pause(700);

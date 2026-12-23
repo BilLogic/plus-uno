@@ -209,15 +209,17 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         const isNew = next?.id !== was?.id;
         const left = next?.changes.filter(isOpen) ?? [];
         const news = !next || isNew || next.isUndone ? '' : newsOf(was.changes, next.changes);
+        // The table's buttons go, and focus may stay where it was, so nothing else would say it.
+        const moved = next && !isNew && next.view !== was.view ? 'Moved to a list.' : '';
         if (next && next.view !== was?.view) next.takesFocus = Boolean(press) || isFocusNowhere();
         drawn.current = next;
         setPlan(next);
         if (!next) goTo.current = { id: was.view === 'list' ? 'panel' : 'page', onlyIfLost: true };
-        else if (press || say || news || isNew) {
+        else if (press || say || news || moved || isNew) {
             if (isNew) announce(`${plural(left.length)} from ${assistant} to check. Nothing is saved yet.`);
             else if (!next.isUndone) {
                 undoSaid.current = undoNewsOf(next);
-                announce([news, say, left.length ? `${left.length} left.` : resultOf(next.changes)].filter(Boolean).join(' '));
+                announce([moved, news, say, left.length ? `${left.length} left.` : resultOf(next.changes)].filter(Boolean).join(' '));
             }
             const at = next.changes.findIndex((change) => change.id === press?.from);
             const to = left.find((change) => next.changes.indexOf(change) > at) ?? left[0];
@@ -378,11 +380,6 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             else finish();
         };
         const clear = () => { truth.current = null; draw(); };
-        const close = () => end({}, () => {
-            const changes = truth.current?.changes ?? [];
-            if (changes.some(isOpen) && count(changes, 'kept')) leave(() => true, { press: {} });
-            else clear();
-        });
 
         return {
             keep: (change) => keep(({ id }) => id === change.id, () => `Kept ${change.to} for ${change.name}.`, change.id),
@@ -390,9 +387,11 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             keepRoutine: () => keep((change) => !change.needsLook, (kept) => `Kept ${routineWords(kept)}.`),
             undoAll: () => leave(() => true, { press: {} }),
             /** Leaves the rest as it was. The result stays while there is something to undo, until it is closed too. */
-            close,
-            /** Closes a result whose message has gone. A plan that came as it went stays open. */
-            closeResult: () => { if (!truth.current?.changes.some(isOpen)) close(); },
+            close: () => end({}, () => {
+                const changes = truth.current?.changes ?? [];
+                if (changes.some(isOpen) && count(changes, 'kept')) leave(() => true, { press: {} });
+                else clear();
+            }),
             /** Nobody pressed anything for a while: an open review ends, and a finished one closes. */
             timeOut: () => {
                 const changes = truth.current?.changes ?? [];

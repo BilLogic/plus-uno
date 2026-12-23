@@ -152,7 +152,7 @@ const ReviewResult = ({ review }) => (
             role="presentation"
             appearance={review.saved > 0 ? 'success' : 'secondary'}
             dismissible={review.view === 'table'}
-            onDismiss={review.closeResult}
+            onDismiss={review.close}
             actions={review.canUndo ? [{ text: 'Undo', onClick: review.undoSaved }] : undefined}
         >
             {review.result}
