@@ -1,3 +1,5 @@
+import { STEP_OFF_TEXT, openStepIds } from '../../shared/openSteps.js';
+
 /** The id of the first step, which shows the module's cover and what it covers. */
 export const COVER_STEP_ID = 'before-you-start';
 
@@ -37,19 +39,25 @@ export const stepsOf = (module) => [
 
 /**
  * The Sidebar rows for a module's steps: one row for each id (a quiz's steps
- * share one row), ticked once every step under it is in `done`, and upcoming
- * steps disabled.
+ * share one row), ticked once every step under it is in `done`. A row is off
+ * while every step under it is past the tutor's answers, `current` being the
+ * step they are on; upcoming steps are always off.
  */
-export const rows = (steps, done) => {
+export const rows = (steps, done, current) => {
     const rowOf = (step) => step.rowId ?? step.id;
+    const openIds = openStepIds(steps.map((step) => step.id), done, current);
+    const offText = (step) => {
+        if (step.kind === 'upcoming') return 'Opens after the reading';
+        return steps.some((other) => rowOf(other) === rowOf(step) && openIds.has(other.id)) ? undefined : STEP_OFF_TEXT;
+    };
     return steps
         .filter((step, at) => steps.findIndex((other) => rowOf(other) === rowOf(step)) === at)
         .map((step) => ({
             id: rowOf(step),
             text: step.title,
             done: steps.filter((other) => rowOf(other) === rowOf(step)).every((other) => done.includes(other.id)),
-            disabled: step.kind === 'upcoming',
-            disabledText: step.kind === 'upcoming' ? 'Opens after the reading' : undefined,
+            disabled: Boolean(offText(step)),
+            disabledText: offText(step),
         }));
 };
 
