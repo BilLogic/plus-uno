@@ -16,6 +16,9 @@ import './TreeTable.scss';
 
 const classes = (...names) => names.filter(Boolean).join(' ');
 
+/** The row's name, when its first cell is plain text. */
+const nameOf = (item) => (typeof item.cells[0]?.content === 'string' ? item.cells[0].content : '');
+
 const without = (set, id) => new Set([...set].filter((item) => item !== id));
 
 /** A press on one of these inside a row is the control's own, never the row's. */
@@ -132,8 +135,7 @@ const TreeTable = ({
             setLoaded((prev) => ({ ...prev, [item.id]: children || [] }));
         }, () => {
             setFailed((prev) => new Set(prev).add(item.id));
-            const name = item.cells[0]?.content;
-            announce(`Couldn't load${typeof name === 'string' ? ` ${name}` : ''}. Press Right Arrow to try again.`);
+            announce(`Couldn't load${nameOf(item) ? ` ${nameOf(item)}` : ''}. Press Right Arrow to try again.`);
         }).finally(() => {
             inFlight.current.delete(item.id);
             setLoading((prev) => without(prev, item.id));
@@ -150,19 +152,21 @@ const TreeTable = ({
             .filter((row) => row.expanded && !row.failed && childrenOf(row.item) === undefined)
             .forEach((row) => load(row.item));
     });
-    const askAgain = (...ids) => setFailed((prev) => ids.reduce(without, prev));
+    const askAgain = (id) => setFailed((prev) => without(prev, id));
+    // A row that closed asks again when it opens again.
+    useEffect(() => {
+        [...failed].filter((id) => !expanded.includes(id)).forEach(askAgain);
+    }, [failed, expanded]);
 
     // The behavior works in string ids; the page gets its own ids back.
     const idMap = new Map([...treeRows.map((row) => row.item.id), ...expanded].map((id) => [String(id), id]));
 
     // The page hears the request first; the table keeps its own state unless the page cancels it.
-    // A row that failed to load asks again when it opens again.
     const onExpandedRequest = (ids, details) => {
         const next = ids.map((id) => idMap.get(id) ?? id);
         if (onExpandedChange) onExpandedChange(next, details);
         if (details.canceled) return;
         if (!controlled) setOwnExpanded(next);
-        askAgain(...next.filter((id) => !expanded.includes(id)));
     };
 
     const handle = usePrimitive(treeTable, {
@@ -245,6 +249,7 @@ const TreeTable = ({
                                                     appearance="subtle"
                                                     spacing="compact"
                                                     tabIndex={-1}
+                                                    aria-label={nameOf(row.item) ? `Try again, ${nameOf(row.item)}` : undefined}
                                                     onMouseDown={pressKeepsFocus}
                                                     onClick={() => {
                                                         api.roving.focus(String(row.item.id));

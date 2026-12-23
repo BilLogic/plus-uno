@@ -233,7 +233,7 @@ describe('TreeTable keyboard (treegrid row focus)', () => {
 });
 
 describe('TreeTable loading that cannot finish', () => {
-    const retry = () => screen.findByRole('button', { name: 'Try again' });
+    const retry = () => screen.findByRole('button', { name: 'Try again, Roosevelt K-8' });
     const roosevelt = () => row('Roosevelt K-8');
     const chevron = () => roosevelt().querySelector('.plus-tree-table-toggle');
     const failing = () => vi.fn(() => Promise.reject(new Error('offline')));
@@ -260,7 +260,7 @@ describe('TreeTable loading that cannot finish', () => {
         fireEvent.click(await retry());
         expect(roosevelt()).toHaveFocus();
         expect(await screen.findByText('Grade 5')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Try again, Roosevelt K-8' })).toBeNull();
         expect(roosevelt()).not.toHaveAccessibleDescription();
     });
 
@@ -269,6 +269,17 @@ describe('TreeTable loading that cannot finish', () => {
         render(<React.StrictMode><TreeTable head={head} items={items} loadChildren={loadChildren} {...props} /></React.StrictMode>);
         expect(await screen.findByText('Grade 5')).toBeInTheDocument();
         expect(loadChildren).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks again when the page closes and opens a row that failed', async () => {
+        const loadChildren = failing();
+        const table = (expanded) => <TreeTable head={head} items={items} loadChildren={loadChildren} expanded={expanded} />;
+        const { rerender } = render(table(['roosevelt']));
+        await retry();
+        rerender(table([]));
+        rerender(table(['roosevelt']));
+        expect(loadChildren).toHaveBeenCalledTimes(2);
+        await retry();
     });
 
     it('says so when loadChildren throws, and an agent can ask again', async () => {

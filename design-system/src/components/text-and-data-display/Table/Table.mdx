@@ -352,7 +352,7 @@ Use a Dynamic table when people act on the rows.
 
 <ComponentExample of={DynamicTableStories.Selection} title="Selection" description={<>A checkbox column as wide as the row is tall, with select-all in the head. While rows are selected, the head row becomes the bulk bar: select-all, mixed while only some rows are selected, then the count and up to three <code>bulkActions</code> at the start, with an overflow menu for the rest. There is no Clear; the checkboxes clear the selection and the head row comes back. The Section header stays put.</>} />
 
-A selected row that leaves the table, removed or hidden by a search or a filter, stops counting. `onSelectionChange` hears the keys that are left, the bulk bar closes when there are none, and a row that comes back is not selected. The selection waits while rows load. With `totalRows` the table holds one page and can't tell which rows are gone, so the screen drops those keys itself.
+A selected row that leaves the table, removed or hidden by a search or a filter, stops counting. `onSelectionChange` hears the keys that are left, the bulk bar closes when there are none, and a row that comes back is not selected. A screen that brings choices back, across views for example, keeps those keys itself and passes only the ones in its list. The selection waits while rows load. With `totalRows` the table holds one page and can't tell which rows are gone, so the screen drops those keys itself.
 
 With more than 100 rows on one page the checkboxes change without their fade, so Select all answers at once.
 
@@ -419,6 +419,8 @@ Use a Tree table when rows nest under a parent.
 ### Tree table children that did not load
 
 <ComponentExample of={TreeTableStories.LoadFails} description={<>When <code>loadChildren</code> fails, the row under the parent says "Couldn’t load." with Try again. Right on the parent asks again too, and so does closing and opening it.</>} />
+
+Closing a parent takes its rows off the page, so a control in a nested row needs its value held by the screen.
 
 ### Tree table keyboard
 

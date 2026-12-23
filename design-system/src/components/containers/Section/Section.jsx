@@ -630,6 +630,7 @@ Section.propTypes = {
      */
     footer: PropTypes.node,
     /** Inline expand content that opens in place inside the Section and pushes the content below it down
+     * Closing keeps what was typed inside; give it the record's `key` when it can show another record.
      * @ds-context Used in: Section.detail (ds guide section)
      */
     detail: PropTypes.node,

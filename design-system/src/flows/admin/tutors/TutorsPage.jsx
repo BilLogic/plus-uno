@@ -300,7 +300,9 @@ export const TutorsPageBody = ({
     const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
     const keptRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
-    const handleSelectionChange = (nextKeys) => {
+    // The table hears and reports only the tutors in this list; the rest of the choice stays with it.
+    const handleSelectionChange = (listKeys) => {
+        const nextKeys = [...keptRowKeys.filter((id) => !selectedRowKeys.includes(id)), ...listKeys];
         if (!isSelectionControlled) {
             setOwnSelectedRowKeys(nextKeys);
         }
@@ -461,7 +463,7 @@ export const TutorsPageBody = ({
         });
     }, [baseTutors, search, filters, currentView]);
 
-    // A choice made in another view is kept, but only tutors in this list are counted or acted on.
+    // A choice hidden by a view, a search or a filter is kept, but only tutors in this list are counted or acted on.
     const selectedRowKeys = keptRowKeys.filter((id) => filteredTutors.some((t) => t.id === id));
 
     const bulkActions = [

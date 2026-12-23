@@ -744,9 +744,19 @@ describe('DynamicTable keyboard and selection', () => {
             const props = { defaultSelectedRowKeys: ['Lena Park', 'Ava Thompson'], onSelectionChange };
             const { rerender } = render(table(props));
             rerender(table({ ...props, rows: [], isLoading: true }));
+            expect(count(), 'the bar stays while they load').toBe('2 selected');
             rerender(table({ ...props, rows: [], state: 'error' }));
             expect(onSelectionChange).not.toHaveBeenCalled();
             rerender(table({ ...props, rows: without('Ava Thompson') }));
+            expect(count()).toBe('1 selected');
+            expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park'], expect.anything());
+        });
+
+        it('never reports a key that is not in the table', () => {
+            const onSelectionChange = vi.fn();
+            render(table({ defaultSelectedRowKeys: ['Nobody'], onSelectionChange }));
+            expect(count()).toBeUndefined();
+            fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 5' }));
             expect(count()).toBe('1 selected');
             expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park'], expect.anything());
         });

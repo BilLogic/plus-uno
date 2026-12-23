@@ -234,8 +234,10 @@ const DynamicTable = ({
     const selectionControlled = selectedProp !== undefined;
     const [ownSelection, setOwnSelection] = useState(defaultSelectedRowKeys);
     const askedSelection = selectionControlled ? selectedProp : ownSelection;
-    // A key counts only while its row is in the table. One page of a server's rows can't say what left.
-    const presentKeys = serverPaged ? null : new Set(sorted.map(rowKey));
+    const bodyState = deriveState(state, isLoading, rows.length);
+    const isWaiting = isLoading || bodyState === 'loading' || bodyState === 'refreshing';
+    // A key counts only while its row is in the table. Rows on their way, or one page of a server's rows, can't say what left.
+    const presentKeys = serverPaged || isWaiting ? null : new Set(sorted.map(rowKey));
     const selected = presentKeys ? askedSelection.filter((key) => presentKeys.has(key)) : askedSelection;
     const selectedSet = new Set(selected);
     const isSelected = (key) => selectedSet.has(key);
@@ -260,7 +262,7 @@ const DynamicTable = ({
 
     // The page hears each change first; the table keeps its own state unless the page cancels it.
     const onSelectedChange = (keys, details) => {
-        const next = keys.map(originalKey);
+        const next = keys.map(originalKey).filter((key) => !presentKeys || presentKeys.has(key));
         if (onSelectionChange) onSelectionChange(next, details);
         if (!selectionControlled && !details.canceled) setOwnSelection(next);
     };
@@ -287,8 +289,6 @@ const DynamicTable = ({
         if (selectedCount > 0) announce(`${selectedCount} selected`);
     }, [selectedCount]);
 
-    const bodyState = deriveState(state, isLoading, rows.length);
-
     const handle = usePrimitive(dynamicTable, {
         selectable: isSelectable,
         rowKeys: visibleKeys.map(String),
@@ -307,11 +307,10 @@ const DynamicTable = ({
     });
     const { api } = handle;
 
-    // Rows that are loading or failed to load have not left, so the keys wait for them.
-    const awaitsRows = isLoading || ['loading', 'refreshing', 'error'].includes(bodyState);
     const lastPresentKeys = useRef(presentKeys);
     useEffect(() => {
-        if (awaitsRows) return;
+        // Rows that are loading or failed to load have not left, so the keys wait for them.
+        if (isWaiting || bodyState === 'error') return;
         const before = lastPresentKeys.current;
         lastPresentKeys.current = presentKeys;
         if (!isSelectable || !before || !presentKeys) return;

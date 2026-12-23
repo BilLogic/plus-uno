@@ -9,9 +9,6 @@ const PRESSES = {
     touch: (trigger) => userEvent.pointer({ keys: '[TouchA]', target: trigger }),
 };
 
-/** Past the end of the closing motion: opened again before that, even contents that were about to go are still there. */
-const SETTLED_MS = 600;
-
 /**
  * Types in a field behind a disclosure, then closes and opens it by mouse,
  * keyboard and touch: the words are there each time, and out of reach while it
@@ -28,7 +25,8 @@ export const expectKeepsTypedWords = async (canvasElement, { trigger: name, fiel
         await expect(trigger, `${way}: closed`).toHaveAttribute('aria-expanded', 'false');
         await waitFor(() => expect(field(), `${way}: closed, the field is out of sight`).not.toBeVisible());
         await expect(canvas.queryByRole('textbox'), `${way}: and out of reach`).toBeNull();
-        await new Promise((done) => { setTimeout(done, SETTLED_MS); });
+        // Opened again before the closing motion ends, even contents that were about to go are still there.
+        await waitFor(() => expect(field().closest('[hidden]'), `${way}: done closing`).not.toBeNull());
         await press(trigger);
         await expect(trigger, `${way}: open again`).toHaveAttribute('aria-expanded', 'true');
         await waitFor(() => expect(field()).toBeVisible());

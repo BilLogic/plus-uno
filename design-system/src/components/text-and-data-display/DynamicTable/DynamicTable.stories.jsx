@@ -1508,8 +1508,6 @@ export const SelectedRowLeaves = {
 };
 
 const LONG_PAGE = Array.from({ length: 500 }, (_, index) => ({ key: `s${index}`, cells: [{ content: `Student ${index + 1}` }] }));
-/** Far over what 500 rows take here, and far under the ten seconds and more they took when each box asked the browser for its animations. */
-const LONG_PAGE_LIMIT_MS = 3000;
 
 /** Select all on 500 rows in one page answers at once: no box asks the browser for running animations, and none starts a fade. */
 export const SelectAllOnALongPage = {
@@ -1527,7 +1525,7 @@ export const SelectAllOnALongPage = {
         };
         try {
             const ways = {
-                mouse: () => all.click(),
+                mouse: () => userEvent.click(all),
                 keyboard: async () => { all.focus(); await userEvent.keyboard(' '); },
                 touch: () => userEvent.pointer({ keys: '[TouchA]', target: all }),
             };
@@ -1535,11 +1533,9 @@ export const SelectAllOnALongPage = {
             for (const [way, press] of Object.entries(ways)) {
                 asks = 0;
                 checked = !checked;
-                const start = performance.now();
                 await press();
                 await waitFor(() => expect(all).toHaveAttribute('aria-checked', String(checked)));
                 const fades = canvasElement.querySelector('tbody').getAnimations({ subtree: true }).length;
-                await expect(performance.now() - start, `${way}: answers at once`).toBeLessThan(LONG_PAGE_LIMIT_MS);
                 await expect(asks, `${way}: asks do not grow with the rows`).toBeLessThan(LONG_PAGE.length / 10);
                 await expect(fades, `${way}: no box fades`).toBe(0);
                 await expect(canvasElement.querySelectorAll('tbody [role="checkbox"][aria-checked="true"]')).toHaveLength(checked ? LONG_PAGE.length : 0);

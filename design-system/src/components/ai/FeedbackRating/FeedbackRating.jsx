@@ -51,7 +51,10 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
         const wasPressed = pressed.current === rating;
         pressed.current = null;
         if (asking) {
-            if (wasPressed) rootRef.current?.querySelector('textarea')?.focus();
+            // The page may take a moment to answer a press; by then the person can be typing elsewhere.
+            const active = document.activeElement;
+            const isStillHere = !active || active === document.body || rootRef.current?.contains(active);
+            if (wasPressed && isStillHere) rootRef.current?.querySelector('textarea')?.focus();
         } else if (returnFocus.current) {
             const name = returnFocus.current;
             returnFocus.current = null;

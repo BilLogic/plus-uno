@@ -163,7 +163,7 @@ export const LoadFails = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const school = row(canvas, 'Roosevelt K-8');
-        const retry = () => canvas.findByRole('button', { name: 'Try again' });
+        const retry = () => canvas.findByRole('button', { name: 'Try again, Roosevelt K-8' });
         school.focus();
         await userEvent.keyboard('{ArrowRight}');
         await expect(await retry()).toBeVisible();
@@ -176,7 +176,7 @@ export const LoadFails = {
         await userEvent.click(await retry());
         await expect(school, 'focus is on the row, not on a button that went').toHaveFocus();
         await waitFor(() => expect(row(canvas, 'Grade 5 · Math')).toHaveAttribute('aria-level', '2'), { timeout: 3000 });
-        await expect(canvas.queryByRole('button', { name: 'Try again' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Try again, Roosevelt K-8' })).toBeNull();
     }
 };
 
@@ -188,11 +188,11 @@ export const LoadFailsByTouch = {
         const tap = (target) => userEvent.pointer({ keys: '[TouchA]', target });
         const toggle = () => row(canvas, 'Roosevelt K-8').querySelector('.plus-tree-table-toggle');
         await tap(toggle());
-        await canvas.findByRole('button', { name: 'Try again' });
+        await canvas.findByRole('button', { name: 'Try again, Roosevelt K-8' });
         await tap(toggle());
-        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Try again' })).toBeNull());
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Try again, Roosevelt K-8' })).toBeNull());
         await tap(toggle());
-        await tap(await canvas.findByRole('button', { name: 'Try again' }));
+        await tap(await canvas.findByRole('button', { name: 'Try again, Roosevelt K-8' }));
         await waitFor(() => expect(row(canvas, 'Grade 5 · Math')).toHaveAttribute('aria-level', '2'), { timeout: 3000 });
     }
 };

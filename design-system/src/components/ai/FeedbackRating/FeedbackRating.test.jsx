@@ -111,6 +111,17 @@ describe('FeedbackRating', () => {
         expect(screen.getByRole('textbox')).toHaveValue('');
     });
 
+    it('leaves focus where it is when the page answers a press late', () => {
+        const ui = (value) => <><input aria-label="Note" /><FeedbackRating value={value} /></>;
+        const { rerender } = render(ui(null));
+        button('Inaccurate').focus();
+        fireEvent.click(button('Inaccurate'));
+        screen.getByLabelText('Note').focus();
+        rerender(ui('inaccurate'));
+        expect(screen.getByRole('textbox', { name: /What is inaccurate/ })).toBeInTheDocument();
+        expect(screen.getByLabelText('Note')).toHaveFocus();
+    });
+
     it('can be controlled by the page', () => {
         const { rerender } = render(<FeedbackRating value="helpful" onFeedback={() => {}} />);
         expect(button('Helpful')).toHaveAttribute('aria-pressed', 'true');
