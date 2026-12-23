@@ -119,6 +119,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | Part | Token |
 | --- | --- |
+| Label | `--body-sm` in `--ds-text`; gap `--stack-sm`. |
 | Fill, edge | `--ds-background-input`; `--ds-border-input` at `--border-width-default`; corner `--radius-control-lg`, the same as the 40-high fields. |
 | Toolbar | Subtle icon buttons; gap `--stack-lg` between clusters, `--stack-sm` inside one; padding `--pad-x-xs`; keyline `--ds-border`. |
 | Writing area | Body default in `--ds-text`; padding `--pad-y-lg` and `--pad-x-md`; minimum height `--field-min-height-lg` (120). |
@@ -167,7 +168,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/label`, `react/menu`, `react/primitive`, `react/toolbar`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`.
+ui-sdk: `core`, `react/field`, `react/label`, `react/menu`, `react/primitive`, `react/toolbar`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`.
 Agent layer `rich-text-editor`: state `value`, `block`, `formats`, `disabled`, `readOnly`; actions `setText`, `format`.
 States: `readOnly`, `disabled`.
 Events: `onValueChange`, `onFocus`, `onBlur`.

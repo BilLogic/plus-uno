@@ -109,8 +109,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** Names the whole group. `isLabelHidden` hides it visually and keeps the name.
-2. **Section labels** (optional). "Date" and "Time" captions above each field.
+1. **Label.** Names the whole group, in the size every field's label takes. `isLabelHidden` hides it visually and keeps the name.
+2. **Section labels** (optional). "Date" and "Time" above each field, in the same type as the label. Pressing one moves focus to its field.
 3. **Date field.** The Date picker, on its own calendar.
 4. **Time field.** The Time picker: a list of the day's times, each with its period.
 5. **Caption.** One line under the pair: the validation message, or the viewer's time zone and the other person's time.
@@ -125,7 +125,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Invalid | Both borders take `--ds-border-danger`; the caption shows the error message. |
 | Valid | Both borders take `--ds-border-success`; the caption shows the success message. |
 | Read-only | Both boxes take `--ds-background-neutral`, at full contrast with no hover. The calendar icon and the angle are not drawn. |
-| Disabled | Both boxes take `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leave the tab order. |
+| Disabled | Both boxes take `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leave the tab order. The label and the section labels take `--ds-text-disabled`; the time zone keeps full contrast. |
 
 ### Tokens
 
@@ -133,6 +133,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Fill | `--ds-background-input`; read-only `--ds-background-neutral`. |
 | Border | `--ds-border-input`; hovered `--ds-border-focused`; invalid `--ds-border-danger`; valid `--ds-border-success`. |
+| Label and section labels | `--body-sm` in `--ds-text`; disabled `--ds-text-disabled`. |
+| Gaps | `--stack-sm` between a section label, its field and the time zone; `--stack-md` under the label; `--stack-xl` between the two sections. |
 | Caption | `--ds-text-subtle`; error `--ds-text-danger`. |
 | Focus ring | `--ds-border-focused`, 2px, 2px offset. |
 
@@ -199,7 +201,7 @@ Events: `onValueChange`, `onFocus`, `onBlur`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-text` · `--ds-text-subtle` · `--stack-md` · `--stack-sm` · `--stack-xl` · `--type-weight-medium`
+`--body-sm` · `--body-sm-tracking` · `--ds-text-subtle` · `--stack-md` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/forms-and-inputs/DateTimePicker/DateTimePicker.scss`. Override these through the token layer, never with a literal.
 

@@ -10,12 +10,26 @@
     margin: 0;
     padding: 0;
     border: 0;
+
+    // The question, and any other words about the whole group.
+    --_fieldset-text: var(--ds-text);
+
+    // Pale only when nothing in the group can be chosen: the group is off, or
+    // it holds a field that is off and no control that is on.
+    &:disabled,
+    &:has(.plus-field-stack--disabled):not(:has(:enabled:not(fieldset))) {
+        --_fieldset-text: var(--ds-text-disabled);
+
+        > .plus-fieldset-legend .plus-field-marker {
+            color: inherit;
+        }
+    }
 }
 
 .plus-fieldset-legend {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
-    color: var(--ds-text);
+    color: var(--_fieldset-text);
     margin: 0;
     padding: 0;
 }

@@ -211,7 +211,7 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 2. **Options.** Radios in a stacked or inline set (`plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`). Each has a label and an optional description.
 3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options.
 4. **Reveal.** Optional content under an option, shown only while that option is chosen.
-5. **Error.** One message under the group, tied to it with `aria-describedby`.
+5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
 
 ### States
 
@@ -227,7 +227,7 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 <tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code> on the one tab stop (around the row in <code>soft</code> and <code>tile</code>).</td></tr>
 <tr><td>Invalid</td><td>Unselected options take <code>--ds-border-danger</code> (and in <code>soft</code>, selected options do too), with one message for the group.</td></tr>
 <tr><td>Read-only</td><td>Full contrast, focusable, no hover, <code>aria-readonly</code> on the group; unchecked radios take the <code>--ds-background-neutral</code> fill and the answer does not change. In <code>soft</code>, the selected row keeps <code>--ds-background-selected</code>, its <code>--ds-border-selected</code> edge and the trailing check in <code>--ds-icon-selected</code>; unselected rows stay <code>--ds-background-neutral</code>, with no hover or pressed step and a default cursor.</td></tr>
-<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
+<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order, and the legend and scale ends take <code>--ds-text-disabled</code>. Disabling each option does the same; with one still on, the legend keeps <code>--ds-text</code>. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
 

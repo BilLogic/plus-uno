@@ -7,13 +7,11 @@ import {
     FileInputDropzone,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
-import { Label } from '@ui-sdk/react/label';
 import { acceptedTypes, announceFiles, describeRejection, isSystemFile } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
-import { LabelMarker } from '@/lib/field';
+import { FieldCaption, FieldLabel } from '@/lib/field';
 import useWrongFileDrop from '@/lib/useWrongFileDrop';
-import Icon from '../../images-and-icons/Icon';
 import FileUploadContext from '../_internal/FileUploadContext';
 import './FileUpload.scss';
 
@@ -150,12 +148,6 @@ const FileUpload = ({
         onReject?.(rejected, details);
     };
 
-    const validationIcon = state === 'invalid' ? (
-        <Icon name="triangle-exclamation" />
-    ) : state === 'valid' ? (
-        <Icon name="circle-check" />
-    ) : null;
-
     // The button is the field's control: the label names it together with its own words, and opens it when pressed.
     const control = {
         id: fieldId,
@@ -180,7 +172,6 @@ const FileUpload = ({
         'aria-describedby': descriptions,
     } : {};
 
-    const LabelPart = readOnly ? 'span' : Label;
     const Zone = readOnly ? 'div' : FileInputDropzone;
 
     // While it holds files it would turn away, everything in it looks off and says so. The buttons stay enabled, so focus stays put.
@@ -289,15 +280,15 @@ const FileUpload = ({
             >
                 {(label || batchStatus) && (
                     <div className="plus-file-upload-label-row">
-                        {label && (
-                            <LabelPart
-                                id={labelId}
-                                htmlFor={readOnly ? undefined : fieldId}
-                                className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}
-                            >
-                                {label}<LabelMarker marker={labelMarker} required={required} />
-                            </LabelPart>
-                        )}
+                        <FieldLabel
+                            id={labelId}
+                            htmlFor={readOnly ? undefined : fieldId}
+                            labelMarker={labelMarker}
+                            required={required}
+                            disabled={disabled}
+                        >
+                            {label}
+                        </FieldLabel>
                         {batchStatus && (
                             <span className="plus-file-upload-batch-status" role="status" aria-live="polite">
                                 {batchStatus}
@@ -314,14 +305,14 @@ const FileUpload = ({
                     </div>
                 )}
 
+                {/* A refusal is already announced, with the files it is about. */}
                 {message && (
-                    <div
-                        id={validationId}
-                        className={`plus-file-upload-validation plus-file-upload-validation-${state}`}
-                    >
-                        {validationIcon}
-                        <span className="plus-file-upload-validation-message">{message}</span>
-                    </div>
+                    <FieldCaption
+                        messageId={validationId}
+                        message={message}
+                        tone={state === 'valid' ? 'success' : 'invalid'}
+                        announced={!refusal}
+                    />
                 )}
             </FileInput>
         </FileUploadContext.Provider>

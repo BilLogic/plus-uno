@@ -139,7 +139,7 @@ Use `SettingRow` on settings and preference pages where each row adjusts one ind
 
 1. **Label (`label`) and status (`status`).** Strong `--body-default` setting name at the start, with an optional `StatusTag` beside it so the end slot holds only the interactive control.
 2. **Description (`description`).** One line of `--body-sm` subtle context under the label, or the visible prerequisite/permission reason when disabled or read-only.
-3. **Inline error (`error`).** Optional danger error message rendered directly under `description` when a background save fails.
+3. **Inline error (`error`).** Optional danger message directly under `description` when a background save fails, drawn as a field's error is: a circle with an exclamation mark, level with the first line.
 4. **Control (`control` at `end`).** Top-aligned to the label row: a `Switch` (with no `label` prop), a compact `Select` (`spacing="compact"`), or a compact `Button`.
 
 ### States
@@ -168,7 +168,7 @@ Use `SettingRow` on settings and preference pages where each row adjusts one ind
 <tr><td>Row vertical padding and gap</td><td><code>--setting-row-pad-y</code> (<code>12px</code>), horizontal gap <code>--inline-lg</code>.</td></tr>
 <tr><td>Row divider</td><td><code>--border-width-default</code> solid <code>--ds-border</code> between adjacent rows.</td></tr>
 <tr><td>Label and status</td><td><code>--body-default</code> with <code>--type-weight-medium</code> in <code>--ds-text</code> (<code>--ds-text-disabled</code> when disabled); status gap <code>--inline-md</code>.</td></tr>
-<tr><td>Description and error</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>; error in <code>--ds-text-danger</code> with <code>--icon-sm</code> glyph.</td></tr>
+<tr><td>Description and error</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>; error and its circle in <code>--ds-text-danger</code>, the circle at <code>--icon-sm</code>.</td></tr>
 </tbody>
 </DocsTable>
 

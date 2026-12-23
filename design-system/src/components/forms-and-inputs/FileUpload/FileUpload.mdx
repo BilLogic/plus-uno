@@ -151,7 +151,7 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 2. **Description.** Help text inside the drop zone, built from `accept` when `description` is omitted.
 3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `"Choose files or a folder, or drop them here"` line with inline file and folder triggers. Absent when `readOnly`.
 4. **Files (`children`).** `FileItem` rows rendered in one bordered list below the drop zone.
-5. **Message.** The field-level validation message, with an icon, under the list.
+5. **Message.** The field-level validation message under the list, drawn as every field's caption is: a circle with an exclamation mark for an error, a check for a confirmation.
 
 ### States
 
@@ -164,10 +164,10 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 <tr><td>Drag-over</td><td>The resting fill, with the edge and ring in <code>--ds-border-focused</code>, while files the field takes are over the drop zone.</td></tr>
 <tr><td>Drag-over, wrong type</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge and <code>--ds-text-disabled</code> text, with the buttons in their disabled look, while files the field doesn't take are over it. No focus ring shows meanwhile; focus stays where it was. Dropping them there does nothing and says nothing.</td></tr>
 <tr><td>Focused</td><td><code>--ds-border-focused</code> edge and a <code>--focus-ring-width</code> ring in the same color when a picker button holds focus.</td></tr>
-<tr><td>Invalid</td><td><code>--ds-border-danger</code> edge and a <code>--ds-background-danger-subtler</code> ring; the message takes <code>--ds-text-danger</code>, and the button sets <code>aria-invalid</code>.</td></tr>
-<tr><td>Valid</td><td><code>--ds-border-success</code> edge and a <code>--ds-background-success-subtler</code> ring; the message takes <code>--ds-text-success</code>.</td></tr>
+<tr><td>Invalid</td><td><code>--ds-border-danger</code> edge and a <code>--ds-background-danger-subtler</code> ring; the message and its circle take <code>--ds-text-danger</code>, and the button sets <code>aria-invalid</code>.</td></tr>
+<tr><td>Valid</td><td><code>--ds-border-success</code> edge and a <code>--ds-background-success-subtler</code> ring; the message and its check take <code>--ds-text-success</code>.</td></tr>
 <tr><td>Read-only</td><td><code>--ds-background-neutral</code> fill, picker controls omitted, and child <code>FileItem</code> rows hide their end actions.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> on the drop zone; picker controls and child <code>FileItem</code> rows are disabled.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> on the drop zone and <code>--ds-text-disabled</code> on the label; picker controls and child <code>FileItem</code> rows are disabled.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -178,10 +178,10 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Label, minority marker, and batch status</td><td><code>--ds-text</code> in <code>--body-default</code>; batch status in <code>--body-sm</code> and <code>--ds-text-subtle</code>; disabled <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Label, minority marker, and batch status</td><td><code>--body-sm</code>; the label in <code>--ds-text</code>, the marker and batch status in <code>--ds-text-subtle</code>; disabled label and marker <code>--ds-text-disabled</code>.</td></tr>
 <tr><td>Drop zone container</td><td>Padding <code>--card-pad</code>; radius <code>--card-radius</code>; border <code>--ds-border</code>; drag-over <code>--ds-border-focused</code> edge and ring, or <code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> for files it doesn't take.</td></tr>
-<tr><td>Error message</td><td><code>--ds-text-danger</code>, <code>--ds-icon-danger</code>.</td></tr>
-<tr><td>Success message</td><td><code>--ds-text-success</code>, <code>--ds-icon-success</code>.</td></tr>
+<tr><td>Error message and circle</td><td><code>--body-sm</code>, <code>--ds-text-danger</code>.</td></tr>
+<tr><td>Success message and check</td><td><code>--body-sm</code>, <code>--ds-text-success</code>.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -279,7 +279,7 @@ Each row keeps its height and the extension stays visible. See [Overflow](?path=
 
 - **The button is the field.** The label and the button's own words name it together ("Session recording Choose a file"), and pressing the label opens the picker.
 - **Attached description and validation.** The button's description reads whether the field is required, the help text and then the message, with `aria-invalid` while a message is an error.
-- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason.
+- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason. An error you pass in `validationMessage` is announced when it appears.
 - **Polite batch announcements.** The `"Uploading 2 of 6"` batch status in the label row carries `role="status"` and `aria-live="polite"` so progress updates are announced without stealing focus.
 - **Read-only stays reachable.** With no button to land on, the drop zone itself is a named stop in the Tab order. `readOnly` and `disabled` also flow to `FileItem` children, so no removal buttons show.
 

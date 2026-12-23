@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { Label } from '@ui-sdk/react/label';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { FieldLabel } from '@/lib/field';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
 import DropdownMenu from '@/components/buttons/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
@@ -355,11 +355,9 @@ const RichTextEditor = ({
               * A browser's own label can't reach a `contentEditable` region.
               * ui-sdk's can, so a press on it puts the caret in the editor.
               */}
-            {label && (
-                <Label id={labelId} htmlFor={editorId} className="plus-rich-text-editor-label">
-                    {label}
-                </Label>
-            )}
+            <FieldLabel id={labelId} htmlFor={editorId} disabled={disabled}>
+                {label}
+            </FieldLabel>
             {/*
               * One box, one border: the toolbar sits inside it on top, the
               * writing area under it. The label is outside, above, as a

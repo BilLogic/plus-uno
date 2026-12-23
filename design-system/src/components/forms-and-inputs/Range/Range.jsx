@@ -45,11 +45,7 @@ const Range = ({
             <FieldFrame disabled={disabled}>
                 <div className="plus-form-range-row">
                     {label && (
-                        <FieldLabel
-                            id={labelId}
-                            hidden={!showLabel}
-                            className="plus-form-range-label"
-                        >
+                        <FieldLabel id={labelId} hidden={!showLabel}>
                             {label}
                         </FieldLabel>
                     )}
