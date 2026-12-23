@@ -30,6 +30,7 @@ const ClipThumbnail = ({ length, color }) => (
                 paddingInline: 'var(--inline-sm)',
                 borderRadius: 'var(--radius-sm)',
                 backgroundColor: 'var(--ds-background-neutral-bold)',
+                printColorAdjust: 'exact',
                 color: 'var(--ds-text-inverse)',
                 fontVariantNumeric: 'tabular-nums',
             }}

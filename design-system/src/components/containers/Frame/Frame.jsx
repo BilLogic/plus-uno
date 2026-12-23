@@ -16,6 +16,7 @@ import { PageWidthContext } from '@/lib/pageWidth';
 import { PanelControlContext } from './PanelControl';
 import PanelSplitter from './PanelSplitter';
 import { useOwnWidth } from './useOwnWidth';
+import { usePageKeys } from './usePageKeys';
 import { ScrollRegion } from '@/lib/ScrollRegion';
 import { FRAME_LAYOUT, clamp, dockedPanelMax, panelCanDock, resolveFrameLayout } from './frameLayout';
 import './Frame.scss';
@@ -126,6 +127,9 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  * - The Page pads `--page-pad` (24 at every width) and caps its content at
  *   `--content-max-width` (1232), centered (`width="full"` lifts the cap, `width="reading"` caps it at 864), on a 12-column grid with a
  *   16 gutter. Children span all 12 columns unless they set `grid-column`.
+ * - The Page scrolls, not the document, so the Frame gives back what a browser
+ *   does for a document: with nothing focused, the scroll keys move the Page
+ *   (`usePageKeys`), and printing prints all of it, without the Sidebar and Panel.
  */
 const Frame = ({
     id,
@@ -154,6 +158,7 @@ const Frame = ({
     ...props
 }) => {
     const frameRef = useRef(null);
+    const pageRef = useRef(null);
     const toggleRef = useRef(null);
     const closeRef = useRef(null);
     // Set by a toggle press or the shortcut: focus follows to the toggle that is left.
@@ -268,6 +273,7 @@ const Frame = ({
     // `DialogContent`, which keeps it mounted until its exit finishes.
     const dockedRef = useRef(null);
     const dockedPresent = useOverlayPresence(docked, dockedRef);
+    usePageKeys(pageRef, dockedRef, reduced);
 
     /** The toggle that shows: the Page's when the Sidebar is closed, else the Sidebar's own. */
     const focusToggle = useCallback(() => {
@@ -586,7 +592,13 @@ const Frame = ({
     useEffect(() => {
         if (!panelShown) panelWaitedRef.current = panelOpen;
     }, [panelOpen, panelShown]);
-    const panelInitialFocus = panelPeekShown || (panelWaitedRef.current && !panelModal) || ((panelOpenedQuietlyRef.current || !panelTakesFocus) && panelState === 'docked') ? 'none' : 'auto';
+    // The first control in the content, or one marked for it, as ui-sdk's `auto` picks, but never the splitter. With no control, the Panel itself.
+    const firstPanelStop = () => {
+        const stops = [...panelRef.current.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, [contenteditable], [tabindex]')]
+            .filter((el) => el.tabIndex >= 0 && !el.matches('.plus-frame__splitter, :disabled') && !el.closest('[inert]') && el.checkVisibility?.({ visibilityProperty: true }) !== false);
+        return stops.find((el) => el.matches('[autofocus], [data-autofocus]')) ?? stops[0] ?? panelRef.current;
+    };
+    const panelInitialFocus = panelPeekShown || (panelWaitedRef.current && !panelModal) || ((panelOpenedQuietlyRef.current || !panelTakesFocus) && panelState === 'docked') ? 'none' : firstPanelStop;
 
     // Closing hands focus back to what opened it, or to the toggle that is left
     // if that opener left the page. ui-sdk only asks when focus was inside or lost.
@@ -647,6 +659,8 @@ const Frame = ({
                 aria-modal={panelModal ? 'true' : undefined}
                 aria-label={panelLabel}
                 tabIndex={-1}
+                // ui-sdk sends Tab at either end back to the opener, which loops. A Panel that doesn't hold focus is part of the page, so the browser moves it.
+                onKeyDown={(event) => { if (panelModal || event.key !== 'Tab') theirs.onKeyDown?.(event); }}
                 className={`plus-frame__panel plus-frame__panel--${mode}${mode === 'overlay' && lookNarrow ? ' plus-frame__panel--narrow' : ''}`}
                 data-entering={panelEnteringRef.current ? 'true' : undefined}
                 data-reduced={reduced ? 'true' : undefined}
@@ -654,6 +668,14 @@ const Frame = ({
                 onPointerEnter={panelPeekShown ? cancelPanelLeave : undefined}
                 onPointerLeave={panelPeekShown ? leavePanel : undefined}
             >
+                <PanelHostContext.Provider value>
+                    {/* A blocking panel is its own page, so its title stays an h1.
+                        Docked, peeking and non-modal panels sit beside the page, so the title is an h2. */}
+                    <HeadingLevelContext.Provider value={panelModal ? 1 : 2}>
+                        {panel}
+                    </HeadingLevelContext.Provider>
+                </PanelHostContext.Provider>
+                {/* After the content, so opening starts on the content and the handle is the last Tab stop. */}
                 {resizable ? (
                     <PanelSplitter
                         width={panelWidth}
@@ -664,13 +686,6 @@ const Frame = ({
                         onPreview={setPanelPreview}
                     />
                 ) : null}
-                <PanelHostContext.Provider value>
-                    {/* A blocking panel is its own page, so its title stays an h1.
-                        Docked, peeking and non-modal panels sit beside the page, so the title is an h2. */}
-                    <HeadingLevelContext.Provider value={panelModal ? 1 : 2}>
-                        {panel}
-                    </HeadingLevelContext.Provider>
-                </PanelHostContext.Provider>
             </div>
         );
     };
@@ -806,7 +821,7 @@ const Frame = ({
                 <div className="plus-frame__row">
                     {dockedPresent && hasSidebar ? sidebarPanel(false, !docked, dockedEnteringRef.current) : null}
                     {/* With an overlay Panel open the Page is out of reach for keyboards too. */}
-                    <ScrollRegion as={surfaceDirect ? 'main' : 'div'} className="plus-frame__surface" inert={panelModal}>
+                    <ScrollRegion ref={pageRef} as={surfaceDirect ? 'main' : 'div'} className="plus-frame__surface" inert={panelModal}>
                         {(() => {
                             const body = surfaceDirect ? children : (
                                 <Content

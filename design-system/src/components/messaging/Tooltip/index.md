@@ -8,7 +8,7 @@ Also asked as: hover hint, hover text, hint.
 
 **Import:** `import { Tooltip } from '@/components';`
 
-**Used in:** Popup (`ds guide popup`); Section (`ds guide section`)
+**Used in:** Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +1 more
 
@@ -216,7 +216,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | `open` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |
 | `delayShow` | number | `600` | Milliseconds the pointer must stay before the tooltip shows. Keyboard focus shows it at once. Defaults to 600. |
 | `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |
-| `toggleable` | bool | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. |
+| `toggleable` | bool or enum | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. `'in-place'`, which ClippedTooltip uses for clipped text, makes `children` the button itself, so its box never changes: a pointer press reaches the row or card around it, and Enter or Space opens the tip. |
 | `anchor` | object | — | Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`. |
 | `controller` | object | — | A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`. |
 

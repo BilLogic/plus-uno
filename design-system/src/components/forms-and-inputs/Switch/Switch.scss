@@ -37,6 +37,7 @@
 }
 
 .plus-switch {
+    print-color-adjust: exact;
     width: var(--_switch-track-w);
     height: var(--_switch-track-h);
     min-width: var(--_switch-track-w);
