@@ -21,7 +21,7 @@ const PARTS = {
     Suggestion: "{ label: 'Fractions ' + n }",
     BarChart: "{ categories: ['a', 'b'], series: [{ name: 'Hours', data: [1, 2] }] }",
     LineChart: "{ categories: ['a', 'b'], data: [{ name: 'Hours', data: [1, 2] }] }",
-    DonutChart: "{ data: [{ name: 'a', y: 1 }, { name: 'b', y: 2 }] }",
+    DonutChart: "{ segments: [{ label: 'a', value: 1 }, { label: 'b', value: 2 }], value: '3', label: 'Hours' }",
 };
 const WRAPS = {
     page: 'two',
