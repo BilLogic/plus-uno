@@ -14,7 +14,7 @@ import {
 import { useShortcut } from '@ui-sdk/react/shortcuts';
 import Modal from '../../containers/Modal';
 import OptionRow from '@/lib/menu/OptionRow';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import SearchBox from '../../forms-and-inputs/SearchField/SearchBox';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import Icon from '../../images-and-icons/Icon';
@@ -68,6 +68,7 @@ const CommandPanel = ({
     defaultQuery,
     onQueryChange,
     placeholder,
+    label,
 }) => {
     const fieldId = useFieldId();
     const inputRef = useRef(null);
@@ -160,6 +161,8 @@ const CommandPanel = ({
                 }}
                 onAction={runAction}
             >
+                {/* The dialog's name, hidden: an agent lists the menu's state by it, and the dialog already says it. */}
+                <AgentLabel render={<span hidden>{label}</span>} />
                 <div ref={layerRef} className="plus-command-menu__search">
                     <SearchBox
                         fieldId={fieldId}
@@ -275,6 +278,7 @@ function CommandMenu({
                 defaultQuery={defaultQuery}
                 onQueryChange={onQueryChange}
                 placeholder={placeholder}
+                label={label}
             />
         </Modal>
     );
