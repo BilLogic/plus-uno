@@ -625,6 +625,53 @@ const COLOR_OPTIONS = [
     { value: 'south-high', label: 'South High' },
 ];
 
+const TEXT_OPTIONS = [
+    ...COLOR_OPTIONS,
+    { value: 'riverside', label: 'Riverside Academy' },
+    { value: 'oak', label: 'Oak Elementary' },
+];
+
+/**
+ * Picks as text read the same whether the field is typed in or only picked
+ * from. Typing hides them, and they come back once the search ends.
+ */
+export const PicksAsText = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 320px)', gap: 'var(--stack-xl)' /* demo frame */ }}>
+            {[2, 5].flatMap((count) => {
+                const picks = TEXT_OPTIONS.slice(0, count).map((option) => option.value);
+                const shared = { multiple: true, displayMode: 'text', options: TEXT_OPTIONS, defaultValue: picks };
+                return [
+                    <Select key={`picked-${count}`} label={`${count} picked from`} isSearchable={false} {...shared} />,
+                    <Select key={`typed-${count}`} label={`${count} typed in`} {...shared} />,
+                ];
+            })}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        for (const count of [2, 5]) {
+            const pickedFrom = canvas.getByRole('combobox', { name: `${count} picked from` });
+            const field = canvas.getByRole('combobox', { name: `${count} typed in` });
+            const picks = pickedFrom.textContent;
+            const heightOf = (control) => control.closest('.plus-field').getBoundingClientRect().height;
+            const height = heightOf(pickedFrom);
+            await expect(field).toHaveValue(picks);
+            await expect(heightOf(field)).toBe(height);
+            await expect(getComputedStyle(field).color).toBe(getComputedStyle(pickedFrom.querySelector('.plus-select-text')).color);
+
+            await userEvent.click(field);
+            await userEvent.keyboard('oak');
+            await expect(field).toHaveValue('oak');
+            await expect(field).toHaveAccessibleDescription(picks);
+            await expect(heightOf(field)).toBe(height);
+            await userEvent.keyboard('{Escape}');
+            await waitFor(() => expect(field).toHaveValue(picks));
+        }
+    },
+};
+
 /**
  * The placeholder is `text.subtlest` and the caret `icon.subtle`. In the list,
  * "Select all" is the first row of the list; it draws the input's mark until every option is picked, then the

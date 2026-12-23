@@ -34,6 +34,7 @@ const FIELDS = [
     ['Searchable Select', (state) => <Select label="Searchable Select" options={SITES} value="lincoln" {...state} />],
     ['Searchable Select, empty', (state) => <Select label="Searchable Select, empty" options={SITES} placeholder="Select a site" {...state} />],
     ['Searchable Select, multiple', (state) => <Select label="Searchable Select, multiple" multiple options={SITES} value={['lincoln', 'north']} {...state} />],
+    ['Searchable Select, multiple as text', (state) => <Select label="Searchable Select, multiple as text" multiple displayMode="text" options={SITES} value={['lincoln', 'north']} {...state} />],
     ['Searchable Select, multiple, empty', (state) => <Select label="Searchable Select, multiple, empty" multiple options={SITES} placeholder="Select sites" {...state} />],
     ['Text field', (state) => <TextField label="Text field" defaultValue="Lincoln Middle" {...state} />],
     ['Text field, empty', (state) => <TextField label="Text field, empty" placeholder="Name" {...state} />],
