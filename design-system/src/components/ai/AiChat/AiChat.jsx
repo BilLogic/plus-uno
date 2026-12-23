@@ -267,7 +267,7 @@ const ChatSurface = ({ presentation }) => {
                 {/* Fallibility, said once under the input, never per message. */}
                 <p className="plus-ai-chat__disclaimer">{AI_CHAT_DISCLAIMER}</p>
             </PanelFooter>
-            {/* Always mounted and empty at first, so only an answer that arrives is read out. Inside the surface: full screen makes the rest of the page inert. */}
+            {/* Always mounted and empty at first, so only an answer that arrives is read out. Inside the surface: full screen makes the rest of the page inert. ui-sdk's announcer keeps one message at a time, so an answer said there could replace one, or be replaced. */}
             <VisuallyHidden role="status">
                 {said ? <span key={said.id}>AI: {plainText(said.text)}</span> : null}
             </VisuallyHidden>
