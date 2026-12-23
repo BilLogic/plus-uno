@@ -4072,9 +4072,10 @@ export async function rehearse({ task, from = path.join(REPO_ROOT, SAMPLE_BUILDS
   fs.mkdirSync(outputs, { recursive: true });
   const ledger = path.join(outputs, 'ledger.jsonl');
   const copies = fs.mkdtempSync(path.join(scratch, 'ds-usage-rehearsal-'));
+  const id = `rehearsal-${commit}-${arm}-${task}-${Date.now()}`;
   try {
     await runOne({
-      id: `rehearsal-${commit}-${arm}-${task}-${Date.now()}`, arm, task, n: 1, commit, ledger, outputs,
+      id, arm, task, n: 1, commit, ledger, outputs,
       opts: { ref: commit, model: 'none', judgeModel: 'none' },
       builtAt: scorerCommit(), judge: judgePrompt(), scenarios: scenariosSha(), buildPrompt: buildPromptSha(),
       scratch: copies, noBrowser: null, runAgent: standIn, more: { rehearsal: true },
@@ -4082,8 +4083,7 @@ export async function rehearse({ task, from = path.join(REPO_ROOT, SAMPLE_BUILDS
   } finally {
     fs.rmSync(copies, { recursive: true, force: true });
   }
-  const row = readLedger(REPO_ROOT, ledger).at(-1);
-  return { row, ledger };
+  return { row: readLedger(REPO_ROOT, ledger).find((row) => row.output === id), ledger };
 }
 
 if (isEntry(import.meta.url)) {

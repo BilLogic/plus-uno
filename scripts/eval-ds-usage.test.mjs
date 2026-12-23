@@ -2487,7 +2487,7 @@ test('current: the copy is the commit less the Flows and the eval, as before: th
     const tracked = spawnSync('git', ['-C', REPO_ROOT, 'ls-tree', '-r', 'HEAD'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean)
       // Mode 120000 is a link, which listCopy skips.
       .filter((line) => !line.startsWith('120000')).map((line) => line.split('\t')[1]);
-    const expected = tracked.filter((f) => !FLOW_FILES.test(f) && !evalFiles.has(f) && !f.startsWith('docs/evals/'));
+    const expected = tracked.filter((f) => !FLOW_FILES.test(f) && !evalFiles.has(f) && !f.startsWith('docs/evals/') && !f.includes('/eval-behavior'));
     const task = listCopy(path.join(REPO_ROOT, SCENARIOS, '_template')).concat(listCopy(path.join(REPO_ROOT, SCENARIOS, 'form-states'))).filter((f) => !['expected.json', 'reference.png'].includes(f)).map((f) => `prototypes/eval-form-states/${f}`);
     assert.deepEqual(listCopy(root), [...new Set([...expected, ...task])].sort(), 'the same files as before');
     for (const rel of ['design-system/src/components/containers/Page/index.js', 'design-system/src/pages/ListPage/ListPage.jsx', 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx', 'design-system/src/storybook-docs/lib/docs-page-parts.jsx', '.claude/settings.json']) {
