@@ -249,7 +249,8 @@ describe('Popup', () => {
         await screen.findByRole('dialog', { name: 'AI chat' });
         await user.click(screen.getByRole('button', { name: 'Clear chat' }));
         await screen.findByRole('dialog', { name: 'Confirm clear' });
-        expect(document.querySelector('.plus-popup')).toBeInTheDocument();
+        await user.click(screen.getByText('Are you sure?'));
+        expect(document.querySelector('.plus-popup'), 'a press in the Modal is not one outside the popup').toBeInTheDocument();
 
         await user.keyboard('{Escape}');
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Confirm clear' })).toBeNull());

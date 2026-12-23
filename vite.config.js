@@ -250,6 +250,15 @@ export default defineConfig({
               dragAndDrop: async (context, from, to) => {
                 const frame = await context.frame();
                 await frame.dragAndDrop(from, to);
+              },
+              // A real key, to what has focus, and a real press at a point of the
+              // story frame. What an overlay does with either depends on focus and
+              // on what the browser finds on top, which a synthetic event skips.
+              pressKey: async (context, key) => {
+                await context.page.keyboard.press(key);
+              },
+              pressAt: async (context, x, y) => {
+                await context.iframe.locator('html').click({ position: { x, y }, force: true });
               }
             }
           },
