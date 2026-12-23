@@ -1,12 +1,14 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 
 import {
-    Button, Heading, Icon, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, SectionMessage, StatusTag, usePanelControl, VisuallyHidden,
+    Button, Flag, FlagGroup, Heading, Icon, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, SectionMessage, StatusTag, usePanelControl, VisuallyHidden,
 } from '@/components';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { PLAN_ENTRY } from '@/lib/agentReview';
+import { getOverlayPortalRoot } from '@/lib/overlay';
 import './AgentReview.scss';
 
 /**
@@ -26,31 +28,46 @@ const changeShape = PropTypes.shape({ id: PropTypes.string.isRequired });
 const NOT_SET = 'Not set';
 
 /**
- * Takes the agent's plan and says what each decision did. Draw it once, in the
- * Page of the Frame whose Panel has the list, for as
- * long as the page is open: it holds no picture, only the words a screen
- * reader hears.
+ * Takes the agent's plan, and shows a save that failed after its review had
+ * closed. Draw it once, in the Page of the Frame whose Panel has the list, for
+ * as long as the page is open. Its elements sit at the end of the document,
+ * because a Panel that floats puts the Page out of an agent's reach.
  */
 export const AgentReviewStatus = ({ review }) => {
     // How the list would open decides whether it can show beside what a person is typing.
-    const { panelRef } = review;
+    const { panelRef, lost } = review;
     const panel = usePanelControl();
     useEffect(() => { panelRef.current = panel; }, [panelRef, panel]);
-    return useAgentLayer(
+    const entry = useAgentLayer(
         {
             name: PLAN_ENTRY,
             state: {
                 isOpen: review.isReviewing,
                 isWaiting: review.isWaiting,
+                canUndo: review.canUndo,
                 left: review.left.length,
                 saved: review.saved,
                 outOfDate: review.changes.filter((change) => change.state === 'outdated').length,
             },
             actions: { proposeChanges: (changes) => review.propose(changes) },
         },
-        <span role="status" aria-label="Changes to review" className="visually-hidden" data-agent-confirm="Opens changes for a person to review">
-            {review.said}
-        </span>,
+        <span role="group" aria-label="Changes to review" className="visually-hidden" data-agent-confirm="Opens changes for a person to review" />,
+    );
+    const root = getOverlayPortalRoot();
+    return root && createPortal(
+        <>
+            {entry}
+            <div data-agent-hidden="">
+                {lost && (
+                    <FlagGroup aria-label="Changes that failed">
+                        <Flag appearance="error" title={lost} defaultExpanded actions={[{ text: 'Got it', onClick: review.dismissLost }]} onOpenChange={(open) => !open && review.dismissLost()}>
+                            The page shows what is saved. Make the change there.
+                        </Flag>
+                    </FlagGroup>
+                )}
+            </div>
+        </>,
+        root,
     );
 };
 
@@ -115,11 +132,12 @@ const KeepRoutine = ({ review }) => (review.routine.length > 0
 /** What came of the review, with one Undo for all of it. */
 const ReviewResult = ({ review }) => (
     <div ref={review.refFor('result')} tabIndex={-1} role="group" aria-label="Review finished" className="plus-agent-review-result" data-agent-hidden="">
-        {/* The status says it, so the message is not an alert as well. */}
+        {/* It is announced, so the message is not an alert as well. The list closes from its own header. */}
         <SectionMessage
             role="presentation"
             appearance={review.saved > 0 ? 'success' : 'secondary'}
-            dismissible={false}
+            dismissible={review.view === 'table'}
+            onDismiss={review.close}
             actions={review.canUndo ? [{ text: 'Undo', onClick: review.undoSaved }] : undefined}
         >
             {review.result}
@@ -189,7 +207,7 @@ export const ReviewList = ({ review }) => {
     const shown = changes.filter((change) => toCheck.includes(change) || settled.includes(change));
     const first = review.left[0];
     return (
-        <PanelContainer aria-label="Changes to review" className="plus-agent-review-panel">
+        <PanelContainer aria-label="Changes to review" className="plus-agent-review-panel" data-agent-keeps-open={review.heldBecause}>
             <PanelHeader
                 title={review.title}
                 actions={(

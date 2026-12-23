@@ -50,7 +50,8 @@ describe('the plan an agent hands over', () => {
         ['a record that is not on the page', [change('ana', 'Present'), change('zoe', 'Present')], /no record "zoe"/],
         ['a value the field does not have', [change('ana', 'Present'), change('ben', 'Asleep')], /Present, Late, Absent/],
         ['no reason', [change('ana', 'Present'), change('ben', 'Present', { why: ' ' })], /why/],
-        ['the same value twice', [change('ana', 'Present'), change('ana', 'Late')], /twice/],
+        ['two changes to one value', [change('ana', 'Present'), change('ana', 'Late')], /two changes for Ana Reyes.*one each/],
+        ['two fields of one record', [change('ana', 'Present'), change('ana', 'Checked', { field: 'goal' })], /two changes for Ana Reyes.*next review/],
         ['a value it already has', [change('ana', 'Present'), change('cleo', 'Late')], /already Late/],
         ['nothing', undefined, /list of changes/],
     ])('refuses %s', (_, changes, message) => {

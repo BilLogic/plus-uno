@@ -167,6 +167,7 @@ A system banner, when one is needed, spans the whole width above the Sidebar and
 | `children` | The content: Sections in a 12-column grid. `width` sets the Page type: `default` caps it at 1232, `full` has no cap, `reading` caps it at 864. |
 | `panel` · `panelKind` · `panelLabel` · `panelOpen` | The Panel area at the right, named for its content, filled with the Panel parts. `panelKind` is `'details'` (default, always floats over the Page with no Blanket) or `'ai'` (opts in to dock where there is room). |
 | `panelTakesFocus` | On by default: the Panel takes focus as it opens. Turn it off when the page opens a docked Panel by itself while a person is on something else. A Panel that covers the Page always takes focus. |
+| `data-agent-keeps-open` | Put it on the Panel's content, with the reason as its value, while a person is not done there. An agent that asks the Frame to close the Panel is refused with that reason. A person still closes it. |
 | `surfaceDirect` | Children go straight into the Page with no content box, for a bare column or a full-bleed view. |
 | `toggleInPage` | The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page whose band runs to the Frame's edges. |
 | `bar` | Planned. The multi-step footer, 52 high with 32-high buttons holding Save and exit, Back and Next. Today the page places the footer. |

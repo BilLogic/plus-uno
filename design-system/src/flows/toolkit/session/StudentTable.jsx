@@ -1,4 +1,4 @@
-import React, { useSyncExternalStore, useState } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -14,6 +14,8 @@ import {
     VisuallyHidden,
     Table,
 } from '@/components';
+
+import { useWindowNarrow } from '@/lib/pageWidth';
 
 import { ReviewChange, ReviewDecision, ReviewHeader, ReviewName, ReviewReason } from '../../shared/agentReview/AgentReview.jsx';
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
@@ -74,14 +76,6 @@ const REVIEW_HEAD_NARROW = {
         REVIEW_HEAD.cells[3],
     ],
 };
-
-const NARROW = '(max-width: 767.98px)';
-const watchNarrow = (onChange) => {
-    const query = window.matchMedia?.(NARROW);
-    query?.addEventListener('change', onChange);
-    return () => query?.removeEventListener('change', onChange);
-};
-const useNarrow = () => useSyncExternalStore(watchNarrow, () => Boolean(window.matchMedia?.(NARROW).matches), () => false);
 
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0, maxWidth: '100%' };
 const truncate = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 };
@@ -315,7 +309,7 @@ const StudentTable = ({
     const isLoading = status === 'loading';
     const inTable = status === 'ready' && review?.view === 'table';
     const isReviewing = inTable && review.isReviewing;
-    const isNarrow = useNarrow();
+    const isNarrow = useWindowNarrow();
     const loadStatus = useLoadStatus(isLoading);
     const reviewHead = isReviewing ? (isNarrow ? REVIEW_HEAD_NARROW : REVIEW_HEAD) : null;
     let rows = [];
@@ -328,25 +322,28 @@ const StudentTable = ({
             {/* The busy list's status sits beside it, not inside it, so it is read while the list is busy. */}
             <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
             {inTable && <ReviewHeader review={review} />}
-            <Table data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
-                <DynamicTable
-                    label="Students"
-                    head={reviewHead ?? HEAD}
-                    wrap={isReviewing}
-                    className={isReviewing && isNarrow ? 'plus-agent-review-table--narrow' : undefined}
-                    rows={rows}
-                    isFrozen
-                    state={status === 'error' ? 'error' : undefined}
-                    emptyView={(
-                        <EmptyState
-                            spacing="compact"
-                            header="No students are assigned to you yet"
-                            description="Your lead assigns them before the session, and they appear here with attendance, goals and notes."
-                        />
-                    )}
-                    errorView={<LoadError onRetry={onRetry} />}
-                />
-            </Table>
+            {/* Focus comes here when the review closes with it inside. */}
+            <div {...(review && { ref: review.refFor('page'), tabIndex: -1, role: 'group', 'aria-label': 'Students', className: 'plus-agent-review-page' })}>
+                <Table data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
+                    <DynamicTable
+                        label="Students"
+                        head={reviewHead ?? HEAD}
+                        wrap={isReviewing}
+                        className={isReviewing && isNarrow ? 'plus-agent-review-table--narrow' : undefined}
+                        rows={rows}
+                        isFrozen
+                        state={status === 'error' ? 'error' : undefined}
+                        emptyView={(
+                            <EmptyState
+                                spacing="compact"
+                                header="No students are assigned to you yet"
+                                description="Your lead assigns them before the session, and they appear here with attendance, goals and notes."
+                            />
+                        )}
+                        errorView={<LoadError onRetry={onRetry} />}
+                    />
+                </Table>
+            </div>
         </>
     );
 };

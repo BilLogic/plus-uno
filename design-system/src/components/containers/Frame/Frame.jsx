@@ -361,6 +361,12 @@ const Frame = ({
         setHand(next);
     }, [cancelLeave, setHand, setPanelOpen]);
 
+    // An agent may not close a Panel whose content a person is not done with, and hears why.
+    const refuseAgentClose = () => {
+        const why = panelRef.current?.querySelector('[data-agent-keeps-open]')?.getAttribute('data-agent-keeps-open');
+        if (why) throw new Error(`${why} Leave the Panel open until they close it.`);
+    };
+
     // A peek has no pointer on it once the Sidebar docks or opens as an overlay.
     useEffect(() => {
         if (layout.sidebar === 'docked' || layout.sidebar === 'overlay') setPeek(false);
@@ -749,16 +755,24 @@ const Frame = ({
     else if (hasPanel) panelMode = panelShown ? panelState : 'closed';
     const agentSetPanelOpen = (next) => {
         if (!hasPanel || typeof next !== 'boolean') return;
+        if (!next) refuseAgentClose();
         if (next !== panelOpen) {
             panelOpenedQuietlyRef.current = next;
             setPanelOpen(next);
         } else if (!next) setPanelPeeking(false);
     };
 
+    const agentSetSidebarOpen = (next) => {
+        if (!hasSidebar) return;
+        // Under 1024 an opening Sidebar takes a floating Panel's place.
+        if (next === true && narrow && panelState === 'overlay') refuseAgentClose();
+        setSidebarOpen(next);
+    };
+
     return useAgentLayer({
         name: 'frame',
         state: { sidebar: hasSidebar ? layout.sidebar : null, panel: panelMode, panelWidth: hasPanel ? panelWidth : null },
-        actions: { setSidebarOpen: (next) => (hasSidebar ? setSidebarOpen(next) : undefined), setPanelOpen: agentSetPanelOpen },
+        actions: { setSidebarOpen: agentSetSidebarOpen, setPanelOpen: agentSetPanelOpen },
     }, (
         <div id={id} ref={frameRef} className={classes} style={style} data-redline={sidebarClosed ? 'sidebar.closed' : undefined} {...props}>
             <PageWidthContext.Provider value={pageWidth}>

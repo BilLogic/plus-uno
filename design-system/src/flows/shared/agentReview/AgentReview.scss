@@ -32,6 +32,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--stack-sm) var(--inline-md);
+
+    /* From the old value to the new one, whichever way the text runs. */
+    > .plus-icon:dir(rtl) { transform: scaleX(-1); }
 }
 
 .plus-agent-review-reason {
@@ -41,8 +44,9 @@
     .plus-agent-review-list & { color: var(--ds-text-subtle); }
 }
 
-/* A change's name and the result take focus after a decision, though neither is a control. */
+/* These take focus after a decision or a close, though none is a control. */
 .plus-agent-review-name,
+.plus-agent-review-page,
 .plus-agent-review-result {
     border-radius: var(--radius-sm);
 

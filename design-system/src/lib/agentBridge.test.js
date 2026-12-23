@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { startAgentBridge } from './agentBridge';
+import { assistantName, nameAssistant } from './assistantName';
 
 const DS_SRC = path.resolve(import.meta.dirname, '..');
 
@@ -29,6 +30,13 @@ describe('agentBridge', () => {
         expect(typeof first.snapshot).toBe('function');
         expect(second).toBe(first);
         expect(window.agent).toBe(first);
+    });
+
+    it('keeps the assistant\'s name when it is called again without one', () => {
+        startAgentBridge({ assistant: 'Claude' });
+        startAgentBridge();
+        expect(assistantName()).toBe('Claude');
+        nameAssistant(undefined);
     });
 
     it('is never started by importing the components barrel', async () => {

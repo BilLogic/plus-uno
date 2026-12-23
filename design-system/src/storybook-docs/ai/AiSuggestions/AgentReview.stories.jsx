@@ -3,6 +3,7 @@ import React from 'react';
 
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { heard } from '@/lib/heard';
 import { FitStage, ScreenStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { TextField } from '@/components';
 import { BesideThePage, CHANGES, InTheTable } from './agentReviewDemo.jsx';
@@ -51,7 +52,7 @@ export const InTableSmallScreen = {
         await waitFor(() => expect(keep.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth));
         await userEvent.click(keep);
         await waitFor(() => expect(canvas.getByText('Cleo Tran')).toHaveFocus());
-        await expect(canvas.getByRole('status', { name: 'Changes to review' })).toHaveTextContent('Kept Absent for Ben Okafor. 7 left.');
+        await waitFor(() => expect(heard()).toBe('Kept Absent for Ben Okafor. 7 left.'));
     },
 };
 
@@ -68,6 +69,7 @@ export const BesidePageSmallScreen = {
         await waitFor(() => expect(name).toHaveFocus());
         await userEvent.click(page.getByRole('button', { name: 'Keep 6 Present' }));
         await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
+        await waitFor(() => expect(heard()).toBe('Kept 6 Present. 2 left.'));
         await userEvent.click(page.getByRole('button', { name: 'Undo the other 2' }));
         await waitFor(() => expect(page.getByRole('group', { name: 'Review finished' })).toHaveTextContent('6 changes saved. 2 left as they were.'));
     },
@@ -142,6 +144,27 @@ export const BesidePageAsked = {
         page.getByLabelText('Note').focus();
         handOver.current(CHANGES);
         await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
+    },
+};
+
+// docs-literal: a tablet's width, where the Panel floats over the page, which no token holds.
+const TABLET = { options: { tablet: { name: 'Tablet', styles: { width: '700px', height: '900px' } } } };
+
+/** Where the chat floats, the list takes its place at once, and the chat is back when the list closes. */
+export const BesidePageFloatingChat = {
+    name: 'Beside the page, asked from a floating chat',
+    tags: ['test'],
+    parameters: { layout: 'fullscreen', viewport: TABLET },
+    globals: { viewport: { value: 'tablet' } },
+    render: () => <Asking />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        (await page.findByLabelText('Message')).focus();
+        handOver.current(CHANGES);
+        await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
+        await userEvent.click(page.getByRole('button', { name: 'Close' }));
+        const box = await page.findByLabelText('Message');
+        await waitFor(() => expect(box.closest('.plus-frame__panel')).toContainElement(document.activeElement));
     },
 };
 

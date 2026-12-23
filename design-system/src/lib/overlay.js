@@ -85,17 +85,17 @@ export const openOverlayCount = () => count;
 const openSurfaces = new Set();
 
 /** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal calls it, since it takes no Modal slot. */
-export function useOpenSurface(isOpen) {
+export function useOpenSurface(isOpen, node) {
     useEffect(() => {
         if (!isOpen) return undefined;
-        const surface = {};
+        const surface = { node };
         openSurfaces.add(surface);
         return () => { openSurfaces.delete(surface); };
-    }, [isOpen]);
+    }, [isOpen, node]);
 }
 
-/** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page. */
-export const isAnythingOpen = () => count > 0 || openSurfaces.size > 0;
+/** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page, other than the Panel `except`. */
+export const isAnythingOpen = (except) => count > 0 || [...openSurfaces].some(({ node }) => !except || node !== except);
 
 let stepHost = null;
 
@@ -452,7 +452,7 @@ export const changeDetails = (reason, event) => {
 export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEscape }) {
     const latest = useRef(onEscape);
     latest.current = onEscape;
-    useOpenSurface(open && anywhere);
+    useOpenSurface(open && anywhere, surface);
     useEffect(() => {
         if (!open) return undefined;
         const entry = { owner, surface, takesFocus: true, isHost: true, anywhere, escape: (event) => latest.current?.(event) };

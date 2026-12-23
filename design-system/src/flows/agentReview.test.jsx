@@ -5,9 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { askPerson, Button, ButtonItem, Modal, DropdownMenu, PromptInput } from '@/components';
+import { askPerson, Button, ButtonItem, Frame, Modal, DropdownMenu, PromptInput, TextField } from '@/components';
 import { startAgentBridge } from '@/lib/agentBridge';
 import { useAgentReview } from '@/lib/agentReview';
+import { heard } from '@/lib/heard';
 import { ATTENDANCE_REVIEW } from './toolkit/session/attendanceReview.js';
 import StudentTable from './toolkit/session/StudentTable.jsx';
 import { attendanceOf, pick } from './toolkit/session/studentRowsTesting.js';
@@ -68,7 +69,7 @@ const open = async (props) => {
 const records = () => JSON.parse(screen.getByTestId('records').textContent);
 const attendance = (id) => records()[id]?.attendance ?? null;
 const button = (name) => screen.getByRole('button', { name });
-const said = () => screen.getByRole('status', { name: 'Changes to review' });
+const hears = (text) => waitFor(() => expect(heard()).toContain(text));
 const rowNames = () => within(screen.getByRole('table', { name: 'Students' })).getAllByRole('row').slice(1).map((row) => Object.values(NAMES).find((n) => row.textContent.includes(n)));
 const finished = () => screen.getByRole('group', { name: 'Review finished' });
 
@@ -103,12 +104,12 @@ describe.each(['table', 'list'])('reviewing in the %s', (view) => {
         await user.keyboard('{Enter}');
         await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Cleo Tran$/));
         expect(document.activeElement.matches('button, a, input')).toBe(false);
-        expect(said()).toHaveTextContent('Kept Absent for Ben Okafor. 3 left.');
+        await hears('Kept Absent for Ben Okafor. 3 left.');
 
         button('Undo Late for Cleo Tran').focus();
         await user.keyboard(' ');
         await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ana Reyes$/));
-        expect(said()).toHaveTextContent('Left Cleo Tran as it was. 2 left.');
+        await hears('Left Cleo Tran as it was. 2 left.');
         expect(attendance('cleo')).toBe('Present');
     });
 
@@ -116,7 +117,7 @@ describe.each(['table', 'list'])('reviewing in the %s', (view) => {
         const { user } = await open({ view });
         await user.click(button('Keep 2 Present'));
         await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
-        expect(said()).toHaveTextContent('Kept 2 Present. 2 left.');
+        await hears('Kept 2 Present. 2 left.');
     });
 
     it('from a change\'s name, Tab reaches its Keep, then its Undo', async () => {
@@ -138,8 +139,8 @@ describe.each(['table', 'list'])('reviewing in the %s', (view) => {
         await pick(user, screen, attendanceOf(screen, 'Ben Okafor'), 'Late');
         expect(attendance('ben')).toBe('Late');
         expect(screen.queryByRole('button', { name: 'Keep Absent for Ben Okafor' })).toBeNull();
-        expect(screen.getByText(/Out of date\. You set this to Late\./)).toBeInTheDocument();
-        expect(said()).toHaveTextContent('Ben Okafor is out of date, because you changed it. 3 left.');
+        expect(screen.getByText(/Out of date\. This changed to Late\./)).toBeInTheDocument();
+        await hears('Ben Okafor changed since, so that change is out of date. 3 left.');
         await user.click(button('Keep 2 Present'));
         expect(onSave.mock.calls.filter(([id]) => id === 'ben')).toHaveLength(1);
     });
@@ -186,7 +187,7 @@ describe.each(['table', 'list'])('reviewing in the %s', (view) => {
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
         expect([attendance('ana'), attendance('ben'), attendance('dev')]).toEqual([null, null, 'Late']);
         expect(records().cleo).toEqual(BEFORE.cleo);
-        expect(finished()).toHaveTextContent('3 changes undone. 1 you changed since stays as you set it.');
+        expect(finished()).toHaveTextContent('3 changes undone. 1 changed since stays as it is.');
         expect(within(finished()).queryByRole('button', { name: 'Undo' })).toBeNull();
         await waitFor(() => expect(finished()).toHaveFocus());
     });
@@ -217,7 +218,7 @@ describe.each(['table', 'list'])('reviewing in the %s', (view) => {
         const { onSave } = await open({ view, timeout: 60 });
         await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo all' })).toBeNull());
         expect(onSave).not.toHaveBeenCalled();
-        expect(said()).toHaveTextContent('Nobody answered in time. Nothing was changed.');
+        await hears('Nobody answered in time. Nothing was changed.');
     });
 
     it('names the assistant', async () => {
@@ -343,13 +344,13 @@ describe.each(['table', 'list'])('a plan that arrives while a person is busy, fo
         expect(JSON.stringify(handed)).toMatch(/waiting/i);
         await stays();
         expect(held).toHaveFocus();
-        expect(said()).toHaveTextContent(/^$/);
+        expect(heard()).toBe('');
         expect(agent.snapshot().find((each) => each.component === 'agent-review')).toMatchObject({ isOpen: false, isWaiting: true });
         await user.keyboard(' late');
         expect(held).toHaveValue('Ben is late');
         await user.tab();
         await waitFor(() => expect(isOpen()).toBe(true));
-        expect(said()).toHaveTextContent('4 changes from the AI assistant to check. Nothing is saved yet.');
+        await hears('4 changes from the AI assistant to check. Nothing is saved yet.');
         expect(button('Elsewhere'), 'where they went').toHaveFocus();
     });
 
@@ -400,7 +401,7 @@ describe.each(['table', 'list'])('a plan that arrives while a person is busy, fo
         await user.click(screen.getByRole('menuitem', { name: 'Late' }));
         await waitFor(() => expect(isOpen()).toBe(true));
         expect(screen.queryByRole('button', { name: 'Keep Absent for Ben Okafor' })).toBeNull();
-        expect(screen.getByText('Out of date. You set this to Late.')).toBeInTheDocument();
+        expect(screen.getByText('Out of date. This changed to Late.')).toBeInTheDocument();
         expect(onSave).toHaveBeenCalledTimes(1);
     });
 
@@ -422,7 +423,7 @@ describe.each(['table', 'list'])('a plan that arrives while a person is busy, fo
         act(() => page.setStudents(STUDENTS.filter(({ id }) => id !== 'ana')));
         await user.tab();
         await waitFor(() => expect(isOpen()).toBe(true));
-        expect(said()).toHaveTextContent('2 changes from the AI assistant to check.');
+        await hears('2 changes from the AI assistant to check.');
         expect(screen.queryByRole('button', { name: 'Keep Late for Cleo Tran' })).toBeNull();
         expect(button('Keep 1 Present')).toBeInTheDocument();
     });
@@ -431,7 +432,7 @@ describe.each(['table', 'list'])('a plan that arrives while a person is busy, fo
         const { user, onSave } = await arrive(typing, [CHANGES[0], CHANGES[1]]);
         act(() => { page.put('ana', { attendance: 'Late', engagement: null }); page.put('ben', { attendance: 'Late', engagement: null }); });
         await user.tab();
-        await waitFor(() => expect(said()).toHaveTextContent('The changes from the AI assistant no longer apply. Nothing was saved.'));
+        await hears('The changes from the AI assistant no longer apply. Nothing was saved.');
         expect(isOpen()).toBe(false);
         expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull();
         expect(onSave).not.toHaveBeenCalled();
@@ -490,7 +491,7 @@ describe('focus as the table changes shape', () => {
         await act(() => new Promise((done) => { setTimeout(done, 600); }));
         expect(screen.getByRole('menuitem', { name: 'Late' })).toBeInTheDocument();
         await user.keyboard('{Escape}');
-        await waitFor(() => expect(said()).toHaveTextContent('Nobody answered in time.'));
+        await hears('Nobody answered in time.');
     });
 });
 
@@ -542,7 +543,7 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
     ])('a save that %s puts the change back to decide', async (_, server) => {
         const { user } = await open({ view, server });
         await user.click(button('Keep Absent for Ben Okafor'));
-        await waitFor(() => expect(said()).toHaveTextContent('Could not save Ben Okafor. 4 left.'));
+        await hears('Could not save Ben Okafor. 4 left.');
         expect(screen.getByText(/^Could not save\. Try again\./)).toBeInTheDocument();
         expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument();
         expect(attendance('ben')).toBeNull();
@@ -555,7 +556,7 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
         await user.click(button('Keep 2 Present'));
         await user.click(button('Keep Late for Cleo Tran'));
         await user.click(button('Keep Absent for Ben Okafor'));
-        await waitFor(() => expect(said()).toHaveTextContent('Could not save Ben Okafor. 1 left.'));
+        await hears('Could not save Ben Okafor. 1 left.');
         await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
         isDown = false;
         await user.click(button('Keep Absent for Ben Okafor'));
@@ -567,7 +568,7 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
         const { user } = await open({ view, server });
         await user.click(button('Keep 2 Present'));
         expect(screen.getByText('Saved as Late, not Present.')).toBeInTheDocument();
-        expect(said()).toHaveTextContent('Dev Patel was saved as Late, not Present. 2 left.');
+        await hears('Dev Patel was saved as Late, not Present. 2 left.');
         await user.click(button('Undo the other 2'));
         expect(finished()).toHaveTextContent('1 change saved. 1 saved with another value. 2 left as they were.');
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
@@ -583,7 +584,7 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
         await user.click(button('Undo the other 2'));
         isDown = true;
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
-        await waitFor(() => expect(said()).toHaveTextContent('Could not undo Ana Reyes, Dev Patel.'));
+        await hears('Could not undo Ana Reyes, Dev Patel.');
         isDown = false;
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
         expect([attendance('ana'), attendance('dev')]).toEqual([null, null]);
@@ -603,7 +604,7 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
         await user.click(button('Keep 2 Present'));
         await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
         act(() => page.setStudents(STUDENTS.filter(({ id }) => id !== 'ben' && id !== 'dev')));
-        expect(said()).toHaveTextContent('Ben Okafor is no longer on this page. 1 left.');
+        await hears('Ben Okafor is no longer on this page. 1 left.');
         await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Cleo Tran$/));
         await user.click(button('Undo Late for Cleo Tran'));
         expect(finished()).toHaveTextContent('2 changes saved. 1 left as it was. 1 no longer on this page.');
@@ -649,5 +650,234 @@ describe('another question while the list is open', () => {
         await user.click(within(dialog).getByRole('button', { name: "Don't allow" }));
         expect((await done).ok).toBe(false);
         expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument();
+    });
+});
+
+/** Every live region on the page that is saying this, and is not behind something. */
+const sayers = (text) => [...document.querySelectorAll('[role="status"], [role="alert"], [aria-live]')]
+    .filter((el) => el.textContent.includes(text) && !el.closest('[inert]'));
+const pause = (ms) => act(() => new Promise((done) => { setTimeout(done, ms); }));
+
+/** The same page in a Frame, as an app draws it: the list in the Panel, where a chat may have been. */
+const Framed = ({ chat, ...options }) => {
+    const [records, setRecords] = useState(BEFORE);
+    const [isChatOpen, setIsChatOpen] = useState(true);
+    const save = options.server ?? ((id, record) => setRecords((all) => ({ ...all, [id]: record })));
+    const review = useAgentReview({ fields: ATTENDANCE_REVIEW, subjects: STUDENTS, records, onSave: save, ...options });
+    const isList = review.view === 'list';
+    return (
+        <Frame
+            sidebar={<div>Nav</div>}
+            panel={isList || !chat ? <ReviewList review={review} /> : <TextField label="Message" />}
+            panelKind="ai"
+            panelLabel="Side panel"
+            panelOpen={isList || (Boolean(chat) && isChatOpen)}
+            onPanelOpenChange={(isOpen) => { if (isList) review.close(); else setIsChatOpen(isOpen); }}
+            panelStorageKey={null}
+            panelTakesFocus={review.takesFocus}
+        >
+            <AgentReviewStatus review={review} />
+            <Button text="Elsewhere" />
+            <output data-testid="records">{JSON.stringify(records)}</output>
+        </Frame>
+    );
+};
+const usualWidth = window.innerWidth;
+const setWidth = (width) => { window.innerWidth = width; window.dispatchEvent(new Event('resize')); };
+const openFramed = async (width, props) => {
+    setWidth(width);
+    const agent = start();
+    const user = userEvent.setup();
+    render(<Framed {...props} />);
+    let handed;
+    await act(async () => { handed = await propose(agent); });
+    expect(handed.ok, JSON.stringify(handed)).toBe(true);
+    return { agent, user };
+};
+const isReviewOpen = () => screen.queryByRole('button', { name: 'Keep Late for Cleo Tran' }) !== null;
+
+describe('the list in a Frame', () => {
+    afterEach(() => setWidth(usualWidth));
+    const frameStep = async (agent, action, value) => {
+        const { ref } = agent.snapshot().find((each) => each.component === 'frame');
+        let result;
+        await act(async () => { result = await agent.act({ steps: [{ ref, action, args: [value] }] }); });
+        return result;
+    };
+
+    it.each([[1440, 'setPanelOpen', false], [390, 'setPanelOpen', false], [390, 'setSidebarOpen', true]])('at %i, an agent cannot close it with %s(%s), and is told why', async (width, action, value) => {
+        const { agent, user } = await openFramed(width);
+        const refused = await frameStep(agent, action, value);
+        expect(refused.ok).toBe(false);
+        expect(JSON.stringify(refused)).toMatch(/person is reviewing/i);
+        expect(isReviewOpen()).toBe(true);
+
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        const again = await frameStep(agent, action, value);
+        expect(again.ok).toBe(false);
+        expect(JSON.stringify(again)).toMatch(/can still undo/i);
+        expect(within(finished()).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        expect((await frameStep(agent, action, value)).ok).toBe(true);
+    });
+
+    it('a person closes it as before', async () => {
+        const { user } = await openFramed(390);
+        await user.click(button('Close'));
+        await waitFor(() => expect(isReviewOpen()).toBe(false));
+    });
+
+    it.each([1440, 390])('at %i, each decision is said once, where a screen reader can hear it', async (width) => {
+        const { user } = await openFramed(width);
+        await user.click(button('Keep Absent for Ben Okafor'));
+        await waitFor(() => expect(sayers('Kept Absent for Ben Okafor. 3 left.')).toHaveLength(1));
+    });
+
+    it('at 700, a floating chat the agent was asked from gives way to the list, and comes back after', async () => {
+        const { user } = await openFramed(700, { chat: true });
+        await waitFor(() => expect(isReviewOpen()).toBe(true));
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
+        await user.click(button('Close'));
+        expect(await screen.findByLabelText('Message')).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByLabelText('Message').closest('.plus-frame__panel')).toContainElement(document.activeElement));
+    });
+
+    it('at 700, a half-written message in that chat holds the list back, even with focus elsewhere', async () => {
+        setWidth(700);
+        const agent = start();
+        const user = userEvent.setup();
+        render(<Framed chat />);
+        await user.type(screen.getByLabelText('Message'), 'And');
+        act(() => document.activeElement.blur());
+        await act(async () => { expect((await propose(agent)).ok).toBe(true); });
+        await pause(2800);
+        expect(isReviewOpen()).toBe(false);
+        expect(screen.getByLabelText('Message')).toHaveValue('And');
+        await user.clear(screen.getByLabelText('Message'));
+        await waitFor(() => expect(isReviewOpen()).toBe(true));
+    }, 10000);
+});
+
+describe('what the page does by itself waits for the person too', () => {
+    const oneLeft = async (props) => {
+        const result = await open({ view: 'table', ...props });
+        await result.user.click(button('Keep 2 Present'));
+        return result;
+    };
+
+    it('a save that fails late does not reopen the review under an open menu', async () => {
+        let fail;
+        const server = (id, record, put) => { put(id, record); return id === 'ben' ? new Promise((_, reject) => { fail = () => { put(id, { attendance: null }); reject(new Error('offline')); }; }) : undefined; };
+        const { user } = await oneLeft({ server });
+        await user.click(button('Keep Late for Cleo Tran'));
+        await user.click(button('Keep Absent for Ben Okafor'));
+        await user.click(attendanceOf(screen, 'Dev Patel'));
+        await act(async () => { fail(); });
+        await pause(700);
+        expect(screen.getByRole('menuitem', { name: 'Late' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Keep Absent for Ben Okafor' })).toBeNull();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
+        await waitFor(() => expect(heard()).toContain('Could not save Ben Okafor. 1 left.'));
+    });
+
+    it('a failure that came while they typed shows when they close the result, not after it is gone', async () => {
+        const fails = {};
+        const { user } = await oneLeft({ server: (id) => new Promise((_, reject) => { fails[id] = reject; }) });
+        await user.click(button('Undo Late for Cleo Tran'));
+        await user.click(button('Undo Absent for Ben Okafor'));
+        await user.type(screen.getByLabelText('Note'), 'Ana');
+        await act(async () => { fails.ana(new Error('offline')); });
+        await user.click(button('Dismiss message'));
+        await waitFor(() => expect(button('Keep Present for Ana Reyes')).toBeInTheDocument());
+        await hears('Could not save Ana Reyes. 1 left.');
+    });
+
+    it('a record changed from outside does not end the review under an open menu', async () => {
+        const { user } = await oneLeft();
+        await user.click(button('Undo Late for Cleo Tran'));
+        await user.click(attendanceOf(screen, 'Dev Patel'));
+        act(() => page.put('ben', { attendance: 'Late', engagement: null }));
+        await pause(700);
+        expect(screen.getByRole('menuitem', { name: 'Absent' })).toBeInTheDocument();
+        expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(finished()).toHaveTextContent('1 changed since.'));
+    });
+
+    it('a Keep pressed on a change that has gone out of date meanwhile saves nothing and does not say it did', async () => {
+        const { user, onSave } = await open({ view: 'table' });
+        await user.type(screen.getByLabelText('Note'), 'Ben');
+        act(() => page.put('ben', { attendance: 'Late', engagement: null }));
+        await user.click(button('Keep Absent for Ben Okafor'));
+        expect(onSave).not.toHaveBeenCalled();
+        await waitFor(() => expect(heard()).toBe('Ben Okafor changed since, so that change is out of date. 3 left.'));
+    });
+
+    it('its table leaving does not open the list over a note, and the list then takes focus from nobody', async () => {
+        const agent = start();
+        const user = userEvent.setup();
+        setWidth(1440);
+        const Moving = ({ tableIds }) => <Framed tableIds={tableIds} />;
+        const { rerender } = render(<><input aria-label="Note" /><Moving tableIds={Object.keys(NAMES)} /></>);
+        await act(async () => { await propose(agent); });
+        await user.type(screen.getByLabelText('Note'), 'Ben is');
+        rerender(<><input aria-label="Note" /><Moving tableIds={[]} /></>);
+        await pause(700);
+        expect(isReviewOpen()).toBe(false);
+        await waitFor(() => expect(isReviewOpen()).toBe(true), { timeout: 4000 });
+        await pause(400);
+        expect(screen.getByLabelText('Note')).toHaveFocus();
+        setWidth(usualWidth);
+    }, 10000);
+});
+
+describe.each(['table', 'list'])('a finished review in the %s', (view) => {
+    const keepSome = async (props) => {
+        const result = await open({ view, ...props });
+        await result.user.click(button('Keep 2 Present'));
+        await result.user.click(button('Undo the other 2'));
+        return result;
+    };
+    const NEXT = [CHANGES[1], CHANGES[2]];
+    const closeIt = (user) => user.click(button(view === 'table' ? 'Dismiss message' : 'Close'));
+
+    it('holds off a new plan while its Undo is there, says why, and takes one once it is closed', async () => {
+        const { agent, user } = await keepSome();
+        const refused = await propose(agent, NEXT);
+        expect(refused.ok).toBe(false);
+        expect(JSON.stringify(refused)).toMatch(/can still undo/i);
+        expect(JSON.stringify(refused)).toContain('5 minutes');
+        expect(within(finished()).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+        await closeIt(user);
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+        await act(async () => { expect((await propose(agent, NEXT)).ok).toBe(true); });
+        await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
+    });
+
+    it('closes by itself after the same wait, but not under an open menu', async () => {
+        const { agent, user } = await keepSome({ timeout: 400 });
+        await user.click(button('More'));
+        await pause(900);
+        expect(finished()).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        expect(attendance('ana')).toBe('Present');
+        await act(async () => { expect((await propose(agent, NEXT)).ok).toBe(true); });
+    });
+
+    it('a save that fails once it is closed is still shown, and an agent cannot clear that', async () => {
+        const fails = [];
+        const { agent, user } = await keepSome({ server: () => new Promise((_, reject) => { fails.push(reject); }) });
+        await closeIt(user);
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        await act(async () => { fails.forEach((fail) => fail(new Error('offline'))); });
+        expect(await screen.findByText('Could not save Ana Reyes, Dev Patel')).toBeInTheDocument();
+        expect(JSON.stringify(agent.snapshot())).not.toContain('Could not save');
+        await user.click(button('Got it'));
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull());
     });
 });

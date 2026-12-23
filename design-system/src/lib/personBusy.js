@@ -47,6 +47,9 @@ const isTyping = (field, { removes, covers }) => {
     return hasText(field) && (covers(field) || Date.now() - lastKeyAt < PAUSE);
 };
 
+/** Whether a box holds text nobody has sent yet, in a field with focus or not. */
+export const hasDraft = (box) => [...box.querySelectorAll('input, textarea, [contenteditable]')].some((field) => isTypedIn(field) && hasText(field));
+
 /**
  * Whether a person is in the middle of something an agent must not disturb:
  * typing, a menu, popup, floating Panel or Modal open, a press under way, or a
@@ -56,11 +59,12 @@ const isTyping = (field, { removes, covers }) => {
  * the field. Where it can't, say so: `covers(field)` holds it back while the
  * field has text, and `removes(field)` for as long as the field has focus.
  *
- * @param {{ removes?: (field: Element) => boolean, covers?: (field: Element) => boolean }} [effect] what showing it would do to the focused field
+ * @param {{ removes?: (field: Element) => boolean, covers?: (field: Element) => boolean, except?: Element | null }} [effect]
+ *   what showing it would do to the focused field; `except` is a floating Panel that does not count as open, because what comes next goes inside it
  */
-export const isPersonBusy = ({ removes = never, covers = never } = {}) => typeof document !== 'undefined' && (
+export const isPersonBusy = ({ removes = never, covers = never, except } = {}) => typeof document !== 'undefined' && (
     document.visibilityState === 'hidden'
-    || isAnythingOpen()
+    || isAnythingOpen(except)
     || isTyping(document.activeElement, { removes, covers })
     || document.documentElement.matches(':active')
 );

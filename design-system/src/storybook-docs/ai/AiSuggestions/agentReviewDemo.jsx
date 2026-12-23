@@ -33,7 +33,7 @@ export const CHANGES = [
     ['ben', 'Absent', 'Never joined the Zoom call'],
     ['dev', 'Present', 'In the call from the start'],
     ['eli', 'Present', 'In the call from the start'],
-    ['cleo', 'Late', 'Joined 12 minutes late. You had marked Present'],
+    ['cleo', 'Late', 'Joined 12 minutes late. Was marked Present'],
     ['fay', 'Present', 'Joined 1 minute in'],
     ['gus', 'Present', 'In the call from the start'],
     ['hana', 'Present', 'Joined 2 minutes in'],

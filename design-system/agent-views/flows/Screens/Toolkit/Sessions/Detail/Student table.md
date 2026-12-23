@@ -11,7 +11,7 @@ The Students list in Work with students: one row per student to mark attendance 
 ## Built from
 
 - **Containers:** `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`, `Table`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DynamicTable`, `EmptyState`, `Heading`, `Icon`, `IconButton`, `Illustration`, `SectionMessage`, `Skeleton`, `StatusTag`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `SectionMessage`, `Skeleton`, `StatusTag`, `VisuallyHidden`
 - **Patterns:** `Empty`, `Errors`, `Loading`
 
 ## Where used

@@ -23,7 +23,7 @@ const someoneIsThere = () => document.visibilityState === 'visible' && !navigato
  */
 export const startAgentBridge = ({ ask, isPersonThere = someoneIsThere, assistant, timeout } = {}) => {
     if (typeof window === 'undefined') return undefined;
-    nameAssistant(assistant);
+    if (assistant) nameAssistant(assistant);
     window.agent ??= createAgent({
         timeout,
         allow: (step, { signal }) => {
