@@ -70,7 +70,7 @@ Separate boxes for a short code sent by email or text.
 
 <ComponentExample of={OneTimeCodeStories.WrongCode} title="Invalid" description="Danger border and message when the code is wrong or incomplete." />
 
-<ComponentExample of={OneTimeCodeStories.Disabled} title="Disabled" description="Dimmed boxes that ignore typing and do not submit." />
+<ComponentExample of={OneTimeCodeStories.Disabled} title="Disabled" description="Boxes in the disabled colors, which ignore typing and do not submit." />
 
 <ComponentExample of={OneTimeCodeStories.Focused} title="Focused" description="Draws the focus ring around the box taking the next digit." />
 
@@ -127,8 +127,8 @@ No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use 
 
 ## Alternatives
 
-- `TextField`: use for an ID, phone number or any text that is not a code sent to the person.
-- `TextField` with `type="password"`: use for a password.
+- For an ID or any other text that is not a code sent to the person, use `TextField`.
+- For a password, use `TextField` with `type="password"`.
 
 </div>
 
@@ -153,7 +153,7 @@ No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use 
 <tr><td>Hovered</td><td>Every box border changes to the focused border color.</td></tr>
 <tr><td>Focused</td><td>The box taking the next digit shows the focus ring, and an empty active box shows a steady caret.</td></tr>
 <tr><td>Checking</td><td>Boxes switch to the neutral background, edits pause, and the spinner with Checking appears beside them.</td></tr>
-<tr><td>Invalid</td><td>Every box border and the active focus ring use the danger border color, and the message appears as an alert.</td></tr>
+<tr><td>Invalid</td><td>Every box border and the active focus ring use the danger border color, and the message is announced when it appears.</td></tr>
 <tr><td>Disabled</td><td>Boxes use the disabled background, border, and text colors, and the input ignores edits.</td></tr>
 </tbody>
 </DocsTable>
@@ -256,7 +256,7 @@ const handleCommit = async (nextCode) => {
 - **Paste cleanup.** Pasting a code with a dash or spaces strips separators and fills the boxes in order.
 - **Mobile autofill and keypad.** Uses one-time-code autofill and a numeric input mode so phones offer the incoming code and show the number keyboard.
 - **Live status and focus.** Checking and errors are announced through live regions, and focus stays on the field while checking so keyboard users do not lose their place.
-- **Agent readable and safe.** Exposes the field name, length, how many digits are in, error state, and checking state to agents; agents can fill or clear it, and never read the entered digits.
+- **The digits stay private.** An AI assistant can fill or clear the code, and never reads the digits a person typed.
 
 </div>
 
@@ -264,8 +264,8 @@ const handleCommit = async (nextCode) => {
 
 ## Related
 
-- `TextField`: use for general text, IDs, or passwords.
-- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): manages validation, submit, and reset around fields.
+- `TextField`: use when collecting general text, an ID or a password.
+- [Label and caption](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
 
 </div>
 

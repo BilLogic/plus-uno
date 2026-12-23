@@ -19,6 +19,7 @@ import {
 } from '@ui-sdk/react/tabs';
 import { animate } from 'motion/react';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
+import { markOverflowEnd } from '@/lib/endFade';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
@@ -464,8 +465,7 @@ const Tabs = ({
         if (!scrolls || !rootEl || !listEl) return undefined;
         const update = () => {
             if (!scrollAnimRef.current) scrollLeftRef.current = listEl.scrollLeft;
-            if (listEl.scrollLeft + listEl.clientWidth < listEl.scrollWidth - 1) rootEl.dataset.overflowEnd = '';
-            else delete rootEl.dataset.overflowEnd;
+            markOverflowEnd(listEl, rootEl);
         };
         const resize = () => {
             const activeEl = listEl.querySelector('[role="tab"][aria-selected="true"]');

@@ -26,8 +26,8 @@ import './StatusTag.scss';
  *
  * A STATUS TAG IS A LABEL UNTIL IT HAS A `menu`. Without one it is a `span`
  * with no role and no click handler; the one time it takes focus is when its
- * text is truncated, so a keyboard user can reach the tooltip that holds the
- * full text. With `menu` (rows of `ButtonItem`) the same tag is the trigger of
+ * text is truncated: it becomes a toggletip named by its text, so a keyboard
+ * user can reach the tip that holds the full text. With `menu` (rows of `ButtonItem`) the same tag is the trigger of
  * a `DropdownMenu`: a real button, with a chevron, that opens the other
  * statuses in place. Use it where a person changes the status in a row;
  * everywhere else it stays a label.
@@ -187,14 +187,14 @@ export const StatusTag = ({
         <ClippedTooltip
             text={children}
             deps={[effectiveSpacing, maxWidth, iconBefore, wantsMetric]}
+            plainText
         >
-            {({ measureRef, truncated }) => (
+            {({ measureRef }) => (
                 <span
                     id={id}
                     className={classes}
                     style={{ '--plus-status-max': typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth }}
                     {...rest}
-                    tabIndex={truncated ? 0 : undefined}
                 >
                     <span className="plus-status__content">
                         {iconBefore && (

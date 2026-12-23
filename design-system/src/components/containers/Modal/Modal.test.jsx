@@ -387,7 +387,12 @@ describe('Modal on ui-sdk Dialog', () => {
     it('exposes the dialog to a ui-sdk agent, and setOpen(false) calls onOpenChange', async () => {
         const agent = createAgent();
         const onClose = vi.fn();
-        render(<Modal open title="Settings" onOpenChange={onClose} />);
+        // An app's own state, which the close updates.
+        const App = () => {
+            const [open, setOpen] = React.useState(true);
+            return <Modal open={open} title="Settings" onOpenChange={(next, details) => { onClose(next, details); setOpen(next); }} />;
+        };
+        render(<App />);
         await screen.findByRole('dialog', { name: 'Settings' });
         const entry = agent.snapshot().find((item) => item.component === 'dialog');
         expect(entry).toBeDefined();
@@ -396,6 +401,7 @@ describe('Modal on ui-sdk Dialog', () => {
         expect(entry.actions).toContain('setOpen');
         await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [false] }] });
         expect(onClose).toHaveBeenCalled();
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull());
     });
 });
 

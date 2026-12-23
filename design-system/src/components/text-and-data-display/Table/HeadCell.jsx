@@ -98,8 +98,9 @@ const HeadCell = ({
             text={truncate || hasShortLabel ? fullText : ''}
             textWhenFits={textWhenFits}
             deps={[truncate]}
+            plainText={!isSortable}
         >
-            {({ measureRef, truncated }) => {
+            {({ measureRef }) => {
                 const body = (
                     <>
                         {typeIcon}
@@ -140,7 +141,7 @@ const HeadCell = ({
                     );
                 }
                 return (
-                    <div className="plus-table-head-cell-inner" tabIndex={truncated || hasShortLabel ? 0 : undefined}>
+                    <div className="plus-table-head-cell-inner">
                         {body}
                     </div>
                 );

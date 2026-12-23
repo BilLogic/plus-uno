@@ -169,6 +169,9 @@ export function scrollToSpot(scroller, targetEl, { reduced = false, holdMs = CAL
  * clean-fade gap (old page gone before new arrives, never overlapping and never
  * sliding) the new page fades in, in place, on `appearance.default`
  * (`appearance.fast` in reduced motion).
+ *
+ * A `blockSize` in `style` reaches the area too, so a Frame inside keeps the
+ * window's height.
  */
 export function AreaStage({ areaKey, className = '', style, children }) {
     const reduced = useMotionReduced();
@@ -236,7 +239,7 @@ export function AreaStage({ areaKey, className = '', style, children }) {
             className={className}
             style={style}
         >
-            <div ref={viewRef} data-area-view={shown.key}>
+            <div ref={viewRef} data-area-view={shown.key} style={{ blockSize: style?.blockSize }}>
                 {liveContent}
             </div>
         </div>

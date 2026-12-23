@@ -477,10 +477,10 @@ describe('NavigationMenu agent integration', () => {
         expect(entry.label).toBe('Main');
         expect(entry.value).toBeNull();
 
-        await act(async () => {
-            await agent.act({
-                steps: [{ ref: entry.ref, action: 'setValue', args: ['schools'] }],
-            });
+        // Not inside React's `act`, which holds every render until it ends: ui-sdk would see the value
+        // stay put while the agent waits on it, as no browser ever shows.
+        await agent.act({
+            steps: [{ ref: entry.ref, action: 'setValue', args: ['schools'] }],
         });
 
         await waitFor(() => {

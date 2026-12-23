@@ -237,3 +237,43 @@ describe('Tooltip, toggleable', () => {
         expect(onRow).not.toHaveBeenCalled();
     });
 });
+
+describe('Tooltip, toggleable in place', () => {
+    const InRow = ({ onRow }) => (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+        <div onClick={onRow}>
+            <Tooltip text="Lincoln Middle after-school program" toggleable="in-place">
+                <span className="clipped">Lincoln Middle…</span>
+            </Tooltip>
+        </div>
+    );
+
+    it('makes the element itself the button: no wrapper, named by its own text', () => {
+        const { container } = render(<InRow onRow={() => {}} />);
+        const trigger = screen.getByRole('button', { name: 'Lincoln Middle…' });
+        expect(trigger.tagName).toBe('SPAN');
+        expect(trigger).toHaveAttribute('tabindex', '0');
+        expect(trigger).toHaveClass('clipped');
+        expect(container.querySelector('button')).toBeNull();
+    });
+
+    it('lets a mouse press reach the row, and does not toggle the tip', async () => {
+        const onRow = vi.fn();
+        render(<InRow onRow={onRow} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Lincoln Middle…' }), { detail: 1 });
+        expect(onRow).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('tooltip')).toBeNull();
+    });
+
+    it('opens the tip on Enter or Space, and keeps that press from the row', async () => {
+        const onRow = vi.fn();
+        render(<InRow onRow={onRow} />);
+        const trigger = screen.getByRole('button', { name: 'Lincoln Middle…' });
+        trigger.focus();
+        await userEvent.keyboard('{Enter}');
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('Lincoln Middle after-school program');
+        await userEvent.keyboard(' ');
+        await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+        expect(onRow).not.toHaveBeenCalled();
+    });
+});

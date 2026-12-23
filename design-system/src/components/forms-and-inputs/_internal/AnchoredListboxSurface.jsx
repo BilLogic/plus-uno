@@ -161,7 +161,7 @@ export default function AnchoredListboxSurface({
     const { ref: layerRef, ...contentProps } = layer.contentProps;
     return (
         <AnchoredPopover
-            {...{ open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style }}
+            {...{ open: layer.open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style }}
             {...props}
         >
             {children}

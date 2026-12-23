@@ -99,7 +99,7 @@ The part-ticked select-all, the count of selected rows, then the actions, all at
 
 **Checked:** Review
 
-Each control has one home. The Filter button returns with its count once the side hides, below `SECTION_DETAIL_FLOOR`.  The Section does not build this takeover yet.
+Each control has one home. The Filter button returns with its count once the side hides, below `SECTION_DETAIL_FLOOR`. Your screen hides the side and brings the button back; the Section does not.
 
 ### Use a Section detail as an inline expand, never on a queue page. {#use-a-section-detail-as-an-inline-expand-never-on-a-queue-page}
 
@@ -190,7 +190,7 @@ A Section with its header rows, a detail and a footer. The title, the first pill
 
 ## Width behavior
 
-Drag the width through 960 and 768.  From 960 the filter side sits at the start; the Section does not build that placement or the takeover below yet, so the example composes them. Below it the side hides and the Filter button returns with its count; pressing it gives the filters the Section's whole width, and "Show results" goes back. The title row and the header rows stay separate rows at every width.
+Drag the width through 960 and 768. From 960 the filter side sits at the start. Below it the side hides and the Filter button returns with its count; pressing it gives the filters the Section's whole width, and "Show results" goes back. The screen that sets the side does this; the Section does not do it for you. The title row and the header rows stay separate rows at every width.
 
 ## Key states
 
@@ -216,7 +216,6 @@ Loading, errors and the search field follow their patterns and components: Loadi
 | `spacing` | `compact`, `default` or `spacious`: the space between the header, the body and the footer. |
 | `children` | The body: a Table, a card grid, a list, a form or subsections. |
 | `layout="split"` · `side` | A second column at the end, for a summary. |
-| `sidePlacement` | Planned. `start` puts the side first, for a filter side or a step rail. |
 | `detail` · `detailTitle` · `detailDescription` · `detailFooter` | An inline expand that opens in place inside the Section and pushes the content below it down. Never use it for a queue page, which opens a floating `Panel`. |
 | `detailOpen` · `defaultDetailOpen` · `onDetailOpenChange` | Open state of the inline detail expand. |
 | `footer` | Paging or "View all". |

@@ -121,7 +121,7 @@ export const Spotlight = ({
 
     return (
         <Popover
-            open={open}
+            open={layer.open}
             onOpenChange={layer.onOpenChange}
             onDismissAttempt={layer.onDismissAttempt}
             dismissible={dismissible}

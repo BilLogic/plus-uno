@@ -53,7 +53,7 @@ The tag shows the number alone, never words alongside it; `label="4 unread messa
 
 ### Use inverse on filled buttons and dark surfaces. {#use-inverse-on-filled-buttons-and-dark-surfaces}
 
-Inverse is a solid light ground with dark text, so it passes contrast on any fill. On a light surface use subtle.
+Inverse is a solid ground in the surface color with subtle text, so it passes contrast on any fill. On a light surface use subtle.
 
 Do: Inverse on a filled, dark ground.
 Don't: Inverse on a light surface, where it barely separates from the page.

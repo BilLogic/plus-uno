@@ -17,34 +17,28 @@ authored half, counted rather than assumed.
   - For a region inside the content, use `Section`.
   - For a short task that keeps the page in view behind it, use `Modal`. A multi-step task runs in the Sidebar's inner mode.
 - **[Modal](Modal/index.md)** — Use a Modal when the next step has to happen before anything else can: a confirm, a rare critical task with fewer than five fields, something to read before going on. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
-  - For the dialog panel itself with no Blanket or modal behavior, use `Dialog` (`@/components`).
-  - For content read beside the page, use `Panel`.
-  - For a short aside off a control, use `Popup`.
-  - For a long or stepped task, use `Frame`.
-  - For a passing notice, use `Flag`.
-  - For a blocking overlay over the page, use `Modal` (`@/components`), which adds the Blanket, focus trap, Escape and scroll lock.
-  - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
   - For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
   - For a small aside anchored to a control, use `Popup`.
   - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
+  - For a long or stepped task, use `Frame`.
+  - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
+  - For the dialog panel itself with no Blanket or modal behavior, use `Dialog`.
 - **[Page](Page/index.md)** — Use Page for the content of every default Frame. It carries the page header, the one h1, and the Sections under it. The default type caps the grid at 1232; full width is for a page that fills the window, such as chat, a board or a wide table; reading caps it at 864 for text people read through.
   - For one task that takes the whole window, use `Frame`.
   - For a region of the page with its own heading, use `Section`.
   - For one object with an agreed shape, use `Card` inside a Section.
   - For a heading inside a region of the page rather than the page itself, use `Heading`.
 - **[PageHeader](Page/PageHeader/index.md)** — A Page header names the page and carries the page's own actions and tabs; a Section header names one Section and carries that Section's views, search and filters.
-- **[Panel](Panel/index.md)** — Use a Panel when content is read beside the page and outlives a click: a quick look at a row, a short edit with the table in view, the Inbox. It never has a Blanket, so the page behind stays usable. Details sits on the right and floats over the Page at every width while the Page and Sidebar keep their full width. The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wide, over the page. One floating Panel is open at a time; opening another replaces it.
+- **[Panel](Panel/index.md)** — Use a Panel when content is read beside the page and outlives a click: a quick look at a row, a short edit with the table in view, the Inbox. It never has a Blanket. From 768 up the page behind Details stays usable; under 768 Details covers it.
   - For a decision that must happen before the page continues, use `Modal`.
   - For a record that opens in place and pushes the content below it down, use `Section` with a detail.
   - For a short aside off a control, use `Popup`.
   - For complex or multi-step work, use `Frame` with a multi-step task.
-- **[Popup](Popup/index.md)** — Use a Popup for content anchored to a trigger that leaves on an outside click or Escape: a menu of actions, a list to pick from, the filter menu behind the Filter icon, the profile menu, a short aside. It brings no Blanket and the page stays usable.
-  - For a decision before going on, use `Modal`.
+- **[Popup](Popup/index.md)** — Use a Popup for content anchored to a trigger that leaves on an outside click or Escape: a menu of actions, a list to pick from, the filter menu behind the Filter icon, the profile menu, a short aside. It brings no Blanket and the page stays usable. While an agent's question is up, a Popup that code opens waits until the person answers: Modal.
+  - For a form or a decision before going on, use `Modal`.
   - For content read alongside the page, use `Panel`.
-  - For one line that names a control, use `Tooltip`.
+  - For one line that names or explains a control, use `Tooltip`.
   - For a passing notice, use `Flag`.
-  - For one line of non-interactive help on a control, use `Tooltip`.
-  - For a form or a decision that must be made before continuing, use `Modal`.
   - For detail that belongs inline with the content rather than over it, use `Accordion`.
 - **[Section](Section/index.md)** — Use `Section` when content has a heading, shares actions, shows or hides as a unit, or takes its own span of the grid; otherwise the content belongs to the Section above it. The header is the Section's, not the Table's: the title row names it and carries its actions, and the header rows under it hold the views, then Search and the filters, so switching views can swap a table for cards while the rows stay put.
   - For one object with an agreed shape, use `Card` inside a Section.

@@ -25,7 +25,7 @@ import {
 } from '../training/lessons/lessonFixtures.js';
 import { CERTIFICATE_EARNED_TODO_ITEMS } from '../home/fixtures.js';
 import { DAY_TILE_REDLINE_ACCEPT } from '@/screens/home/home/dayTileRedline.js';
-import { logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
+import { expectSidebarInView, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -339,6 +339,32 @@ export const TestLogOutReturnsToLogIn = {
         await waitFor(() => expect(loginH1).toHaveFocus());
         await waitFor(() => expect(outerStage).toHaveAttribute('data-area-key', 'signed-out'));
         await waitFor(() => expect(canvas.getByText('You have been logged out.')).toBeInTheDocument());
+    },
+};
+
+/** Test walk: the account menu opens and closes from the keyboard on a long page, and the page stays where it was. */
+export const TestAccountMenuKeepsThePageStill = {
+    name: 'Test: account menu keeps the page still',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'home',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await expectSidebarInView(canvasElement);
+        const account = canvas.getByRole('button', { name: /account menu/i });
+        account.focus();
+        await expectSidebarInView(canvasElement);
+        await userEvent.keyboard('{Enter}');
+        await within(document.body).findByRole('menuitem', { name: 'Profile' });
+        await expectSidebarInView(canvasElement);
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(within(document.body).queryByRole('menuitem', { name: 'Profile' })).toBeNull());
+        await waitFor(() => expect(account).toHaveFocus());
+        await expectSidebarInView(canvasElement);
     },
 };
 

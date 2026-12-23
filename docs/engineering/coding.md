@@ -39,6 +39,10 @@ it does nothing: before reopening a menu, wait for the old menu's rows to
 leave. Tutor record's "Test: remove modal confirmation and dismissal" story
 shows the case.
 
+In the unit suite, `findBy*` and `waitFor` wait up to the time set once in
+`design-system/vitest.setup.js`, story plays included. Pass a `timeout` only for
+something that takes longer than that by design.
+
 A story proves a media preference (reduced motion, the OS color scheme and
 contrast, forced colors) inside its own document and leaves the page-wide
 setting alone, because that setting reaches every story file running beside
@@ -212,4 +216,4 @@ shows a sweep still unfinished.
 | Raw HTML in marketplace pages | Breaks DS consistency | Use DS components: Button, TextField, StatusTag, Card, Select |
 | Nested Router providers | `MemoryRouter` inside `BrowserRouter` renders an empty root in React 19, with a silent console | One Router provider per tree — a shell mounted under another app takes its route from props |
 | A shell mounted under `<Route path="/x/*">` | Descendant `<Routes>` sees only the remainder after the prefix, so every path collapses to `/` and the index route always wins | Declare the named shell paths (`/monthly-reports/*`, `/admin/*`) above `/:prototypeId/*` — v6 ranks static segments first — and pass the shell a `contentKey` prop so it knows what to render at `index` |
-| `Failed to import test file` naming a setup file, with a `SyntaxError` that is not a real syntax error | A dependency discovered mid-run forced a Vite re-optimize and the page reloaded through the setup import. Look for `Vite unexpectedly reloaded a test` in the same run | Add the dependency to `optimizeDeps.include` on the `storybook` test project in `vite.config.js` — that is the one field the browser server reads. `design-system/tests/storybook-vitest-project.test.js` holds the assertions |
+| `Failed to import test file` naming a setup file, with a `SyntaxError` that is not a real syntax error | A dependency discovered mid-run forced a Vite re-optimize and the page reloaded through the setup import. Look for `Vite unexpectedly reloaded a test` in the same run | Add the dependency to `optimizeDeps.include` on the `storybook` test project in `vite.config.js` — that is the one field the browser server reads. ui-sdk modules are on it already: the config reads them from the source, and `npm run check:ui-sdk-modules` holds it to that. `design-system/tests/storybook-vitest-project.test.js` holds the assertions |

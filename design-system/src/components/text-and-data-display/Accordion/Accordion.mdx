@@ -99,7 +99,7 @@ Accordion component for organizing content into collapsible sections.
 
 <ComponentExample of={AccordionStories.ExpandedGrouped} title="Expanded, grouped" description="The grouped look keeps the selected ground under an open header." />
 
-<ComponentExample of={AccordionStories.Disabled} title="Disabled" description="Dimmed to the disabled opacity, announced as disabled, and it never opens." />
+<ComponentExample of={AccordionStories.Disabled} title="Disabled" description="The header takes the disabled colors, is announced as disabled, and never opens." />
 
 </div>
 
@@ -179,7 +179,7 @@ under the title) for a list of people or records.
 <tr><td>Pressed</td><td><code>--ds-background-neutral-subtle-pressed</code>.</td></tr>
 <tr><td>Focused</td><td>Shows the focus ring with no fill change; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Expanded</td><td>Separated: the header stays on the surface. Grouped: <code>--ds-background-selected</code>, and <code>--ds-background-selected-hovered</code> under the pointer. The chevron turns up.</td></tr>
-<tr><td>Disabled</td><td>The item is dimmed to <code>--ds-opacity-disabled</code>. The trigger carries <code>aria-disabled="true"</code>, stays in the tab order, and a press never opens it.</td></tr>
+<tr><td>Disabled</td><td>The header's text takes <code>--ds-text-disabled</code> and its icons <code>--ds-icon-disabled</code>, never an opacity fade; a body that is already open stays readable. The trigger carries <code>aria-disabled="true"</code>, stays in the tab order, and a press never opens it.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -197,7 +197,7 @@ under the title) for a list of people or records.
 <tr><td>Edge</td><td><code>--ds-border</code> at <code>--border-width-default</code>, corners <code>--card-radius</code>; separated items sit <code>--stack-sm</code> apart.</td></tr>
 <tr><td>Padding</td><td><code>--card-pad</code> on every side; a separated body has none above it.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code> wide and offset.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-opacity-disabled</code>.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-text-disabled</code> text, <code>--ds-icon-disabled</code> icons; an open grouped header fills with <code>--ds-background-disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -207,14 +207,14 @@ under the title) for a list of people or records.
 
 ## Best practices
 
-### What goes in a body
+### Put only content people can skip in a body.
 
-1. Allowed: body text, short lists, links, small read-only groups of facts.
-2. Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
-3. Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
-4. A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
-5. A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
-6. Headers say what's inside, at a heading level that fits the page.
+- Allowed: body text, short lists, links, small read-only groups of facts.
+- Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
+- Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
+- A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
+- A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
+- Headers say what's inside, at a heading level that fits the page.
 
 ### Open one section at a time.
 
@@ -318,9 +318,9 @@ as a card. On the bare page, keep the default separated look.
   read both in place and in the heading list.
 - **`disabled` keeps the header in the tab order.** It sets
   `aria-disabled="true"` so people can discover the item, and a press never
-  opens it. Say why in text inside or beside the item, never in a tooltip on
-  the header.
-- **Name an accordion for assistive tech and agents.** Pass `aria-label` or
+  opens it, so the reason can't go in its body. Say why in the `summary` or in
+  text beside the item.
+- **Name an accordion for assistive technology.** Pass `aria-label` or
   `aria-labelledby` on `Accordion` when a section heading does not already
   name it.
 - **Focus stays on the header after a toggle.** Opening an item does not move

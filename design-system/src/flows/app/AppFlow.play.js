@@ -408,3 +408,17 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     // 10. Log out, see Log in
     await logOut(canvasElement, { onSignOut });
 }
+
+/**
+ * The whole app is in the window: its first Sidebar row and the account row at
+ * its foot both show, so nothing outside the Page area has scrolled.
+ * @param {HTMLElement} canvasElement
+ */
+export const expectSidebarInView = async (canvasElement) => {
+    const nav = within(canvasElement).getByRole('navigation', { name: 'Main' });
+    const home = within(nav).getByRole('button', { name: 'Home' }).getBoundingClientRect();
+    const account = within(canvasElement).getByRole('button', { name: /account menu/i }).getBoundingClientRect();
+    const top = canvasElement.querySelector('.plus-page-view__well')?.getBoundingClientRect().top ?? 0;
+    await expect(home.top, 'the first Sidebar row is in view').toBeGreaterThanOrEqual(top);
+    await expect(account.bottom, 'the account row is in view').toBeLessThanOrEqual(window.innerHeight);
+};

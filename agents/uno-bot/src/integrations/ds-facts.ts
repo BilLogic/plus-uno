@@ -22,6 +22,8 @@ export interface BakedProp {
   default?: string;
   required?: true;
   deprecated?: { replacement?: string };
+  /** The component this prop is passed on to, which declares it: Frame, for AiChat's `sidebar`. */
+  from?: string;
 }
 
 /** A component or pattern as baked: the facts module's answer for it. */
@@ -69,6 +71,8 @@ export interface DsPropRecord {
   values: string[] | null;
   description: null;
   deprecated: { replacement?: string } | null;
+  /** Only on a prop the component passes on: the component that declares it. */
+  from?: string;
 }
 
 /** A component, pattern or export answer: the facts module's shape. */
@@ -98,6 +102,8 @@ export interface DsPropAnswer {
   required: boolean | null;
   description: null;
   deprecated: { replacement?: string } | null;
+  /** Only on a prop the component passes on: the component that declares it. */
+  from?: string;
   replacement: string[];
   why: string | null;
 }
@@ -175,6 +181,7 @@ function propRecord(p: BakedProp): DsPropRecord {
     values: p.values ?? null,
     description: null,
     deprecated: p.deprecated ?? null,
+    ...(p.from ? { from: p.from } : {}),
   };
 }
 
@@ -249,6 +256,7 @@ export function dsFacts(baked: BakedDsFacts = DS_FACTS): DsFacts {
       required: prop?.required ?? null,
       description: null,
       deprecated: prop?.deprecated ?? null,
+      ...(prop?.from ? { from: prop.from } : {}),
       replacement: [] as string[],
       why: null as string | null,
     };

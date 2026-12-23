@@ -58,15 +58,15 @@ Choose a color by picking a preset, dragging or typing.
 
 ## States
 
-<ComponentExample of={ColorPickerStories.Closed} title="Closed" description="At rest showing the color chip, hex value, and chevron." />
+<ComponentExample of={ColorPickerStories.Closed} title="Closed" description="At rest showing the color swatch, hex value, and chevron." />
 
 <ComponentExample of={ColorPickerStories.Presets} title="Presets" description="Opens to the ten PLUS preset colors in one row with the picked one checked." />
 
 <ComponentExample of={ColorPickerStories.Custom} title="Custom color" description="Expands to the saturation and brightness area, hue slider, and Hex field." />
 
-<ComponentExample of={ColorPickerStories.Invalid} title="Invalid" description="Danger border, alert icon, and error message below the field." />
+<ComponentExample of={ColorPickerStories.Invalid} title="Invalid" description="Danger border, danger icon, and error message below the field." />
 
-<ComponentExample of={ColorPickerStories.Disabled} title="Disabled" description="Dimmed field and chip that ignore clicks and do not submit." />
+<ComponentExample of={ColorPickerStories.Disabled} title="Disabled" description="The field and its swatch take the disabled colors, ignore clicks and do not submit." />
 
 <ComponentExample of={ColorPickerStories.Focused} title="Focused" description="Draws the focus ring around the field button." />
 
@@ -123,9 +123,8 @@ A picked color is saved as it is and does not change in dark mode, unlike a colo
 
 ## Alternatives
 
-- `TagInput`: a tag's color is chosen in `TagInput`'s own option menu, from the ten named tag colors, so never put a `ColorPicker` there.
-- `Select` or `RadioGroup`: use when the choice is a named category that happens to have a color.
-- `ColorPicker`: use when the color itself is the data and any color may be right.
+- For a tag's color, use `TagInput`, whose option menu offers the ten named tag colors.
+- For a named category that happens to have a color, use `Select` or `RadioGroup`.
 
 </div>
 
@@ -133,12 +132,12 @@ A picked color is saved as it is and does not change in dark mode, unlike a colo
 
 ## Parts
 
-1. **Field.** A button showing the color chip, uppercase hex text, and a chevron.
+1. **Field.** A button showing the color swatch, uppercase hex text, and a chevron.
 2. **Presets** (`presets`). A row or grid of color swatches shown at the top of the popup.
 3. **Custom color.** A button below the presets that reveals the custom color controls.
 4. **Area.** A two-dimensional surface for picking saturation and brightness.
 5. **Hue.** A horizontal slider for picking the base hue.
-6. **Hex.** A text field with a live color chip for typing or copying a hex code.
+6. **Hex.** A text field with a live color swatch for typing or copying a hex code.
 
 ### States
 
@@ -147,11 +146,11 @@ A picked color is saved as it is and does not change in dark mode, unlike a colo
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>Standard field border and fill with the current color in the chip.</td></tr>
+<tr><td>Rest</td><td>Standard field border and fill with the current color in the swatch.</td></tr>
 <tr><td>Open</td><td>The field shows the focus state and the popup opens below with preset swatches.</td></tr>
 <tr><td>Custom</td><td>Pressing Custom color replaces the button with the area, hue slider, and Hex input.</td></tr>
-<tr><td>Invalid</td><td>Danger border, focus ring, and alert icon on the field with the error message below.</td></tr>
-<tr><td>Disabled</td><td>Dimmed field and chip; clicks do not open the popup and forms omit the value.</td></tr>
+<tr><td>Invalid</td><td>Danger border, focus ring, and danger icon on the field with the error message below.</td></tr>
+<tr><td>Disabled</td><td>The field and swatch take the disabled colors; clicks do not open the popup and forms omit the value.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -163,8 +162,8 @@ A picked color is saved as it is and does not change in dark mode, unlike a colo
 </thead>
 <tbody>
 <tr><td>Field value gap</td><td><code>--field-gap</code></td></tr>
-<tr><td>Color chip</td><td><code>--icon-md</code>, <code>--picker-chip-radius</code>, <code>--border-width-default</code>, <code>--ds-border</code></td></tr>
-<tr><td>Disabled chip</td><td><code>--ds-background-disabled</code>, <code>--ds-border-disabled</code></td></tr>
+<tr><td>Color swatch</td><td><code>--icon-md</code>, <code>--picker-chip-radius</code>, <code>--border-width-default</code>, <code>--ds-border</code></td></tr>
+<tr><td>Disabled swatch</td><td><code>--ds-background-disabled</code>, <code>--ds-border-disabled</code></td></tr>
 <tr><td>Popup width</td><td><code>--field-width-md</code>, <code>--field-width-xl</code>, <code>--popup-gap-screen</code></td></tr>
 <tr><td>Panel spacing</td><td><code>--stack-lg</code></td></tr>
 <tr><td>Preset swatch</td><td><code>--control-sm</code>, <code>--radius-control-sm</code>, <code>--ds-border</code>, <code>--ds-border-input</code></td></tr>
@@ -236,7 +235,6 @@ const [color, setColor] = useState('#2a6fb0');
 - **Larger steps and jumps.** Holding Shift makes bigger steps, and Page Up, Page Down, Home, and End jump further or to the ends.
 - **Escape behavior.** Pressing Escape in Hex puts the previous valid text back; pressing Escape again closes the popup and returns focus to the field.
 - **Invalid entry announcement.** Text that is not an opaque color reverts to the last valid color, and ui-sdk's announcer says so.
-- **Agent readable and controllable.** Exposes the field name, hex value, color name, presets, open state, disabled state, and invalid state to agents, and lets agents set the color directly.
 
 </div>
 
@@ -244,9 +242,9 @@ const [color, setColor] = useState('#2a6fb0');
 
 ## Related
 
-- `TagInput`: manages tags and their built-in color choices.
+- `TagInput`: use when tags need a color from the built-in set.
 - `Select`: use when choosing from a fixed list of named categories.
-- `TextField`: use for general text or codes that are not colors.
+- `TextField`: use when the value is text or a code that is not a color.
 
 </div>
 

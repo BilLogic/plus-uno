@@ -43,7 +43,8 @@ export const expectFieldInvalid = async (host, box, name = 'field') => {
 
 /**
  * Disabled is a change of color, not a fade: the box takes `background.disabled`
- * and `border.disabled`, its text `text.disabled`, and keeps full opacity.
+ * and `border.disabled`, its text `text.disabled` and its icons `icon.disabled`,
+ * and it keeps full opacity.
  */
 export const expectFieldDisabled = async (box, name = 'field') => {
     box.style.transition = 'none';
@@ -54,6 +55,9 @@ export const expectFieldDisabled = async (box, name = 'field') => {
     await expect(style.backgroundColor, `${name} disabled fill`).toBe(tokenColor(host, '--ds-background-disabled'));
     await expect(style.borderTopColor, `${name} disabled border`).toBe(tokenColor(host, '--ds-border-disabled'));
     await expect(style.color, `${name} disabled text`).toBe(tokenColor(host, '--ds-text-disabled'));
+    for (const icon of box.querySelectorAll(':is(.plus-field__leading, .plus-field__trailing) i')) {
+        await expect(getComputedStyle(icon).color, `${name} disabled icon`).toBe(tokenColor(host, '--ds-icon-disabled'));
+    }
 };
 
 /**

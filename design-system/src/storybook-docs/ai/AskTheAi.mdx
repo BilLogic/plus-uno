@@ -1,7 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { AiMessage, PromptInput, PromptStarters, Card } from '@/components';
 import * as ModeStories from './AiModeDemos.stories.jsx';
-import { ComponentExample, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
+import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
 <Meta title="AI UI/You ask the AI" />
@@ -24,7 +24,7 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 
 In this mode the person asks and the AI answers. It is a chat about the current page, so it knows which session, student or report the person is looking at. It is one of four modes, and the only one the person starts with their own words. For the other three, see <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
 
-The chat is shipped and stays as it is. This page says when to use it. The component pages say how it works.
+This page says when to use it. The component pages say how it works.
 
 </FoundationSection>
 
@@ -43,12 +43,17 @@ The chat is shipped and stays as it is. This page says when to use it. The compo
 
 Use this mode when the person has a question and no screen answers it. Don't use it to deliver something the AI has already decided to say. Put that in the mode that fits:
 
-| The AI is doing this | Use |
-| --- | --- |
-| Waiting for the person's question | You ask the AI |
-| Writing a question for the person to answer | <DocsLink id="ai-ui-ai-asks-a-question">AI asks a question</DocsLink> |
-| Offering a flag or follow-up for a supervisor to decide | <DocsLink id="ai-ui-ai-suggests-you-decide">AI suggests, you decide</DocsLink> |
-| Adding items to a list beside people's items | <DocsLink id="ai-ui-ai-and-people-write-together">AI and people write together</DocsLink> |
+<DocsTable>
+<thead>
+<tr><th>The AI is doing this</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Waiting for the person's question</td><td>You ask the AI</td></tr>
+<tr><td>Writing a question for the person to answer</td><td><DocsLink id="ai-ui-ai-asks-a-question">AI asks a question</DocsLink></td></tr>
+<tr><td>Offering a flag or follow-up for a supervisor to decide</td><td><DocsLink id="ai-ui-ai-suggests-you-decide">AI suggests, you decide</DocsLink></td></tr>
+<tr><td>Adding items to a list beside people's items</td><td><DocsLink id="ai-ui-ai-and-people-write-together">AI and people write together</DocsLink></td></tr>
+</tbody>
+</DocsTable>
 
 </FoundationSection>
 
@@ -60,7 +65,7 @@ The chat opens as a popup from the floating button. It can move to the <DocsLink
 
 <FoundationSection title="An empty chat">
 
-A new chat shows a few Prompt starters under the Prompt input. They are prompts, not answers: picking one puts its text in the field, and the person can edit it first.
+A new chat shows a few Prompt starters above the Prompt input. They are prompts, not answers: picking one puts its text in the field, and the person can edit it first.
 
 <PromptStarters
     label="Ways to start"

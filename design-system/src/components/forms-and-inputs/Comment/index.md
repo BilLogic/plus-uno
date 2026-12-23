@@ -27,7 +27,7 @@ Use `Comment` for one entry in a threaded discussion, such as a note on a sessio
 
 ### Nest replies through `nestedReplies`, not by composing comments yourself. {#nest-replies-through-nestedreplies-not-by-composing-comments-yourself}
 
-Passing replies through `nestedReplies` opens a heading context at `headingLevel`, so any `Heading` inside the reply tree nests one level deeper automatically. Composing comments directly without this prop skips that step.
+Passing replies through `nestedReplies` indents them and gives any `Heading` inside them the level in `headingLevel`. The level does not count down by itself, so raise it on each nested comment that holds replies of its own.
 
 ```jsx
 <Comment
@@ -72,8 +72,8 @@ Nothing in the comment is clipped. See [Overflow](?path=/docs/patterns-states-ov
 
 ## Accessibility
 
-- **A real article.** Each comment is an `<article>`, giving assistive technology a landmark per entry in the thread.
-- **Replies nest their headings correctly.** Because `nestedReplies` opens its own heading context, a reply thread's headings read in the right outline order rather than all landing at the same level.
+- **A real article.** Each comment is an `<article>`, so a screen reader can move through the thread one entry at a time.
+- **Headings inside replies need a level.** Set `headingLevel` one below the heading the thread sits under, so the page's outline stays in order.
 - **Restricted visibility is stated, not just implied.** `restrictedTo` renders as visible text in the header, so who can see the comment is not communicated by color or icon alone.
 
 ## Related
@@ -89,7 +89,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 2. **Header.** The author, the time, an edited marker and, when restricted, who the comment is visible to.
 3. **Content.** The comment body.
 4. **Actions**, or **saving text** in their place while a change is in flight.
-5. **Nested replies.** Sit below, indented, at one heading level deeper through `headingLevel`.
+5. **Nested replies.** Sit below, indented. `headingLevel` sets the level a heading inside them takes.
 
 ### States
 

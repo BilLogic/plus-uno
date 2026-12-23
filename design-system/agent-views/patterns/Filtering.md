@@ -16,7 +16,7 @@ Choose a tier by the number of categories and the length of their lists. See Bes
 - **2a · Menu, one category.** The Filter icon button opens one list, applied as you pick. No footer.
 - **2b · Menu, side by side.** Two or three categories with short lists in columns, with Clear and Apply at the end.
 - **2c · Menu, stacked.** Four or more categories, or long lists, stacked, with Clear and Apply at the end.
-- **3 · Filter side.** Filtering is the main job: a side at the Section's start, "Reset filters" at its top and a count beside each category. The Section does not place the side at its start itself yet; the example composes it.
+- **3 · Filter side.** Filtering is the main job: a side at the Section's start, "Reset filters" at its top and a count beside each category. The Section draws its own `side` at the end, so the example sets this one inside the Section's body.
 
 ## What is on
 
@@ -26,7 +26,7 @@ The control that holds a filter shows it: the FilterButton's count, or the Filte
 
 ### Below 960, the filter side
 
-The side hides and the Filter button returns with its count. Pressing it gives the filters the Section's whole width, and "Show results" goes back. The Section does not build this takeover yet; the example composes it. The Section owns this behavior: Section › Width behavior.
+The side hides and the Filter button returns with its count. Pressing it gives the filters the Section's whole width, and "Show results" goes back. The screen that sets the side does this; the Section does not do it for you. To try it: Section › Width behavior.
 
 ### Widths
 
@@ -75,10 +75,10 @@ Use Filtering when a person narrows a collection by its attributes. Filters live
 | --- | --- | --- |
 | Quick filter | Filter button | A count only when a value is on; it hugs its label and opens its list at bottom-end. |
 | Filter icon button | Filter menu trigger (Icon button) | The `filter` icon alone, named "Filters"; its `trailingMetric` draws the count on the selected fill. The Filter menu draws it unless you pass a `trigger`. |
-| One list (tier 1 lists, 2a) | Popup select | Applies as you pick, radios for one. Checkboxes for several are Planned. |
+| One list (tier 1 lists, 2a) | Popup select | Applies as you pick, one choice, shown as radios. |
 | Filter menu (2b, 2c) | Filter menu | Holds values until Apply; columns side by side or stacked; Clear and Apply at the end. |
 | Placement and width | Popup | bottom-end at the end of a bar, bottom-start at its start; 4 from the trigger. |
-| Filter side | Section side | Composed at the start today. A start placement prop is Planned. |
+| Filter side | Section side | The Section's `side` sits at the end, so a filter side at the start is set inside the body. |
 | No matches | Empty state | Replaces the table and offers "Reset filters". |
 
 ## Related
@@ -139,7 +139,7 @@ Don't: A row of tags under the bar, repeating what is on.
 
 **Checked:** Automatic
 
-A one-list menu is a Popup select: radios for one choice, not searchable for a short list. Checkboxes for several choices in one list are Planned on it . A multi-category menu is a Filter menu that holds values until Apply; Apply closes it and updates the content once, and Clear clears the choices without applying. Where a menu opens and how wide it is: Popup.
+A one-list menu is a Popup select: radios for one choice, not searchable for a short list. It holds one choice. A multi-category menu is a Filter menu that holds values until Apply; Apply closes it and updates the content once, and Clear clears the choices without applying. Where a menu opens and how wide it is: Popup.
 
 ### Say Clear in a menu and Reset filters everywhere else. {#say-clear-in-a-menu-and-reset-filters-everywhere-else}
 
@@ -151,7 +151,7 @@ A menu's footer says "Clear" and "Apply", compact at the end. "Reset filters" at
 
 **Checked:** Automatic
 
-Below 960 (`FRAME_LAYOUT.splitFloor`) the side hides and the Filter button returns with its count; pressing it gives the filters the Section's whole width, with "Show results" to go back: Section › Drop the Filter icon while a filter side shows. Below 768 (`FRAME_LAYOUT.fullWidthBelow`) two or more quick filters fold into the one Filter button, which opens them in the side; a lone quick filter stays as it is.
+Your screen handles the side: below 960 (`FRAME_LAYOUT.splitFloor`) it hides and the Filter button returns with its count; pressing it gives the filters the Section's whole width, with "Show results" to go back: Section › Drop the Filter icon while a filter side shows. The Section folds the quick filters: on a page below 768 (`FRAME_LAYOUT.fullWidthBelow`) two or more become the one Filter button, and your screen opens the filters when it is pressed (`onOpenFilters`); a lone quick filter stays as it is.
 
 ## In code
 

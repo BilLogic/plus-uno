@@ -25,7 +25,7 @@ Figma holds `Border/width-default`, `Border/width-selected` and `Border/width-fo
 Three widths cover every border. Pick by what the line says, never by how heavy you want it to look. Values are indicative; the tokens are the contract.
 
 - `--border-width-default` (Border/width-default): Every standard border and divider: field edges, table lines, section rules.
-- `--border-width-selected` (Border/width-selected): The chosen option in a group: an active tab, a selected tile or row.
+- `--border-width-selected` (Border/width-selected): The chosen option in a group: an active tab or a selected tile. Also the outline of a Checkbox or Radio, chosen or not.
 - `--border-width-focused` (Border/width-focused): The focus ring that shows keyboard users where they are.
 
 ## Pair width with color
@@ -40,7 +40,8 @@ Take both width and color from this table.
 | `Border/width-default` | `color/border/disabled` | A disabled control. |
 | `Border/width-default` | `color/border/bold` | A tag or button that is selected and disabled. |
 | `Border/width-selected` | `color/border/selected` | The selected option in a group. |
-| `Border/width-focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface. |
+| `Border/width-selected` | `color/border/input` | The outline of a Checkbox or Radio that is not chosen. |
+| `Border/width-focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface, and `color/border/danger` on an invalid field. |
 
 ## Focus ring
 
@@ -50,16 +51,18 @@ The focus ring shows keyboard users where they are. It is a ring, never a fill: 
 | --- | --- |
 | Width | 2 px, `--border-width-focused` |
 | Distance | 2 px away from the control (`--focus-ring-width`) |
-| Color | `color/border/focused` (`--ds-border-focused`); `color/border/focused/inverse` on a dark surface |
+| Color | `color/border/focused` (`--ds-border-focused`); `color/border/focused/inverse` on a dark surface; `color/border/danger` on an invalid field |
 | Radius | The control’s radius plus 2 px. Radius owns the pairs. |
-| Containers | Cards and modals draw no ring of their own |
+| Containers | A clickable Card draws the ring. A Modal, Popup or Panel draws none of its own |
 
 Do: The field keeps its fill and gains the ring.
 Don't: A filled field reads as selected and hides what is typed.
 
 ## Selected states
 
-A selected option, active tab or chosen tile takes `Border/width-selected` (2 px) in `color/border/selected` on every side, paired with a second cue such as a check or a fill. State and emphasis use the whole shape, never a colored stripe on one edge.
+A selected tile takes `Border/width-selected` (2 px) in `color/border/selected` on every side, with a selected fill as the second cue. An active tab takes the same line along its lower edge only. A selected table row takes no border: a fill covers the whole row, and its checkbox is the second cue.
+
+Apart from the tab, state and emphasis use the whole shape, never a colored stripe on one edge.
 
 ## Dividers
 
@@ -76,7 +79,8 @@ Take pattern borders from this table rather than adding one of your own.
 | Table | Grid lines and the head rule | `color/border/default` · `color/border/bold` | The selected row fills the whole row with color/background/selected. The checkbox is the second cue. |
 | Docked sidebar | One 1 px divider on the edge that faces the Page | `color/border/default` | The Page carries no border of its own. |
 | Banner | None | — | Meaning comes from the fill and the icon. |
-| Card | None | — | The edge comes from elevation, not a border. |
+| Card, Default | A 1 px outline | `color/border/default` | For a card on the Frame, on a Sunken or colored area, or dense with rows. |
+| Card, Sunken or Raised | None shown | — | The edge comes from the surface and shadow. A transparent 1 px border shows only in forced colors. |
 
 ### Give the sidebar one edge and the page header none
 
@@ -89,23 +93,23 @@ Don't: A line under the page header adds a second edge the Frame does not use.
 
 ### Show selection with the whole outline
 
-A selected row takes the 2 px selected border on every side, in `color/border/selected`.
+A selected tile takes the 2 px selected border on every side, in `color/border/selected`.
 
-Do: The 2 px outline wraps the whole row.
+Do: The 2 px outline wraps the whole tile.
 Don't: A colored stripe on one edge marks nothing the system recognizes. Use the full outline, a fill or an icon.
 
 ### Use the selected width only for selection
 
-`Border/width-default` is the width for everything that is not a state.
+`Border/width-default` is the width for every edge at rest. The one exception is the small outline of a Checkbox or Radio, which is 2 px so it is easy to see.
 
-Do: Resting rows and cards keep Border/width-default.
-Don't: The 2 px width on a resting row reads as selected, so users cannot tell what is chosen.
+Do: Resting tiles and cards keep Border/width-default.
+Don't: The 2 px width on a resting tile reads as selected, so users cannot tell what is chosen.
 
 ## Accessibility
 
 - A border that is the only cue for a control's edge clears 3:1 against its surround (WCAG 1.4.11). Use `color/border/input` for fields.
 - The focus ring is the one signal for keyboard focus and clears 3:1 against what it sits on.
-- Selection never rests on color alone: the 2 px width is the second cue beside `color/border/selected`.
+- Selection never rests on color alone: a tile adds the 2 px width to its color, and a table row adds a checked checkbox to its fill.
 - A subtle accent background needs an accent border to reach 3:1 against the surface.
 
 ## Related

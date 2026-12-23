@@ -4,6 +4,7 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import {
     FoundationSection,
     FoundationSubsection,
+    FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
 import * as ElevationStories from './Elevation.stories.jsx';
 
@@ -71,5 +72,17 @@ Raised is the exception: in dark it keeps the page tone (<C>--ds-surface-raised<
 <Canvas of={ElevationStories.DarkModeOverlay} />
 
 </FoundationSubsection>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+<FoundationRelated
+    items={[
+        { title: 'Material', description: 'Translucent surfaces for what floats.', href: '?path=/docs/foundations-visual-elevation-material--docs' },
+        { title: 'Shadow ramp', description: 'The four shadows and what uses each.', href: '?path=/docs/foundations-visual-elevation-shadow-ramp--docs' },
+        { title: 'Color', description: 'Every surface token and its measured contrast.', href: '?path=/docs/foundations-visual-color--docs' },
+    ]}
+/>
 
 </FoundationSection>

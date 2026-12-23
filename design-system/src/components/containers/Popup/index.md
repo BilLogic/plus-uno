@@ -12,7 +12,7 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 **Used in:** Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`); Search (`ds guide search`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/containers/Popup/Popup.jsx`
 
@@ -24,14 +24,14 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 ## Usage
 
-Use a Popup for content anchored to a trigger that leaves on an outside click or Escape: a menu of actions, a list to pick from, the filter menu behind the Filter icon, the profile menu, a short aside. It brings no Blanket and the page stays usable.
+Use a Popup for content anchored to a trigger that leaves on an outside click or Escape: a menu of actions, a list to pick from, the filter menu behind the Filter icon, the profile menu, a short aside. It brings no Blanket and the page stays usable. While an agent's question is up, a Popup that code opens waits until the person answers: Modal.
 
 | Type | Use when | Width | Applies |
 | --- | --- | --- | --- |
 | Menu | Choosing one action from a short list | auto | On pick |
 | Select list | One category, picked as you go; the view picker under page tabs | auto | As you pick |
 | Filter menu | Two or more categories applied together | 3-col; stacked, 3-col or 4-col | On Apply |
-| Profile menu | The account row | auto today, 3-col once DropdownMenu takes a width | On pick |
+| Profile menu | The account row | auto | On pick |
 | Content | A preview, a definition, a short explanation | 4-col at most | — |
 
 ### Popup component usage
@@ -42,16 +42,20 @@ form. It holds more than a `Tooltip` and less than a `Modal`, and unlike a modal
 it does not take the page.
 
 `trigger` is the element it hangs off, `children` the body, `title` the optional
-title. `triggerType` is `click` (the default), `hover`, `focus` (on a link,
-opens a preview on hover and keyboard focus; on a button, acts like `hover`),
-an array of those, or `manual` for a popup you drive with `open`. `defaultOpen`
-opens it on first render. With no `trigger`, `anchor` is the ref or element it
-points at, driven by `open`. `container` is the element it portals into.
+title. `defaultOpen` opens it on first render. With no `trigger`, `anchor` is the
+ref or element it points at, driven by `open`. `container` is the element it
+portals into. `width` is under Sizes; it never animates, and a Popup opened from
+the keyboard appears at once.
 
-`width` is `auto` (the default), which hugs its content between `--popup-min-width`
-and `--popup-max-width` and is never narrower than the trigger, or a column step,
-`3-col` or `4-col`, for a menu of several categories. Its width never animates,
-and opened from the keyboard it appears at once.
+### What opens it
+
+`triggerType` takes one of these, or an array of them.
+
+| `triggerType` | On a button | On a link |
+| --- | --- | --- |
+| `click` (default) | Opens on a press, by pointer or by Enter or Space | Opens on a press |
+| `hover` or `focus` | Opens on hover and on a press. Tabbing to the button does not open it | A link preview: opens on hover and on keyboard focus, and the link still works |
+| `manual` | You drive it with `open`; a click away and Escape don't close it |
 
 ## Motion
 
@@ -64,12 +68,10 @@ Popup reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a decision before going on, use `Modal`.
+- For a form or a decision before going on, use `Modal`.
 - For content read alongside the page, use `Panel`.
-- For one line that names a control, use `Tooltip`.
+- For one line that names or explains a control, use `Tooltip`.
 - For a passing notice, use `Flag`.
-- For one line of non-interactive help on a control, use `Tooltip`.
-- For a form or a decision that must be made before continuing, use `Modal`.
 - For detail that belongs inline with the content rather than over it, use `Accordion`.
 
 ## Best practices
@@ -78,7 +80,7 @@ Popup reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge; a trigger at the end, such as Filter or More, gets one aligned to its end edge. So it grows into the page and stays on it. It flips above when there is no room below and stays 8 from the screen edge.
+A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge; a trigger at the end, such as Filter or More, gets one aligned to its end edge. So it grows into the page and stays on it. It flips above when there is no room below and stays `--popup-gap-screen` from the screen edge.
 
 Do: More sits at the end of the bar, so its menu aligns to its end edge and grows into the page.
 Don't: An end trigger with a start-aligned menu: it runs off the edge of the page.
@@ -87,7 +89,7 @@ Don't: An end trigger with a start-aligned menu: it runs off the edge of the pag
 
 **Checked:** Automatic
 
-It hugs the longest item. The width is set once, on open, so it holds still while someone types. A long or loading list opens at 320. A long row: Overflow.
+It hugs the longest item. The width is set once, on open, so it holds still while someone types. A long or loading list opens at `--popup-max-width`. A long row: Overflow.
 
 Do: The menu is at least as wide as its trigger, so their edges line up.
 Don't: A menu narrower than the trigger it hangs off: the edges no longer line up.
@@ -96,7 +98,7 @@ Don't: A menu narrower than the trigger it hangs off: the edges no longer line u
 
 **Checked:** Review
 
-Anything wider or longer is a Panel or a Modal. Anything with inputs the person must finish, steps or a long scroll belongs in a Modal. An auto-width Popup grows past 320 only to match a trigger wider than 320, never for its content.
+Anything wider or longer is a Panel or a Modal. Anything with inputs the person must finish, steps or a long scroll belongs in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger, never for its content.
 
 Do: A content Popup at 4-col, the cap, holding a short explanation.
 Don't: A long read in a Popup: anything this long is a Panel or a Modal.
@@ -114,7 +116,7 @@ Don't: A form in a Popup: an outside click loses what was typed.
 
 **Checked:** Automatic
 
-A confirm Modal may open over a Popup and brings its own Blanket. A Popup opened from a Modal sits above it; a Tooltip sits above everything.
+A confirm Modal may open over a Popup and brings its own Blanket. A Popup opened from a Modal sits above it, and the first press outside closes only the Popup. The next closes the Modal. The same goes for a Panel.
 
 Do: One flat menu; a choice with two forms is two rows.
 Don't: A menu opening a second Popup beside it: two layers off one trigger.
@@ -169,14 +171,11 @@ When a list applies, and the words Clear and Reset filters: Filtering.
 Do: A string trigger becomes a real button, named by its own text.
 Don't: A div is not a control: it has no role and no keyboard behavior.
 
-### Pair Popup hover triggers with focus or click. {#pair-popup-hover-triggers-with-focus-or-click}
+### Open a Popup by a press when its content must be read. {#open-a-popup-by-a-press-when-its-content-must-be-read}
 
 **Checked:** Review
 
-`triggerType="hover"` has no keyboard equivalent, and `focus` opens the popup
-the way hover does, so `['hover', 'focus']` is not enough. Add `click` — and
-rely on it when the content is more than a sentence — hover content that
-must be read is content that has to stay put while it is read.
+A hover Popup closes when the pointer leaves, so use `hover` for a short preview and `click` for anything longer than a sentence.
 
 ### Keep the Popup body short, and keep forms out. {#keep-the-popup-body-short-and-keep-forms-out}
 
@@ -194,8 +193,8 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 
 ## Accessibility
 
-- The trigger carries `aria-haspopup` and an `aria-expanded` that tracks the open state. A Filter icon's name says what is on: "Filters, 2 applied".
-- A menu moves focus to its first row; Up and Down move, and Escape closes and returns focus to the trigger. A content Popup opened by a click or a key takes focus too: its first focusable element, or the popup itself when there is none. Tab reaches what is inside, and Escape or a click away returns focus to the trigger.
+- A Filter icon's name says what is on: "Filters, 2 applied".
+- A menu moves focus to its first row; Up and Down move, and Escape closes and returns focus to the trigger.
 - A select list is a listbox or a group of checkboxes, and the chosen state is announced. The labeled view trigger reads "Status, Upcoming".
 - In a filter menu, Clear and Apply are reachable after the categories. Apply announces the new count in words.
 - A "Loading options" row is announced once, and "Couldn't load options" offers a Retry button.
@@ -207,12 +206,14 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
   including while the caller drives `open` themselves. Both are applied only to
   a trigger that can hold them: a `button`, an `a`, a `Button`, anything you
   have already given a `role`, and the button a string trigger becomes. A plain `div` gets neither, because a state on something with no role is invalid ARIA.
-- **`aria-controls` is not set.** It needs the rendered panel's id, and an
-  `aria-controls` pointing at an element that does not exist yet is worse than
-  none.
-- **Opening it by a click or a key moves focus into it.** Focus lands on the
+- **`aria-controls` names the popup only while it is open,** since a closed popup
+  is not on the page.
+- **A link preview is not a dialog.** Its link carries none of these, and focus
+  stays on the link.
+- **Opening it by a press moves focus into it.** Focus lands on the
   first focusable element inside, or on the popup itself when there is none.
-  Closing it with Escape or a click away returns focus to the trigger.
+  Escape returns focus to the trigger. So does a click on empty page; a click on
+  another control leaves focus there.
 - **Escape and a click away both close it.** Both come from the same
   `rootClose` binding, which is on for every trigger but `manual`.
 - **Do not put required content in one.** Anything the user must read to finish
@@ -224,9 +225,9 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 - Modal: use when the content must be finished before going on.
 - Panel: use when the content is wider than 4-col or outlives a click.
 - Patterns: use when you need the rules around a Popup: Filtering, Overflow, Loading, Disabled.
-- the Popup component section: use when you need its props and states.
-- Popup container: use when choosing between a general Popup, a Menu, a FilterMenu or a Spotlight.
-- `DropdownMenu`: use when the anchored overlay is a menu of commands rather than prose.
+- `DropdownMenu`: use when the layer is a menu of commands rather than prose.
+- `Tooltip`: use when one line names a control.
+- `Flag`: use when a message arrives on its own.
 
 Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
 
@@ -235,7 +236,7 @@ Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
 Each type composes the Popup component, which handles placement, outside clicks and Escape.
 
 - **Menu.** Actions from a More button, at auto width. Applies on pick.
-- **Profile menu.** From the account row: who is signed in, then links and Log out. The 3-col width is Planned: today the menu hugs its rows.
+- **Profile menu.** From the account row: who is signed in, then links and Log out. The menu hugs its rows.
 - **Select list.** One list that applies as you pick: radios for one choice, checkboxes for several.
 - **Content.** A preview or a short explanation. Anything wider is a Panel or a Modal.
 - **Filter menu.** Two or three categories, held until Apply. Clear and Apply sit compact at the end.
@@ -252,7 +253,7 @@ A filter menu off the Filter icon. Every part once; the layer is padded 16 and r
 
 ## Widths
 
-Auto and the column steps of the screen grid, here at 1024. Auto follows the words: at least the trigger, 160 to 320. The steps follow the grid. The 2-col step, with a 200 floor, is Planned.
+Auto and the column steps of the screen grid, here at 1024. Auto follows the words: at least the trigger, 160 to 320. The steps follow the grid.
 
 ## Placement
 
@@ -260,7 +261,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 
 ## Key states
 
-- **Long label.** A menu stops at 320. Past that a row ends in an ellipsis, and the full text opens in a Tooltip when clipped: Overflow. The Tooltip on a clipped row is Planned.
+- **Long label.** A menu stops at 320. Past that a row ends in an ellipsis, and its full text opens in a Tooltip on hover and on keyboard focus: Overflow.
 
 - **Loading a list.** One “Loading options” row, with no skeleton: Loading.
 
@@ -316,20 +317,16 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | `trigger` | The control it hangs off: an IconButton, a FilterButton, the labeled view trigger, the account row. |
 | `placement` | `Popup` itself opens `top`. Under a bar, set `bottom-start` for a trigger at the start and `bottom-end` for one at the end; DropdownMenu and PopupSelect default to `bottom-start` and FilterMenu to `bottom-end`. It flips when there is no room. |
 | `width` | `auto` (default) · `3-col` · `4-col`. |
-| `width="2-col"` | Planned. The short-list step with a 200 floor. |
 | `children` | Menu rows, a list, filter categories, or a short aside. |
 | Filter footer | Clear and Apply, compact, at the end. It belongs to FilterMenu. |
-| Profile menu width | Planned. DropdownMenu hugs its rows today; it takes the 3-col step once it takes a width. |
-| Tooltip on a clipped row | Planned. The full text of a row that ends in an ellipsis. |
 
 ## Sizes
 
-| Width | 768 | 1024 | 1440 | Used for |
-| --- | --- | --- | --- | --- |
-| `auto` (default) | 160 to 320 | 160 to 320 | 160 to 320 | Menus and select lists; at least the trigger |
-| 2-col | 200 (floor) | 200 (floor) | about 224 | A short choice list, a small date or time picker |
-| 3-col | 200 | 264 | 328 | A filter menu; the profile menu once DropdownMenu takes a width |
-| 4-col | 261 | 347 | 432 | Content, and a stacked filter menu whose options need it; the cap |
+| Width | Used for |
+| --- | --- |
+| `auto` (default) | 160 to 320 | 160 to 320 | 160 to 320 | Menus, the profile menu, select lists and short notes; at least the trigger |
+| `3-col` | A filter menu: two or three categories side by side, or stacked ones |
+| `4-col` | Content, and a stacked filter menu whose options need it; the cap |
 
 | Token | Value | Used for |
 | --- | --- | --- |

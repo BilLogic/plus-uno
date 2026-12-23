@@ -34,7 +34,7 @@
     {
       "group": "Overlays",
       "name": "Panel",
-      "use": "A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region."
+      "use": "A full-height layer with no Blanket. Two types: Details, a record on the right of the Page, and Notifications, the Inbox beside the Sidebar."
     },
     {
       "group": "Overlays",

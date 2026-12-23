@@ -127,6 +127,6 @@ describe('Popup live cases and docs links', () => {
 
     it('teaches the focus the Popup component gives, not focus that stays put', () => {
         expect(popupMdx).not.toMatch(/focus stays where it was/);
-        expect(popupMdx).toMatch(/takes focus too/);
+        expect(popupMdx).toMatch(/Opening it by a press moves focus into it\.\*\* Focus lands on the\s+first focusable element inside, or on the popup itself when there is none/);
     });
 });

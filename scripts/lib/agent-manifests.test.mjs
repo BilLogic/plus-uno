@@ -6,6 +6,7 @@ import {
   buildTokensManifest,
   deprecationOf,
   serializeManifest,
+  withPassedProps,
 } from './agent-manifests.mjs';
 
 const button = {
@@ -97,6 +98,14 @@ test('a prop marked @deprecated says so and names its replacement', () => {
   const size = b.props.find((p) => p.name === 'size');
   assert.deepEqual(size.deprecated, { replacement: 'spacing' });
   assert.equal(b.props.find((p) => p.name === 'appearance').deprecated, null);
+});
+
+test('props a component passes on follow its own, marked with their owner; its own entry wins', () => {
+  const link = { ...button, name: 'Go', props: [{ name: 'appearance', type: 'string', description: 'Its own.', enumValues: null }], descriptions: {}, defaults: {} };
+  const passed = withPassedProps(link, button, ['appearance', 'onClick']);
+  const [record] = buildComponentsManifest({ exports: ['Go'], components: [passed], version: '0' }).components;
+  assert.deepEqual(record.props.map((p) => [p.name, p.from ?? null, p.description]), [['appearance', null, 'Its own.'], ['onClick', 'Button', 'Called on press.']]);
+  assert.equal(link.props.length, 1, 'the parsed component is left as it was');
 });
 
 test('deprecationOf reads the replacement when one is named, and only then', () => {

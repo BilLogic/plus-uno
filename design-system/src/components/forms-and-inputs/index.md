@@ -30,17 +30,16 @@ authored half, counted rather than assumed.
   - For a single question with multi-select answers, use `CheckboxGroup`.
   - For displaying rows and columns of read-only data, use `Table`.
 - **[ColorPicker](ColorPicker/index.md)** — No PLUS screen uses `ColorPicker` yet. Use it when a form needs to store a specific color as data, such as a partner school's color.
-  - `TagInput`: a tag's color is chosen in `TagInput`'s own option menu, from the ten named tag colors, so never put a `ColorPicker` there.
-  - `Select` or `RadioGroup`: use when the choice is a named category that happens to have a color.
-  - `ColorPicker`: use when the color itself is the data and any color may be right.
+  - For a tag's color, use `TagInput`, whose option menu offers the ten named tag colors.
+  - For a named category that happens to have a color, use `Select` or `RadioGroup`.
 - **[Comment](Comment/index.md)** — Use `Comment` for one entry in a threaded discussion, such as a note on a session or a reply in a review thread.
   - For a plain multi-line input with no author or thread context, use `TextArea`.
   - For formatted notes with lists or links, use `RichTextEditor`.
-- **[DatePicker](DatePicker/index.md)** — Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows what was typed.
+- **[DatePicker](DatePicker/index.md)** — Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows it as MM/DD/YYYY.
   - For a time of day with no date, use `TimePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
   - For an always-visible month grid on the page, use `Calendar`.
-- **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows what was typed.
+- **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows it as MM/DD/YYYY.
   - For a date or date range with no time, use `DatePicker`.
   - For a time of day with no date, use `TimePicker`.
 - **[Fieldset](Fieldset.md)** — Use `Fieldset` when a set of mixed controls shares one legend and one validation message, such as related text fields asked together.
@@ -60,12 +59,11 @@ authored half, counted rather than assumed.
   - For one to three quick filter triggers in a bar, use `FilterButton`.
 - **[InlineEdit](InlineEdit/index.md)** — Use `InlineEdit` for a one-line value that is read far more often than it is changed and that can be saved on its own: a title, a name or a level on a record or a profile page.
   - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
-  - For a note or anything longer than a line, edited in place, use `TextArea` with `appearance="subtle"`: it grows with its text, and Enter starts a new line.
-  - For several lines edited in a form, use `TextArea`.
+  - For several lines, use `TextArea`: `appearance="subtle"` edits them in place, grows with the text, and Enter starts a new line.
 - **[InlineEditableTextfield](InlineEditableTextfield/index.md)** — InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed.
 - **[OneTimeCode](OneTimeCode/index.md)** — No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
-  - `TextField`: use for an ID, phone number or any text that is not a code sent to the person.
-  - `TextField` with `type="password"`: use for a password.
+  - For an ID or any other text that is not a code sent to the person, use `TextField`.
+  - For a password, use `TextField` with `type="password"`.
 - **[PopupSelect](PopupSelect/index.md)** — Use `PopupSelect` when one pick from one list immediately changes what the page shows, with no field and no Apply button:
   - For a value that belongs to a form field, use `Select`.
   - For several filter categories staged and applied together, use `FilterMenu`.
@@ -125,7 +123,7 @@ authored half, counted rather than assumed.
 - **[TextArea](TextArea/index.md)** — Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
   - For a single-line answer, use `TextField`.
   - For multi-line text that requires formatting such as lists or links, use `RichTextEditor`.
-- **[TextField](TextField/index.md)** — Use `TextField` for single-line text entry: names, emails, search boxes and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
+- **[TextField](TextField/index.md)** — Use `TextField` for single-line text entry: names, emails and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
   - For multi-line text, use `TextArea`.
   - For a short code sent by email or text, use `OneTimeCode`.
   - For finding a record in a list by typing, use `SearchField`.

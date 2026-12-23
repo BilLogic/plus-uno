@@ -254,22 +254,22 @@ A number never overshoots.
 
 It plays once: repeating motion belongs to loading, never to attention. Color, icon and message always carry the meaning, so Reduced mode loses nothing.
 
-| Error case | When it shows | What moves | Shake |
-| --- | --- | --- | --- |
-| Leaving a field | When focus leaves it; once red, it rechecks while typing | The message makes room, then fades in; it clears the moment the field is fixed | No |
-| Typing | Never before the field is left; a code only when complete | Nothing | No |
-| Submitting a Modal | On submit, for a required field never touched | The Modal stays open; the bad fields are marked; focus goes to the first | The Modal, once |
-| A field with its own button | On submit, for a server-only check such as a join code | The field is marked, its message below | The field and button, once |
-| Submitting a page | On submit | A one-line summary makes room at the top; focus goes to the first error | No |
-| The system failed | After sending fails | A message makes room at the top of the form | No: the person did nothing wrong |
-| Wrong again | Each submit | The same as the first time; after a few tries, the message offers help | The same shake, never bigger |
+| Error case | When it shows | What moves |
+| --- | --- | --- |
+| Leaving a field | When focus leaves it; once red, it rechecks while typing | The message makes room, then fades in; it clears the moment the field is fixed |
+| Typing | Never before the field is left; a code only when complete | Nothing |
+| Submitting a Modal | On submit, for a required field never touched | The Modal stays open; the bad fields are marked; focus goes to the first |
+| A field with its own button | On submit, for a server-only check such as a join code | The field is marked, its message below |
+| Submitting a page | On submit | A one-line summary makes room at the top; focus goes to the first error |
+| The system failed | After sending fails | A message makes room at the top of the form |
+| Wrong again | Each submit | The same as the first time; after a few tries, the message offers help |
 
-Prevent errors first: use pickers, dropdowns, radios and number inputs with limits wherever the value has a fixed set or range, and keep submit enabled until the form is sent so people act, then see exactly what to fix. One shake at most, however many fields are wrong, and errors make no sound. In Reduced mode there is no shake: color, icon, message, the focus move and a screen-reader announcement carry it.
+Prevent errors first: use pickers, dropdowns, radios and number inputs with limits wherever the value has a fixed set or range, and keep submit enabled until the form is sent so people act, then see exactly what to fix. Errors make no sound. Color, icon, message, the focus move and a screen-reader announcement carry the error, so Reduced mode loses nothing.
 
 In a field, check when focus leaves and never flag the person while they type.
 
-A failure that is the system's gets a message that makes room, never a shake.
+A failure that is the system's gets a message that makes room, and the form itself stays still.
 
-A page gets a summary at the top and focus on the first error, never a shake.
+A page gets a summary at the top and focus on the first error, and the page itself stays still.
 
 ## Related

@@ -20,7 +20,7 @@ Radio — single option within a named radio group. Supports controlled (`checke
 
 Use `Radio` directly only when options need custom layout, such as radio cells inside a table.
 
-Make one option the default: the safest and lowest-risk one. If a person may decline all options, add a "None" option; if the list cannot be complete, add "Other".
+If an option starts selected, make it the safest, lowest-risk one. If a person may decline all options, add a "None" option; if the list cannot be complete, add "Other".
 
 ## Motion
 
@@ -76,7 +76,7 @@ Don't: Alphabetical order cannot be localized and says nothing about which optio
 
 ### A lone Radio is not a group. {#a-lone-radio-is-not-a-group}
 
-Radios that share a `name` are one group; each option gets its own id. ARIA allows `aria-readonly` on a radiogroup and not on a radio, so a read-only question belongs in RadioGroup, which announces it.
+Radios that share a `name` hold one answer between them, and that is all they share: each is its own tab stop, with no group name or arrow keys. Use `RadioGroup` for a question. ARIA allows `aria-readonly` on a radiogroup and not on a radio, so a read-only question belongs in RadioGroup, which announces it.
 
 ### Avoid long lists and overlapping ranges. {#avoid-long-lists-and-overlapping-ranges}
 
@@ -88,14 +88,14 @@ For six or more options, use `Select`. Do not write numeric options that overlap
 
 ### Let a `Radio` label longer than its line wrap. {#let-a-radio-label-longer-than-its-line-wrap}
 
-The circle keeps its size at the top of the row, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The circle keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
 - **Unique ids.** Each instance derives its own id so labels never resolve to the first radio of the group; pass `aria-label` only when there is no visible label.
 - **Required or invalid group.** Include an error message, for example "Select an option".
 - **Disabled options.** Disable an option only for something the person can fix on the same screen, and put the reason in `description` at full contrast, never a tooltip; a disabled option leaves the tab order. For a choice that must stay reachable, keep it enabled and use validation, so a screen reader user hears why it cannot be chosen. See [Disabled](?path=/docs/patterns-states-disabled--docs).
-- **Keyboard.** Arrow keys move between radios that share a `name`. Focus is a 2px ring on `--ds-border-focused`, 2px off the radio.
+- **Keyboard.** Tab reaches each standalone `Radio` and Space picks it. Arrow keys move between options only inside a `RadioGroup`. Focus is a 2px ring on `--ds-border-focused`, 2px off the radio.
 
 ## Related
 

@@ -69,6 +69,9 @@ const run = async ({ random, script }, steps) => {
     const any = (list) => list[Math.floor(random() * list.length)];
     // Some pages show a value before it is saved, and some after.
     const showsAtOnce = script ? true : random() < 0.5;
+    // Of those that show it after, some do so a while later.
+    const showsLate = !script && !showsAtOnce && random() < 0.5;
+    let unshown = [];
     let clock = 0;
     let planNumber = 0;
     const proposedAt = {};
@@ -81,8 +84,19 @@ const run = async ({ random, script }, steps) => {
     const owed = new Map();
     const may = new Map();
     const lastFailed = new Map();
+    const isSaved = new Set();
+    // Any edit at all, told apart from the page's own values or not.
+    const touchedAt = {};
+    // A value the page showed late.
+    const shownAt = {};
     const wrong = [];
     let lastLost = [];
+    let lastHeard = '';
+    // What has been said of the Undo now on screen, and how long the person has been free and nothing else has happened.
+    let undoSaid = '';
+    let quietFor = 0;
+    let closedFlagAt = -1;
+    const undoneAt = {};
     let lastKeyAt = -Infinity;
     const shown = (id) => page.records[id]?.mark ?? null;
     const show = (id, mark) => page.setRecords((all) => ({ ...all, [id]: { mark } }));
@@ -94,9 +108,9 @@ const run = async ({ random, script }, steps) => {
         if (at === -1) { wrong.push(`saved ${id} as ${mark}, which nobody pressed`); return undefined; }
         const [{ since, verb, from }] = allowed.splice(at, 1);
         if ((editedAt[id] ?? -1) > since) wrong.push(`saved ${id} as ${mark} over a person's edit`);
-        const was = shown(id);
+        if (calls.some((call) => call.id === id)) wrong.push(`sent the ${verb} of ${id} ahead of a save still on its way`);
         if (showsAtOnce) show(id, mark);
-        return new Promise((done, reject) => { calls.push({ id, mark, was, from, verb, sentAt: clock, done, reject }); });
+        return new Promise((done, reject) => { calls.push({ id, mark, from, verb, sentAt: clock, sentTime: Date.now(), done, reject }); });
     };
 
     const isBusy = () => page.isMenuOpen
@@ -108,15 +122,42 @@ const run = async ({ random, script }, steps) => {
     const checkFailures = () => {
         // The message stays until the person closes it, so each is checked as it comes.
         const lost = failuresIn(hook.lost);
-        const said = announce.mock.calls.splice(0).flatMap(([text]) => failuresIn(text));
+        const heard = announce.mock.calls.splice(0).map(([text]) => text);
+        heard.forEach((text) => {
+            if (/undone|Undoing/.test(text) && !failuresIn(text).length) expect(text, 'said twice').not.toBe(lastHeard);
+            lastHeard = text;
+            if (hook.isFinished && text.endsWith(hook.result)) undoSaid = hook.result;
+        });
+        const said = heard.flatMap(failuresIn);
+        [...hook.unsure.matchAll(/Changes for ([a-z, ]+) may not have saved/g)].flatMap(([, list]) => list.split(', ')).forEach((id) => {
+            expect(calls.some((call) => call.id === id), `said ${id} may not have saved, though that is known`).toBe(true);
+        });
+        // A second save of a record could overtake the first.
+        hook.left.forEach(({ record }) => expect(calls.some((call) => call.id === record), `${record} is up for review while a save of it is on its way`).toBe(false));
         [...said, ...lost.filter((key) => !lastLost.includes(key))].forEach((key) => {
             expect(owed.has(key) || may.has(key), `said "Could not ${key}", which is not so`).toBe(true);
             // It may be said again for as long as it is so.
             owed.delete(key);
             may.set(key, true);
         });
-        lost.forEach((key) => owed.delete(key));
+        lost.forEach((key) => { if (owed.delete(key)) may.set(key, true); });
         lastLost = lost;
+    };
+
+    /** Each step of an Undo is said once it holds still, and the Flag asks for the page to stay open only while an Undo really waits. */
+    const checkUndo = () => {
+        if (quietFor < 1000) return;
+        if (hook.isFinished && hook.changes.some(({ state }) => ['undoing', 'restored'].includes(state))) expect(undoSaid, 'a step of the Undo was never said').toBe(hook.result);
+        const waits = calls.filter(({ verb, sentTime }) => verb === 'save' && Date.now() - sentTime >= 30000).map(({ id }) => {
+            const undo = allowed.find((each) => each.id === id && each.verb === 'undo' && each.isNeeded);
+            if (!undo || !page.ids.includes(id) || (editedAt[id] ?? -1) > undo.since) return false;
+            // A value nobody can tell from the page's own.
+            return Math.max(touchedAt[id] ?? -1, shownAt[id] ?? -1) < undo.since ? true : null;
+        });
+        if (waits.includes(true)) expect(hook.isUndoHeld, 'an Undo waits, and the Flag does not say to keep the page open').toBe(true);
+        else if (!waits.includes(null)) expect(hook.isUndoHeld, 'the Flag says an Undo waits, and none does').toBe(false);
+        // One pressed after they last closed the Flag brings it back.
+        if (hook.isUndoHeld && Math.max(...Object.values(undoneAt)) > closedFlagAt) expect(hook.unsure, 'an Undo waits behind a save that hangs, with no Flag').not.toBe('');
     };
 
     /** Does one thing, then checks what must hold whatever came before. */
@@ -134,36 +175,72 @@ const run = async ({ random, script }, steps) => {
         if (before.review.canUndo && !isPress && planOf(hook) !== null) expect(planOf(hook), `${name} replaced a review that could still be undone`).toBe(planOf(before.review));
         expect(wrong.join('; ')).toBe('');
         checkFailures();
+        quietFor = name === 'time' && !isBusy() ? quietFor + 200 : 0;
+        checkUndo();
+        // It says "undone" only of what was sent and shows. A person's edit or an older value the page shows late may come after.
+        hook.changes.forEach((change) => {
+            const was = before.review.changes.find((each) => each.id === change.id && each.why === change.why);
+            if (change.state !== 'restored' || was?.state === 'restored') return;
+            const id = change.record;
+            expect(allowed.some((each) => each.id === id && each.isNeeded), `"${hook.result}", but the Undo of ${id} has not been sent`).toBe(false);
+            if (Math.max(touchedAt[id] ?? -1, shownAt[id] ?? -1) < (undoneAt[id] ?? 0)) expect([id, shown(id)], `"${hook.result}", but the page shows otherwise`).toEqual([id, change.from]);
+        });
     };
     const wait = async (ms) => { for (let t = 0; t < ms; t += 200) await step('time', false, () => vi.advanceTimersByTime(200)); };
+    /** The page catches up with the server: the oldest value it has not shown yet. */
+    const showNext = () => {
+        const [{ id, mark }, ...rest] = unshown;
+        unshown = rest;
+        shownAt[id] = clock + 1;
+        // An older value over a newer save reads as someone else's edit, which wins.
+        const newer = calls.find((call) => call.id === id && mark !== call.mark && mark !== call.from);
+        if (newer) { touchedAt[id] = clock + 1; newer.isShownOver = true; }
+        return step(`${id} shows ${mark}`, false, () => show(id, mark));
+    };
 
     const answer = (call, isDown) => step(`${call.verb} of ${call.id} ${isDown ? 'fails' : 'lands'}`, false, () => {
         calls = calls.filter((each) => each !== call);
-        const { id, mark, was, from, verb, sentAt } = call;
+        const { id, mark, from, verb, sentAt } = call;
         const isEdited = (editedAt[id] ?? -1) >= sentAt || call.isMaybeEdited;
         if (!isDown) {
             // A page puts its own later save after this one.
-            if (!isEdited) { server[id] = mark; show(id, mark); }
+            if (!isEdited) {
+                server[id] = mark;
+                if (showsLate) unshown.push({ id, mark });
+                else show(id, mark);
+            }
             may.delete(`${verb} ${id}`);
+            if (verb === 'undo') isSaved.delete(id);
             call.done();
             return;
         }
         const isUndone = verb === 'save' && allowed.some((each) => each.id === id && each.verb === 'undo' && each.pressedAt > sentAt);
-        const isReplaced = isEdited && call.isReplaced;
+        const isReplaced = (isEdited && call.isReplaced) || call.isShownOver;
         if (!isUndone && !isReplaced) (isEdited || !page.ids.includes(id) ? may : owed).set(`${verb} ${id}`, true);
+        // Nothing was saved, so an Undo pressed from here on has nothing to send.
+        if (verb === 'save') isSaved.delete(id);
         if (isUndone) allowed = allowed.filter((each) => !(each.id === id && each.verb === 'undo'));
-        if (!isEdited && shown(id) === mark) show(id, was);
+        if (!isEdited && shown(id) === mark) show(id, server[id] ?? null);
         lastFailed.set(id, call);
         call.reject(new Error('offline'));
     });
 
     /** A person's press: it closes a menu, takes focus, and may save only what it says. */
-    const press = (name, buttonId, saves, action) => step(name, true, async () => {
+    const press = (name, buttonId, saves, action, decidedId = null) => step(name, true, async () => {
         page.setIsMenuOpen(false);
         document.getElementById(buttonId)?.focus();
-        allowed = allowed.filter((each) => each.verb === 'undo').concat(saves);
+        allowed = allowed.filter((each) => each.verb === 'undo' && !saves.some(({ id }) => id === each.id)).concat(saves);
         await action();
+        const dropped = allowed.find((each) => each.verb === 'save' && page.ids.includes(each.id) && !(Math.max(touchedAt[each.id] ?? -1, shownAt[each.id] ?? -1) >= each.since));
+        if (dropped) wrong.push(`never saved ${dropped.id} as ${dropped.mark}, which a person kept`);
         allowed = allowed.filter((each) => each.verb === 'undo');
+    }).then(() => {
+        // Focus is on the next name after the one decided, or on the result.
+        if (buttonId === 'note' || !hook.view) return;
+        const at = hook.changes.findIndex(({ id }) => id === decidedId);
+        const next = hook.changes.find((change, index) => index > at && change.state === 'open') ?? hook.left[0];
+        const focused = document.activeElement;
+        expect(next ? focused.textContent : focused.firstElementChild?.id, `after ${name}, focus is not on what comes next`).toBe(next ? next.name : 'result');
     });
     /** What a person decides again is not owed any more. For a record that left, their press comes too late and the failure stays so. */
     const decided = (list) => list.forEach(({ record }) => ['save', 'undo'].forEach((verb) => {
@@ -182,34 +259,44 @@ const run = async ({ random, script }, steps) => {
         }),
         keep: (id) => {
             const change = id ? hook.left.find(({ record }) => record === id) : any(hook.left);
-            return change && press(`keep ${change.record}`, change.id, keeping([change]), () => { decided([change]); keptAt[change.record] = clock; hook.keep(change); });
+            return change && press(`keep ${change.record}`, change.id, keeping([change]), () => { decided([change]); keptAt[change.record] = clock; isSaved.add(change.record); hook.keep(change); }, change.id);
         },
         undo: (id) => {
             const change = id ? hook.left.find(({ record }) => record === id) : any(hook.left);
-            return change && press(`undo ${change.record}`, change.id, [], () => { decided([change]); hook.undo(change); });
+            return change && press(`undo ${change.record}`, change.id, [], () => { decided([change]); hook.undo(change); }, change.id);
         },
         'keep routine': () => {
             const { routine } = hook;
-            return routine.length > 0 && press('keep routine', routine[0].id, keeping(routine), () => { decided(routine); routine.forEach(({ record }) => { keptAt[record] = clock; }); hook.keepRoutine(); });
+            return routine.length > 0 && press('keep routine', routine[0].id, keeping(routine), () => { decided(routine); routine.forEach(({ record }) => { keptAt[record] = clock; isSaved.add(record); }); hook.keepRoutine(); });
         },
         'undo the rest': () => hook.undoAllLabel && press('undo the rest', hook.left[0].id, [], () => { decided(hook.left); hook.undoAll(); }),
         close: () => hook.view && (hook.view === 'list' || hook.isFinished) && press('close', 'result', [], () => hook.close()),
         'undo saved': () => {
             if (!hook.canUndo) return null;
             // One undone before, whose failure is not shown yet, goes again with the rest.
-            const kept = hook.changes.filter(({ state }) => state === 'kept' || state === 'restored');
-            const undos = kept.map((change) => ({ id: change.record, mark: change.from, verb: 'undo', from: change.to, since: keptAt[change.record], pressedAt: clock + 1 }));
-            return press('undo saved', 'result', undos, () => { decided(kept); hook.undoSaved(); });
+            const kept = hook.changes.filter(({ state }) => ['kept', 'undoing', 'restored'].includes(state));
+            const undos = kept.map((change) => ({ id: change.record, mark: change.from, verb: 'undo', from: change.to, since: keptAt[change.record], pressedAt: clock + 1, isNeeded: isSaved.has(change.record) && !calls.some((call) => call.id === change.record && call.verb === 'undo') }));
+            return press('undo saved', 'result', undos, () => { decided(kept); kept.forEach(({ record }) => { undoneAt[record] = clock; }); hook.undoSaved(); });
         },
-        'got it': () => hook.lost && press('got it', 'note', [], () => { may.clear(); hook.dismissLost(); }),
+        'got it': () => (hook.lost || hook.unsure) && press('got it', 'note', [], () => {
+            failuresIn(hook.lost).forEach((key) => may.delete(key));
+            calls.forEach((call) => { call.isKnownLate ||= hook.unsure !== ''; });
+            closedFlagAt = clock;
+            hook.dismissLost();
+            hook.dismissUnsure();
+        }),
         edit: (id = any(page.ids), mark = any([...VALUES, null].filter((value) => value !== shown(id)))) => {
             return step(`edit ${id} to ${mark}`, true, () => {
                 page.setIsMenuOpen(false);
-                const pending = calls.find((call) => call.id === id);
-                const failed = lastFailed.get(id);
+                touchedAt[id] = clock;
+                // A value on its way to the page is as good as one on its way to the server.
+                const pending = calls.find((call) => call.id === id) ?? unshown.find((each) => each.id === id);
+                unshown = unshown.filter((each) => each.id !== id);
+                const failed = pending ? null : lastFailed.get(id);
                 // The value being saved, or the one a failure puts back: nothing can tell these from the page's own.
                 if (pending && (mark === pending.mark || mark === pending.from)) pending.isMaybeEdited = true;
                 else if (failed && shown(id) === failed.mark && mark === failed.from) lastFailed.delete(id);
+                else if (failed && shown(id) === failed.from && mark === failed.mark) { /* As if the page still showed it. */ }
                 else {
                     editedAt[id] = clock;
                     if (pending) pending.isReplaced = true;
@@ -225,9 +312,12 @@ const run = async ({ random, script }, steps) => {
             page.setIds((all) => all.filter((each) => each !== id));
         }),
         table: () => step('the table changes', false, () => page.setHasTable((has) => !has)),
+        shows: () => unshown.length > 0 && showNext(),
         lands: (id) => calls.length > 0 && answer(id ? calls.find((call) => call.id === id) : any(calls), false),
         fails: (id) => calls.length > 0 && answer(id ? calls.find((call) => call.id === id) : any(calls), true),
-        time: () => wait(any([200, 600, 600, 2400, 2400, 2400, 21000])),
+        time: (ms = any([200, 600, 600, 2400, 2400, 2400, 21000])) => wait(ms),
+        // One long step: a result may time out and the next plan show within it.
+        'half a minute': () => step('half a minute', true, () => vi.advanceTimersByTime(31000)),
         type: () => step('type', true, () => {
             const field = document.getElementById('note');
             page.setIsMenuOpen(false);
@@ -256,8 +346,19 @@ const run = async ({ random, script }, steps) => {
         else i -= 1;
     }
 
+    // In some runs what is still on its way hangs: the person hears so, and the next plan shows without it.
+    if (!script && calls.length > 0 && random() < 0.5) {
+        await does.free();
+        await does['half a minute']();
+        calls.filter((call) => !call.isKnownLate).forEach(({ id }) => expect(hook.unsure, `${id} hangs and nobody said so`).toMatch(new RegExp(`Changes for [a-z, ]*${id}[a-z, ]* may not have saved`)));
+        if (hook.canUndo) await does.close();
+        await wait(800);
+        expect(hook.isWaiting, 'a plan still waits behind a save that hangs').toBe(false);
+    }
+
     // Everything settles and the person is free.
     while (calls.length > 0) await answer(calls[0], false);
+    while (unshown.length > 0) await showNext();
     await does.free();
     await wait(800);
     expect([...owed.keys()], 'failed and was never said').toEqual([]);
@@ -267,6 +368,11 @@ const run = async ({ random, script }, steps) => {
         await wait(800);
         expect(hook.isWaiting, 'a plan still waits').toBe(false);
     }
+    const dropped = allowed.filter((each) => each.isNeeded && page.ids.includes(each.id) && !((touchedAt[each.id] ?? -1) >= each.since));
+    expect(dropped.map(({ id }) => id), 'an Undo that never reached the server').toEqual([]);
+    // A person who set the same new value by hand can't be told from the page showing the save.
+    const stuck = hook.changes.filter(({ state, record, to }) => state === 'undoing' && !(touchedAt[record] >= keptAt[record] && shown(record) === to));
+    expect(stuck.map(({ record }) => record), 'still "Undoing" once all is settled').toEqual([]);
     page.ids.forEach((id) => expect(server[id] ?? null, `the server and the page differ on ${id}`).toBe(shown(id)));
     // One whose save failed may show the new value still: that is the page's to put back.
     hook.left.filter((change) => !(change.hasFailed && shown(change.record) === change.to)).forEach((change) => expect([change.record, shown(change.record)], 'an open change is behind the page').toEqual([change.record, change.from]));
@@ -300,6 +406,17 @@ it.each([
     ]],
     ['a plan does not replace a result while its Undo still shows, though an edit has left nothing to undo', [
         ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['lands', 'ana'], ['undo', 'ben'], ['type'], ['edit', 'ana', 'B'], ['free'], ['propose', { ben: 'A', cleo: 'A' }],
+    ]],
+    ['a plan already waiting when a save of the same record hangs shows without that record', [
+        ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['undo', 'ben'], ['close'], ['propose', { ana: 'B', cleo: 'A' }],
+        ['half a minute'], ['time', 600], ['keep', 'cleo'],
+    ]],
+    ['a save that hangs and then fails is reported, even once a later plan has shown', [
+        ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['undo', 'ben'], ['half a minute'], ['propose', { ben: 'A', cleo: 'A' }], ['fails', 'ana'],
+    ]],
+    ['an Undo pressed behind a save that hangs goes after it, even once a later plan has shown', [
+        ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['undo', 'ben'], ['undo saved'], ['half a minute'],
+        ['propose', { ben: 'A', cleo: 'A' }], ['keep', 'ben'], ['lands', 'ana'], ['lands', 'ana'],
     ]],
 ])('%s', async (_, script) => {
     announce.mockClear();

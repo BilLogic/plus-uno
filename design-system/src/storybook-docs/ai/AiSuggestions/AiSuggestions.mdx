@@ -176,13 +176,22 @@ An agent sometimes wants to change many records, such as attendance for a whole 
 - **One button keeps the routine changes**, and says how many and what: “Keep 6 Present”. There is no “Keep all”.
 - **PLUS decides what is routine**, never the agent. For attendance, that is Present for a student nobody has marked yet. Any other value, or a change to one already set, needs a look.
 - **“Undo all” shows only before the first decision.** After that it says how many it reaches: “Undo the other 3”. The last change has only its own Undo.
-- **A change that could not be saved comes back to decide**, and says so. If the review has closed by then, a Flag says it.
+- **A change that could not be saved comes back to decide**, and says so. If the review has closed by then, a Flag says it. A save with no answer after 30 seconds gets a warning Flag instead: it may not have saved, and the next plan leaves that student out until it has. The Flag says who was left out.
 - **An edit on the page wins.** When a value changes during the review, the agent's change is marked out of date.
 - **Closing the review, or 5 minutes without a decision, saves nothing more.** What was already kept stays.
-- **One Undo afterward** puts back every value the review saved, except any changed since. A value still being saved is put back once that save is done. The result stays until the person closes it, or for 5 minutes.
+- **One Undo afterward** puts back every value the review saved, except any changed since. A value still being saved is put back once that save is done, and the result says “Undoing 1 change…” until the page shows it. The result stays until the person closes it, or for 5 minutes.
 - **An agent can't close or replace the review.** It can't close the list, and its next plan is refused while there is something to undo.
 
-One change on its own opens a question with Allow and Cancel instead. So does an action that can't be undone or that affects someone else, such as sending a message: it is always asked alone, never inside a review.
+### One change on its own
+
+One change on its own opens a question instead. So does an action that can't be undone or that affects someone else, such as sending a message: it is always asked alone, never inside a review.
+
+- **The title asks, and the line under it adds what the title can't.** “Let the AI assistant remove Ben Carter from PLUS?”, then “Gives 3 weekly seats to fill-ins.”
+- **The buttons are “Don't allow” and “Allow”.** When either label doesn't fit in its half, they stack, with “Don't allow” on top.
+- **It opens in a Modal**, or as a step inside the Modal that is already open. What the person typed there is kept: <DocsLink id="components-containers-modal">Modal</DocsLink>.
+- **Everything else waits.** A menu, popup, Panel or Modal that would open during the question opens after the answer. Only a Flag still shows.
+- **Only “Allow” says yes.** Don't allow, Close, Escape and 5 minutes without an answer all refuse.
+- **An agent can't answer it.** It can neither read the question nor press its buttons.
 
 </FoundationSection>
 
