@@ -1,14 +1,15 @@
 /*
- * Change tag — change over time: a filled tag (arrow + signed value) and an
+ * Change tag — change over time: a filled tag (caret + value) and an
  * optional comparison in subtle text after it.
  *
  * THE BOX. 16 tall from `_label-heights.scss`. The value is body.small 12/16
- * and the arrow 12.
+ * and the caret 12, which draws it as wide as a digit.
  *
  * THE CHIP IS FILLED, LIKE A STATUS TAG. The tone (neutral, success, danger)
  * is a meaning, so it takes Status tag's fill, text and 1px inside border (an
  * inset shadow, so the height stays exact). The comparison sits outside the
  * fill, on the page's own ground, so subtle text keeps its contrast.
+ * "No data" sits there too, with no box, so it can't be read as no change.
  *
  * MOTION. A new value fades in on the entrance easing while the tag's colors
  * move on the standard one. Both read the motion duration tokens, which drop
@@ -54,11 +55,36 @@
     justify-content: center;
     flex: none;
 
-    @include icon-fit;
+    @include avatar-glyph(var(--icon-sm));
 
     > i {
+        width: var(--icon-sm);
         font-size: var(--icon-sm);
         line-height: 1;
+    }
+
+    // Font Awesome draws a caret five eighths of its size wide and a minus seven
+    // eighths, so a full square would leave more space inside the tag than around
+    // it. The caret's slot is the nearest space token; the dash hugs its drawing.
+    > .fa-caret-up,
+    > .fa-caret-down {
+        width: var(--inline-md);
+    }
+
+    > .fa-minus {
+        width: calc(var(--icon-sm) * 7 / 8);
+    }
+
+    // It draws a caret a sixteenth of its size off the middle, up for up and down
+    // for down, and the text font draws digits a forty-eighth of theirs above the
+    // middle of their line. These bring the caret level with the number. The glyph
+    // is set at twice its size (`avatar-glyph`), so 1em here is two of the caret's.
+    .fa-caret-up::before {
+        translate: -50% calc(1em / 48);
+    }
+
+    .fa-caret-down::before {
+        translate: -50% calc(-1em / 24);
     }
 }
 
@@ -75,7 +101,8 @@
     to { opacity: 1; }
 }
 
-.plus-change-tag__comparison {
+.plus-change-tag__comparison,
+.plus-change-tag__no-data {
     color: var(--ds-text-subtle);
 }
 

@@ -3280,7 +3280,7 @@
       "import": "import { ChangeTag } from '@/components';",
       "group": "tags",
       "source": "design-system/src/components/tags/ChangeTag/ChangeTag.jsx",
-      "summary": "A small label for change over time, such as \"+3 vs last week\". The sign sets the arrow, `goodDirection` sets the tone, and the change is spoken in words. It is never a button.",
+      "summary": "A small label for change over time, such as \"▲ 3 vs last week\". The caret says up or down, `goodDirection` sets the tone, and the change is spoken in words. It is never a button.",
       "props": [
         {
           "name": "value",
@@ -3288,7 +3288,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The signed change. Above zero is up, below is down, zero is flat; `null` shows an em dash and reads \"No change data\".",
+          "description": "The signed change. Above zero is up, below is down, zero is a dash; `null` shows \"No data\" with no box and reads \"No change data\".",
           "deprecated": null
         },
         {
@@ -3301,7 +3301,7 @@
             "percent",
             "points"
           ],
-          "description": "`number` (+3), `percent` (+12%) or `points` (+3 pts). Always signed.",
+          "description": "`number` (3), `percent` (12%) or `points` (3 pts). The caret says the direction, so there is no plus or minus.",
           "deprecated": null
         },
         {
@@ -3332,7 +3332,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Replaces the direction arrow: a Font Awesome Free name (`arrow-trend-up`). Decorative; the words carry the direction.",
+          "description": "Replaces the caret: a Font Awesome Free name (`arrow-trend-up`). The value then shows its plus or minus, so the direction never rests on color alone. No change keeps its dash.",
           "deprecated": null
         },
         {
@@ -3359,6 +3359,8 @@
         "Styles",
         "Formats",
         "CustomIcon",
+        "NoChangeAndNoData",
+        "CaretAndNumber",
         "ValueChange",
         "NeverAButton",
         "UnknownValuesFallBack",
@@ -3385,6 +3387,7 @@
         "--ds-text-subtle",
         "--ds-text-success",
         "--icon-sm",
+        "--inline-md",
         "--inline-sm",
         "--pad-x-xs",
         "--plus-change-tag-edge",

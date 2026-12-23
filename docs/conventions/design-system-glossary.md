@@ -183,7 +183,7 @@ A set of **Tag**s laid out together.
 _Avoid_: "tag list"
 
 **Change tag**:
-A label for change over time, such as "+3 vs last week": the arrow follows the sign, and which way is good sets the tone.
+A label for change over time, such as "▲ 3 vs last week": a caret says up or down, and which way is good sets the tone. No change is a dash; a missing number says "No data".
 _Avoid_: "delta tag", "trend indicator"
 
 **Date tag**:
