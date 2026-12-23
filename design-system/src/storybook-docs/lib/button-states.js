@@ -7,9 +7,9 @@
  * and these helpers read the cascade against the tokens, so a rule that drifts
  * fails in the browser.
  */
-import { expect, waitFor } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import { withForcedPseudo } from './force-pseudo.js';
-import { px, tokenColor } from './style-probes.js';
+import { computedShadow, px, tokenColor } from './style-probes.js';
 
 /** Hovered and pressed ground per appearance. */
 export const STATE_GROUNDS = {
@@ -74,4 +74,31 @@ export const expectFocusRing = async (host, element, name = 'button', offset = 2
     await expect(style.outlineColor, `${name} ring color`).toBe(tokenColor(host, '--ds-border-focused'));
     await expect(style.backgroundColor, `${name} no focus fill`).toBe(rest);
     element.blur();
+};
+
+/**
+ * Opens an overlay that holds only text from its trigger, by keyboard and then
+ * by a press. Both times the overlay itself takes focus, so a screen reader
+ * starts there, and draws no ring; its shadow stays. `find` returns the open
+ * overlay, or null, and `close` closes it (Escape unless given).
+ */
+export const expectOverlayFocusWithoutRing = async (trigger, find, name, close = () => userEvent.keyboard('{Escape}')) => {
+    const openers = {
+        keyboard: async () => {
+            trigger.focus({ focusVisible: true });
+            await userEvent.keyboard('{Enter}');
+        },
+        pointer: () => userEvent.click(trigger),
+    };
+    for (const [how, open] of Object.entries(openers)) {
+        await open();
+        await waitFor(() => expect(find(), `${name} takes focus, ${how}`).toHaveFocus());
+        const overlay = find();
+        if (how === 'keyboard') await expect(overlay.matches(':focus-visible'), `${name} is keyboard-focused`).toBe(true);
+        const style = getComputedStyle(overlay);
+        await expect(style.outlineStyle, `${name} draws no ring, ${how}`).toBe('none');
+        await expect(style.boxShadow, `${name} keeps its shadow, ${how}`).toBe(computedShadow(overlay, 'var(--ds-shadow-overlay)'));
+        await close();
+        await waitFor(() => expect(find()).toBeNull());
+    }
 };

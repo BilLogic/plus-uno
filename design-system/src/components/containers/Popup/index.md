@@ -286,7 +286,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 | Closed | Only the trigger shows. |
 | Open | The surface sits offset from the trigger and stays inside the screen edge. |
 | Hovered, pressed | The popup does not react; the trigger keeps its own states. |
-| Focused | The trigger shows the focus ring. Opened by a click or a key, the popup takes focus: its first focusable element, or the popup itself. |
+| Focused | The trigger shows the focus ring. Opened by a click or a key, the popup takes focus: its first focusable element, or the popup itself, which shows no ring because it is not a control. |
 | Disabled | A popup has no disabled state. |
 | Dismissed | A click away or Escape closes it, except with the manual trigger type. |
 

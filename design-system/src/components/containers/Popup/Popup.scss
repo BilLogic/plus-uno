@@ -60,6 +60,8 @@
     border-radius: var(--popup-radius);
     box-shadow: var(--ds-shadow-overlay);
 
+    @include plus-overlay-ring-reset;
+
     &.plus-popup--3-col,
     &.plus-popup--4-col {
         @include screen-grid-width(var(--popup-pad));

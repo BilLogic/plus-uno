@@ -13063,7 +13063,9 @@
         "FullSizeBesideAiPanel",
         "FullSizeCoversAiPanel",
         "OverlayOpensAndCloses",
-        "OverlayOpensInView"
+        "OverlayOpensInView",
+        "OverlayTextOnlyFocus",
+        "OverlayControlFocus"
       ],
       "tokens": [
         "--body-sm",
@@ -18870,6 +18872,7 @@
         "Hovered",
         "Pressed",
         "Focused",
+        "TextOnlyFocus",
         "BestPracticesLive",
         "MotionOpenAndClose",
         "MotionReduced"

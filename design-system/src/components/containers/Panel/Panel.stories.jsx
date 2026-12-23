@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button, ButtonItem, DropdownMenu, Select } from '@/components';
+import { expectFocusRing, expectOverlayFocusWithoutRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { fitsCanvas, leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
@@ -546,7 +547,7 @@ export const FullSizeBesideAiPanel = fullSizeStory(FullSizeCases.BesideAiPanel, 
 export const FullSizeCoversAiPanel = fullSizeStory(FullSizeCases.CoversAiPanel, 1024, 'CoversAiPanel');
 
 /** A trigger that toggles a floating Panel in a positioned host, with a menu and a Select inside. `scrolls` puts both in a page half as tall, where the trigger stays in view. */
-const OverlayToggleDemo = ({ scrolls = false }) => {
+const OverlayToggleDemo = ({ scrolls = false, children }) => {
     const [open, setOpen] = React.useState(false);
     const [host, setHost] = React.useState(null);
     const triggerRef = React.useRef(null);
@@ -557,15 +558,17 @@ const OverlayToggleDemo = ({ scrolls = false }) => {
             </div>
             <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', blockSize: FLOAT_STAGE, border: 'var(--border-width-default) solid var(--ds-border)' }}>
                 <PanelOverlay open={open} onOpenChange={setOpen} placement="end" label="Details" container={host} triggerRef={triggerRef}>
-                    <PanelContainer>
-                        <PanelHeader title="Details" actions={<PanelCloseAction onClick={() => setOpen(false)} />} />
-                        <PanelBody>
-                            <DropdownMenu trigger={<Button text="More" />}>
-                                <ButtonItem>Edit</ButtonItem>
-                            </DropdownMenu>
-                            <Select label="Role" options={[{ value: 'a', label: 'Tutor' }]} />
-                        </PanelBody>
-                    </PanelContainer>
+                    {children ?? (
+                        <PanelContainer>
+                            <PanelHeader title="Details" actions={<PanelCloseAction onClick={() => setOpen(false)} />} />
+                            <PanelBody>
+                                <DropdownMenu trigger={<Button text="More" />}>
+                                    <ButtonItem>Edit</ButtonItem>
+                                </DropdownMenu>
+                                <Select label="Role" options={[{ value: 'a', label: 'Tutor' }]} />
+                            </PanelBody>
+                        </PanelContainer>
+                    )}
                 </PanelOverlay>
             </div>
         </div>
@@ -616,5 +619,34 @@ export const OverlayOpensInView = {
         const header = within(panel).getByRole('heading', { name: 'Details' });
         await waitFor(() => expect(rect(header).top, 'the header is in view').toBeGreaterThanOrEqual(rect(page).top));
         await expect(rect(header).bottom, 'the header is in view').toBeLessThanOrEqual(rect(page).bottom);
+    },
+};
+
+/** Holding only text, the floating Panel takes focus itself and draws no ring: it is not a control. */
+export const OverlayTextOnlyFocus = {
+    render: () => (
+        <OverlayToggleDemo>
+            <PanelContainer>
+                <PanelHeader title="Details" />
+                <PanelBody>Ran 45 minutes over.</PanelBody>
+            </PanelContainer>
+        </OverlayToggleDemo>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectOverlayFocusWithoutRing(canvas.getByRole('button', { name: 'Open details' }), () => canvas.queryByRole('complementary', { name: 'Details' }), 'panel');
+    },
+};
+
+/** Close inside takes the focus instead, and shows the ring. */
+export const OverlayControlFocus = {
+    render: () => <OverlayToggleDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        canvas.getByRole('button', { name: 'Open details' }).focus({ focusVisible: true });
+        await userEvent.keyboard('{Enter}');
+        const close = await canvas.findByRole('button', { name: 'Close' });
+        await waitFor(() => expect(close).toHaveFocus());
+        await expectFocusRing(canvasElement, close, 'close in the panel');
     },
 };
