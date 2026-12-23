@@ -60700,6 +60700,8 @@
 				"DynamicTable",
 				"EmptyState",
 				"Frame",
+				"Heading",
+				"Illustration",
 				"LineChart",
 				"Page",
 				"PageHeader",
@@ -60708,15 +60710,20 @@
 				"Reflections table",
 				"Section",
 				"Sidebar",
+				"Skeleton",
 				"StackedBarChart",
 				"StatusTag",
 				"Table",
 				"Tabs",
-				"Tooltip"
+				"Tag",
+				"Tooltip",
+				"VisuallyHidden"
 			],
 			"patterns": [
 				"Filtering",
 				"Empty",
+				"Loading",
+				"Errors",
 				"Indicators",
 				"Navigation"
 			],
@@ -60739,6 +60746,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -60761,6 +60770,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -60783,6 +60794,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -60807,6 +60820,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -60827,7 +60842,7 @@
 					"\n",
 					"## Steps\n",
 					"\n",
-					"1. Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter (\"Written within 24 hours\"), and primary Write reflection button.\n",
+					"1. Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter (\"Written within 24 hours\"), and primary Write reflection button.\n",
 					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflection due card\n",
@@ -60837,12 +60852,12 @@
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflection charts card\n",
 					"\n",
-					"3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row.\n",
+					"3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row. Each row has one status tag; a closed escalation is in its Submitted tag's tooltip.\n",
 					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflections table\n",
 					"\n",
-					"4. Once all owed reflections are submitted, the top card reads \"You're caught up\" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.\n",
+					"4. Once all owed reflections are submitted, the top card reads \"You're caught up\" alone, with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.\n",
 					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Submitted`\n",
 					"   - **Parts:** Reflection due card, Reflection charts card, Reflections table\n",
@@ -60909,6 +60924,7 @@
 				"Heading",
 				"Icon",
 				"IconButton",
+				"Illustration",
 				"LineChart",
 				"Link",
 				"LinkButton",
@@ -60928,6 +60944,7 @@
 				"Select",
 				"Session info card",
 				"Sidebar",
+				"Skeleton",
 				"StackedBarChart",
 				"StatusTag",
 				"StepStage",
@@ -60936,18 +60953,21 @@
 				"Switch",
 				"Table",
 				"Tabs",
+				"Tag",
 				"TextArea",
 				"Tile",
 				"Tooltip",
+				"VisuallyHidden",
 				"Whole session section"
 			],
 			"patterns": [
 				"Filtering",
 				"Empty",
+				"Loading",
+				"Errors",
 				"Indicators",
 				"Navigation",
 				"Forms",
-				"Errors",
 				"Notifications",
 				"Common actions",
 				"AI suggests, you decide",
@@ -60973,6 +60993,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -61190,6 +61212,7 @@
 				"Heading",
 				"Icon",
 				"IconButton",
+				"Illustration",
 				"LineChart",
 				"Link",
 				"LinkButton",
@@ -61209,6 +61232,7 @@
 				"Select",
 				"Session info card",
 				"Sidebar",
+				"Skeleton",
 				"StackedBarChart",
 				"StatusTag",
 				"StepStage",
@@ -61217,18 +61241,21 @@
 				"Switch",
 				"Table",
 				"Tabs",
+				"Tag",
 				"TextArea",
 				"Tile",
 				"Tooltip",
+				"VisuallyHidden",
 				"Whole session section"
 			],
 			"patterns": [
 				"Filtering",
 				"Empty",
+				"Loading",
+				"Errors",
 				"Indicators",
 				"Navigation",
 				"Forms",
-				"Errors",
 				"Notifications",
 				"Common actions",
 				"AI suggests, you decide",
@@ -61253,6 +61280,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -62057,6 +62086,7 @@
 				"Frame",
 				"FrameToggle",
 				"Heading",
+				"Illustration",
 				"LineChart",
 				"Link",
 				"LinkButton",
@@ -62071,21 +62101,25 @@
 				"Section",
 				"SectionMessage",
 				"Sidebar",
+				"Skeleton",
 				"StackedBarChart",
 				"StatusTag",
 				"Table",
 				"Tabs",
+				"Tag",
 				"TextArea",
 				"Tile",
-				"Tooltip"
+				"Tooltip",
+				"VisuallyHidden"
 			],
 			"patterns": [
 				"Filtering",
 				"Empty",
+				"Loading",
+				"Errors",
 				"Indicators",
 				"Navigation",
 				"Forms",
-				"Errors",
 				"Notifications",
 				"Common actions"
 			],
@@ -62108,6 +62142,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -62266,6 +62302,7 @@
 				"Frame",
 				"FrameToggle",
 				"Heading",
+				"Illustration",
 				"LineChart",
 				"LinkButton",
 				"Modal",
@@ -62278,20 +62315,24 @@
 				"Section",
 				"Select",
 				"Sidebar",
+				"Skeleton",
 				"StackedBarChart",
 				"StatusTag",
 				"Table",
 				"Tabs",
+				"Tag",
 				"TextArea",
-				"Tooltip"
+				"Tooltip",
+				"VisuallyHidden"
 			],
 			"patterns": [
 				"Filtering",
 				"Empty",
+				"Loading",
+				"Errors",
 				"Indicators",
 				"Navigation",
 				"Forms",
-				"Errors",
 				"Common actions"
 			],
 			"screens": [
@@ -62313,6 +62354,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -62802,6 +62845,7 @@
 				"Heading",
 				"Icon",
 				"IconButton",
+				"Illustration",
 				"LineChart",
 				"Link",
 				"LinkButton",
@@ -62821,6 +62865,7 @@
 				"Select",
 				"Session info card",
 				"Sidebar",
+				"Skeleton",
 				"StackedBarChart",
 				"StatusTag",
 				"StepStage",
@@ -62829,18 +62874,21 @@
 				"Switch",
 				"Table",
 				"Tabs",
+				"Tag",
 				"TextArea",
 				"Tile",
 				"Tooltip",
+				"VisuallyHidden",
 				"Whole session section"
 			],
 			"patterns": [
 				"Filtering",
 				"Empty",
+				"Loading",
+				"Errors",
 				"Indicators",
 				"Navigation",
 				"Forms",
-				"Errors",
 				"Notifications",
 				"Common actions",
 				"AI suggests, you decide",
@@ -62865,6 +62913,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -70549,6 +70599,7 @@
 				"Switch",
 				"Table",
 				"Tabs",
+				"Tag",
 				"TextArea",
 				"Tile",
 				"To do section",
@@ -70618,6 +70669,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -70638,6 +70691,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -70706,6 +70761,8 @@
 					"patterns": [
 						"Filtering",
 						"Empty",
+						"Loading",
+						"Errors",
 						"Indicators",
 						"Navigation"
 					]
@@ -72438,7 +72495,7 @@
 			"name": "Reflections/Overview",
 			"area": "Toolkit",
 			"title": "Screens/Toolkit/Reflections/Overview",
-			"purpose": "Toolkit › Reflections: the tutor's own reflections on one page.",
+			"purpose": "Toolkit › Reflections: the tutor's own reflections on one page. Before the first session it says when the first one is due and shows an example.",
 			"view": "design-system/agent-views/flows/Screens/Toolkit/Reflections/Overview.md",
 			"source": "design-system/src/flows/toolkit/reflections",
 			"containers": [
@@ -72453,23 +72510,33 @@
 				"Button",
 				"DynamicTable",
 				"EmptyState",
+				"Heading",
+				"Illustration",
 				"LineChart",
 				"PageHeader",
 				"Sidebar",
+				"Skeleton",
 				"StackedBarChart",
 				"StatusTag",
 				"Tabs",
-				"Tooltip"
+				"Tag",
+				"Tooltip",
+				"VisuallyHidden"
 			],
 			"patterns": [
 				"Filtering",
 				"Empty",
+				"Loading",
+				"Errors",
 				"Indicators",
 				"Navigation"
 			],
 			"states": [
 				"Owed",
 				"Submitted",
+				"NewTutor",
+				"Loading",
+				"LoadError",
 				"WholeFlow"
 			],
 			"parts": [
@@ -72524,21 +72591,21 @@
 					"\n",
 					"## Purpose\n",
 					"\n",
-					"Toolkit › Reflections: the tutor's own reflections on one page.\n",
+					"Toolkit › Reflections: the tutor's own reflections on one page. Before the first session it says when the first one is due and shows an example.\n",
 					"\n",
-					"**Summary:** main container `Frame`; 3 states; 3 parts.\n",
+					"**Summary:** main container `Frame`; 6 states; 3 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/toolkit/reflections/`\n",
 					"\n",
 					"## States\n",
 					"\n",
-					"Owed, Submitted, WholeFlow\n",
+					"Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow\n",
 					"\n",
 					"## Parts\n",
 					"\n",
 					"- **Reflections table:** The All reflections section: view pills over a table with one row per session, owed first.\n",
 					"- **Reflection charts card:** The Past week section of Reflections: three charts drawn from the tutor's own submitted answers.\n",
-					"- **Reflection due card:** The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.\n",
+					"- **Reflection due card:** The card at the top of Reflections: how many reflections are owed, the next one to write and the oldest, the on-time meter and one primary action.\n",
 					"\n",
 					"## Flows\n",
 					"\n",
@@ -72555,7 +72622,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `PageHeader`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`\n"
+					"- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `Heading`, `Illustration`, `LineChart`, `PageHeader`, `Sidebar`, `Skeleton`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tag`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},

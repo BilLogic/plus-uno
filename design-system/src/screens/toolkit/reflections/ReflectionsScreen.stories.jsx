@@ -28,7 +28,8 @@ const renderScreenDocs = () => (
 );
 
 /**
- * Toolkit › Reflections: the tutor's own reflections on one page.
+ * Toolkit › Reflections: the tutor's own reflections on one page. Before the
+ * first session it says when the first one is due and shows an example.
  */
 export default {
     title: 'Screens/Toolkit/Reflections/Overview',

@@ -22,7 +22,7 @@ import ReflectionsPage, { BANNER } from './ReflectionsPage.jsx';
  * sent is not drawn, so the list does not change.
  */
 const ReflectionsJourney = ({ state = 'owed' }) => {
-    const rows = REFLECTIONS_PAGE[state].reflections;
+    const rows = REFLECTIONS_PAGE[state].reflections ?? [];
     // The open form: the row and the action its Button named, or null for the list.
     const [open, setOpen] = useState(null);
     // The Button that takes focus back on the list: a row's id, or the banner's.
@@ -78,7 +78,7 @@ const ReflectionsJourney = ({ state = 'owed' }) => {
 };
 
 ReflectionsJourney.propTypes = {
-    /** Which drawn state the list opens in: `owed` (board 1.1) or `caughtUp` (board 1.2). */
+    /** Which state the list opens in: `owed` (board 1.1), `caughtUp` (board 1.2), `new`, `loading` or `error`. */
     state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
 };
 

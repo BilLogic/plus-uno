@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
@@ -21,7 +22,8 @@ import ReflectionsPage, { NeedsSupportBars } from '@/flows/toolkit/reflections/R
  * and resets on reload.
  *
  * One story per drawn board (1.1 owed, 1.2 submitted), each ending on its
- * board; walks beyond a board are `Test: …` stories, kept out of the sidebar.
+ * board, then a new tutor's page, loading and the load that failed, which
+ * follow Feedback's; walks beyond a board are `Test: …` stories, kept out of the sidebar.
  * Whole flow is the journey: the list opens each row's form (Write, Explain
  * absence, Report what happened, View) and every way out comes back to it,
  * all in memory (`ReflectionsJourney.jsx`). A `Test: …` journey story walks
@@ -36,7 +38,7 @@ export default {
     component: ReflectionsPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
-    args: { state: 'owed', onOpen: fn(), onWriteReflection: fn(), onInbox: fn(), onViewChange: fn() },
+    args: { state: 'owed', onOpen: fn(), onWriteReflection: fn(), onRetry: fn(), onInbox: fn(), onViewChange: fn() },
     render: (args) => (
         <div style={{ blockSize: '100vh' }}>
             <ReflectionsPage {...args} />
@@ -130,6 +132,9 @@ const atDrawnWidth = async (run) => {
 
 /** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
 const TEST = ['!dev'];
+
+/** What Sam R. wrote on closing the Thu, Nov 12 escalation, as the row's one tag tells it. */
+const CLOSED_ESCALATION = "Escalation closed. Sam R.: Called the school counselor; she checked in with Iris's family that week.";
 
 /** The Due banner's on-time meter. */
 const meter = (canvas) => canvas.getByRole('meter', { name: 'Written within 24 hours' });
@@ -253,10 +258,12 @@ const expectStudentsWhoNeedSupport = async (canvas, names, counts) => {
 };
 
 /**
- * Board 1.1, Reflections: owed. Four reflections to write, the oldest from
- * Tue, Nov 3; the on-time meter at 4 of 8; the charts count submitted
+ * Board 1.1, Reflections: owed. Four reflections to write: the card names the
+ * one its button opens, Wed, Nov 18, then the oldest, Tue, Nov 3; the on-time
+ * meter at 4 of 8; the charts count submitted
  * answers only; owed rows lead the table, each Button named for what it
- * opens, and the missed-session rows keep Overdue.
+ * opens, and the missed-session rows keep Overdue. Each row has one tag; Thu,
+ * Nov 12's closed escalation is in its Submitted tag's tooltip.
  */
 export const Owed = {
     name: 'Reflections: owed',
@@ -268,7 +275,7 @@ export const Owed = {
         await expect(canvas.queryByRole('link', { name: /^Inbox/ })).toBeNull();
 
         await expect(canvas.getByRole('heading', { name: '4 reflections to write' })).toBeInTheDocument();
-        await expect(canvas.getByText('The oldest is from Tue, Nov 3 at Lincoln Middle.')).toBeInTheDocument();
+        await expect(canvas.getByText('Next is Wed, Nov 18, due in 5 h. The oldest is from Tue, Nov 3.')).toBeInTheDocument();
         await expect(meter(canvas)).toHaveAttribute('aria-valuenow', '4');
         await expect(meter(canvas)).toHaveAttribute('aria-valuemax', '8');
         await expect(meter(canvas)).toHaveAttribute('aria-valuetext', '4 of 8');
@@ -306,8 +313,10 @@ export const Owed = {
         await expect(within(rowFor(canvas, 'Tue, Nov 3')).getByRole('button', { name: 'Write the reflection for Tue, Nov 3' })).toBeInTheDocument();
         const escalated = rowFor(canvas, 'Thu, Nov 12');
         await expect(escalated).toHaveTextContent('Submitted');
-        const escalation = within(escalated).getByText('Escalation · Closed').closest('[tabindex="0"]');
-        await expect(escalation).toHaveAccessibleDescription("Sam R.: Called the school counselor; she checked in with Iris's family that week.");
+        await expect(within(escalated).queryByText('Escalation · Closed')).toBeNull();
+        await expect(within(escalated).getByText('Submitted').closest('[tabindex="0"]')).toHaveAccessibleDescription(CLOSED_ESCALATION);
+        // One tag a row, whatever else happened to the session.
+        for (const row of bodyRows(canvas)) await expect(row.querySelectorAll('.plus-status')).toHaveLength(1);
         await expect(within(escalated).getByRole('button', { name: 'View the reflection for Thu, Nov 12' })).toBeInTheDocument();
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Mr. Okafor');
@@ -332,7 +341,7 @@ export const Submitted = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { name: "You're caught up" })).toBeInTheDocument();
-        await expect(canvas.getByText('No reflections to write.')).toBeInTheDocument();
+        await expect(canvas.queryByText('No reflections to write.')).toBeNull();
         await expect(meter(canvas)).toHaveAttribute('aria-valuetext', '5 of 9');
         await expect(canvas.queryByRole('button', { name: 'Write reflection' })).toBeNull();
 
@@ -354,6 +363,145 @@ export const Submitted = {
         }
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
         await expectActionHeaderHidden(canvas);
+    },
+};
+
+/**
+ * A new tutor, before the first session: the page says when the first
+ * reflection is due and shows the top card as an example, tagged Example,
+ * with nothing to press. There are no charts and no list until there is a
+ * reflection, and Feedback has nothing to rate yet either.
+ */
+export const NewTutor = {
+    name: 'New tutor, example',
+    args: { state: 'new' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Your first reflection is due 24 hours after your first session ends' })).toBeInTheDocument();
+        await expect(canvas.getByText('Here is an example of what it will look like.')).toBeInTheDocument();
+        const example = within(canvas.getByTestId('due-banner'));
+        await expect(example.getByRole('heading', { name: '1 reflection to write' })).toBeInTheDocument();
+        await expect(example.getByText('Next is Wed, Nov 18, due in 5 h.')).toBeInTheDocument();
+        await expect(example.getByText('Example')).toBeInTheDocument();
+        await expect(example.queryByRole('button')).toBeNull();
+        await expect(example.queryByRole('meter')).toBeNull();
+        await expect(canvas.queryByRole('heading', { name: 'Past week' })).toBeNull();
+        await expect(canvas.queryByRole('table')).toBeNull();
+    },
+};
+
+/** Loading: the shapes of the top card, the charts and the list, and a status that says so. */
+export const Loading = {
+    name: 'Loading',
+    args: { state: 'loading' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+        await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Loading reflections…'));
+        await expect(canvasElement.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+        await expect(canvas.queryByRole('table')).toBeNull();
+        await expect(canvas.queryByText("You're caught up")).toBeNull();
+    },
+};
+
+/** Error: the reflections did not load, with Try again. */
+export const LoadError = {
+    name: 'Error',
+    args: { state: 'error' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const alert = await canvas.findByRole('alert');
+        await expect(within(alert).getByRole('heading', { level: 2, name: 'Your reflections didn’t load' })).toBeInTheDocument();
+        await expect(alert).toHaveTextContent('Check your connection, then try again.');
+        await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+        await expect(args.onRetry).toHaveBeenCalledTimes(1);
+        await expect(canvas.queryByRole('table')).toBeNull();
+    },
+};
+
+/** Holds the page's state as a host does, from `state`: Try again loads, and the list comes after `wait` ms. */
+const LoadingHost = ({ state: initial, wait = 1000, ...args }) => {
+    const [state, setState] = useState(initial);
+    useEffect(() => {
+        if (state !== 'loading') return undefined;
+        const timer = setTimeout(() => setState('owed'), wait);
+        return () => clearTimeout(timer);
+    }, [state, wait]);
+    return (
+        <div style={{ blockSize: '100vh' }}>
+            <ReflectionsPage {...args} state={state} onRetry={() => setState('loading')} />
+        </div>
+    );
+};
+
+/**
+ * Try again takes itself away, so focus goes to the page title and stays
+ * there while the page loads and once the list is in.
+ */
+export const RetryKeepsFocus = {
+    name: 'Test: try again keeps focus',
+    tags: TEST,
+    args: { state: 'error' },
+    render: (args) => <LoadingHost {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        (await canvas.findByRole('button', { name: 'Try again' })).focus();
+        await userEvent.keyboard('{Enter}');
+        const title = canvas.getByRole('heading', { level: 1, name: 'Reflections' });
+        await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Loading reflections…'));
+        await expect(title).toHaveFocus();
+        await expect(await canvas.findByRole('table', { name: 'Reflections, owed first' }, { timeout: 5000 })).toBeInTheDocument();
+        await expect(title).toHaveFocus();
+        await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Reflections loaded'));
+    },
+};
+
+/** The tops of the page's blocks and of the list's first row, in order down the page. */
+const blockTops = (root) => [
+    ...root.querySelectorAll('.plus-container-card, .plus-container-section, tbody tr:first-child'),
+].map((block) => Math.round(block.getBoundingClientRect().top));
+
+/** The loading shapes stand where the page's own blocks will: nothing moves when the reflections arrive. */
+export const LoadingHoldsTheShape = {
+    name: 'Test: nothing moves when the list loads',
+    tags: TEST,
+    args: { state: 'loading' },
+    render: (args) => <LoadingHost {...args} wait={4000} />,
+    play: async ({ canvasElement }) => {
+        // Boxes are only real in a browser.
+        if (navigator.userAgent.includes('jsdom')) return;
+        const loading = {};
+        const widths = [1440, 1280, 1024, 768];
+        for (const width of widths) await withTestViewport(width, 900, async () => { loading[width] = blockTops(canvasElement); });
+        await within(canvasElement).findByRole('table', { name: 'Reflections, owed first' }, { timeout: 10000 });
+        for (const width of widths) {
+            await withTestViewport(width, 900, async () => {
+                await waitFor(() => expect(blockTops(canvasElement), `the blocks at ${width}`).toEqual(loading[width]));
+            });
+        }
+    },
+};
+
+/**
+ * The closed escalation behind a Submitted tag is read without a mouse: the
+ * tag takes keyboard focus and shows Sam R.'s note, and a press shows it too,
+ * as a tap on a tablet does.
+ */
+export const ReadAClosedEscalation = {
+    name: 'Test: read a closed escalation',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const tag = within(rowFor(canvas, 'Thu, Nov 12')).getByText('Submitted').closest('[tabindex="0"]');
+        await expect(tag, 'the tag takes focus').not.toBeNull();
+        tag.focus();
+        await expect(await body.findByRole('tooltip')).toHaveTextContent(CLOSED_ESCALATION);
+        tag.blur();
+        await waitFor(() => expect(body.queryByRole('tooltip')).toBeNull());
+        await userEvent.pointer([{ keys: '[TouchA]', target: tag }]);
+        await expect(await body.findByRole('tooltip')).toHaveTextContent(CLOSED_ESCALATION);
     },
 };
 
