@@ -44,10 +44,15 @@
 // PLUGIN — `cloudflareTest()` in `plugins`, not `defineWorkersConfig` with
 // `test.poolOptions.workers`, which is the pre-0.22 form most examples online
 // still show.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-pool-workers";
 import { defineConfig } from "vitest/config";
+
+// Miniflare keeps each run's Durable Objects and D1 databases under the temp
+// folder and waits for every write to reach the disk, so a busy disk on a CI
+// machine could push one test past its time limit. Linux has a folder in memory.
+if (existsSync("/dev/shm")) process.env.TMPDIR = "/dev/shm";
 
 const usageMigrations = await readD1Migrations("./migrations/usage");
 const metricQueries = Object.fromEntries(
