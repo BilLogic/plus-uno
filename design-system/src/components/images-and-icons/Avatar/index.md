@@ -2,7 +2,7 @@
 
 # Avatar
 
-A person, an agent or a team shown as a picture, initials or an icon, in the one shape and color its type has. The picture shows once it loads; until then the initials do, then the icon.
+The profile picture of a person, an agent or a team, or their initials or an icon, in the one shape and color their type has. The picture shows once it loads; until then the initials do, then the icon.
 
 Also asked as: user photo, initials, profile image, user picture, tutor photo, student photo.
 
@@ -18,7 +18,7 @@ Also asked as: user photo, initials, profile image, user picture, tutor photo, s
 
 ## Usage
 
-Use `Avatar` for a person's, an agent's or a team's picture, initials or icon
+Use `Avatar` for a person's, an agent's or a team's profile picture, initials or icon
 wherever they are named in a row, a thread or a list of attendees. Set `type` to
 `agent` or `team` for those; a person is the default.
 

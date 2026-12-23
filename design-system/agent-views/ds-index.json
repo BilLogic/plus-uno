@@ -2624,7 +2624,7 @@
 			"import": "import { Avatar } from '@/components';",
 			"source": "design-system/src/components/images-and-icons/Avatar/Avatar.jsx",
 			"aliasOf": null,
-			"summary": "A person, an agent or a team shown as a picture, initials or an icon, in the one shape and color its type has. The picture shows once it loads; until then the initials do, then the icon.",
+			"summary": "The profile picture of a person, an agent or a team, or their initials or an icon, in the one shape and color their type has. The picture shows once it loads; until then the initials do, then the icon.",
 			"aliases": [
 				"user photo",
 				"initials",
@@ -2771,7 +2771,7 @@
 					"\n",
 					"# Avatar\n",
 					"\n",
-					"A person, an agent or a team shown as a picture, initials or an icon, in the one shape and color its type has. The picture shows once it loads; until then the initials do, then the icon.\n",
+					"The profile picture of a person, an agent or a team, or their initials or an icon, in the one shape and color their type has. The picture shows once it loads; until then the initials do, then the icon.\n",
 					"\n",
 					"Also asked as: user photo, initials, profile image, user picture, tutor photo, student photo.\n",
 					"\n",
@@ -2787,7 +2787,7 @@
 					"\n",
 					"## Usage\n",
 					"\n",
-					"Use `Avatar` for a person's, an agent's or a team's picture, initials or icon\n",
+					"Use `Avatar` for a person's, an agent's or a team's profile picture, initials or icon\n",
 					"wherever they are named in a row, a thread or a list of attendees. Set `type` to\n",
 					"`agent` or `team` for those; a person is the default.\n",
 					"\n",
@@ -2951,7 +2951,7 @@
 			"rankedText": {
 				"usage": {
 					"$lines": [
-						"Use `Avatar` for a person's, an agent's or a team's picture, initials or icon\n",
+						"Use `Avatar` for a person's, an agent's or a team's profile picture, initials or icon\n",
 						"wherever they are named in a row, a thread or a list of attendees. Set `type` to\n",
 						"`agent` or `team` for those; a person is the default."
 					]

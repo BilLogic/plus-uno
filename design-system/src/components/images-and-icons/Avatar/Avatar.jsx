@@ -44,7 +44,7 @@ const renderIcon = (icon) => {
     return <Icon name={icon} />;
 };
 
-/** A person, an agent or a team shown as a picture, initials or an icon, in the one shape and color its type has. The picture shows once it loads; until then the initials do, then the icon. */
+/** The profile picture of a person, an agent or a team, or their initials or an icon, in the one shape and color their type has. The picture shows once it loads; until then the initials do, then the icon. */
 export const Avatar = ({
     src,
     name,

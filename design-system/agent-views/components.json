@@ -1453,7 +1453,7 @@
       "import": "import { Avatar } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Avatar/Avatar.jsx",
-      "summary": "A person, an agent or a team shown as a picture, initials or an icon, in the one shape and color its type has. The picture shows once it loads; until then the initials do, then the icon.",
+      "summary": "The profile picture of a person, an agent or a team, or their initials or an icon, in the one shape and color their type has. The picture shows once it loads; until then the initials do, then the icon.",
       "props": [
         {
           "name": "src",

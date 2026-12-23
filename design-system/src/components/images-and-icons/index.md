@@ -9,7 +9,7 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Avatar](Avatar/index.md)** — Use `Avatar` for a person's, an agent's or a team's picture, initials or icon wherever they are named in a row, a thread or a list of attendees. Set `type` to `agent` or `team` for those; a person is the default.
+- **[Avatar](Avatar/index.md)** — Use `Avatar` for a person's, an agent's or a team's profile picture, initials or icon wherever they are named in a row, a thread or a list of attendees. Set `type` to `agent` or `team` for those; a person is the default.
   - For a short set of people that would crowd a line, use `AvatarGroup`.
   - For a school or tool or lesson in a square frame, use `Tile`.
   - For a workflow state or condition beside a name, use `StatusTag`.
