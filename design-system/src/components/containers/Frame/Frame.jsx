@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
 import { openOverlayCount, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
 import { useAgentLayer } from '@/lib/agentLayer';
@@ -161,6 +161,12 @@ const Frame = ({
     const raisedRef = useRef(null);
     // The floating Sidebar's box and the Panel's, as state, so effects run when they mount.
     const [raisedNode, setRaisedNodeState] = useState(null);
+    // The raised Sidebar's navigation name, read from its `nav`: an agent lists the floating box by it.
+    const [raisedName, setRaisedName] = useState(null);
+    useLayoutEffect(() => {
+        const name = raisedNode?.querySelector('nav[aria-label]')?.getAttribute('aria-label') || null;
+        setRaisedName((current) => (current === name ? current : name));
+    });
     const [panelNode, setPanelNodeState] = useState(null);
     const leaveTimer = useRef(null);
     const sidebarId = useId();
@@ -696,6 +702,8 @@ const Frame = ({
                 onPointerEnter={isRaised && !leaving ? cancelLeave : undefined}
                 onPointerLeave={isRaised && !leaving ? leave : undefined}
             >
+                {/* Hidden, and the box has no role, so a screen reader hears nothing new. */}
+                {isRaised && !leaving && raisedName && <DialogTitle hidden>{raisedName}</DialogTitle>}
                 {sidebar}
             </div>
         );
