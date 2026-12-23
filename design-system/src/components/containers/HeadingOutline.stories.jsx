@@ -91,7 +91,7 @@ export const ModalTitle = () => (
         description="Changes apply to every session in the series."
         onOpenChange={() => {}}
         primaryButton={{ text: 'Save' }}
-        secondaryButton={{ text: 'Cancel' }}
+        secondaryButton={{ text: 'Discard' }}
     >
         <Section title="When">
             <p>Thursdays at 4:00 PM.</p>

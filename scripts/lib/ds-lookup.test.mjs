@@ -181,7 +181,7 @@ test('get returns props, one section at a time, and the replacement for a retire
   const [card] = lookup.get(['Card']).records;
   assert.match(card.a11y, /^## Accessibility/);
   assert.match(card.usage, /^## Usage/);
-  assert.equal(card.figma.sets[0].name, 'Template/Card');
+  assert.equal(card.figma.sets[0].name, 'Container/Card');
 
   const [alert] = lookup.get(['Alert']).records;
   assert.equal(alert.status, 'not-here');

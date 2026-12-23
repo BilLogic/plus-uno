@@ -1,6 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { ArgTypes, Canvas, Controls, Source, Stories, Story, useOf } from '@storybook/addon-docs/blocks';
+import { Button } from '@/components';
+import { GeneratedProps, useAgentEntry } from './generated-props.jsx';
+import { exampleSlug } from './lib/section-links.js';
+import { useScrollsSideways } from './lib/use-scrolls-sideways.js';
 import { typeStyle } from './lib/type-style.js';
+
+export { exampleSlug };
 
 /**
  * Shared Storybook docs layout primitives (PLUS DS).
@@ -40,23 +46,53 @@ export function DocsProperties({ of: ofMeta, include, exclude }) {
 }
 
 /**
- * Every prop the component declares, read from its propTypes by the docgen
- * and not from the story's `argTypes`, so a prop a story hides from Controls
- * (a callback, an escape hatch, a label string) still shows up here. A prop
- * tagged `@ignore` in its doc comment stays out. Folded under the playground
- * by `DocsInteractivePlayground`; a page needs no markup of its own.
+ * A part of a docs page folded behind a button: the code under a Do or Don't,
+ * and every prop under a playground. It is a PLUS Button, so it looks and takes
+ * the keyboard like the rest of the page, and what it holds is drawn only once opened.
+ *
+ * @param {string} label - the button while closed: "Show code"
+ * @param {string} openLabel - the button while open: "Hide code"
+ * @param {string} className - the fold's own class
+ */
+function DocsFold({ label, openLabel, className, children }) {
+    const [open, setOpen] = useState(false);
+    const id = useId();
+    return (
+        <div className={`sb-ds-docs-fold ${className}`}>
+            <Button
+                appearance="subtle"
+                spacing="compact"
+                iconBefore={open ? 'chevron-down' : 'chevron-right'}
+                text={open ? openLabel : label}
+                aria-expanded={open}
+                aria-controls={open ? id : undefined}
+                onClick={() => setOpen((value) => !value)}
+            />
+            {open ? <div id={id} className="sb-ds-docs-fold__body">{children}</div> : null}
+        </div>
+    );
+}
+
+/**
+ * Every prop the component declares, so a prop a story hides from Controls
+ * (a callback, an escape hatch, a label string) still shows up here. The table
+ * is the one in the component's generated file, read from its propTypes; a part
+ * with no file of its own falls back to Storybook's table. A prop tagged
+ * `@ignore` in its doc comment stays out. Folded under the playground by
+ * `DocsInteractivePlayground`; a page needs no markup of its own.
  *
  * @param {unknown} props.of - a story export or the story meta
  */
 export function DocsAllProps({ of: ofStory }) {
     const resolved = useOf(ofStory);
     const component = resolved.type === 'story' ? resolved.story.component : resolved.preparedMeta?.component;
-    if (!component) return null;
+    const entry = useAgentEntry(resolved);
+    // A docs-only demo declares no props, so there is no table to fold.
+    if (!component || (!entry && !component.propTypes)) return null;
     return (
-        <details className="sb-ds-docs-all-props not-prose">
-            <summary>All props</summary>
-            <ArgTypes of={component} />
-        </details>
+        <DocsFold className="sb-ds-docs-all-props not-prose" label="Show all props" openLabel="Hide all props">
+            <GeneratedProps entry={entry} component={component} fallback={<ArgTypes of={ofStory} />} />
+        </DocsFold>
     );
 }
 
@@ -130,8 +166,10 @@ export function DocsTable({ children, className = '' }) {
  * Design + repo links above the docs body.
  * Figma: specs and tokens. GitHub: full source tree, history, and PR context — unlike the Overview code snippet,
  * which is usually a curated web-app/JSP-style excerpt, not the whole React implementation.
+ *
+ * @param {boolean} [props.isCodeOnly] - says there is no Figma counterpart, for a page that would otherwise only lack the link
  */
-export function ResourcesBlock({ figmaLink, githubLink }) {
+export function ResourcesBlock({ figmaLink, githubLink, isCodeOnly }) {
     if (!figmaLink && !githubLink) return null;
     return (
         <div className="sb-ds-resources sb-docs-section">
@@ -152,6 +190,7 @@ export function ResourcesBlock({ figmaLink, githubLink }) {
                     />
                 )}
             </div>
+            {isCodeOnly ? <p>Code only: the Figma library has no version of this chart.</p> : null}
         </div>
     );
 }
@@ -226,10 +265,6 @@ export function DocsCanvasShell({ description, children, attachSourceBelow = tru
         </div>
     );
 }
-
-export const exampleSlug = (text) => (typeof text === 'string'
-    ? text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || undefined
-    : undefined);
 
 /**
  * One example of the Examples tab: one story, one appearance, state or size,
@@ -323,47 +358,6 @@ export function DoDontCaption({ tone, children, style }) {
     );
 }
 
-/**
- * Whether a scroll box's content is wider than the box, and a name for it.
- *
- * Measured again when the box or the example inside changes size (a ResizeObserver
- * on both) and when anything is added or removed under it (a MutationObserver), so
- * a demo that renders late or deep (a chart, a lazily loaded table) is still seen.
- * The box takes focus and a name only while it scrolls sideways: a keyboard user
- * is not given a tab stop that scrolls nothing.
- *
- * @param {React.RefObject<HTMLElement>} ref - the scroll box
- * @param {(box: HTMLElement) => string} getLabel - its name, read from the page
- * @returns {{ scrolls: boolean, label: string }}
- */
-export function useScrollsSideways(ref, getLabel) {
-    const [state, setState] = useState({ scrolls: false, label: '' });
-    useEffect(() => {
-        const box = ref.current;
-        if (!box || typeof ResizeObserver === 'undefined') return undefined;
-        const measure = () => {
-            const scrolls = box.scrollWidth > box.clientWidth + 1;
-            const label = scrolls ? getLabel(box) : '';
-            setState((prev) => (prev.scrolls === scrolls && prev.label === label ? prev : { scrolls, label }));
-        };
-        measure();
-        const resizes = new ResizeObserver(measure);
-        resizes.observe(box);
-        // The example's own box and its parts: the content that can outgrow the box.
-        box.querySelectorAll(':scope > *, :scope > * > *').forEach((node) => resizes.observe(node));
-        const mutations = new MutationObserver(() => {
-            measure();
-            box.querySelectorAll(':scope > *, :scope > * > *').forEach((node) => resizes.observe(node));
-        });
-        mutations.observe(box, { childList: true, subtree: true });
-        return () => {
-            resizes.disconnect();
-            mutations.disconnect();
-        };
-    }, [ref, getLabel]);
-    return state;
-}
-
 /** A well's name: its verdict and its caption, read from the card around it. */
 function wellLabel(well) {
     const card = well.closest('.sb-ds-dodont-card');
@@ -443,10 +437,9 @@ export function DoDontCard({ tone, children, caption, code, fullSize }) {
                 <DoDontCaption tone={tone}>{caption}</DoDontCaption>
             )}
             {code ? (
-                <details className="sb-ds-dodont-card__code">
-                    <summary>Show code</summary>
+                <DocsFold className="sb-ds-dodont-card__code" label="Show code" openLabel="Hide code">
                     <DocsSource code={code} />
-                </details>
+                </DocsFold>
             ) : null}
         </figure>
     );

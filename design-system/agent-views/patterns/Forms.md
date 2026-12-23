@@ -79,7 +79,7 @@ Where the buttons sit and in which look is each host's footer, and Common action
 - A field error is announced and sets `aria-invalid`; the submit moves focus to the first invalid field. A server message is announced when it appears.
 - A required field sets `aria-required` whether or not it carries a visible `"(required)"` marker; only the form's minority case is marked in the label text.
 - A sending button keeps its name and sets `aria-busy`; the secondary action stays reachable.
-- A dialog opens only from a person's action. Focus goes to the first input and stays trapped until it closes.
+- A dialog opens only from a person's action. Focus goes to its first control, which is Close, and stays trapped until it closes.
 
 ## Parts
 

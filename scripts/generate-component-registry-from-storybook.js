@@ -202,7 +202,7 @@ function buildRegistry(entries, patterns) {
     version: '1.2.0',
     generated: true,
     generatedBy: 'scripts/generate-component-registry-from-storybook.js',
-    note: 'DO NOT EDIT BY HAND. Components come from each component MDX `export const figmaMeta`; templates come from design-system/figma/patterns.json. Run `npm run generate:component-registry` to regenerate.',
+    note: 'DO NOT EDIT BY HAND. Components come from each component MDX `export const figmaMeta`; containers and compositions come from design-system/figma/patterns.json. Run `npm run generate:component-registry` to regenerate.',
     figmaFile: CANONICAL_FILE,
     components,
     // Layout/composition layer: the containers exported from `@/components`, kept
