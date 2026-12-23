@@ -3,14 +3,16 @@
  *
  * It sits in the _Listbox surface (`.plus-listbox`), which draws the panel.
  * A calendar is a month grid of at most six weeks, so its popup lifts the
- * listbox's height limits rather than scrolling, and hugs the grid's width.
+ * listbox's 320 limit and hugs the grid's width. With less room than the
+ * month needs, it scrolls.
  */
+@use '../../../styles/popup-fit' as *;
 @use '../../../styles/state' as *;
 
 .plus-date-popup.plus-listbox {
-    min-height: 0;
-    max-height: none;
-    overflow: visible;
+    overflow: auto;
+
+    @include popup-fit;
 }
 
 .plus-calendar {

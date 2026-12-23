@@ -1,8 +1,13 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { Button, ButtonItem, Calendar, DateTag, DropdownMenu, Modal, Popup, Spotlight, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { inTestRunner, pressAt, pressKey, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 import Cascader from './Cascader';
+import DatePicker from './DatePicker';
+import FilterMenu from './FilterMenu';
+import PopupSelect from './PopupSelect';
 import Select from './Select';
 import TagInput from './TagInput';
 import TreeSelect from './TreeSelect';
@@ -11,6 +16,7 @@ import TreeSelect from './TreeSelect';
  * The popup placement rule, held across every field-anchored popup that
  * shares it: `Select` and `TagInput` (the shared `Listbox`), `TreeSelect` and
  * `Cascader`. The `Dropdown` menu has its own placement stories beside it.
+ * The height rule holds for every popup, so its stories cover the rest too.
  *
  * - **Offset:** `--popup-offset` between the field and the popup, below
  *   it or, with no room below, above it.
@@ -20,6 +26,8 @@ import TreeSelect from './TreeSelect';
  * - **Width:** at least the field's width, growing with its content up to
  *   320px; a field wider than that keeps its own width. `Cascader`'s columns
  *   are exempt from the 320px cap.
+ * - **Height:** never past the room beside what it opens from. With less room
+ *   than it needs, it scrolls.
  */
 export default {
     title: 'Components/Forms and inputs/Popup placement',
@@ -245,3 +253,241 @@ CascaderClosesOnAnOutsidePress.play = async ({ canvasElement }) => expectOutside
     'cascader',
     (canvas) => canvas.getByRole('option', { name: /Middle schools/ }),
 );
+
+/* ---------------------------------------------------------- short screens */
+
+/** 1280 by 720 at 200% zoom, and a phone on its side. */
+const ZOOMED = [640, 360];
+const PHONE_ON_ITS_SIDE = [740, 375];
+
+const MANY = Array.from({ length: 30 }, (_, index) => ({ value: `s${index + 1}`, label: `Student ${index + 1}` }));
+
+const POPUP = '.plus-listbox--floating, .plus-popup, .plus-dropdown-menu, .plus-spotlight';
+const openPopups = () => [...document.querySelectorAll(POPUP)].filter((el) => el.checkVisibility() && !el.inert);
+const settled = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+
+/** The part of `el` a person can see: its box, cut by everything around it that clips. */
+const shownPart = (el) => {
+    const box = el.getBoundingClientRect();
+    let { top, bottom } = box;
+    for (let around = el.parentElement; around; around = around.parentElement) {
+        if (getComputedStyle(around).overflowY !== 'visible') {
+            const edge = around.getBoundingClientRect();
+            top = Math.max(top, edge.top);
+            bottom = Math.min(bottom, edge.bottom);
+        }
+        if (around.matches(':popover-open')) break;
+    }
+    return { height: box.height, shown: Math.min(bottom, window.innerHeight) - Math.max(top, 0) };
+};
+const expectInView = async (el, what) => waitFor(() => {
+    const { height, shown } = shownPart(el);
+    expect(shown, `${what} is in view, all of it`).toBeGreaterThanOrEqual(height - 1);
+});
+
+/** Waits for `count` open popups and checks the last to open is on the screen, top to bottom. */
+const expectOnScreen = async (count = 1) => {
+    await waitFor(() => expect(openPopups(), 'the popup is open').toHaveLength(count));
+    const popup = openPopups().at(-1);
+    await waitFor(() => {
+        const box = popup.getBoundingClientRect();
+        expect(box.top, 'its top is on the screen').toBeGreaterThanOrEqual(0);
+        expect(box.bottom, 'its bottom is on the screen').toBeLessThanOrEqual(window.innerHeight);
+        expect(box.left, 'its left edge is on the screen').toBeGreaterThanOrEqual(0);
+        expect(box.right, 'its right edge is on the screen').toBeLessThanOrEqual(window.innerWidth);
+    });
+    return popup;
+};
+
+const pressOn = async (el) => {
+    const box = el.getBoundingClientRect();
+    await pressAt(box.left + box.width / 2, box.top + box.height / 2);
+};
+/** Turns the wheel over `over` until `target` is in view, as a person keeps scrolling. */
+const wheelTo = async (over, by, target, what) => {
+    const box = over.getBoundingClientRect();
+    for (let turn = 0; turn < 10; turn += 1) {
+        const { height, shown } = shownPart(target);
+        if (shown >= height - 1) break;
+        await wheelAt(box.left + box.width / 2, box.top + box.height / 2, 0, by);
+        await settled();
+    }
+    await expectInView(target, what);
+};
+const highlighted = () => document.getElementById(document.activeElement.getAttribute('aria-activedescendant')) ?? document.activeElement;
+
+/** Runs a play on a short screen. Plain Storybook can't resize its own window, so there it only draws the story. */
+const onShortScreen = ([width, height], play) => async (context) => {
+    if (!inTestRunner()) return;
+    await withTestViewport(width, height, async () => {
+        await settled();
+        await play(context);
+    });
+};
+
+/** A control in the middle of the screen, with about half of it above and half below. */
+const InTheMiddle = ({ children }) => (
+    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', padding: '0 24px', boxSizing: 'border-box' }}>
+        <div style={{ width: 240 }}>{children}</div>
+    </div>
+);
+
+const InAModal = ({ children }) => (
+    <Modal open title="Edit session" showBottomButtons={false} width="8-col">{children}</Modal>
+);
+
+/** The row the arrow keys reach is on screen, down to the last and back to the first. */
+export const SelectFitsAShortScreen = () => <InTheMiddle><Select label="Student" options={MANY} /></InTheMiddle>;
+SelectFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas }) => {
+    await pressOn(canvas.getByRole('combobox'));
+    await expectOnScreen();
+    for (let row = 1; row < MANY.length; row += 1) await pressKey('ArrowDown');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Student 30'));
+    await expectInView(highlighted(), 'the last row');
+    for (let row = 1; row < MANY.length; row += 1) await pressKey('ArrowUp');
+    await waitFor(() => expect(highlighted()).toHaveTextContent(/^Student 1$/));
+    await expectInView(highlighted(), 'the first row');
+});
+
+/** Every row of a long menu opened in a Modal can be reached by wheel, by key and by typing its name. */
+export const MenuFitsAShortScreen = () => (
+    <InAModal>
+        <DropdownMenu trigger={<Button text="Actions" />}>
+            {MANY.map(({ value, label }) => <ButtonItem key={value}>{label}</ButtonItem>)}
+        </DropdownMenu>
+    </InAModal>
+);
+MenuFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await pressOn(await page.findByRole('button', { name: 'Actions' }));
+    const menu = await expectOnScreen();
+    const row = (name) => page.getByRole('menuitem', { name });
+    await expectInView(row('Student 1'), 'the first row');
+    await wheelTo(menu, 1000, row('Student 30'), 'the last row, by wheel');
+    await pressKey('Home');
+    await expectInView(row('Student 1'), 'the first row, by Home');
+    await pressKey('End');
+    await expectInView(row('Student 30'), 'the last row, by End');
+    for (const key of ['s', 't', 'u', 'd', 'e', 'n', 't', ' ', '1', '5']) await pressKey(key === ' ' ? 'Space' : key);
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Student 15'));
+    await expectInView(document.activeElement, 'the row whose name was typed');
+});
+
+/** A menu given a height of its own is still no taller than the room. */
+export const MenuWithItsOwnHeightFitsAShortScreen = () => (
+    <InTheMiddle>
+        <DropdownMenu maxHeight="280px" trigger={<Button text="Actions" />}>
+            {MANY.map(({ value, label }) => <ButtonItem key={value}>{label}</ButtonItem>)}
+        </DropdownMenu>
+    </InTheMiddle>
+);
+MenuWithItsOwnHeightFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas }) => {
+    await pressOn(canvas.getByRole('button', { name: 'Actions' }));
+    await expectOnScreen();
+    await pressKey('End');
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Student 30'));
+    await expectInView(document.activeElement, 'the last row');
+});
+
+/** On a phone on its side a tag's calendar opens with its month and arrows in view, and scrolls to its last week. */
+export const CalendarFitsAShortScreen = () => (
+    <InAModal>
+        <DateTag aria-label="Due date" menu={<Calendar aria-label="Due date" defaultMonth="2026-10" />}>Due tomorrow</DateTag>
+    </InAModal>
+);
+CalendarFitsAShortScreen.play = onShortScreen(PHONE_ON_ITS_SIDE, async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await pressOn(await page.findByRole('button', { name: /Due date/ }));
+    const popup = await expectOnScreen();
+    const next = page.getByRole('button', { name: /next month/i });
+    await expectInView(next, 'Next month');
+    await pressOn(next);
+    await waitFor(() => expect(popup).toHaveTextContent('November 2026'));
+    await wheelTo(popup, 1000, page.getByRole('gridcell', { name: /November 30/ }), 'the last day');
+    await wheelTo(popup, -1000, next, 'Next month, scrolled back');
+});
+
+/** The day the arrow keys reach is always in view. */
+export const DatePickerFitsAShortScreen = () => <InTheMiddle><DatePicker aria-label="Date" defaultValue="2026-10-01" /></InTheMiddle>;
+DatePickerFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas }) => {
+    await pressOn(canvas.getByRole('combobox', { name: 'Date' }));
+    await expectOnScreen();
+    for (let stop = 0; stop < 4 && document.activeElement.getAttribute('role') !== 'gridcell'; stop += 1) await pressKey('Tab');
+    await expect(document.activeElement).toHaveAttribute('role', 'gridcell');
+    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']) {
+        await pressKey(key);
+        await settled();
+        await expectInView(document.activeElement, `the day ${key} reached`);
+    }
+});
+
+/** The search box stays put while the list under it scrolls. */
+export const PopupSelectFitsAShortScreen = () => <InTheMiddle><PopupSelect label="Student" options={MANY} /></InTheMiddle>;
+PopupSelectFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas }) => {
+    await pressOn(canvas.getByRole('button', { name: /Student/ }));
+    await expectOnScreen();
+    for (let row = 0; row < MANY.length; row += 1) await pressKey('ArrowDown');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Student 30'));
+    await expectInView(highlighted(), 'the last row');
+    await expectInView(document.activeElement, 'the search box');
+});
+
+/** Clear and Apply stay in view while the categories scroll. */
+export const FilterMenuFitsAShortScreen = () => (
+    <InTheMiddle>
+        <FilterMenu label="Filters" value={{}} categories={[{ id: 'student', label: 'Student', options: MANY }]} />
+    </InTheMiddle>
+);
+FilterMenuFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas, canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await pressOn(canvas.getByRole('button', { name: /Filters/ }));
+    await expectOnScreen();
+    await expectInView(page.getByRole('button', { name: 'Apply' }), 'Apply');
+    await wheelTo(page.getByRole('checkbox', { name: 'Student 1' }), 1000, page.getByRole('checkbox', { name: 'Student 30' }), 'the last filter');
+    await expectInView(page.getByRole('button', { name: 'Apply' }), 'Apply, after the filters scrolled');
+});
+
+/** A list opened from inside a scrolling popup is not cut off by it. */
+export const PopupInsideAPopupFitsAShortScreen = () => (
+    <InTheMiddle>
+        <Popup trigger={<Button text="Details" />} title="Details" placement="bottom-start">
+            <Select label="Student" options={MANY} />
+            <Select label="Tutor" options={MANY} />
+        </Popup>
+    </InTheMiddle>
+);
+PopupInsideAPopupFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas, canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await pressOn(canvas.getByRole('button', { name: 'Details' }));
+    await expectOnScreen();
+    await pressOn(await page.findByRole('combobox', { name: 'Student' }));
+    const list = await expectOnScreen(2);
+    const box = list.getBoundingClientRect();
+    await expect(list.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 12)), 'the top of the inner list is on top').toBe(true);
+    await expect(list.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 12)), 'and so is its bottom').toBe(true);
+});
+
+/** A Spotlight's buttons can be scrolled to. */
+export const SpotlightFitsAShortScreen = () => (
+    <SpotlightProvider>
+        <InTheMiddle><SpotlightTarget><Button text="Create" /></SpotlightTarget></InTheMiddle>
+        <Spotlight
+            headline="Create a new board"
+            media={<svg viewBox="0 0 295 135" aria-hidden="true" />}
+            primaryAction={<SpotlightAction appearance="primary">Next</SpotlightAction>}
+        >
+            Start a new board from here.
+        </Spotlight>
+    </SpotlightProvider>
+);
+SpotlightFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvasElement }) => {
+    const spotlight = await expectOnScreen();
+    await wheelTo(spotlight, 1000, within(canvasElement.ownerDocument.body).getByRole('button', { name: 'Next' }), 'Next');
+});
+
+/** With room to spare a list keeps its own height, 320. */
+export const ListKeepsItsHeightWithRoom = () => <AtTop><Select label="Student" options={MANY} /></AtTop>;
+ListKeepsItsHeightWithRoom.play = async ({ canvasElement }) => {
+    const { popup } = await openPopup(canvasElement, 'select');
+    await expect(popup.height).toBe(tokenLength(canvasElement, '--dropdown-menu-max-height'));
+};
