@@ -82,7 +82,7 @@ const OverviewExample = () => {
                     control={(
                         <Switch
                             checked={reminders}
-                            onChange={(e) => setReminders(e.target.checked)}
+                            onCheckedChange={(checked) => setReminders(checked)}
                         />
                     )}
                 />
@@ -96,7 +96,7 @@ const OverviewExample = () => {
                             isSearchable={false}
                             options={LEAD_TIME_OPTIONS}
                             value={leadTime}
-                            onChange={setLeadTime}
+                            onValueChange={setLeadTime}
                         />
                     )}
                 />
@@ -188,7 +188,7 @@ const SelectControlExample = () => {
                         isSearchable={false}
                         options={LEAD_TIME_OPTIONS}
                         value={leadTime}
-                        onChange={setLeadTime}
+                        onValueChange={setLeadTime}
                     />
                 )}
             />
@@ -299,8 +299,7 @@ const SavedExample = () => {
     const [digest, setDigest] = useState(true);
     const [flagTitle, setFlagTitle] = useState(null);
 
-    const handleChange = (name, setter) => (e) => {
-        const next = e.target.checked;
+    const handleChange = (name, setter) => (next) => {
         setter(next);
         setFlagTitle(`${name} turned ${next ? 'on' : 'off'}`);
     };
@@ -310,12 +309,12 @@ const SavedExample = () => {
             <SettingRow
                 label="Session reminders"
                 description="Send an email before each scheduled tutoring session."
-                control={<Switch checked={checked} onChange={handleChange('Session reminders', setChecked)} />}
+                control={<Switch checked={checked} onCheckedChange={handleChange('Session reminders', setChecked)} />}
             />
             <SettingRow
                 label="Weekly digest"
                 description="Receive a Monday summary of completed sessions."
-                control={<Switch checked={digest} onChange={handleChange('Weekly digest', setDigest)} />}
+                control={<Switch checked={digest} onCheckedChange={handleChange('Weekly digest', setDigest)} />}
             />
             {flagTitle && (
                 <FlagGroup containerPosition="absolute">
@@ -323,7 +322,7 @@ const SavedExample = () => {
                         appearance="success"
                         title={flagTitle}
                         open={Boolean(flagTitle)}
-                        onDismiss={() => setFlagTitle(null)}
+                        onOpenChange={(open) => !open && setFlagTitle(null)}
                     />
                 </FlagGroup>
             )}
@@ -352,7 +351,7 @@ export const ErrorState = {
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours of a session."
                 error="Could not save SMS alerts. Check your connection and try again."
-                control={<Switch checked={false} onChange={() => {}} />}
+                control={<Switch checked={false} onCheckedChange={() => {}} />}
             />
         </div>
     ),
@@ -377,7 +376,7 @@ export const DisabledWithReason = {
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
                 disabled
-                control={<Switch checked={false} onChange={() => {}} />}
+                control={<Switch checked={false} onCheckedChange={() => {}} />}
             />
         </div>
     ),
@@ -473,7 +472,7 @@ export const Overflow = {
                 label={LONG_SCHOOL}
                 description={LONG_SENTENCE}
                 status={<StatusTag appearance="success">Connected</StatusTag>}
-                control={<Switch checked onChange={() => {}} />}
+                control={<Switch checked onCheckedChange={() => {}} />}
             />
         </div>
     ),

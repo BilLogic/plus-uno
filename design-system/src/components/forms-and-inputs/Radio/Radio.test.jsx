@@ -31,10 +31,9 @@ describe('Radio', () => {
         expect(new Set(ids).size).toBe(ids.length);
     });
 
-    it('supports onCheckedChange, the deprecated onChange, form submit, required blocking, reset, invalid, and readOnly focus without change', async () => {
+    it('supports onCheckedChange, form submit, required blocking, reset, invalid, and readOnly focus without change', async () => {
         const user = userEvent.setup();
         const onCheckedChange = vi.fn();
-        const onLegacyChange = vi.fn();
 
         const { container } = render(
             <form>
@@ -45,7 +44,6 @@ describe('Radio', () => {
                     required
                     invalid
                     onCheckedChange={onCheckedChange}
-                    onChange={onLegacyChange}
                 />
                 <Radio
                     name="def"
@@ -72,9 +70,6 @@ describe('Radio', () => {
         expect(form.checkValidity()).toBe(false);
 
         await user.click(reqRadio);
-        expect(onLegacyChange).toHaveBeenCalledWith({
-            target: { name: 'req', value: 'yes', checked: true },
-        });
         expect(form.checkValidity()).toBe(true);
 
         roRadio.focus();
@@ -134,14 +129,14 @@ describe('Radio without a value', () => {
         const onChange = vi.fn();
         const { container } = render(
             <form>
-                <Radio name="agree" label="I agree" onChange={onChange} />
-                <Radio name="seen" label="Seen" checked onChange={() => {}} />
+                <Radio name="agree" label="I agree" onCheckedChange={onChange} />
+                <Radio name="seen" label="Seen" checked onCheckedChange={() => {}} />
             </form>,
         );
         expect(screen.getByRole('radio', { name: 'Seen' })).toHaveAttribute('aria-checked', 'true');
         await user.click(screen.getByRole('radio', { name: 'I agree' }));
         expect(screen.getByRole('radio', { name: 'I agree' })).toHaveAttribute('aria-checked', 'true');
-        expect(onChange).toHaveBeenCalledWith({ target: { name: 'agree', value: undefined, checked: true } });
+        expect(onChange).toHaveBeenCalledWith(true, expect.anything());
         expect(new FormData(container.querySelector('form')).get('agree')).toBe('on');
         for (const group of screen.getAllByRole('radiogroup')) expect(group).toHaveClass('plus-form-radio-alone');
     });
@@ -161,7 +156,7 @@ describe('Radio soft appearance', () => {
                     label="Plain fluency"
                     description="Plain description"
                     appearance="plain"
-                    onChange={onPlainChange}
+                    onCheckedChange={onPlainChange}
                 />
                 <Radio
                     name="softGoal"
@@ -169,7 +164,7 @@ describe('Radio soft appearance', () => {
                     label="Soft fluency"
                     description="Soft description"
                     appearance="soft"
-                    onChange={onSoftChange}
+                    onCheckedChange={onSoftChange}
                 />
             </form>
         );
@@ -185,12 +180,8 @@ describe('Radio soft appearance', () => {
 
         expect(soft.getAttribute('aria-checked')).toBe('true');
         expect(soft.getAttribute('aria-checked')).toBe(plain.getAttribute('aria-checked'));
-        expect(onSoftChange).toHaveBeenCalledWith({
-            target: { name: 'softGoal', value: 'fluency', checked: true },
-        });
-        expect(onPlainChange).toHaveBeenCalledWith({
-            target: { name: 'plainGoal', value: 'fluency', checked: true },
-        });
+        expect(onSoftChange).toHaveBeenCalledWith(true, expect.anything());
+        expect(onPlainChange).toHaveBeenCalledWith(true, expect.anything());
 
         const formData = new FormData(container.querySelector('form'));
         expect(formData.get('softGoal')).toBe(formData.get('plainGoal'));

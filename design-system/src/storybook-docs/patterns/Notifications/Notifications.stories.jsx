@@ -312,12 +312,12 @@ export const KeyInboxCaughtUp = {
 /** A Flag that dismisses itself on its timer, and one that stays; both from a clean start. */
 const Timers = () => {
     const [gone, setGone] = React.useState([]);
-    const drop = (id) => () => setGone((g) => [...g, id]);
+    const drop = (id) => (open) => !open && setGone((g) => [...g, id]);
     return (
         <div>
             <FlagGroup position="top-end" containerPosition="static">
-                <Flag appearance="success" title="Saved" delay={50} open={!gone.includes('ok')} onDismiss={drop('ok')} />
-                <Flag appearance="error" title="Couldn't save" delay={50} open={!gone.includes('bad')} onDismiss={drop('bad')} />
+                <Flag appearance="success" title="Saved" delay={50} open={!gone.includes('ok')} onOpenChange={drop('ok')} />
+                <Flag appearance="error" title="Couldn't save" delay={50} open={!gone.includes('bad')} onOpenChange={drop('bad')} />
             </FlagGroup>
         </div>
     );

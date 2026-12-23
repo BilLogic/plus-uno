@@ -143,7 +143,7 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
                         orientation="inline"
                         options={REPORT_FIXTURES.reasons.map(reasonOption)}
                         value={a.reasons}
-                        onChange={(reasons) => change({ reasons })}
+                        onValueChange={(reasons) => change({ reasons })}
                         error={showErrors && !a.reasons.length ? 'Select at least one option.' : undefined}
                     />
                 </div>
@@ -172,7 +172,7 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
                     orientation="inline"
                     options={RECORDING_OPTIONS}
                     value={a.hasRecording}
-                    onChange={(hasRecording) => change({ hasRecording })}
+                    onValueChange={(hasRecording) => change({ hasRecording })}
                     error={showErrors && !a.hasRecording ? 'Choose one' : undefined}
                 />
                 {a.hasRecording === 'yes' ? (

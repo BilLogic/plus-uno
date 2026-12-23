@@ -39,7 +39,7 @@ TreeSelect reads these motion tokens and no literal duration or curve.
 
 ### Use multi select for several branches. {#use-multi-select-for-several-branches}
 
-With `isMulti` each chosen node is named in the field; a single value holds one.
+With `multiple` each chosen node is named in the field; a single value holds one.
 
 Do: Each chosen node is named in the field.
 Don't: A single value cannot hold several nodes.
@@ -64,7 +64,7 @@ Don't: A failed pick still draws the normal border, so nothing marks the error.
 
 ### Checking a parent checks its enabled descendants. {#checking-a-parent-checks-its-enabled-descendants}
 
-With `isMulti`, picking a parent node cascades the check to its enabled
+With `multiple`, picking a parent node cascades the check to its enabled
 descendants, while a disabled child is left alone when its parent is checked.
 A branch with only some descendants checked shows an indeterminate mark rather
 than fully checked or unchecked. `value` reflects the actual set of checked
@@ -74,7 +74,7 @@ unchecked disabled child stays partly checked and is left out.
 ```jsx
 <TreeSelect
     label="Topics"
-    isMulti
+    multiple
     value={topics}
     onValueChange={setTopics}
     options={[
@@ -155,9 +155,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `info` | node | — | Text for the info tooltip beside the label. |
 | `value` | string or number or arrayOf | — | — |
 | `options` | arrayOf | `[]` | — |
-| `onChange` | func | — | Use `onValueChange`. Still called with the new value. |
 | `onValueChange` | func | — | Called with the new value and ui-sdk's details when a person or an agent picks. |
-| `isMulti` | bool | `false` | Several values, shown as checkboxes beside the toggle. |
+| `multiple` | bool | `false` | Several values, shown as checkboxes beside the toggle. |
 | `placeholder` | string | `'Please select'` | Hint text shown in the field while nothing is selected. Defaults to `Please select`. |
 | `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
 | `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |
@@ -178,10 +177,10 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/tree`, `react/field`, `react/popover`, `react/tree`. Composes: `Icon`.
+ui-sdk: `core`, `core/tree`, `react/field`, `react/label`, `react/popover`, `react/tree`. Composes: `Icon`.
 Agent layer `tree-select`.
 States: `disabled`, `required`, `invalid`.
-Events: `onChange`, `onValueChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

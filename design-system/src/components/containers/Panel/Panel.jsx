@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
-import { useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, useResolvedElement, openOverlayCount, closeDetails } from '@/lib/overlay';
+import { useSurfaceLayer, getOverlayPortalRoot, useResolvedElement, openOverlayCount, changeDetails } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import Heading from '../../text-and-data-display/Heading';
@@ -105,8 +106,8 @@ export const PanelOverlay = ({
         if (next) return;
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
-            // The trigger toggles by itself; an open Modal owns every press.
-            if (triggerRef?.current?.contains(target) || openOverlayCount() > 0) {
+            // The trigger toggles by itself.
+            if (triggerRef?.current?.contains(target)) {
                 details.cancel();
                 return;
             }
@@ -122,7 +123,7 @@ export const PanelOverlay = ({
         anywhere: true,
         onEscape: (event) => {
             if (openOverlayCount() > 0) return;
-            onOpenChange?.(false, closeDetails('escape-key', event));
+            onOpenChange?.(false, changeDetails('escape-key', event));
         },
     });
 
@@ -145,15 +146,17 @@ export const PanelOverlay = ({
         </div>
     );
 
-    return (
-        <Dialog open={visible} onOpenChange={handleOpenChange} modal={false} closeOnOutsidePress container={host}>
+    // `inline`: it is placed against its host, so it is part of the page there and every popup opens above it.
+    return host && createPortal(
+        <Dialog open={visible} onOpenChange={handleOpenChange} modal={false} closeOnOutsidePress>
             <DialogContent
-                {...pageLayerProps('--layer-dialog')}
+                inline
                 ref={setPanelNode}
                 finalFocus={pressedOutside ? 'none' : () => triggerRef?.current}
                 render={drawPanel}
             />
-        </Dialog>
+        </Dialog>,
+        host,
     );
 };
 

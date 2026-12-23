@@ -145,8 +145,8 @@ export const describeRequest = (request, leadMade = false) => {
         history: request.history ?? NO_HISTORY,
         noButton: weekly ? 'Decline' : 'Unexcused',
         yesButton: weekly ? 'Approve and next' : 'Excuse, next',
-        noConfirm: weekly ? `Declines ${request.name}’s weekly change and keeps ${first} on ${weeklySeat}` : `Marks ${request.name}’s call-off Unexcused and makes ${request.unexcused + 1} this term`,
-        yesConfirm: weekly ? `Approves ${request.name}’s weekly change and takes ${first} off ${weeklySeat} from ${request.startsFrom}` : `Excuses ${request.name}’s call-off and keeps the unexcused count at ${request.unexcused} this term`,
+        noConfirm: weekly ? `Declines ${request.name}’s weekly change\nKeeps ${first} on ${weeklySeat}` : `Marks ${request.name}’s call-off Unexcused\nMakes ${request.unexcused + 1} unexcused this term`,
+        yesConfirm: weekly ? `Approves ${request.name}’s weekly change\nTakes ${first} off ${weeklySeat} from ${request.startsFrom}` : `Excuses ${request.name}’s call-off\nKeeps the unexcused count at ${request.unexcused} this term`,
         noTip,
         yesTip: weekly
             ? `${first} leaves ${request.schoolShort} ${weekdaysOf(request)} from ${request.startsFrom}.`
@@ -155,7 +155,7 @@ export const describeRequest = (request, leadMade = false) => {
 };
 
 /** What making the fill-in lead does, for an agent to be refused with. */
-const makeLeadConfirm = (request) => `Makes ${request.fillIn} the lead and messages them on Slack`;
+const makeLeadConfirm = (request) => `Makes ${request.fillIn} the lead\nMessages them on Slack`;
 
 /** The two-line flag after a call-off is excused. */
 export const excusedFlag = (request, leadMade) => {
@@ -407,12 +407,12 @@ export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
         inline
         width="6-col"
         title={unexcusedTitle(requests.length)}
-        onClose={onCancel}
+        onOpenChange={(open, details) => !open && onCancel?.(details.event)}
         primaryButton={{
             text: `Unexcused, ${requests.length}`,
             appearance: 'warning',
             onClick: onConfirm,
-            'data-agent-confirm': 'Marks each call-off listed Unexcused and tells the tutors',
+            'data-agent-confirm': 'Marks each call-off listed Unexcused\nTells the tutors',
         }}
         secondaryButton={{ text: 'Not now', onClick: onCancel }}
     >
@@ -745,13 +745,13 @@ const ApprovalsTable = ({
                 ...(request.noLead && !leadMade
                     ? [{ text: `Make ${firstNameOf(request.fillIn)} lead`, onClick: () => makeLead(request), 'data-agent-confirm': makeLeadConfirm(request) }]
                     : []),
-                { text: 'Undo', onClick: () => undo(flag.id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s call-off and returns it to the queue` },
+                { text: 'Undo', onClick: () => undo(flag.id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s call-off\nReturns it to the queue` },
             ],
             // Undo with a countdown: the excuse is reported when it ends or the Flag is dismissed.
             timer: true,
             onDismiss: commitExcused,
             // Dismissing it early makes the decision final, so an agent is refused that too.
-            'data-agent-confirm': `Makes the decision on ${request.name}’s call-off final and removes Undo`,
+            'data-agent-confirm': `Makes the decision on ${request.name}’s call-off final\nYou can’t undo this`,
         };
     });
 
@@ -779,7 +779,7 @@ const ApprovalsTable = ({
                     <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                         <span style={rowStyle}>
                             {r.type === 'weekly' && (
-                                <Tooltip text="Weekly change"><span><Icon name="repeat" label="Weekly change" /></span></Tooltip>
+                                <Tooltip text="Weekly change"><Icon name="repeat" label="Weekly change" /></Tooltip>
                             )}
                             <span>{r.type === 'weekly' ? `${weekdaysOf(r)} ${timeOf(r)}` : r.when}</span>
                         </span>
@@ -1019,7 +1019,7 @@ const ApprovalsTable = ({
     );
 
     const bulkActions = selectedCallOffs.length > 0 ? [
-        { label: `Excused, ${selectedCallOffs.length}`, onClick: excuseSelected, 'data-agent-confirm': `Excuses ${selectedCallOffs.length} ${selectedCallOffs.length === 1 ? 'call-off' : 'call-offs'} and leaves unexcused counts as they are` },
+        { label: `Excused, ${selectedCallOffs.length}`, onClick: excuseSelected, 'data-agent-confirm': `Excuses ${selectedCallOffs.length} ${selectedCallOffs.length === 1 ? 'call-off' : 'call-offs'}\nLeaves unexcused counts as they are` },
         { label: `Unexcused, ${selectedCallOffs.length}`, onClick: askUnexcused },
     ] : [];
 
@@ -1032,7 +1032,7 @@ const ApprovalsTable = ({
                 rows={queueRows}
                 rowsPerPage={ROWS_PER_PAGE}
                 page={page}
-                onSetPage={setPage}
+                onPageChange={setPage}
                 sortKey={sort.key}
                 sortOrder={sort.order}
                 onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
@@ -1061,7 +1061,7 @@ const ApprovalsTable = ({
                 rows={decidedTableRows}
                 rowsPerPage={ROWS_PER_PAGE}
                 page={page}
-                onSetPage={setPage}
+                onPageChange={setPage}
                 state={noMatches ? 'no results' : undefined}
                 noResultsView={noResultsView}
             />
@@ -1074,7 +1074,7 @@ const ApprovalsTable = ({
                 rows={automatedTableRows}
                 rowsPerPage={ROWS_PER_PAGE}
                 page={page}
-                onSetPage={setPage}
+                onPageChange={setPage}
                 state={noMatches ? 'no results' : undefined}
                 noResultsView={noResultsView}
             />

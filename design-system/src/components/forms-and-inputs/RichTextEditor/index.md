@@ -16,7 +16,7 @@ RichTextEditor: a text field with a formatting toolbar, for where the formatting
 
 ## Usage
 
-Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
+Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onValueChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
 
 ## Alternatives
 
@@ -54,13 +54,13 @@ Don't: The placeholder repeats the label.
 ```jsx
 // Incorrect: the value is assigned to the editable region's innerHTML, so
 // anything a user can influence is executed as markup.
-<RichTextEditor value={note.bodyFromApi} onChange={setBody} />
+<RichTextEditor value={note.bodyFromApi} onValueChange={setBody} />
 
 // Correct: sanitize on the way in, and again on the way out before storing.
-<RichTextEditor value={sanitize(note.bodyFromApi)} onChange={(html) => setBody(sanitize(html))} />
+<RichTextEditor value={sanitize(note.bodyFromApi)} onValueChange={(html) => setBody(sanitize(html))} />
 ```
 
-The same applies to what you receive: `onChange` hands you whatever the browser produced, which is markup from a paste as much as from the toolbar.
+The same applies to what you receive: `onValueChange` hands you whatever the browser produced, which is markup from a paste as much as from the toolbar.
 
 ### Store the HTML as given; do not depend on its shape. {#store-the-html-as-given-do-not-depend-on-its-shape}
 
@@ -82,7 +82,7 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 ## Accessibility
 
 - **The editable region announces itself as a multi-line textbox.** `role="textbox"` with `aria-multiline`, and `aria-readonly` while it is read-only and `aria-disabled` while it is disabled.
-- **`label` names it, and is effectively required.** The prop renders a `span` above the editor and the region points at it with `aria-labelledby`. A `label` element cannot be used, because `contentEditable` is not a form control for `htmlFor` to bind to. Without a `label` the region is a named role with no name, which a screen-reader user hears as nothing.
+- **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` the region is a named role with no name, which a screen-reader user hears as nothing.
 - **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
 - **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
 - **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
@@ -154,7 +154,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `toolbarPreset` | enum | `'compact'` | `compact` (default) is the short toolbar for messages; `full` is the extended set of formatting controls. Passing `toolbarButtons` uses the full toolbar with those buttons. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
-| `onChange` | func | — | — |
+| `onValueChange` | func | — | Called with the new content as HTML after each edit. |
 | `onFocus` | func | — | — |
 | `onBlur` | func | — | — |
 
@@ -168,10 +168,10 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/menu`, `react/primitive`, `react/toolbar`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`.
+ui-sdk: `core`, `react/label`, `react/menu`, `react/primitive`, `react/toolbar`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`.
 Agent layer `rich-text-editor`: state `value`, `block`, `formats`, `disabled`, `readOnly`; actions `setText`, `format`.
 States: `readOnly`, `disabled`.
-Events: `onChange`, `onFocus`, `onBlur`.
+Events: `onValueChange`, `onFocus`, `onBlur`.
 
 ## Tokens touched
 

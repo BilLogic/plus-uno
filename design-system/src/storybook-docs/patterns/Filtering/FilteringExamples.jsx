@@ -62,7 +62,7 @@ const quickFilter = (id, picked, onPick) => ({
             label={categories([id])[0].label}
             options={OPTIONS[id]}
             value={picked ?? null}
-            onChange={(next) => onPick(next === picked ? null : next)}
+            onValueChange={(next) => onPick(next === picked ? null : next)}
             isSearchable={false}
             placement="bottom-end"
             trigger={trigger}

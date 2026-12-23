@@ -289,21 +289,12 @@ A task that keeps the page in view is a Panel, which floats with no Blanket. `in
 
 ### Layers
 
-Figma has no z-index, so the order is written here and lives in code.
+Popups, Modals, Flags and Tooltips open in the browser's top layer, above the whole page.
 
-<DocsTable>
-<thead>
-<tr><th>Layer</th><th>Number</th><th>Token</th><th>Holds</th></tr>
-</thead>
-<tbody>
-<tr><td>Navigation</td><td>200</td><td><code>--layer-navigation</code></td><td>The floating sidebar. It has a shadow and no blanket, and an outside click closes it.</td></tr>
-<tr><td>Menu and Popup</td><td>400</td><td><code>--layer-popup</code></td><td>The Menu and the Popup. One opened from a Modal mounts in it and takes the Modal layer, 510.</td></tr>
-<tr><td>Blanket</td><td>500</td><td><code>--layer-blanket</code></td><td>The Blanket and its fill.</td></tr>
-<tr><td>Modal</td><td>510</td><td><code>--layer-modal</code></td><td>A Modal.</td></tr>
-<tr><td>Flag</td><td>600</td><td><code>--layer-flag</code></td><td>Flags, above a modal.</td></tr>
-<tr><td>Tooltip</td><td>800</td><td><code>--layer-tooltip</code></td><td>Tooltips, above everything.</td></tr>
-</tbody>
-</DocsTable>
+- The last one opened is on top, and Escape closes that one first.
+- Flags stay above everything else, so they can be read and pressed over a Modal.
+- A Modal with `inline` stays in its part of the page, on `--layer-blanket`. Popups and Flags show above it.
+- The floating Sidebar and Panel are part of the page too, so a Modal covers them.
 
 ### Parts
 
@@ -330,7 +321,7 @@ The Blanket is shown while the Modal is open and gone when it closes. `blanket` 
 <tr><td><code>--grid-gutter</code></td><td>16</td><td>The gutter between screen-grid columns.</td></tr>
 <tr><td><code>--grid-width-column-screen</code></td><td>45.33, 66.67, 88</td><td>One screen-grid column at 768, 1024 and 1440.</td></tr>
 <tr><td><code>--content-max-width</code></td><td>1232</td><td>The cap on the screen grid.</td></tr>
-<tr><td><code>--layer-blanket</code>, <code>--layer-modal</code></td><td>500, 510</td><td>The Blanket and the layer it holds.</td></tr>
+<tr><td><code>--layer-blanket</code></td><td>500</td><td>A Modal placed inside part of the page. Any other opens in the browser's top layer.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -474,8 +465,8 @@ import { Button, Modal } from '@/components';
 <tr><th>Slot or prop</th><th>Holds</th></tr>
 </thead>
 <tbody>
-<tr><td><code>open</code></td><td>Whether the Modal is open. The parent owns it and sets it to false in <code>onClose</code>.</td></tr>
-<tr><td><code>title</code> · <code>onClose</code> · <code>onOpenChange</code></td><td>The h1 and the Close icon button. <code>onOpenChange(false, details)</code> runs first with the <code>reason</code>, and <code>details.cancel()</code> keeps the Modal open.</td></tr>
+<tr><td><code>open</code></td><td>Whether the Modal is open. The parent owns it and sets it to false in <code>onOpenChange</code>.</td></tr>
+<tr><td><code>title</code> · <code>onOpenChange</code></td><td>The h1 and the Close icon button. <code>onOpenChange(false, details)</code> gives the <code>reason</code> and the <code>event</code>. Leave <code>open</code> as it is to keep the Modal open.</td></tr>
 <tr><td><code>width</code></td><td><code>4-col</code> · <code>6-col</code> · <code>8-col</code> · <code>10-col</code>.</td></tr>
 <tr><td><code>body</code></td><td>Text, a list, fields or a table. It scrolls past the cap.</td></tr>
 <tr><td><code>footer</code> or <code>primaryButton</code> · <code>secondaryButton</code></td><td>The footer's buttons. Leave them out for Passive.</td></tr>
@@ -634,7 +625,7 @@ A title takes more lines and never ends in an ellipsis; the close button keeps i
 
 <RuleTag kind="automatic" />
 
-One Modal and one Blanket at a time; a second confirmation is a step inside the same Modal. Stacking holds the rule. The overlay module keeps a second Modal closed and calls its `onClose`.
+One Modal and one Blanket at a time; a second confirmation is a step inside the same Modal. Stacking holds the rule. The overlay module keeps a second Modal closed and calls its `onOpenChange`.
 
 <DoDontPair
     doExample={<ConfirmsInside />}

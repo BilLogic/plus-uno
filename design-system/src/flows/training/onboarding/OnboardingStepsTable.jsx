@@ -7,11 +7,10 @@ import {
     Image,
     Skeleton,
     StatusTag,
-    Tooltip,
-    VisuallyHidden,
     Table,
 } from '@/components';
 
+import { DescribedText } from '@/flows/shared/describedControls.jsx';
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Disabled', 'Indicators', 'Loading'];
 
@@ -70,12 +69,7 @@ const headOf = (noun) => ({
 
 /** A locked title: it takes focus, so its tooltip naming the prerequisite reaches the keyboard too. */
 const LockedTitle = ({ id, title, tip }) => (
-    <>
-        <Tooltip text={tip}>
-            <span tabIndex={0} aria-describedby={id} style={{ color: 'var(--ds-text-subtlest)' }}>{title}</span>
-        </Tooltip>
-        <VisuallyHidden id={id}>{tip}</VisuallyHidden>
-    </>
+    <DescribedText id={id} tip={tip} style={{ color: 'var(--ds-text-subtlest)' }}>{title}</DescribedText>
 );
 
 LockedTitle.propTypes = {

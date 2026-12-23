@@ -2,7 +2,7 @@
 
 # FeedbackRating
 
-`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES, at most one chosen. Each is a compact subtle Button that reports `aria-pressed`; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: "What would have helped?" or "What is inaccurate?" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it.
+`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: "What would have helped?" or "What is inaccurate?" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it.
 
 **Import:** `import { FeedbackRating } from '@/components';`
 
@@ -41,7 +41,7 @@ Don't: Asking for a reason after a positive rating.
 
 ## Accessibility
 
-- **A named group of toggle buttons.** Each reports `aria-pressed`, true on the chosen one.
+- **A named group of toggles.** Each reports `aria-pressed`, true on the chosen one. Tab reaches the group once, and arrow keys move between the toggles without choosing.
 - **Focus follows the follow-up.** It moves into the field when it opens and back to the chosen button after Send.
 - **The rating is announced.** ui-sdk's announcer says, politely, "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
 - **The follow-up is optional** and labeled by its question, so it needs no placeholder.
@@ -49,14 +49,15 @@ Don't: Asking for a reason after a positive rating.
 ## Related
 
 - `AiFeedback`: thumbs on a chat answer.
-- `Button`: the toggles and Send.
+- `ToggleGroup` and `Toggle`: the ratings.
+- `Button`: Send.
 - `TextArea`: the follow-up field.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 
-1. **Ratings.** Three compact subtle toggle buttons.
+1. **Ratings.** A Toggle group of three compact subtle toggles.
 2. **Follow-up.** A TextArea marked optional, under the buttons, for Not helpful and Inaccurate.
 3. **Send.** A primary compact button, at the end of the follow-up.
 
@@ -73,7 +74,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 | Part | Token |
 | --- | --- |
-| Buttons and field | The Button's and the TextArea's own. |
+| Toggles, Send and field | The Toggle's, the Button's and the TextArea's own. |
 | Gaps | `--inline-sm` between the toggles, `--stack-md` before the follow-up and the Send button. |
 
 ## Content guidelines
@@ -103,13 +104,12 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`. Composes: `Button`, `TextArea`.
-Agent layer `feedback-rating`: state `label`, `rating`, `comment`, `asking`; actions `setRating`.
+ui-sdk: `core`. Composes: `Button`, `TextArea`, `Toggle`, `ToggleGroup`.
 Events: `onFeedback`.
 
 ## Tokens touched
 
-`--inline-sm` · `--stack-md`
+`--stack-md`
 
 From `design-system/src/components/ai/FeedbackRating/FeedbackRating.scss`. Override these through the token layer, never with a literal.
 

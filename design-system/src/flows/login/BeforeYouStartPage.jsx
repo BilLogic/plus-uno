@@ -104,8 +104,8 @@ const BeforeYouStartPage = ({
                             required
                             invalid={hasError}
                             checked={accepted}
-                            onChange={(event) => {
-                                setAccepted(event.target.checked);
+                            onCheckedChange={(checked) => {
+                                setAccepted(checked);
                                 if (hasError) setHasError(false);
                             }}
                             description="Attendance Policy, General Policies, Job Duties and Reflection agreement."
@@ -118,7 +118,7 @@ const BeforeYouStartPage = ({
                         appearance="primary"
                         shouldFitContainer
                         isLoading={status === 'saving'}
-                        data-agent-confirm="Accepts the agreements in your name and covers the Terms of use and tutor agreements"
+                        data-agent-confirm={'Accepts the agreements in your name\nCovers the Terms of use and tutor agreements'}
                     >
                         Continue to PLUS
                     </Button>

@@ -87,13 +87,18 @@ const addedBy = (step) => {
 };
 const repeats = ({ confirm, label }) => addedBy({ confirm, label, action: 'press' }).length === 0;
 
+/** A plan of several changes opens its own review, so this mark never becomes a question. */
+const NEVER_ASKED = 'Opens changes for a person to review';
+
 const MARKS = Object.entries(SOURCES).flatMap(([file, code]) => (/confirm/i.test(code) ? [{ file, ...readMarks(code) }] : []));
 
 describe('the line under an agent\'s question', () => {
     it.each([
         ['Messages the tutors on Slack', 'Remind on Slack', true],
         ['Finishes the module', 'Finish module', true],
-        ['Messages the tutors on Slack and asks all 3 for their reflections', 'Remind on Slack', false],
+        ['Messages the tutors on Slack\nAsks all 3 for their reflections', 'Remind on Slack', false],
+        ['Messages the tutors on Slack and asks all 3 for their reflections', 'Remind on Slack', true],
+        ['Sends the reminder to Ana\nSends Ana the reminder', 'Remind', true],
         ['Deletes the student for everyone', 'Delete student', false],
         ['Deletes the student for everyone', undefined, true],
     ])('"%s" on "%s" repeats its title: %s', (confirm, label, isRepeat) => {
@@ -106,7 +111,7 @@ describe('the line under an agent\'s question', () => {
     });
 
     it('says something the title doesn\'t, in every component and Flow', () => {
-        const repeated = MARKS.flatMap(({ file, sentences }) => sentences.filter(repeats).map(({ confirm }) => `${file}: ${confirm}`));
+        const repeated = MARKS.flatMap(({ file, sentences }) => sentences.filter((each) => each.confirm !== NEVER_ASKED && repeats(each)).map(({ confirm }) => `${file}: ${confirm}`));
         expect(repeated).toEqual([]);
     });
 });

@@ -14,12 +14,11 @@ import {
     useLayer,
     escapeIsTaken,
     giveEscapeToInner,
-    pageLayerProps,
     useSurfaceLayer,
     useOverlaySlot,
     useTooltipEscapeClaim,
-    isPressInRaisedOverlay,
     isOverlayRaisedOver,
+    isAnythingOpen,
 } from './overlay';
 
 const opened = [];
@@ -32,6 +31,22 @@ const open = () => {
 afterEach(() => {
     while (opened.length) opened.pop().release();
     vi.restoreAllMocks();
+});
+
+describe('isAnythingOpen', () => {
+    it.each([
+        ['a Modal', () => { open(); return () => opened.pop().release(); }, true],
+        ['a menu or popup', () => renderHook(() => useLayer({ open: true })).unmount, true],
+        ['a pinned popup', () => renderHook(() => useLayer({ open: true, dismissible: false })).unmount, true],
+        ['a Tooltip', () => renderHook(() => useLayer({ open: true, takesFocus: false })).unmount, false],
+        ['a floating Panel', () => renderHook(() => useSurfaceLayer({ open: true, anywhere: true })).unmount, true],
+        ['a docked Panel', () => renderHook(() => useSurfaceLayer({ open: true })).unmount, false],
+    ])('%s: %s', (_, show, expected) => {
+        const close = show();
+        expect(isAnythingOpen()).toBe(expected);
+        close();
+        expect(isAnythingOpen()).toBe(false);
+    });
 });
 
 describe('openOverlay', () => {
@@ -176,6 +191,14 @@ describe('overlayMountOf', () => {
     });
 });
 
+describe('overlayMountOf from a Flag', () => {
+    it('mounts in the Flag group, which ui-sdk keeps above everything open', () => {
+        document.body.innerHTML = '<section class="plus-flag-container"><button></button></section>';
+        expect(overlayMountOf(document.querySelector('button'))).toBe(document.querySelector('section'));
+        document.body.innerHTML = '';
+    });
+});
+
 describe('useOverlaySlot', () => {
     it('takes a slot once active, and releases it on unmount', () => {
         const { result, unmount } = renderHook(({ active }) => useOverlaySlot(active), {
@@ -211,44 +234,6 @@ describe('useOverlaySlot', () => {
         act(() => rerender({ active: false }));
         expect(result.current[0]).toBe(false);
         expect(openOverlayCount()).toBe(0);
-    });
-});
-
-describe('isPressInRaisedOverlay', () => {
-    const build = () => {
-        document.body.innerHTML = `
-            <button id="chat"></button>
-            <div id="popup"><span id="popup-text"></span></div>
-            <div class="plus-modal-blanket" id="blanket">
-                <div role="dialog"><p id="modal-text"></p><button id="inner"></button></div>
-            </div>
-            <main id="page"></main>`;
-        const el = (id) => document.getElementById(id);
-        return el;
-    };
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    it('is true for a press in a Modal the owner sits outside of', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('modal-text'), el('chat'))).toBe(true);
-        expect(isPressInRaisedOverlay(el('blanket'), el('popup'))).toBe(true);
-    });
-
-    it('is false for a press on the page or in the popup itself', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('page'), el('chat'))).toBe(false);
-        expect(isPressInRaisedOverlay(el('popup-text'), el('chat'))).toBe(false);
-    });
-
-    it('is false when the owner sits inside that same Modal', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('modal-text'), el('inner'))).toBe(false);
-    });
-
-    it('is false without a target, and true in a Modal when there is no owner', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(null, el('chat'))).toBe(false);
-        expect(isPressInRaisedOverlay(el('modal-text'), null)).toBe(true);
     });
 });
 
@@ -325,6 +310,18 @@ describe('useLayer and escapeIsTaken', () => {
         expect(escapeIsTaken(keyEvent, modalSurface)).toBe(false);
     });
 
+    it.each([
+        ['stops the Escape that closed it, so a page\'s own handler does not close something else', () => {}, 1],
+        ['lets the Escape go on when the caller keeps it open', (_open, details) => details.cancel(), 0],
+    ])('%s', (_, onOpenChange, stops) => {
+        const { result } = renderHook(() => useLayer({ open: true, onOpenChange }));
+        const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        const stop = vi.spyOn(event, 'stopPropagation');
+        const details = { reason: 'escape-key', event, canceled: false, cancel() { details.canceled = true; } };
+        result.current.onOpenChange(false, details);
+        expect(stop).toHaveBeenCalledTimes(stops);
+    });
+
     it('reports escapeIsTaken true when a dismissible layer opened inside surface is still open, and false when pinned', () => {
         const surface = document.createElement('div');
         const trigger = document.createElement('button');
@@ -386,9 +383,18 @@ describe('useLayer and escapeIsTaken', () => {
     });
 });
 
-describe('pageLayerProps', () => {
-    it('prevents the top layer on an opening beforetoggle of the element itself', () => {
-        const props = pageLayerProps('--layer-blanket');
+describe('useLayer and the top layer', () => {
+    const given = (value) => ({ container: value });
+
+    it('leaves a surface to ui-sdk, which opens it in the top layer', () => {
+        const { result } = renderHook(() => useLayer());
+        expect(result.current.contentProps.onBeforeToggleCapture).toBeUndefined();
+        expect(result.current.contentProps.style).toBeUndefined();
+    });
+
+    it('keeps a surface in the container it was given, above what is there', () => {
+        const props = renderHook(() => useLayer(given(document.createElement('div')))).result.current.contentProps;
+        expect(props.style.zIndex).toBe('var(--layer-popup)');
         const el = document.createElement('div');
         const open = new Event('beforetoggle', { cancelable: true });
         open.newState = 'open';

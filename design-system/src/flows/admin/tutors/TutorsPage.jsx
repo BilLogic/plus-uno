@@ -368,7 +368,7 @@ export const TutorsPageBody = ({
         {
             label: 'Remind',
             onClick: handleBulkRemind,
-            'data-agent-confirm': `Sends a reminder to ${selectedRowKeys.length} ${selectedRowKeys.length === 1 ? 'tutor' : 'tutors'} and messages each one in Slack`,
+            'data-agent-confirm': `Sends a reminder to ${selectedRowKeys.length} ${selectedRowKeys.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
         },
         {
             label: 'Export',
@@ -578,7 +578,11 @@ export const TutorsPageBody = ({
                         content: isOnboardingView ? (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                                 <Tooltip text={`${ONBOARDING_STEPS_TOTAL - tutor.onboardingSteps} steps left before sign-up`}>
-                                    <div style={{ inlineSize: 'var(--width-1000)' }}>
+                                    <div
+                                        role="group"
+                                        aria-label={`${ONBOARDING_STEPS_TOTAL - tutor.onboardingSteps} steps left before sign-up`}
+                                        style={{ inlineSize: 'var(--width-1000)' }}
+                                    >
                                         <ProgressBar
                                             value={Math.round((tutor.onboardingSteps / ONBOARDING_STEPS_TOTAL) * 100)}
                                             ariaLabel={`Onboarding steps, ${tutor.name}: ${tutor.onboardingSteps} of ${ONBOARDING_STEPS_TOTAL}`}
@@ -603,7 +607,7 @@ export const TutorsPageBody = ({
                                 appearance="subtle"
                                 spacing="compact"
                                 onClick={() => onRemind?.(tutor.id)}
-                                data-agent-confirm={`Sends ${tutor.name} a reminder and asks in Slack for what’s missing: ${tutor.missing}`}
+                                data-agent-confirm={`Sends ${tutor.name} a reminder\nAsks in Slack for what’s missing: ${tutor.missing}`}
                             >
                                 Remind{' '}
                                 <VisuallyHidden>{tutor.name}</VisuallyHidden>
@@ -820,7 +824,7 @@ export const TutorsPageBody = ({
                                     title={remindResult.status === 'sent' ? 'Reminder sent' : 'Reminder didn’t send'}
                                     // A failure stays until it is dismissed; good news closes itself.
                                     autohide={remindResult.status === 'sent'}
-                                    onDismiss={onDismissRemindResult}
+                                    onOpenChange={(open, details) => !open && onDismissRemindResult?.(details)}
                                 >
                                     {getRemindFlagDescription(remindResult, tutors)}
                                 </Flag>
@@ -846,7 +850,8 @@ export const TutorsPageBody = ({
                                             ]
                                             : undefined
                                     }
-                                    onDismiss={() => {
+                                    onOpenChange={(open) => {
+                                        if (open) return;
                                         setInternalAddResult(null);
                                         onDismissAddResult?.();
                                     }}
@@ -898,7 +903,7 @@ export const TutorsPageBody = ({
                                         bulkActions={bulkActions}
                                         rowsPerPage={status === 'loading' ? undefined : 25}
                                         page={currentPage}
-                                        onSetPage={handlePageChange}
+                                        onPageChange={handlePageChange}
                                         sortKey={currentSortKey}
                                         sortOrder={currentSortOrder}
                                         defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}
@@ -930,7 +935,7 @@ export const TutorsPageBody = ({
                         inline
                         width="6-col"
                         title="Export tutors"
-                        onClose={handleCloseExportModal}
+                        onOpenChange={(open) => !open && handleCloseExportModal()}
                         footer={(
                             <FooterActions>
                                 <Button text="Not now" onClick={handleCloseExportModal} />

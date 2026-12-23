@@ -32,12 +32,12 @@ describe('Select, single', () => {
     it('opens on click, picks a row, reports its id, shows its label and closes', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} onValueChange={onChange} />);
         await user.click(field());
         expect(field()).toHaveAttribute('aria-expanded', 'true');
         await user.click(await screen.findByRole('option', { name: 'South High' }));
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledWith('south');
+        expect(onChange).toHaveBeenCalledWith('south', expect.anything());
         expect(field()).toHaveValue('South High');
         expect(field()).toHaveAttribute('aria-expanded', 'false');
         await waitFor(() => expect(options()).toHaveLength(0));
@@ -55,12 +55,12 @@ describe('Select, single', () => {
     it('shows the value it is given and holds it until the parent changes it', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        const { rerender } = render(<Select label="School" options={SCHOOLS} value="north" onChange={onChange} />);
+        const { rerender } = render(<Select label="School" options={SCHOOLS} value="north" onValueChange={onChange} />);
         await user.click(field());
         await user.click(await screen.findByRole('option', { name: 'South High' }));
-        expect(onChange).toHaveBeenLastCalledWith('south');
+        expect(onChange).toHaveBeenLastCalledWith('south', expect.anything());
         expect(field()).toHaveValue('North High');
-        rerender(<Select label="School" options={SCHOOLS} value="south" onChange={onChange} />);
+        rerender(<Select label="School" options={SCHOOLS} value="south" onValueChange={onChange} />);
         expect(field()).toHaveValue('South High');
     });
 
@@ -75,7 +75,7 @@ describe('Select, single', () => {
     it('filters as you type, then picks the match with Enter', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} onValueChange={onChange} />);
         await user.click(field());
         await user.type(field(), 'high');
         await waitFor(() => expect(options().map((row) => row.textContent)).toEqual(['North High', 'South High']));
@@ -83,14 +83,14 @@ describe('Select, single', () => {
         await user.type(field(), 'river');
         await waitFor(() => expect(options()).toHaveLength(1));
         await user.keyboard('{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith('riverside');
+        expect(onChange).toHaveBeenLastCalledWith('riverside', expect.anything());
         expect(field()).toHaveValue('Riverside Academy');
     });
 
     it('says "No results" when nothing matches and picks nothing on Enter', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} onValueChange={onChange} />);
         await user.click(field());
         await user.type(field(), 'zzz');
         expect(await screen.findByText('No results')).toBeInTheDocument();
@@ -111,13 +111,13 @@ describe('Select, single', () => {
     it('opens from the keyboard and picks with the arrows and Enter', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} onValueChange={onChange} />);
         await user.tab();
         expect(field()).toHaveFocus();
         await user.keyboard('{ArrowDown}');
         await screen.findAllByRole('option');
         await user.keyboard('{ArrowDown}{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith('south');
+        expect(onChange).toHaveBeenLastCalledWith('south', expect.anything());
         expect(field()).toHaveAttribute('aria-expanded', 'false');
         expect(field()).toHaveFocus();
     });
@@ -125,7 +125,7 @@ describe('Select, single', () => {
     it('closes on Escape without changing the value', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} defaultValue="north" onValueChange={onChange} />);
         await user.click(field());
         await screen.findAllByRole('option');
         await user.keyboard('{Escape}');
@@ -166,7 +166,7 @@ describe('Select, single', () => {
         render(
             <Select
                 label="School"
-                onChange={onChange}
+                onValueChange={onChange}
                 options={[...SCHOOLS, { value: 'closed', label: 'Closed Campus', disabled: true }]}
             />,
         );
@@ -180,9 +180,9 @@ describe('Select, clearing', () => {
     it('clears with the field button, reports an empty value and keeps focus in the field', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} defaultValue="north" onValueChange={onChange} />);
         await user.click(screen.getByRole('button', { name: 'Clear school' }));
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).toHaveBeenLastCalledWith('', expect.anything());
         expect(field()).toHaveValue('');
         expect(field()).toHaveFocus();
         expect(screen.queryByRole('button', { name: 'Clear school' })).toBeNull();
@@ -191,10 +191,10 @@ describe('Select, clearing', () => {
     it('clears with Delete while the list is shut', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} defaultValue="north" onValueChange={onChange} />);
         field().focus();
         await user.keyboard('{Delete}');
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).toHaveBeenLastCalledWith('', expect.anything());
         expect(field()).toHaveValue('');
     });
 
@@ -209,10 +209,10 @@ describe('Select, clearing', () => {
     it('clears from the list footer and closes the list', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} defaultValue="north" onValueChange={onChange} />);
         await user.click(field());
         await user.click(await screen.findByRole('button', { name: 'Clear' }));
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).toHaveBeenLastCalledWith('', expect.anything());
         expect(field()).toHaveAttribute('aria-expanded', 'false');
     });
 });
@@ -221,46 +221,46 @@ describe('Select, multiple', () => {
     it('accumulates picks, reports the array in order and keeps the list open', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="Schools" isMulti options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="Schools" multiple options={SCHOOLS} onValueChange={onChange} />);
         await user.click(field('Schools'));
         await user.click(await screen.findByRole('option', { name: 'North High' }));
         await user.click(option('South High'));
-        expect(onChange).toHaveBeenNthCalledWith(1, ['north']);
-        expect(onChange).toHaveBeenNthCalledWith(2, ['north', 'south']);
+        expect(onChange).toHaveBeenNthCalledWith(1, ['north'], expect.anything());
+        expect(onChange).toHaveBeenNthCalledWith(2, ['north', 'south'], expect.anything());
         expect(field('Schools')).toHaveAttribute('aria-expanded', 'true');
         await user.click(option('North High'));
-        expect(onChange).toHaveBeenLastCalledWith(['south']);
+        expect(onChange).toHaveBeenLastCalledWith(['south'], expect.anything());
     });
 
     it('removes a pick from its tag, and the last pick with Backspace in an empty search', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="Schools" isMulti options={SCHOOLS} defaultValue={['north', 'south']} onChange={onChange} />);
+        render(<Select label="Schools" multiple options={SCHOOLS} defaultValue={['north', 'south']} onValueChange={onChange} />);
         await user.click(screen.getByRole('button', { name: 'Remove North High' }));
-        expect(onChange).toHaveBeenLastCalledWith(['south']);
+        expect(onChange).toHaveBeenLastCalledWith(['south'], expect.anything());
         await user.click(field('Schools'));
         await screen.findAllByRole('option');
         await user.keyboard('{Backspace}');
-        expect(onChange).toHaveBeenLastCalledWith([]);
+        expect(onChange).toHaveBeenLastCalledWith([], expect.anything());
     });
 
     it('holds picks back until the list closes with commitOnClose, then reports once', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="Schools" isMulti commitOnClose options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="Schools" multiple commitOnClose options={SCHOOLS} onValueChange={onChange} />);
         await user.click(field('Schools'));
         await user.click(await screen.findByRole('option', { name: 'North High' }));
         await user.click(option('South High'));
         expect(onChange).not.toHaveBeenCalled();
         await user.keyboard('{Escape}');
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledWith(['north', 'south']);
+        expect(onChange).toHaveBeenCalledWith(['north', 'south'], expect.anything());
     });
 
     it('stops at maxSelections, says why and disables the rest', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="Schools" isMulti maxSelections={1} options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="Schools" multiple maxSelections={1} options={SCHOOLS} onValueChange={onChange} />);
         await user.click(field('Schools'));
         await user.click(await screen.findByRole('option', { name: 'North High' }));
         // Said twice on purpose: in the caption the field is described by, and in the list footer.
@@ -275,15 +275,15 @@ describe('Select, multiple', () => {
     it('picks every match with Select all, and empties them again', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="Schools" isMulti selectAll options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="Schools" multiple selectAll options={SCHOOLS} onValueChange={onChange} />);
         await user.click(field('Schools'));
         // Select all is the first row of the list, not a button above it.
         const all = await screen.findByRole('option', { name: 'Select all' });
         expect(screen.getAllByRole('option')[0]).toBe(all);
         await user.click(all);
-        expect(onChange).toHaveBeenLastCalledWith(['north', 'south', 'riverside']);
+        expect(onChange).toHaveBeenLastCalledWith(['north', 'south', 'riverside'], expect.anything());
         await user.click(screen.getByRole('option', { name: 'Select all' }));
-        expect(onChange).toHaveBeenLastCalledWith([]);
+        expect(onChange).toHaveBeenLastCalledWith([], expect.anything());
     });
 });
 
@@ -291,7 +291,7 @@ describe('Select, list keys', () => {
     it('moves the highlight to the first and last row with Home and End from an empty search', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} onChange={onChange} />);
+        render(<Select label="School" options={SCHOOLS} onValueChange={onChange} />);
         await user.click(field());
         await screen.findAllByRole('option');
         await user.keyboard('{End}');
@@ -299,7 +299,7 @@ describe('Select, list keys', () => {
         await user.keyboard('{Home}');
         await waitFor(() => expect(field().getAttribute('aria-activedescendant')).toBe(option('North High').id));
         await user.keyboard('{End}{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith('riverside');
+        expect(onChange).toHaveBeenLastCalledWith('riverside', expect.anything());
     });
 
     it('keeps Home and End for the caret once text is typed', async () => {
@@ -319,12 +319,12 @@ describe('Select, creating', () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         const onCreate = vi.fn();
-        render(<Select label="School" isCreatable options={SCHOOLS} onChange={onChange} onCreate={onCreate} />);
+        render(<Select label="School" isCreatable options={SCHOOLS} onValueChange={onChange} onCreate={onCreate} />);
         await user.click(field());
         await user.type(field(), 'Eastside');
         await user.click(await screen.findByRole('option', { name: /Create\s+Eastside/ }));
         expect(onCreate).toHaveBeenCalledWith('Eastside');
-        expect(onChange).toHaveBeenLastCalledWith('Eastside');
+        expect(onChange).toHaveBeenLastCalledWith('Eastside', expect.anything());
         expect(field()).toHaveValue('Eastside');
     });
 
@@ -344,7 +344,7 @@ describe('Select, not searchable', () => {
     it('is a combobox that is not a text input and opens on Space', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" isSearchable={false} options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" isSearchable={false} options={SCHOOLS} defaultValue="north" onValueChange={onChange} />);
         expect(field().tagName).not.toBe('INPUT');
         expect(field()).toHaveTextContent('North High');
         await user.tab();
@@ -353,7 +353,7 @@ describe('Select, not searchable', () => {
         await user.keyboard('river');
         expect(await screen.findAllByRole('option')).toHaveLength(SCHOOLS.length);
         await user.click(option('South High'));
-        expect(onChange).toHaveBeenLastCalledWith('south');
+        expect(onChange).toHaveBeenLastCalledWith('south', expect.anything());
     });
 });
 
@@ -361,7 +361,7 @@ describe('Select, disabled, read-only and waiting', () => {
     it('does not open, take focus or change when disabled', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" disabled options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" disabled options={SCHOOLS} defaultValue="north" onValueChange={onChange} />);
         expect(field()).toBeDisabled();
         await user.click(field());
         await user.keyboard('{ArrowDown}{Enter}');
@@ -372,7 +372,7 @@ describe('Select, disabled, read-only and waiting', () => {
     it('shows the value but does not open or change when read-only, and stays focusable', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" readOnly options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" readOnly options={SCHOOLS} defaultValue="north" onValueChange={onChange} />);
         expect(field()).toHaveAttribute('aria-readonly', 'true');
         expect(field()).not.toBeDisabled();
         await user.tab();
@@ -491,7 +491,7 @@ describe('Select, in a form', () => {
         const valid = (props) => {
             const { container, unmount } = render(
                 <form>
-                    <Select label="Schools" isMulti name="schools" required options={SCHOOLS} {...props} />
+                    <Select label="Schools" multiple name="schools" required options={SCHOOLS} {...props} />
                 </form>,
             );
             const ok = !container.querySelector('form').matches(':invalid');
@@ -514,7 +514,7 @@ describe('Select, in a form', () => {
     it('submits one entry per value when multiple', () => {
         const { container } = render(
             <form>
-                <Select label="Schools" isMulti name="schools" options={SCHOOLS} defaultValue={['north', 'south']} />
+                <Select label="Schools" multiple name="schools" options={SCHOOLS} defaultValue={['north', 'south']} />
             </form>,
         );
         expect(submitted(container.querySelector('form'))).toEqual([['schools', 'north'], ['schools', 'south']]);
@@ -524,7 +524,7 @@ describe('Select, in a form', () => {
         const user = userEvent.setup();
         const { container } = render(
             <form>
-                <Select label="Schools" isMulti commitOnClose name="schools" options={SCHOOLS} />
+                <Select label="Schools" multiple commitOnClose name="schools" options={SCHOOLS} />
             </form>,
         );
         const form = container.querySelector('form');
@@ -576,13 +576,13 @@ describe('Select, loading options', () => {
             const rows = SCHOOLS.filter((o) => o.label.toLowerCase().includes(text.toLowerCase()));
             return { options: rows, total: rows.length };
         });
-        render(<Select label="School" options={[]} loadOptions={loadOptions} onChange={onChange} />);
+        render(<Select label="School" options={[]} loadOptions={loadOptions} onValueChange={onChange} />);
         await user.click(field());
         expect(await screen.findByRole('option', { name: 'North High' })).toBeInTheDocument();
         await user.type(field(), 'river');
         await waitFor(() => expect(options()).toHaveLength(1));
         await user.click(option('Riverside Academy'));
-        expect(onChange).toHaveBeenLastCalledWith('riverside');
+        expect(onChange).toHaveBeenLastCalledWith('riverside', expect.anything());
     });
 });
 

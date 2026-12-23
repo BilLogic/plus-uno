@@ -89,7 +89,7 @@ export const ModalTitle = () => (
         inline="static"
         title="Edit session"
         description="Changes apply to every session in the series."
-        onClose={() => {}}
+        onOpenChange={() => {}}
         primaryButton={{ text: 'Save' }}
         secondaryButton={{ text: 'Cancel' }}
     >
@@ -130,7 +130,7 @@ PopupTitle.play = async ({ canvasElement }) => {
 
 /** A flag's title is 14. */
 export const FlagTitle = () => (
-    <Flag title="Session moved" open onDismiss={() => {}}>Now Thursday at 4:00 PM.</Flag>
+    <Flag title="Session moved" open onOpenChange={() => {}}>Now Thursday at 4:00 PM.</Flag>
 );
 
 FlagTitle.play = async ({ canvasElement }) => {

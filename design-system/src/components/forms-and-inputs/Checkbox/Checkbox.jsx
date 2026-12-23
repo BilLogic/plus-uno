@@ -42,7 +42,6 @@ const Checkbox = ({
     /** Set by `CheckboxGroup`: takes state from the ambient ui-sdk CheckboxGroup. Not for direct use. */
     grouped = false,
     onCheckedChange,
-    onChange,
     onFocus,
     onBlur,
     onClick,
@@ -82,7 +81,6 @@ const Checkbox = ({
             setInternalChecked(Boolean(nextChecked));
         }
         onCheckedChange?.(nextChecked, details);
-        onChange?.({ target: { name, value, checked: nextChecked } });
     };
 
     const wrapperClasses = [
@@ -146,11 +144,11 @@ const Checkbox = ({
 Checkbox.propTypes = {
     /** The `id` of the checkbox; the label points at it. Generated when omitted. */
     id: PropTypes.string,
-    /** The form key the box submits under, and sent in the `onChange` payload. */
+    /** The form key the box submits under. */
     name: PropTypes.string,
     /** The text that names the checkbox. */
     label: PropTypes.node,
-    /** The value submitted with a form when the box is selected, and sent in the `onChange` payload. */
+    /** The value submitted with a form when the box is selected. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Whether the box is selected. Pass it, with `onCheckedChange`, to control the checkbox. */
     checked: PropTypes.bool,
@@ -178,8 +176,6 @@ Checkbox.propTypes = {
     grouped: PropTypes.bool,
     /** Called with `(checked, details)` when the box is toggled. */
     onCheckedChange: PropTypes.func,
-    /** Deprecated. Called with `{ target: { name, value, checked } }` when the box is toggled; use `onCheckedChange`. */
-    onChange: PropTypes.func,
     /** Called with the focus event when the checkbox gains focus. */
     onFocus: PropTypes.func,
     /** Called with the blur event when the checkbox loses focus. */

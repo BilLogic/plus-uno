@@ -2,7 +2,7 @@
 
 # Pagination
 
-A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last.
+A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last. Below 768 it shows Previous, "Page 1 of 10" and Next.
 
 Also asked as: paging, pager, next page, page numbers.
 
@@ -12,7 +12,7 @@ Also asked as: paging, pager, next page, page numbers.
 
 **Source:** `design-system/src/components/navigation/Pagination/Pagination.jsx`
 
-**Stories:** `design-system/src/components/navigation/Pagination/Pagination.stories.jsx` — Content, Spacing, InteractionStates, Overview, Interactive, Accessibility, Rest, Hovered, Pressed, Focused, Current, Disabled, OuterHeight, StepsInPlace
+**Stories:** `design-system/src/components/navigation/Pagination/Pagination.stories.jsx` — Content, Spacing, InteractionStates, Overview, Interactive, Accessibility, Rest, Hovered, Pressed, Focused, Current, Disabled, OuterHeight, StepsInPlace, PhoneWidth
 
 **Storybook page:** `design-system/src/components/navigation/Pagination/Pagination.mdx`
 
@@ -32,6 +32,8 @@ The numbers are computed for you: the current page, one page either side, and
 the first and last page, with an ellipsis for each gap. The row keeps its length
 on every page, so Previous and Next hold their places and people can press
 either one repeatedly.
+
+Below 768 the row shows Previous, "Page 1 of 10" and Next instead of the numbers, so it fits a phone.
 
 ## Motion
 
@@ -193,7 +195,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/pagination`. Composes: `Icon`.
+ui-sdk: `core`, `react/pagination`. Composes: `Icon`.
 Events: `onPageChange`.
 
 ## Tokens touched

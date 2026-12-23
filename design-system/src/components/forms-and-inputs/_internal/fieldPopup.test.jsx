@@ -34,7 +34,7 @@ afterEach(async () => {
 
 describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
     it('portals above its Modal and latches a keyboard open', async () => {
-        render(<Bounded><Modal open title="Edit" onClose={() => {}}>{field()}</Modal></Bounded>);
+        render(<Bounded><Modal open title="Edit" onOpenChange={() => {}}>{field()}</Modal></Bounded>);
         const trigger = await screen.findByRole('combobox', { name: 'Field' });
         fireEvent.keyDown(trigger, { key: 'ArrowDown' });
         const surface = document.querySelector('.plus-listbox');
@@ -185,7 +185,7 @@ describe.each(focusFields)('%s popup focus', (_name, field) => {
     it('closes only itself on an Escape pressed inside it, in a Modal', async () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
-        render(<Modal open title="Edit" onClose={onClose}>{field()}</Modal>);
+        render(<Modal open title="Edit" onOpenChange={onClose}>{field()}</Modal>);
         const trigger = await screen.findByRole('combobox', { name: 'Field' });
         await user.click(trigger);
         act(() => trigger.focus());

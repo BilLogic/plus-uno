@@ -29,7 +29,7 @@ import {
 } from '@/components';
 
 import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
-import { DescribedText } from '../sessions/describedControls.jsx';
+import { DescribedText } from '@/flows/shared/describedControls.jsx';
 import { goalTone } from './StudentTable.jsx';
 import RosterChangesSection, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChangesSection.jsx';
 import GoalCheckInSection, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckInSection.jsx';
@@ -717,7 +717,7 @@ const StudentModal = ({
             >
                 {hasTips ? (
                     <Accordion
-                        alwaysOpen
+                        multiple
                         defaultValue={initialOpenTips}
                         items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}
                     />
@@ -792,7 +792,7 @@ const StudentModal = ({
                     appearance="primary"
                     onClick={send}
                     isLoading={isSendingReport}
-                    data-agent-confirm={`Sends the roster change to ${supervisor} and keeps ${first} on this roster until it’s approved`}
+                    data-agent-confirm={`Sends the roster change to ${supervisor}\nKeeps ${first} on this roster until it’s approved`}
                 />
             </FooterActions>
         );
@@ -838,12 +838,15 @@ const StudentModal = ({
             // A stray press outside cannot throw away a check-in half filled.
             blanket={inCheckin ? 'static' : true}
             // In a check-in, Escape leaves the check-in and the pop-up stays.
-            onOpenChange={(_, details) => {
-                if (!inCheckin || details.reason !== 'escape-key') return;
-                details.cancel();
-                leaveCheckin();
+            onOpenChange={(isOpen, details) => {
+                if (isOpen) return;
+                if (inCheckin && details.reason === 'escape-key') {
+                    details.cancel();
+                    leaveCheckin();
+                    return;
+                }
+                handleClose(details.event);
             }}
-            onClose={handleClose}
             footer={footer}
         >
             {view === 'notes' ? allNotes : null}

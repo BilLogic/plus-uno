@@ -111,17 +111,19 @@ export const PreferredNameEdit = ({
         input.current?.select();
     }, []);
 
+    // Empty when Save would change nothing.
+    const newName = value.trim() === defaultValue ? '' : value.trim();
+
     const save = async () => {
         if (isSaving) return;
-        const name = value.trim();
-        if (!name || name === defaultValue) {
+        if (!newName) {
             onCancel?.();
             return;
         }
         setFailed(false);
         setIsSaving(true);
         try {
-            await onSave?.(name);
+            await onSave?.(newName);
         } catch {
             setFailed(true);
         } finally {
@@ -163,7 +165,7 @@ export const PreferredNameEdit = ({
                     aria-describedby={failed ? errorId : undefined}
                     onClick={save}
                     isLoading={isSaving}
-                    data-agent-confirm={`Changes the name every tutor sees for ${legalName} and shows “${value.trim() || defaultValue}”`}
+                    data-agent-confirm={`Changes the name every tutor sees for ${legalName}\n${newName ? `Shows “${newName}” instead` : 'No new name is typed yet'}`}
                 />
                 <Button text="Cancel" onClick={onCancel} />
             </div>
@@ -213,7 +215,7 @@ export const RecordMatcher = ({ records, value, error, onChange }) => (
         appearance="card"
         value={value}
         error={error}
-        onChange={onChange}
+        onValueChange={onChange}
         data-record-matcher
         options={records.map((record) => ({
             value: record.id,
@@ -280,7 +282,7 @@ const RosterChangesSection = ({ report = EMPTY_REPORT, records = [], errors = {}
                 legend="What changed?"
                 value={report.change}
                 error={errors.change}
-                onChange={(change) => set({ change })}
+                onValueChange={(change) => set({ change })}
                 options={ROSTER_CHANGE_KINDS.map((kind) => (follow[kind.value] ? { ...kind, reveal: follow[kind.value] } : kind))}
             />
             <TextArea
@@ -330,7 +332,7 @@ export const WalkInPrompt = ({ student, teacher, onAnswer }) => {
                             text={answer}
                             spacing="default"
                             onClick={() => onAnswer?.(student.id, answer)}
-                            data-agent-confirm={`Tells your supervisor about ${first}’s class and answers “${answer}”`}
+                            data-agent-confirm={`Tells your supervisor about ${first}’s class\nAnswers “${answer}”`}
                         />
                     ))}
                 </ButtonGroup>

@@ -141,3 +141,18 @@ const runBrowserCommand = async (name, args) => {
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
 export const dragAndDrop = (from, to) => runBrowserCommand('dragAndDrop', [from, to]);
+
+/**
+ * Presses a key on a real keyboard: it goes to whatever has focus.
+ * @param {string} key a Playwright key name, such as `Escape`
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const pressKey = (key) => runBrowserCommand('pressKey', [key]);
+
+/**
+ * Presses a real mouse at a point of the story's frame: it lands on whatever is on top there.
+ * @param {number} x
+ * @param {number} y
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const pressAt = (x, y) => runBrowserCommand('pressAt', [x, y]);

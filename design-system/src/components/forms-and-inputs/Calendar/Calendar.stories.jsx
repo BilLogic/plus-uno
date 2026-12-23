@@ -43,16 +43,6 @@ export default {
         disabled: { control: 'boolean', table: { category: 'State' } },
         readOnly: { control: 'boolean', table: { category: 'State' } },
         'aria-label': { control: 'text', table: { category: 'Behavior' } },
-        minDate: {
-            control: 'text',
-            description: 'Old name for min.',
-            table: { category: 'Old props' },
-        },
-        maxDate: {
-            control: 'text',
-            description: 'Old name for max.',
-            table: { category: 'Old props' },
-        },
     },
 };
 
@@ -60,10 +50,10 @@ const sizeStory = (size) => ({
     render: () => (
         <Calendar
             size={size}
-            viewDate={new Date(2026, 9, 1)}
-            onViewDateChange={() => {}}
-            selected="2026-10-21"
-            onPick={() => {}}
+            month="2026-10"
+            onMonthChange={() => {}}
+            value="2026-10-21"
+            onValueChange={() => {}}
         />
     ),
 });
@@ -73,14 +63,14 @@ export const Size32 = sizeStory(32);
 export const Size40 = sizeStory(40);
 
 export const PickADay = () => {
-    const [viewDate, setViewDate] = useState(new Date(2026, 9, 1));
-    const [selected, setSelected] = useState(null);
+    const [month, setMonth] = useState('2026-10');
+    const [value, setValue] = useState(null);
     return (
         <Calendar
-            viewDate={viewDate}
-            onViewDateChange={setViewDate}
-            selected={selected}
-            onPick={setSelected}
+            month={month}
+            onMonthChange={setMonth}
+            value={value}
+            onValueChange={setValue}
         />
     );
 };
@@ -92,8 +82,8 @@ PickADay.play = async ({ canvasElement }) => {
 };
 
 export const ArrowKeys = () => {
-    const [viewDate, setViewDate] = useState(new Date(2026, 9, 1));
-    return <Calendar viewDate={viewDate} onViewDateChange={setViewDate} selected="2026-10-21" onPick={() => {}} />;
+    const [month, setMonth] = useState('2026-10');
+    return <Calendar month={month} onMonthChange={setMonth} value="2026-10-21" onValueChange={() => {}} />;
 };
 ArrowKeys.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -110,8 +100,8 @@ ArrowKeys.play = async ({ canvasElement }) => {
 };
 
 export const TurnMonths = () => {
-    const [viewDate, setViewDate] = useState(new Date(2026, 9, 1));
-    return <Calendar viewDate={viewDate} onViewDateChange={setViewDate} onPick={() => {}} />;
+    const [month, setMonth] = useState('2026-10');
+    return <Calendar month={month} onMonthChange={setMonth} onValueChange={() => {}} />;
 };
 TurnMonths.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -148,14 +138,14 @@ export const TurnMonthsReduced = {
 };
 
 /** One story per state, for the Examples tab. */
-const october = new Date(2026, 9, 1);
+const october = '2026-10';
 const none = () => {};
 const day = (canvasElement, name) => within(canvasElement).getByRole('gridcell', { name });
 // The day's own mark: the cell takes focus and carries the range, the disc inside is what is drawn.
 const disc = (cell) => cell.querySelector('.plus-calendar-day');
 
 export const Default = {
-    render: () => <Calendar viewDate={october} onViewDateChange={none} onPick={none} />,
+    render: () => <Calendar month={october} onMonthChange={none} onValueChange={none} />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByText('October 2026')).toBeVisible();
         // October 2026 spans five weeks: 35 cells, only the 31 days are gridcells, the rest stay empty.
@@ -166,7 +156,7 @@ export const Default = {
 };
 
 export const Selected = {
-    render: () => <Calendar viewDate={october} onViewDateChange={none} selected="2026-10-21" onPick={none} />,
+    render: () => <Calendar month={october} onMonthChange={none} value="2026-10-21" onValueChange={none} />,
     play: async ({ canvasElement }) => {
         const picked = day(canvasElement, /October 21, 2026/);
         await expect(picked).toHaveAttribute('aria-selected', 'true');
@@ -176,7 +166,7 @@ export const Selected = {
 };
 
 export const Range = {
-    render: () => <Calendar viewDate={october} onViewDateChange={none} rangeStart="2026-10-12" rangeEnd="2026-10-16" onPick={none} />,
+    render: () => <Calendar month={october} onMonthChange={none} mode="range" value={['2026-10-12', '2026-10-16']} onValueChange={none} />,
     play: async ({ canvasElement }) => {
         await expect(day(canvasElement, /October 12, 2026/)).toHaveAttribute('aria-selected', 'true');
         await expect(day(canvasElement, /October 16, 2026/)).toHaveAttribute('aria-selected', 'true');
@@ -188,7 +178,7 @@ export const Range = {
 };
 
 export const Disabled = {
-    render: () => <Calendar viewDate={october} onViewDateChange={none} minDate="2026-10-12" maxDate="2026-10-25" onPick={none} />,
+    render: () => <Calendar month={october} onMonthChange={none} min="2026-10-12" max="2026-10-25" onValueChange={none} />,
     play: async ({ canvasElement }) => {
         const before = day(canvasElement, /October 5, 2026/);
         const inside = day(canvasElement, /October 14, 2026/);
@@ -207,7 +197,7 @@ export const Disabled = {
 /** A picked day outside the bounds takes the disabled fill, so its disabled text stays on a disabled surface. */
 export const SelectedOutOfBounds = {
     tags: ['!dev', '!autodocs'],
-    render: () => <Calendar viewDate={october} onViewDateChange={none} selected="2026-10-05" minDate="2026-10-12" onPick={none} />,
+    render: () => <Calendar month={october} onMonthChange={none} value="2026-10-05" min="2026-10-12" onValueChange={none} />,
     play: async ({ canvasElement }) => {
         const picked = day(canvasElement, /October 5, 2026/);
         await expect(picked).toHaveAttribute('aria-disabled', 'true');
@@ -222,7 +212,7 @@ export const SelectedOutOfBounds = {
 /** Hover takes the neutral subtle hovered step on an enabled day. */
 export const HoveredState = {
     parameters: { docs: { disable: true } },
-    render: () => <Calendar viewDate={october} onViewDateChange={none} selected="2026-10-21" onPick={none} />,
+    render: () => <Calendar month={october} onMonthChange={none} value="2026-10-21" onValueChange={none} />,
     play: async ({ canvasElement }) => {
         const plain = day(canvasElement, /October 14, 2026/);
         disc(plain).style.transition = 'none';
@@ -237,7 +227,7 @@ export const HoveredState = {
 /** Keyboard focus on a month button or a day draws the 2px ring, 2px off the edge. */
 export const KeyboardFocus = {
     parameters: { docs: { disable: true } },
-    render: () => <Calendar viewDate={october} onViewDateChange={none} onPick={none} />,
+    render: () => <Calendar month={october} onMonthChange={none} onValueChange={none} />,
     play: async ({ canvasElement }) => {
         const next = within(canvasElement).getByRole('button', { name: 'Next month' });
         next.style.transition = 'none';
@@ -260,27 +250,27 @@ export const KeyboardFocus = {
 };
 
 function PlaygroundCalendar(args) {
-    const [viewDate, setViewDate] = useState(october);
-    const [selected, setSelected] = useState('2026-10-21');
+    const [month, setMonth] = useState(october);
+    const [value, setValue] = useState('2026-10-21');
     return (
         <Calendar
             {...args}
-            viewDate={viewDate}
-            onViewDateChange={setViewDate}
-            selected={selected}
-            onPick={setSelected}
+            month={month}
+            onMonthChange={setMonth}
+            value={value}
+            onValueChange={setValue}
         />
     );
 }
 
 export const Interactive = {
-    args: { size: 32, minDate: '', maxDate: '' },
-    render: ({ minDate, maxDate, ...args }) => (
-        <PlaygroundCalendar {...args} minDate={minDate || undefined} maxDate={maxDate || undefined} />
+    args: { size: 32, min: '', max: '' },
+    render: ({ min, max, ...args }) => (
+        <PlaygroundCalendar {...args} min={min || undefined} max={max || undefined} />
     ),
 };
 
-/** Several days, each toggled by a press, by the new prop names. */
+/** Several days, each toggled by a press. */
 export const Multiple = {
     render: () => <Calendar mode="multiple" defaultMonth="2026-10" defaultValue={['2026-10-07', '2026-10-21']} aria-label="Blackout dates" />,
     play: async ({ canvasElement }) => {

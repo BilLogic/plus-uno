@@ -270,18 +270,15 @@ Tokens one component (including containers) owns, named for it.
 ```
 
 ## Layers
-Stacking order: `z-index: var(--layer-modal)`.
+Stacking order inside the page: `z-index: var(--layer-navigation)`. Popups, Modals and Flags open in the browser's top layer and take none.
 
 ```css
---layer-blanket  /* Stacking order of the Blanket behind a Modal. */
+--layer-blanket  /* Stacking order of a Modal placed inside part of the page. */
 --layer-card  /* Stacking order of a card raised above page content, such as a sticky table part. */
 --layer-dialog  /* Stacking order of a non-modal dialog over the page, below popups. */
---layer-flag  /* Stacking order of a Flag, above any Modal. */
---layer-modal  /* Stacking order of a Modal, above its Blanket. */
+--layer-flag  /* Stacking order of a Flag group placed inside part of the page. */
 --layer-navigation  /* Stacking order of the Frame's Sidebar and Panel. */
---layer-popup  /* Stacking order of a Popup, DropdownMenu or listbox. */
---layer-spotlight  /* Stacking order of a Spotlight, above Flags. */
---layer-tooltip  /* Stacking order of a Tooltip, above everything else. */
+--layer-popup  /* Stacking order of a popup held inside a container, and of a chart tooltip. */
 ```
 
 ## Motion Springs (`--ds-motion-`)

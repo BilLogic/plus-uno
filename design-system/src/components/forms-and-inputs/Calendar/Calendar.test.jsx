@@ -6,7 +6,7 @@ import Calendar from './Calendar';
 
 const grid = (size) => {
     const { container } = render(
-        <Calendar viewDate={new Date(2026, 9, 1)} onViewDateChange={() => {}} onPick={() => {}} size={size} />,
+        <Calendar month="2026-10" onMonthChange={() => {}} onValueChange={() => {}} size={size} />,
     );
     return container.querySelector('.plus-calendar');
 };
@@ -22,9 +22,9 @@ describe('Calendar size', () => {
     });
 });
 
-const Held = ({ selected = '2026-10-21', ...props }) => {
-    const [viewDate, setViewDate] = useState(new Date(2026, 9, 1));
-    return <Calendar viewDate={viewDate} onViewDateChange={setViewDate} selected={selected} onPick={() => {}} {...props} />;
+const Held = ({ value = '2026-10-21', ...props }) => {
+    const [month, setMonth] = useState('2026-10');
+    return <Calendar month={month} onMonthChange={setMonth} value={value} onValueChange={() => {}} {...props} />;
 };
 
 const day = (text) => screen.getByRole('gridcell', { name: new RegExp(text) });
@@ -87,15 +87,15 @@ describe('Calendar keyboard', () => {
 
     it('crosses into the next month when an arrow leaves the grid month', async () => {
         const user = userEvent.setup();
-        render(<Held selected="2026-10-31" />);
+        render(<Held value="2026-10-31" />);
         await focusDay(user, 'October 31, 2026');
         await user.keyboard('{ArrowRight}');
         expect(day('November 1, 2026')).toHaveFocus();
     });
 
-    it('stops at minDate and maxDate', async () => {
+    it('stops at min and max', async () => {
         const user = userEvent.setup();
-        render(<Held minDate="2026-10-20" maxDate="2026-10-22" />);
+        render(<Held min="2026-10-20" max="2026-10-22" />);
         await focusDay(user, 'October 21, 2026');
         await user.keyboard('{ArrowRight}{ArrowRight}');
         expect(day('October 22, 2026')).toHaveFocus();
@@ -105,11 +105,11 @@ describe('Calendar keyboard', () => {
 
     it('still picks with Enter on the focused day', async () => {
         const user = userEvent.setup();
-        const onPick = vi.fn();
-        render(<Held onPick={onPick} />);
+        const onValueChange = vi.fn();
+        render(<Held onValueChange={onValueChange} />);
         await focusDay(user, 'October 21, 2026');
         await user.keyboard('{ArrowRight}{Enter}');
-        expect(onPick).toHaveBeenCalledWith(new Date(2026, 9, 22));
+        expect(onValueChange).toHaveBeenCalledWith('2026-10-22', expect.anything());
     });
 
     it('picks with Space on the focused day', async () => {
@@ -123,8 +123,8 @@ describe('Calendar keyboard', () => {
 });
 
 describe('Calendar weeks', () => {
-    const weeksOf = (viewDate) => {
-        const { container, unmount } = render(<Calendar viewDate={viewDate} onViewDateChange={() => {}} onPick={() => {}} />);
+    const weeksOf = (month) => {
+        const { container, unmount } = render(<Calendar month={month} onMonthChange={() => {}} onValueChange={() => {}} />);
         const rows = container.querySelectorAll('[data-slot="calendar-week"]');
         const counts = [rows.length].concat(Array.from(rows, (row) => row.querySelectorAll('td').length));
         unmount();
@@ -132,15 +132,15 @@ describe('Calendar weeks', () => {
     };
 
     it('draws four rows for a month that fills exactly four weeks (February 2026)', () => {
-        expect(weeksOf(new Date(2026, 1, 1))).toEqual([4, 7, 7, 7, 7]);
+        expect(weeksOf('2026-02')).toEqual([4, 7, 7, 7, 7]);
     });
 
     it('draws five rows for a month that spans five weeks (October 2026)', () => {
-        expect(weeksOf(new Date(2026, 9, 1))).toEqual([5, 7, 7, 7, 7, 7]);
+        expect(weeksOf('2026-10')).toEqual([5, 7, 7, 7, 7, 7]);
     });
 
     it('draws six rows for a month that spans six weeks (August 2026)', () => {
-        expect(weeksOf(new Date(2026, 7, 1))).toEqual([6, 7, 7, 7, 7, 7, 7]);
+        expect(weeksOf('2026-08')).toEqual([6, 7, 7, 7, 7, 7, 7]);
     });
 });
 
@@ -162,8 +162,8 @@ describe('Calendar roles', () => {
         expect(day('October 22, 2026')).toHaveAttribute('aria-selected', 'false');
     });
 
-    it('marks days outside minDate and maxDate aria-disabled, and leaves cells outside the month empty', () => {
-        render(<Held minDate="2026-10-10" maxDate="2026-10-25" />);
+    it('marks days outside min and max aria-disabled, and leaves cells outside the month empty', () => {
+        render(<Held min="2026-10-10" max="2026-10-25" />);
         expect(day('October 9, 2026')).toHaveAttribute('aria-disabled', 'true');
         expect(day('October 26, 2026')).toHaveAttribute('aria-disabled', 'true');
         expect(day('October 15, 2026')).not.toHaveAttribute('aria-disabled');
@@ -175,7 +175,7 @@ describe('Calendar roles', () => {
     });
 });
 
-describe('Calendar new props', () => {
+describe('Calendar value and month', () => {
     it('shows a value and month by their ui-sdk names and reports a pick as an ISO string', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
@@ -204,6 +204,15 @@ describe('Calendar new props', () => {
         expect(onValueChange).not.toHaveBeenCalled();
         await user.click(day('October 23, 2026'));
         expect(onValueChange).toHaveBeenCalledWith('2026-10-23', expect.anything());
+    });
+
+    it('shows a controlled value until the page changes it', async () => {
+        const user = userEvent.setup();
+        render(<Held />);
+        await user.click(day('October 22, 2026'));
+        expect(day('October 21, 2026')).toHaveAttribute('aria-selected', 'true');
+        expect(day('October 22, 2026')).toHaveAttribute('aria-selected', 'false');
+        expect(screen.getByRole('grid')).not.toHaveAttribute('aria-readonly');
     });
 
     it('takes no pick when readOnly or disabled', async () => {
@@ -251,86 +260,6 @@ describe('Calendar modes', () => {
         await user.click(day('October 15, 2026'));
         await user.click(day('October 12, 2026'));
         expect(onValueChange).toHaveBeenCalledWith(['2026-10-12', '2026-10-15'], expect.anything());
-    });
-});
-
-describe('Calendar old props', () => {
-    const Driven = ({ onPick }) => {
-        const [viewDate, setViewDate] = useState(new Date(2026, 9, 1));
-        const [selected, setSelected] = useState(null);
-        return (
-            <Calendar
-                viewDate={viewDate}
-                onViewDateChange={setViewDate}
-                selected={selected}
-                onPick={(date) => { onPick(date); setSelected(date); }}
-            />
-        );
-    };
-
-    it('tells onPick a new day, and stays silent for the day already picked', async () => {
-        const user = userEvent.setup();
-        const onPick = vi.fn();
-        render(<Driven onPick={onPick} />);
-        await user.click(day('October 22, 2026'));
-        expect(onPick).toHaveBeenCalledWith(new Date(2026, 9, 22));
-        await user.click(day('October 22, 2026'));
-        expect(onPick).toHaveBeenCalledTimes(1);
-    });
-
-    it('is not read-only', () => {
-        render(<Driven onPick={() => {}} />);
-        expect(screen.getByRole('grid')).not.toHaveAttribute('aria-readonly');
-    });
-
-    it('tells onPick a range start, then the end that completes it', async () => {
-        const user = userEvent.setup();
-        const onPick = vi.fn();
-        render(<Calendar viewDate={new Date(2026, 9, 1)} onViewDateChange={() => {}} rangeStart="2026-10-12" rangeEnd="2026-10-12" onPick={onPick} />);
-        await user.click(day('October 14, 2026'));
-        expect(onPick).toHaveBeenCalledTimes(1);
-        expect(onPick).toHaveBeenLastCalledWith(new Date(2026, 9, 14));
-        await user.click(day('October 16, 2026'));
-        expect(onPick).toHaveBeenLastCalledWith(new Date(2026, 9, 16));
-    });
-
-    it('tells onPick the day pressed through a range that starts empty and restarts backwards', async () => {
-        const user = userEvent.setup();
-        const picks = [];
-        const Range = () => {
-            const [[start, end], setEnds] = useState([null, null]);
-            return (
-                <Calendar
-                    viewDate={new Date(2026, 9, 1)}
-                    onViewDateChange={() => {}}
-                    rangeStart={start}
-                    rangeEnd={end}
-                    onPick={(date) => {
-                        picks.push(date.getDate());
-                        setEnds(!start || end ? [date, null] : [start, date]);
-                    }}
-                />
-            );
-        };
-        render(<Range />);
-        await user.click(day('October 12, 2026'));
-        await user.click(day('October 16, 2026'));
-        await user.click(day('October 14, 2026'));
-        expect(picks).toEqual([12, 16, 14]);
-    });
-
-    it('shows a rangeStart alone as picked, without a fill', () => {
-        const { container } = render(<Calendar viewDate={new Date(2026, 9, 1)} onViewDateChange={() => {}} rangeStart="2026-10-12" onPick={() => {}} />);
-        expect(day('October 12, 2026')).toHaveAttribute('aria-selected', 'true');
-        expect(container.querySelector('.plus-calendar-cell--range-start')).toBeNull();
-    });
-
-    it('turns the month through onViewDateChange with the first of the month', async () => {
-        const user = userEvent.setup();
-        const onViewDateChange = vi.fn();
-        render(<Calendar viewDate={new Date(2026, 9, 15)} onViewDateChange={onViewDateChange} onPick={() => {}} />);
-        await user.click(screen.getByRole('button', { name: 'Next month' }));
-        expect(onViewDateChange).toHaveBeenCalledWith(new Date(2026, 10, 1));
     });
 });
 

@@ -10,6 +10,7 @@ import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { announceFiles, describeRejection } from '@/lib/files';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { changeDetails } from '@/lib/overlay';
 import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import GenerativeBorder from '../GenerativeBorder';
@@ -39,7 +40,7 @@ const writeText = (control, next, caret) => {
  * above it; a toolbar row sits beneath, with tools at the start and extra
  * actions plus send at the end.
  *
- * - **value / defaultValue / onChange** control or seed the text. Uncontrolled,
+ * - **value / defaultValue / onValueChange** control or seed the text. Uncontrolled,
  *   the field clears itself after a send; controlled, the owner clears it in
  *   `onSubmit`.
  * - **onSubmit(text, { skill, attachments })** runs on Enter or the send button.
@@ -63,7 +64,7 @@ const PromptInput = ({
     label,
     value,
     defaultValue = '',
-    onChange,
+    onValueChange,
     onSubmit,
     isLoading = false,
     onStop,
@@ -191,8 +192,10 @@ const PromptInput = ({
     };
 
     const handleChange = (event) => {
-        if (!isControlled) setTyped(event.target.value);
-        onChange?.(event);
+        const next = event.target.value;
+        const details = changeDetails('input-change', event.nativeEvent);
+        onValueChange?.(next, details);
+        if (!isControlled && !details.canceled) setTyped(next);
     };
 
     const handleKeyDown = (event) => {
@@ -229,7 +232,7 @@ const PromptInput = ({
             className="plus-prompt-input__send"
             disabled={!canSend}
             onClick={submit}
-            data-agent-confirm={`Sends the message and ${uploaded.length ? `shares ${uploaded.length} ${uploaded.length === 1 ? 'file' : 'files'} with` : 'asks for an answer from'} the AI`}
+            data-agent-confirm={`Sends the message\n${uploaded.length ? `Shares ${uploaded.length} ${uploaded.length === 1 ? 'file' : 'files'} with` : 'Asks for an answer from'} the AI`}
         />
     );
 
@@ -405,8 +408,8 @@ PromptInput.propTypes = {
     value: PropTypes.string,
     /** The starting text of an uncontrolled field. */
     defaultValue: PropTypes.string,
-    /** Called with the change event as the text changes. */
-    onChange: PropTypes.func,
+    /** Called with `(text, details)` as the text changes; the event is `details.event`. */
+    onValueChange: PropTypes.func,
     /** Called with the text and `{ skill, attachments }` on Enter or the send button. */
     onSubmit: PropTypes.func,
     /** A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder. */

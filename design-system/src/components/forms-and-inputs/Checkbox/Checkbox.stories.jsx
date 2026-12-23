@@ -74,7 +74,7 @@ export default {
         name: { table: { disable: true, category: 'Development' } },
         value: { table: { disable: true, category: 'Development' } },
         defaultChecked: { table: { disable: true, category: 'Development' } },
-        onChange: { table: { disable: true, category: 'Development' } },
+        onCheckedChange: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
     },
 };

@@ -166,13 +166,12 @@ test('Tooltip.scss draws a flat label: neutral bold fill, no box-shadow', () => 
   assert.match(block, /background-color:\s*var\(--ds-background-neutral-bold\)/);
 });
 
-test('Tooltip.scss sits on --layer-tooltip, above a Modal, and keeps an outline edge in forced colors', () => {
+test('Tooltip.scss leaves its layer to the browser and keeps an outline edge in forced colors', () => {
   const source = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/messaging/Tooltip/Tooltip.scss'), 'utf8');
-  // The layer sits on the surface itself: a docked Sidebar would cover it without --layer-tooltip.
   const start = source.indexOf('.plus-tooltip {');
   assert.notEqual(start, -1, 'Tooltip.scss has no .plus-tooltip rule');
   const block = source.slice(start, source.indexOf('}', start));
-  assert.match(block, /z-index:\s*var\(--layer-tooltip\)\s*;/, 'Tooltip is on --layer-tooltip so it opens over a Modal (--layer-modal)');
+  assert.doesNotMatch(block, /z-index/, 'Tooltip opens in the top layer, where no z-index counts');
   const forced = /@media\s*\(forced-colors:\s*active\)\s*\{[^@]*?\.plus-tooltip\s*\{([^}]*)\}/.exec(source);
   assert.ok(forced, 'Tooltip.scss has no forced-colors rule for .plus-tooltip');
   assert.match(forced[1], /outline:\s*\S+/, 'the chip keeps a visible edge in forced colors');

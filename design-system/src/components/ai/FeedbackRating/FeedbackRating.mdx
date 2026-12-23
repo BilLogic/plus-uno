@@ -53,7 +53,7 @@ Rate one item as Helpful, Not helpful or Inaccurate, with an optional follow-up 
 
 ## Appearance
 
-<ComponentExample of={FeedbackRatingStories.Ratings} title="Ratings" description={<>Three compact subtle toggle buttons in a named group.</>} />
+<ComponentExample of={FeedbackRatingStories.Ratings} title="Ratings" description={<>Three compact subtle toggles in a named group.</>} />
 
 </div>
 
@@ -75,7 +75,7 @@ Rate one item as Helpful, Not helpful or Inaccurate, with an optional follow-up 
 
 ## State
 
-<ComponentExample of={FeedbackRatingStories.Rest} title="Rest" description={<>Three unchosen toggles. Hover, press and focus are the Button's own.</>} />
+<ComponentExample of={FeedbackRatingStories.Rest} title="Rest" description={<>Three unchosen toggles. Hover, press and focus are the Toggle's own.</>} />
 
 </div>
 
@@ -138,7 +138,7 @@ Use `FeedbackRating` on an item the reader may want to correct: a Feedback item 
 
 ## Parts
 
-1. **Ratings.** Three compact subtle toggle buttons.
+1. **Ratings.** A Toggle group of three compact subtle toggles.
 2. **Follow-up.** A TextArea marked optional, under the buttons, for Not helpful and Inaccurate.
 3. **Send.** A primary compact button, at the end of the follow-up.
 
@@ -163,7 +163,7 @@ Use `FeedbackRating` on an item the reader may want to correct: a Feedback item 
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Buttons and field</td><td>The Button's and the TextArea's own.</td></tr>
+<tr><td>Toggles, Send and field</td><td>The Toggle's, the Button's and the TextArea's own.</td></tr>
 <tr><td>Gaps</td><td><code>--inline-sm</code> between the toggles, <code>--stack-md</code> before the follow-up and the Send button.</td></tr>
 </tbody>
 </DocsTable>
@@ -207,7 +207,7 @@ A rating is complete without words. Send works with the field empty.
 
 ## Accessibility
 
-- **A named group of toggle buttons.** Each reports `aria-pressed`, true on the chosen one.
+- **A named group of toggles.** Each reports `aria-pressed`, true on the chosen one. Tab reaches the group once, and arrow keys move between the toggles without choosing.
 - **Focus follows the follow-up.** It moves into the field when it opens and back to the chosen button after Send.
 - **The rating is announced.** ui-sdk's announcer says, politely, "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
 - **The follow-up is optional** and labeled by its question, so it needs no placeholder.
@@ -219,7 +219,8 @@ A rating is complete without words. Send works with the field empty.
 ## Related
 
 - `AiFeedback`: thumbs on a chat answer.
-- `Button`: the toggles and Send.
+- `ToggleGroup` and `Toggle`: the ratings.
+- `Button`: Send.
 - `TextArea`: the follow-up field.
 
 </div>

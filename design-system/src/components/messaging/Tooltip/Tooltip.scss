@@ -12,7 +12,6 @@
 
 .plus-tooltip {
     display: block;
-    z-index: var(--layer-tooltip);
     box-sizing: border-box;
     padding: var(--tooltip-pad-y) var(--pad-x-sm);
     max-width: var(--tooltip-max-width);
@@ -37,4 +36,18 @@
 .plus-tooltip {
     @include overlay-motion();
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
+}
+
+// A toggletip's button keeps the look of the text or tag it holds; focus still draws the ring.
+.plus-tooltip-toggletip {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    cursor: inherit;
 }

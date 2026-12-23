@@ -6,6 +6,7 @@ import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
@@ -97,24 +98,6 @@ const deriveState = (state, isLoading, rowCount) => {
     return rowCount > 0 ? 'default' : 'empty';
 };
 
-/** Whether the window is under the 768 desktop floor, where the footer drops its range. */
-const NARROW_QUERY = '(max-width: 767.98px)';
-const useNarrow = () => {
-    const [narrow, setNarrow] = useState(() => (
-        typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        && window.matchMedia(NARROW_QUERY).matches
-    ));
-    useEffect(() => {
-        if (typeof window.matchMedia !== 'function') return undefined;
-        const query = window.matchMedia(NARROW_QUERY);
-        const update = () => setNarrow(query.matches);
-        update();
-        query.addEventListener('change', update);
-        return () => query.removeEventListener('change', update);
-    }, []);
-    return narrow;
-};
-
 /**
  * Dynamic table. A table people sort, page or act on, built on the
  * table shell: its `footer` and `emptyState` slots,
@@ -133,7 +116,7 @@ const useNarrow = () => {
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
  *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass
  *   `sortKey` and `sortOrder`, or `page`, and the page owns that state: the
- *   table reports a press through `onSort` or `onSetPage` and draws only what
+ *   table reports a press through `onSort` or `onPageChange` and draws only what
  *   it is given. With `totalRows`, `rows` is already the current page (paged
  *   on a server) and the footer counts against `totalRows`.
  * - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and
@@ -182,7 +165,7 @@ const DynamicTable = ({
     noun,
     page: pageProp,
     defaultPage = 1,
-    onSetPage,
+    onPageChange: onSetPage,
     totalRows,
     sortKey: sortKeyProp,
     sortOrder: sortOrderProp,
@@ -347,7 +330,7 @@ const DynamicTable = ({
         loading: <><span aria-hidden="true"><Spinner size={24} /></span><span>Loading rows</span></>,
     }[bodyState] : null;
 
-    const narrow = useNarrow();
+    const narrow = useWindowNarrow();
     const rangeText = `${total === 0 ? 0 : start + 1}–${Math.min(start + rowsPerPage, total)} of ${total}${noun ? ` ${noun}` : ''}`;
     // One page shows the count alone: a pager that does nothing is not drawn.
     const pageSizeSelect = rowsPerPageOptions && onRowsPerPageChange ? (
@@ -368,7 +351,6 @@ const DynamicTable = ({
                     page={currentPage}
                     pageCount={pages}
                     onPageChange={(next) => api.setPage(next, 'item-press')}
-                    navigator={narrow ? 'text' : 'icon'}
                     // Two tables on a page need two pager landmarks with different names.
                     label={label ? `${label} pages` : undefined}
                 />
@@ -656,7 +638,7 @@ DynamicTable.propTypes = {
     /** The first page when the table holds its own page. */
     defaultPage: PropTypes.number,
     /** Called with the page the pager asks for. */
-    onSetPage: PropTypes.func,
+    onPageChange: PropTypes.func,
     /** The full count when `rows` is already one page, paged on a server. */
     totalRows: PropTypes.number,
     /** The sorted column's key, owned by the page (stateless). */

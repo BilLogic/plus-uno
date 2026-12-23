@@ -72,7 +72,7 @@ anchor comes from outside that tree.
     <SpotlightTarget>
         <Button text="Create" />
     </SpotlightTarget>
-    <Spotlight headline="Create a new board" onDismiss={() => setSeen(true)}>
+    <Spotlight headline="Create a new board" onOpenChange={(open) => !open && setSeen(true)}>
         Start a new board from here.
     </Spotlight>
 </SpotlightProvider>
@@ -92,7 +92,7 @@ every visit.
   before the body or the actions, so closing never requires finding the
   target again.
 - **Escape closes it.** Dismissing with Escape or the close button calls
-  `onDismiss`.
+  `onOpenChange`.
 
 ## Related
 
@@ -121,7 +121,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Pressed | Dismiss takes the inverse pressed layer. |
 | Focused | Dismiss and actions show the inverse focus ring; see Border. |
 | Disabled | Not supported. |
-| Dismissed | The popup closes and `onDismiss` fires. |
+| Dismissed | The popup closes and `onOpenChange` fires. |
 
 ### Tokens
 
@@ -158,7 +158,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | `primaryAction` | node | — | A `SpotlightAction`, rendered after `secondaryAction`. |
 | `secondaryAction` | node | — | — |
 | `dismissible` | bool | `true` | — |
-| `onDismiss` | func | — | — |
+| `onOpenChange` | func | — | Called with `(open, details)` when the spotlight asks to close: its Dismiss button, Escape or a press outside. `open` is `false`; `details` holds the `reason` and the `event`. |
 | `open` | bool | `true` | Controls whether the spotlight is open. |
 | `className` | string | — | — |
 
@@ -172,11 +172,11 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `core`, `react/popover`. Composes: `Button`, `CloseButton`.
 States: `open`.
-Events: `onDismiss`.
+Events: `onOpenChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-background-brand-bold` · `--ds-interaction-inverse-hovered` · `--ds-interaction-inverse-pressed` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-inverse` · `--heading-sm` · `--heading-sm-tracking` · `--inline-lg` · `--layer-spotlight` · `--plus-overlay-origin` · `--popup-radius` · `--radius-lg` · `--spotlight-footer-stack` · `--spotlight-gap` · `--spotlight-media-height` · `--spotlight-pad` · `--spotlight-screen-pad` · `--spotlight-width` · `--transform-origin`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-background-brand-bold` · `--ds-interaction-inverse-hovered` · `--ds-interaction-inverse-pressed` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-inverse` · `--heading-sm` · `--heading-sm-tracking` · `--inline-lg` · `--plus-overlay-origin` · `--popup-radius` · `--radius-lg` · `--spotlight-footer-stack` · `--spotlight-gap` · `--spotlight-media-height` · `--spotlight-pad` · `--spotlight-screen-pad` · `--spotlight-width` · `--transform-origin`
 
 From `design-system/src/components/messaging/Spotlight/Spotlight.scss`. Override these through the token layer, never with a literal.
 

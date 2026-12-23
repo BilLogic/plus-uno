@@ -6,7 +6,7 @@ import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_W
 import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useSurfaceLayer, useTooltipEscapeClaim, pageLayerProps, getOverlayPortalRoot, closeDetails, hostModalStep } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep } from '@/lib/overlay';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -108,8 +108,7 @@ const useStep = (canHost, panelRef) => {
  * Modal container (`@/components`): a Dialog on a Blanket with modal behavior on
  * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
  * blanket-press rule). `type="confirm"` gives it an alert dialog's role and
- * rules. It stays out of the browser's top layer, on the page's `--layer-*`
- * scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so
+ * rules. It opens in the browser's top layer. One Modal is open at a time (`useOverlaySlot`), so
  * an agent's question about a control in it is a step inside it (`useStep`).
  *
  * `inline` keeps it where it is in the page: it covers its nearest positioned
@@ -127,7 +126,6 @@ const Modal = ({
     inline = false,
     screenWidth,
     screenHeight,
-    onClose,
     onOpenChange,
     className = '',
     children,
@@ -151,8 +149,6 @@ const Modal = ({
     useEffect(() => {
         if (isUnsaid) warn('a danger primaryButton with no `type`: pass type="confirm" when it answers the title\'s question, or type="default" when it does not.');
     }, [isUnsaid]);
-    const onCloseRef = useRef(onClose);
-    onCloseRef.current = onClose;
     const onOpenChangeRef = useRef(onOpenChange);
     onOpenChangeRef.current = onOpenChange;
 
@@ -160,8 +156,7 @@ const Modal = ({
     const inPlace = Boolean(inline) && !isPicture;
     const slotOpen = !inline && isOpen;
     const [placed, triggerRef] = useOverlaySlot(slotOpen, () => {
-        onOpenChangeRef.current?.(false, closeDetails('refused'));
-        onCloseRef.current?.();
+        onOpenChangeRef.current?.(false, changeDetails('refused'));
     });
     const visible = inline ? isOpen : (isOpen && placed);
 
@@ -194,15 +189,13 @@ const Modal = ({
 
     const [step, answerStep] = useStep(visible && !isPicture, panelRef);
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
-    const requestClose = (details) => {
-        onOpenChange?.(false, details);
-        if (!details.canceled) onClose?.(details.event);
-    };
+    const requestClose = (details) => onOpenChange?.(false, details);
     const closeOnEscape = (event) => {
         if (step) answerStep(false);
-        else if (keyboard) requestClose(closeDetails('escape-key', event));
+        else if (keyboard) requestClose(changeDetails('escape-key', event));
     };
     useTooltipEscapeClaim(blanketRef, inPlace && visible && (keyboard || Boolean(step)), closeOnEscape);
+    useOpenSurface(inPlace && visible);
     useSurfaceLayer({
         open: visible && !isPicture,
         // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.
@@ -256,7 +249,7 @@ const Modal = ({
 
     const modalClassName = ['plus-modal', className].filter(Boolean).join(' ');
 
-    const panelProps = { ...dialogProps, width, height, showCloseButton, showBottomButtons, dividers, loading, onClose: (event) => requestClose(closeDetails('close-press', event)), className: modalClassName };
+    const panelProps = { ...dialogProps, width, height, showCloseButton, showBottomButtons, dividers, loading, onClose: (event) => requestClose(changeDetails('close-press', event)), className: modalClassName };
 
     if (isPicture) {
         if (!present && !visible) return null;
@@ -266,7 +259,7 @@ const Modal = ({
                 inline
                 screenWidth={screenWidth}
                 screenHeight={screenHeight}
-                onBlanketClick={blanketCloses ? (event) => requestClose(closeDetails('outside-press', event)) : undefined}
+                onBlanketClick={blanketCloses ? (event) => requestClose(changeDetails('outside-press', event)) : undefined}
             >
                 <Dialog
                     {...panelProps}
@@ -307,7 +300,7 @@ const Modal = ({
                         screenHeight={screenHeight ?? '100%'}
                         // A press that closes nothing must not send focus to the page.
                         onMouseDown={blanketCloses ? undefined : (event) => { if (event.target === event.currentTarget) event.preventDefault(); }}
-                        onBlanketClick={blanketCloses ? (event) => requestClose(closeDetails('outside-press', event)) : undefined}
+                        onBlanketClick={blanketCloses ? (event) => requestClose(changeDetails('outside-press', event)) : undefined}
                     >
                         <DialogContent
                             inline
@@ -332,7 +325,6 @@ const Modal = ({
             container={getOverlayPortalRoot()}
         >
             <DialogViewport
-                {...pageLayerProps('--layer-blanket')}
                 render={(viewportProps) => <Blanket {...viewportProps} show={visible} />}
             >
                 <DialogContent
@@ -415,7 +407,7 @@ Modal.propTypes = {
     dividers: PropTypes.bool,
     /** Skeleton bars in place of the body while its content loads. */
     loading: PropTypes.bool,
-    /** Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. */
+    /** Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. */
     open: PropTypes.bool,
     /** `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. A `confirm` always refuses. */
     blanket: PropTypes.oneOf([true, false, 'static']),
@@ -427,9 +419,7 @@ Modal.propTypes = {
     screenWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Stand-in screen height when `inline` is set. In place, it is the container's. */
     screenHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    /** Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). */
-    onClose: PropTypes.func,
-    /** Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. A second modal that is refused reports `refused`, which cannot be canceled. */
+    /** Called with `(open, details)` when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). `open` is `false`, and `details` holds the `reason` (`close-press`, `escape-key` or `outside-press`) and the `event`. Leave `open` as it is to keep the modal open. A second modal that is refused reports `refused`. */
     onOpenChange: PropTypes.func,
     /** `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the modal pad. */
     width: PropTypes.oneOfType([PropTypes.oneOf(['4-col', '6-col', '8-col', '10-col']), PropTypes.number, PropTypes.string]),

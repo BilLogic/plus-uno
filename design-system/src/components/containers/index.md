@@ -54,8 +54,8 @@ authored half, counted rather than assumed.
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
 | [Card](Card/index.md) | 20 | ✅ | ✅ | ✅ |
-| [Frame](Frame/index.md) | 22 | ✅ | ✅ | ✅ |
-| [Modal](Modal/index.md) | 32 | ✅ | ✅ | ✅ |
+| [Frame](Frame/index.md) | 23 | ✅ | ✅ | ✅ |
+| [Modal](Modal/index.md) | 31 | ✅ | ✅ | ✅ |
 | [Page](Page/index.md) | 8 | ✅ | ✅ | ✅ |
 | [PageHeader](Page/PageHeader/index.md) | 8 | ✅ | ✅ | ✅ |
 | [Panel](Panel/index.md) | 3 | ✅ | ✅ | ✅ |

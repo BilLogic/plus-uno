@@ -109,7 +109,7 @@ test('frame tokens sit on Spacing and size and layer tokens on Elevation and lay
   assert.equal(where('--page-pad').collection, 'spacing');
   assert.equal(where('--page-pad').scope, 'components');
   assert.equal(where('--frame-sidebar-width').collection, 'spacing');
-  assert.equal(where('--layer-modal').collection, 'elevation');
+  assert.equal(where('--layer-blanket').collection, 'elevation');
   assert.equal(where('--layer-frame-sidebar').collection, 'elevation');
   assert.equal(where('--layer-frame-sidebar').scope, 'components');
   assert.equal(where('--card-pad').scope, 'components');

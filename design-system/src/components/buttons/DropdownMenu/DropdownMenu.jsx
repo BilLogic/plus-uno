@@ -57,7 +57,6 @@ const DropdownMenu = ({
         container,
         triggerNode,
         flip: shouldFlip,
-        layer: '--layer-popup',
         open,
         onOpenChange: handleOpenChange,
     });

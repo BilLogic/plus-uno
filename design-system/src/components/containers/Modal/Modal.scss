@@ -2,14 +2,12 @@
 
 /**
  * Modal container styles (`components/containers/Modal/Modal.scss`).
- * Combines the Blanket layer (`--layer-blanket`, `--ds-blanket`, `--blanket-pad-*`)
+ * Combines the Blanket (`--ds-blanket`, `--blanket-pad-*`)
  * with `--modal-*` component tokens on the Dialog panel.
  */
 .plus-modal-blanket {
     position: fixed;
     inset: 0;
-    z-index: var(--layer-blanket);
-    // Set here because the Blanket stays out of the top layer, so no popover rule shows it.
     display: flex;
     align-items: center;
     justify-content: center;
@@ -19,18 +17,6 @@
     box-sizing: border-box;
     @include overlay-motion($fade: default);
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
-
-    // The layer it holds sits on the modal layer (`--layer-modal`, 510),
-    // above the blanket (`--layer-blanket`, 500). Keep `position: relative`
-    // on the panel itself so portaled floating surfaces keep `position: fixed`.
-    // A popup mounted here takes the modal layer too, or it would open behind the
-    // dialog. Setting its token, with no weight on the rule below, keeps that true
-    // whichever stylesheet loads last, and leaves a Tooltip on its own layer.
-    --layer-popup: var(--layer-modal);
-
-    :where(&) > :where(*) {
-        z-index: var(--layer-modal);
-    }
 
     // Center safely even when the modal is taller or wider than the blanket:
     // margin: auto centers inside flex when there is room and keeps the top/left
@@ -45,7 +31,6 @@
 .plus-modal-blanket-inline {
     position: relative;
     inset: auto;
-    z-index: auto;
     width: var(--plus-overlay-screen, 100%);
     height: var(--plus-overlay-screen-height, auto);
     min-height: var(--plus-overlay-screen-height, 0);
@@ -54,12 +39,7 @@
     // that is given one sets this to 100% itself (Blanket.jsx): its content box is already the screen less the padding.
     --plus-overlay-max-height: calc(var(--plus-overlay-screen-height, 100dvh) - 2 * var(--blanket-pad-y));
 
-    > * {
-        z-index: auto;
-    }
-
-    // Inline, nothing here takes a layer, so the panel isolates its own: content raised inside it stays under
-    // a list or popup mounted beside it in the Blanket.
+    // The panel isolates its own layers: content raised inside it stays under a docs example's popup beside it.
     > .plus-dialog,
     > .plus-modal {
         isolation: isolate;

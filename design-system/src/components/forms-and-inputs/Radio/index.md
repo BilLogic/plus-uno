@@ -152,9 +152,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | Id of the radio button, which the label points at. A generated id is used when omitted. |
-| `name` | string (required) | — | Form key of the radio group. Options that belong together share it, and it is reported in `onChange`. |
+| `name` | string (required) | — | Form key of the radio group. Options that belong together share it. |
 | `label` | node | — | The text that names this option. |
-| `value` | string or number | — | Form value of this option, and the `target.value` that `onChange` reports when it is chosen. |
+| `value` | string or number | — | Form value of this option. |
 | `checked` | bool | — | Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. |
 | `defaultChecked` | bool | — | Whether an uncontrolled radio starts selected. |
 | `invalid` | bool | `false` | Draws the error state, for an option that fails validation. |
@@ -167,7 +167,6 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
 | `grouped` | bool | `false` | Set by `RadioGroup`. Not for direct use. |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the option's checked state changes. |
-| `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked: true } }` when the option is chosen; use `onCheckedChange`. |
 | `onFocus` | func | — | Called with the focus event when the radio gains focus. |
 | `onBlur` | func | — | Called with the blur event when the radio loses focus. |
 | `onClick` | func | — | Called with the click event on the radio button. |
@@ -185,9 +184,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/radio`.
+ui-sdk: `react/field`, `react/label`, `react/radio`.
 States: `checked`, `defaultChecked`, `invalid`, `disabled`, `readOnly`, `required`.
-Events: `onCheckedChange`, `onChange`, `onFocus`, `onBlur`, `onClick`.
+Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 
 ## Tokens touched
 

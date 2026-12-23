@@ -172,6 +172,7 @@ export default defineConfig({
             '@ui-sdk/react/image',
             '@ui-sdk/react/image-cropper',
             '@ui-sdk/react/input',
+            '@ui-sdk/react/label',
             '@ui-sdk/react/listbox',
             '@ui-sdk/react/menu',
             '@ui-sdk/react/menubar',
@@ -249,6 +250,21 @@ export default defineConfig({
               dragAndDrop: async (context, from, to) => {
                 const frame = await context.frame();
                 await frame.dragAndDrop(from, to);
+              },
+              // A real key, to what has focus, and a real press at a point of the
+              // story frame. What an overlay does with either depends on focus and
+              // on what the browser finds on top, which a synthetic event skips.
+              pressKey: async (context, key) => {
+                await context.page.keyboard.press(key);
+              },
+              pressAt: async (context, x, y) => {
+                // From the frame's own box, so a scrolled page or a scaled frame does not move the point.
+                const frame = await context.frame();
+                const box = await (await frame.frameElement()).boundingBox();
+                const scale = box.width / await frame.evaluate(() => window.innerWidth);
+                await context.page.mouse.click(box.x + x * scale, box.y + y * scale);
+                // Off the frame, so the mouse hovers nothing in the next story.
+                await context.page.mouse.move(0, 0);
               }
             }
           },

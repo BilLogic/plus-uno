@@ -75,7 +75,7 @@ function CustomRow() {
     const [checked, setChecked] = useState(false);
     return (
         <CustomItem component="span" description="A row rendered through the caller's own component">
-            <Checkbox label="Custom row" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+            <Checkbox label="Custom row" checked={checked} onCheckedChange={(checked) => setChecked(checked)} />
         </CustomItem>
     );
 }

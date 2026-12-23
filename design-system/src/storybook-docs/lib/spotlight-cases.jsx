@@ -6,7 +6,7 @@ import { DocsOverlayBoundary } from './docs-overlay-boundary.jsx';
  * Shared live Spotlight demo for the Best practices DoDontPair blocks on
  * `Spotlight.mdx` and the `BestPracticesLive` story in `Spotlight.stories.jsx`.
  *
- * Uses Spotlight's public `open` and `onDismiss` API so each spotlight starts
+ * Uses Spotlight's public `open` and `onOpenChange` API so each spotlight starts
  * open at rest inside `DocsOverlayBoundary` (`containHeight`) and only closes
  * when dismissed from inside its own card (Got it, Skip, Dismiss, target toggle,
  * or Escape), never when another card is clicked. For "Keep the secondary
@@ -75,7 +75,8 @@ export const LiveSpotlight = ({
                         headline={headline}
                         stepCount={stepCount}
                         open={isOpen}
-                        onDismiss={() => {
+                        onOpenChange={(open) => {
+                            if (open) return;
                             if (insideGestureRef.current) {
                                 insideGestureRef.current = false;
                                 setIsOpen(false);

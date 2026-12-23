@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { Label } from '@ui-sdk/react/label';
 import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/react/switch';
 import useFieldId from '../useFieldId';
 import Spinner from '../../progress-and-loading/Spinner';
@@ -27,7 +28,6 @@ const Switch = ({
     isLoading = false,
     readOnly = false,
     onCheckedChange,
-    onChange,
     role,
     className = '',
     style,
@@ -49,11 +49,6 @@ const Switch = ({
         className,
     ].filter(Boolean).join(' ');
 
-    const handleCheckedChange = (next, details) => {
-        onCheckedChange?.(next, details);
-        onChange?.({ target: { name, value, checked: next } });
-    };
-
     return (
         <div className={wrapperClasses} style={style}>
             <SdkSwitch
@@ -73,7 +68,7 @@ const Switch = ({
                     />
                 )}
                 aria-busy={isLoading || undefined}
-                onCheckedChange={handleCheckedChange}
+                onCheckedChange={onCheckedChange}
                 className="plus-switch"
                 data-testid={testId}
                 {...props}
@@ -81,7 +76,7 @@ const Switch = ({
                 <SwitchThumb className="plus-switch-thumb" />
             </SdkSwitch>
             {isLoading && <Spinner size={16} label="Saving" className="plus-switch-spinner" />}
-            {label && <label htmlFor={fieldId} className="plus-switch-label">{label}</label>}
+            {label && <Label htmlFor={fieldId} className="plus-switch-label">{label}</Label>}
         </div>
     );
 };
@@ -89,11 +84,11 @@ const Switch = ({
 Switch.propTypes = {
     /** Id of the switch, which the label points at. A generated id is used when omitted. */
     id: PropTypes.string,
-    /** Form key sent with the hidden checkbox and sent in the `onChange` payload. */
+    /** Form key sent with the hidden checkbox. */
     name: PropTypes.string,
     /** Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. */
     label: PropTypes.node,
-    /** Form value sent when the switch is on, and sent in the `onChange` payload. Defaults to `on`. */
+    /** Form value sent when the switch is on. Defaults to `on`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
     checked: PropTypes.bool,
@@ -109,8 +104,6 @@ Switch.propTypes = {
     readOnly: PropTypes.bool,
     /** Called with `(checked, details)` when the switch is switched. Not called while it is read-only or loading. */
     onCheckedChange: PropTypes.func,
-    /** Deprecated. Called with `{ target: { name, value, checked } }` when the switch is switched; use `onCheckedChange`. */
-    onChange: PropTypes.func,
     /** Replaces the `switch` role, such as `checkbox` where that is how people know the setting. */
     role: PropTypes.string,
     /** Called with the focus event when the switch gains focus. */

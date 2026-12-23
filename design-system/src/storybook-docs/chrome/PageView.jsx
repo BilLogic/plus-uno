@@ -219,7 +219,7 @@ export const PageViewBar = ({ view }) => {
                 spacing="compact"
                 options={ZOOMS.map(({ key, label }) => ({ value: key, label }))}
                 value={view.zoom}
-                onChange={view.setZoom}
+                onValueChange={view.setZoom}
             />
             <IconButton
                 icon="expand"

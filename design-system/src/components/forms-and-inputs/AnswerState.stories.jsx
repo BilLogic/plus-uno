@@ -131,8 +131,8 @@ export const ChoiceGridDoesNotMutateItsInput = () => {
                 name="feedback"
                 rows={[{ id: 'punctuality', label: 'Punctuality' }]}
                 columns={[{ id: 'agree', label: 'Agree' }, { id: 'disagree', label: 'Disagree' }]}
-                values={values}
-                onChange={(next) => {
+                value={values}
+                onValueChange={(next) => {
                     // Read the object we passed IN, at the moment we are handed
                     // the new one. This is the only point the defect is visible.
                     setBefore(JSON.stringify(values));

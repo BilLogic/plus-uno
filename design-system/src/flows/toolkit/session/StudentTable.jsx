@@ -15,17 +15,19 @@ import {
     Table,
 } from '@/components';
 
+import { useWindowNarrow } from '@/lib/pageWidth';
+
+import { ReviewChange, ReviewDecision, ReviewHeader, ReviewName, ReviewReason } from '../../shared/agentReview/AgentReview.jsx';
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
-import { TipTag } from '../sessions/describedControls.jsx';
+import { TipTag } from '@/flows/shared/describedControls.jsx';
+import { ATTENDANCE_TONE, withAttendance } from './attendanceReview.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Loading', 'Errors'];
 
 /** Each recorded value's tone; "Not set" is neutral. */
 const TONE = {
-    Present: 'success',
-    Late: 'warning',
-    Absent: 'danger',
+    ...ATTENDANCE_TONE,
     'Fully engaged': 'success',
     'Partially engaged': 'warning',
     'Not engaged': 'danger',
@@ -51,6 +53,27 @@ const HEAD = {
         { key: 'engagement', content: 'Engagement', width: WIDTH.engagement },
         { key: 'goals', content: 'Goals', width: WIDTH.goals },
         { key: 'action', content: 'Notes and goals', isLabelHidden: true, width: WIDTH.action },
+    ],
+};
+
+const changeAndWhy = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-sm)', paddingBlock: 'var(--stack-md)' };
+
+/** While an agent's changes are reviewed here, the reason and the two buttons take the place of Engagement, Goals and the row action. */
+const REVIEW_HEAD = {
+    cells: [
+        { key: 'student', content: 'Student', width: 'calc(var(--width-1000) * 1.25)' },
+        { key: 'attendance', content: 'Attendance', width: 'calc(var(--width-1000) * 1.4)' },
+        { key: 'why', content: 'Why', minWidth: 'var(--width-1000)' },
+        { key: 'decision', content: 'Keep or undo', isLabelHidden: true, width: 'var(--width-500)' },
+    ],
+};
+
+/** On a small screen the reason sits under the change and the avatar drops out, so Keep and Undo stay in view beside them. */
+const REVIEW_HEAD_NARROW = {
+    cells: [
+        { ...REVIEW_HEAD.cells[0], width: 'calc(var(--width-1000) * 0.6)' },
+        { key: 'attendance', content: 'Attendance and why', minWidth: 'calc(var(--width-1000) * 0.9)' },
+        REVIEW_HEAD.cells[3],
     ],
 };
 
@@ -92,9 +115,60 @@ FieldMenu.propTypes = {
 
 /** What changing attendance does to what is already recorded for this session. */
 const attendanceConfirm = (student, { attendance, engagement }, value) => {
-    if (value === 'Absent' && engagement) return `Marks ${student.name} ${value} and clears “${engagement}” from engagement`;
-    if (attendance && attendance !== value) return `Marks ${student.name} ${value} and replaces “${attendance}”`;
-    return `Marks ${student.name} ${value} and adds it to this session’s record`;
+    if (value === 'Absent' && engagement) return `Marks ${student.name} ${value}\nClears “${engagement}” from engagement`;
+    if (attendance && attendance !== value) return `Marks ${student.name} ${value}\nReplaces “${attendance}”`;
+    return `Marks ${student.name} ${value}\nAdds it to this session’s record`;
+};
+
+const Attendance = ({ student, row, onRecord }) => (
+    <FieldMenu
+        field="Attendance"
+        cell="attendance"
+        student={student}
+        value={row.attendance}
+        options={ATTENDANCE_OPTIONS}
+        onPick={(value) => onRecord?.(student.id, withAttendance(row, value))}
+        confirmFor={(value) => attendanceConfirm(student, row, value)}
+    />
+);
+
+Attendance.propTypes = {
+    student: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired }).isRequired,
+    row: PropTypes.shape({ attendance: PropTypes.string }).isRequired,
+    onRecord: PropTypes.func,
+};
+
+/** A student's row while an agent's changes are reviewed: the old value, still theirs to change, the new one, why, and Keep and Undo. */
+const reviewRow = (student, row, { onRecord, review, isNarrow }) => {
+    const change = review.changes.find((each) => each.record === student.id);
+    const isLeft = change?.state === 'open';
+    const attendance = <Attendance student={student} row={row} onRecord={onRecord} />;
+    const value = change ? <ReviewChange review={review} change={change} current={attendance} /> : attendance;
+    const why = change && review.reasonOf(change) ? <ReviewReason review={review} change={change} /> : null;
+    return {
+        key: student.id,
+        cells: [
+            {
+                key: 'student',
+                content: (
+                    <span style={inline} data-cell="student">
+                        {!isNarrow && <Avatar initials={student.initials} size={32} color={student.color} />}
+                        {change ? <ReviewName review={review} change={change} className="body-default" /> : <span className="body-default">{student.name}</span>}
+                    </span>
+                ),
+            },
+            ...(isNarrow
+                ? [{ key: 'attendance', content: <span style={changeAndWhy}>{value}{why}</span> }]
+                : [{ key: 'attendance', content: value }, { key: 'why', content: why }]),
+            { key: 'decision', align: 'end', content: isLeft ? <ReviewDecision review={review} change={change} /> : null },
+        ],
+    };
+};
+
+/** The students with a change that needs a look first, then the rest in their own order. */
+const inReviewOrder = (students, { changes }) => {
+    const needsLook = (student) => changes.some((change) => change.record === student.id && change.needsLook);
+    return [...students.filter(needsLook), ...students.filter((student) => !needsLook(student))];
 };
 
 /**
@@ -106,11 +180,6 @@ const attendanceConfirm = (student, { attendance, engagement }, value) => {
 const studentRow = (student, row, { onRecord, onOpenStudent }) => {
     const { attendance = null, engagement = null } = row;
     const absent = attendance === 'Absent';
-    const setAttendance = (value) => onRecord?.(student.id, {
-        attendance: value,
-        // An absent student has no engagement; marked again after Absent, engagement starts over.
-        engagement: value === 'Absent' || absent ? null : engagement,
-    });
     return {
         key: student.id,
         cells: [
@@ -133,17 +202,7 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
             },
             {
                 key: 'attendance',
-                content: (
-                    <FieldMenu
-                        field="Attendance"
-                        cell="attendance"
-                        student={student}
-                        value={attendance}
-                        options={ATTENDANCE_OPTIONS}
-                        onPick={setAttendance}
-                        confirmFor={(value) => attendanceConfirm(student, row, value)}
-                    />
-                ),
+                content: <Attendance student={student} row={row} onRecord={onRecord} />,
             },
             {
                 key: 'engagement',
@@ -242,7 +301,8 @@ const useLoadStatus = (isLoading) => {
  * it is set and is empty for an absent student. The list keeps the session's
  * fixed order: no sorting, selection, search or pages. Its "Students" heading
  * is hidden, since the page title says enough. The Student column stays put
- * when the table is too narrow and scrolls sideways.
+ * when the table is too narrow and scrolls sideways. An agent's changes to
+ * this list are reviewed in its own rows, through `review`.
  */
 const StudentTable = ({
     students = [],
@@ -251,34 +311,46 @@ const StudentTable = ({
     onRecord,
     onOpenStudent,
     onRetry,
+    review,
 }) => {
     const isLoading = status === 'loading';
+    const inTable = status === 'ready' && review?.view === 'table';
+    const isReviewing = inTable && review.isReviewing;
+    const isNarrow = useWindowNarrow();
     const loadStatus = useLoadStatus(isLoading);
+    const reviewHead = isReviewing ? (isNarrow ? REVIEW_HEAD_NARROW : REVIEW_HEAD) : null;
     let rows = [];
     if (isLoading) rows = SKELETON_ROWS;
+    else if (isReviewing) rows = inReviewOrder(students, review).map((s) => reviewRow(s, recorded[s.id] ?? {}, { onRecord, review, isNarrow }));
     else if (status === 'ready') rows = students.map((s) => studentRow(s, recorded[s.id] ?? {}, { onRecord, onOpenStudent }));
 
     return (
         <>
             {/* The busy list's status sits beside it, not inside it, so it is read while the list is busy. */}
             <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
-            <Table data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
-                <DynamicTable
-                    label="Students"
-                    head={HEAD}
-                    rows={rows}
-                    isFrozen
-                    state={status === 'error' ? 'error' : undefined}
-                    emptyView={(
-                        <EmptyState
-                            spacing="compact"
-                            header="No students are assigned to you yet"
-                            description="Your lead assigns them before the session, and they appear here with attendance, goals and notes."
-                        />
-                    )}
-                    errorView={<LoadError onRetry={onRetry} />}
-                />
-            </Table>
+            {inTable && <ReviewHeader review={review} />}
+            {/* Focus comes here when the review closes with it inside. */}
+            <div {...(review && { ref: review.refFor('page'), tabIndex: -1, role: 'group', 'aria-label': 'Students', className: 'plus-agent-review-page' })}>
+                <Table data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
+                    <DynamicTable
+                        label="Students"
+                        head={reviewHead ?? HEAD}
+                        wrap={isReviewing}
+                        className={isReviewing && isNarrow ? 'plus-agent-review-table--narrow' : undefined}
+                        rows={rows}
+                        isFrozen
+                        state={status === 'error' ? 'error' : undefined}
+                        emptyView={(
+                            <EmptyState
+                                spacing="compact"
+                                header="No students are assigned to you yet"
+                                description="Your lead assigns them before the session, and they appear here with attendance, goals and notes."
+                            />
+                        )}
+                        errorView={<LoadError onRetry={onRetry} />}
+                    />
+                </Table>
+            </div>
         </>
     );
 };
@@ -310,6 +382,8 @@ StudentTable.propTypes = {
     onOpenStudent: PropTypes.func,
     /** Try again, when the students did not load. */
     onRetry: PropTypes.func,
+    /** An agent's changes to review, from `useAgentReview`. Drawn here only when every one is a row of this table. */
+    review: PropTypes.shape({ view: PropTypes.oneOf(['table', 'list']), isReviewing: PropTypes.bool }),
 };
 
 export { StudentTable, StudentTable as StudentRows };

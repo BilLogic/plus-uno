@@ -79,7 +79,7 @@ describe('data-agent-confirm survives', () => {
             return (
                 <>
                     <Button text="Delete note" onClick={() => setOpen(true)} />
-                    <Modal type="confirm" open={isOpen} title="Delete note?" body="This cannot be undone." onClose={close} {...(inFooter ? { footer } : answers)} />
+                    <Modal type="confirm" open={isOpen} title="Delete note?" body="This cannot be undone." onOpenChange={(open) => !open && close()} {...(inFooter ? { footer } : answers)} />
                 </>
             );
         };
@@ -164,7 +164,7 @@ describe('data-agent-confirm survives', () => {
     it('Flag: on the flag itself, so an agent cannot dismiss it', async () => {
         const agent = createAgent();
         const onDismiss = vi.fn();
-        render(<Flag title="Excused" onDismiss={onDismiss} data-agent-confirm={MARK} />);
+        render(<Flag title="Excused" onOpenChange={onDismiss} data-agent-confirm={MARK} />);
         await expectRefused(agent, [refOf(agent, 'flag'), 'dismiss'], onDismiss);
         await expectRefused(agent, [refNamed(agent, 'Dismiss flag'), 'press'], onDismiss);
         fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }));
@@ -236,8 +236,8 @@ describe('data-agent-confirm survives', () => {
 
     describe('Tag input', () => {
         const draw = (props) => {
-            const calls = { onChange: vi.fn(), onDelete: vi.fn(), onColorChange: vi.fn() };
-            render(<TagInput label="Tutors" options={['Ana', 'Ben']} defaultTags={['Ana']} {...calls} {...props} />);
+            const calls = { onValueChange: vi.fn(), onDelete: vi.fn(), onColorChange: vi.fn() };
+            render(<TagInput label="Tutors" options={['Ana', 'Ben']} defaultValue={['Ana']} {...calls} {...props} />);
             return { agent: createAgent(), ...calls };
         };
         const openMenu = async () => {
@@ -248,18 +248,18 @@ describe('data-agent-confirm survives', () => {
         };
 
         it('marked: its actions and a tag\'s remove button', async () => {
-            const { agent, onChange } = draw({ 'data-agent-confirm': MARK });
+            const { agent, onValueChange } = draw({ 'data-agent-confirm': MARK });
             const ref = refOf(agent, 'tag-input');
-            await expectRefused(agent, [ref, 'removeTag', 'Ana'], onChange);
-            await expectRefused(agent, [ref, 'addTag', 'Ben'], onChange);
-            await expectRefused(agent, [refOf(agent, 'tag'), 'remove'], onChange);
+            await expectRefused(agent, [ref, 'removeTag', 'Ana'], onValueChange);
+            await expectRefused(agent, [ref, 'addTag', 'Ben'], onValueChange);
+            await expectRefused(agent, [refOf(agent, 'tag'), 'remove'], onValueChange);
         });
 
         it('marked: its list', async () => {
-            const { agent, onChange } = draw({ 'data-agent-confirm': MARK });
+            const { agent, onValueChange } = draw({ 'data-agent-confirm': MARK });
             fireEvent.focus(screen.getByRole('combobox'));
             await screen.findByRole('listbox');
-            await expectRefused(agent, [refOf(agent, 'combobox'), 'setValue', ['Ana', 'Ben']], onChange);
+            await expectRefused(agent, [refOf(agent, 'combobox'), 'setValue', ['Ana', 'Ben']], onValueChange);
         });
 
         it('marked: its option menu', async () => {
@@ -385,7 +385,7 @@ describe('data-agent-confirm survives', () => {
     ])('DatePicker: %s, closed and with its calendar open', async (_, draw) => {
         const agent = createAgent();
         const onChange = vi.fn();
-        render(draw({ onChange, 'data-agent-confirm': MARK }));
+        render(draw({ onValueChange: onChange, 'data-agent-confirm': MARK }));
         const next = Array.isArray(agent.snapshot().find((entry) => entry.component === 'date-picker').value)
             ? ['2026-10-01', '2026-10-02'] : '2026-10-01';
         for (const open of [false, true]) {

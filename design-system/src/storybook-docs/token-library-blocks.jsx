@@ -110,12 +110,12 @@ export const TokenLibrary = () => {
                 <div style={{ flex: '1 1 var(--card-min-width-md)' }}>
                     <SearchField placeholder="Search tokens" label="Search tokens" value={query} onValueChange={setQuery} />
                 </div>
-                <Switch label="Exact match" checked={exact} onChange={(e) => setExact(e.target.checked)} />
+                <Switch label="Exact match" checked={exact} onCheckedChange={(checked) => setExact(checked)} />
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-lg)' }}>
-                <Select label="Collection" isSearchable={false} clearable={false} options={COLLECTION_OPTIONS} value={collection} onChange={setCollection} />
-                <Select label="Tier" isSearchable={false} clearable={false} options={TIER_OPTIONS} value={tier} onChange={setTier} />
-                <Select label="Scope" isSearchable={false} clearable={false} options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
+                <Select label="Collection" isSearchable={false} clearable={false} options={COLLECTION_OPTIONS} value={collection} onValueChange={setCollection} />
+                <Select label="Tier" isSearchable={false} clearable={false} options={TIER_OPTIONS} value={tier} onValueChange={setTier} />
+                <Select label="Scope" isSearchable={false} clearable={false} options={SCOPE_OPTIONS} value={scope} onValueChange={setScope} />
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-lg)', ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>
                 <p role="status" data-testid="token-count" style={{ margin: 0 }}>{rows.length.toLocaleString('en-US')} of {LIBRARY.length.toLocaleString('en-US')} tokens</p>

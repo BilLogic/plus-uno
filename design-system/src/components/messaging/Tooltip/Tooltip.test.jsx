@@ -2,18 +2,19 @@
  * `Tooltip` draws one tooltip: no `size` prop, no size class. It closes when
  * `open` is handed back, and keeps a close its overlay layer cancels.
  */
+import { useState } from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
-import { openOverlay, subscribeOverlays } from '@/lib/overlay';
-import { IconButton } from '@/components';
+import { subscribeOverlays } from '@/lib/overlay';
+import { IconButton, Modal } from '@/components';
 import Popup from '../../containers/Popup/Popup';
 import Tooltip from './Tooltip';
 import * as stories from './Tooltip.stories.jsx';
 
-const { ShowHandedBack } = composeStories(stories);
+const { ShowHandedBack, Toggletip } = composeStories(stories);
 
 // Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
 // first (loading a story runs the last run's cleanups), and its open or closing popup leaves the page with it.
@@ -40,26 +41,26 @@ describe('Tooltip', () => {
         await ShowHandedBack.run();
     });
 
-    it('stays open when Escape is meant for a Modal raised over its trigger', async () => {
+    it('leaves Escape to a Modal opened after it', async () => {
         const user = userEvent.setup();
-        render(
-            <Tooltip text="Opens the session notes" delayShow={0}>
-                <button type="button">Notes</button>
-            </Tooltip>,
-        );
-        await user.tab();
-        expect(screen.getByRole('button', { name: 'Notes' })).toHaveFocus();
+        const Page = () => {
+            const [open, setOpen] = useState(false);
+            return (
+                <>
+                    <Tooltip text="Opens the session notes" delayShow={0}><button type="button">Notes</button></Tooltip>
+                    <button type="button" onClick={() => setOpen(true)}>Open</button>
+                    <Modal open={open} title="Notes" onOpenChange={setOpen} />
+                </>
+            );
+        };
+        render(<Page />);
+        await user.hover(screen.getByRole('button', { name: 'Notes' }));
         await screen.findByRole('tooltip');
-        const modal = openOverlay();
-        try {
-            await user.keyboard('{Escape}');
-            await new Promise((resolve) => { setTimeout(resolve, 50); });
-            expect(screen.queryByRole('tooltip'), 'the Modal hears Escape, not the tooltip').not.toBeNull();
-        } finally {
-            modal.release();
-        }
+        fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+        await screen.findByRole('dialog', { name: 'Notes' });
         await user.keyboard('{Escape}');
-        await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Notes' })).toBeNull());
+        expect(screen.queryByRole('tooltip'), 'the Modal hears Escape, not the tooltip').not.toBeNull();
     });
 
     it('closes on Escape and reports that Escape to the overlay layer', async () => {
@@ -217,5 +218,22 @@ describe('Tooltip description, trigger types, nested triggers, and agent layer',
         await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [true] }] });
         await screen.findByRole('tooltip');
         expect(agent.snapshot().find((item) => item.ref === entry.ref)?.open).toBe(true);
+    });
+});
+
+describe('Tooltip, toggleable', () => {
+    it('draws a named button around its content, which a press opens and closes', async () => {
+        await Toggletip.run();
+    });
+
+    it('keeps its press from the row or card around it', async () => {
+        const onRow = vi.fn();
+        render(
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+            <div onClick={onRow}><Tooltip text="The school is closed." toggleable>Closed</Tooltip></div>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Closed' }));
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('The school is closed.');
+        expect(onRow).not.toHaveBeenCalled();
     });
 });

@@ -105,14 +105,14 @@ const CallOffModal = ({
             width="8-col"
             title="Can’t make it?"
             description={sessionLine(session, now ?? new Date(0))}
-            onClose={onClose}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
             showCloseButton={false}
             headerActions={<CloseButton label="Close" onClick={onClose} />}
             secondaryButton={{ text: 'Keep session', onClick: onClose }}
             primaryButton={{
                 text: SEND_TEXT[mode],
                 onClick: send,
-                'data-agent-confirm': mode === 'swap' ? `Asks other tutors to swap and sends it to ${supervisor} to review if someone fills in` : `Calls off the session and tells ${supervisor}`,
+                'data-agent-confirm': mode === 'swap' ? `Asks other tutors to swap\nSends it to ${supervisor} to review if someone fills in` : `Calls off the session\nTells ${supervisor}`,
             }}
         >
             <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
@@ -126,7 +126,7 @@ const CallOffModal = ({
                     appearance="card"
                     options={modesOf(supervisor)}
                     value={mode}
-                    onChange={setMode}
+                    onValueChange={setMode}
                 />
                 <Select
                     label="Reason"

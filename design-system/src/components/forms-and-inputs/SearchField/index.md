@@ -182,14 +182,14 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`. Composes: `Icon`, `IconButton`, `Select`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`, `react/label`. Composes: `Icon`, `IconButton`, `Select`.
 Agent layer `search-panel`: state `open`, `rows`; actions `choose`.
 States: `isLoading`, `defaultOpen`, `disabled`.
 Events: `onValueChange`, `onResults`, `onSearch`, `onSelect`, `onScopeChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-border-input` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-subtle` · `--field-width-md` · `--inline-sm` · `--layer-popup` · `--pad-x-md` · `--pad-y-md` · `--radius-control-md`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-border-input` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-subtle` · `--field-width-md` · `--inline-sm` · `--pad-x-md` · `--pad-y-md` · `--radius-control-md`
 
 From `design-system/src/components/forms-and-inputs/SearchField/SearchField.scss`. Override these through the token layer, never with a literal.
 

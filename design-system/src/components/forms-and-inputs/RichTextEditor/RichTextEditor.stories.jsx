@@ -66,7 +66,7 @@ export default {
         defaultValue: {
             table: { disable: true, category: 'Development' }
         },
-        onChange: {
+        onValueChange: {
             table: { disable: true, category: 'Development' }
         },
         id: {
@@ -109,7 +109,7 @@ export const Interactive = (args) => {
                 minHeight={args.minHeight}
                 toolbarPreset={args.toolbarPreset}
                 value={content}
-                onChange={setContent}
+                onValueChange={setContent}
             />
         </div>
     );

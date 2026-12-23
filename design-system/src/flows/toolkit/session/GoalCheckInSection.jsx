@@ -233,7 +233,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
         },
         secondaryButton: { text: 'Back', onClick: back },
         primaryButton: isLast
-            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName} and sets ${kept.progress} ${kept.progress === 1 ? 'skill' : 'skills'} and ${kept.effort} minutes a week` }
+            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName}\nSets ${kept.progress} ${kept.progress === 1 ? 'skill' : 'skills'} and ${kept.effort} minutes a week` }
             : { text: 'Next', onClick: () => goTo(at + 1) },
     };
 };
@@ -273,7 +273,7 @@ const NumberStep = ({ goalKey, value, held, lastWeek, headingRef, onChange }) =>
                     min={min}
                     max={max}
                     value={numberOf(goalKey, value) ?? held ?? min}
-                    onChange={(next) => onChange(String(next))}
+                    onValueChange={(next) => onChange(String(next))}
                 />
                 <div className="body-sm" style={LIMITS} aria-hidden="true" data-limits>
                     <span>{amountOf(goalKey, min)}</span>

@@ -36,7 +36,7 @@ Checkbox reads these motion tokens and no literal duration or curve.
 - For a question offering a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
 - For a setting that takes effect immediately without submitting a form, use `Switch`.
 - For mutually exclusive answers where only one may be chosen, use `RadioGroup` or `Radio`.
-- For a long list of multi-select options, use `Select` with `isMulti`.
+- For a long list of multi-select options, use `Select` with `multiple`.
 - For a rows-by-columns matrix of checkboxes, use `ChoiceGrid`.
 
 ## Best practices
@@ -120,7 +120,7 @@ The box keeps its size at the top of the row, and the label is never clipped. Se
 - `Switch`: use when turning a setting on or off takes effect immediately.
 - `RadioGroup`: use when only one option may be chosen from a short list.
 - `ChoiceGrid`: use when asking the same checkbox question across multiple rows.
-- `Select`: use when choosing from a long list of options (`isMulti`).
+- `Select`: use when choosing from a long list of options (`multiple`).
 
 Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
@@ -173,9 +173,9 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | The `id` of the checkbox; the label points at it. Generated when omitted. |
-| `name` | string | — | The form key the box submits under, and sent in the `onChange` payload. |
+| `name` | string | — | The form key the box submits under. |
 | `label` | node | — | Text that names the checkbox |
-| `value` | string or number | — | The value submitted with a form when the box is selected, and sent in the `onChange` payload. |
+| `value` | string or number | — | The value submitted with a form when the box is selected. |
 | `checked` | bool | — | Whether the box is selected. Pass it, with `onCheckedChange`, to control the checkbox. |
 | `defaultChecked` | bool | — | Whether the box starts selected, when `checked` is not controlling it. |
 | `isIndeterminate` | bool | `false` | Mixed state, for a parent of partly selected children |
@@ -189,7 +189,6 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
 | `grouped` | bool | `false` | Set by `CheckboxGroup`. Not for direct use. |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the box is toggled. |
-| `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked } }` when the box is toggled; use `onCheckedChange`. |
 | `onFocus` | func | — | Called with the focus event when the checkbox gains focus. |
 | `onBlur` | func | — | Called with the blur event when the checkbox loses focus. |
 | `onClick` | func | — | Called with the click event on the checkbox. |
@@ -207,9 +206,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/checkbox`, `react/field`.
+ui-sdk: `react/checkbox`, `react/field`, `react/label`.
 States: `checked`, `defaultChecked`, `isIndeterminate`, `invalid`, `disabled`, `readOnly`, `required`.
-Events: `onCheckedChange`, `onChange`, `onFocus`, `onBlur`, `onClick`.
+Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 
 ## Tokens touched
 

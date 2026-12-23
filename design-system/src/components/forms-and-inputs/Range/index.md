@@ -122,15 +122,14 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
 | `disabled` | bool | `false` | Prevents interaction and dims the slider. |
 | `onValueChange` | func | — | Called with `(value, details)` as the value moves. |
-| `onChange` | func | — | Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/slider`.
+ui-sdk: `react/field`, `react/label`, `react/slider`.
 States: `disabled`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

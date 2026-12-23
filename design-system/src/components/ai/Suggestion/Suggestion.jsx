@@ -72,7 +72,7 @@ export const Suggestion = ({
         <button
             {...rest}
             ref={buttonRef}
-            data-agent-confirm={isPrompt ? `Uses the suggested prompt ${label} and treats it as your own words` : `Adds the suggested value ${label} and counts it as your choice`}
+            data-agent-confirm={isPrompt ? `Uses the suggested prompt ${label}\nTreats it as your own words` : `Adds the suggested value ${label}\nCounts it as your choice`}
             type="button"
             id={id}
             className={classes}

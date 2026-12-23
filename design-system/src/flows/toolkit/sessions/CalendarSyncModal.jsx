@@ -85,11 +85,11 @@ const defaultOpenApple = (url) => new Promise((resolve) => {
  * centered on a bordered Card clickable as a whole. Its Tooltip gives how often that calendar updates.
  */
 const CalendarTile = ({ calendar, tileRef, mark, name, action, icon, tooltip, onActivate }) => {
-    // The Tooltip's trigger is the wrapper, so the tile carries the delay as its own description for screen readers.
+    // The Tooltip's trigger is the tile's own button, which also carries the delay as its description for screen readers.
     const delayId = useId();
     return (
-        <Tooltip text={tooltip} placement="top">
-            <div ref={tileRef} style={{ display: 'grid' }}>
+        <div ref={tileRef} style={{ display: 'grid' }}>
+            <Tooltip text={tooltip} placement="top">
                 <Card
                     data-calendar={calendar}
                     surface="default"
@@ -109,9 +109,9 @@ const CalendarTile = ({ calendar, tileRef, mark, name, action, icon, tooltip, on
                         </span>
                     </span>
                 </Card>
-                <VisuallyHidden id={delayId}>{tooltip}</VisuallyHidden>
-            </div>
-        </Tooltip>
+            </Tooltip>
+            <VisuallyHidden id={delayId}>{tooltip}</VisuallyHidden>
+        </div>
     );
 };
 
@@ -196,7 +196,7 @@ const CalendarSyncModal = ({
                     <span style={{ whiteSpace: 'nowrap' }}><Link href={helpHref} isOpenInNewWindow>Learn more</Link></span>
                 </>
             )}
-            onClose={onClose}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
             // The header's Close, drawn here to mark it for focus on open.
             showCloseButton={false}
             headerActions={<CloseButton data-autofocus label="Close" onClick={onClose} />}

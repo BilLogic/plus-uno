@@ -61,7 +61,7 @@ and markup come from the component's source and docs
 | `EmptyState` | `.plus-empty-state` | `--compact` `--default` | `__actions` `__description` `__header` `__icon` `__image` `__text` |
 | `EvidenceBlock` | `.plus-evidence` |  | `__actions` `__body` `__claim` `__line` `__lines` `__meta` `__title` |
 | `Facts` | `.plus-facts` |  | `__label` `__row` `__value` |
-| `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` `__buttons` |
+| `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` |
 | `Fieldset` | `.plus-fieldset` |  | `-error` `-legend` |
 | `FileItem` | `.plus-file-item` | `--disabled` | `-list` `__body` `__confirm` `__confirm-actions` `__confirm-text` `__description` `__description--error` `__end` `__label` `__link` `__name` `__name-head` `__name-tail` `__name-visual` `__start` |
 | `FileUpload` | `.plus-file-upload-valid` |  |  |
@@ -90,7 +90,7 @@ and markup come from the component's source and docs
 | `OneTimeCode` | `.plus-one-time-code` |  | `__box` `__boxes` `__boxes--invalid` `__boxes--loading` `__dash` `__group` `__row` `__spinner` `__status` |
 | `Page` | `.plus-page-header-actions` |  |  |
 | `PageHeader` | `.plus-page-header` |  | `-actions` `-bottom-bar` `-breadcrumbs` `-row` `-title` |
-| `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` |
+| `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` `__words` |
 | `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
 | `PopupSelect` | `.plus-popup-select` |  |  |
@@ -135,7 +135,7 @@ and markup come from the component's source and docs
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | no class of its own: built from other components | | |
 | `ToggleGroup` | `.plus-toggle-group` |  |  |
-| `Tooltip` | `.plus-tooltip` |  |  |
+| `Tooltip` | `.plus-tooltip` |  | `-toggletip` |
 | `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |

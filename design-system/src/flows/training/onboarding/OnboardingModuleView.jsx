@@ -125,7 +125,7 @@ const QuizStep = ({ module, question, entry, onPick, readOnly = false, notice })
                     readOnly={readOnly}
                     options={question.options}
                     value={selected}
-                    onChange={(value) => onPick(question, value)}
+                    onValueChange={(value) => onPick(question, value)}
                 />
                 <p
                     role="status"
@@ -488,7 +488,7 @@ export const OnboardingModuleViewBody = ({
                         text="Finish module"
                         disabled={!reflection.trim()}
                         onClick={finish}
-                        data-agent-confirm="Finishes the module and lets your supervisor read your reflection"
+                        data-agent-confirm={'Finishes the module\nLets your supervisor read your reflection'}
                     />
                 ) : (
                     <Button

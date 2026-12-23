@@ -30,6 +30,9 @@ const press = (text) => {
     return agent.act({ steps: [{ ref: named?.ref ?? text, action: 'press' }] });
 };
 
+/** What a refusal says, with the mark's two lines as two sentences. */
+const sentenceIn = (result) => JSON.stringify(result).replace(/\\+n/g, '. ');
+
 const expectRefused = async (text, onRun) => {
     const result = await press(text);
     expect(result.ok).toBe(false);
@@ -78,10 +81,10 @@ describe('An agent acting on someone else is refused', () => {
         expect(onDecide).toHaveBeenCalledWith(request, 'excused');
     });
 
-    it.each([[2, 'gives 2 weekly seats to fill-ins'], [1, 'gives 1 weekly seat to fill-ins'], [0, 'leaves no weekly seats to fill']])('Remove tutor counts the seats on their schedule: %i', async (count, effect) => {
+    it.each([[2, 'Gives 2 weekly seats to fill-ins'], [1, 'Gives 1 weekly seat to fill-ins'], [0, 'Leaves no weekly seats to fill']])('Remove tutor counts the seats on their schedule: %i', async (count, effect) => {
         const tutor = { ...BEN_CARTER_RECORD, schedule: BEN_CARTER_RECORD.schedule.slice(0, count) };
         render(<TutorRecordPage tutor={tutor} removeStatus="confirming" />);
-        expect(JSON.stringify(await press('Remove tutor'))).toContain(`Removes Ben Carter from PLUS and ${effect}`);
+        expect(sentenceIn(await press('Remove tutor'))).toContain(`Removes Ben Carter from PLUS. ${effect}`);
     });
 
     it('a reminder to a tutor', async () => {
@@ -120,12 +123,12 @@ describe('A student\'s row in a session', () => {
     });
 
     it.each([
-        ['Absent', {}, 'Marks Maya Torres Absent and adds it to this session’s record'],
-        ['Absent', { attendance: 'Present' }, 'Marks Maya Torres Absent and replaces “Present”'],
-        ['Absent', { attendance: 'Present', engagement: 'Engaged' }, 'Marks Maya Torres Absent and clears “Engaged” from engagement'],
+        ['Absent', {}, 'Marks Maya Torres Absent. Adds it to this session’s record'],
+        ['Absent', { attendance: 'Present' }, 'Marks Maya Torres Absent. Replaces “Present”'],
+        ['Absent', { attendance: 'Present', engagement: 'Engaged' }, 'Marks Maya Torres Absent. Clears “Engaged” from engagement'],
     ])('%s says what it changes in what is recorded: %j', async (value, row, sentence) => {
         const result = await choose('Attendance for Maya Torres', value, { onRecord: vi.fn(), recorded: { maya: row } });
-        expect(JSON.stringify(result)).toContain(sentence);
+        expect(sentenceIn(result)).toContain(sentence);
     });
 
     it('changing engagement is free', async () => {

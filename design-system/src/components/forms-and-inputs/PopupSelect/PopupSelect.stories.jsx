@@ -55,7 +55,6 @@ export default {
         trigger: { table: { disable: true } },
         value: { table: { disable: true } },
         onValueChange: { table: { disable: true } },
-        onChange: { table: { disable: true } },
         onOpenChange: { table: { disable: true } },
     },
     args: {

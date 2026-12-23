@@ -821,11 +821,8 @@
       "Layer/frame-panel-peek": "var(--layer-frame-panel-peek)",
       "Layer/frame-sidebar": "var(--layer-frame-sidebar)",
       "Layer/frame-splitter": "var(--layer-frame-splitter)",
-      "Layer/modal": "var(--layer-modal)",
       "Layer/navigation": "var(--layer-navigation)",
-      "Layer/popup": "var(--layer-popup)",
-      "Layer/spotlight": "var(--layer-spotlight)",
-      "Layer/tooltip": "var(--layer-tooltip)"
+      "Layer/popup": "var(--layer-popup)"
     },
     "motion": {
       "Spring/1600/damping": "var(--motion-spring-1600)",
@@ -1537,11 +1534,11 @@
     }
   },
   "validation": {
-    "scssTokenCount": 1277,
+    "scssTokenCount": 1274,
     "unknownTokens": [],
     "figmaVariableCoverage": {
       "total": 1409,
-      "resolved": 1327,
+      "resolved": 1324,
       "percent": 94,
       "skippedCollections": [],
       "unresolved": [
@@ -1622,6 +1619,30 @@
           "figmaVariable": "Dialog/stack-sm",
           "tried": [
             "--dialog-stack-sm"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "layers",
+          "figmaVariable": "Layer/modal",
+          "tried": [
+            "--layer-modal"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "layers",
+          "figmaVariable": "Layer/spotlight",
+          "tried": [
+            "--layer-spotlight"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "layers",
+          "figmaVariable": "Layer/tooltip",
+          "tried": [
+            "--layer-tooltip"
           ],
           "reason": "code syntax names a token the code does not have"
         }

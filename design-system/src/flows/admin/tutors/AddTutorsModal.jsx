@@ -564,7 +564,7 @@ export default function AddTutorsModal({
             inline={inline}
             width="8-col"
             title="Add a new tutor"
-            onClose={onClose}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
             footer={(
                 <FooterActions>
                     <Button
@@ -578,7 +578,7 @@ export default function AddTutorsModal({
                         appearance="primary"
                         onClick={handlePrimaryClick}
                         disabled={isPrimaryDisabled}
-                        data-agent-confirm={activeTab === 'individual' ? 'Adds the tutor and sends them an invite' : `Adds ${readyCount} ${readyCount === 1 ? 'tutor' : 'tutors'} and gives each one a supervisor`}
+                        data-agent-confirm={activeTab === 'individual' ? 'Adds the tutor\nSends them an invite' : `Adds ${readyCount} ${readyCount === 1 ? 'tutor' : 'tutors'}\nGives each one a supervisor`}
                         className="plus-dialog-button plus-dialog-button-primary"
                     />
                 </FooterActions>

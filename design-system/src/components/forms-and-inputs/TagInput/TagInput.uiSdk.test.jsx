@@ -17,7 +17,7 @@ const tag = (name) => remove(name).closest('.plus-tag');
 const names = () => screen.queryAllByRole('button', { name: /^Remove / }).map((button) => button.getAttribute('aria-label').slice(7));
 
 const setup = (props) => {
-    render(<TagInput label="Topics" options={OPTIONS} defaultTags={OPTIONS} {...props} />);
+    render(<TagInput label="Topics" options={OPTIONS} defaultValue={OPTIONS} {...props} />);
     return userEvent.setup();
 };
 
@@ -34,7 +34,7 @@ describe('TagInput, reaching the tags from the entry', () => {
     });
 
     it('has no way in while the tags cannot change', async () => {
-        const user = setup({ tags: OPTIONS });
+        const user = setup({ value: OPTIONS });
         await user.click(entry());
         await user.keyboard('{ArrowLeft}{Backspace}');
         expect(entry()).toHaveFocus();
@@ -90,7 +90,7 @@ describe('TagInput, where focus goes when a tag is removed', () => {
     });
 
     it('removes a tag that is not among the options', async () => {
-        const user = setup({ defaultTags: ['Goals', 'Mine'] });
+        const user = setup({ defaultValue: ['Goals', 'Mine'] });
         await user.click(entry());
         await user.keyboard('{ArrowLeft}{Delete}');
         expect(names()).toEqual(['Goals']);
@@ -113,7 +113,7 @@ describe('TagInput in a form', () => {
     const inForm = (props) => {
         render(
             <form data-testid="form">
-                <TagInput label="Topics" name="topics" options={OPTIONS} defaultTags={OPTIONS.slice(0, 2)} {...props} />
+                <TagInput label="Topics" name="topics" options={OPTIONS} defaultValue={OPTIONS.slice(0, 2)} {...props} />
                 <button type="reset">Reset</button>
             </form>,
         );

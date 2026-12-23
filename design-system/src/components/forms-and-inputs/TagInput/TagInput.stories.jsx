@@ -172,7 +172,7 @@ ClickPicks.play = async ({ canvasElement }) => {
 /** Backspace in an empty entry removes the last tag, and says so. */
 export const BackspaceRemovesTheLastTag = () => (
     <div style={stack}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching']} />
+        <TagInput label="Topics" options={TOPICS} defaultValue={['Session prep', 'Tutor coaching']} />
     </div>
 );
 
@@ -195,7 +195,7 @@ BackspaceRemovesTheLastTag.play = async ({ canvasElement }) => {
 /** Left from the entry reaches the tags. Removing one moves focus to the tag beside it. */
 export const KeysRemoveTags = () => (
     <div style={stack}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching', 'Decision recall']} />
+        <TagInput label="Topics" options={TOPICS} defaultValue={['Session prep', 'Tutor coaching', 'Decision recall']} />
     </div>
 );
 
@@ -221,7 +221,7 @@ KeysRemoveTags.play = async ({ canvasElement }) => {
 /** Esc closes the list and clears only the typed text; the tags stay. */
 export const EscClearsOnlyTheText = () => (
     <div style={stack}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep']} />
+        <TagInput label="Topics" options={TOPICS} defaultValue={['Session prep']} />
     </div>
 );
 
@@ -304,7 +304,7 @@ export const MaxLength = {
 /** At the pick limit, Create hides and the list says why. */
 export const PickLimit = () => (
     <div style={stack}>
-        <TagInput label="Topics" options={TOPICS} maxTags={2} defaultTags={['Session prep', 'Tutor coaching']} />
+        <TagInput label="Topics" options={TOPICS} maxTags={2} defaultValue={['Session prep', 'Tutor coaching']} />
     </div>
 );
 
@@ -327,7 +327,7 @@ const MANY = ['Session prep', 'Tutor coaching', 'Reflections', 'Attendance', 'Tr
 /** Without focus, tags past one line collapse into "+n". With focus, every tag shows. */
 export const CollapsesWithoutFocus = () => (
     <div style={{ ...stack, maxWidth: '280px' /* token gap: 280px */ }}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={MANY} />
+        <TagInput label="Topics" options={TOPICS} defaultValue={MANY} />
     </div>
 );
 
@@ -355,7 +355,7 @@ export const SmallFitsItsTags = () => (
         <TextField label="Small input" spacing="compact" />
         {WIDTHS.map((width) => (
             <div key={width} style={{ width }}>
-                <TagInput label={`Topics at ${width}`} spacing="compact" options={TOPICS} defaultTags={MANY} />
+                <TagInput label={`Topics at ${width}`} spacing="compact" options={TOPICS} defaultValue={MANY} />
             </div>
         ))}
     </div>
@@ -388,16 +388,16 @@ SmallFitsItsTags.play = async ({ canvasElement }) => {
 
 /**
  * A created tag holds a temporary id, saving, until the caller confirms it
- * with the id it stored. `onChange` reports both.
+ * with the id it stored. `onValueChange` reports both.
  */
-const Confirming = ({ onChange }) => {
+const Confirming = ({ onValueChange }) => {
     const [confirm, setConfirm] = useState(null);
     return (
         <div style={stack}>
             <TagInput
                 label="Topics"
                 options={TOPICS}
-                onChange={onChange}
+                onValueChange={onValueChange}
                 onCreate={() => new Promise((resolve) => setConfirm(() => resolve))}
             />
             <Button disabled={!confirm} onClick={() => confirm('topic-42')}>Confirm</Button>
@@ -406,7 +406,7 @@ const Confirming = ({ onChange }) => {
 };
 
 export const TemporaryIdUntilConfirmed = {
-    args: { onChange: fn() },
+    args: { onValueChange: fn() },
     render: (args) => <Confirming {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -414,19 +414,19 @@ export const TemporaryIdUntilConfirmed = {
 
         await userEvent.click(input);
         await userEvent.type(input, 'Music{Enter}');
-        const pending = args.onChange.mock.lastCall[0][0];
+        const pending = args.onValueChange.mock.lastCall[0][0];
         await expect(pending.value).toMatch(/^new-/);
         await expect(pending.text).toBe('Music');
 
         await userEvent.click(canvas.getByRole('button', { name: 'Confirm' }));
-        await waitFor(() => expect(args.onChange.mock.lastCall[0][0].value).toBe('topic-42'));
+        await waitFor(() => expect(args.onValueChange.mock.lastCall[0][0].value).toBe('topic-42'));
     },
 };
 
 /** Read-only: the tags show on the read-only fill, with no × and no list. */
 export const ReadOnly = () => (
     <div style={stack}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching']} readOnly />
+        <TagInput label="Topics" options={TOPICS} defaultValue={['Session prep', 'Tutor coaching']} readOnly />
     </div>
 );
 
@@ -485,7 +485,7 @@ Invalid.play = async ({ canvasElement }) => {
 /** Disabled: every tag is disabled, with no × and no entry. */
 export const Disabled = () => (
     <div style={stack}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching']} disabled />
+        <TagInput label="Topics" options={TOPICS} defaultValue={['Session prep', 'Tutor coaching']} disabled />
     </div>
 );
 
@@ -497,22 +497,22 @@ Disabled.play = async ({ canvasElement }) => {
 
 const ControlledField = () => {
     const [tags, setTags] = useState(['Session prep', 'Tutor coaching']);
-    return <TagInput label="With onChange" options={TOPICS} tags={tags} onChange={setTags} />;
+    return <TagInput label="With onValueChange" options={TOPICS} value={tags} onValueChange={setTags} />;
 };
 
 /** A controlled field offers a × only when it has a handler to tell. */
 export const Controlled = () => (
     <div style={stack}>
         <ControlledField />
-        <TagInput label="No handler" options={TOPICS} tags={['Session prep']} />
+        <TagInput label="No handler" options={TOPICS} value={['Session prep']} />
     </div>
 );
 
 Controlled.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(tagsIn(canvas, 'No handler').queryAllByRole('button', { name: /^Remove/ })).toHaveLength(0);
-    await userEvent.click(tagsIn(canvas, 'With onChange').getByRole('button', { name: 'Remove Session prep' }));
-    await expect(tagsIn(canvas, 'With onChange').queryByText('Session prep')).not.toBeInTheDocument();
+    await userEvent.click(tagsIn(canvas, 'With onValueChange').getByRole('button', { name: 'Remove Session prep' }));
+    await expect(tagsIn(canvas, 'With onValueChange').queryByText('Session prep')).not.toBeInTheDocument();
 };
 
 /**
@@ -553,7 +553,7 @@ const Tidy = ({
             });
         };
     }
-    return <TagInput label="Topics" options={options} defaultTags={initialTags} {...handlers} {...props} />;
+    return <TagInput label="Topics" options={options} defaultValue={initialTags} {...handlers} {...props} />;
 };
 
 const tidyArgs = () => ({
@@ -931,19 +931,19 @@ export const Reordering = {
 /** Filled, at rest. Focus it to type, pick and create. */
 export const Overview = () => (
     <div style={stack}>
-        <Owned defaultTags={[TOPICS[0], TOPICS[1]]} />
+        <Owned defaultValue={[TOPICS[0], TOPICS[1]]} />
     </div>
 );
 
 export const SpacingDefault = () => (
     <div style={stack}>
-        <TagInput label="Topics" spacing="default" options={TOPICS} defaultTags={[TOPICS[0], TOPICS[1]]} />
+        <TagInput label="Topics" spacing="default" options={TOPICS} defaultValue={[TOPICS[0], TOPICS[1]]} />
     </div>
 );
 
 export const SpacingCompact = () => (
     <div style={stack}>
-        <TagInput label="Topics" spacing="compact" options={TOPICS} defaultTags={[TOPICS[0], TOPICS[1]]} />
+        <TagInput label="Topics" spacing="compact" options={TOPICS} defaultValue={[TOPICS[0], TOPICS[1]]} />
     </div>
 );
 
@@ -1000,7 +1000,7 @@ const MANY_TOPICS = [...MANY_TAGS, ...MANY_TAGS.map((tag) => `${tag} review`)];
 
 const OverflowSet = () => (
     <div style={{ width: '320px' /* demo frame */ }}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={MANY_TOPICS} />
+        <TagInput label="Topics" options={TOPICS} defaultValue={MANY_TOPICS} />
     </div>
 );
 

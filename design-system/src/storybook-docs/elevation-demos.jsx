@@ -59,23 +59,20 @@ export const BEHAVIORS = [
     { id: 'flow', behavior: 'In the flow', level: 'default', layer: null, uses: 'Page, Section (no fill), Table, docked AI panel' },
     { id: 'marks', behavior: 'Marks one object', level: 'raised', layer: null, uses: 'Card, Carousel slide, Range thumb' },
     { id: 'stays', behavior: 'Stays put while content scrolls', level: 'overflow', layer: '--layer-card', uses: 'Sticky table header and column, with a border first' },
-    { id: 'floats', behavior: 'Floats, page usable', level: 'overlay', layer: ['--layer-navigation', '--layer-dialog', '--layer-popup', '--layer-flag', '--layer-spotlight'], uses: 'Floating Sidebar, floating Panel, Popup types (Popup, DropdownMenu, a Select list), Inline edit, Flag, Spotlight, a dragged Card' },
-    { id: 'blocks', behavior: 'Blocks the page', level: 'blocking', layer: '--layer-modal', uses: 'Modal only, on the Blanket (--layer-blanket)' },
-    { id: 'replaces', behavior: 'Replaces the page', level: 'default', layer: '--layer-dialog', uses: 'AiChat full screen' },
-    { id: 'labels', behavior: 'Labels a control', level: null, layer: '--layer-tooltip', uses: 'Tooltip, with no shadow' },
+    { id: 'floats', behavior: 'Floats, page usable', level: 'overlay', layer: ['--layer-navigation', '--layer-dialog', 'top layer'], uses: 'Floating Sidebar, floating Panel, Popup types (Popup, DropdownMenu, a Select list), Inline edit, Flag, Spotlight, a dragged Card' },
+    { id: 'blocks', behavior: 'Blocks the page', level: 'blocking', layer: 'top layer', uses: 'Modal only, on the Blanket' },
+    { id: 'replaces', behavior: 'Replaces the page', level: 'default', layer: 'top layer', uses: 'AiChat full screen' },
+    { id: 'labels', behavior: 'Labels a control', level: null, layer: 'top layer', uses: 'Tooltip, with no shadow' },
 ];
 
-/** The z stack, bottom to top. */
+/** The page's own stack, bottom to top. The browser's top layer sits over all of it. */
 export const LAYERS = [
     { token: '--layer-card', who: 'Sticky headers and columns' },
     { token: '--layer-navigation', who: 'The floating Sidebar' },
-    { token: '--layer-dialog', who: 'A floating Panel, and a page that replaces the page: AiChat full screen' },
-    { token: '--layer-popup', who: 'Popups, menus, a Select list' },
-    { token: '--layer-blanket', who: 'The Blanket' },
-    { token: '--layer-modal', who: 'The Modal, above its Blanket' },
-    { token: '--layer-flag', who: 'Flags, above a Modal' },
-    { token: '--layer-spotlight', who: 'Onboarding spotlights' },
-    { token: '--layer-tooltip', who: 'Tooltips, above everything' },
+    { token: '--layer-dialog', who: 'A floating Panel' },
+    { token: '--layer-popup', who: 'A popup held inside a container, and chart tooltips' },
+    { token: '--layer-blanket', who: 'A Modal placed inside part of the page' },
+    { token: '--layer-flag', who: 'A Flag group placed inside part of the page' },
 ];
 
 /* ----------------------------------------------------------------- hooks */
@@ -202,7 +199,7 @@ const Choice = ({ name, options, value, onChange }) => (
         label={name}
         spacing="compact"
         value={value}
-        onChange={onChange}
+        onValueChange={onChange}
         options={options.map((o) => ({ value: o.id, label: o.label }))}
     />
 );
@@ -304,7 +301,7 @@ const PLATES = [
         ),
     },
     {
-        id: 'popup', title: 'Popup', level: 'overlay', layer: '--layer-popup', ground: PAINT.pageSurface,
+        id: 'popup', title: 'Popup', level: 'overlay', layer: 'top layer', ground: PAINT.pageSurface,
         subject: { x: 100, y: 40, w: 48, h: 34 },
         draw: (s) => (
             <Subject {...s} corner="popup" shadow={PAINT.popupShadow}>
@@ -314,12 +311,12 @@ const PLATES = [
     },
     {
         // The Blanket is the whole plate: the blanket, ringed as the subject.
-        id: 'blanket', title: 'Blanket', level: 'blocking', layer: '--layer-blanket', ground: PAINT.blanket,
+        id: 'blanket', title: 'Blanket', level: 'blocking', layer: 'top layer', ground: PAINT.blanket,
         subject: { x: 0, y: 0, w: PLATE.w, h: PLATE.h },
         draw: (s) => <Hairline {...s} corner="window" stroke={PAINT.accent} />,
     },
     {
-        id: 'modal', title: 'Modal', level: 'blocking', layer: '--layer-modal', ground: PAINT.pageSurface,
+        id: 'modal', title: 'Modal', level: 'blocking', layer: 'top layer', ground: PAINT.pageSurface,
         subject: { x: 28, y: 40, w: 100, h: 36 },
         draw: (s) => (
             <Subject {...s} corner="modal" shadow={PAINT.modalShadow}>
@@ -333,7 +330,7 @@ const PLATES = [
     },
     {
         // A Tooltip keeps its own fill: the inverse label is the lesson, and it has no shadow.
-        id: 'tooltip', title: 'Tooltip', level: null, layer: '--layer-tooltip', ground: PAINT.pageSurface,
+        id: 'tooltip', title: 'Tooltip', level: null, layer: 'top layer', ground: PAINT.pageSurface,
         subject: { x: 60, y: 52, w: 40, h: 14 },
         draw: (s) => (
             <Subject {...s} corner="tooltip" fill={PAINT.tooltipSurface}>
@@ -400,7 +397,6 @@ const useNarrow = (ref) => {
  */
 export const ExplodedStack = () => {
     const stage = useRef(null);
-    const layers = useVarsOn(stage, LAYERS.map((l) => l.token));
     const offsets = useFadeInPlace(stage);
     const narrow = useNarrow(stage);
     const [active, setActive] = useState(PLATES[PLATES.length - 1].id);
@@ -487,7 +483,7 @@ export const ExplodedStack = () => {
                         onClick={() => setActive(plate.id)}
                         onFocus={() => setActive(plate.id)}
                     />
-                    <code style={{ ...codeText, color: on ? 'var(--ds-text-brand)' : 'var(--ds-text-subtle)' }}>{plate.layer ? `${plate.layer} ${layers[plate.layer] ?? ''}` : 'no layer'}</code>
+                    <code style={{ ...codeText, color: on ? 'var(--ds-text-brand)' : 'var(--ds-text-subtle)' }}>{plate.layer ?? 'no layer'}</code>
                     <span style={{ ...(shadowNote(plate).startsWith('--') ? codeText : null), color: on ? 'var(--ds-text-brand)' : 'var(--ds-text-subtle)' }}>{shadowNote(plate)}</span>
                 </div>
             </li>
@@ -742,7 +738,7 @@ export const ShadowComposer = () => {
                                 <Switch
                                     label={l.slot[0].toUpperCase() + l.slot.slice(1)}
                                     checked={enabled[l.slot] !== false}
-                                    onChange={() => setEnabled((e) => ({ ...e, [l.slot]: e[l.slot] === false }))}
+                                    onCheckedChange={() => setEnabled((e) => ({ ...e, [l.slot]: e[l.slot] === false }))}
                                 />
                                 <SlotValues layer={l} />
                                 <span style={small}>{SLOT_WHY[l.slot]}</span>
@@ -937,7 +933,7 @@ export const SurfaceLadder = () => (
 
 /* ------------------------------------------------------------ layer stack */
 
-/** The z stack as a table, highest first: each `--layer-*` token, its z-index and what sits there. */
+/** The page's own stack as a table, highest first: each `--layer-*` token, its z-index and what sits there. */
 export const LayerStack = () => {
     const ref = useRef(null);
     const values = useVarsOn(ref, LAYERS.map((l) => l.token));
@@ -1115,7 +1111,7 @@ export const ContrastDemo = () => {
     return (
         <div style={stack} data-testid="contrast-demo">
             <div style={{ ...row, justifyContent: 'space-between' }}>
-                <Switch label="Increased contrast" checked={more} onChange={() => setMore((m) => !m)} />
+                <Switch label="Increased contrast" checked={more} onCheckedChange={() => setMore((m) => !m)} />
                 <Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
             </div>
             <div

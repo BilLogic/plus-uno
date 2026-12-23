@@ -95,7 +95,7 @@ describe('Select, several values', () => {
     it('picks several, removes the last with Backspace and clears with Delete', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        render(<Select label="Schools" isMulti options={SCHOOLS} onValueChange={onValueChange} />);
+        render(<Select label="Schools" multiple options={SCHOOLS} onValueChange={onValueChange} />);
         await user.click(field('Schools'));
         await user.click(await screen.findByRole('option', { name: 'North High' }));
         await user.click(option('South High'));
@@ -110,7 +110,7 @@ describe('Select, several values', () => {
     it('stops at the limit', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        render(<Select label="Schools" isMulti maxSelections={1} options={SCHOOLS} onValueChange={onValueChange} />);
+        render(<Select label="Schools" multiple maxSelections={1} options={SCHOOLS} onValueChange={onValueChange} />);
         await user.click(field('Schools'));
         await user.click(await screen.findByRole('option', { name: 'North High' }));
         await user.click(option('South High'));
@@ -119,7 +119,7 @@ describe('Select, several values', () => {
 
     it('ticks, unticks and shows a mixed Select all', async () => {
         const user = userEvent.setup();
-        render(<Select label="Schools" isMulti selectAll defaultValue={['north']} options={SCHOOLS} />);
+        render(<Select label="Schools" multiple selectAll defaultValue={['north']} options={SCHOOLS} />);
         await user.click(field('Schools'));
         const all = await screen.findByRole('option', { name: 'Select all' });
         expect(all).toHaveAttribute('aria-checked', 'mixed');
@@ -132,7 +132,7 @@ describe('Select, several values', () => {
     it('commits once on close with commitOnClose', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        render(<Select label="Schools" isMulti commitOnClose options={SCHOOLS} onValueChange={onValueChange} />);
+        render(<Select label="Schools" multiple commitOnClose options={SCHOOLS} onValueChange={onValueChange} />);
         await user.click(field('Schools'));
         await user.click(await screen.findByRole('option', { name: 'North High' }));
         await user.click(option('South High'));
@@ -335,16 +335,14 @@ describe('Select, open and names', () => {
         await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'));
     });
 
-    it('takes disabled, onChange and onValueChange', async () => {
+    it('takes disabled and onValueChange', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
         const onValueChange = vi.fn();
-        const { rerender } = render(<Select label="School" options={SCHOOLS} disabled onChange={onChange} />);
+        const { rerender } = render(<Select label="School" options={SCHOOLS} disabled />);
         expect(field()).toBeDisabled();
-        rerender(<Select label="School" options={SCHOOLS} onChange={onChange} onValueChange={onValueChange} />);
+        rerender(<Select label="School" options={SCHOOLS} onValueChange={onValueChange} />);
         await user.click(field());
         await user.click(await screen.findByRole('option', { name: 'North High' }));
-        expect(onChange).toHaveBeenCalledWith('north');
         expect(onValueChange).toHaveBeenCalledWith('north', expect.anything());
     });
 
@@ -362,7 +360,7 @@ describe('Select, in a form and for an agent', () => {
         const user = userEvent.setup();
         render(
             <form data-testid="form">
-                <Select label="Schools" name="schools" isMulti commitOnClose options={SCHOOLS} defaultValue={['north']} />
+                <Select label="Schools" name="schools" multiple commitOnClose options={SCHOOLS} defaultValue={['north']} />
             </form>,
         );
         await user.click(field('Schools'));
@@ -423,7 +421,7 @@ describe('Select, one press', () => {
 });
 
 describe('Select, tags in the field', () => {
-    const multi = (props) => <Select label="Schools" isMulti options={SCHOOLS} defaultValue={['north', 'south', 'riverside']} {...props} />;
+    const multi = (props) => <Select label="Schools" multiple options={SCHOOLS} defaultValue={['north', 'south', 'riverside']} {...props} />;
     const tag = (name) => screen.getByRole('group', { name });
 
     it.each([['typed in', {}], ['only picked from', { isSearchable: false }]])('keeps focus in the field after a × press: %s', async (_, props) => {
@@ -476,7 +474,7 @@ describe('Select, form reset', () => {
         render(
             <form data-testid="form">
                 <Select label="School" name="school" options={SCHOOLS} defaultValue="north" />
-                <Select label="Schools" name="schools" isMulti options={SCHOOLS} defaultValue={['north']} />
+                <Select label="Schools" name="schools" multiple options={SCHOOLS} defaultValue={['north']} />
                 <button type="reset">Reset</button>
             </form>,
         );
@@ -500,5 +498,55 @@ describe('Select, its label', () => {
         await user.click(screen.getByText('School'));
         expect(field()).toHaveFocus();
         expect(field()).toHaveAttribute('aria-expanded', 'false');
+    });
+});
+
+describe('Select picked from, its trigger', () => {
+    const uiSdkWarnings = (spy) => spy.mock.calls.map(([first]) => String(first)).filter((text) => text.startsWith('[ui-sdk]'));
+
+    it('is named by its label for a screen reader, and a label press only moves to it, as for a native select', async () => {
+        const user = userEvent.setup();
+        render(<Select label="Site" options={[{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }]} isSearchable={false} />);
+        const trigger = screen.getByRole('combobox', { name: 'Site' });
+        expect(trigger.tagName).toBe('BUTTON');
+        const label = screen.getByText('Site', { selector: 'label' });
+
+        await user.click(label);
+        expect(trigger).toHaveFocus();
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(trigger);
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+        await user.click(label);
+        await waitFor(() => expect(trigger, 'a label press with the menu open closes it').toHaveAttribute('aria-expanded', 'false'));
+        expect(trigger).toHaveFocus();
+    });
+
+    it('is the control it acts as: ui-sdk finds nothing to warn about, and keyboard, focus and name hold', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            const user = userEvent.setup();
+            render(<Select label="School" isSearchable={false} options={SCHOOLS} />);
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+            const trigger = field();
+            expect(uiSdkWarnings(warn)).toEqual([]);
+            await user.tab();
+            expect(trigger).toHaveFocus();
+            await user.keyboard('{ArrowDown}');
+            expect(options().length).toBe(SCHOOLS.length);
+            await user.keyboard('{Escape}');
+            expect(trigger).toHaveFocus();
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
+    it('never submits the form it sits in', async () => {
+        const user = userEvent.setup();
+        const onSubmit = vi.fn((event) => event.preventDefault());
+        render(<form onSubmit={onSubmit}><Select label="School" isSearchable={false} options={SCHOOLS} /></form>);
+        await user.click(field());
+        await user.keyboard('{Escape}');
+        expect(onSubmit).not.toHaveBeenCalled();
     });
 });

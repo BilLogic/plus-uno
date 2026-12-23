@@ -365,9 +365,18 @@ corpus:
   JSON under `dist/redline/stories/`, and overlay PNGs under
   `dist/redline/overlays/` (`--overlays all|fail`, `--filter <substr>`,
   `--widths <list>`, `--fail-rule <id>`). Exits 1 when any story errors or has
-  an unaccepted fail-severity finding.
+  an unaccepted fail-severity finding, when it measured a different number of
+  stories than it selected, or when an entry in
+  `scripts/lib/redline/fresh-load.json` names no story.
+- **How a story loads:** each worker page loads the preview once, then switches
+  stories inside it, which halves the run. A switch that fails loads that story
+  fresh and measures it. A story in `fresh-load.json` always loads fresh:
+  those are the stories whose findings differed between switching and fresh loads,
+  or between two runs, when the switch was introduced. `--load fresh` loads every
+  story fresh, for comparing the two.
 - **What it measures:** the settled, full-size product UI. Each story loads with
-  `prefers-reduced-motion` emulated, and after each resize the runner finishes
+  `prefers-reduced-motion` emulated and is measured once its play function has
+  finished (up to 60 s), and after each resize the runner finishes
   every running animation and transition before it measures. A docs stage scaled
   to fit its well is laid out at real size. A story that renders Storybook's
   error page (or its "no preview" page) is recorded as an error. Docs chrome is

@@ -23,7 +23,7 @@ import { dayOf, toDate } from './slotDates.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
-import { DescribedButton, DescribedText, TipTag } from './describedControls.jsx';
+import { DescribedButton, DescribedText, TipTag } from '@/flows/shared/describedControls.jsx';
 import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
 import { scheduleOf, shiftWeek, weekOfNow } from './weekGrid.js';
 
@@ -660,7 +660,7 @@ const SessionsTable = ({
                         spacing="compact"
                         options={FORMATS.map((f) => ({ value: f.key, label: f.label }))}
                         value={format}
-                        onChange={setFormat}
+                        onValueChange={setFormat}
                     />
                 )}
                 search={searchControl}
@@ -706,7 +706,7 @@ const SessionsTable = ({
                         sortOrder={sort.order}
                         onSort={handleSort}
                         page={currentPage}
-                        onSetPage={setPage}
+                        onPageChange={setPage}
                         rowsPerPage={MINE_ROWS_PER_PAGE}
                         state={noMatch ? 'no results' : undefined}
                         noResultsView={(

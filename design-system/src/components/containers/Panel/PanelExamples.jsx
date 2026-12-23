@@ -67,7 +67,7 @@ export const DetailsInModal = () => {
     return (
         <Modal
             open={open}
-            onClose={() => setOpen(false)}
+            onOpenChange={(open) => !open && setOpen(false)}
             title="Ben Okafor · Thu 5:00 PM"
             body="Math · 60 minutes · Room 2. Ben worked through fractions last week."
         />

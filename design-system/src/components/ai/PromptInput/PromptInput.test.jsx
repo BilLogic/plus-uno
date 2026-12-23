@@ -28,16 +28,34 @@ const gone = (name) => waitFor(() => expect(screen.queryByRole('listbox', { name
 
 const Controlled = (props) => {
     const [value, setValue] = useState('');
-    const { onChange, ...rest } = props;
+    const { onValueChange, ...rest } = props;
     return (
         <PromptInput
             label="Message"
             value={value}
-            onChange={(event) => { setValue(event.target.value); onChange?.(event); }}
+            onValueChange={(text, details) => { setValue(text); onValueChange?.(text, details); }}
             {...rest}
         />
     );
 };
+
+describe('PromptInput text', () => {
+    it('reports the text, with the event in the details', async () => {
+        const onValueChange = vi.fn();
+        render(<PromptInput label="Message" onValueChange={onValueChange} />);
+        field().focus();
+        await typeText('a');
+        expect(onValueChange).toHaveBeenLastCalledWith('a', expect.objectContaining({ reason: 'input-change' }));
+        expect(onValueChange.mock.lastCall[1].event.target).toBe(field());
+    });
+
+    it('leaves the text as it was when the change is canceled', async () => {
+        render(<PromptInput label="Message" onValueChange={(_text, details) => details.cancel()} />);
+        field().focus();
+        await typeText('a');
+        expect(field()).toHaveValue('');
+    });
+});
 
 describe('PromptInput lists', () => {
     it('lists skills after a slash, filters, and Enter picks one and removes the typed text', async () => {
@@ -104,7 +122,7 @@ describe('PromptInput lists', () => {
 
     it('closes only the list on Escape inside a Modal', async () => {
         const onClose = vi.fn();
-        render(<Modal open title="Compose" onClose={onClose} body={<PromptInput label="Message" skills={SKILLS} />} />);
+        render(<Modal open title="Compose" onOpenChange={onClose} body={<PromptInput label="Message" skills={SKILLS} />} />);
         await screen.findByRole('dialog', { name: 'Compose' });
         field().focus();
         await typeText('/');
@@ -207,10 +225,10 @@ describe('PromptInput for an agent', () => {
 
     it('drafts text in a controlled field, so its owner hears it', async () => {
         const agent = createAgent();
-        const onChange = vi.fn();
-        render(<Controlled onChange={onChange} />);
+        const onValueChange = vi.fn();
+        render(<Controlled onValueChange={onValueChange} />);
         await agent.act({ steps: [{ ref: entryOf(agent).ref, action: 'setValue', args: ['From an agent'] }] });
-        expect(onChange).toHaveBeenCalled();
+        expect(onValueChange).toHaveBeenLastCalledWith('From an agent', expect.anything());
         expect(field()).toHaveValue('From an agent');
         expect(entryOf(agent).value).toBe('From an agent');
     });
@@ -235,7 +253,7 @@ describe('PromptInput for an agent', () => {
         const onSubmit = vi.fn();
         render(<PromptInput label="Message" defaultValue="Hello" onSubmit={onSubmit} />);
         const send = agent.snapshot().find((item) => item.label === 'Send');
-        expect(send.confirm).toBe('Sends the message and asks for an answer from the AI');
+        expect(send.confirm).toBe('Sends the message\nAsks for an answer from the AI');
         const result = await agent.act({ steps: [{ ref: send.ref, action: 'press', args: [] }] });
         expect(result.ok).toBe(false);
         expect(JSON.stringify(result)).toContain('Needs a person');

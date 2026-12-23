@@ -20,7 +20,7 @@ authored half, counted rather than assumed.
   - For a rejected form submit at the top of a form, use `SectionMessage`.
   - For a background failure such as a sync or autosave that failed out of sight, use `Flag`.
   - For a view that is still fetching its data, use `Skeleton` or `Spinner`.
-- **[Flag](Flag/index.md)** — Use `Flag` to confirm something that has already happened and needs no reply: saved, sent, copied. `open` and `onDismiss` are yours; the component holds no state, and `onDismiss` says why the flag is closing. `FlagGroup` positions a stack of them, and `useFlagQueue` keeps the newest on screen while older ones wait their turn.
+- **[Flag](Flag/index.md)** — Use `Flag` to confirm something that has already happened and needs no reply: saved, sent, copied. `open` and `onOpenChange` are yours; the component holds no state, and `onOpenChange` says why the flag is closing. `FlagGroup` positions a stack of them, and `useFlagQueue` keeps the newest on screen while older ones wait their turn.
   - For something the user must read or act on in the page flow, use `SectionMessage`.
   - For a decision that blocks the task until answered, use `Modal`.
   - For help attached to a specific control, use `Tooltip` or `Popup`.
@@ -54,7 +54,7 @@ authored half, counted rather than assumed.
 | [NotificationItem](NotificationItem/index.md) | 13 | ✅ | ✅ | ✅ |
 | [SectionMessage](SectionMessage/index.md) | 10 | ✅ | ✅ | ✅ |
 | [Spotlight](Spotlight/index.md) | 12 | ✅ | ✅ | ✅ |
-| [Tooltip](Tooltip/index.md) | 9 | ✅ | ✅ | ✅ |
+| [Tooltip](Tooltip/index.md) | 10 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 9/9 (100%) · Correct/incorrect 9/9 (100%) · Accessibility 9/9 (100%)
 

@@ -14,7 +14,7 @@ Also asked as: hover hint, hover text, hint.
 
 **Source:** `design-system/src/components/messaging/Tooltip/Tooltip.jsx`
 
-**Stories:** `design-system/src/components/messaging/Tooltip/Tooltip.stories.jsx` — Placements, Interactive, Overview, Rest, Hovered, Pressed, Focused, Disabled, ShowHandedBack, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, Overflow, MotionOpenClose, MotionReduced, SayWhatControlDoes, KeepToOneLine, InteractiveContentInPopup
+**Stories:** `design-system/src/components/messaging/Tooltip/Tooltip.stories.jsx` — Placements, Interactive, Overview, Rest, Hovered, Pressed, Focused, Disabled, ShowHandedBack, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, Overflow, MotionOpenClose, MotionReduced, SayWhatControlDoes, Toggletip, KeepToOneLine, InteractiveContentInPopup
 
 **Storybook page:** `design-system/src/components/messaging/Tooltip/Tooltip.mdx`
 
@@ -106,7 +106,12 @@ Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip
   it. That is a description, which is why an `IconButton` still needs its own
   `label`.
 - **Touch has no hover.** On a touch device the tooltip is absent, so never let
-  it carry the only copy of anything.
+  it carry the only copy of anything. A toggletip (below) opens on a press, so
+  a tablet shows it.
+- **The trigger is named.** ui-sdk warns when a trigger has no role or name: a
+  plain `<span>` or `<div>` is never named by the text inside it, so a screen
+  reader is told of no tip. Put the tooltip on the control, or on the `Icon`
+  with its `label`, not on a wrapper around them.
 - **No Escape or focus stop.** There is no way to move focus into the tooltip,
   so its content must stay non-interactive.
 
@@ -122,6 +127,22 @@ Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip
 // Correct — name the control, then describe it.
 <Tooltip text="Moves this session out of the active list">
   <IconButton appearance="primary" icon="box-archive" label="Archive session" />
+</Tooltip>
+```
+
+### Text or a tag that says more is a toggletip.
+
+```jsx
+// Incorrect — a span that takes focus has no role, so a screen reader reads
+// neither its name nor the tip.
+<Tooltip text="No need to call off. It does not count against you.">
+  <span tabIndex={0}><StatusTag>Canceled by the school</StatusTag></span>
+</Tooltip>
+
+// Correct — toggleable draws a button around the tag that keeps its look. Its
+// press only shows the tip, and reaches no row or card around it.
+<Tooltip text="No need to call off. It does not count against you." toggleable>
+  <StatusTag>Canceled by the school</StatusTag>
 </Tooltip>
 ```
 
@@ -194,6 +215,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | `open` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |
 | `delayShow` | number | `600` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. |
 | `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |
+| `toggleable` | bool | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. |
 
 ## Variants
 
@@ -208,7 +230,7 @@ States: `open`.
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-neutral-bold` · `--ds-text-inverse` · `--layer-tooltip` · `--pad-x-sm` · `--plus-overlay-origin` · `--radius-control-sm` · `--tooltip-max-width` · `--tooltip-pad-y` · `--transform-origin`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-neutral-bold` · `--ds-text-inverse` · `--pad-x-sm` · `--plus-overlay-origin` · `--radius-control-sm` · `--tooltip-max-width` · `--tooltip-pad-y` · `--transform-origin`
 
 From `design-system/src/components/messaging/Tooltip/Tooltip.scss`. Override these through the token layer, never with a literal.
 

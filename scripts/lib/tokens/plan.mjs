@@ -548,12 +548,9 @@ export const TOKEN_LADDER = [
   { tier: 'layers', group: 'Layer', new: '--layer-card', old: '--layout-z-index-card', ref: '100', use: 'Stacking order of a card raised above page content, such as a sticky table part.' },
   { tier: 'layers', group: 'Layer', new: '--layer-navigation', old: '--layout-z-index-navigation', ref: '200', use: 'Stacking order of the Frame\'s Sidebar and Panel.' },
   { tier: 'layers', group: 'Layer', new: '--layer-dialog', old: '--layout-z-index-dialog', ref: '300', use: 'Stacking order of a non-modal dialog over the page, below popups.' },
-  { tier: 'layers', group: 'Layer', new: '--layer-popup', old: '--layout-z-index-popup', ref: '400', use: 'Stacking order of a Popup, DropdownMenu or listbox.' },
-  { tier: 'layers', group: 'Layer', new: '--layer-blanket', old: '--layout-z-index-scrim', ref: '500', note: "the Blanket's z-index; the old declaration's value, written directly so this file carries no old-language word", use: 'Stacking order of the Blanket behind a Modal.' },
-  { tier: 'layers', group: 'Layer', new: '--layer-modal', old: '--layout-z-index-modal', ref: '510', use: 'Stacking order of a Modal, above its Blanket.' },
-  { tier: 'layers', group: 'Layer', new: '--layer-flag', old: '--layout-z-index-flag', ref: '600', use: 'Stacking order of a Flag, above any Modal.' },
-  { tier: 'layers', group: 'Layer', new: '--layer-spotlight', old: '--layout-z-index-spotlight', ref: '700', use: 'Stacking order of a Spotlight, above Flags.' },
-  { tier: 'layers', group: 'Layer', new: '--layer-tooltip', old: '--layout-z-index-tooltip', ref: '800', use: 'Stacking order of a Tooltip, above everything else.' },
+  { tier: 'layers', group: 'Layer', new: '--layer-popup', old: '--layout-z-index-popup', ref: '400', use: 'Stacking order of a popup held inside a container, and of a chart tooltip.' },
+  { tier: 'layers', group: 'Layer', new: '--layer-blanket', old: '--layout-z-index-scrim', ref: '500', note: "the Blanket's z-index; the old declaration's value, written directly so this file carries no old-language word", use: 'Stacking order of a Modal placed inside part of the page.' },
+  { tier: 'layers', group: 'Layer', new: '--layer-flag', old: '--layout-z-index-flag', ref: '600', use: 'Stacking order of a Flag group placed inside part of the page.' },
 ];
 
 /**
@@ -647,6 +644,13 @@ export const RETIRED_NO_STEP = new Set([
   '--card-max-height-lg',
   /* Date and time sections use --stack-xl. The old 10px gap has no role token. */
   '--date-time-picker-section-gap',
+  /* Modals, Spotlights and Tooltips open in the browser's top layer, where no z-index counts */
+  '--layer-modal',
+  '--layer-spotlight',
+  '--layer-tooltip',
+  '--layout-z-index-modal',
+  '--layout-z-index-spotlight',
+  '--layout-z-index-tooltip',
 ]);
 
 /** Retired name -> its replacement: the explicit table above, then each ladder row's `old` (first row wins). */

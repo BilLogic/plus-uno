@@ -150,9 +150,8 @@ export const Stack = {
         await expect([...root.querySelectorAll('[data-legend]')].map((li) => li.dataset.legend)).toEqual(['tooltip', 'modal', 'blanket', 'popup', 'card', 'page', 'frame']);
 
         const legend = within(root.querySelector('[data-testid="stack-legend"]'));
-        await waitFor(() => expect(legend.getByText(/--layer-modal \d+/)).toBeInTheDocument());
+        await expect(legend.getAllByText('top layer'), 'Popup, Blanket, Modal and Tooltip').toHaveLength(4);
         await expect(legend.getByText('Blanket')).toBeInTheDocument();
-        await waitFor(() => expect(legend.getByText(/--layer-tooltip \d+/)).toBeInTheDocument());
         await expect(legend.getAllByRole('listitem')).toHaveLength(7);
         // Each label names its shadow; the Tooltip has none.
         await expect(legend.getByText('--ds-shadow-blocking', { selector: '[data-legend="modal"] span' })).toBeInTheDocument();
@@ -295,7 +294,7 @@ export const Layers = {
         // A plain table, highest layer first: token, z-index, what sits there.
         await expect(canvasElement.querySelector('table')).not.toBeNull();
         const values = [...canvasElement.querySelectorAll('tbody tr td:nth-child(2)')].map((n) => Number(n.textContent));
-        await waitFor(() => expect(values.length).toBe(9));
+        await waitFor(() => expect(values.length).toBe(6));
         for (let i = 1; i < values.length; i += 1) await expect(values[i]).toBeLessThan(values[i - 1]);
         const dialogRow = canvasElement.querySelector('[data-layer="--layer-dialog"]');
         await expect(dialogRow).not.toBeNull();
@@ -407,7 +406,7 @@ export const ModalOnBlanket = {
             body="Move Thursday’s session with Ana Ruiz to 4:30 PM?"
             primaryButton={{ text: 'Move session', onClick: () => {} }}
             secondaryButton={{ text: 'Cancel', onClick: () => {} }}
-            onClose={() => {}}
+            onOpenChange={() => {}}
         />
     ),
     play: async ({ canvasElement }) => {
@@ -715,7 +714,7 @@ export const BlockingOnBlanket = {
     render: () => (
         <DoDont>
             <Do caption="The Modal on the Blanket takes the blocking shadow.">
-                <Modal inline="static" open screenWidth={360} screenHeight={300} width={280} title="Move session" body="To 4:30 PM?" primaryButton={{ text: 'Move', onClick: () => {} }} onClose={() => {}} />
+                <Modal inline="static" open screenWidth={360} screenHeight={300} width={280} title="Move session" body="To 4:30 PM?" primaryButton={{ text: 'Move', onClick: () => {} }} onOpenChange={() => {}} />
             </Do>
             <Dont caption="A Panel with the blocking shadow and no Blanket: if it needs full attention, make it a Modal.">
                 <BlockingPanelDontFigure />

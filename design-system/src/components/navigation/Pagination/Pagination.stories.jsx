@@ -3,6 +3,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectInk, expectInsetRing } from '@/storybook-docs/lib/navigation-states.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
+import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import Pagination from './Pagination';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 
@@ -383,5 +384,37 @@ export const StepsInPlace = {
             await userEvent.click(pageOf(canvasElement, name));
             await expect({ previous: left('Previous'), next: left('Next') }, `after ${name}`).toEqual(start);
         }
+    },
+};
+
+/** Below 768 the row reads Previous, "Page 1 of 120" and Next. It fits a phone, and Next holds its place when the number gains a digit. */
+export const PhoneWidth = {
+    render: () => <StepThrough />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const canvas = within(canvasElement);
+        const box = (name) => pageOf(canvasElement, name).getBoundingClientRect();
+        for (const width of [320, 375, 767]) {
+            await withTestViewport(width, 800, async () => {
+                while (!pageOf(canvasElement, 'Previous').ariaDisabled) await userEvent.click(pageOf(canvasElement, 'Previous'));
+                await expect(canvas.getAllByRole('button')).toHaveLength(2);
+                await expect(document.documentElement.scrollWidth, `no sideways scroll at ${width}`).toBeLessThanOrEqual(width);
+                const words = document.createRange();
+                words.selectNodeContents(canvas.getByText('Page 1 of 120'));
+                const middle = ({ top, bottom }) => (top + bottom) / 2;
+                await expect(Math.abs(middle(words.getBoundingClientRect()) - middle(box('Next'))), 'the words sit in the middle of the row').toBeLessThanOrEqual(1);
+                const start = { previous: box('Previous').left, next: box('Next').left };
+                await expect(box('Next').right, `Next is on screen at ${width}`).toBeLessThanOrEqual(width);
+                for (let page = 2; page <= 11; page += 1) {
+                    await userEvent.click(pageOf(canvasElement, 'Next'));
+                    await expect(canvas.getByText(`Page ${page} of 120`)).toBeVisible();
+                    await expect({ previous: box('Previous').left, next: box('Next').left }, `page ${page} at ${width}`).toEqual(start);
+                }
+                await expectInsetRing(canvasElement, pageOf(canvasElement, 'Next'), 'Next');
+            });
+        }
+        await withTestViewport(768, 1024, async () => {
+            await expect(canvas.getByRole('button', { name: 'Page 11' }), 'the numbers are back at 768').toHaveAttribute('aria-current', 'page');
+        });
     },
 };

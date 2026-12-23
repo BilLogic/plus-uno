@@ -8,7 +8,7 @@ export default {
     title: 'Components/Text and data display/Carousel',
     component: Carousel,
     tags: ['!dev', '!autodocs'],
-    args: { onPageChange: fn(), onSlideChange: fn() },
+    args: { onPageChange: fn() },
     parameters: {
         docs: {
             description: {
@@ -23,8 +23,6 @@ export default {
         page: { table: { disable: true } },
         defaultPage: { table: { disable: true } },
         onPageChange: { table: { disable: true } },
-        onSlideChange: { table: { disable: true } },
-        defaultIndex: { table: { disable: true } },
         'aria-label': { table: { disable: true } },
         'aria-labelledby': { table: { disable: true } },
         autoplay: { control: 'boolean', table: { category: 'Behavior' } },

@@ -22,6 +22,7 @@ import {
 import { AREAS, DEFAULT_FILTERS, SEVERITIES } from './fixtures.js';
 import './FlagsTable.scss';
 
+import { DescribedText } from '@/flows/shared/describedControls.jsx';
 /** The patterns this Part follows, declared for its agent view (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Common actions'];
 
@@ -107,14 +108,9 @@ const useOwnable = (value, defaultValue, onChange) => {
 
 /** A tag with a tip, reachable by keyboard: New on today's flags, +N more on a recording with several. The tip is read once, as the description. */
 const TipTag = ({ id, tip, appearance, children }) => (
-    <>
-        <Tooltip text={tip}>
-            <span tabIndex={0} aria-describedby={id}>
-                {appearance ? <StatusTag appearance={appearance}>{children}</StatusTag> : <span style={subtle}>{children}</span>}
-            </span>
-        </Tooltip>
-        <span id={id} hidden>{tip}</span>
-    </>
+    <DescribedText id={id} tip={tip}>
+        {appearance ? <StatusTag appearance={appearance}>{children}</StatusTag> : <span style={subtle}>{children}</span>}
+    </DescribedText>
 );
 
 TipTag.propTypes = {
@@ -370,7 +366,7 @@ const FlagsTable = ({
                             rowsPerPage={status === 'ready' ? ROWS_PER_PAGE : undefined}
                             totalRows={status === 'ready' ? list.length : undefined}
                             page={currentPage}
-                            onSetPage={setPage}
+                            onPageChange={setPage}
                             sortKey={sort.key}
                             sortOrder={sort.order}
                             onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}

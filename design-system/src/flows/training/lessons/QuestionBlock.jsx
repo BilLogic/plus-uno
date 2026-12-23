@@ -134,7 +134,7 @@ const QuestionBlock = ({
                     appearance="soft"
                     options={options}
                     value={answer || null}
-                    onChange={onChange}
+                    onValueChange={onChange}
                 />
 
                 {/* A wrong pick shows no line; the wrong-pick state is not drawn on any board. */}
@@ -162,7 +162,7 @@ const QuestionBlock = ({
     const isLocked = readOnly || ['reading', 'shown', 'rated'].includes(feedbackStatus);
     const isFailed = feedbackStatus === 'failed';
     const feedbackLeft = Math.max(0, feedbackMax - feedbackUsed);
-    const feedbackConfirm = `Uses one of the feedback turns on this answer and leaves ${Math.max(0, feedbackLeft - 1)} of ${feedbackMax}`;
+    const feedbackConfirm = `Uses one of the feedback turns on this answer\nLeaves ${Math.max(0, feedbackLeft - 1)} of ${feedbackMax} turns`;
 
     if (isLocked) {
         return (

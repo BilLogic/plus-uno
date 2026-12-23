@@ -1,8 +1,8 @@
 import React from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { probe, px } from '@/storybook-docs/lib/style-probes.js';
-import { Flag, FlagGroup, Button, Popup, Tooltip } from '@/components';
+import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Modal, Popup, Tooltip } from '@/components';
 /**
  * The Popup family: Popup, Flag and Tooltip. Menu's own behavior and size
  * cover lives on `DropdownMenu`'s own stories
@@ -113,62 +113,184 @@ PopupWidths.play = async ({ canvasElement }) => {
     ).toBe(4));
 };
 
+/** Whether `element`'s center is the topmost thing there. */
+const isOnTop = (element) => {
+    const box = element.getBoundingClientRect();
+    return element.contains(element.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+};
+
+/** A popup opens in the browser's top layer: no card clips it and no raised part of the page covers it. */
 export const PopupLayers = () => {
+    const [inPlace, setInPlace] = React.useState(null);
     const open = useOpenAfterMount();
+    const popup = { triggerType: 'manual', open, placement: 'bottom-start', children: 'Notes stay with the session.' };
     return (
-        <div style={{ minHeight: '200px', padding: '24px' }}>
-            <Popup
-                id="pf-popup-page"
-                triggerType="manual"
-                open={open}
-                placement="bottom-start"
-                title="On the page"
-                trigger={<Button>Page popup</Button>}
-            >
-                Notes stay with the session.
-            </Popup>
-            <div className="plus-modal-blanket" style={{ position: 'relative', display: 'block', zIndex: 'var(--layer-modal)' }}>
-                <Popup
-                    id="pf-popup-modal"
-                    triggerType="manual"
-                    open={open}
-                    placement="bottom-start"
-                    title="In a modal"
-                    trigger={<Button>Modal popup</Button>}
-                >
-                    Notes stay with the session.
-                </Popup>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', padding: '16px' }}>
+            <div style={{ position: 'relative', overflow: 'hidden', height: '48px', transform: 'translateX(0)' }}>
+                <Popup {...popup} id="pf-popup-page" title="In a clipped card" trigger={<Button>Page popup</Button>} />
             </div>
+            <div ref={setInPlace} style={{ position: 'relative' }}>
+                {inPlace && <Popup {...popup} id="pf-popup-in-place" container={inPlace} title="In a picture" trigger={<Button>In place</Button>} />}
+            </div>
+            <div data-testid="raised" style={{ gridColumn: '1 / -1', position: 'relative', zIndex: 9999, height: '160px', background: 'var(--ds-surface-sunken)' }} />
         </div>
     );
 };
 
 PopupLayers.play = async ({ canvasElement }) => {
     const doc = documentOf(canvasElement);
-    const [page, inModal] = await waitFor(() => {
-        const nodes = ['pf-popup-page', 'pf-popup-modal'].map((id) => doc.getElementById(id));
+    const [page, inPlace] = await waitFor(() => {
+        const nodes = ['pf-popup-page', 'pf-popup-in-place'].map((id) => doc.getElementById(id));
         if (nodes.some((n) => !n)) throw new Error('not open');
         return nodes;
     });
-    const z = (token) => probe(canvasElement, 'zIndex', `var(${token})`, { position: 'relative' });
-    // On the popup layer (400) from the page, not above toasts.
-    await expect(getComputedStyle(page).position, 'the layer sits on a positioned element').not.toBe('static');
-    await expect(getComputedStyle(page).zIndex, 'popup layer').toBe(z('--layer-popup'));
-    // The browser's own top layer would put it above every modal, whatever its z-index.
-    await expect([page, inModal].some((node) => node.matches(':popover-open')), 'out of the top layer').toBe(false);
-    // Opened from a modal it mounts in the modal's blanket and so rides its layer (510).
-    await expect(inModal.closest('.plus-modal-blanket'), 'mounted in the modal').not.toBeNull();
-    await expect(getComputedStyle(inModal.closest('.plus-modal-blanket')).zIndex, 'modal layer').toBe(z('--layer-modal'));
-    await expect(getComputedStyle(inModal).zIndex, 'popup layer inside the modal').toBe(z('--layer-modal'));
-    // At 400 it would sit behind the dialog, so the layer holds whichever stylesheet loads last.
-    const loadedLast = doc.createElement('style');
-    loadedLast.textContent = '.plus-popup { z-index: var(--layer-popup); }';
-    doc.head.append(loadedLast);
-    try {
-        await expect(getComputedStyle(inModal).zIndex, 'popup styles loaded after the modal’s').toBe(z('--layer-modal'));
-        await expect(getComputedStyle(page).zIndex, 'the page popup keeps its own layer').toBe(z('--layer-popup'));
-    } finally {
-        loadedLast.remove();
+    await expect(page.matches(':popover-open'), 'in the top layer').toBe(true);
+    await waitFor(() => expect(isOnTop(page), 'over the page, not clipped').toBe(true));
+    // Given a container, it is part of a picture and stays in it.
+    await expect(inPlace.matches(':popover-open'), 'in its container').toBe(false);
+    await expect(getComputedStyle(inPlace).zIndex).toBe(probe(canvasElement, 'zIndex', 'var(--layer-popup)', { position: 'relative' }));
+};
+
+const NestedLayersHost = () => {
+    const [open, setOpen] = React.useState(false);
+    return (
+        <>
+            <Button onClick={() => setOpen(true)}>Open session</Button>
+            <Modal open={open} title="Session" showBottomButtons={false} onOpenChange={setOpen}>
+                <p>Thursday at 4:30 PM</p>
+                <Popup placement="bottom-start" title="Details" trigger={<Button>Details</Button>}>
+                    <DropdownMenu trigger={<Button>Actions</Button>}>
+                        <ButtonItem>Edit session</ButtonItem>
+                    </DropdownMenu>
+                </Popup>
+            </Modal>
+        </>
+    );
+};
+
+/** Escape and a press outside each close the last layer opened, and focus goes back to what opened it. */
+export const NestedLayersCloseInOrder = () => <NestedLayersHost />;
+
+NestedLayersCloseInOrder.play = async ({ canvasElement }) => {
+    const page = within(documentOf(canvasElement).body);
+    const button = (name) => page.getByRole('button', { name });
+    const openMenu = async () => {
+        await userEvent.click(button('Actions'));
+        return page.findByRole('menuitem', { name: 'Edit session' });
+    };
+    await userEvent.click(button('Open session'));
+    await page.findByRole('dialog', { name: 'Session' });
+    await userEvent.click(button('Details'));
+    const popup = await page.findByRole('dialog', { name: 'Details' });
+    await waitFor(async () => expect(isOnTop(await openMenu())).toBe(true));
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('menuitem')).toBeNull());
+    await expect(popup).toBeVisible();
+    await waitFor(() => expect(button('Actions')).toHaveFocus());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(popup).not.toBeInTheDocument());
+    await expect(page.getByRole('dialog', { name: 'Session' })).toBeVisible();
+    await waitFor(() => expect(button('Details')).toHaveFocus());
+
+    // A press on the popup closes the menu; one on the Modal closes the popup; one on the Blanket closes the Modal.
+    await userEvent.click(button('Details'));
+    await openMenu();
+    await userEvent.click(page.getByText('Details', { selector: '.plus-popup-title' }));
+    await waitFor(() => expect(page.queryByRole('menuitem')).toBeNull());
+    await expect(page.getByRole('dialog', { name: 'Details' })).toBeVisible();
+    await userEvent.click(page.getByText('Thursday at 4:30 PM'));
+    await waitFor(() => expect(page.queryByRole('dialog', { name: 'Details' })).toBeNull());
+    await userEvent.click(page.getByRole('dialog', { name: 'Session' }).closest('.plus-modal-blanket'));
+    await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(button('Open session')).toHaveFocus());
+};
+
+const FlagUnderModalHost = () => {
+    const [open, setOpen] = React.useState(false);
+    const [shown, setShown] = React.useState(true);
+    return (
+        <>
+            <Button onClick={() => setOpen(true)}>Open session</Button>
+            <FlagGroup>
+                <Flag
+                    title="Note deleted"
+                    timer
+                    delay={60000}
+                    sound={false}
+                    open={shown}
+                    onOpenChange={setShown}
+                    actions={[{ text: 'Undo', onClick: () => setShown(false) }]}
+                >
+                    <Tooltip text="Thursday at 4:30 PM" placement="bottom"><Button spacing="compact">Session</Button></Tooltip>
+                </Flag>
+            </FlagGroup>
+            <Modal open={open} title="Session" showBottomButtons={false} onOpenChange={setOpen}>Thursday at 4:30 PM</Modal>
+        </>
+    );
+};
+
+/** A Flag that was there first stays above a Modal, keeps counting, and shows its own tooltip above itself. */
+export const FlagStaysAboveAModal = () => <FlagUnderModalHost />;
+
+FlagStaysAboveAModal.play = async ({ canvasElement }) => {
+    const page = within(documentOf(canvasElement).body);
+    const title = await page.findByText('Note deleted');
+    await waitFor(() => expect(isOnTop(title)).toBe(true));
+    const bar = title.closest('.plus-flag').querySelector('.plus-flag-timer');
+    const countdown = bar.getAnimations({ subtree: true }).find((each) => each.effect.getComputedTiming().duration >= 60000);
+    const before = countdown.currentTime;
+    await userEvent.click(page.getByRole('button', { name: 'Open session' }));
+    const modal = await page.findByRole('dialog', { name: 'Session' });
+    await waitFor(() => expect(isOnTop(title), 'above the Blanket').toBe(true));
+    await expect(countdown.playState !== 'idle' && countdown.currentTime >= before, 'the countdown goes on').toBe(true);
+
+    await userEvent.hover(page.getByRole('button', { name: 'Session' }));
+    const tooltip = await page.findByRole('tooltip', undefined, { timeout: 2000 });
+    await waitFor(() => expect(isOnTop(tooltip), 'its tooltip is above it').toBe(true));
+    await userEvent.click(page.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(title).not.toBeInTheDocument());
+    await expect(modal, 'pressing the Flag leaves the Modal').toBeVisible();
+};
+
+/** An agent's question over a page with a popup open: the question is on top, and the popup is still there after it. */
+export const QuestionOverAPopup = () => {
+    const open = useOpenAfterMount();
+    return (
+        <div style={{ padding: '16px 16px 200px' }}>
+            <Popup id="pf-popup-asked" triggerType="manual" rootClose open={open} placement="bottom-start" title="Draft" trigger={<Button>Draft</Button>}>
+                <Button>Send note</Button>
+            </Popup>
+        </div>
+    );
+};
+
+QuestionOverAPopup.play = async ({ canvasElement }) => {
+    const page = within(documentOf(canvasElement).body);
+    const popup = await page.findByRole('dialog', { name: 'Draft' });
+    const answer = askPerson({ label: 'Send note', action: 'press', confirm: 'Sends the note to Ana' }, new AbortController().signal);
+    const question = await page.findByRole('alertdialog');
+    await waitFor(() => expect(isOnTop(question)).toBe(true));
+    await expect(documentOf(canvasElement).querySelectorAll('.plus-modal-blanket')).toHaveLength(1);
+    await userEvent.keyboard('{Escape}');
+    await expect(await answer).toBe(false);
+    await waitFor(() => expect(page.queryByRole('alertdialog')).toBeNull());
+    await expect(popup, 'Escape closed only the question').toBeVisible();
+};
+
+/** Only a group held to the screen opens over the page. One held to a parent, and a Flag on its own, stay where they are. */
+export const FlagsInThePage = () => (
+    <div style={{ position: 'relative', minHeight: '240px' }}>
+        <FlagGroup containerPosition="absolute"><Flag title="Held to a parent" autohide={false} sound={false} /></FlagGroup>
+        <Flag title="On its own" autohide={false} sound={false} />
+    </div>
+);
+
+FlagsInThePage.play = async ({ canvas }) => {
+    for (const title of ['Held to a parent', 'On its own']) {
+        const text = await canvas.findByText(title);
+        await expect(text.closest(':popover-open'), title).toBeNull();
+        await waitFor(() => expect(text).toBeVisible());
     }
 };
 

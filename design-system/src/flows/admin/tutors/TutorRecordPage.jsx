@@ -436,7 +436,7 @@ export const TutorRecordPageBody = ({
                         appearance="normal"
                         icon={<Icon name="circle-check" color="success" />}
                         title="Profile saved"
-                        onDismiss={handleDismissFlag}
+                        onOpenChange={(open) => !open && handleDismissFlag()}
                     >
                         {flagMessage}
                     </Flag>
@@ -554,7 +554,7 @@ export const TutorRecordPageBody = ({
                                                                     text={hasSaveFailed ? 'Try again' : 'Save and update'}
                                                                     onClick={handleSaveProfile}
                                                                     isLoading={isSaving}
-                                                                    data-agent-confirm={`Changes ${tutor.name}’s profile and updates ${changedCount || 'no'} ${changedCount === 1 ? 'field' : 'fields'}`}
+                                                                    data-agent-confirm={`Changes ${tutor.name}’s profile\n${changedCount ? `Updates ${changedCount} ${changedCount === 1 ? 'field' : 'fields'}` : 'No field is edited yet'}`}
                                                                 />
                                                                 <Button
                                                                     appearance="default"
@@ -713,7 +713,7 @@ export const TutorRecordPageBody = ({
                         inline
                         width="6-col"
                         title={`Remove ${tutor.name} from PLUS?`}
-                        onClose={handleKeepTutor}
+                        onOpenChange={(open) => !open && handleKeepTutor()}
                         showCloseButton
                         footer={(
                             <FooterActions>
@@ -727,7 +727,7 @@ export const TutorRecordPageBody = ({
                                     text={isRemoveFailed ? 'Try again' : 'Remove tutor'}
                                     onClick={handleConfirmRemove}
                                     isLoading={isRemoving}
-                                    data-agent-confirm={`Removes ${tutor.name} from PLUS and ${seatCount ? `gives ${seatCount} weekly ${seatCount === 1 ? 'seat' : 'seats'} to fill-ins` : 'leaves no weekly seats to fill'}`}
+                                    data-agent-confirm={`Removes ${tutor.name} from PLUS\n${seatCount ? `Gives ${seatCount} weekly ${seatCount === 1 ? 'seat' : 'seats'} to fill-ins` : 'Leaves no weekly seats to fill'}`}
                                 />
                             </FooterActions>
                         )}

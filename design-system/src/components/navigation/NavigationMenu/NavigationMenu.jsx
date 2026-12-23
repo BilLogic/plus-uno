@@ -277,7 +277,6 @@ const NavigationMenu = ({
     const layer = useLayer({
         placement: 'bottom-start',
         sideOffset: PANEL_OFFSET,
-        layer: '--layer-popup',
         open: current !== null && !collapsed,
         triggerNode: rootNode,
         anchor: anchorNode,

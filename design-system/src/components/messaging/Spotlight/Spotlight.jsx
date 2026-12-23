@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle } from '@ui-sdk/react/popover';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useLayer } from '@/lib/overlay';
+import { changeDetails, useLayer } from '@/lib/overlay';
 import { Button } from '../../buttons/Button/Button';
 import CloseButton from '../../buttons/CloseButton';
 import './Spotlight.scss';
@@ -91,7 +91,7 @@ export const Spotlight = ({
     primaryAction,
     secondaryAction,
     dismissible = true,
-    onDismiss,
+    onOpenChange,
     open = true,
     className,
 }) => {
@@ -105,9 +105,8 @@ export const Spotlight = ({
         anchor,
         sideOffset: 8,
         dismissible,
-        layer: '--layer-spotlight',
         open,
-        onOpenChange: (next) => { if (!next) onDismiss?.(); },
+        onOpenChange: (next, details) => { if (!next) onOpenChange?.(false, details); },
     });
 
     const dismissControl = dismissible && (
@@ -116,7 +115,7 @@ export const Spotlight = ({
             appearance="inverse"
             isTooltipDisabled
             className="plus-spotlight-dismiss-button"
-            onClick={onDismiss}
+            onClick={(event) => onOpenChange?.(false, changeDetails('close-press', event))}
         />
     );
 
@@ -160,7 +159,8 @@ Spotlight.propTypes = {
     primaryAction: PropTypes.node,
     secondaryAction: PropTypes.node,
     dismissible: PropTypes.bool,
-    onDismiss: PropTypes.func,
+    /** Called with `(open, details)` when the spotlight asks to close: its Dismiss button, Escape or a press outside. `open` is `false`; `details` holds the `reason` and the `event`. */
+    onOpenChange: PropTypes.func,
     /** Controls whether the spotlight is open. */
     open: PropTypes.bool,
     className: PropTypes.string,

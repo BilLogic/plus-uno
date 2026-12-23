@@ -190,7 +190,7 @@ export const OneTabSystem = () => {
                         label: 'Status',
                         text: STATUS_OPTIONS.find((option) => option.value === status).label,
                         menu: (trigger) => (
-                            <PopupSelect label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} isSearchable={false} placement="bottom-start" trigger={trigger} />
+                            <PopupSelect label="Status" options={STATUS_OPTIONS} value={status} onValueChange={setStatus} isSearchable={false} placement="bottom-start" trigger={trigger} />
                         ),
                     }]}
                 >

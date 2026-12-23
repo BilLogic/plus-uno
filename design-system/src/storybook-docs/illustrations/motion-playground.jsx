@@ -149,14 +149,14 @@ export const SpringPlayground = ({ reduced: forcedReduced }) => {
           orientation="inline"
           options={TOKENS}
           value={token}
-          onChange={(v) => reset(() => setToken(v))}
+          onValueChange={(v) => reset(() => setToken(v))}
         />
         <RadioGroup
           legend="Mode"
           orientation="inline"
           options={MODES}
           value={mode}
-          onChange={(v) => reset(() => setMode(v))}
+          onValueChange={(v) => reset(() => setMode(v))}
         />
         <Range
           label="Stiffness"
@@ -164,7 +164,7 @@ export const SpringPlayground = ({ reduced: forcedReduced }) => {
           max={3000}
           step={10}
           value={stiffness ?? base.stiffness}
-          onChange={(v) => setStiffness(v)}
+          onValueChange={(v) => setStiffness(v)}
         />
         <Range
           label="Damping ratio"
@@ -172,14 +172,14 @@ export const SpringPlayground = ({ reduced: forcedReduced }) => {
           max={1.2}
           step={0.05}
           value={ratio ?? ratioOf(base)}
-          onChange={(v) => setRatio(round2(v))}
+          onValueChange={(v) => setRatio(round2(v))}
         />
         <RadioGroup
           legend="Playback speed"
           orientation="inline"
           options={SPEED_OPTIONS}
           value={String(speed)}
-          onChange={(v) => setSpeed(Number(v))}
+          onValueChange={(v) => setSpeed(Number(v))}
         />
         <div style={{ display: 'flex', gap: 'var(--inline-xl)', alignItems: 'center' }}>
           <Button appearance="primary" onClick={play}>

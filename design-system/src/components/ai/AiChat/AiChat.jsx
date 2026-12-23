@@ -7,7 +7,7 @@ import {
     ScrollArea, ScrollAreaContent, ScrollAreaViewport, createScrollAreaController,
 } from '@ui-sdk/react/scroll-area';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { getOverlayPortalRoot, pageLayerProps, useSurfaceLayer } from '@/lib/overlay';
+import { getOverlayPortalRoot, useSurfaceLayer } from '@/lib/overlay';
 import {
     AiIcon,
     AiMessage,
@@ -131,7 +131,7 @@ const ChatSurface = ({ presentation }) => {
     const inPanel = presentation === 'panel';
     const actions = (
         <>
-            <IconButton icon="eraser" label="Clear chat" spacing="compact" appearance="subtle" disabled={messages.length === 0} onClick={clear} data-agent-confirm={`Clears ${messages.length === 1 ? 'its one message' : `all ${messages.length} messages`}, which can’t be undone`} />
+            <IconButton icon="eraser" label="Clear chat" spacing="compact" appearance="subtle" disabled={messages.length === 0} onClick={clear} data-agent-confirm={`Clears ${messages.length === 1 ? 'the only message' : `all ${messages.length} messages`}\nYou can’t undo this`} />
             <IconButton
                 icon={inPanel ? 'window-restore' : 'table-columns'}
                 label={inPanel ? 'Move to popup' : 'Move to Panel'}
@@ -219,7 +219,7 @@ const ChatSurface = ({ presentation }) => {
                         label={`Message to ${title}`}
                         placeholder={placeholder}
                         value={draft}
-                        onChange={(event) => setDraft(event.target.value)}
+                        onValueChange={(text) => setDraft(text)}
                         skills={skills}
                         mentions={mentions}
                         onSubmit={(text, extra) => { setDraft(''); send(text, extra?.skill); }}
@@ -259,7 +259,7 @@ const ChatLayer = ({ open, onClose, presentation }) => {
     return (
         <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }} modal={fullscreen} container={fullscreen ? getOverlayPortalRoot() : undefined}>
             <DialogContent
-                {...(fullscreen ? pageLayerProps('--layer-dialog') : { inline: true })}
+                inline={!fullscreen}
                 ref={setNode}
                 className={fullscreen ? 'plus-ai-chat__fullscreen' : 'plus-ai-chat__floating'}
                 aria-label={title}

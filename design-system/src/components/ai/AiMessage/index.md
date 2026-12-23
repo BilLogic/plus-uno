@@ -165,7 +165,7 @@ Events: `onFeedback`.
 
 ## Tokens touched
 
-`--ai-message-caret-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--code-default` · `--ds-background-neutral` · `--ds-icon` · `--ds-icon-discovery` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-md` · `--inline-sm` · `--pad-x-lg` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-ai-message-caret` · `--radius-md` · `--radius-sm` · `--stack-md` · `--stack-sm`
+`--ai-message-caret-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--code-default` · `--ds-background-neutral` · `--ds-icon` · `--ds-icon-discovery` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-md` · `--pad-x-lg` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-ai-message-caret` · `--radius-md` · `--radius-sm` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/AiMessage/AiMessage.scss`. Override these through the token layer, never with a literal.
 

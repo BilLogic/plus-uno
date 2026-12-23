@@ -121,7 +121,7 @@ A title that names the event and one line for the next step. A `FlagGroup` stack
 
 **Checked:** Review
 
-An archive or a delete confirms with a Flag that has `timer` and Undo as its first action, instead of a confirmation dialog first. The change commits in `onDismiss`, once. Pressing Undo replaces the Flag with a plain "restored" Flag. Hovering or focusing the Flag pauses the countdown, so reading it never costs the chance to undo.
+An archive or a delete confirms with a Flag that has `timer` and Undo as its first action, instead of a confirmation dialog first. The change commits in `onOpenChange`, once. Pressing Undo replaces the Flag with a plain "restored" Flag. Hovering or focusing the Flag pauses the countdown, so reading it never costs the chance to undo.
 
 ### Put nothing important only in a Flag. {#put-nothing-important-only-in-a-flag}
 
@@ -185,7 +185,7 @@ function NotificationExample() {
         <>
             <Button text="Log session" appearance="primary" onClick={() => setLogged(true)} />
             <FlagGroup>
-                <Flag icon="circle-check" title="Session logged" open={logged} onDismiss={() => setLogged(false)}>
+                <Flag icon="circle-check" title="Session logged" open={logged} onOpenChange={(open) => !open && setLogged(false)}>
                     Maya's supervisor will see it Friday.
                 </Flag>
             </FlagGroup>

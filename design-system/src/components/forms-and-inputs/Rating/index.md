@@ -2,7 +2,7 @@
 
 # Rating
 
-Rating — one score out of five, in two types: icons with an optional comments label under them, or icons with a number above each. Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab stop, arrow keys that move the value and stop at the ends, and hidden inputs that send it with its form under `name`. Each radio lies unseen over its star; the star itself is a span that draws the circle and the icon. The label is a `span` with an id, since there is no single control for a `<label for>` to point at, and `id` lands on the group.
+Rating — one score out of five, in two types: icons with an optional comments label under them, or icons with a number above each. Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab stop, arrow keys that move the value and stop at the ends, and hidden inputs that send it with its form under `name`. Each radio lies unseen over its star; the star itself is a span that draws the circle and the icon. The label names the group, which `id` lands on, and a press on it focuses the chosen star, or the first.
 
 Also asked as: stars, score.
 
@@ -89,7 +89,7 @@ Don't: Without a label the row falls back to the generic name "Rating". `comment
 - **One tab stop, arrow keys within it.** Tab reaches the group once, landing on the checked item, or the first when nothing is checked; Left/Right and Up/Down move the value and stop at 1 and 5. Space sets the focused item.
 - **Moving the selection is changing it.** An arrow key calls `onValueChange`, so a keyboard user cannot browse the scale without setting it. That is the usual radio-group behavior.
 - **Disabled stays announced.** The items keep their role, label and `aria-checked` and take `aria-disabled`, and drop out of the tab order.
-- **The label is a `span`, deliberately.** There is no form control for a `label` element to point at, so the label has an id and the row is named by `aria-labelledby`.
+- **The label names the row** through `aria-labelledby`. Pressing it focuses the chosen star, or the first when none is chosen, and scores nothing.
 - **`required` sets `aria-required` on the radiogroup.** Pair it with `labelMarker="required"` only when required fields are the minority in the form.
 
 ## Related
@@ -154,7 +154,6 @@ The selected fill is the bold brand step because an item is a small filled contr
 | `commentsLabel` | node | `'Comments'` | Text under the stars in the `comments` type. Defaults to "Comments". |
 | `disabled` | bool | `false` | Disables every icon so no rating can be picked. |
 | `onValueChange` | func | — | Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. |
-| `onChange` | func | — | Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`. |
 | `className` | string | `''` | Extra class on the wrapper around the label and stars. |
 | `style` | object | — | Inline style on the wrapper around the label and stars. |
 | `icon` | enum | `'star'` | The glyph used for every choice: `star` (default) or `thumbs-up`. |
@@ -171,9 +170,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/rating`. Composes: `Icon`.
+ui-sdk: `react/field`, `react/label`, `react/rating`. Composes: `Icon`.
 States: `required`, `disabled`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

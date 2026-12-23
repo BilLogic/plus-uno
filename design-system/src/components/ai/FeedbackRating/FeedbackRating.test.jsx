@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { heard } from '@/lib/heard';
@@ -30,6 +31,25 @@ describe('FeedbackRating', () => {
         fireEvent.click(button('Inaccurate'));
         expect(onFeedback).toHaveBeenLastCalledWith({ rating: null });
         expect(button('Inaccurate')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('is one tab stop, and arrow keys move between the ratings without choosing one', async () => {
+        const user = userEvent.setup();
+        const onFeedback = vi.fn();
+        render(<><FeedbackRating onFeedback={onFeedback} /><button type="button">Next</button></>);
+        await user.tab();
+        expect(button('Helpful')).toHaveFocus();
+        await user.keyboard('{ArrowRight}');
+        expect(button('Not helpful')).toHaveFocus();
+        await user.keyboard('{ArrowLeft}{ArrowLeft}');
+        expect(button('Inaccurate')).toHaveFocus();
+        expect(onFeedback).not.toHaveBeenCalled();
+        await user.tab();
+        expect(button('Next')).toHaveFocus();
+        await user.tab({ shift: true });
+        await user.keyboard(' ');
+        expect(onFeedback).toHaveBeenCalledTimes(1);
+        expect(onFeedback).toHaveBeenLastCalledWith({ rating: 'inaccurate' });
     });
 
     it('opens no follow-up for Helpful', () => {
@@ -104,12 +124,13 @@ describe('FeedbackRating for an agent', () => {
         const agent = createAgent();
         const onFeedback = vi.fn();
         render(<FeedbackRating defaultValue="helpful" onFeedback={onFeedback} />);
-        const entry = agent.snapshot().find((item) => item.component === 'feedback-rating');
-        expect(entry).toMatchObject({ label: 'Rate this item', rating: 'helpful', asking: false });
-        expect(entry.actions).toContain('setRating');
-        expect(entry.confirm).toBe('Rates this item in your name and replaces any rating you gave it');
+        const [entry, ...others] = agent.snapshot().filter((item) => item.label === 'Rate this item');
+        expect(others).toEqual([]);
+        expect(entry).toMatchObject({ value: ['helpful'] });
+        expect(entry.actions).toContain('setValue');
+        expect(entry.confirm).toBe('Rates this item in your name\nReplaces any rating you gave it');
 
-        const refused = await agent.act({ steps: [{ ref: entry.ref, action: 'setRating', args: ['inaccurate'] }] });
+        const refused = await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: [['inaccurate']] }] });
         expect(refused.ok).toBe(false);
         expect(JSON.stringify(refused)).toContain('Needs a person');
         expect(onFeedback).not.toHaveBeenCalled();
@@ -122,9 +143,9 @@ describe('FeedbackRating for an agent', () => {
         fireEvent.click(button('Not helpful'));
         onFeedback.mockClear();
         const find = (test) => agent.snapshot().find(test);
-        expect(find((item) => item.actions?.includes('setValue')).confirm).toBeUndefined();
+        expect(find((item) => item.component === 'textarea').confirm).toBeUndefined();
         const send = find((item) => item.label === 'Send');
-        expect(send.confirm).toBe('Sends the comment and attaches your Not helpful rating');
+        expect(send.confirm).toBe('Sends the comment\nAttaches your Not helpful rating');
         expect((await agent.act({ steps: [{ ref: send.ref, action: 'press', args: [] }] })).ok).toBe(false);
         expect(onFeedback).not.toHaveBeenCalled();
     });
@@ -133,17 +154,17 @@ describe('FeedbackRating for an agent', () => {
         const agent = createAgent({ allow: () => true });
         const onFeedback = vi.fn();
         render(<FeedbackRating onFeedback={onFeedback} />);
-        const ref = () => agent.snapshot().find((item) => item.component === 'feedback-rating').ref;
-        const run = (value) => agent.act({ steps: [{ ref: ref(), action: 'setRating', args: [value] }] });
+        const ref = () => agent.snapshot().find((item) => item.label === 'Rate this item').ref;
+        const run = (value) => agent.act({ steps: [{ ref: ref(), action: 'setValue', args: [value] }] });
 
-        expect((await run('not-helpful')).ok).toBe(true);
+        expect((await run(['not-helpful'])).ok).toBe(true);
         expect(onFeedback).toHaveBeenLastCalledWith({ rating: 'not-helpful' });
         expect(button('Not helpful')).toHaveAttribute('aria-pressed', 'true');
         onFeedback.mockClear();
-        await run('not-helpful');
-        await run('a typo');
+        await run(['not-helpful']);
+        await run(['a typo']);
         expect(onFeedback).not.toHaveBeenCalled();
-        await run(null);
+        await run([]);
         expect(onFeedback).toHaveBeenLastCalledWith({ rating: null });
         expect(button('Not helpful')).toHaveAttribute('aria-pressed', 'false');
     });
