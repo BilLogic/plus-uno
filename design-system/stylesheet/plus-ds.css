@@ -5989,6 +5989,9 @@
   }
   /* breadcrumb trail */
   .plus-breadcrumb {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-height: max-content;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
   }
@@ -6011,6 +6014,9 @@
   .plus-breadcrumb .plus-breadcrumb-item:first-child {
     flex: none;
     max-width: 40%;
+  }
+  .plus-breadcrumb .plus-breadcrumb-item:only-child {
+    max-width: 100%;
   }
   .plus-breadcrumb .plus-breadcrumb-item .plus-breadcrumb-text {
     display: block;
@@ -8285,6 +8291,7 @@
   }
   .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list {
     border-bottom: none;
+    background: none;
     box-shadow: inset 0 calc(-1 * var(--border-width-default)) 0 var(--ds-border);
   }
   .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list .plus-tab, .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list .plus-tab-ghost,
@@ -8341,7 +8348,9 @@
     min-width: 0;
   }
   .plus-tabs--appearance-default > .plus-tabs-list {
+    --tabs-row: calc(var(--control-md) - var(--border-width-default));
     border-bottom: var(--border-width-default) solid var(--ds-border);
+    background: repeating-linear-gradient(var(--ds-border) 0 var(--border-width-default), transparent var(--border-width-default) var(--tabs-row)) 0 var(--tabs-row) no-repeat padding-box;
     width: fit-content;
     max-width: 100%;
   }
@@ -8405,15 +8414,9 @@
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab,
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab-ghost {
     margin-bottom: calc(-1 * var(--border-width-default));
-    border-bottom: var(--border-width-default) solid var(--ds-border);
+    border-bottom: var(--border-width-default) solid transparent;
+    background-clip: padding-box;
     border-radius: var(--tab-radius) var(--tab-radius) 0 0;
-  }
-  .plus-tabs--appearance-default > .plus-tab:disabled, .plus-tabs--appearance-default > .plus-tab-ghost:disabled, .plus-tabs--appearance-default > .plus-tab[data-disabled], .plus-tabs--appearance-default > [data-disabled].plus-tab-ghost,
-  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:disabled,
-  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab-ghost:disabled,
-  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-disabled],
-  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-disabled].plus-tab-ghost {
-    border-bottom-color: transparent;
   }
   .plus-tabs--appearance-default > .plus-tab:hover, .plus-tabs--appearance-default > .plus-tab-ghost:hover, .plus-tabs--appearance-default > .plus-tab[data-hovered], .plus-tabs--appearance-default > [data-hovered].plus-tab-ghost,
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:hover,
@@ -8421,7 +8424,6 @@
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-hovered],
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-hovered].plus-tab-ghost {
     background-color: var(--ds-background-neutral-subtle-hovered);
-    border-bottom-color: var(--ds-border);
   }
   .plus-tabs--appearance-default > .plus-tab:active, .plus-tabs--appearance-default > .plus-tab-ghost:active, .plus-tabs--appearance-default > .plus-tab[data-pressed]:where(:not([aria-pressed])), .plus-tabs--appearance-default > [data-pressed].plus-tab-ghost:where(:not([aria-pressed])),
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:active,
@@ -8429,7 +8431,6 @@
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-pressed]:where(:not([aria-pressed])),
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-pressed].plus-tab-ghost:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
-    border-bottom-color: var(--ds-border);
   }
   .plus-tabs--appearance-default > .plus-tab.active, .plus-tabs--appearance-default > .active.plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[aria-selected=true], .plus-tabs--appearance-default > [aria-selected=true].plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[aria-current=true], .plus-tabs--appearance-default > [aria-current=true].plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[data-selected], .plus-tabs--appearance-default > [data-selected].plus-tab-ghost,
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab.active,
@@ -8443,7 +8444,7 @@
     color: var(--ds-text-selected);
     border-bottom-color: var(--ds-border-selected);
     border-bottom-width: var(--border-width-selected);
-    margin-bottom: calc(var(--border-width-default) - var(--border-width-selected));
+    padding-top: calc(var(--border-width-selected) - var(--border-width-default));
   }
   .plus-tabs--appearance-default > .plus-tab[data-selected]:hover, .plus-tabs--appearance-default > [data-selected].plus-tab-ghost:hover,
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-selected]:hover,
@@ -18533,7 +18534,7 @@
     content: "";
     position: absolute;
     top: calc(-1 * (calc((var(--control-md) - var(--icon-lg)) / 2) + var(--frame-sidebar-row-gap)));
-    bottom: calc(-1 * (calc((var(--control-md) - var(--icon-lg)) / 2) + var(--frame-sidebar-row-gap)));
+    bottom: calc(-1 * calc((var(--control-md) - var(--icon-lg)) / 2));
     inset-inline-start: calc(var(--icon-lg) / 2 - var(--border-width-default) / 2);
     width: var(--border-width-default);
     background-color: var(--ds-border);
