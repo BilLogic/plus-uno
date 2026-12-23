@@ -6,7 +6,8 @@ import { fileURLToPath } from 'url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
-const src = resolve(root, 'design-system/src');
+// LAB_SRC points the lab at another copy of the source, to try a fix without touching the product.
+const src = process.env.LAB_SRC ?? resolve(root, 'design-system/src');
 
 export default defineConfig({
     root: here,

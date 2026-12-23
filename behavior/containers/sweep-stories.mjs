@@ -8,9 +8,10 @@ const stories = Object.values(entries).filter((e) => e.type === 'story' && /comp
 const browser = await launch();
 const found = [];
 const next = async () => {
+    // One context a worker, so the bundle is cached; each story is a page of its own.
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     while (stories.length) {
         const { id } = stories.shift();
-        const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
         const page = await context.newPage();
         const said = [];
         await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
@@ -23,12 +24,13 @@ const next = async () => {
             if (phase === 'errored') said.push(`play failed: ${error}`);
             if (ids.length) said.push(`repeated ids: ${ids.slice(0, 5).join(', ')}`);
         } catch (e) { said.push(`sweep: ${e.message.slice(0, 160)}`); }
-        if (said.length) found.push({ id, said: [...new Set(said)] });
-        await context.close();
+        if (said.length) { found.push(id); console.log(`${id}\n   ${[...new Set(said)].join('\n   ')}`); }
+        await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }).catch(() => {});
+        await page.close();
     }
+    await context.close();
 };
 const total = stories.length;
 await Promise.all([next(), next()]);
 await browser.close();
-found.forEach(({ id, said }) => console.log(`${id}\n   ${said.join('\n   ')}`));
 console.log(`${total} stories, ${found.length} with something to say`);

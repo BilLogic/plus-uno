@@ -1,8 +1,8 @@
 /* One component at a time, with the props a stress test needs to change while it is in use. */
 import React, { useEffect, useState } from 'react';
 import {
-    Breadcrumb, Button, ButtonItem, Card, CommandMenu, DropdownMenu, Flag, FlagGroup, InlineMessage, Link, Modal, NavigationMenu,
-    NotificationItem, Pagination, Popup, Section, SectionMessage, Sidebar, Tabs, TextField, Tooltip,
+    Banner, Breadcrumb, Button, ButtonItem, Card, CommandMenu, Dialog, DropdownMenu, EmptyState, Flag, FlagGroup, InlineMessage, Link, Modal, NavigationMenu,
+    NotificationItem, Page, Pagination, PanelContainer, PanelHeader, Popup, Section, SectionMessage, Sidebar, Tabs, TextField, Tooltip, useFlagQueue,
 } from '@/components';
 import { log } from './log';
 
@@ -153,4 +153,44 @@ export const InnerSidebar = () => {
     const [active, setActive] = useState('home');
     const [tabs, setTabs] = useState({ sessions: ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, label: `Session ${id}` })) });
     return <main><h1>Lab</h1><div style={{ width: 240, height: 600 }}><Sidebar storageKey={null} activeId={active} groups={[{ id: 'g', title: 'Work', items: [{ id: 'home', text: 'Home', icon: 'house' }, { id: 'sessions', text: 'Sessions', icon: 'calendar' }] }]} tabs={tabs} onSelect={(id) => { log('select', id); setActive(id); }} onSelectTab={(t) => { log('tab', t.id); setActive(t.id); setInner(true); }} onCloseTab={(t) => { log('close', t.id); setTabs((all) => ({ sessions: all.sessions.filter((e) => e.id !== t.id) })); }} onCloseAllTabs={() => { log('close-all'); setTabs({ sessions: [] }); }} onBack={() => setInner(false)} inner={inner ? { areaLabel: 'Sessions', switcher: { label: 'Session', value: 'a', options: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }], onChange: (id) => log('switch', id) }, rows: [{ id: 'r1', text: 'Plan' }, { id: 'r2', text: 'Live', disabled: true, disabledText: 'Not yet' }] } : undefined} /></div><button type="button">After</button></main>;
+};
+
+/** Two of the same on a page: one controlled, one not. */
+export const Twins = () => {
+    const [both, setBoth] = useState([false, false]);
+    const [open, setOpen] = useState(false);
+    return (
+        <main style={{ padding: 60 }}><h1>Lab</h1>
+            <Popup trigger={<Button text="Pop" />} title="Twin" open={open} onOpenChange={setOpen} placement="bottom">Text</Popup>
+            <Popup trigger={<Button text="Pop" />} title="Twin" placement="bottom">Text</Popup>
+            <InlineMessage label="Info" title="A">One</InlineMessage><InlineMessage label="Info" title="A">Two</InlineMessage>
+            <Button text="Both modals" onClick={() => setBoth([true, true])} />
+            <Modal open={both[0]} title="First" onOpenChange={(n, d) => { log('first', d.reason); setBoth(([, b]) => [n, b]); }}>One</Modal>
+            <Modal open={both[1]} title="Second" onOpenChange={(n, d) => { log('second', d.reason); setBoth(([a]) => [a, n]); }}>Two</Modal>
+        </main>
+    );
+};
+const SIDE = [{ id: 'a', title: 'Lists', items: [{ id: 'x', text: 'Students', icon: 'user' }] }];
+export const TwinRest = () => (
+    <main><h1>Lab</h1>
+        {[1, 2].map((n) => (
+            <div key={n}>
+                <Breadcrumb label={`B${n}`} items={[{ text: 'Home', href: '#h' }]} /><Pagination label={`P${n}`} pageCount={5} defaultPage={1} />
+                <NavigationMenu label={`N${n}`} items={[{ value: 'v', label: 'Group', links: [{ label: 'L', href: '#l' }] }]} />
+                <Section title="Same" detailTitle="More" detail="Text"><Card title="Same card">x</Card></Section>
+                <SectionMessage title="Same">Text</SectionMessage><NotificationItem title="Same" unread onMarkRead={() => {}} />
+                <Tooltip text="Tip"><button type="button">Tipped {n}</button></Tooltip><Link href="#q">Same link</Link>
+                <Banner>Same</Banner><EmptyState header="None" description="Yet" /><Dialog title="Same dialog" width="4-col">x</Dialog>
+                <Page>Page</Page><PanelContainer><PanelHeader title="Same" /></PanelContainer>
+                <div style={{ width: 240, height: 200 }}><Sidebar groups={SIDE} label={`S${n}`} storageKey={null} /></div>
+            </div>
+        ))}
+    </main>
+);
+
+/** The queue the app uses for Flags, newest pushed last. */
+export const FlagQueue = () => {
+    const { visible, push, dismiss } = useFlagQueue();
+    useEffect(() => { window.pushFlag = push; }, [push]);
+    return <main><h1>Lab</h1><button type="button">Page</button><FlagGroup flags={visible} onDismiss={(id, d) => { log('dismiss', d.reason); dismiss(id); }} aria-label="Notifications" /></main>;
 };

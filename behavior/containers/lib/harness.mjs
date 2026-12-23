@@ -86,7 +86,7 @@ export const openPage = async (browser, name, { width = 1280, height = 800, touc
 };
 
 /** Runs `check(page)` in `tries` fresh pages, prints what it saw, and exits 1 when any fails: `check` returns null when right, else what went wrong. */
-export const failing = async (title, name, check, { tries = 3, ...options } = {}) => {
+export const failing = async (title, name, check, { tries = Number(process.env.TRIES ?? 3), ...options } = {}) => {
     const stop = await startServer();
     const browser = await launch();
     const wrong = [];
