@@ -58,7 +58,7 @@ const INITIAL_ITEMS = [
     },
     {
         id: 'chloe',
-        actor: <Avatar name="Chloe Tran" size={32} color="teal" />,
+        actor: <Avatar name="Chloe Tran" size={32} />,
         title: 'Chloe Tran confirmed Friday at 3:30 PM',
         meta: 'Sessions · Yesterday',
         unread: false,
@@ -169,7 +169,7 @@ export const Read = {
     render: () => (
         <div style={listStyle}>
             <NotificationItem
-                actor={<Avatar name="Chloe Tran" size={32} color="teal" />}
+                actor={<Avatar name="Chloe Tran" size={32} />}
                 title="Chloe Tran confirmed Friday at 3:30 PM"
                 meta="Sessions · Yesterday"
                 unread={false}
@@ -193,7 +193,7 @@ export const Hovered = {
         <div style={listStyle}>
             <NotificationItem
                 data-hovered=""
-                actor={<Avatar name="Ben Okafor" size={32} color="purple" />}
+                actor={<Avatar name="Ben Okafor" size={32} />}
                 title="Ben Okafor mentioned you in a session note"
                 meta="Notes · 1h"
                 unread
@@ -255,7 +255,7 @@ export const Pressed = {
             />
             <NotificationItem
                 data-pressed=""
-                actor={<Avatar name="Chloe Tran" size={32} color="teal" />}
+                actor={<Avatar name="Chloe Tran" size={32} />}
                 title="Chloe Tran confirmed Friday at 3:30 PM"
                 meta="Sessions · Yesterday"
                 unread={false}

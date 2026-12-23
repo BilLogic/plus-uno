@@ -106,7 +106,6 @@ const ToDoSectionSupervisor = ({
                 <Avatar
                     initials={item.avatar.initials}
                     name={item.avatar.name}
-                    color={item.avatar.color || 'blue'}
                     size={32}
                 />
             );
@@ -400,7 +399,6 @@ ToDoSectionSupervisor.propTypes = {
             avatar: PropTypes.shape({
                 initials: PropTypes.string,
                 name: PropTypes.string,
-                color: PropTypes.string,
             }),
             tile: PropTypes.shape({
                 icon: PropTypes.string,
