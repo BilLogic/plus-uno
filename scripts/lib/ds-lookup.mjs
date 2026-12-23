@@ -63,6 +63,7 @@ import { readIconLists } from './icon-lists.mjs';
 import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn, nearest } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
+import { repoUrl } from './packed-links.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
 import { PLUS_PAGES, guideUiSdk } from './ui-sdk-skill.mjs';
 import { buildFlows, flowForGoal, flowIndexEntries, nearestFlow, renderPhaseFlowView, screenIndexEntries } from './flows.mjs';
@@ -628,6 +629,9 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   const sdk = features.uiSdk ? index.uiSdk ?? null : null;
   /** Whether a word an example call uses ("filter", "layout") resolves to a guide topic the index has. */
   const hasTopic = (word) => !!index.topics?.[TOPIC_ALIASES[word] ?? word];
+  const repoRef = JSON.parse(readIf(path.join(root, 'package.json')) ?? '{}').repoRef;
+  /** A repo path a reader can open: as it is where this tree has it, on GitHub where a copy left it out. */
+  const openable = (rel) => (!rel || fs.existsSync(path.join(root, rel.replace(/#.*$/, ''))) ? rel : repoUrl(rel, { ref: repoRef }));
   const records = index.entries;
   const flows = (index.flows ?? []).filter((record) => record.type !== 'screen');
   const screens = (index.flows ?? []).filter((record) => record.type === 'screen');
@@ -1280,7 +1284,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const text = flow.text
       ?? (readPaths && flow.view && fs.existsSync(path.join(root, flow.view))
         ? fs.readFileSync(path.join(root, flow.view), 'utf8')
-        : renderPhaseFlowView(flow));
+        : renderPhaseFlowView(flow).replace(/^(- \*\*Source:\*\* )(`(.+)`)$/m, (line, label, code, rel) => (openable(rel) === rel ? line : `${label}[${code}](${openable(rel)})`)));
     return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text, next: 'A worked example, not a container: start from the container it names, and ds_get the components you take from it.' };
   }
 
@@ -1320,7 +1324,12 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     return { topic: `screen ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS screen. The screens that exist: ${listed}.` };
   }
 
-  function guide(arg, opts = {}) {
+  function guide(arg, opts) {
+    const answer = answerGuide(arg, opts);
+    return answer?.path ? { ...answer, path: openable(answer.path) } : answer;
+  }
+
+  function answerGuide(arg, opts = {}) {
     let rawArg = String(arg ?? '').trim();
     const optObj = typeof opts === 'string' ? (opts.toLowerCase() === 'full' ? { full: true } : { section: opts }) : (opts ?? {});
     let wantFull = Boolean(optObj.full);
@@ -1414,7 +1423,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     } else {
       return { findings: [], next: 'Pass code (with a file name for its language) or paths.' };
     }
-    const findings = found.map((f) => ({ file: f.file, line: f.line, col: f.col, rule: f.rule, level: f.level, message: f.message, fix: f.fix, see: docLink(f.rule) }));
+    const see = (rule) => (openable(docLink(rule)) === docLink(rule) ? docLink(rule) : `ds_guide("${rule}")`);
+    const findings = found.map((f) => ({ file: f.file, line: f.line, col: f.col, rule: f.rule, level: f.level, message: f.message, fix: f.fix, see: see(f.rule) }));
     const failing = findings.filter((f) => f.level === 'fail').length;
     return {
       findings,

@@ -1,7 +1,7 @@
 ---
 embodiment: all
 disclosure: reference
-summary: The PLUS component to use for each thing a person needs to do, the needs PLUS has no component for, and what to use for a ui-sdk component no PLUS component is built on.
+summary: The PLUS component to use for each thing a person needs to do, the needs PLUS has no component for, and what to use for a ui-sdk component no PLUS component is built on, and the behavior PLUS keeps of its own, with the reason.
 ---
 
 # What a person needs to do → the PLUS component
@@ -93,4 +93,49 @@ differs from the rest of its component's.
 
 `scripts/ui-sdk-parts.test.mjs` fails when a name here is not a PLUS component,
 or when the installed ui-sdk ships a component neither table places.
+
+## What PLUS keeps, and why
+
+Behavior PLUS writes itself in components that otherwise run on ui-sdk. When an
+update to ui-sdk removes a reason, move that piece. A change that keeps a new
+piece adds its row.
+
+| Kept behavior | Where | Why |
+|---|---|---|
+| Folding to fit the width: tabs into More, tags into `+n`, filters into one button, site links into a menu | `Tabs`, `TagGroup`, `Section`, `NavigationMenu` | ui-sdk folds only the chips inside its combobox |
+| Arrow keys through the More tab, and the view menu opening on the checked view | `Tabs` | ui-sdk's arrow keys know only its own tabs, and its menu puts focus on the first row or on the menu |
+| Opening below when neither side has room, and staying inside a `container` | `@/lib/overlay` | ui-sdk tries only the opposite side, and measures only against the window |
+| One Modal at a time, an agent's question as a step in the open Modal, and everything else waiting for the answer | `Modal`, `@/lib/overlay` | A PLUS rule; ui-sdk stacks a dialog on a dialog |
+| A Modal that covers one part of the page | `Modal` | ui-sdk makes the whole document inert, not one part |
+| Docking, floating, and the peek on hover | `Frame`, `Sidebar` | ui-sdk has no page shell that decides by the width left |
+| Resizing the docked Panel: its keys, its width in pixels, the pull past a limit | `Frame` | ui-sdk's `resizable` shares one space between two panels in percent and stops dead at a limit. The drag is ui-sdk's `bindDrag` |
+| Tab leaving a Panel that shares the page | `Panel`, `Frame` | ui-sdk sends Tab at either end back to the opener, which makes a loop |
+| Tab from a typed field into its popup, Tab onward inside a Modal, and focus after a press outside | `DatePicker`, `TreeSelect`, `Cascader` | ui-sdk moves Tab only from a trigger button, which would take Space and Enter from typing |
+| Right and Left between columns | `Cascader` | ui-sdk has no part for a list that opens beside a list |
+| Picks held until the list closes, and the pick limit | `Select` | ui-sdk reports each pick at once, and only its combobox has a limit |
+| Home and End in an empty field, Delete to clear, Enter to open | `Select` | People had these keys before the move; ui-sdk's combobox has none of the three, and its select has no Delete |
+| Up and Down from the rename field into the choices under it | `TagInput` | ui-sdk's menu holds no text field, and the popover its docs suggest has no arrow keys |
+| One field for a range, a year checked for four digits, typing while the calendar is open, and Apply | `DatePicker` | ui-sdk uses two fields, reads `10/21/202` as the year 202, moves focus into the days, and has no Apply |
+| A save that waits for an answer, and Tab to the confirm and cancel buttons | `InlineEdit` | ui-sdk asks for a yes or no at once, and saves on Tab |
+| Editing in a subtle field | `TextField`, `TextArea` | ui-sdk puts an input in place of text and saves when focus leaves; here the input is always there, a save can fail with the typed text kept, and a TextArea stays open |
+| Escape to clear and to fold, the clear button, and a spinner only while a request runs | `SearchField` | ui-sdk's Escape does neither, its clear button works only inside its autocomplete, and its loading state starts with the first key |
+| Formatting text | `RichTextEditor` | ui-sdk has the toolbar and no text editor |
+| Enter to send, and Backspace to remove the skill | `PromptInput` | ui-sdk's `trigger-menu` handles only its lists |
+| Saying nothing when files a field already refused are dropped | `FileUpload`, `PromptInput` | ui-sdk announces every refused file, and the field looked disabled while they were over it |
+| Saying that a typed color was not one | `ColorPicker` | ui-sdk puts the old color back without a word |
+| A status line of their own | `AiChat`, `AiNoteCleanup`, `AiQuestionBlock` | ui-sdk's announcer holds one message, so an upload, a second note or a second question would replace the first |
+| Focus from the note to the changes and back | `AiNoteCleanup` | ui-sdk's focus recovery answers for a part that goes away, not for one view that replaces another |
+| Scrolling a focused control out from under pinned cells | `Table` | The browser stops it under them, and ui-sdk brings an item into view only on a surface that pans |
+| Row keys that open and close a branch | `TreeTable` | ui-sdk has no tree table; its roving focus moves between the rows |
+| A radio on its own | `Radio` | ui-sdk's radio takes its value from a group, so PLUS gives it a group of one |
+| Busy while saving, instead of read-only | `Switch` | ui-sdk's switch has no loading state, and read-only would be announced |
+| Neighbors hidden from a screen reader | `Carousel` | ui-sdk keeps a slide that shows by half readable, with no way to turn it off |
+| An action that leaves the flag open | `Flag` | ui-sdk closes it by default, and closing commits what Undo takes back |
+| Escape closing an open part of the page | `Section`, `NavigationMenu` | ui-sdk's `collapsible` has no Escape |
+| Delete to close an open tab | `Sidebar` | The rows are links in ui-sdk's `collapsible`, which has no part to remove |
+| A name for the whole set | `Accordion` | ui-sdk's accordion has no label slot, so the page passes `aria-label` |
+| Springs, the clean fade and their reduced forms | `@/lib/overlayMotion`, `@/lib/swapMotion`, `@/lib/heightMotion`, `@/lib/listMotion` | ui-sdk waits for an exit to end and draws no motion |
+| A press beside a field that leaves focus in it | `@/lib/pressKeepsFocus` | ui-sdk does this for its own parts and doesn't export it |
+| The same control in the next row, after a row goes | `@/lib/useFocusRecovery` | ui-sdk's `createFocusRecovery` says when focus was lost and asks where it goes |
+| Reviewing and undoing an agent's changes | `@/lib/agentReview` | `docs/engineering/ui-sdk.md` § What PLUS does differently |
 <!-- /ide-only -->

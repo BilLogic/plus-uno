@@ -61,6 +61,9 @@ function plusPage(root) {
   return { rules: sections.filter((s) => !isUpdating(s)).join('').trim(), updating: sections.find(isUpdating)?.trim() ?? null };
 }
 
+/** The first page without its section for maintainers, frontmatter kept: what the package carries. */
+export const withoutUpdating = (text) => text.split(/^(?=## )/m).filter((s) => !s.startsWith(`## ${UPDATING}`)).join('').trimEnd() + '\n';
+
 /** PLUS's rules for ui-sdk as one text, without the section on updating it or the generators' markers; null in a tree that has no such page. */
 export function plusRules(root) {
   const page = plusPage(root);
