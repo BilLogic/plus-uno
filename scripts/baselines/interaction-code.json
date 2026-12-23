@@ -1,5 +1,5 @@
 {
-  "why": "Faults check:interaction-code found on the day it landed, as `<rule> <path>` -> count, each with the ticket that fixes it. A count may fall and never rise, and a file not here starts at zero. `npm run regenerate` takes a fixed one off; only a person adds one, with its ticket.",
+  "why": "Faults check:interaction-code found on the day it landed, as `<rule> <path>` -> count, each with a reason. A count may fall and never rise, and a file not here starts at zero. `npm run regenerate` takes a fixed one off; only a person adds one, with the ticket that fixes it, or `not a fault:` and why where the check can't tell good code.",
   "sets": {
     "main": {
       "reasons": "required",
@@ -7,6 +7,30 @@
         "dead-class design-system/src/components/containers/Modal/Modal.jsx": {
           "count": 2,
           "reason": "#4298: a Modal opened from the floating Sidebar's menu hands focus back."
+        },
+        "flag-off-screen design-system/src/flows/admin/coaching/CoachingPage.jsx": {
+          "count": 1,
+          "reason": "#4310: its Flags move to the screen."
+        },
+        "flag-off-screen design-system/src/flows/admin/sessions/ApprovalsTable.jsx": {
+          "count": 1,
+          "reason": "#4310: its Flags move to the screen."
+        },
+        "flag-off-screen design-system/src/flows/admin/tutors/TutorRecordPage.jsx": {
+          "count": 1,
+          "reason": "#4310: its Flags move to the screen."
+        },
+        "flag-off-screen design-system/src/flows/admin/tutors/TutorsPage.jsx": {
+          "count": 2,
+          "reason": "#4310: its Flags move to the screen."
+        },
+        "flag-off-screen design-system/src/flows/toolkit/session/SessionFlow.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: #4310 moves the supervisor's Flags to the screen and doesn't name this one."
+        },
+        "flag-off-screen design-system/src/flows/training/lessons/LessonsPage.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: #4310 moves the supervisor's Flags to the screen and doesn't name this one."
         },
         "half-word design-system/src/flows/admin/tutors/AddTutorsModal.jsx": {
           "count": 1,

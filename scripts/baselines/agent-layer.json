@@ -1,5 +1,5 @@
 {
-  "why": "Agent actions that can do nothing and return without a word, as `quiet-action <path>` -> count, from the day check:agent-layer began to look, each with the ticket that fixes it. A count may fall and never rise, and a file not here starts at zero. `npm run regenerate` takes a fixed one off; only a person adds one, with its ticket.",
+  "why": "Agent actions that can do nothing and return without a word, as `quiet-action <path>` -> count, from the day check:agent-layer began to look, each with a reason. A count may fall and never rise, and a file not here starts at zero. `npm run regenerate` takes a fixed one off; only a person adds one, with the ticket that fixes it, or `not a fault:` and why where the check can't tell good code.",
   "sets": {
     "main": {
       "reasons": "required",
@@ -8,12 +8,20 @@
           "count": 1,
           "reason": "#4286: an action that can't be done throws, with what is there instead."
         },
+        "quiet-action design-system/src/components/ai/PromptInput/PromptInput.jsx": {
+          "count": 2,
+          "reason": "#4286: an action that can't be done throws, with what is there instead."
+        },
         "quiet-action design-system/src/components/containers/Frame/Frame.jsx": {
           "count": 2,
           "reason": "#4286: an action that can't be done throws, with what is there instead."
         },
         "quiet-action design-system/src/components/containers/Frame/PanelSplitter.jsx": {
           "count": 1,
+          "reason": "#4286: an action that can't be done throws, with what is there instead."
+        },
+        "quiet-action design-system/src/components/forms-and-inputs/Cascader/Cascader.jsx": {
+          "count": 4,
           "reason": "#4286: an action that can't be done throws, with what is there instead."
         },
         "quiet-action design-system/src/components/forms-and-inputs/FileItem/FileItem.jsx": {
@@ -28,6 +36,10 @@
           "count": 1,
           "reason": "#4286: an action that can't be done throws, with what is there instead."
         },
+        "quiet-action design-system/src/components/forms-and-inputs/TreeSelect/TreeSelect.jsx": {
+          "count": 4,
+          "reason": "#4286: an action that can't be done throws, with what is there instead."
+        },
         "quiet-action design-system/src/components/messaging/Flag/Flag.jsx": {
           "count": 3,
           "reason": "#4286: an action that can't be done throws, with what is there instead."
@@ -37,7 +49,7 @@
           "reason": "#4286: an action that can't be done throws, with what is there instead."
         },
         "quiet-action design-system/src/components/messaging/SectionMessage/SectionMessage.jsx": {
-          "count": 1,
+          "count": 2,
           "reason": "#4286: an action that can't be done throws, with what is there instead."
         },
         "quiet-action design-system/src/components/navigation/Breadcrumb/Breadcrumb.jsx": {

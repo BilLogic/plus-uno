@@ -323,6 +323,9 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   for (const { key, recorded } of verdict.stale) {
     findings.push({ message: `${key}: escapes fell (baseline held ${recorded}); record it with \`npm run check:ds-usage -- --update\`` });
   }
+  for (const { key } of ratchetFor(repoRoot).unreviewed()) {
+    findings.push({ message: `${key}: the baseline gives no reason; name the ticket that fixes it` });
+  }
   return findings;
 }
 
@@ -348,10 +351,9 @@ function record(repoRoot) {
   ratchet.update(counts, {
     seed: {
       why:
-        'Escapes already in consumer code (prototypes/, src/) when check:ds-usage landed, as `<rule> <path>` -> count of fail-level findings. ' +
-        'Coded Flows (`design-system/src/flows/`) and Screens (`design-system/src/screens/`) are held the same way. ' +
+        'Escapes already in the code when a rule landed or widened, as `<rule> <path>` -> count of fail-level findings, each with the ticket that fixes it. ' +
         'The record only falls; a file a change touches is held to zero when the check runs on changed files or named paths. ' +
-        'Regenerate with `npm run check:ds-usage -- --update`; never edit by hand.',
+        '`npm run regenerate` takes a fixed one off; only a person adds one, with its ticket, in the pull request that widens the rule.',
     },
   });
   console.log(`[check:ds-usage] baseline recorded: ${Object.keys(counts).length} rule/file pair(s)`);

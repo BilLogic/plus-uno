@@ -24,7 +24,8 @@ export function parseSource({ path, text }) {
   try {
     return parser().parse(text, {
       sourceType: 'module',
-      plugins: ['jsx', ...(/\.tsx?$/.test(path) ? ['typescript'] : [])],
+      // `<T>(x: T) => x` is TypeScript in a `.ts` file and a broken tag where JSX is on.
+      plugins: [...(path.endsWith('.ts') ? [] : ['jsx']), ...(/\.tsx?$/.test(path) ? ['typescript'] : [])],
     }).program;
   } catch (error) {
     throw new Error(`${path} does not parse: ${error.message}`);
@@ -63,31 +64,84 @@ export const isFunction = (node) =>
 /** What runs when `fn` is called: its nodes, leaving out the bodies of functions inside it. */
 export const ownNodesOf = (fn) => nodesOf(fn.body, (node) => !isFunction(node));
 
-/** Every `const name = value` and `function name` in the program, by name: name -> values. */
+const SCOPE = /^(?:Program|BlockStatement|For\w*Statement|CatchClause|SwitchStatement)$/;
+
+/**
+ * What each name stands for, read by where it is used: two functions may each
+ * have their own `save`, and a parameter hides a function of the same name.
+ * @returns {{ get: (identifier: object) => object[] }} the values the name is declared with, none for a parameter or an import
+ */
 export function bindingsOf(program) {
-  const out = new Map();
-  const add = (name, node) => out.set(name, [...(out.get(name) ?? []), node]);
-  for (const node of nodesOf(program)) {
-    if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier' && node.init) add(node.id.name, node.init);
-    if (node.type === 'FunctionDeclaration' && node.id) add(node.id.name, node);
-  }
-  return out;
+  const declared = new Map();
+  const add = (name, value, scope) => declared.set(name, [...(declared.get(name) ?? []), { value, start: scope.start, end: scope.end }]);
+  const addAll = (pattern, scope) => nodesOf(pattern).forEach((node) => node.type === 'Identifier' && add(node.name, null, scope));
+  const visit = (node, scope) => {
+    if (node.type === 'VariableDeclarator') {
+      if (node.id.type === 'Identifier') add(node.id.name, node.init ?? null, scope);
+      else addAll(node.id, scope);
+    }
+    if (node.type === 'FunctionDeclaration' && node.id) add(node.id.name, node, scope);
+    if (isFunction(node)) node.params.forEach((param) => addAll(param, node));
+    const inner = isFunction(node) || SCOPE.test(node.type) ? node : scope;
+    childrenOf(node).forEach((child) => visit(child, inner));
+  };
+  visit(program, program);
+  return {
+    get({ name, start }) {
+      const seen = (declared.get(name) ?? []).filter((entry) => entry.start <= start && start < entry.end);
+      const nearest = Math.max(...seen.map((entry) => entry.start));
+      return seen.filter((entry) => entry.start === nearest && entry.value).map((entry) => entry.value);
+    },
+  };
 }
 
-/** The functions an expression can hand over: written in place, behind a condition, in `useCallback`, or named in this file. */
+/** What a function hands back, wherever it returns. */
+export const returnsOf = (fn) =>
+  fn.body.type === 'BlockStatement' ? ownNodesOf(fn).filter((node) => node.type === 'ReturnStatement' && node.argument).map((node) => node.argument) : [fn.body];
+
+/**
+ * The functions an expression can hand over: written in place, behind a
+ * condition, in `useCallback`, named in this file, or returned by a function of
+ * this file (`onClick={open(id)}`).
+ */
 export function functionsIn(node, bindings, seen = new Set()) {
-  if (!node) return [];
+  if (!node || seen.has(node)) return [];
+  seen.add(node);
   const go = (next) => functionsIn(next, bindings, seen);
   if (isFunction(node)) return [node];
   if (node.type === 'ConditionalExpression') return [...go(node.consequent), ...go(node.alternate)];
   if (node.type === 'LogicalExpression') return [...go(node.left), ...go(node.right)];
-  if (node.type === 'CallExpression' && node.callee.name === 'useCallback') return go(node.arguments[0]);
-  if (node.type === 'Identifier' && !seen.has(node.name)) {
-    seen.add(node.name);
-    return (bindings.get(node.name) ?? []).flatMap(go);
-  }
+  if (node.type === 'Identifier') return bindings.get(node).flatMap(go);
+  if (node.type !== 'CallExpression') return [];
+  if (calleeOf(node) === 'useCallback') return go(node.arguments[0]);
+  if (node.callee.type !== 'Identifier') return [];
+  return go(node.callee).flatMap(returnsOf).filter((value) => value.type !== 'Identifier').flatMap(go);
+}
+
+/** A function that only calls another one of this file is that one: `(event) => open(event)`. */
+export function followed(fn, bindings) {
+  const only = fn.body.type !== 'BlockStatement' ? fn.body : fn.body.body.length === 1 ? fn.body.body[0].expression ?? fn.body.body[0].argument : null;
+  const called = /CallExpression$/.test(only?.type ?? '') && only.callee.type === 'Identifier' ? functionsIn(only.callee, bindings) : [];
+  return called.length ? called : [fn];
+}
+
+/** The object literals an expression can be: written in place, behind a condition, in `useMemo`, or named in this file. */
+export function objectsIn(node, bindings, seen = new Set()) {
+  if (!node || seen.has(node)) return [];
+  seen.add(node);
+  const go = (next) => objectsIn(next, bindings, seen);
+  if (node.type === 'ObjectExpression') return [node];
+  if (node.type === 'JSXExpressionContainer') return go(node.expression);
+  if (node.type === 'ConditionalExpression') return [...go(node.consequent), ...go(node.alternate)];
+  if (node.type === 'LogicalExpression') return [...go(node.left), ...go(node.right)];
+  if (node.type === 'Identifier') return bindings.get(node).flatMap(go);
+  if (calleeOf(node) === 'useMemo' && isFunction(node.arguments[0])) return returnsOf(node.arguments[0]).flatMap(go);
   return [];
 }
+
+/** No value at all: nothing written, `undefined` or `void 0`. */
+export const isNothing = (node) =>
+  !node || (node.type === 'Identifier' && node.name === 'undefined') || (node.type === 'UnaryExpression' && node.operator === 'void');
 
 /** The property of an object literal written as `key: value` or `key() {}`, by name. */
 export const propertyOf = (object, name) =>

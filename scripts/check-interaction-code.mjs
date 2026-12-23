@@ -1,58 +1,74 @@
 #!/usr/bin/env node
 /**
- * `npm run check:interaction-code` — five mistakes in handlers and effects that
- * a person meets as a broken press, and that source alone can show.
+ * `npm run check:interaction-code` — six mistakes in handlers and effects that a
+ * person meets as a broken press, each held to the form source alone can prove.
+ * Where a form can't be told from good code it passes, and is listed as missed.
  *
- *   dead-class     A `.plus-*` class looked up in code that nothing sets. The
- *                  lookup finds nothing, and what depended on it never runs.
- *   held-click     A link (anything given an `href`) whose `onClick` calls
- *                  `preventDefault()` and then does something, without asking
- *                  about held keys. Cmd, Ctrl and Shift click then open
- *                  nothing. A link that only saves is a Button.
- *   silent-failure An `await` whose `catch` is empty, or puts null in place of
- *                  the answer for a later line to return on, and a
- *                  `.catch(() => {})`: it failed, and nobody is told.
- *   half-word      Enter or Escape handled on a text field without
- *                  `isComposing(event)`: the Enter that finishes a Japanese,
- *                  Chinese or Korean word sends the form.
- *   refilled-form  An effect keyed on a whole record that copies it into state.
- *                  Any new copy of the record then overwrites what was typed.
+ *   dead-class       A `.plus-*` class looked up in code that nothing sets, so
+ *                    what depended on finding it never runs.
+ *     passes         A class set on a template's start (`plus-tag--${tone}` sets
+ *                    every `plus-tag--*`), in a story or on a docs page.
+ *     misses         A name tested as text (`className.includes('plus-x')`).
  *
- * WHAT PASSES, AND WHY.
- *   dead-class     A class built from a template or a `+` passes on its start
- *                  (`plus-tag--${tone}` sets every `plus-tag--*`), and a class
- *                  a story or a docs page sets counts as set.
- *   held-click     `preventDefault()` alone (a placeholder link); a handler that
- *                  reads `metaKey` or `ctrlKey`; `isPlainClick` or
- *                  `onPlainClick` (`@/lib/plainClick`); a list that catches the
- *                  clicks of its links, since it has no `href` itself.
- *   silent-failure A `try` with no `await` in it: reading storage, a URL or a
- *                  selector fails at once and the code has its fallback. A
- *                  catch that sets or returns a value hands the failure on,
- *                  null included, unless the next thing done with that null is
- *                  a bare return.
- *   half-word      A field that takes no words (`type="number"`, a checkbox),
- *                  and any element that is not a text field.
- *   refilled-form  An effect keyed on the record's id. Read only in Flows,
- *                  Screens and prototypes: a component's own field follows its
- *                  `value` on purpose.
+ *   held-click       A link with an `href` whose `onClick` calls
+ *                    `preventDefault()` and, in the same branch, acts, without
+ *                    asking about held keys: Cmd, Ctrl and Shift click open
+ *                    nothing. A link that only saves is a Button.
+ *     passes         A placeholder that only prevents; a branch that prevents
+ *                    and stops; a link that moves focus or scrolls on this page;
+ *                    a handler that reads `metaKey` or `ctrlKey`, or calls a
+ *                    helper named for it (`isPlainClick`, `isModifiedClick`).
+ *     misses         An `href` in a spread, a handler from another file, and one
+ *                    that prevents and acts in different branches.
  *
- * WHAT IT CANNOT SEE. A handler from another file, an `href` that arrives in a
- * spread, and a save callback whose promise is dropped: most `on*` callbacks
- * only notify, and the source doesn't say which ones save.
+ *   silent-failure   An awaited failure nobody hears: a `catch` that is empty or
+ *                    only logs, with nothing after it that could tell; one that
+ *                    puts null in place of the answer for a later line to return
+ *                    on; and `save().catch(() => {})` as a statement.
+ *     passes         A `try` with no `await`, such as reading storage; any catch
+ *                    with code after it; a value handed on; an animation or a
+ *                    sound (`.finished`, `.play()`, `.resume()`).
+ *     misses         `.then(ok, () => {})`, `.catch(() => null)`, a catch with
+ *                    unrelated code after it, and a save callback whose promise
+ *                    is dropped: most `on*` callbacks only notify.
+ *
+ *   half-word        Enter or Escape read in a text field's `onKeyDown` without
+ *                    `isComposing(event)`: the Enter that finishes a Japanese,
+ *                    Chinese or Korean word sends the form.
+ *     passes         A field that takes no words (`type="number"`), a shortcut
+ *                    with Cmd or Ctrl, and anything that is not a text field.
+ *     misses         `onKeyUp`, a key read by number, a field from another file.
+ *
+ *   refilled-form    An effect keyed on a whole record that copies it, or a field
+ *                    of it, into state the person can also change: any new copy
+ *                    of the record overwrites what they typed.
+ *     passes         An effect keyed on the record's id; one that asks anything
+ *                    else first (`if (dirty) return`, `if (last === tutor.id)`);
+ *                    state only the effect sets; a value put into words
+ *                    (`String(count)`). Read in Flows, Screens and
+ *                    prototypes: a component's field follows its `value`.
+ *     misses         `setValue(record)`, which looks like following a flag, and
+ *                    a record read off `props`.
+ *
+ *   flag-off-screen  A FlagGroup in a Flow with `containerPosition="absolute"`:
+ *                    its Flags sit in the page's content, off the screen once
+ *                    the page scrolls or is wider than the window.
+ *     passes         One inside a Modal, or in a `*Modal.jsx`: the Modal is its
+ *                    stage.
  *
  * WHERE. `design-system/src` and `prototypes`, without tests, stories and the
  * docs site's own chrome.
  *
  * THE RATCHET. `scripts/baselines/interaction-code.json` holds a count per
- * `<rule> <path>` and the ticket that fixes it. A count may fall and never rise;
- * a file it does not hold starts at zero. When the last one in a file is fixed,
+ * `<rule> <path>` and a reason: the ticket that fixes it, or `not a fault:` and
+ * why, for good code a rule can't tell. A count may fall and never rise; a file
+ * it does not hold starts at zero. When the last one in a file is fixed,
  * `npm run regenerate` removes the entry.
  */
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT } from './lib/ds-facts.mjs';
 import { byRoot, main } from './lib/findings.mjs';
-import { attributeOf, bindingsOf, calleeOf, functionsIn, isFunction, nodesOf, ownNodesOf, parseSource } from './lib/js-ast.mjs';
+import { attributeOf, bindingsOf, calleeOf, childrenOf, followed, functionsIn, isFunction, isNothing, nodesOf, ownNodesOf, parseSource, returnsOf } from './lib/js-ast.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
 import { countedFindings, recordFall } from './lib/ratcheted-rules.mjs';
 import { trackedSources } from './lib/tracked-sources.mjs';
@@ -70,25 +86,32 @@ const UNJUDGED = /\.stories\.[jt]sx$|\.mdx$|^design-system\/src\/storybook-docs\
 const SCREENS = [...CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT];
 
 const at = (rule, node, message) => ({ rule, line: node.loc.start.line, message });
-const isNullish = (node) =>
-  !node || node.type === 'NullLiteral' || (node.type === 'Identifier' && node.name === 'undefined') || (node.type === 'UnaryExpression' && node.operator === 'void');
+const isNullish = (node) => isNothing(node) || node.type === 'NullLiteral';
+const isCall = (node) => /CallExpression$/.test(node?.type ?? '');
+/** The string an attribute is given, in quotes or in braces. */
+const textOf = (attribute) => attribute?.value?.value ?? attribute?.value?.expression?.value;
+/** The functions an attribute hands over, each followed through one that only calls it. */
+const handlersOf = (attribute, bindings) => functionsIn(attribute?.value?.expression, bindings).flatMap((fn) => followed(fn, bindings));
 
 /* ---------------------------------------------------------------- dead-class */
 
+/** Calls that look a class up by its bare name. */
+const isLookup = (node) => calleeOf(node) === 'getElementsByClassName' || (calleeOf(node) === 'contains' && node.callee.object?.property?.name === 'classList');
+
 /**
  * The PLUS classes a file looks up and the ones it sets. A class written after
- * a dot is a lookup; any other is one set. `open` marks a name cut short by
+ * a dot, or handed to `classList.contains`, is a lookup; any other is one set. `open` marks a name cut short by
  * `${…}` or left for a `+`, which stands for every name that starts with it.
  */
 export function classesIn({ path, text }, program) {
   const lookups = [];
   const set = [];
-  const read = (string, node, cut) => {
+  const read = (string, node, cut, asked = false) => {
     // `[class*="plus-tag"]` looks a class up without a dot.
     if (/\[class[*^$~|]?=/.test(string)) return;
-    for (const m of string.matchAll(/(?<![\w-])(\.?)(plus-[\w-]*)/g)) {
+    for (const m of string.matchAll(/(\.?)(?<![\w-])(plus-[\w-]*)/g)) {
       const open = m[2].endsWith('-') || (cut && m.index + m[0].length === string.length);
-      if (m[1]) lookups.push({ name: m[2], open, line: node.loc.start.line });
+      if (m[1] || asked) lookups.push({ name: m[2], open, line: node.loc.start.line });
       else set.push({ name: m[2], open });
     }
   };
@@ -96,9 +119,11 @@ export function classesIn({ path, text }, program) {
     read(text, null, false);
     return { lookups: [], set };
   }
-  for (const node of nodesOf(program)) {
-    if (node.type === 'StringLiteral') read(node.value, node, false);
-    if (node.type === 'TemplateLiteral') node.quasis.forEach((quasi, i) => read(quasi.value.cooked ?? '', quasi, i < node.expressions.length));
+  const nodes = nodesOf(program);
+  const asked = new Set(nodes.filter((node) => isCall(node) && isLookup(node)).flatMap((node) => node.arguments));
+  for (const node of nodes) {
+    if (node.type === 'StringLiteral') read(node.value, node, false, asked.has(node));
+    if (node.type === 'TemplateLiteral') node.quasis.forEach((quasi, i) => read(quasi.value.cooked ?? '', quasi, i < node.expressions.length, asked.has(node)));
   }
   return { lookups, set };
 }
@@ -117,28 +142,37 @@ function deadClasses(files) {
 
 /* ---------------------------------------------------------------- held-click */
 
-const ASKS_KEYS = new Set(['metaKey', 'ctrlKey', 'isPlainClick', 'onPlainClick']);
+const ASKS_KEYS = /^(?:metaKey|ctrlKey)$|(?:plain|modified)(?:Click|Press|Event)/i;
+/** Calls that go nowhere, or stay on this page: a skip link focuses its target. */
+const HARMLESS = new Set(['preventDefault', 'stopPropagation']);
+const STAYS_HERE = new Set(['focus', 'scrollIntoView', 'scrollTo']);
+
+/** `location.href = …`, `window.location = …`. */
+const goesElsewhere = (node) => node.type === 'AssignmentExpression' && nodesOf(node.left).some((part) => part.type === 'Identifier' && part.name === 'location');
 
 /** Whether a link's click handler takes the click from the browser and acts on it, held keys included. */
 function takesHeldClicks(fn) {
-  let prevents = false;
-  let acts = false;
-  for (const node of ownNodesOf(fn)) {
-    if (node.type === 'Identifier' && ASKS_KEYS.has(node.name)) return false;
-    if (/CallExpression$/.test(node.type)) {
-      const name = calleeOf(node);
-      if (name === 'preventDefault') prevents = true;
-      else if (name !== 'stopPropagation') acts = true;
-    }
-  }
-  return prevents && acts;
+  const own = ownNodesOf(fn);
+  if (own.some((node) => node.type === 'Identifier' && ASKS_KEYS.test(node.name))) return false;
+  if (own.some((node) => STAYS_HERE.has(calleeOf(node)))) return false;
+  const prevents = (statement) => calleeOf(statement.expression ?? statement) === 'preventDefault';
+  // Only what runs in the branch that prevents: `if (locked) { prevent; return; } track();` leaves a working link alone.
+  return own.some(
+    (node) =>
+      node.type === 'BlockStatement' &&
+      node.body.some(prevents) &&
+      node.body
+        .filter((statement) => !prevents(statement))
+        .flatMap((statement) => nodesOf(statement, (inner) => !isFunction(inner)))
+        .some((inner) => goesElsewhere(inner) || (isCall(inner) && !HARMLESS.has(calleeOf(inner)))),
+  );
 }
 
 function heldClicks(element, bindings) {
-  const onClick = attributeOf(element, 'onClick')?.value?.expression;
+  const onClick = attributeOf(element, 'onClick');
   if (!onClick || !attributeOf(element, 'href')) return [];
-  return functionsIn(onClick, bindings).some(takesHeldClicks)
-    ? [at('held-click', attributeOf(element, 'onClick'), 'this link stops every click, Cmd, Ctrl and Shift included: use `onPlainClick` or check the held keys, or make it a Button if it goes nowhere')]
+  return handlersOf(onClick, bindings).some(takesHeldClicks)
+    ? [at('held-click', onClick, 'this link stops every click, Cmd, Ctrl and Shift included: check the held keys first, or make it a Button if it goes nowhere')]
     : [];
 }
 
@@ -147,6 +181,9 @@ function heldClicks(element, bindings) {
 const awaits = (block) => nodesOf(block, (node) => !isFunction(node)).some((node) => node.type === 'AwaitExpression');
 
 const isBareReturn = (node) => node?.type === 'ReturnStatement' && isNullish(node.argument);
+const isLog = (node) => isCall(node) && node.callee.object?.name === 'console';
+/** A catch, or a handler, that is empty or only writes to the console. */
+const onlyLogs = (statements) => statements.every((statement) => isLog(statement.expression ?? statement));
 
 /** Whether `test` asks if `name` has no value: `!name`, `name == null`, `name === undefined`. */
 const asksIfEmpty = (test, name) =>
@@ -166,19 +203,41 @@ const leavesNull = (statement, around) =>
     return isBareReturn(node.consequent.type === 'BlockStatement' ? node.consequent.body[0] : node.consequent);
   });
 
-/** @param {object[]} around every node of the function (or module) the `try` is in */
-function silentTry(node, around) {
+/** Whether nothing in the function runs after `node`, so nothing later can tell. */
+function endsWith(fn, node) {
+  let here = fn.body;
+  while (here !== node) {
+    if (/^(?:For|While|DoWhile|Switch)/.test(here.type)) return false;
+    const next = (here.type === 'BlockStatement' ? here.body.slice(-1) : childrenOf(here)).find((child) => child.start <= node.start && node.end <= child.end);
+    if (!next) return false;
+    here = next;
+  }
+  return true;
+}
+
+function silentTry(node, fn, around) {
   if (node.type !== 'TryStatement' || !node.handler || !awaits(node.block)) return [];
   const { body } = node.handler.body;
-  if (!body.every((statement) => (statement.type === 'ReturnStatement' && !statement.argument) || leavesNull(statement, around))) return [];
+  const stops = body.filter((statement) => (statement.type === 'ReturnStatement' && !statement.argument) || leavesNull(statement, around));
+  if (!onlyLogs(body.filter((statement) => !stops.includes(statement)))) return [];
+  if (!stops.length && !endsWith(fn, node)) return [];
   return [at('silent-failure', node.handler, 'what was awaited failed, and nobody is told: show what didn’t happen, or hand the failure on')];
 }
 
-function silentCatch(node) {
-  if (calleeOf(node) !== 'catch' || !/MemberExpression$/.test(node.callee.type) || !isFunction(node.arguments[0])) return [];
-  const { body } = node.arguments[0];
-  if (body.type !== 'BlockStatement' || body.body.length) return [];
-  return [at('silent-failure', node.callee.property, 'this catch drops the failure: show what didn’t happen, or hand the failure on')];
+/** A promise whose failure is no news to a person. */
+const UNHEARD = new Set(['finished', 'play', 'resume']);
+
+/** `save().catch(() => {})` as a statement of its own: nothing takes what it hands on. */
+function silentCatch(statement) {
+  if (statement.type !== 'ExpressionStatement') return [];
+  const node = /^(?:Await|Unary)Expression$/.test(statement.expression.type) ? statement.expression.argument : statement.expression;
+  const promise = calleeOf(node) === 'catch' ? node.callee.object : null;
+  if (!promise || UNHEARD.has(promise.property?.name) || UNHEARD.has(calleeOf(promise)) || !isCall(promise)) return [];
+  const [handler] = node.arguments;
+  const drops = isFunction(handler)
+    ? handler.body.type === 'BlockStatement' ? onlyLogs(handler.body.body) : isLog(handler.body) || isNothing(handler.body)
+    : handler?.name === 'noop' || handler?.object?.name === 'console';
+  return drops ? [at('silent-failure', node.callee.property, 'this catch drops the failure: show what didn’t happen, or hand the failure on')] : [];
 }
 
 /* ----------------------------------------------------------------- half-word */
@@ -188,13 +247,13 @@ const WORDLESS = new Set(['number', 'date', 'time', 'month', 'week', 'range', 'c
 const COMPOSING_KEY = 229;
 
 function halfWords(element, bindings) {
-  if (!TEXT_FIELD.test(element.name.name ?? '') || WORDLESS.has(attributeOf(element, 'type')?.value?.value)) return [];
+  if (!TEXT_FIELD.test(element.name.name ?? '') || WORDLESS.has(textOf(attributeOf(element, 'type')))) return [];
   const handler = attributeOf(element, 'onKeyDown') ?? attributeOf(element, 'onKeyDownCapture');
-  return functionsIn(handler?.value?.expression, bindings).some((fn) => {
+  return handlersOf(handler, bindings).some((fn) => {
     const nodes = ownNodesOf(fn);
     return (
       nodes.some((node) => node.type === 'StringLiteral' && /^(?:Enter|Escape)$/.test(node.value)) &&
-      !nodes.some((node) => (node.type === 'Identifier' && node.name === 'isComposing') || (node.type === 'NumericLiteral' && node.value === COMPOSING_KEY))
+      !nodes.some((node) => (node.type === 'Identifier' && /^(?:isComposing|metaKey|ctrlKey)$/.test(node.name)) || (node.type === 'NumericLiteral' && node.value === COMPOSING_KEY))
     );
   })
     ? [at('half-word', handler, 'this field takes Enter or Escape while a word is still being typed: return early on `isComposing(event)` from `@ui-sdk/core`')]
@@ -203,15 +262,20 @@ function halfWords(element, bindings) {
 
 /* ------------------------------------------------------------- refilled-form */
 
-/** Whether `node` is read as a record: spread, passed on, handed over whole, or asked for a field other than its id. */
+const readsOnly = (test, record) => nodesOf(test).every((node) => node.type !== 'Identifier' || node.name === record || node.name === 'undefined') && !nodesOf(test).some((node) => /MemberExpression$/.test(node.type));
+
+/** Turns a plain value into words or a number, so what it is handed is no record. */
+const WRITES_A_VALUE = /^(?:String|Number|Boolean|parse\w*|format\w*)$/;
+
+/** Whether an argument copies `record`, whole or by a field other than its id. */
 function copiesRecord(argument, record) {
-  if (argument.type === 'Identifier') return argument.name === record;
-  for (const node of nodesOf(argument, (n) => !isFunction(n))) {
-    if (node.type === 'SpreadElement' && node.argument.name === record) return true;
-    if (/CallExpression$/.test(node.type) && node.arguments.some((a) => a.name === record)) return true;
-    if (node.type === 'ObjectExpression' && node.properties.some((p) => p.value?.type?.endsWith('MemberExpression') && p.value.object.name === record)) return true;
-  }
-  return false;
+  const isRecord = (node) => node?.type === 'Identifier' && node.name === record;
+  const isField = (node) => /MemberExpression$/.test(node?.type ?? '') && isRecord(node.object) && node.property.name !== 'id';
+  if (isField(argument)) return true;
+  if (isFunction(argument)) return returnsOf(argument).some((value) => copiesRecord(value, record));
+  if (/^(?:Logical|Conditional)Expression$/.test(argument.type)) return childrenOf(argument).some((side) => copiesRecord(side, record));
+  if (isCall(argument)) return !WRITES_A_VALUE.test(calleeOf(argument) ?? '') && argument.arguments.some(isRecord);
+  return argument.type === 'ObjectExpression' && argument.properties.some((p) => (p.type === 'SpreadElement' ? isRecord(p.argument) : isField(p.value)));
 }
 
 /** The names a component is given: its parameters, destructured or not. */
@@ -227,32 +291,62 @@ function givenNames(program) {
   return names;
 }
 
-function refilledForms(node, given) {
-  if (calleeOf(node) !== 'useEffect' || !isFunction(node.arguments[0]) || node.arguments[1]?.type !== 'ArrayExpression') return [];
-  const records = node.arguments[1].elements.filter((dep) => dep?.type === 'Identifier' && given.has(dep.name)).map((dep) => dep.name);
-  const refill = ownNodesOf(node.arguments[0]).find(
-    (call) => /^set[A-Z]/.test(calleeOf(call) ?? '') && call.callee.type === 'Identifier' && call.arguments[0] && records.some((record) => {
-      const argument = call.arguments[0];
-      // `setOpen(open)` follows a flag; a record is told by its fields being read or copied.
-      return argument.type !== 'Identifier' && copiesRecord(argument, record);
-    }),
-  );
-  return refill ? [at('refilled-form', refill, 'this effect copies the record into state again whenever a new copy arrives, over what was typed: fill once per record id')] : [];
+/** Every time each setter is named, so state only an effect sets is told from state a person changes. */
+const isSetter = (node) => node.type === 'Identifier' && /^set[A-Z]/.test(node.name);
+
+function refilledForms(node, given, setters) {
+  if (!/^use(?:Layout)?Effect$/.test(calleeOf(node) ?? '') || !isFunction(node.arguments[0]) || node.arguments[1]?.type !== 'ArrayExpression') return [];
+  const [effect, deps] = node.arguments;
+  const own = ownNodesOf(effect);
+  const inside = nodesOf(effect).filter(isSetter);
+  const record = deps.elements.find((dep) => {
+    if (dep?.type !== 'Identifier' || !given.has(dep.name)) return false;
+    // Any question but "is there a record?" may be the one that keeps what was typed.
+    if (own.some((inner) => inner.type === 'IfStatement' && !readsOnly(inner.test, dep.name))) return false;
+    return own.some((call) => isCall(call) && isSetter(call.callee) && call.arguments[0] && copiesRecord(call.arguments[0], dep.name) && isChangedElsewhere(call.callee.name, inside, setters));
+  });
+  return record ? [at('refilled-form', node, `this effect copies \`${record.name}\` into state again whenever a new copy arrives, over what was typed: fill once per record id`)] : [];
+}
+
+/** The setter is named somewhere besides its declaration and this effect. */
+const isChangedElsewhere = (name, inside, setters) =>
+  setters.filter((setter) => setter.name === name).length - inside.filter((setter) => setter.name === name).length > 1;
+
+/* ----------------------------------------------------------- flag-off-screen */
+
+/** FlagGroups placed in the page's content, outside any Modal of the file. */
+function flagsOffScreen(program) {
+  const found = [];
+  const visit = (node) => {
+    if (node.type === 'JSXElement') {
+      const { openingElement } = node;
+      if (openingElement.name.name === 'Modal') return;
+      const place = openingElement.name.name === 'FlagGroup' ? attributeOf(openingElement, 'containerPosition') : null;
+      if (textOf(place) === 'absolute') found.push(at('flag-off-screen', place, 'these Flags sit in the page\'s content, not on the screen: leave out `containerPosition`'));
+    }
+    childrenOf(node).forEach(visit);
+  };
+  visit(program);
+  return found;
 }
 
 /* --------------------------------------------------------------------- run */
 
 function handlerFaults(file, program) {
   const bindings = bindingsOf(program);
-  const given = SCREENS.some((root) => file.startsWith(`${root}/`)) ? givenNames(program) : null;
-  return nodesOf(program).flatMap((node) => {
+  const isScreen = SCREENS.some((root) => file.startsWith(`${root}/`));
+  const given = isScreen ? givenNames(program) : null;
+  const nodes = nodesOf(program);
+  const setters = isScreen ? nodes.filter(isSetter) : [];
+  const faults = nodes.flatMap((node) => {
     if (node.type === 'JSXOpeningElement') return [...heldClicks(node, bindings), ...halfWords(node, bindings)];
     if (isFunction(node)) {
       const own = ownNodesOf(node);
-      return own.flatMap((inner) => silentTry(inner, own));
+      return own.flatMap((inner) => silentTry(inner, node, own));
     }
-    return [...silentCatch(node), ...(given ? refilledForms(node, given) : [])];
+    return [...silentCatch(node), ...(isScreen ? refilledForms(node, given, setters) : [])];
   });
+  return [...faults, ...(file.startsWith(`${FLOWS_ROOT}/`) && !file.endsWith('Modal.jsx') ? flagsOffScreen(program) : [])];
 }
 
 /** @returns {{rule: string, file: string, line: number, message: string}[]} every fault, baseline aside */

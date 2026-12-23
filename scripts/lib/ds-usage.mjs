@@ -811,9 +811,14 @@ function withoutVars(value) {
  * CSS's named colors where the property can paint one. `transparent` and
  * `currentColor` follow something else, so they are not fixed.
  */
+/** A blend paints a mix no token holds, and `multiply` turns black in dark mode. `plus-lighter` only evens a cross-fade. */
+const BLEND = /^mix-?blend-?mode$/i;
+const BLENDS = /^['"]?(?:multiply|screen|overlay|darken|lighten|color(?:-dodge|-burn)?|hard-light|soft-light|difference|exclusion|hue|saturation|luminosity|plus-darker)\b/;
+
 function rawColor(property, value) {
   // A mask reads only opacity: its black or white never paints.
   if (MASK.test(property)) return false;
+  if (BLEND.test(property)) return BLENDS.test(value.trim());
   const bare = withoutVars(value).replace(/(['"])(?:\\.|(?!\1).)*\1/g, '');
   return COLOR.test(bare) || (PAINTS.test(property) && NAMED_COLOR.test(bare));
 }
@@ -853,6 +858,7 @@ const ROLE_WORDS = [
 ];
 
 function rawFix(reason, property, literal, ctx) {
+  if (BLEND.test(property)) return 'drop the blend and layer a --ds-* color under the content';
   const exact = ctx.tokensByValue.get(normalizeValue(literal));
   if (exact) {
     const words = ROLE_WORDS.find(([prop]) => prop.test(property))?.[1];

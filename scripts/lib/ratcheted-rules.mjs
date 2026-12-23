@@ -1,7 +1,8 @@
 /**
  * Faults counted per `<rule> <path>` against a ratcheted baseline, each entry
- * naming the ticket that fixes it. `lib/ratchet.mjs` owns the record; this owns
- * the words, so two checks that hold known faults for a ticket read alike.
+ * with a reason: the ticket that fixes it, or `not a fault:` and why, where a
+ * rule can't tell good code. `lib/ratchet.mjs` owns the record; this owns
+ * the words, so two checks that hold known faults read alike.
  *
  * A fault nobody recorded fails on its own line. A file whose count rises shows
  * every fault of that rule in it, since the count can't tell the new one. When
@@ -33,7 +34,7 @@ export function countedFindings({ faults, ratchet, update }) {
       return { file: fault.file, line: fault.line, message: `${fault.rule}  ${fault.message}${held}` };
     }),
     ...ratchet.stale(counts).map(({ key }) => ({ file, message: `\`${key}\` is fixed: run \`npm run regenerate\`, or \`${update}\`, to take it off the record` })),
-    ...ratchet.unreviewed().map(({ key }) => ({ file, message: `\`${key}\` has no reason: name the ticket that fixes it` })),
+    ...ratchet.unreviewed().map(({ key }) => ({ file, message: `\`${key}\` has no reason: name the ticket that fixes it, or write \`not a fault:\` and why` })),
   ];
 }
 

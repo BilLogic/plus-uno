@@ -1,8 +1,17 @@
 {
-  "why": "Escapes already in consumer code (prototypes/, src/) when check:ds-usage landed, as `<rule> <path>` -> count of fail-level findings. The record only falls; a file a change touches is held to zero when the check runs on changed files or named paths. Regenerate with `npm run check:ds-usage -- --update`; never edit by hand.",
+  "why": "Escapes already in the code when a rule landed or widened, as `<rule> <path>` -> count of fail-level findings, each with the ticket that fixes it. The record only falls; a file a change touches is held to zero when the check runs on changed files or named paths. `npm run regenerate` takes a fixed one off; only a person adds one, with its ticket, in the pull request that widens the rule.",
   "sets": {
     "main": {
+      "reasons": "required",
       "entries": {
+        "ds/no-raw-literal design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.scss": {
+          "count": 1,
+          "reason": "#4271: the blend goes, and the mark sits under the text."
+        },
+        "ds/no-raw-literal design-system/src/components/ai/AiSourceTrail/AiSourceTrail.scss": {
+          "count": 1,
+          "reason": "#4271: the blend goes, and the mark sits under the text."
+        },
         "ds/no-raw-literal design-system/src/flows/admin/tutors/AttendanceStrip.jsx": {
           "count": 1,
           "reason": "#4275: the missed weeks' stripes get a token, with the charts' colors."

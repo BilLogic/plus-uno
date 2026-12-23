@@ -43,9 +43,11 @@ Use a prop from the record in `components.json` (or the component's generated do
 
 ## ds/no-raw-literal
 
-**fail.** A raw color (hex, `rgb()`, `hsl()`, `oklch()`…), a non-zero `px`/`rem`/`em` size, or a font family or weight, written as a value: in a JSX `style={{…}}` object or one the same file builds for a `style` (a bare number counts where React adds `px`), or in a SCSS or CSS declaration.
+**fail.** A raw color (hex, `rgb()`, `hsl()`, `oklch()`…), a non-zero `px`/`rem`/`em` size, or a font family or weight, written as a value: in a JSX `style={{…}}` object (a bare number counts where React adds `px`), or in a SCSS or CSS declaration.
 
-A named color (`red`, `white`) counts where the property can paint it, including a custom property. `transparent` and `currentColor` follow another color, and a mask reads only opacity, so those pass. A value that spans lines is read whole.
+A named color (`red`, `white`) counts where the property can paint it, including a custom property. `transparent` and `currentColor` follow another color, and a mask reads only opacity, so those pass. A `mix-blend-mode` that mixes colors counts, since no token holds the result. A value that spans lines is read whole.
+
+An object built away from the tag counts the same when this file hands it to a `style`: by name, behind a condition, from a map, spread, in `useMemo`, or returned by a function. An imported one, and a property set afterwards (`card.gap = '8px'`), are not read.
 
 In component and container styles only the color half applies: a component sets its own sizes. A color no token could hold (the ColorPicker's color space) is listed under `check:ds-usage` `kept-colors` in `scripts/exceptions.json` with its reason, and an entry nothing matches fails this rule.
 

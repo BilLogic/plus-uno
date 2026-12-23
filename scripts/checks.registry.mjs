@@ -405,7 +405,7 @@ export const CHECKS = [
     module: 'scripts/check-interaction-code.mjs',
     baseline: 'scripts/baselines/interaction-code.json',
     update: 'node scripts/check-interaction-code.mjs --update',
-    guards: 'no lookup of a class nothing sets, link that blocks held keys, unheard failure, Enter taken mid-word, or form an effect refills.',
+    guards: 'no class nothing sets, link that blocks held keys, unheard failure, Enter taken mid-word, form an effect refills, or Flag off the screen.',
   },
   {
     name: 'check:old-system',

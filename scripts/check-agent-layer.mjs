@@ -11,18 +11,27 @@
  *
  * AN ACTION NEVER RETURNS QUIETLY (`quiet-action`). An agent hears "ok" for any
  * action that returns without a value, so one that did nothing must throw, with
- * the reason and what it could do instead. Two shapes fail in `actions`: a bare
- * `return;` that is all its `if` does, and an `if` with no `else` as the last
- * thing the action does. Four pass:
+ * the reason and what it could do instead. Three shapes fail in `actions`:
+ *   - a bare `return;` (or `return undefined;`) that is all its `if` does;
+ *   - an `if` with no `else` as the last thing the action does;
+ *   - `find(name)?.press()` as the last thing, where what is found depends on
+ *     what the agent asked for.
+ * These pass, because the agent isn't misled:
+ *   - anything after a call the action already made on every path, one named
+ *     `refuse…`, `check…`, `assert…`, `ensure…` or `require…` aside;
  *   - a guard on the value the layer's state gives as `disabled` or `readOnly`,
  *     since that state already took the actions away, or on an empty ref;
- *   - an `if` that compares what was asked with what is already so;
- *   - a `return;` after the work of its own branch;
- *   - a `return` with a value: the agent hears that value.
- * It follows an action to a function named in the same file, and through an
- * action that only calls one. It can't see into another file's handler.
+ *   - a check of whether it is already so: `next === open`, or `open` in an
+ *     action that calls `setOpen` or `onOpenChange`;
+ *   - a `return` with a value, null included: the agent hears that value.
+ * It follows an action to a function of the same file, and through one that only
+ * calls another. An `actions` it can't read, such as an imported one, fails as
+ * `unread-actions` rather than passing unread; one a component is handed is
+ * read where it is written.
+ * WHAT IT CAN'T SEE: `ready && act()`, `ready ? act() : undefined`, `onPick?.()`,
+ * a `switch` with no default, and a handler in another file.
  * Known faults are counted in `scripts/baselines/agent-layer.json`, each with
- * its ticket, and only fall: `npm run regenerate` takes a fixed one off.
+ * its ticket (or `not a fault:` and why), and only fall: `npm run regenerate` takes a fixed one off.
  *
  * Run: `npm run check:agent-layer`.
  */
@@ -32,7 +41,7 @@ import path from 'node:path';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { loadExceptions } from './lib/exceptions.mjs';
 import { byRoot, main } from './lib/findings.mjs';
-import { bindingsOf, functionsIn, isFunction, nodesOf, ownNodesOf, parseSource, propertyOf, attributeOf } from './lib/js-ast.mjs';
+import { attributeOf, bindingsOf, calleeOf, followed, functionsIn, isFunction, isNothing, nodesOf, objectsIn, ownNodesOf, parseSource, propertyOf } from './lib/js-ast.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
 import { countedFindings, recordFall } from './lib/ratcheted-rules.mjs';
 import { trackedFiles, trackedSources } from './lib/tracked-sources.mjs';
@@ -208,30 +217,32 @@ export function untestedOf(facts, untested = loadExceptions('check:agent-layer',
 
 /**
  * The agent layers a file declares: a `{ name, state, actions }` object, or
- * `state` and `actions` handed to a component. `off` holds the names whose value
+ * the props a component of the file hands on to one. `off` holds the names whose value
  * the state gives as `disabled` or `readOnly`, which take the actions away.
- * @returns {{ actions: object, off: Set<string> }[]}
+ * @returns {{ at: object, actions: object[], off: Set<string>, unread: boolean }[]}
  */
 function layersIn(program, bindings) {
-  const objectOf = (value) => (value?.type === 'JSXExpressionContainer' ? value.expression : value);
-  const layer = (actions, state) => {
-    const given = objectOf(state);
-    const values = given?.type === 'Identifier' ? bindings.get(given.name) ?? [] : [given].filter(Boolean);
-    const off = values
-      .flatMap((value) => nodesOf(value))
-      .filter((node) => node.type === 'ObjectExpression')
+  const nodes = nodesOf(program);
+  const parameters = new Set(nodes.filter(isFunction).flatMap((fn) => fn.params.flatMap((param) => nodesOf(param))).map((node) => node.name));
+  const layer = (at, actions, state) => {
+    const off = objectsIn(state, bindings)
       .flatMap((node) => [propertyOf(node, 'disabled'), propertyOf(node, 'readOnly')].filter(Boolean))
       .flatMap((property) => nodesOf(property.value))
       .map((node) => node.name);
-    return { actions: objectOf(actions), off: new Set(off) };
+    const written = objectsIn(actions, bindings);
+    return { at, actions: written, off: new Set(off), unread: !written.length };
   };
-  return nodesOf(program)
-    .flatMap((node) => {
-      if (node.type === 'ObjectExpression' && propertyOf(node, 'name')) return [layer(propertyOf(node, 'actions')?.value, propertyOf(node, 'state')?.value)];
-      if (node.type === 'JSXOpeningElement' && attributeOf(node, 'state')) return [layer(attributeOf(node, 'actions')?.value, attributeOf(node, 'state').value)];
-      return [];
-    })
-    .filter(({ actions }) => actions?.type === 'ObjectExpression');
+  const declared = nodes
+    .filter((node) => node.type === 'ObjectExpression' && propertyOf(node, 'name') && propertyOf(node, 'actions')?.value)
+    .map((node) => ({ node, actions: propertyOf(node, 'actions').value, state: propertyOf(node, 'state')?.value }));
+  const isHanded = ({ actions }) => actions.type === 'Identifier' && parameters.has(actions.name) && !bindings.get(actions).length;
+  // A component handed its actions is read at its tag, under the props it names them by.
+  const handed = declared.filter(isHanded).flatMap(({ actions, state }) =>
+    nodes
+      .filter((node) => node.type === 'JSXOpeningElement' && attributeOf(node, actions.name)?.value?.expression)
+      .map((node) => layer(node, attributeOf(node, actions.name).value.expression, attributeOf(node, state?.name)?.value)),
+  );
+  return [...declared.filter((one) => !isHanded(one)).map(({ node, actions, state }) => layer(node, actions, state)), ...handed];
 }
 
 /** Whether an agent can never meet this guard: the state took the action away first, or nothing is mounted. */
@@ -241,37 +252,62 @@ function neverMet(test, off) {
   return test.type === 'UnaryExpression' && test.operator === '!' && test.argument.property?.name === 'current';
 }
 
-/** Whether an `if` chain asks if what was asked is already so: `next !== open`. */
-function asksIfAlreadySo(statement, asked) {
-  for (let here = statement; here?.type === 'IfStatement'; here = here.alternate) {
-    const { test } = here;
-    if (test.type === 'BinaryExpression' && /^!==?$/.test(test.operator) && [test.left, test.right].some((side) => asked.has(side.name))) return true;
+/** Whether a test asks if what was asked is already so: `next === open`, or `open` where the action calls `setOpen`. */
+function asksIfAlreadySo(test, asked, calls) {
+  if (test.type === 'BinaryExpression') {
+    const sides = [test.left, test.right];
+    // Against what is so now, not a literal: `if (id === 'locked') return` refuses.
+    return /^[!=]==?$/.test(test.operator) && sides.some((side) => asked.has(side.name)) && sides.every((side) => /^(?:Identifier|MemberExpression)$/.test(side.type) && !isNothing(side));
   }
-  return false;
+  const name = (test.type === 'UnaryExpression' && test.operator === '!' ? test.argument : test).name;
+  if (!name) return false;
+  const Name = name[0].toUpperCase() + name.slice(1);
+  return calls.has(`set${Name}`) || calls.has(`on${Name}Change`);
 }
 
 const only = (statement) => (statement.type === 'BlockStatement' && statement.body.length === 1 ? statement.body[0] : statement);
+const callOf = (statement) => {
+  const expression = statement?.expression?.type === 'AwaitExpression' ? statement.expression.argument : statement?.expression;
+  return expression && /CallExpression$/.test(expression.type) ? expression : null;
+};
+
+/** Whether `call` is `find(name)?.press()`, with what is found depending on what was asked. */
+function pressesWhatItMayNotFind(call, asked, fn) {
+  const target = call?.type === 'OptionalCallExpression' && /MemberExpression$/.test(call.callee.type) ? call.callee.object : null;
+  if (!target) return false;
+  const found = target.type === 'Identifier' ? ownNodesOf(fn).find((node) => node.type === 'VariableDeclarator' && node.id.name === target.name)?.init : target;
+  return /CallExpression$/.test(found?.type ?? '') && found.arguments.some((argument) => nodesOf(argument).some((node) => node.type === 'Identifier' && asked.has(node.name)));
+}
+
+/** A call that settles whether the action may run, and does none of its work. */
+const ASKS_FIRST = /^(?:refuse|check|assert|ensure|require)/;
 
 /** The places one action returns having done nothing. */
 function quietPlaces(fn, off) {
-  if (fn.body.type !== 'BlockStatement') return [];
   const asked = new Set(fn.params.map((param) => param.name));
-  const places = ownNodesOf(fn)
-    .filter((node) => node.type === 'IfStatement' && !neverMet(node.test, off))
+  if (fn.body.type !== 'BlockStatement') return pressesWhatItMayNotFind(fn.body, asked, fn) ? [fn.body] : [];
+  const statements = fn.body.body;
+  // What the action calls on every path before a place is work done, so stopping there is no silence.
+  const worked = statements.findIndex((statement) => callOf(statement)?.type === 'CallExpression' && !ASKS_FIRST.test(calleeOf(callOf(statement)) ?? ''));
+  const before = worked === -1 ? statements : statements.slice(0, worked);
+  const calls = new Set(ownNodesOf(fn).map(calleeOf));
+  const passes = (test) => neverMet(test, off) || asksIfAlreadySo(test, asked, calls);
+  const places = before
+    .flatMap((statement) => nodesOf(statement, (node) => !isFunction(node)))
+    .filter((node) => node.type === 'IfStatement' && !passes(node.test))
     .flatMap((node) => [node.consequent, node.alternate].filter(Boolean).map(only))
-    .filter((statement) => statement.type === 'ReturnStatement' && !statement.argument);
-  const last = fn.body.body.at(-1);
+    .filter((statement) => statement.type === 'ReturnStatement' && isNothing(statement.argument));
+  if (worked !== -1) return places;
+  const last = statements.at(-1);
+  if (pressesWhatItMayNotFind(callOf(last), asked, fn)) return [...places, last];
+  const tests = [];
   let tail = last;
-  while (tail?.type === 'IfStatement' && tail.alternate) tail = tail.alternate;
-  if (tail?.type === 'IfStatement' && !asksIfAlreadySo(last, asked)) places.push(last);
+  for (; tail?.type === 'IfStatement'; tail = tail.alternate) {
+    tests.push(tail.test);
+    if (!tail.alternate) break;
+  }
+  if (tail?.type === 'IfStatement' && !tests.some(passes)) places.push(last);
   return places;
-}
-
-/** An action that only calls a function of this file is that function. */
-function followed(fn, bindings) {
-  const statement = fn.body.type === 'BlockStatement' ? (fn.body.body.length === 1 ? fn.body.body[0].expression ?? fn.body.body[0].argument : null) : fn.body;
-  const callee = /CallExpression$/.test(statement?.type ?? '') && statement.callee.type === 'Identifier' ? functionsIn(statement.callee, bindings) : [];
-  return callee.length ? callee : [fn];
 }
 
 /**
@@ -286,20 +322,17 @@ export const quietActionsIn = byRoot((repoRoot) =>
       const bindings = bindingsOf(program);
       // Two layers can share one handler: a place is said once.
       const said = new Set();
-      return layersIn(program, bindings).flatMap(({ actions, off }) =>
-        actions.properties.flatMap((action) =>
+      const fault = (rule, node, message) => ({ rule, file: source.path, line: node.loc.start.line, message });
+      return layersIn(program, bindings).flatMap(({ at, actions, off, unread }) => [
+        ...(unread ? [fault('unread-actions', at, 'this layer\'s actions can\'t be read here: write them in this file, so each is checked for a quiet return')] : []),
+        ...actions.flatMap((object) => object.properties).flatMap((action) =>
           functionsIn(isFunction(action) ? action : action.value, bindings)
             .flatMap((fn) => followed(fn, bindings))
             .flatMap((fn) => quietPlaces(fn, off))
             .filter((node) => !said.has(node) && said.add(node))
-            .map((node) => ({
-              rule: 'quiet-action',
-              file: source.path,
-              line: node.loc.start.line,
-              message: `\`${action.key.name}\` can do nothing and return, and the agent hears "ok": throw, with the reason and what it can do instead`,
-            })),
+            .map((node) => fault('quiet-action', node, `\`${action.key.name ?? action.key.value}\` can do nothing and return, and the agent hears "ok": throw, with the reason and what it can do instead`)),
         ),
-      );
+      ]);
     }),
 );
 

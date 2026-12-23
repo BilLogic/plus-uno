@@ -168,7 +168,7 @@ const quiet = (actions, { state = '{ open }', before = '' } = {}) => {
   const root = makeFixture({
     'design-system/src/components/inputs/Widget/Widget.jsx': `import { useAgentLayer } from '@/lib/agentLayer';\nexport const Widget = ({ open, setOpen, bold, disabled, items }) => {\n  ${before}\n  return useAgentLayer({ name: 'widget', state: ${state}, actions: { ${actions} } }, <div />);\n};\n`,
   });
-  return quietActionsIn(root).map(({ message }) => message.match(/`(\w+)`/)[1]);
+  return quietActionsIn(root).map(({ message }) => message.match(/`([\w-]+)`/)[1]);
 };
 
 test('an agent action that returns bare, or ends on an if with no else, fails', () => {
@@ -186,6 +186,57 @@ test('a quiet action is followed to a function of the same file, and said once w
     'design-system/src/components/inputs/Widget/Widget.jsx': "import { useAgentLayer } from '@/lib/agentLayer';\nconst Agent = ({ state, actions, children }) => useAgentLayer({ name: 'w', state, actions }, children);\nexport const Widget = ({ last, go }) => <Agent state={{ last }} actions={{ go: (n) => { if (n < last) go(n); } }}><i /></Agent>;\n",
   });
   assert.equal(quietActionsIn(root).length, 1);
+});
+
+test('actions given by name, in useMemo, behind a condition or as a component\'s prop are read; ones from another file fail as unread', () => {
+  const layer = (before, actions) => {
+    const root = makeFixture({ 'design-system/src/components/inputs/Widget/Widget.jsx': `import { useAgentLayer } from '@/lib/agentLayer';\n${before.top ?? ''}\nexport const Widget = ({ last, on }) => {\n  ${before.body ?? ''}\n  return ${actions};\n};\n` });
+    return quietActionsIn(root).map(({ rule }) => rule);
+  };
+  const use = "useAgentLayer({ name: 'w', state: {}, actions: agentActions }, <i />)";
+  const object = '{ go: (n) => { if (!n) return; last(n); } }';
+  assert.deepEqual(layer({ body: `const agentActions = ${object};` }, use), ['quiet-action']);
+  assert.deepEqual(layer({ body: `const agentActions = useMemo(() => (${object}), []);` }, use), ['quiet-action']);
+  assert.deepEqual(layer({ body: `const agentActions = useMemo(() => { return ${object}; }, []);` }, use), ['quiet-action']);
+  assert.deepEqual(layer({ body: `const agentActions = on ? ${object} : {};` }, use), ['quiet-action']);
+  const top = "const Field = ({ agentActions }) => useAgentLayer({ name: 'w', actions: agentActions }, <i />);";
+  assert.deepEqual(layer({ top, body: `const mine = ${object};` }, '<Field agentActions={mine} />'), ['quiet-action']);
+  assert.deepEqual(layer({ top: "import { agentActions } from './actions';" }, use), ['unread-actions']);
+  assert.deepEqual(layer({ top, body: 'const mine = makeActions();' }, '<Field agentActions={mine} />'), ['unread-actions']);
+});
+
+test('an action named by a string is reported by its name', () => {
+  assert.deepEqual(quiet("'go-to'(id) { if (!id) return; go(id); }"), ['go-to']);
+});
+
+test('pressing what the agent named, when it may not be found, fails; pressing a ref passes', () => {
+  assert.deepEqual(quiet('choose: (text) => find(text)?.click()'), ['choose']);
+  assert.deepEqual(quiet('choose(text) { items.find((i) => i.text === text)?.press(); }'), ['choose']);
+  assert.deepEqual(quiet('choose(text) { const item = find(text); item?.press(); }'), ['choose']);
+  assert.deepEqual(quiet('open: () => linkRef.current?.click()'), []);
+  assert.deepEqual(quiet('choose(text) { const item = find(text); if (!item) throw new Error(text); item.press(); }'), []);
+});
+
+test('return undefined is as quiet as a bare return, and null is an answer', () => {
+  assert.deepEqual(quiet('pick(name) { if (!items.has(name)) return undefined; press(name); }'), ['pick']);
+  assert.deepEqual(quiet('pick(name) { if (!items.has(name)) return null; press(name); }'), []);
+});
+
+test('asking whether it is already so passes in every form; refusing a value does not', () => {
+  assert.deepEqual(quiet('set(next) { if (next === open) return; setOpen(next); }'), []);
+  assert.deepEqual(quiet('set(id) { if (id !== shown.id) setShown(id); }'), []);
+  assert.deepEqual(quiet('open() { if (open) return; setOpen(true); }'), []);
+  assert.deepEqual(quiet('close() { if (open) setOpen(false); }'), []);
+  assert.deepEqual(quiet('close() { if (!open) return; onOpenChange(false); }'), []);
+  assert.deepEqual(quiet('close() { if (bold) setOpen(false); }'), ['close'], 'bold is not what close changes');
+  assert.deepEqual(quiet("set(id) { if (id === 'locked') return; setOpen(id); }"), ['set']);
+  assert.deepEqual(quiet("set(id) { if (id !== 'locked') setOpen(id); }"), ['set']);
+});
+
+test('an action that already did its work passes, and one that only checked does not', () => {
+  assert.deepEqual(quiet('set(next) { setOpen(next); if (onSet) onSet(next); }'), []);
+  assert.deepEqual(quiet('set(next) { setOpen(next); if (!onSet) return; onSet(next); }'), []);
+  assert.deepEqual(quiet('set(next) { refuseMove(); if (items.has(next)) go(next); }'), ['set']);
 });
 
 test('an action that throws, answers, did its work first, or was asked for what is already so passes', () => {

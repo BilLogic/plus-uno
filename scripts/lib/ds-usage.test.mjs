@@ -206,6 +206,40 @@ test('ds/no-raw-literal: a style the file builds beside the tag is held like one
   assert.deepEqual(raw("export const A = ({ style }) => <i style={{ gap: 8 }}><b style={style} /></i>;"), ['gap'], 'a style in the tag is said once');
 });
 
+test('ds/no-raw-literal: a built style is found behind a condition, in a map, in useMemo and in a spread', () => {
+  const raw = (text) => escapesIn({ path: 'p/App.jsx', text }, ctx).filter((f) => f.rule === 'ds/no-raw-literal').map((f) => f.message.match(/^`(\w+)/)[1]);
+  const two = 'const a = { gap: 8 };\nconst b = { width: 9 };\n';
+  assert.deepEqual(raw(`${two}export const A = ({ on }) => <i style={on ? a : b} />;`), ['gap', 'width']);
+  assert.deepEqual(raw(`${two}export const A = ({ on }) => <i style={on && a} />;`), ['gap']);
+  assert.deepEqual(raw('export const A = ({ on }) => <i style={on ? { gap: 8 } : undefined} />;'), ['gap']);
+  assert.deepEqual(raw(`${two}export const A = ({ on }) => <i style={{ margin: 0, ...(on && a) }} />;`), ['gap']);
+  assert.deepEqual(raw(`${two}export const A = ({ on }) => <i style={{ ...(on ? a : {}) }} />;`), ['gap']);
+  assert.deepEqual(raw('const MARKS = { missed: { gap: 8 }, ok: { width: 9 } };\nexport const A = ({ s }) => <i style={MARKS[s]} />;'), ['gap', 'width']);
+  assert.deepEqual(raw('const MARKS = { missed: { gap: 8 }, ok: { width: 9 } };\nexport const A = () => <i style={MARKS.ok} />;'), ['width']);
+  assert.deepEqual(raw('export const A = () => { const s = useMemo(() => ({ gap: 8 }), []); return <i style={s} />; };'), ['gap']);
+});
+
+test('ds/no-raw-literal: what shares a name with a style, or is handed to a call on its way to one, passes', () => {
+  const clean = (text) => assert.deepEqual(rulesOf('p/App.jsx', text), [], text);
+  clean('const One = () => { const box = { margin: 0 }; return <i style={box} />; };\nconst Two = () => { const box = { width: 200 }; return <i data-box={box} />; };');
+  clean('const One = ({ bar }) => <i style={bar} />;\nconst Two = () => { const bar = { gap: 8 }; return <i data-bar={bar} />; };');
+  clean("const rows = [{ width: 120, color: '#fff' }];\nexport const A = () => { const active = rows.find((row) => row.on); return <i style={active ? { margin: 0 } : undefined} />; };");
+  clean('const wide = { width: 200 };\nexport const A = () => <i data-w={wide} style={wide ? { margin: 0 } : undefined} />;');
+  clean('const wide = { width: 200 };\nexport const A = () => <i data-w={wide} style={wide && { margin: 0 }} />;');
+  clean('function place(o) { return { inset: 0 }; }\nexport const A = () => { const pos = place({ width: 200 }); return <i style={pos} />; };');
+  clean('const sized = (x) => { const w = measure({ width: 200 }); return { inlineSize: w }; };\nexport const A = () => <i style={sized(1)} />;');
+  clean('const sized = (xs) => { const all = xs.map(() => { return { width: 200 }; }); return { inlineSize: all.length }; };\nexport const A = () => <i style={sized([])} />;');
+});
+
+test('ds/no-raw-literal: a blend that mixes colors fails in a component style, a stylesheet and a tag; normal and a cross-fade pass', () => {
+  for (const path of ['p/a.scss', 'design-system/src/components/ai/X/X.scss']) {
+    assert.deepEqual(rulesOf(path, '.a { mix-blend-mode: multiply; }'), ['ds/no-raw-literal'], path);
+    assert.deepEqual(rulesOf(path, '.a { mix-blend-mode: normal; }\n.b { mix-blend-mode: plus-lighter; }'), [], path);
+  }
+  const [f] = escapesIn({ path: 'p/App.jsx', text: "<i style={{ mixBlendMode: 'screen' }} />" }, ctx);
+  assert.match(f.fix, /drop the blend/);
+});
+
 test('ds/no-raw-literal: a built style on tokens, and an object no style takes, pass', () => {
   assert.deepEqual(rulesOf('p/App.jsx', "const card = { gap: 'var(--space-200)', lineHeight: 1.4 };\nexport const A = () => <i style={card} />;"), []);
   assert.deepEqual(rulesOf('p/App.jsx', "const chart = { gap: 8, color: '#fff' };\nexport const A = () => <i style={{ margin: 0 }} data-options={chart} />;"), []);
