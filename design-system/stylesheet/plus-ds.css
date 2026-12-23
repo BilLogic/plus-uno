@@ -8131,6 +8131,9 @@
   .plus-table-head-cell.plus-table-cell--align-number .plus-table-head-cell-button {
     justify-content: flex-end;
   }
+  .plus-table-head-cell.plus-table-cell--align-number .plus-table-head-cell-sort {
+    order: -1;
+  }
   .plus-table-head-cell.plus-table-cell--align-icon .plus-table-head-cell-inner,
   .plus-table-head-cell.plus-table-cell--align-icon .plus-table-head-cell-button {
     justify-content: center;
@@ -20210,6 +20213,18 @@
   }
   .plus-table-shell-table.plus-dynamic-table-table tbody td {
     height: var(--plus-table-row-height);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table thead .plus-table-head-cell--sortable {
+    padding: 0;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table thead .plus-table-head-cell--sortable > .plus-table-head-cell-button {
+    padding-inline-end: calc(3 * var(--table-pad-x-cell));
+  }
+  .plus-table-shell-table.plus-dynamic-table-table thead .plus-table-head-cell--sortable.plus-table-cell--align-number > .plus-table-head-cell-button {
+    padding-inline: calc(3 * var(--table-pad-x-cell)) var(--table-pad-x-cell);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table thead .plus-table-head-cell--sortable.plus-table-cell--align-icon > .plus-table-head-cell-button {
+    padding-inline: calc(2 * var(--table-pad-x-cell));
   }
   .plus-table-shell-table.plus-dynamic-table-table tbody td:is(.plus-table-cell--wrap, .plus-table-cell--lines-2) {
     padding-block: var(--table-pad-y-cell);
