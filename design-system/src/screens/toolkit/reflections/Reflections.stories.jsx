@@ -899,45 +899,63 @@ const rewrite = async (field, text) => {
     await userEvent.type(field, text);
 };
 
-/**
- * Save and exit keeps a reflection: opened again, it is on the step the tutor
- * had reached with what they wrote, however often they leave. Two sessions
- * keep their own, and neither shows in the other.
- */
+/** From the list, a row's reflection past Session information, with nothing recorded. */
+const openAtStudents = async (canvasElement, rowId) => {
+    const canvas = within(canvasElement);
+    await openRow(canvasElement, rowId, 'Session information');
+    const noRecording = canvas.getByRole('switch', { name: 'I did not record this session' });
+    await expect(noRecording, 'nothing of another session shows').not.toBeChecked();
+    await userEvent.click(noRecording);
+    await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+    await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+};
+
+/** Save and exit keeps a reflection: opened again, it is on the step the tutor had reached with what they wrote, however often they leave. */
 export const KeepsReflections = {
     name: 'Test: save and exit keeps a reflection',
     tags: TEST,
     render: renderJourney,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        const title = 'How did each student do?';
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const writeNote = async (rowId, text) => {
-            await openRow(canvasElement, rowId, 'Session information');
-            await userEvent.click(canvas.getByRole('switch', { name: 'I did not record this session' }));
-            await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
-            await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
-            await rewrite(await sessionNote(canvas), text);
-            await expect(canvas.getByText('Saved')).toBeInTheDocument();
-            await saveAndExit(canvasElement, rowId);
-        };
-        await writeNote(NOV_18, 'Iris asked for more time.');
-        await writeNote(NOV_3, 'Iris led the warm-up.');
-
-        await openRow(canvasElement, NOV_18, 'How did each student do?');
-        await expect(await sessionNote(canvas)).toHaveValue('Iris asked for more time.');
-        await rewrite(await sessionNote(canvas), 'Iris asked for more time twice.');
+        await openAtStudents(canvasElement, NOV_18);
+        await rewrite(await sessionNote(canvas), 'More time.');
+        await expect(canvas.getByText('Saved')).toBeInTheDocument();
         await saveAndExit(canvasElement, NOV_18);
 
-        await openRow(canvasElement, NOV_3, 'How did each student do?');
-        await expect(await sessionNote(canvas)).toHaveValue('Iris led the warm-up.');
-        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectOnList(canvas);
+        await openRow(canvasElement, NOV_18, title);
+        await expect(await sessionNote(canvas)).toHaveValue('More time.');
+        await userEvent.type(await sessionNote(canvas), ' Twice.');
+        await saveAndExit(canvasElement, NOV_18);
 
-        await openRow(canvasElement, NOV_18, 'How did each student do?');
-        await expect(await sessionNote(canvas)).toHaveValue('Iris asked for more time twice.');
+        await openRow(canvasElement, NOV_18, title);
+        await expect(await sessionNote(canvas)).toHaveValue('More time. Twice.');
         await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
         await canvas.findByRole('heading', { level: 1, name: 'Session information' });
         await expect(canvas.getByRole('switch', { name: 'I did not record this session' })).toBeChecked();
+    },
+};
+
+/** Two reflections at once each keep their own answers, and neither shows in the other. */
+export const KeepsTwoReflectionsApart = {
+    name: 'Test: two reflections are kept apart',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const notes = { [NOV_18]: 'Quiet.', [NOV_3]: 'Lively.' };
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        for (const [rowId, text] of Object.entries(notes)) {
+            await openAtStudents(canvasElement, rowId);
+            await rewrite(await sessionNote(canvas), text);
+            await saveAndExit(canvasElement, rowId);
+        }
+        for (const [rowId, text] of Object.entries(notes)) {
+            await openRow(canvasElement, rowId, 'How did each student do?');
+            await expect(await sessionNote(canvas)).toHaveValue(text);
+            await saveAndExit(canvasElement, rowId);
+        }
     },
 };
 
@@ -951,12 +969,12 @@ export const KeepsAReport = {
         const title = 'Report what happened';
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
         await openRow(canvasElement, NOV_9, title);
-        await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'Zoom failed to connect.', recording: 'No' });
+        await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'No Zoom.', recording: 'No' });
         await expect(canvas.getByText('Saved')).toBeInTheDocument();
         await saveAndExit(canvasElement, NOV_9);
 
         await openRow(canvasElement, NOV_9, title);
-        await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveValue('Zoom failed to connect.');
+        await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveValue('No Zoom.');
         await expect(canvas.getByRole('checkbox', { name: 'Technical difficulties' })).toBeChecked();
         await expect(canvas.getByRole('radio', { name: 'No' })).toBeChecked();
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
@@ -982,13 +1000,13 @@ export const KeepsAnExplanation = {
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
         await openRow(canvasElement, NOV_5, title);
         await chooseReason(canvasElement, 'Other');
-        await userEvent.type(canvas.getByRole('textbox', { name: /^What happened/ }), 'My bus broke down.');
-        await userEvent.type(notes(), 'I called the school.');
+        await userEvent.type(canvas.getByRole('textbox', { name: /^What happened/ }), 'No bus.');
+        await userEvent.type(notes(), 'I called.');
         await saveAndExit(canvasElement, NOV_5);
 
         await openRow(canvasElement, NOV_5, title);
-        await expect(canvas.getByRole('textbox', { name: /^What happened/ })).toHaveValue('My bus broke down.');
-        await expect(notes()).toHaveValue('I called the school.');
+        await expect(canvas.getByRole('textbox', { name: /^What happened/ })).toHaveValue('No bus.');
+        await expect(notes()).toHaveValue('I called.');
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
         await userEvent.click(within(await canvas.findByRole('dialog')).getByRole('button', { name: 'Back to reflections' }));
         await expectOnList(canvas);

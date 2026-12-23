@@ -1171,17 +1171,17 @@ export const StudentsKeepsAConcernsDescription = {
         await userEvent.click(iris.getByRole('radio', { name: 'On track' }));
         await userEvent.click(iris.getByRole('radio', { name: 'Consistent' }));
         await pick('Well-being concern');
-        await userEvent.type(description(), 'Iris said she was hungry.');
+        await userEvent.type(description(), 'She was hungry.');
         await pick('Well-being concern');
         await expect(description()).toBeNull();
         await pick('Well-being concern');
-        await expect(description(), 'back with the concern').toHaveValue('Iris said she was hungry.');
+        await expect(description(), 'back with the concern').toHaveValue('She was hungry.');
         await expect(canvas.getByRole('button', { name: /^Iris Calloway/ }), 'more than one concern can be picked').toHaveAttribute('aria-expanded', 'true');
 
         await pick('No');
         await expect(description()).toBeNull();
         await pick('Well-being concern');
-        await expect(description(), 'back after No').toHaveValue('Iris said she was hungry.');
+        await expect(description(), 'back after No').toHaveValue('She was hungry.');
     },
 };
 
@@ -1225,7 +1225,7 @@ export const HiddenAnswersAreNotSent = {
         await pageTitle(canvas, 'How did each student do?');
         const iris = await openSection(canvas, 'Iris Calloway');
         await userEvent.click(iris.getByRole('checkbox', { name: 'Well-being concern' }));
-        await userEvent.type(iris.getByRole('textbox', { name: 'What happened?' }), 'Iris said she was hungry.');
+        await userEvent.type(iris.getByRole('textbox', { name: 'What happened?' }), 'She was hungry.');
         await userEvent.click(iris.getByRole('checkbox', { name: 'No' }));
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
         await pageTitle(canvas, 'Wrap-up');
