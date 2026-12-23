@@ -115,7 +115,8 @@ function matchRows(tags, optionEntries) {
         takenBy.set(row.key, tag);
     });
     match(isSameTag);
-    match((option, tag) => idOf(option) === idOf(tag));
+    // A plain-text option is only its text, so a renamed tag that kept it as its value is not it.
+    match((option, tag) => typeof option === 'object' && idOf(option) === idOf(tag));
     match((option, tag) => same(textOf(option), textOf(tag)));
     tags.forEach((tag, index) => {
         if (keys[index] !== undefined) return;
@@ -397,10 +398,10 @@ const TagInput = ({
     const savedKeyOf = (tag) => `${idOf(tag)}\n${textOf(tag)}`;
     /** Keys that stay with a tag when one before it goes, or when it saves, so the tag keeps focus. */
     const tagIds = shownTags.map((tag) => temporaryIdOf.current.get(savedKeyOf(tag)) ?? idOf(tag));
+    // The text is part of every key, so a tag never takes the key of one that shares its id and goes.
     const tagKeys = tagIds.reduce((keys, id, index) => [
         ...keys,
-        // A tag keeps its own id when it can, so one that shares it never takes another's.
-        tagIds.indexOf(id) === index ? id : uniqueKey(`${id}-${textOf(shownTags[index])}`, (key) => keys.includes(key) || tagIds.includes(key)),
+        uniqueKey(`${id}-${textOf(shownTags[index])}`, (key) => keys.includes(key)),
     ], []);
 
     /* ---------- adding ---------- */

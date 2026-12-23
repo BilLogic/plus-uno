@@ -1258,6 +1258,48 @@ const RenamedAndCreated = ({ onValueChange }) => {
     );
 };
 
+const RenamedPlainText = () => {
+    const [options, setOptions] = useState([]);
+    return (
+        <TagInput
+            label="Topics"
+            options={options}
+            onCreate={({ value }) => { setOptions((list) => [...list, value]); }}
+            onRename={(value, name) => setOptions((list) => list.map((option) => (option === value ? name : option)))}
+        />
+    );
+};
+
+/** With plain-text options too, a new tag can take a renamed tag's old text, and Delete by key keeps focus on a tag. */
+export const CreatedAgainWithPlainText = {
+    render: () => <div style={stack}><RenamedPlainText /></div>,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = bodyOf(canvasElement);
+        const input = canvas.getByRole('combobox', { name: 'Topics' });
+        await userEvent.click(input);
+        await userEvent.keyboard('Geo{Enter}');
+        await userEvent.click(await openMenuButton(canvasElement, 'Geo'));
+        const name = await body.findByRole('textbox', { name: 'Name' });
+        await userEvent.clear(name);
+        await userEvent.type(name, 'Geometry{Enter}');
+        await waitFor(() => expect(name).not.toBeInTheDocument());
+        await userEvent.click(input);
+        await userEvent.keyboard('Geo{ArrowDown}{Enter}');
+        await expect(tagTexts(canvas)).toEqual(['Geometry', 'Geo']);
+
+        await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{Delete}');
+        await expect(tagTexts(canvas)).toEqual(['Geo']);
+        await expect(canvasElement.contains(canvasElement.ownerDocument.activeElement)).toBe(true);
+
+        await userEvent.click(input);
+        await userEvent.keyboard('{Backspace}');
+        await expect(canvas.queryByRole('list', { name: 'Selected: Topics' })).toBeNull();
+        await userEvent.keyboard('Geo{Enter}');
+        await expect(tagTexts(canvas)).toEqual(['Geo']);
+    },
+};
+
 /** With the text as its value, a renamed option keeps the old one, so a new tag can share it. The two stay apart. */
 export const CreatedAgainAfterARename = {
     args: { onValueChange: fn() },
