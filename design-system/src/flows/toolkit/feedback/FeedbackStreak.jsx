@@ -13,6 +13,7 @@ export const PART_PATTERNS = ['Indicators'];
  */
 const Dot = ({ isOnTime }) => (
     <span
+        className="plus-icon-fit"
         style={{
             display: 'inline-grid',
             placeItems: 'center',

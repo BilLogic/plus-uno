@@ -3,7 +3,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 import * as SectionMessageStories from './SectionMessage.stories.jsx';
 import * as SectionMessageSubStories from './SectionMessage.Subcomponents.stories.jsx';
-import { SectionMessage } from '@/components';
+import { SectionMessage, Icon } from '@/components';
 import {
     ComponentExample,
     DocsInteractivePlayground,
@@ -272,7 +272,7 @@ it. An icon in the children adds a second one, in the text.
 <DoDontPair
     doExample={<SectionMessage appearance="success" icon="trophy">Goal reached.</SectionMessage>}
     doCaption="icon replaces the default icon."
-    dontExample={<SectionMessage appearance="success"><i className="fa-solid fa-trophy" aria-hidden="true" /> Goal reached.</SectionMessage>}
+    dontExample={<SectionMessage appearance="success"><Icon name="trophy" /> Goal reached.</SectionMessage>}
     dontCaption="An icon in the children, beside the default one."
 />
 

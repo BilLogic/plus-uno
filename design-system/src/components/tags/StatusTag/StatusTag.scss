@@ -16,6 +16,7 @@
  * THE BORDER IS AN INSET SHADOW. A 1px inside border that takes no layout, as
  * a Figma inside stroke does, so the height and the padding stay exact.
  */
+@use '../../../styles/icon-glyph' as *;
 @use '../../../styles/label-heights' as label;
 @use '../../../styles/state' as *;
 @use '../colored-material' as cm;
@@ -72,6 +73,8 @@
     justify-content: center;
     flex: none;
     height: var(--plus-status-icon-box);
+
+    @include icon-fit;
 
     > i {
         font-size: var(--icon-sm);

@@ -19,3 +19,6 @@ export const iconClass = (name, style) => {
     const regular = style !== "solid" && FREE_REGULAR_ICONS.has(name);
     return `${regular ? "fa-regular" : "fa-solid"} fa-${name}`;
 };
+
+/** Every element that draws a PLUS icon. The stylesheet's copy is `$icon-classes` in `styles/_icon-glyph.scss`. */
+export const ICON_SELECTOR = '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';

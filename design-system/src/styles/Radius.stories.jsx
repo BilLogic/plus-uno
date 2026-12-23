@@ -196,6 +196,7 @@ const AHandBuiltDontFigure = () => (
                 title="Session details"
                 actions={(
                     <span
+                        className="plus-icon-fit"
                         aria-hidden="true"
                         style={{
                             display: 'grid',
