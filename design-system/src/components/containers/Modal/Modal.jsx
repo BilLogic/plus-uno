@@ -68,24 +68,34 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
     const asked = useRef(null);
     const answered = useRef(null);
     const cameFrom = useRef(null);
+    // The question that is on screen. One taken back before that never renders, so nothing after a render can answer it.
+    const seen = useRef(null);
+    const isUp = useRef(canHost);
+    isUp.current = canHost;
     const answer = useCallback((isAllowed) => {
-        if (!asked.current) return;
-        answered.current = { step: asked.current, isAllowed };
+        const last = asked.current;
+        if (!last) return;
         asked.current = null;
         setStep(null);
+        if (seen.current === last) answered.current = { step: last, isAllowed };
+        else last.onAnswer(isAllowed);
     }, []);
 
     // A Modal of its own asks until it has left the page, so what waited does not open before focus is back.
     // Before focus moves, so what the question hides does not take that as its cue to close.
     useQuestion(isQuestion || (canHost && Boolean(step)), panel, openedAt, inPlace);
     useLayoutEffect(() => {
+        const last = answered.current;
+        answered.current = null;
         if (step) {
+            // The next question came before the last one's answer was drawn.
+            last?.step.onAnswer(last.isAllowed);
+            if (!isUp.current) return;
+            seen.current = step.source;
             announce(`${step.title}. ${step.text}`);
             panelRef.current?.querySelector('.plus-dialog-step-refuse')?.focus({ preventScroll: true });
             return;
         }
-        const last = answered.current;
-        answered.current = null;
         if (!last) return;
         // A person who went to a Flag meanwhile stays there.
         const at = document.activeElement;
@@ -101,21 +111,24 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
     useEffect(() => {
         if (!canHost) return undefined;
         const withdraw = hostModalStep((next) => {
-            const wasAsking = Boolean(asked.current);
-            answer(false);
+            // One at a time: the next waits until this one is answered.
+            if (asked.current) return null;
             asked.current = next;
-            if (!wasAsking) cameFrom.current = panelRef.current?.contains(document.activeElement) ? document.activeElement : null;
-            setStep({ ...next, onAnswer: answer });
+            if (!answered.current) cameFrom.current = panelRef.current?.contains(document.activeElement) ? document.activeElement : null;
+            setStep({ ...next, source: next, onAnswer: answer });
             return () => { if (asked.current === next) answer(false); };
         });
         return () => {
             withdraw();
-            // The Modal closed or left the page with the question open.
-            const left = asked.current ?? answered.current?.step;
+            // The Modal closed or left the page with the question open, or before it showed.
+            const left = asked.current;
+            const last = answered.current;
             asked.current = null;
             answered.current = null;
             setStep(null);
-            left?.onAnswer(false);
+            last?.step.onAnswer(false);
+            if (left && seen.current === left) left.onAnswer(false);
+            else left?.onUnseen();
         };
     }, [canHost, answer, panelRef]);
 
