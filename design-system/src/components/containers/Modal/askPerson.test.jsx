@@ -2,17 +2,23 @@
 import React, { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { askPerson, Button, DropdownMenu, ButtonItem, Modal, SectionMessage } from '@/components';
 import { wordsFor } from './askPerson';
 import { openOverlayCount } from '@/lib/overlay';
 import { startAgentBridge } from '@/lib/agentBridge';
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 
 const MARK = 'Removes Ben Carter from PLUS';
 const QUESTION = 'Let the AI assistant remove this tutor?';
 
 const press = (agent, ref) => agent.act({ steps: [{ ref, action: 'press' }] });
 const question = () => screen.findByRole('alertdialog', { name: QUESTION });
-const answer = async (name) => fireEvent.click(within(await question()).getByRole('button', { name }));
+const answer = async (name) => {
+    const button = within(await question()).getByRole('button', { name });
+    await readQuestion();
+    fireEvent.click(button);
+};
 
 const start = (isPersonThere = () => true) => startAgentBridge({ ask: askPerson, isPersonThere });
 
@@ -94,11 +100,31 @@ describe('an agent asks a person before a marked action', () => {
         const done = press(agent, 'Remove tutor');
         await question();
         expect(agent.snapshot().map((entry) => entry.label)).not.toContain('Allow');
+        expect(agent.snapshot().flatMap((entry) => entry.actions)).not.toContain('setOpen');
         const self = press(agent, 'Allow');
         await answer("Don't allow");
         expect((await done).ok).toBe(false);
         expect((await self).ok).toBe(false);
         expect(onRemove).not.toHaveBeenCalled();
+    });
+
+    it.each([false, true])('refuses an agent that closes the Modal it is asked in, since a no is the person\'s too (inline: %s)', async (inline) => {
+        const agent = start();
+        const onRemove = vi.fn();
+        render(<Modal inline={inline} open title="Edit tutor"><Button text="Remove tutor" onClick={onRemove} data-agent-confirm={MARK} /></Modal>);
+        const done = press(agent, 'Remove tutor');
+        await question();
+        // One agent does one thing at a time, so it takes another to try.
+        const other = createAgent();
+        const entry = other.snapshot().find(({ actions }) => actions?.includes('setOpen'));
+        const closed = await other.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [false] }] });
+        other.destroy?.();
+        expect(closed.ok).toBe(false);
+        expect(JSON.stringify(closed)).toContain('Only the person can answer');
+        expect(screen.getByRole('alertdialog', { name: QUESTION })).toBeInTheDocument();
+        await answer('Allow');
+        expect((await done).ok).toBe(true);
+        expect(onRemove).toHaveBeenCalledTimes(1);
     });
 
     it('names the choice when the action is one of several', async () => {
@@ -112,6 +138,7 @@ describe('an agent asks a person before a marked action', () => {
         const { ref } = agent.snapshot().find((entry) => entry.component === 'section-message');
         const done = agent.act({ steps: [{ ref, action: 'choose', args: ['Take it'] }] });
         const dialog = await screen.findByRole('alertdialog', { name: 'Let the AI assistant take the fill-in?' });
+        await readQuestion();
         fireEvent.click(within(dialog).getByRole('button', { name: 'Allow' }));
         expect((await done).ok).toBe(true);
         expect(onTake).toHaveBeenCalledTimes(1);
@@ -211,6 +238,25 @@ describe('a marked action inside the open Modal', () => {
     });
 });
 
+it('listens for presses on what was under the question only for a moment after the answer, even in a tab that draws nothing', async () => {
+    const holds = (spy) => spy.mock.calls.filter(([, listener]) => listener.name === 'hold').map(([type]) => type).sort();
+    const added = vi.spyOn(window, 'addEventListener');
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const types = ['click', 'keydown', 'mousedown', 'pointerdown'];
+    const agent = start();
+    render(<Button text="Remove tutor" data-agent-confirm={MARK} />);
+    const done = press(agent, 'Remove tutor');
+    const button = within(await question()).getByRole('button', { name: "Don't allow" });
+    await readQuestion();
+    expect(holds(added)).toEqual([]);
+    const frame = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 0);
+    fireEvent.click(button);
+    await waitFor(() => expect(holds(added)).toEqual(types));
+    await waitFor(() => expect(holds(removed)).toEqual(types), { timeout: 2000 });
+    frame.mockRestore();
+    await done;
+});
+
 describe('how the question looks and where it comes from', () => {
     it.each([['danger', 'danger'], ['primary', 'primary'], ['default', 'primary']])('Allow for a %s button is %s', async (appearance, tone) => {
         const agent = start();
@@ -243,6 +289,7 @@ describe('what the question says', () => {
         const done = press(agent, label);
         const dialog = await screen.findByRole('alertdialog');
         const title = within(dialog).getByRole('heading').textContent;
+        await readQuestion();
         fireEvent.click(within(dialog).getByRole('button', { name: "Don't allow" }));
         await done;
         return title;
@@ -282,6 +329,7 @@ describe('what the question says', () => {
         const done = press(agent, 'Take fill-in');
         const dialog = await screen.findByRole('alertdialog', { name: 'Let the AI assistant take the fill-in at Arts and letters Middle?' });
         expect(dialog).toHaveAccessibleDescription('Puts it on your schedule.');
+        await readQuestion();
         fireEvent.click(within(dialog).getByRole('button', { name: "Don't allow" }));
         await done;
     });

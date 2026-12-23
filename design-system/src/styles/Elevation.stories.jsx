@@ -405,7 +405,7 @@ export const ModalOnBlanket = {
             title="Move session"
             body="Move Thursday’s session with Ana Ruiz to 4:30 PM?"
             primaryButton={{ text: 'Move session', onClick: () => {} }}
-            secondaryButton={{ text: 'Cancel', onClick: () => {} }}
+            secondaryButton={{ text: 'Discard', onClick: () => {} }}
             onOpenChange={() => {}}
         />
     ),

@@ -1,8 +1,8 @@
 {
-  "note": "HAND-AUTHORED source for the `patterns` section of component-registry.json. Templates are the layout/composition layer: Figma component sets that govern how a container is laid out, each bound to one `size / semantics` token family. Frame, Page, Section, Card, Table, Modal, Panel and Popup are exported from `@/components`; they are kept here separately from `components` because their MDX files do not carry `figmaMeta`. Compositions (`Composition/…`) are Figma sets that code builds from a template and components instead of exporting one component; each names the code that renders it. Edit here, then run `npm run generate:component-registry`.",
+  "note": "HAND-AUTHORED source for the `patterns` section of component-registry.json. `Container/…` entries are the containers, and `Component/Table` sits with them: Figma component sets that govern how each is laid out, each bound to one `size / semantics` token family. Frame, Page, Section, Card, Table, Modal, Panel and Popup are exported from `@/components`; they are kept here separately from `components` because their MDX files do not carry `figmaMeta`. Compositions (`Composition/…`) are Figma sets that code builds from a container and components instead of exporting one component; each names the code that renders it. Edit here, then run `npm run generate:component-registry`.",
   "figmaFileKey": "PHmUnivNcuL93FFbW41iQO",
   "patterns": {
-    "Template/Card": {
+    "Container/Card": {
       "componentSetNodeId": "17169:137",
       "key": "24fff9e97f1ab03346e402809ef854598c3ce5a3",
       "keyType": "COMPONENT_SET",
@@ -43,7 +43,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Section": {
+    "Container/Section": {
       "componentSetNodeId": "17169:43292",
       "key": "6665734a1a2e434b991ff3f29081eb9c31c96926",
       "keyType": "COMPONENT_SET",
@@ -70,7 +70,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Modal": {
+    "Container/Modal": {
       "componentSetNodeId": "17169:43279",
       "key": "74ac4dc336f5bfb34a0ed1e40979b9f2c8cf2f98",
       "keyType": "COMPONENT_SET",
@@ -93,7 +93,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Table": {
+    "Component/Table": {
       "componentSetNodeId": "22593:6700",
       "key": "d9b5a64a70297c0b03742f4a8b18bb6fee44f71b",
       "keyType": "COMPONENT_SET",
@@ -118,7 +118,7 @@
         ]
       }
     },
-    "Template/Page": {
+    "Container/Page": {
       "componentSetNodeId": "19393:46582",
       "key": "c26138b16dae83b1fc938f8bc64df7d79ec46e32",
       "keyType": "COMPONENT_SET",
@@ -155,7 +155,7 @@
       "status": "verified",
       "notes": "The Page set on the Page page. It replaces the Surface container entry, which pointed at the Card page: Core has no Surface container component."
     },
-    "Template/Frame": {
+    "Container/Frame": {
       "componentSetNodeId": "19393:46679",
       "key": "926b03401cdf59073800bd9e8981c6d4560e277f",
       "keyType": "COMPONENT_SET",
@@ -186,7 +186,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Panel": {
+    "Container/Panel": {
       "componentSetNodeId": "22015:462",
       "key": "3be6c8f35ded053a03ba3acc8cf8e43a11b898ab",
       "keyType": "COMPONENT_SET",
@@ -217,7 +217,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Popup": {
+    "Container/Popup": {
       "componentSetNodeId": "22022:5053",
       "key": "679ed234c6c42cf7dada48047fd9ba3e00e1b83a",
       "keyType": "COMPONENT_SET",
@@ -250,7 +250,7 @@
       "tokenPrefix": "--popup-",
       "source": "designer-supplied",
       "status": "verified",
-      "notes": "Popup / Anchored on the Popup template page: the placement and trigger axes of the Popup component (20871:3153)."
+      "notes": "Popup / Anchored on the Popup page: the placement and trigger axes of the Popup component (20871:3153)."
     },
     "Composition/Suggestion card": {
       "componentSetNodeId": "23208:4889",
