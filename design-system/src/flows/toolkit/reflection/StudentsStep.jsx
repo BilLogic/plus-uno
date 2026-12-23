@@ -23,6 +23,9 @@ import StudentQuestionsSection, {
     tippedOption,
 } from './StudentQuestionsSection.jsx';
 import { reflectedStudents } from './escalations.js';
+
+/** The page's h1, and what the list of students is called to an agent and a screen reader. */
+const TITLE = 'How did each student do?';
 import {
     CONCERN_OPTIONS,
     EFFORT_OPTIONS,
@@ -204,7 +207,7 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
             onKeyDownCapture={(event) => { lastKey.current = event.key; }}
             onPointerDownCapture={() => { lastKey.current = null; }}
         >
-            <Accordion value={open ?? []} onValueChange={(key) => setOpen(key)}>
+            <Accordion label={TITLE} value={open ?? []} onValueChange={(key) => setOpen(key)}>
                 {students.map((student, index) => {
                     const id = student.id;
                     const left = questionsLeft(answers, id);
@@ -304,7 +307,7 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
     const attendance = flowAnswers['session-information']?.attendance ?? {};
 
     return (
-        <Accordion multiple value={open} onValueChange={setOpen}>
+        <Accordion label={TITLE} multiple value={open} onValueChange={setOpen}>
             {students.map((student, index) => {
                 const id = student.id;
                 const recorded = attendance[id] ?? student;
@@ -355,7 +358,7 @@ const StudentsStep = {
     /** The patterns this step adds to the flow's own, declared for its agent view. */
     patterns: ['AI suggests, you decide', 'Read-only'],
     label: 'Students',
-    title: 'How did each student do?',
+    title: TITLE,
     titleAside: <VisibilityTip />,
     help: '',
     Screen: StudentsScreen,

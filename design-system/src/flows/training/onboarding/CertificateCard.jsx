@@ -44,6 +44,7 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
         </Card>
         <Card>
             <Accordion
+                label={certificate.name}
                 flush
                 multiple
                 items={[

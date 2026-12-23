@@ -33,6 +33,9 @@ import { DescribedText } from '@/flows/shared/describedControls.jsx';
 import { goalTone } from './StudentTable.jsx';
 import RosterChangesSection, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChangesSection.jsx';
 import GoalCheckInSection, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckInSection.jsx';
+
+/** The tips section's title, and what its list is called to an agent and a screen reader. */
+const TIPS = 'Tips';
 import PastNotes from './PastNotes.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -706,7 +709,7 @@ const StudentModal = ({
         <div ref={tipsPanel} style={PANEL} data-panel="tips-and-notes">
             <Section
                 data-testid="student-popup-tips"
-                title="Tips"
+                title={TIPS}
                 description={hasTips ? (
                     <span style={AI_LINE} data-ai-summary>
                         <AiIcon name="generate" size={12} />
@@ -717,6 +720,7 @@ const StudentModal = ({
             >
                 {hasTips ? (
                     <Accordion
+                        label={TIPS}
                         multiple
                         defaultValue={initialOpenTips}
                         items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}

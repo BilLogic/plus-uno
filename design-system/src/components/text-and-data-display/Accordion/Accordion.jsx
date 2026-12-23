@@ -36,11 +36,16 @@ const Accordion = ({
     multiple = false,
     onValueChange,
 
+    // Accessibility
+    label,
+
     // Development
     className = '',
     id,
     ...props
 }) => {
+    // Named, the items are one group for a person and an agent alike; unnamed, a plain box.
+    const named = Boolean(label || props['aria-labelledby']);
     const accordionClasses = [
         'plus-accordion',
         // `flush` is the grouped look with the outer box dropped.
@@ -100,6 +105,8 @@ const Accordion = ({
             onValueChange={handleValueChange}
             multiple={multiple}
             className={accordionClasses}
+            role={named ? 'group' : undefined}
+            aria-label={props['aria-labelledby'] ? undefined : label}
             {...props}
         >
             {renderItems()}
@@ -215,6 +222,10 @@ Accordion.propTypes = {
     multiple: PropTypes.bool,
     /** Callback `(value, details)` when open items change */
     onValueChange: PropTypes.func,
+
+    // Accessibility
+    /** What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text. */
+    label: PropTypes.string,
 
     // Development
     /** Additional CSS classes */
