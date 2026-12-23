@@ -20,7 +20,6 @@ import {
     StatusTag,
     Tooltip,
     VisuallyHidden,
-    useFlagQueue,
     Illustration,
     Modal,
     PanelBody,
@@ -37,14 +36,16 @@ import {
 
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
 import { formatTime } from '../../shared/sessionTimes.js';
+import { usePendingDecisions } from '../../shared/usePendingDecisions.js';
+import { usePageNarrow } from '@/lib/pageWidth';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Common actions', 'Notifications'];
 
 export const RULE_NOTE = 'Under 12 h and recurring call-offs you decide. One-time 12 h or more is approved automatically.';
 
-/** The stack of excused Flags, so a page or a test can find it. */
-export const EXCUSED_FLAGS = 'approvals-excused-flags';
+/** The stack of Flags the decisions leave, so a page or a test can find it. */
+export const DECISION_FLAGS = 'approvals-decision-flags';
 
 const ROWS_PER_PAGE = 8;
 
@@ -78,6 +79,12 @@ const OUTCOMES = {
     unexcused: { label: 'Unexcused', appearance: 'warning' },
     auto: { label: 'Auto', appearance: 'neutral' },
 };
+
+/** What a decision's Flag calls it. */
+const DECISION_WORDS = { excused: 'Excused', unexcused: 'Unexcused', approved: 'Approved', declined: 'Declined' };
+
+/** Clear of the open Panel at the same end, as far as the page has room: the whole Flag stays on it. */
+const BESIDE_PANEL = 'min(var(--panel-width-default), calc(100% - var(--flag-width) - 2 * var(--popup-gap-screen)))';
 
 /** The table label each view gives its rows. */
 const TABLE_LABELS = {
@@ -118,15 +125,12 @@ export const coverageOf = (request, leadMade = false) => {
 
 /**
  * Everything the decision Panel and its buttons say about one request,
- * worded from the request's own fields and whether its fill-in was made lead.
+ * worded from the request's own fields. Who leads is the Panel's own message.
  */
-export const describeRequest = (request, leadMade = false) => {
+export const describeRequest = (request) => {
     const weekly = request.type === 'weekly';
     const first = firstNameOf(request.name);
     const weeklySeat = `${request.schoolShort} ${weekdaysOf(request)}`;
-    let staffTip = 'Staffing is the same either way';
-    if (request.noLead && !leadMade) staffTip = 'Excused or Unexcused, the session still needs a lead';
-    else if (weekly) staffTip = 'The open seat goes to fill-ins';
     let noTip = `Marked unexcused. Makes ${request.unexcused + 1} this term.`;
     if (weekly) noTip = `${first} stays on ${request.schoolShort} ${weekdaysOf(request)} and gets your note.`;
     else if (request.unexcused === 0) noTip = 'Marked unexcused. Adds 1 this term.';
@@ -137,10 +141,9 @@ export const describeRequest = (request, leadMade = false) => {
             ? `Asked ${request.asked} · from ${request.startsFrom}`
             : `One-time · asked ${request.asked}, ${request.noticeHours} hours before`,
         session: `${request.when} · ${request.school}`,
-        staffing: request.noLead
-            ? `${request.staffing} · ${leadMade ? `${request.fillIn} leads` : 'no lead'}`
-            : request.staffing,
-        staffTip,
+        staffing: request.staffing,
+        // Only a weekly change opens a seat; a call-off is staffed the same either way.
+        staffTip: weekly ? 'The open seat goes to fill-ins' : undefined,
         unexcusedLabel: `${request.unexcused} unexcused this term`,
         history: request.history ?? NO_HISTORY,
         noButton: weekly ? 'Decline' : 'Unexcused',
@@ -157,14 +160,19 @@ export const describeRequest = (request, leadMade = false) => {
 /** What making the fill-in lead does, for an agent to be refused with. */
 const makeLeadConfirm = (request) => `Makes ${request.fillIn} the lead\nMessages them on Slack`;
 
-/** The two-line flag after a call-off is excused. */
-export const excusedFlag = (request, leadMade) => {
+/** What a decision's Flag says: who it is about, then what follows from it. */
+export const decisionFlag = (request, outcome, leadMade) => {
+    const first = firstNameOf(request.name);
+    const weeklySeat = `${request.schoolShort} ${weekdaysOf(request)}`;
     const session = `${request.schoolShort} ${timeOf(request)}`;
-    if (!request.noLead) return { title: `Excused ${request.name}` };
-    return {
-        title: `Excused ${request.name}`,
-        body: leadMade ? `${request.fillIn} leads ${session}.` : `${session} still needs a lead.`,
-    };
+    const lines = {
+        excused: [],
+        unexcused: [`Makes ${request.unexcused + 1} this term.`],
+        approved: [`${first} leaves ${weeklySeat} from ${request.startsFrom}.`],
+        declined: [`${first} stays on ${weeklySeat}.`],
+    }[outcome];
+    if (request.noLead) lines.push(leadMade ? `${request.fillIn} leads ${session}.` : `${session} still needs a lead.`);
+    return { title: `${DECISION_WORDS[outcome]} ${request.name}`, body: lines.join(' ') || undefined };
 };
 
 // The same order the table sorts in: numbers by value, text by locale, ties in arrival order.
@@ -218,7 +226,7 @@ Fact.propTypes = {
  * with what it does written beside it.
  */
 export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNext, onClose, onNo, onYes, onOpenTutor }) => {
-    const d = describeRequest(request, leadMade);
+    const d = describeRequest(request);
     const noId = `approvals-no-${request.id}`;
     const yesId = `approvals-yes-${request.id}`;
     return (
@@ -245,7 +253,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                             <Fact label="Staffing">
                                 <span style={{ display: 'flex', flexDirection: 'column' }}>
                                     <span>{d.staffing}</span>
-                                    <span style={subtle}>{d.staffTip}</span>
+                                    {d.staffTip && <span style={subtle}>{d.staffTip}</span>}
                                 </span>
                             </Fact>
                             <Fact label="If undecided">Stays open, with reminders</Fact>
@@ -265,11 +273,6 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                                 <Icon name="circle-check" color="success" />
                                 <span>{`${request.fillIn} leads this session. Now decide the call-off.`}</span>
                             </div>
-                        )}
-                        {request.filledBy && (
-                            <p className="body-sm" style={{ margin: 0 }}>
-                                {`${request.filledBy} fills in. A filled call-off is still yours to decide: Excused or Unexcused.`}
-                            </p>
                         )}
                         <section style={columnStyle}>
                             <Heading size="xs" as="h3">Reason</Heading>
@@ -435,23 +438,22 @@ UnexcusedModal.propTypes = {
  * which decides Excused or Unexcused (Approve or Decline for a weekly
  * change).
  *
- * An excused call-off leaves the queue at once and lands as its own Flag,
- * newest on top, with a countdown and Undo: the decision is reported once,
- * when the Flag's time ends or it is dismissed, and Undo puts the request
- * back in the queue instead. Unexcused, Approve and Decline are reported as
- * they are pressed. Decisions live in memory and are reported through
- * callbacks.
+ * A decided request leaves the queue at once and lands as its own Flag,
+ * newest on top, with a countdown and Undo. The decision is reported once:
+ * when the Flag's time ends, when it is dismissed, or when the supervisor
+ * leaves the page before that. Undo puts the request back in the queue
+ * instead. Decisions live in memory and are reported through callbacks.
  *
  * Rows can be selected: the head row becomes the bulk bar, which excuses
  * every selected call-off at once (each with its own Flag and Undo) or marks
- * them Unexcused after one confirming Modal. A weekly change is decided in
+ * them Unexcused after one confirming Modal, which reports them at once. A weekly change is decided in
  * the Panel only, so the bulk decisions leave it out; either one clears the
  * whole selection. Only rows in view count: whenever search, a filter, the
  * Scope or the page changes the rows shown, the selection is cut to them, and
  * search, a filter or the Scope sends the table back to page 1.
  *
  * While the Modal is open everything behind it is out of reach, the Flags and
- * the Panel included, and an excuse whose Flag's time ends under it is held:
+ * the Panel included, and a decision whose Flag's time ends under it is held:
  * it is reported once the Modal closes.
  *
  * The View select beside Search switches the table: To decide (the queue),
@@ -491,8 +493,7 @@ const ApprovalsTable = ({
     const [selectedIds, setSelectedIds] = useState(defaultSelectedIds);
     // The call-offs the bulk Unexcused Modal asks about; null while it is closed.
     const [confirming, setConfirming] = useState(null);
-    const flagQueue = useFlagQueue();
-    const flagSeq = useRef(0);
+    const isNarrow = usePageNarrow();
     // The control the Panel was opened from: closing returns focus to it.
     const triggerRef = useRef(null);
     // Where focus goes once the next render lands (a row's Decide button, the Panel, a step button).
@@ -584,10 +585,16 @@ const ApprovalsTable = ({
     // Read by handlers that run before the next render: a Flag's timer, the Panel's dismissal.
     const coveredRef = useRef(covered);
     coveredRef.current = covered;
-    // Excused Flags whose time ended under the Modal: reported once it closes.
-    const held = useRef([]);
 
-    const report = (nextDecided) => onQueueChange?.(callOffs.filter((c) => !nextDecided[c.id]));
+    // Read and written between renders, so two changes in one go both count.
+    const decidedRef = useRef(decided);
+    const changeDecided = (change) => {
+        const next = { ...decidedRef.current };
+        change(next);
+        decidedRef.current = next;
+        setDecided(next);
+        onQueueChange?.(callOffs.filter((c) => !next[c.id]));
+    };
 
     /**
      * Takes requests out of the queue. With `advance`, the Panel moves on to the
@@ -601,10 +608,7 @@ const ApprovalsTable = ({
         const rest = shown.filter((r) => !ids.has(r.id));
         // The request now in its place, else the one before it.
         const neighbor = rest[at] ?? rest[at - 1] ?? null;
-        const nextDecided = { ...decided };
-        requests.forEach((r) => { nextDecided[r.id] = outcome; });
-        setDecided(nextDecided);
-        report(nextDecided);
+        changeDecided((next) => requests.forEach((r) => { next[r.id] = outcome; }));
         setSelectedIds((prev) => prev.filter((id) => !ids.has(id)));
         if (advance && shown[at + 1]) {
             const next = shown[at + 1];
@@ -619,49 +623,31 @@ const ApprovalsTable = ({
         if (!selected || ids.has(selected.id)) setSelectedId(null);
     };
 
-    const commitExcused = (flagId) => {
-        // Nothing is decided under the Modal: the Flag stays, its Undo out of reach, until the Modal closes.
-        if (coveredRef.current) {
-            if (!held.current.includes(flagId)) held.current.push(flagId);
-            return;
-        }
-        const flag = flagQueue.visible.find((f) => f.id === flagId) ?? flagQueue.queued.find((f) => f.id === flagId);
-        flagQueue.dismiss(flagId);
-        if (flag) onDecide?.(flag.request, 'excused');
+    const putBack = ({ request }) => {
+        changeDecided((next) => { delete next[request.id]; });
+        if (isQueue) focusNext.current = () => decideButton(request.id);
+        onUndo?.(request);
     };
 
-    useEffect(() => {
-        if (covered) return;
-        const ids = held.current;
-        held.current = [];
-        ids.forEach(commitExcused);
-    }, [covered]);
+    const pending = usePendingDecisions({
+        onCommit: ({ request, outcome }) => onDecide?.(request, outcome),
+        onUndo: putBack,
+        isHeld: covered,
+    });
 
-    const flagExcused = (request) => {
-        flagSeq.current += 1;
-        flagQueue.push({ id: `approvals-excused-${request.id}-${flagSeq.current}`, request });
+    /** Decides requests with a Flag and Undo for each; `advance` as in `leaveQueue`. */
+    const decide = (requests, outcome, options) => {
+        requests.forEach((request) => pending.add({ request, outcome }));
+        leaveQueue(requests, outcome, options);
     };
 
-    const excuse = (request) => {
-        flagExcused(request);
-        leaveQueue([request], 'excused', { advance: true });
-    };
-
-    const decideNow = (request, outcome, options) => {
-        leaveQueue([request], outcome, options);
-        onDecide?.(request, outcome);
-    };
-
-    const handleYes = () => (selected.type === 'weekly'
-        ? decideNow(selected, 'approved', { advance: true })
-        : excuse(selected));
-    const handleNo = () => decideNow(selected, selected.type === 'weekly' ? 'declined' : 'unexcused');
+    const handleYes = () => decide([selected], selected.type === 'weekly' ? 'approved' : 'excused', { advance: true });
+    const handleNo = () => decide([selected], selected.type === 'weekly' ? 'declined' : 'unexcused');
 
     // Bulk Excused: each call-off lands as its own Flag with Undo, reported as a single excuse is.
     // A bulk decision clears the whole selection, a weekly change left out of it included.
     const excuseSelected = () => {
-        selectedCallOffs.forEach(flagExcused);
-        leaveQueue(selectedCallOffs, 'excused');
+        decide(selectedCallOffs, 'excused');
         setSelectedIds([]);
     };
 
@@ -686,18 +672,6 @@ const ApprovalsTable = ({
     const makeLead = (request) => {
         setLeadsMade((prev) => ({ ...prev, [request.id]: true }));
         onMakeLead?.(request);
-    };
-
-    const undo = (flagId) => {
-        const flag = flagQueue.visible.find((f) => f.id === flagId);
-        if (!flag) return;
-        flagQueue.dismiss(flagId);
-        const nextDecided = { ...decided };
-        delete nextDecided[flag.request.id];
-        setDecided(nextDecided);
-        report(nextDecided);
-        if (isQueue) focusNext.current = () => decideButton(flag.request.id);
-        onUndo?.(flag.request);
     };
 
     const open = (request, from) => {
@@ -732,12 +706,12 @@ const ApprovalsTable = ({
         onSeeAutomated?.();
     };
 
-    const flags = flagQueue.visible.map((flag) => {
-        const { request } = flag;
+    const flags = pending.waiting.map(({ id, decision: { request, outcome } }) => {
         const leadMade = Boolean(leadsMade[request.id]);
-        const text = excusedFlag(request, leadMade);
+        const text = decisionFlag(request, outcome, leadMade);
+        const what = request.type === 'weekly' ? 'weekly change' : 'call-off';
         return {
-            id: flag.id,
+            id,
             icon: <Icon name="circle-check" color="success" />,
             title: text.title,
             children: text.body,
@@ -745,13 +719,13 @@ const ApprovalsTable = ({
                 ...(request.noLead && !leadMade
                     ? [{ text: `Make ${firstNameOf(request.fillIn)} lead`, onClick: () => makeLead(request), 'data-agent-confirm': makeLeadConfirm(request) }]
                     : []),
-                { text: 'Undo', onClick: () => undo(flag.id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s call-off\nReturns it to the queue` },
+                { text: 'Undo', onClick: () => pending.undo(id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s ${what}\nReturns it to the queue` },
             ],
-            // Undo with a countdown: the excuse is reported when it ends or the Flag is dismissed.
+            // Undo with a countdown: the decision is reported when it ends or the Flag is dismissed.
             timer: true,
-            onDismiss: commitExcused,
+            onDismiss: pending.commit,
             // Dismissing it early makes the decision final, so an agent is refused that too.
-            'data-agent-confirm': `Makes the decision on ${request.name}’s call-off final\nYou can’t undo this`,
+            'data-agent-confirm': `Makes the decision on ${request.name}’s ${what} final\nYou can’t undo this`,
         };
     });
 
@@ -1085,9 +1059,9 @@ const ApprovalsTable = ({
         <FlagGroup
             position="top-end"
             containerPosition="absolute"
-            data-testid={EXCUSED_FLAGS}
-            // Clear of the open Panel, which floats at the same end.
-            style={selected ? { insetInlineEnd: 'var(--panel-width-default)' } : undefined}
+            data-testid={DECISION_FLAGS}
+            // On a narrow page the Panel leaves no room beside it: the Flags sit over its top.
+            style={selected && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
             flags={flags}
         />
     );
@@ -1199,11 +1173,11 @@ ApprovalsTable.propTypes = {
     defaultSelectedId: PropTypes.string,
     /** The requests selected at first, by id: the bulk bar shows while any is. */
     defaultSelectedIds: PropTypes.arrayOf(PropTypes.string),
-    /** The positioned page element the Panel, the Modal and the excused Flags float in; the queue's own box when left out. */
+    /** The positioned page element the Panel, the Modal and the Flags float in; the queue's own box when left out. */
     panelContainer: PropTypes.object,
-    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: Excused when its Flag's time ends or the Flag is dismissed, the others as they are pressed (a bulk Unexcused once per call-off, on confirm). */
+    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: when its Flag's time ends, the Flag is dismissed or the page is left. A bulk Unexcused has no Flag: it reports once per call-off, on confirm. */
     onDecide: PropTypes.func,
-    /** Called with the request when Undo on its excused Flag puts it back in the queue. */
+    /** Called with the request when Undo on its Flag puts it back in the queue. */
     onUndo: PropTypes.func,
     /** Called with the request when its fill-in is made lead. */
     onMakeLead: PropTypes.func,

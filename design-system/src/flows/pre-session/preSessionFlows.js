@@ -619,7 +619,7 @@ export const DECIDE_LATE_CALL_OFFS = {
         },
         {
             number: 2,
-            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.',
+            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],
@@ -684,7 +684,7 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
         },
         {
             number: 2,
-            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. The frame below shows a call-off, because no weekly-change Panel state exists.',
+            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. The frame below shows a call-off, because no weekly-change Panel state exists.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],

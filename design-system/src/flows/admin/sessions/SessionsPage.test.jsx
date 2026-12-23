@@ -3,9 +3,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FLAG_AUTO_CLOSE_MS } from '@/components';
+import { AreaStage, FLAG_AUTO_CLOSE_MS } from '@/components';
 import SessionsPage from './SessionsPage.jsx';
-import { EXCUSED_FLAGS, coverageOf } from './ApprovalsTable.jsx';
+import { DECISION_FLAGS, coverageOf } from './ApprovalsTable.jsx';
 import { CALL_OFFS } from './fixtures.js';
 
 afterEach(() => {
@@ -31,7 +31,7 @@ const queueTable = () => screen.getByRole('table', { name: 'Call-offs to decide'
 const tutorNames = () => within(queueTable()).getAllByRole('button', { name: /^Decide / })
     .map((button) => button.textContent.replace(/^Decide\s*/, '').trim());
 const panel = () => screen.getByRole('complementary', { name: 'Decide a call-off' });
-const flags = () => screen.getByTestId(EXCUSED_FLAGS);
+const flags = () => screen.getByTestId(DECISION_FLAGS);
 
 const openRequest = async (user, name) => {
     await user.click(screen.getByRole('button', { name: `Decide ${name}` }));
@@ -214,8 +214,7 @@ describe('Flows › Admin › Sessions page', () => {
         expect(p.getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
         expect(p.getByText('One-time · asked 7:40 AM, 6 hours before')).toBeInTheDocument();
         expect(p.getByText('Thu 2:10 PM · Garfield Middle')).toBeInTheDocument();
-        expect(p.getByText('5 of 5 without her · no lead')).toBeInTheDocument();
-        expect(p.getByText('Excused or Unexcused, the session still needs a lead')).toBeInTheDocument();
+        expect(p.getByText('5 of 5 without her')).toBeInTheDocument();
         expect(p.getByText('Stays open, with reminders')).toBeInTheDocument();
         expect(p.getByRole('heading', { level: 3, name: 'Starts in 18 minutes with no lead.' })).toBeInTheDocument();
         expect(p.getByText('Kofi Mensah is signed up and has led before.')).toBeInTheDocument();
@@ -250,7 +249,9 @@ describe('Flows › Admin › Sessions page', () => {
         await user.click(p.getByRole('button', { name: 'Make Kofi lead' }));
         expect(row().getByText('Covered')).toBeInTheDocument();
         expect(row().queryByText('No lead')).toBeNull();
-        expect(p.getByText('5 of 5 without her · Kofi Mensah leads')).toBeInTheDocument();
+        // Said once, by the line that takes the warning's place.
+        expect(p.getAllByText(/Kofi Mensah/)).toHaveLength(1);
+        expect(p.getByText('Kofi Mensah leads this session. Now decide the call-off.')).toBeInTheDocument();
         expect(p.queryByText(/still needs a lead/)).toBeNull();
 
         // Undo takes back the excuse, not the new lead: the row comes back covered.
@@ -268,7 +269,7 @@ describe('Flows › Admin › Sessions page', () => {
         await user.click(p.getByRole('button', { name: 'Make Kofi lead' }));
         const row = within(screen.getByRole('button', { name: 'Decide Amelia Blue' }).closest('tr'));
         expect(row.getByText('1 short').closest('.plus-status')).toHaveClass('plus-status--warning');
-        expect(p.getByText('4 of 5 without her · Kofi Mensah leads')).toBeInTheDocument();
+        expect(p.getByText('4 of 5 without her')).toBeInTheDocument();
     });
 
     it('sorts a session with a new lead among the covered ones', async () => {
@@ -280,11 +281,15 @@ describe('Flows › Admin › Sessions page', () => {
         expect(tutorNames()).toEqual(['Diego Alvarez', 'Rhea Patel', 'Amelia Blue', 'Nina Becker', 'Sara Novak', 'Lila Richardson']);
     });
 
-    it('says a filled call-off is still the supervisor’s to decide', async () => {
+    it('says once who fills in, and still offers both decisions', async () => {
         const user = userEvent.setup();
         render(<SessionsPage />);
         const p = await openRequest(user, 'Nina Becker');
-        expect(p.getByText('Leah Park fills in. A filled call-off is still yours to decide: Excused or Unexcused.')).toBeInTheDocument();
+        expect(p.getAllByText(/Leah Park/)).toHaveLength(1);
+        expect(p.getByText('4 of 4 · Leah Park fills in')).toBeInTheDocument();
+        expect(p.queryByText('Staffing is the same either way')).toBeNull();
+        expect(p.getByRole('button', { name: 'Unexcused' })).toBeInTheDocument();
+        expect(p.getByRole('button', { name: 'Excuse, next' })).toBeInTheDocument();
         expect(p.getByText('1 unexcused this term')).toBeInTheDocument();
     });
 
@@ -365,19 +370,22 @@ describe('Flows › Admin › Sessions page', () => {
         expect(within(flags()).queryByRole('button', { name: 'Make Kofi lead' })).toBeNull();
     });
 
-    it('marks a call-off Unexcused and closes the Panel', async () => {
+    it('marks a call-off Unexcused, closes the Panel and flags it with Undo', async () => {
         const user = userEvent.setup();
         const onDecide = vi.fn();
         render(<SessionsPage onDecide={onDecide} />);
         const p = await openRequest(user, 'Nina Becker');
         await user.click(p.getByRole('button', { name: 'Unexcused' }));
-        expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'nina-becker' }), 'unexcused');
         await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull());
         expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez']);
-        // No Flag and no Undo for Unexcused.
-        expect(screen.queryByTestId(EXCUSED_FLAGS)).toBeNull();
+        expect(within(flags()).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
         // Focus lands on the next request's Decide button.
         await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
+        // Nothing is reported while Undo is still offered.
+        expect(onDecide).not.toHaveBeenCalled();
+        await user.click(within(flags()).getByRole('button', { name: 'Dismiss flag' }));
+        expect(onDecide).toHaveBeenCalledTimes(1);
+        expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'nina-becker' }), 'unexcused');
     });
 
     it('puts focus on the section title once the last request is decided', async () => {
@@ -416,10 +424,111 @@ describe('Flows › Admin › Sessions page', () => {
         render(<SessionsPage />);
         const p = await openRequest(user, 'Amelia Blue');
         await user.click(p.getByRole('button', { name: 'Excuse, next' }));
-        expect(flags().style.insetInlineEnd).toBe('var(--panel-width-default)');
+        expect(flags().style.insetInlineEnd).toContain('var(--panel-width-default)');
         await user.click(within(panel()).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull());
         expect(flags().style.insetInlineEnd).toBe('');
+    });
+
+    it.each([
+        ['Amelia Blue', 'Excuse, next', 'excused', 'Excused Amelia Blue', 'Garfield 2:10 PM still needs a lead.'],
+        ['Amelia Blue', 'Unexcused', 'unexcused', 'Unexcused Amelia Blue', 'Makes 1 this term. Garfield 2:10 PM still needs a lead.'],
+        ['Nina Becker', 'Unexcused', 'unexcused', 'Unexcused Nina Becker', 'Makes 2 this term.'],
+        ['Diego Alvarez', 'Approve and next', 'approved', 'Approved Diego Alvarez', 'Diego leaves Carver Fridays from Nov 27.'],
+        ['Diego Alvarez', 'Decline', 'declined', 'Declined Diego Alvarez', 'Diego stays on Carver Fridays.'],
+    ])('%s, %s: says so with Undo, and reports %s once', async (name, press, outcome, title, body) => {
+        const user = userEvent.setup();
+        const onDecide = vi.fn();
+        const onUndo = vi.fn();
+        render(<SessionsPage onDecide={onDecide} onUndo={onUndo} />);
+        const decide = async () => {
+            const p = await openRequest(user, name);
+            await user.click(p.getByRole('button', { name: press }));
+            return within((await screen.findByText(title)).closest('.plus-flag'));
+        };
+        const first = await decide();
+        expect(first.getByText(body)).toBeInTheDocument();
+        expect(tutorNames()).not.toContain(name);
+        await user.click(first.getByRole('button', { name: 'Undo' }));
+        await waitFor(() => expect(tutorNames()).toContain(name));
+        expect(onUndo).toHaveBeenCalledTimes(1);
+        expect(onDecide).not.toHaveBeenCalled();
+
+        await waitFor(() => expect(screen.queryByText(title)).toBeNull());
+        const second = await decide();
+        await user.click(second.getByRole('button', { name: 'Dismiss flag' }));
+        expect(onDecide.mock.calls.map(([request, as]) => [request.name, as])).toEqual([[name, outcome]]);
+    });
+
+    describe('leaving before a Flag’s time ends', () => {
+        const reported = (onDecide) => onDecide.mock.calls.map(([request, outcome]) => `${request.id} ${outcome}`);
+        const press = async (user, name, action) => {
+            const p = await openRequest(user, name);
+            await user.click(p.getByRole('button', { name: action }));
+        };
+        /** Excuses Amelia, marks Nina Unexcused and declines Diego, all inside one Flag's time. */
+        const decideThree = async (user) => {
+            await press(user, 'Amelia Blue', 'Excuse, next');
+            await user.click(within(panel()).getByRole('button', { name: 'Unexcused' }));
+            await press(user, 'Diego Alvarez', 'Decline');
+        };
+        const ALL_THREE = ['amelia-blue excused', 'nina-becker unexcused', 'diego-alvarez declined'];
+
+        it('reports each decision once, in the order they were made, when the page goes away', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const { unmount } = render(<SessionsPage onDecide={onDecide} />);
+            await decideThree(user);
+            expect(onDecide).not.toHaveBeenCalled();
+            unmount();
+            expect(reported(onDecide)).toEqual(ALL_THREE);
+        });
+
+        it.each(['home', 'signed-out'])('reports them when the app moves to %s', async (next) => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const app = (area) => (
+                <AreaStage areaKey={area}>{area === 'sessions' ? <SessionsPage onDecide={onDecide} /> : <h1>Elsewhere</h1>}</AreaStage>
+            );
+            const { rerender } = render(app('sessions'));
+            await decideThree(user);
+            rerender(app(next));
+            await screen.findByRole('heading', { name: 'Elsewhere' });
+            expect(reported(onDecide)).toEqual(ALL_THREE);
+        });
+
+        it('reports them when the browser tab closes or reloads, and not again after', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const { unmount } = render(<SessionsPage onDecide={onDecide} />);
+            await decideThree(user);
+            act(() => { window.dispatchEvent(new Event('pagehide')); });
+            expect(reported(onDecide)).toEqual(ALL_THREE);
+            unmount();
+            expect(onDecide).toHaveBeenCalledTimes(3);
+        });
+
+        it('leaves out what Undo took back, and only that', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const { unmount } = render(<SessionsPage onDecide={onDecide} />);
+            await decideThree(user);
+            const nina = within(screen.getByText('Unexcused Nina Becker').closest('.plus-flag'));
+            await user.click(nina.getByRole('button', { name: 'Undo' }));
+            await waitFor(() => expect(tutorNames()).toEqual(['Nina Becker']));
+            unmount();
+            expect(reported(onDecide)).toEqual(['amelia-blue excused', 'diego-alvarez declined']);
+        });
+
+        it('reports a decision whose Flag still waits its turn', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const { unmount } = render(<SessionsPage callOffs={FIVE_CALL_OFFS} onDecide={onDecide} />);
+            await user.click(within(queueTable()).getByRole('checkbox', { name: 'Select all rows' }));
+            await user.click(within(queueTable()).getByRole('button', { name: 'Excused, 5' }));
+            unmount();
+            expect(reported(onDecide).sort()).toEqual(FIVE_IDS.map((id) => `${id} excused`).sort());
+        });
     });
 
     it('decides a weekly change with Decline or Approve and next', async () => {
@@ -534,7 +643,7 @@ describe('Flows › Admin › Sessions page', () => {
             expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'nina-becker' }), 'unexcused');
             await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(tutorNames()).toEqual(['Diego Alvarez']);
-            expect(screen.queryByTestId(EXCUSED_FLAGS)).toBeNull();
+            expect(screen.queryByTestId(DECISION_FLAGS)).toBeNull();
             expect(screen.getByRole('navigation', { name: 'Main' }).closest('[inert]')).toBeNull();
             await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
         });
@@ -861,6 +970,26 @@ describe('Flows › Admin › Sessions page', () => {
             await act(async () => { vi.advanceTimersByTime(FLAG_AUTO_CLOSE_MS + 100); });
             expect(onDecide).toHaveBeenCalledTimes(1);
             expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'nina-becker' }), 'excused');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('reports a decision held under the Modal once when the page is left', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+            const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+            const onDecide = vi.fn();
+            const { unmount } = render(<SessionsPage onDecide={onDecide} defaultSelectedIds={['nina-becker']} />);
+            const p = await openRequest(user, 'Amelia Blue');
+            await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+            await user.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }));
+            await screen.findByRole('alertdialog', { name: 'Mark 1 call-off Unexcused?' });
+            await user.unhover(flags());
+            await act(async () => { vi.advanceTimersByTime(FLAG_AUTO_CLOSE_MS + 100); });
+            expect(onDecide).not.toHaveBeenCalled();
+            unmount();
+            expect(onDecide.mock.calls.map(([r, outcome]) => `${r.id} ${outcome}`)).toEqual(['amelia-blue excused']);
         } finally {
             vi.useRealTimers();
         }

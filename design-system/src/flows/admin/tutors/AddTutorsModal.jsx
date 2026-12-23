@@ -29,6 +29,7 @@ import {
     SAMPLE_DUPLICATE_TUTOR,
     getAssignedSupervisor,
 } from './fixtures.js';
+import { OverFrame } from '../../shared/FrameOverlay.jsx';
 
 const UNIVERSITY_SELECT_OPTIONS = [
     { label: 'Carnegie Mellon', value: 'Carnegie Mellon' },
@@ -228,12 +229,14 @@ export default function AddTutorsModal({
     const renderIndividualTab = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
             {flags.length > 0 && (
-                <FlagGroup
-                    position="top-end"
-                    containerPosition="absolute"
-                    flags={flags}
-                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                />
+                <OverFrame>
+                    <FlagGroup
+                        position="top-end"
+                        containerPosition="absolute"
+                        flags={flags}
+                        onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
+                    />
+                </OverFrame>
             )}
 
             {isFailed && (
@@ -331,12 +334,14 @@ export default function AddTutorsModal({
     const renderMultipleTab = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
             {flags.length > 0 && (
-                <FlagGroup
-                    position="top-end"
-                    containerPosition="absolute"
-                    flags={flags}
-                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                />
+                <OverFrame>
+                    <FlagGroup
+                        position="top-end"
+                        containerPosition="absolute"
+                        flags={flags}
+                        onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
+                    />
+                </OverFrame>
             )}
 
             {step === 'upload' && (

@@ -17,7 +17,7 @@ As a supervisor, I want to decide call-offs under 12 hours as Excused or Unexcus
    - **State:** `CallOffsToDecide`
    - **Parts:** Approvals table
 
-2. Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.
+2. Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. Either one lands as a Flag with Undo, and is recorded when the Flag's time ends, it is dismissed or you leave the page.
    - **Screen:** Admin/Sessions/Overview
    - **State:** `DecideInThePanel`
    - **Parts:** Approvals table

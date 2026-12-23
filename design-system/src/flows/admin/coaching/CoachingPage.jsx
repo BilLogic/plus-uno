@@ -23,6 +23,7 @@ import {
     PanelUpAction,
 } from '@/components';
 
+import { FrameOverlay, OverFrame } from '../../shared/FrameOverlay.jsx';
 import FlagsTable, { formatDay, pageOf, visibleRecordings } from './FlagsTable.jsx';
 import { DEFAULT_FILTERS, INBOX_COUNT, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from './fixtures.js';
 
@@ -201,17 +202,19 @@ export const CoachingPageBody = ({
     return (
         <div ref={rootRef} style={{ position: 'relative', blockSize: '100%' }}>
             {exported && (
-                <FlagGroup position="top-end" containerPosition="absolute">
-                    <Flag
-                        id="coaching-export-flag"
-                        appearance="normal"
-                        icon={<Icon name="circle-check" color="success" />}
-                        title="CSV exported"
-                        onOpenChange={(open) => !open && setExported(false)}
-                    >
-                        Your scope, last 4 weeks.
-                    </Flag>
-                </FlagGroup>
+                <OverFrame>
+                    <FlagGroup position="top-end" containerPosition="absolute">
+                        <Flag
+                            id="coaching-export-flag"
+                            appearance="normal"
+                            icon={<Icon name="circle-check" color="success" />}
+                            title="CSV exported"
+                            onOpenChange={(open) => !open && setExported(false)}
+                        >
+                            Your scope, last 4 weeks.
+                        </Flag>
+                    </FlagGroup>
+                </OverFrame>
             )}
             <Page header={header}>
                 <FlagsTable
@@ -327,7 +330,9 @@ const CoachingPage = ({ account = SUPERVISOR_ACCOUNT, inboxCount = INBOX_COUNT, 
                     />
                 )}
             >
-                <CoachingPageBody host={host} {...props} />
+                <FrameOverlay.Provider value={host}>
+                    <CoachingPageBody host={host} {...props} />
+                </FrameOverlay.Provider>
             </Frame>
         </div>
     );

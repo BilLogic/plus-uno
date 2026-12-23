@@ -127,6 +127,15 @@ export const getExportModalContent = (mode, count, viewLabel, filters = {}, sear
     };
 };
 
+/** Whether a tutor owes work: something stands under Missing. */
+const owesWork = (tutor) => Boolean(tutor.missing) && tutor.missing !== '—';
+
+/** What happens to a removed tutor's weekly seats, for the Flag; nothing to say when they had none. */
+const seatsLine = (seats) => {
+    if (!seats) return undefined;
+    return seats === 1 ? '1 weekly seat goes to a fill-in.' : `${seats} weekly seats go to fill-ins.`;
+};
+
 const getRemindFlagDescription = (result, tutorsList) => {
     const { status, tutorIds = [] } = result;
     const isSuccess = status === 'sent';
@@ -184,6 +193,8 @@ export const TutorsPageBody = ({
     onRemindSelected,
     remindResult = null,
     onDismissRemindResult,
+    removeResult = null,
+    onDismissRemoveResult,
     defaultExportModal,
     onExport,
     onRetry,
@@ -360,16 +371,16 @@ export const TutorsPageBody = ({
         }
     }, [isExportModalOpen, exportModalMode]);
 
-    const handleBulkRemind = () => {
-        onRemindSelected?.(selectedRowKeys);
-    };
+    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
+    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
+    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
 
     const bulkActions = [
-        {
-            label: 'Remind',
-            onClick: handleBulkRemind,
-            'data-agent-confirm': `Sends a reminder to ${selectedRowKeys.length} ${selectedRowKeys.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
-        },
+        ...(remindIds.length > 0 ? [{
+            label: `Remind, ${remindIds.length}`,
+            onClick: () => onRemindSelected?.(remindIds),
+            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
+        }] : []),
         {
             label: 'Export',
             onClick: handleBulkExport,
@@ -452,7 +463,7 @@ export const TutorsPageBody = ({
             }
             if (mFilter && mFilter !== 'All') {
                 if (mFilter === 'Any') {
-                    if (!tutor.missing || tutor.missing === '—') return false;
+                    if (!owesWork(tutor)) return false;
                 } else if (!tutor.missing || !tutor.missing.toLowerCase().includes(mFilter.toLowerCase())) {
                     return false;
                 }
@@ -535,7 +546,7 @@ export const TutorsPageBody = ({
         }
 
         return filteredTutors.map((tutor) => {
-            const hasMissingItems = tutor.missing && tutor.missing !== '—';
+            const hasMissingItems = owesWork(tutor);
 
             return {
                 key: tutor.id,
@@ -809,57 +820,6 @@ export const TutorsPageBody = ({
         <div style={{ position: 'relative', blockSize: '100%' }}>
             <div style={{ blockSize: '100%' }}>
                 <Page title="Tutors">
-                        {remindResult && remindResult.status && (
-                            <FlagGroup position="top-end" containerPosition="absolute">
-                                <Flag
-                                    id="tutors-remind-flag"
-                                    appearance="normal"
-                                    icon={
-                                        remindResult.status === 'sent' ? (
-                                            <Icon name="circle-check" color="success" />
-                                        ) : (
-                                            <Icon name="triangle-exclamation" color="danger" />
-                                        )
-                                    }
-                                    title={remindResult.status === 'sent' ? 'Reminder sent' : 'Reminder didn’t send'}
-                                    // A failure stays until it is dismissed; good news closes itself.
-                                    autohide={remindResult.status === 'sent'}
-                                    onOpenChange={(open, details) => !open && onDismissRemindResult?.(details)}
-                                >
-                                    {getRemindFlagDescription(remindResult, tutors)}
-                                </Flag>
-                            </FlagGroup>
-                        )}
-                        {addResult && addResult.status && (
-                            <FlagGroup position="top-end" containerPosition="absolute">
-                                <Flag
-                                    id="tutors-add-flag"
-                                    appearance="normal"
-                                    icon={<Icon name="circle-check" color="success" />}
-                                    title={addResult.title}
-                                    autohide={false}
-                                    actions={
-                                        addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
-                                            ? [
-                                                {
-                                                    text: 'Download skipped rows',
-                                                    onClick: () => {
-                                                        onDownloadSkippedRows?.();
-                                                    },
-                                                },
-                                            ]
-                                            : undefined
-                                    }
-                                    onOpenChange={(open) => {
-                                        if (open) return;
-                                        setInternalAddResult(null);
-                                        onDismissAddResult?.();
-                                    }}
-                                >
-                                    {addResult.body}
-                                </Flag>
-                            </FlagGroup>
-                        )}
                         <Section
                             title="Tutor list"
                             isLoading={status === 'loading'}
@@ -928,6 +888,70 @@ export const TutorsPageBody = ({
                         </Section>
                     </Page>
             </div>
+            {(removeResult || remindResult?.status || addResult?.status) && (
+                <OverFrame>
+                    <FlagGroup position="top-end" containerPosition="absolute">
+                        {removeResult && (
+                            <Flag
+                                id="tutors-remove-flag"
+                                appearance="normal"
+                                icon={<Icon name="circle-check" color="success" />}
+                                title={`Removed ${removeResult.name}`}
+                                onOpenChange={(open, details) => !open && onDismissRemoveResult?.(details)}
+                            >
+                                {seatsLine(removeResult.seats)}
+                            </Flag>
+                        )}
+                        {remindResult?.status && (
+                            <Flag
+                                id="tutors-remind-flag"
+                                appearance="normal"
+                                icon={
+                                    remindResult.status === 'sent' ? (
+                                        <Icon name="circle-check" color="success" />
+                                    ) : (
+                                        <Icon name="triangle-exclamation" color="danger" />
+                                    )
+                                }
+                                title={remindResult.status === 'sent' ? 'Reminder sent' : 'Reminder didn’t send'}
+                                // A failure stays until it is dismissed; good news closes itself.
+                                autohide={remindResult.status === 'sent'}
+                                onOpenChange={(open, details) => !open && onDismissRemindResult?.(details)}
+                            >
+                                {getRemindFlagDescription(remindResult, tutors)}
+                            </Flag>
+                        )}
+                        {addResult?.status && (
+                            <Flag
+                                id="tutors-add-flag"
+                                appearance="normal"
+                                icon={<Icon name="circle-check" color="success" />}
+                                title={addResult.title}
+                                autohide={false}
+                                actions={
+                                    addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
+                                        ? [
+                                            {
+                                                text: 'Download skipped rows',
+                                                onClick: () => {
+                                                    onDownloadSkippedRows?.();
+                                                },
+                                            },
+                                        ]
+                                        : undefined
+                                }
+                                onOpenChange={(open) => {
+                                    if (open) return;
+                                    setInternalAddResult(null);
+                                    onDismissAddResult?.();
+                                }}
+                            >
+                                {addResult.body}
+                            </Flag>
+                        )}
+                    </FlagGroup>
+                </OverFrame>
+            )}
             {isExportModalOpen && (
                 <OverFrame>
                     <Modal
@@ -1045,7 +1069,7 @@ TutorsPageBody.propTypes = {
     onOpenTutor: PropTypes.func,
     /** Called with tutor id when row Remind is clicked. */
     onRemind: PropTypes.func,
-    /** Called with selected tutor ids when bulk Remind is clicked. */
+    /** Called with the ids of the selected tutors who owe work when bulk Remind is clicked. */
     onRemindSelected: PropTypes.func,
     /** Result of remind operation: { status: 'sent' | 'failed', tutorIds: string[] }. */
     remindResult: PropTypes.shape({
@@ -1054,6 +1078,13 @@ TutorsPageBody.propTypes = {
     }),
     /** Called when the remind result Flag is dismissed. */
     onDismissRemindResult: PropTypes.func,
+    /** The tutor just removed, for its Flag: their name, and how many weekly seats go to fill-ins. */
+    removeResult: PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        seats: PropTypes.number,
+    }),
+    /** Called when the removed tutor's Flag is dismissed or its time ends. */
+    onDismissRemoveResult: PropTypes.func,
     /** Default Export modal state: { open: bool, mode: 'list' | 'selected' }. */
     defaultExportModal: PropTypes.shape({
         open: PropTypes.bool,

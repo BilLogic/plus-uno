@@ -206,6 +206,8 @@ export function useTutorsSession({
     const [selectedRowKeys, setSelectedRowKeys] = useState(defaultSelectedRowKeys);
     const [listStatus, setListStatus] = useState(initialListStatus);
     const [remindResult, setRemindResult] = useState(null);
+    // The tutor just removed, for the list's Flag.
+    const [removeResult, setRemoveResult] = useState(null);
 
     const [recordTab, setRecordTab] = useState(initialRecordTab);
     const [profileStatus, setProfileStatus] = useState(initialProfileStatus);
@@ -225,6 +227,7 @@ export function useTutorsSession({
             tutorId = tutorOrId.id || toIdSlug(`${tutorOrId.firstName} ${tutorOrId.lastName}`);
         }
         setRemindResult(null);
+        setRemoveResult(null);
         setRecordTab('profile');
         setProfileStatus('view');
         setRemoveStatus('idle');
@@ -302,7 +305,9 @@ export function useTutorsSession({
             return;
         }
 
+        const removed = getRecord(tutorId);
         setRemoveStatus('idle');
+        if (removed) setRemoveResult({ name: removed.name, seats: removed.schedule?.length ?? 0 });
         setOpenedTutorIds((prev) => prev.filter((id) => id !== tutorId));
         setTutorsList((prev) => prev.filter((t) => t.id !== tutorId));
         drillController.climb();
@@ -337,6 +342,10 @@ export function useTutorsSession({
 
     const handleDismissRemindResult = () => {
         setRemindResult(null);
+    };
+
+    const handleDismissRemoveResult = () => {
+        setRemoveResult(null);
     };
 
     const handleViewChange = (v) => {
@@ -419,6 +428,8 @@ export function useTutorsSession({
     };
 
     const handleBackToList = () => {
+        // Coming back to the list later, from another area too, never says it again.
+        setRemoveResult(null);
         if (drillController.depth > 0) {
             drillController.climbTo(0);
             onBackToList?.();
@@ -443,6 +454,7 @@ export function useTutorsSession({
         if (drillController.current?.key === 'record' && drillController.current?.tutorId === id) {
             return;
         }
+        setRemoveResult(null);
         if (drillController.depth > 0) {
             drillController.climbTo(0);
             drillController.drill({ key: 'record', tutorId: id, originId: id });
@@ -471,6 +483,7 @@ export function useTutorsSession({
         setPage(1);
         setListStatus(initialListStatus);
         setRemindResult(null);
+        setRemoveResult(null);
         setRecordTab(initialRecordTab);
         setProfileStatus(initialProfileStatus);
         setRemoveStatus(initialRemoveStatus);
@@ -530,6 +543,8 @@ export function useTutorsSession({
         handleRemind,
         handleRemindSelected,
         handleDismissRemindResult,
+        removeResult,
+        handleDismissRemoveResult,
         recordTab,
         setRecordTab,
         profileStatus,

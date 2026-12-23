@@ -420,25 +420,44 @@ describe('Flows › Admin › Tutors', () => {
             }
         });
 
-        it('renders selection bar and handles bulk Remind keeping rows selected', () => {
+        it('renders selection bar and handles bulk Remind for those who owe, keeping rows selected', () => {
             const onRemindSelected = vi.fn();
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    defaultSelectedRowKeys={['ben-carter', 'nina-becker', 'liam-brown']}
+                    defaultSelectedRowKeys={['ben-carter', 'amelia-blue', 'dev-kapoor']}
                     onRemindSelected={onRemindSelected}
                 />
             );
             const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
             expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
-            const bulkRemind = within(bulkBar).getByRole('button', { name: 'Remind' });
+            const bulkRemind = within(bulkBar).getByRole('button', { name: 'Remind, 1' });
             const bulkExport = within(bulkBar).getByRole('button', { name: 'Export' });
             expect(bulkRemind).toBeInTheDocument();
             expect(bulkExport).toBeInTheDocument();
 
             fireEvent.click(bulkRemind);
-            expect(onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'nina-becker', 'liam-brown']);
+            expect(onRemindSelected).toHaveBeenCalledWith(['dev-kapoor']);
             expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
+        });
+
+        it('offers no Remind when nobody selected owes anything', () => {
+            render(<TutorsPage tutors={MY_TUTORS} defaultSelectedRowKeys={['ben-carter', 'nina-becker', 'liam-brown']} />);
+            const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
+            expect(within(bulkBar).queryByRole('button', { name: /^Remind/ })).toBeNull();
+            expect(within(bulkBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
+        });
+
+        it.each([
+            [2, '2 weekly seats go to fill-ins.'],
+            [1, '1 weekly seat goes to a fill-in.'],
+            [0, null],
+        ])('says who was removed and where %i weekly seats go', (seats, line) => {
+            render(<TutorsPage tutors={MY_TUTORS} removeResult={{ name: 'Ben Carter', seats }} />);
+            const flag = screen.getByText('Removed Ben Carter').closest('.plus-flag');
+            if (line) expect(within(flag).getByText(line)).toBeInTheDocument();
+            else expect(within(flag).queryByText(/seat/)).toBeNull();
+            expect(within(flag).queryByRole('button', { name: 'Undo' })).toBeNull();
         });
 
         it('retains selection when switching view', () => {

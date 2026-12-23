@@ -158,9 +158,9 @@ SessionsPage.propTypes = {
     onLoadTerm: PropTypes.func,
     /** More › Export this view. */
     onExportView: PropTypes.func,
-    /** Called once a decision holds, with the request and `excused` (when its Flag's time ends or it is dismissed), `unexcused`, `approved` or `declined`; a bulk decision reports once per call-off. */
+    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: when its Flag's time ends, the Flag is dismissed or the page is left. A bulk Unexcused reports once per call-off, on confirm. */
     onDecide: PropTypes.func,
-    /** Called with the request when Undo on its excused Flag puts it back in the queue. */
+    /** Called with the request when Undo on its Flag puts it back in the queue. */
     onUndo: PropTypes.func,
     /** Called with the request when its fill-in is made lead. */
     onMakeLead: PropTypes.func,
