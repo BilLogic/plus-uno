@@ -19,7 +19,7 @@ Four components carry every message. Each component page holds its appearances; 
 
 ## Banner tiers
 
-One banner at a time, scrolling with its content. The Frame tier is system news and pins only during an active outage. The Page tier is about this page. The Section tier is about this collection. The Page `banner` slot ships; the Frame `banner` slot is Planned , so a Frame-tier Banner goes in the content for now, set where its tier says.
+One banner at a time, scrolling with its content. The Frame tier is system news. The Page tier is about this page. The Section tier is about this collection. The Page has a `banner` slot. The Frame has none, so a Frame-tier Banner goes in the content, set where its tier says.
 
 - **Frame.** System news across the whole width, above the Sidebar and the page.
 - **Page.** Under the page header, about this page.
@@ -142,7 +142,7 @@ Default, information and success close after 8 s. Warning and error never close 
 
 **Checked:** Automatic
 
-Frame for system news, pinned only during an active outage ; Page for this page; Section for this collection. A Banner has no dismiss and no timeout, so it is mounted only while the condition is true, and it scrolls with the content.
+Frame for system news; Page for this page; Section for this collection. A Banner has no dismiss and no timeout, so it is mounted only while the condition is true, and it scrolls with the content.
 
 Do: One Banner, one line, at the tier it concerns.
 Don't: Two Banners stacked, pushing the page down.
@@ -169,7 +169,7 @@ A bold fill competes with the page; it is for what must be seen. Routine news st
 
 **Checked:** Review
 
-A Flag is for now; the Inbox is for later. The Inbox opens from the bell beside the account name, docked beside the Sidebar at `--inbox-width` over the page with no Blanket, carrying `Mark all as read` and close in the header, `Unread` (with count) and `All` tabs, and `NotificationItem` rows grouped by day. Clearing every unread item shows `"You are all caught up."` in `EmptyState`; pressing `Escape` or clicking outside closes the panel.
+A Flag is for now; the Inbox is for later. The Inbox opens from the bell beside the account name, floating over the page beside the Sidebar at `--inbox-width` with no Blanket, carrying `Mark all as read` and close in the header, `Unread` (with count) and `All` tabs, and `NotificationItem` rows grouped by day. Clearing every unread item shows `"You are all caught up."` in `EmptyState`; pressing `Escape` or clicking outside closes the panel.
 
 ## In code
 
