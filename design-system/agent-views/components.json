@@ -13544,6 +13544,7 @@
         "--ds-border",
         "--ds-shadow-overlay",
         "--ds-surface",
+        "--ds-surface-overlay",
         "--ds-text-subtle",
         "--frame-sidebar-width",
         "--inbox-width",

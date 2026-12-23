@@ -27294,7 +27294,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-text-subtle` · `--frame-sidebar-width` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`\n",
+					"`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`\n",
 					"\n",
 					"From `design-system/src/components/containers/Panel/Panel.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -85626,7 +85626,7 @@
 				"\n",
 				"## Solid surfaces\n",
 				"\n",
-				"A Modal, a floating Panel and the floating Sidebar are solid, in every width, state and color mode. They take `--ds-surface-overlay` (the Inbox and any other `PanelOverlay`, `--ds-surface`), so nothing of the page shows through them, or through a button on them. Their 1px edge is `--ds-border-material`, or `--ds-border` on the Inbox and any other `PanelOverlay`. Only small things over a picture or over scrolling content are see-through: see Material.\n",
+				"A Modal, a floating Panel and the floating Sidebar are solid, in every width, state and color mode. They take `--ds-surface-overlay`, so nothing of the page shows through them, or through a button on them. Their 1px edge is `--ds-border-material`, or `--ds-border` on the Inbox and any other `PanelOverlay`. Only small things over a picture or over scrolling content are see-through: see Material.\n",
 				"\n",
 				"## States and adaptive fills\n",
 				"\n",
@@ -92775,7 +92775,7 @@
 				"\n",
 				"## Tokens touched\n",
 				"\n",
-				"`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-text-subtle` · `--frame-sidebar-width` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`\n",
+				"`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`\n",
 				"\n",
 				"From `design-system/src/components/containers/Panel/Panel.scss`. Override these through the token layer, never with a literal."
 			]

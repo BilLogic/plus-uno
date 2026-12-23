@@ -85,7 +85,7 @@ const SURFACES = [
   // The floating Sidebar floats, so it takes the overlay pair; the docked one stays on the sunken fill.
   { file: 'design-system/src/components/containers/Frame/Frame.scss', rule: '.plus-frame__sidebar--raised {', shadow: '--ds-shadow-overlay', fill: '--ds-surface-overlay' },
   { file: 'design-system/src/components/containers/Frame/Frame.scss', rule: '.plus-frame__panel--overlay,\n.plus-frame__panel--peek {\n    position', shadow: '--ds-shadow-overlay', fill: '--ds-surface-overlay' },
-  { file: 'design-system/src/components/containers/Panel/Panel.scss', rule: '.plus-panel-overlay {', shadow: '--ds-shadow-overlay', fill: '--ds-surface' },
+  { file: 'design-system/src/components/containers/Panel/Panel.scss', rule: '.plus-panel-overlay {', shadow: '--ds-shadow-overlay', fill: '--ds-surface-overlay' },
   { file: 'design-system/src/components/messaging/Dialog/Dialog.scss', rule: '.plus-dialog {', shadow: '--ds-shadow-blocking', fill: '--ds-surface-overlay' },
   { file: 'design-system/src/components/containers/Modal/Modal.scss', rule: '.plus-modal {', shadow: '--ds-shadow-blocking' },
   { file: 'design-system/src/components/forms-and-inputs/_internal/Listbox.scss', rule: '', shadow: '--ds-shadow-overlay', fill: '--ds-surface-overlay' },
