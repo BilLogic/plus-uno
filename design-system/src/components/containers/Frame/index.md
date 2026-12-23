@@ -38,7 +38,7 @@ import { PageHeader, Sidebar, Frame, Page } from '@/components';
 
 The Frame lays itself out from its own width, not the window's, through one layout resolver:
 
-- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on a pick, an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
+- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
 - **Panel area.** It opens from anything inside the Frame through `usePanelControl()`. What docks there, and at which widths: Panel › What docks and what floats.
 - **Page width.** Everything inside the Frame, overlays included, reads the page's width through `usePageNarrow()` from `@/lib/pageWidth`: true under 768, false outside a Frame. Tabs takes its narrow form from it.
 - **Narrow Frames** hold one layer open at a time: opening the Sidebar closes the panel, and opening the panel closes the Sidebar.
@@ -79,7 +79,7 @@ Don't: The steps drawn again inside the Page: two lists for one task.
 
 **Checked:** Review
 
-The footer is fixed along the bottom, one row high, with its buttons on one line. Save and exit leaves the task and keeps the answers, so the footer holds only it, Back and the primary Next. The first step has nowhere to go back to, so it has no Back.
+The footer is fixed along the bottom, one row high, with its buttons on one line. Save and exit leaves the task and keeps the answers, so the footer holds only it, Back and the primary Next. Back on the first step is disabled and needs no reason.
 
 Do: Save and exit as a link at the left edge; Back and the primary Next in the right half, on one line.
 Don't: Cancel repeated in the footer beside Save and exit: two ways out of one task.

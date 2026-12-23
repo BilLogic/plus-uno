@@ -2306,7 +2306,9 @@ export const LayoutMultiStepTask = {
         await expect(within(row('Student')).getByText('Done'), 'the answered step ticks').toBeInTheDocument();
         await expect(row('Schedule'), 'the next step is current').toHaveAttribute('aria-current', 'page');
         await expect(row('Goals'), 'the one after is still off').toHaveAttribute('aria-disabled', 'true');
-        for (const button of [save, back(), next]) {
+        await expect(next.isConnected, 'this step has a Next of its own').toBe(false);
+        await expect(canvas.getByRole('heading', { level: 1 }), 'a new step opens with focus on the title').toHaveFocus();
+        for (const button of [save, back(), canvas.getByRole('button', { name: 'Next' })]) {
             await expect(rect(button).height, 'each action is 32 high').toBeCloseTo(tokenLength(canvasElement, '--control-md'), 0);
             await expect(rect(button).top, 'on one line').toBeCloseTo(rect(save).top, 0);
         }
@@ -2315,7 +2317,7 @@ export const LayoutMultiStepTask = {
         // Back keeps the answer; a done step is pressable and so is the one still waiting after it.
         await userEvent.click(back());
         await expect(row('Student')).toHaveAttribute('aria-current', 'page');
-        await expect(canvas.getByRole('heading', { level: 1 }), 'Back is gone, so focus is on the title').toHaveFocus();
+        await expect(canvas.getByRole('heading', { level: 1 }), 'and so does the step before').toHaveFocus();
         await expect(row('Schedule'), 'the step answered stays reachable').not.toHaveAttribute('aria-disabled');
         await userEvent.click(row('Schedule'));
         await expect(row('Schedule')).toHaveAttribute('aria-current', 'page');

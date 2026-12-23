@@ -49,7 +49,7 @@ Don't: Clear action, but it hides the people it touches.
 
 ### Success: say what’s next
 
-Name what finished, then what happens with it.
+Name what finished, then what happens with it. When several things were sent, name each one.
 
 Do: The tutor knows their work lands somewhere.
 Don't: Warm, but the tutor doesn’t know who reads it.

@@ -70,10 +70,11 @@ export const MultiStepTask = ({
         setAt(index);
         setFurthest((f) => Math.max(f, index));
     };
-    // The first step has no Back, so focus moves from the button that goes to the task's title.
-    const back = () => {
-        go(at - 1);
-        if (at === 1) titleRef.current?.focus();
+    // A new step opens at its top, with focus on the title.
+    const move = (index) => {
+        go(index);
+        titleRef.current?.focus();
+        titleRef.current?.scrollIntoView({ block: 'nearest' });
     };
     return (
         <div style={{ blockSize: '100%' }}>
@@ -133,8 +134,9 @@ export const MultiStepTask = ({
                             style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
                             leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" onClick={(event) => { event.preventDefault(); onSaveAndExit?.(); }} />}
                         >
-                            {at > 0 && <Button text="Back" spacing="default" onClick={back} />}
-                            <Button text={last ? 'Finish' : 'Next'} appearance="primary" spacing="default" onClick={() => go(Math.min(at + 1, labels.length - 1))} />
+                            {at > 0 && <Button text="Back" spacing="default" onClick={() => move(at - 1)} />}
+                            {/* Its own key per step, so the rest of a double press reaches nothing. */}
+                            <Button key={`next-${at}`} text={last ? 'Finish' : 'Next'} appearance="primary" spacing="default" onClick={() => !last && move(at + 1)} />
                         </FooterActions>
                     </div>
                 </div>

@@ -173,7 +173,7 @@ export const PlacementMultiStep = {
         await expect(rect(bar).height, 'the bar is 52 high under its hairline').toBeCloseTo(tokenLength(canvasElement, TASK_BAR_TOKEN), 0);
         await userEvent.click(back);
         await waitFor(() => expect(canvas.queryByRole('button', { name: 'Back' }), 'the first step has no Back').toBeNull());
-        await userEvent.click(next);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
         await waitFor(() => expect(canvas.getByRole('button', { name: 'Back' }), 'Back is there from step 2').toBeEnabled());
         await fitsCanvas(canvasElement);
     },

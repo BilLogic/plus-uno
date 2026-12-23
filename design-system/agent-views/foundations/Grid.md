@@ -16,7 +16,7 @@ The content grid: 24 Page pad, 12 columns, 16 gutters, two cards spanning six co
 
 ## Breakpoints
 
-Each breakpoint is a minimum width with its own mode. Columns stay 12 and the gutter 16 at every width. The Sidebar opens over the page below 1024 and docks from 1024.
+Each breakpoint is a minimum width with its own mode. Columns stay 12 and the gutter 16 at every width. Crossing a breakpoint moves things with CSS and mounts nothing again, so choices, text and focus stay. The Sidebar opens over the page below 1024 and docks from 1024.
 
 | Mode | From | Code | Sidebar | Page pad | Content | Column |
 | --- | --- | --- | --- | --- | --- | --- |

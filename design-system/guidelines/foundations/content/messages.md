@@ -37,7 +37,7 @@ Props and variants come from each component's own file.
 - **Warning: name who it affects.** Say what happens to other people, then name both buttons.
   - Do: "Call off Thursday's session?" · "Jordan's teacher gets a note, and we look for a fill-in." · Keep session / Call off
   - Don't: "Call off this session?" · "You can't undo this." · Cancel / Call off
-- **Success: say what's next.** Name what finished, then what happens with it.
+- **Success: say what's next.** Name what finished, then what happens with it. When several things were sent, name each one.
   - Do: "Reflection submitted" · "Your lead tutor reads it before Friday's check-in."
   - Don't: "Reflection submitted" · "Thanks for sharing."
 - **Empty: say how it fills.** Say why it's empty and what fills it.
