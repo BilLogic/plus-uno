@@ -6,6 +6,25 @@ import '@testing-library/jest-dom';
 globalThis.CSS = globalThis.CSS || {};
 if (typeof globalThis.CSS.supports !== 'function') globalThis.CSS.supports = () => false;
 
+// jsdom has no `DragEvent` or `ClipboardEvent`, so a test's drop or paste arrives as a plain
+// event, and ui-sdk (rightly) refuses one: a browser always hands over these two.
+if (typeof window !== 'undefined' && typeof window.DragEvent !== 'function') {
+    window.DragEvent = class DragEvent extends MouseEvent {
+        constructor(type, init = {}) {
+            super(type, init);
+            this.dataTransfer = init.dataTransfer ?? null;
+        }
+    };
+}
+if (typeof window !== 'undefined' && typeof window.ClipboardEvent !== 'function') {
+    window.ClipboardEvent = class ClipboardEvent extends Event {
+        constructor(type, init = {}) {
+            super(type, init);
+            this.clipboardData = init.clipboardData ?? null;
+        }
+    };
+}
+
 // jsdom has no `scrollIntoView`; ui-sdk scrolls the focused menu row into view.
 if (typeof Element !== 'undefined' && typeof Element.prototype.scrollIntoView !== 'function') {
     Element.prototype.scrollIntoView = () => {};

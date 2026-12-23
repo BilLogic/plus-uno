@@ -118,15 +118,20 @@ describe('ChoiceGrid', () => {
         const agent = createAgent();
         const onValueChange = vi.fn();
 
-        render(
-            <ChoiceGrid
-                type="radio"
-                rows={rows}
-                columns={columns}
-                value={{ clarity: 1 }}
-                onValueChange={onValueChange}
-            />
-        );
+        // An app's own state, which the agent's choice updates.
+        const App = () => {
+            const [value, setValue] = useState({ clarity: 1 });
+            return (
+                <ChoiceGrid
+                    type="radio"
+                    rows={rows}
+                    columns={columns}
+                    value={value}
+                    onValueChange={(next, details) => { onValueChange(next, details); setValue(next); }}
+                />
+            );
+        };
+        render(<App />);
 
         const snap = agent.snapshot();
         expect(snap.find((c) => c.label === 'Clarity')).toMatchObject({ component: 'radio', label: 'Clarity', value: '1' });
@@ -137,6 +142,7 @@ describe('ChoiceGrid', () => {
             { clarity: 1, pacing: 2 },
             expect.objectContaining({ source: 'agent' }),
         );
+        expect(agent.snapshot().find((c) => c.label === 'Pacing')).toMatchObject({ value: '2' });
     });
 });
 
