@@ -24,7 +24,7 @@ What the footer finishes picks its layout, and this component is the answer for 
 
 1. **Four equal tracks.** `FooterActions` divides the width inside container padding into four equal tracks separated by `--inline-md`; every filled track button is cloned with `spacing="spacious"` (`48` high) and `shouldFitContainer`.
 2. **One action.** Sits in the right half (tracks `3` and `4`). A single action fills the full width (all four tracks) only when the footer itself is `400` px wide or less (`@container (max-width: 400px)`) and there is no leading action.
-3. **Two actions.** Split `50/50` across tracks `1`–`2` and `3`–`4`: secondary on the left in the `default` soft neutral fill (`--ds-background-neutral`), `primary` on the right. When either label needs more than its half, they stack at full width with the secondary on top, so both read in full.
+3. **Two actions.** Split `50/50` across tracks `1`–`2` and `3`–`4`: secondary on the left in the `default` soft neutral fill (`--ds-background-neutral`), `primary` on the right. When either label needs more than its half, they stack at full width with the secondary on top and the `primary` at the bottom.
 4. **Three actions.** Take one quarter each in tracks `2`, `3` and `4`; only the rightmost is `primary`.
 5. **Leading action.** The leading slot holds only a side action that is not one of the footer's two outcomes: a destructive action such as "Delete", or a `link` that leaves the task, such as "Save and exit". It is always drawn as text with no fill: a `danger` action there becomes a `danger-link`, and any other leading action a `link`. It hugs the left content edge when it is the first child (of two or more) or is passed as `leadingAction`. It is never "Not now", "Cancel" or "Back". An action that declines or postpones ("Not now", "Skip", "Keep editing", "Save for later") is a `default` secondary in the left half, beside the primary. Filled actions sit in tracks `3`–`4` (one filled), `3` and `4` (two filled), or `2`, `3` and `4` (three filled, clamping the leading action to track `1`).
 6. **Destructive confirmations.** Place the safer alternative (`default` secondary, such as "Archive instead") on the left and the `danger` action as the rightmost child, splitting `50/50` across tracks `1`–`2` and `3`–`4`.
@@ -91,9 +91,9 @@ Keep `Back` in the `default` appearance so the step pair splits `50/50` across b
 Do: Back in the left half and Next in the right half, splitting the footer equally.
 Don't: Back in the leading slot, so Next stands alone instead of an equal step pair.
 
-### Let `FooterActions` buttons with long labels end in an ellipsis. {#let-footeractions-buttons-with-long-labels-end-in-an-ellipsis}
+### Shorten a label that ends in an ellipsis. {#shorten-a-label-that-ends-in-an-ellipsis}
 
-The buttons keep their height and the footer keeps to its well. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Two buttons with no leading action stack before a label is cut. Three buttons, or any beside a leading action, stay in their tracks, so a long label there ends in an ellipsis. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -120,7 +120,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | --- | --- |
 | Wide (over 400 px) | 1 filled button takes tracks 3–4; 2 split tracks 1–2 and 3–4; 3 take tracks 2, 3 and 4. |
 | Narrow (400 px and below) | Measured on the footer itself by `@container (max-width: 400px)`: a single action with no leading action spans all 4 tracks. |
-| Two labels that don’t fit side by side | With no leading action, both buttons take the full width, one under the other, in reading order. |
+| Two buttons, a label needs more than its half | With no leading action, both buttons take the full width: the secondary on top, the primary at the bottom. |
 | Leading action | Hugs its label on the left edge when passed as `leadingAction` or placed as the first child of two or more, while filled actions take the rightmost tracks. |
 
 ### Tokens

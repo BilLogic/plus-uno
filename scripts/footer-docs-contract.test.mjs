@@ -1,7 +1,7 @@
 /**
  * Structural contract tests for #2598:
  * - FooterActions.mdx carries the Placement and Hug or fill sections.
- * - Button.mdx and Modal.mdx each carry a Footer actions section and link to FooterActions.
+ * - Button.mdx carries a Footer actions section and Modal.mdx a Footers section, and both link to FooterActions.
  * - Every DocsLink on the three pages resolves to a real Storybook docs or story id.
  */
 import assert from 'node:assert/strict';
@@ -66,12 +66,12 @@ test('FooterActions page has the Placement and Hug or fill sections', () => {
   assert.ok(headings.includes('hug or fill'), 'FooterActions.mdx is missing the Hug or fill section');
 });
 
-test('Button and Modal pages each have a Footer actions section and link to FooterActions', () => {
+test('Button and Modal pages each have a footer section and link to FooterActions', () => {
   const footerDocsId = readStorybookPage(REPO_ROOT, PAGES.FooterActions).docsId;
   assert.ok(footerDocsId, 'FooterActions.mdx resolves to a Storybook docsId');
 
-  // Button's is a section of its own; Modal's is the Dialog's, folded into the page as a subsection.
-  for (const [name, title] of [['Button', 'footer actions'], ['Modal', 'dialog footer actions']]) {
+  // Modal's one footer section also covers the Dialog, which draws the same footer.
+  for (const [name, title] of [['Button', 'footer actions'], ['Modal', 'footers']]) {
     const src = read(PAGES[name]);
     assert.ok(allHeadings(readDocsPage(src)).includes(title), `${name}.mdx is missing a "${title}" section`);
     const linkedIds = storybookLinks(src).map((l) => l.id);
