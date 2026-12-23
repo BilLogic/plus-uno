@@ -7,6 +7,7 @@
  * (netlify.toml `[functions."ds-mcp"]`), minus consumer code, which only `ds check` reads.
  * It also builds `registry/` (one item JSON per foundation and component, from `generate-registry.mjs`) for `ds add`;
  * that registry is most of the size, which is why the budget in `snapshot-budget.json` runs to megabytes.
+ * Every page's links are rewritten on the way in (`lib/packed-links.mjs`), so they open without the repo.
  * Runs as the package's `prepack`; `snapshot-budget.json` holds its size.
  */
 import fs from 'node:fs';
@@ -14,8 +15,10 @@ import path from 'node:path';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { parseDsIndex, serializeDsIndex } from './lib/ds-lookup.mjs';
+import { RULES_DOC } from './lib/ds-usage.mjs';
 import { isEntry } from './lib/findings.mjs';
-import { BAKED, PLUS_PAGES, SDK_CORE, SDK_SKILL, readSkill } from './lib/ui-sdk-skill.mjs';
+import { packedText, releaseRef } from './lib/packed-links.mjs';
+import { BAKED, PLUS_PAGES, SDK_CORE, SDK_SKILL, readSkill, withoutUpdating } from './lib/ui-sdk-skill.mjs';
 import { displayScreenName } from '../design-system/src/storybook-docs/flow-parts/screenLabels.mjs';
 import { generate } from './generate-registry.mjs';
 
@@ -36,8 +39,14 @@ export const SNAPSHOT_FILES = [
   // PLUS's rules for ui-sdk, for `ds guide ui-sdk`, and each component's PLUS twin, for `ds check`.
   ...PLUS_PAGES,
 ];
-// Generated for the Figma sync. The lookup never reads it, and it is the largest file under `design-system/src`.
-export const SNAPSHOT_EXCLUDED = new Set(['design-system/src/tokens/color/figma-spec.json']);
+export const SNAPSHOT_EXCLUDED = new Set([
+  // Generated for the Figma sync. The lookup never reads it, and it is the largest file under `design-system/src`.
+  'design-system/src/tokens/color/figma-spec.json',
+  // How to add a page, a picture or a generated view to this repo: a package reader can do none of them, and no answer serves them.
+  'design-system/guidelines/documentation-ia.md',
+  'design-system/src/assets/images/README.md',
+  'design-system/agent-views/README.md',
+]);
 // Flow, Screen, and Part views are already embedded in ds-index.json for lookup answers.
 export const SNAPSHOT_EXCLUDED_PREFIXES = ['design-system/agent-views/flows/'];
 
@@ -80,15 +89,37 @@ export function bakedFiles(root = REPO_ROOT) {
   return [...set].sort();
 }
 
+/** Whether the package carries a repo-relative file, or a folder with something in it. */
+function shipsOf(list) {
+  const carried = new Set([BAKED]);
+  for (const file of list) for (let at = file; at !== '.'; at = path.posix.dirname(at)) carried.add(at);
+  return (rel) => carried.has(rel);
+}
+
+/** The index's prose, field by field, each read at the page it comes from. What the lookup only ranks on stays as it is. */
+function packedIndexText(index, linked) {
+  const pages = (map, from) => Object.fromEntries(Object.entries(map ?? {}).map(([key, text]) => [key, text && linked(text, from(key))]));
+  return {
+    ...index,
+    entries: index.entries.map((entry) => (entry.text ? { ...entry, text: linked(entry.text, entry.doc) } : entry)),
+    flows: (index.flows ?? []).map((record) => (record.text ? { ...record, text: linked(record.text, record.view) } : record)),
+    guides: pages(index.guides, (rel) => rel),
+    rules: pages(index.rules, () => RULES_DOC),
+  };
+}
+
 export function build(root = REPO_ROOT, dist = DIST) {
   fs.rmSync(dist, { recursive: true, force: true });
   const list = bakedFiles(root);
+  const ref = releaseRef();
+  const ships = shipsOf(list);
+  const linked = (text, from) => packedText(text, { from, root, ships, ref });
   for (const f of list) {
     const target = path.join(dist, f);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     if (f === 'design-system/agent-views/ds-index.json') {
       const source = fs.readFileSync(path.join(root, f), 'utf8');
-      const index = parseDsIndex(source);
+      const index = packedIndexText(parseDsIndex(source), linked);
       const pruned = {
         ...index,
         // The packaged lookup renders a phase Flow's view from its record. A Screen has no renderer in the lookup,
@@ -112,6 +143,11 @@ export function build(root = REPO_ROOT, dist = DIST) {
       fs.writeFileSync(target, serializeDsIndex(pruned));
       continue;
     }
+    if (f.endsWith('.md')) {
+      const page = fs.readFileSync(path.join(root, f), 'utf8');
+      fs.writeFileSync(target, linked(f === PLUS_PAGES[0] ? withoutUpdating(page) : page, f));
+      continue;
+    }
     fs.copyFileSync(path.join(root, f), target);
   }
   // ui-sdk's own skill, for `ds guide ui-sdk`. Outside a `node_modules` folder, which npm leaves out of a tarball, and with its license, which Apache 2.0 asks for.
@@ -123,8 +159,8 @@ export function build(root = REPO_ROOT, dist = DIST) {
   if (problems.length) throw new Error(`registry cannot ship:\n${problems.map((x) => `  - ${x}`).join('\n')}`);
   fs.mkdirSync(path.join(dist, 'registry'), { recursive: true });
   for (const item of items) fs.writeFileSync(path.join(dist, 'registry', `${item.name}.json`), `${JSON.stringify(item)}\n`);
-  // The scripts import design-system/src/lib as ESM and read the repo's package type.
-  fs.writeFileSync(path.join(dist, 'package.json'), '{"type":"module","private":true}\n');
+  // The scripts import design-system/src/lib as ESM and read the repo's package type; the lookup reads `repoRef` for the links it composes.
+  fs.writeFileSync(path.join(dist, 'package.json'), `${JSON.stringify({ type: 'module', private: true, repoRef: ref })}\n`);
   return [...list, ...skillFiles.map((f) => `${BAKED}/${f}`), ...items.map((i) => `registry/${i.name}.json`)];
 }
 

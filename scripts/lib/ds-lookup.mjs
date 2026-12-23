@@ -63,6 +63,7 @@ import { readIconLists } from './icon-lists.mjs';
 import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn, nearest } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
+import { repoUrl } from './repo-url.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
 import { PLUS_PAGES, guideUiSdk } from './ui-sdk-skill.mjs';
 import { buildFlows, flowForGoal, flowIndexEntries, nearestFlow, renderPhaseFlowView, screenIndexEntries } from './flows.mjs';
@@ -628,13 +629,16 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   const sdk = features.uiSdk ? index.uiSdk ?? null : null;
   /** Whether a word an example call uses ("filter", "layout") resolves to a guide topic the index has. */
   const hasTopic = (word) => !!index.topics?.[TOPIC_ALIASES[word] ?? word];
+  /** A repo path a reader can open: as it is where this tree has it, on GitHub where a copy left it out. */
+  const openable = (rel) => (!rel || fs.existsSync(path.join(root, rel.replace(/#.*$/, ''))) ? rel : repoUrl(rel, { ref: JSON.parse(readIf(path.join(root, 'package.json')) ?? '{}').repoRef }));
   const records = index.entries;
   const flows = (index.flows ?? []).filter((record) => record.type !== 'screen');
   const screens = (index.flows ?? []).filter((record) => record.type === 'screen');
-  const screensById = new Map(screens.map((screen) => [screen.id?.toLowerCase(), screen]));
+  // By the spelling a call is printed in, so a name in words is found with its spaces or with hyphens.
+  const screensById = new Map(screens.map((screen) => [guideSlug(screen.id ?? ''), screen]));
   const screensByName = new Map();
   for (const screen of screens) {
-    const key = screen.name?.toLowerCase();
+    const key = guideSlug(screen.name ?? '');
     if (!key) continue;
     if (!screensByName.has(key)) screensByName.set(key, []);
     screensByName.get(key).push(screen);
@@ -1280,7 +1284,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const text = flow.text
       ?? (readPaths && flow.view && fs.existsSync(path.join(root, flow.view))
         ? fs.readFileSync(path.join(root, flow.view), 'utf8')
-        : renderPhaseFlowView(flow));
+        : renderPhaseFlowView(flow).replace(/^(- \*\*Source:\*\* )(`(.+)`)$/m, (line, label, code, rel) => (openable(rel) === rel ? line : `${label}[${code}](${openable(rel)})`)));
     return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text, next: 'A worked example, not a container: start from the container it names, and ds_get the components you take from it.' };
   }
 
@@ -1292,23 +1296,24 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const trimmed = name.trim().toLowerCase().replace(/^screens\//, '').replace(/\/+$/, '');
     if (!trimmed) return { topic: 'screen', path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS screen. The screens that exist: ${listed}.` };
 
-    const direct = screensById.get(trimmed);
+    const slug = guideSlug(trimmed);
+    const direct = screensById.get(slug);
     if (direct) {
       return { topic: `screen ${guideSlug(`${direct.area}/${direct.name}`)}`, path: direct.view, brief: false, text: direct.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
     }
 
     // An area or a tab folder ("toolkit", "toolkit/sessions") names its pages: the one page, or the list to pick from.
-    const inside = screens.filter((screen) => screen.id?.toLowerCase().startsWith(`${trimmed}/`));
+    const inside = screens.filter((screen) => guideSlug(screen.id ?? '').startsWith(`${slug}/`));
     if (inside.length === 1) {
       const one = inside[0];
       return { topic: `screen ${guideSlug(one.id)}`, path: one.view, brief: false, text: one.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
     }
     if (inside.length > 1) {
       const pages = inside.map((screen) => `${screen.id} → ${screenGuideCall(screen)}`).join('; ');
-      return { topic: `screen ${guideSlug(trimmed)}`, path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens under ${name.trim()}: ${pages}.`, next: 'ds_guide("screen <area>[/<tab>]/<page>") opens one.' };
+      return { topic: `screen ${slug}`, path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens under ${name.trim()}: ${pages}.`, next: 'ds_guide("screen <area>[/<tab>]/<page>") opens one.' };
     }
 
-    const byName = screensByName.get(trimmed) ?? [];
+    const byName = screensByName.get(slug) ?? [];
     if (byName.length === 1) {
       const one = byName[0];
       return { topic: `screen ${guideSlug(`${one.area}/${one.name}`)}`, path: one.view, brief: false, text: one.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
@@ -1320,7 +1325,12 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     return { topic: `screen ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS screen. The screens that exist: ${listed}.` };
   }
 
-  function guide(arg, opts = {}) {
+  function guide(arg, opts) {
+    const answer = answerGuide(arg, opts);
+    return answer?.path ? { ...answer, path: openable(answer.path) } : answer;
+  }
+
+  function answerGuide(arg, opts = {}) {
     let rawArg = String(arg ?? '').trim();
     const optObj = typeof opts === 'string' ? (opts.toLowerCase() === 'full' ? { full: true } : { section: opts }) : (opts ?? {});
     let wantFull = Boolean(optObj.full);
@@ -1414,7 +1424,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     } else {
       return { findings: [], next: 'Pass code (with a file name for its language) or paths.' };
     }
-    const findings = found.map((f) => ({ file: f.file, line: f.line, col: f.col, rule: f.rule, level: f.level, message: f.message, fix: f.fix, see: docLink(f.rule) }));
+    const see = (rule) => (openable(docLink(rule)) === docLink(rule) ? docLink(rule) : `ds_guide("${rule}")`);
+    const findings = found.map((f) => ({ file: f.file, line: f.line, col: f.col, rule: f.rule, level: f.level, message: f.message, fix: f.fix, see: see(f.rule) }));
     const failing = findings.filter((f) => f.level === 'fail').length;
     return {
       findings,

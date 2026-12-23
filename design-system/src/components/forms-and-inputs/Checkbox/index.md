@@ -207,7 +207,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/checkbox`, `react/field`, `react/label`, `react/tooltip`.
+ui-sdk: `react/checkbox`, `react/field`, `react/label`, `react/tooltip`. Composes: `Icon`.
 States: `checked`, `defaultChecked`, `isIndeterminate`, `invalid`, `disabled`, `readOnly`, `required`.
 Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 
