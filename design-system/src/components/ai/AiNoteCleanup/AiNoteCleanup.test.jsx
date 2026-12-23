@@ -152,7 +152,7 @@ describe('AiNoteCleanup for an agent', () => {
         });
 
         const keepAll = agent.snapshot().find((item) => item.label === 'Keep all');
-        expect(keepAll.confirm).toBe('Keeps every change');
+        expect(keepAll.confirm).toBe('Keeps every change\nReplaces the original words in 2 places');
         const result = await agent.act({ steps: [{ ref: keepAll.ref, action: 'press', args: [] }] });
         expect(result.ok).toBe(false);
         expect(JSON.stringify(result)).toContain('Needs a person');

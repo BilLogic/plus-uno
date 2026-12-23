@@ -6,6 +6,29 @@ import * as ToggleStories from './Toggle.stories.jsx';
 import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
+export const figmaMeta = {
+  "fileKey": "PHmUnivNcuL93FFbW41iQO",
+  "sets": [
+    {
+      "id": "toggle",
+      "name": "Toggle",
+      "componentSetNodeId": "25240:2546",
+      "key": "bdff3ead5ed4d95baf53892d9959e1da8aa283a7",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25240-2546",
+      "source": "manual",
+      "status": "verified",
+      "isComponentSet": true,
+      "variantProps": {
+        "appearance": "appearance",
+        "spacing": "spacing",
+        "pressed": "pressed"
+      },
+      "notes": "Figma state=disabled is the disabled prop. hovered, pressed (held down) and focused are the browser's own, never a prop. iconOnly=true is a toggle with no text and an aria-label. The label and icon are set on the nested Button or Icon button; code takes them as text, iconBefore and iconAfter. Figma draws a disabled toggle the same pressed or not; code keeps an edge on a pressed one."
+    }
+  ]
+};
+
 <Meta of={ToggleStories} tags={['dev']} />
 
 <Title />
@@ -16,6 +39,7 @@ A button that stays pressed until it is pressed again.
 <DocsTab tab="examples">
 
 <ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25240-1977"
     githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/Toggle"
 />
 

@@ -213,10 +213,10 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Range | `--range-track-height-4` | Range size 8, and the default |
 | Forms and inputs | Range | `--range-track-height-6` | Range size 12 |
 | Forms and inputs | Range | `--range-track-height-8` | Range size 16 |
-| Forms and inputs | Toggle | `--toggle-track-height-16` | Toggle size 16 |
-| Forms and inputs | Toggle | `--toggle-track-height-20` | Toggle size 20 |
-| Forms and inputs | Toggle | `--toggle-track-width-16` | Toggle size 16 |
-| Forms and inputs | Toggle | `--toggle-track-width-20` | Toggle size 20 |
+| Forms and inputs | Toggle | `--toggle-track-height-16` | Switch size 16 |
+| Forms and inputs | Toggle | `--toggle-track-height-20` | Switch size 20 |
+| Forms and inputs | Toggle | `--toggle-track-width-16` | Switch size 16 |
+| Forms and inputs | Toggle | `--toggle-track-width-20` | Switch size 20 |
 | Forms and inputs | Toggle | `--toggle-pad` | both sizes |
 | Forms and inputs | Setting row | `--setting-row-pad-y` |  |
 | Forms and inputs | Setting row | `--setting-row-end-min-height` |  |

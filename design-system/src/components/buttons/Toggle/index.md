@@ -138,4 +138,8 @@ ui-sdk: `react/toggle`.
 States: `pressed`, `defaultPressed`, `disabled`.
 Events: `onPressedChange`, `onClick`.
 
+## Figma
+
+- "Toggle" node 25240:2546 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
