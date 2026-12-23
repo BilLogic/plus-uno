@@ -5,7 +5,7 @@ import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { holdFor } from '../_internal/heldKeyPlay';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid } from '../_internal/fieldStatePlays';
-import { heard } from '@/lib/heard';
+import { heard, listen } from '@/lib/heard';
 import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 import TagInput from './TagInput';
 import { MANY_TAGS, expectNoSilentClip, expectInsideWell, expectNoBlankLine } from '../../_internal/overflowPlays';
@@ -883,7 +883,8 @@ const expectGone = async (list, message) => {
     await settle();
     await expect(list(), `${message}, and it stays closed`).not.toBeInTheDocument();
 };
-const listIn = (body) => body.queryByRole('listbox', { name: 'Topics options' });
+/** The list, also while it fades out of reach, so waiting for it to go waits for all of it. */
+const listIn = (body, name = 'Topics options') => body.queryByRole('listbox', { name, hidden: true });
 const tagTexts = (canvas) => tagsIn(canvas, 'Topics').getAllByRole('listitem').map((item) => item.querySelector('.plus-tag__label').textContent);
 
 /**
@@ -907,7 +908,7 @@ export const TabLeavesAnOpenList = {
         await userEvent.click(canvas.getByRole('combobox', { name: 'Plain' }));
         await body.findByRole('listbox', { name: 'Plain options' });
         await pressKey('Tab');
-        await expectGone(() => body.queryByRole('listbox', { name: 'Plain options' }), 'from the entry');
+        await expectGone(() => listIn(body, 'Plain options'), 'from the entry');
         await expect(canvas.getByRole('button', { name: 'After plain' })).toHaveFocus();
 
         await openMenuButton(canvasElement, 'Decision recall');
@@ -991,6 +992,9 @@ HeldBackspaceKeepsTheTags.play = async ({ canvasElement }) => {
     await expect(tagsIn(canvas, 'Topics').getByText('Tutor coaching').closest('.plus-tag')).toHaveFocus();
 };
 
+/** The message under the field. */
+const failure = (canvas) => canvas.queryByText(/^Couldn't add/);
+
 /** A field whose saves the story settles itself, through `saves`. */
 const Unsaved = ({ onValueChange, onCreateSpy, saves }) => {
     const [tags, setTags] = useState(['Session prep']);
@@ -1028,7 +1032,7 @@ export const FailedSave = {
         await userEvent.keyboard('Ratios{Enter}Graph');
         saves[0].reject(new Error('offline'));
 
-        await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Couldn\'t add Ratios'));
+        await waitFor(() => expect(failure(canvas)).toHaveTextContent('Couldn\'t add Ratios'));
         await expect(input).toHaveValue('Graph');
         await expect(input).toHaveFocus();
         await expect(tagTexts(canvas)).toEqual(['Session prep', 'Ratios']);
@@ -1045,7 +1049,7 @@ export const FailedSave = {
         await expect(input).toHaveFocus();
         saves[1].resolve('topic-42');
         await waitFor(() => expect(args.onValueChange.mock.lastCall[0]).toEqual(['Session prep', expect.objectContaining({ value: 'topic-42', text: 'Ratios' })]));
-        await waitFor(() => expect(canvas.queryByRole('alert')).not.toBeInTheDocument());
+        await waitFor(() => expect(failure(canvas)).not.toBeInTheDocument());
         await expect(input).toHaveValue('Graph');
         await expect(tagTexts(canvas)).toEqual(['Session prep', 'Ratios']);
         await expect(input).not.toHaveAttribute('aria-invalid');
@@ -1076,11 +1080,11 @@ NotAdded.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('combobox', { name: 'Topics' }));
     await userEvent.keyboard('Ratios{Enter}');
-    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Couldn\'t add Ratios'), { timeout: 3000 });
+    await waitFor(() => expect(failure(canvas)).toHaveTextContent('Couldn\'t add Ratios'), { timeout: 3000 });
     await userEvent.keyboard('{Escape}');
     await userEvent.click(canvas.getByRole('button', { name: 'Retry adding Ratios' }));
     await expect(canvas.getByRole('combobox', { name: 'Topics' })).toHaveFocus();
-    await waitFor(() => expect(canvas.queryByRole('alert')).not.toBeInTheDocument());
+    await waitFor(() => expect(failure(canvas)).not.toBeInTheDocument());
     await waitFor(() => expect(canvasElement.querySelector('.plus-tag--loading')).toBeNull(), { timeout: 3000 });
     await expect(tagTexts(canvas)).toEqual(['Ratios']);
 };
@@ -1096,15 +1100,102 @@ export const FailedSavesDroppedOrTypedAgain = {
         await userEvent.click(canvas.getByRole('combobox', { name: 'Topics' }));
         await userEvent.keyboard('Ratios{Enter}Graphs{Enter}');
         saves.forEach(({ reject }) => reject(new Error('offline')));
-        await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Couldn\'t add Ratios, Graphs'));
+        await waitFor(() => expect(failure(canvas)).toHaveTextContent('Couldn\'t add Ratios, Graphs'));
 
         await userEvent.keyboard('{Backspace}');
         await expect(tagTexts(canvas)).toEqual(['Session prep', 'Ratios']);
         await userEvent.keyboard('ratios{Enter}');
         await expect(args.onCreateSpy.mock.calls.flat()).toEqual(['Ratios', 'Graphs', 'Ratios']);
         saves[2].resolve('topic-42');
-        await waitFor(() => expect(canvas.queryByRole('alert')).not.toBeInTheDocument());
+        await waitFor(() => expect(failure(canvas)).not.toBeInTheDocument());
         await expect(tagTexts(canvas)).toEqual(['Session prep', 'Ratios']);
+    },
+};
+
+/**
+ * A press on Retry, or on a control below, counts the first time, though
+ * leaving the field takes its tags back to one line. By mouse and by touch.
+ */
+export const LeavingKeepsThePress = {
+    args: { onCreateSpy: fn(), onBelow: fn(), saves: [] },
+    render: ({ onCreateSpy, onBelow, saves }) => (
+        <div style={{ ...stack, maxWidth: '288px' /* demo frame */ }}>
+            <TagInput
+                label="Topics"
+                options={TOPICS}
+                defaultValue={['Session prep', 'Tutor coaching']}
+                onCreate={({ value }) => {
+                    onCreateSpy(value);
+                    return new Promise((resolve, reject) => { saves.push({ resolve, reject }); });
+                }}
+            />
+            {/* Clear of the open list. */}
+            <div style={{ blockSize: '320px' /* demo frame */ }} />
+            <Button onClick={onBelow}>Below</Button>
+        </div>
+    ),
+    play: async ({ canvasElement, args }) => {
+        if (!inTestRunner()) return;
+        const { saves } = args;
+        saves.length = 0;
+        const canvas = within(canvasElement);
+        const input = canvas.getByRole('combobox', { name: 'Topics' });
+        const field = input.closest('.plus-field');
+        const pressOn = async (press, element) => {
+            const box = element.getBoundingClientRect();
+            await press(box.left + box.width / 2, box.top + 4);
+            await settle();
+        };
+        await userEvent.click(input);
+        await userEvent.keyboard('Ratios{Enter}');
+        for (const [how, press] of [['mouse', pressAt], ['touch', tapAt]]) {
+            saves.at(-1).reject(new Error('offline'));
+            await waitFor(() => expect(failure(canvas)).toBeVisible());
+            await expect(field.offsetHeight, 'the tags take two rows').toBeGreaterThan(50);
+
+            // From an open list, and it takes one line once left.
+            const pressed = args.onBelow.mock.calls.length;
+            await pressOn(press, canvas.getByRole('button', { name: 'Below' }));
+            await expect(args.onBelow, `${how}, below the field`).toHaveBeenCalledTimes(pressed + 1);
+            await waitFor(() => expect(field.offsetHeight).toBe(40));
+
+            await userEvent.click(input);
+            await userEvent.keyboard('{Escape}');
+            await waitFor(() => expect(listIn(bodyOf(canvasElement))).not.toBeInTheDocument());
+            const asked = args.onCreateSpy.mock.calls.length;
+            await pressOn(press, canvas.getByRole('button', { name: 'Retry adding Ratios' }));
+            await expect(args.onCreateSpy, `${how}, on Retry`).toHaveBeenCalledTimes(asked + 1);
+        }
+    },
+};
+
+/** Every failure is heard once, also a retry that fails before the last message has gone. */
+export const EachFailureIsHeard = {
+    args: { saves: [] },
+    render: (args) => <Unsaved {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const { saves } = args;
+        saves.length = 0;
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('combobox', { name: 'Topics' }));
+        await userEvent.keyboard('Ratios{Enter}');
+        const heardOf = listen();
+        const failures = () => heardOf.said.filter((text) => text.includes("Couldn't add")).length;
+        try {
+            saves[0].reject(new Error('offline'));
+            await waitFor(() => expect(failures()).toBe(1));
+            for (const [turn, delay] of [0, 150, 1200].entries()) {
+                await waitFor(() => expect(failure(canvas)).toBeVisible());
+                await userEvent.click(canvas.getByRole('button', { name: 'Retry adding Ratios' }));
+                await new Promise((resolve) => { setTimeout(resolve, delay); });
+                saves.at(-1).reject(new Error('offline'));
+                await waitFor(() => expect(failures(), `after ${delay} ms`).toBe(turn + 2));
+                await settle();
+                await expect(failures(), `once, after ${delay} ms`).toBe(turn + 2);
+            }
+        } finally {
+            heardOf.stop();
+        }
     },
 };
 
@@ -1140,6 +1231,65 @@ export const SameTextTwice = {
         await userEvent.type(name, 'Math 2{Enter}');
         await expect(args.onRename).toHaveBeenCalledWith('math-pm', 'Math 2');
         await expect(args.onValueChange.mock.lastCall[0].map((tag) => tag.text)).toEqual(['Math 2', 'Math']);
+    },
+};
+
+/** A page that gives a new option its text as the value, and changes the first that matches both. */
+const RenamedAndCreated = ({ onValueChange }) => {
+    const [options, setOptions] = useState([]);
+    return (
+        <TagInput
+            label="Topics"
+            options={options}
+            onValueChange={onValueChange}
+            onCreate={({ value, color }) => { setOptions((list) => [...list, { value, label: value, color }]); }}
+            onRename={(value, name) => setOptions((list) => {
+                const at = list.findLastIndex((option) => option.value === value);
+                return list.map((option, index) => (index === at ? { ...option, label: name } : option));
+            })}
+        />
+    );
+};
+
+/** With the text as its value, a renamed option keeps the old one, so a new tag can share it. The two stay apart. */
+export const CreatedAgainAfterARename = {
+    args: { onValueChange: fn() },
+    render: ({ onValueChange }) => <div style={stack}><RenamedAndCreated onValueChange={onValueChange} /></div>,
+    play: async ({ canvasElement, args }) => {
+        const error = spyOn(console, 'error');
+        try {
+            const canvas = within(canvasElement);
+            const body = bodyOf(canvasElement);
+            const input = canvas.getByRole('combobox', { name: 'Topics' });
+            const rename = async (from, to) => {
+                await userEvent.click(await openMenuButton(canvasElement, from));
+                const name = await body.findByRole('textbox', { name: 'Name' });
+                await userEvent.clear(name);
+                await userEvent.type(name, `${to}{Enter}`);
+                await waitFor(() => expect(name).not.toBeInTheDocument());
+            };
+            await userEvent.click(input);
+            await userEvent.keyboard('Geo{Enter}');
+            await rename('Geo', 'Geometry');
+            await userEvent.click(input);
+            // Past the match, Geometry, to Create.
+            await userEvent.keyboard('Geo{ArrowDown}{Enter}');
+            await expect(tagTexts(canvas)).toEqual(['Geometry', 'Geo']);
+
+            const texts = () => args.onValueChange.mock.lastCall[0].map((tag) => tag.text);
+            await rename('Geo', 'Geography');
+            await expect(texts()).toEqual(['Geometry', 'Geography']);
+            await userEvent.click(canvas.getByRole('button', { name: 'Remove Geometry' }));
+            await expect(tagTexts(canvas)).toEqual(['Geography']);
+            const row = (name) => within(listIn(body)).getByRole('option', { name });
+            await expect(row('Geometry')).toHaveAttribute('aria-selected', 'false');
+            await expect(row('Geography')).toHaveAttribute('aria-selected', 'true');
+            await userEvent.click(row('Geometry'));
+            await expect(tagTexts(canvas)).toEqual(['Geography', 'Geometry']);
+            await expect(error.mock.calls.filter(([message]) => String(message).includes('same key'))).toEqual([]);
+        } finally {
+            error.mockRestore();
+        }
     },
 };
 

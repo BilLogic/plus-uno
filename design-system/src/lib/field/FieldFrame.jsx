@@ -159,6 +159,7 @@ export const FieldCaption = ({
     messageId,
     message,
     tone = 'help',
+    isAnnounced = true,
     countId,
     count,
     maxLength,
@@ -199,7 +200,7 @@ export const FieldCaption = ({
                         <div
                             id={messageId}
                             className={`plus-field-caption__message plus-field-caption__message--${tone}`}
-                            role={tone === 'invalid' ? 'alert' : undefined}
+                            role={tone === 'invalid' && isAnnounced ? 'alert' : undefined}
                         >
                             {CAPTION_ICON[tone] && <Icon name={CAPTION_ICON[tone]} />}
                             <span>{message}</span>
@@ -224,6 +225,8 @@ FieldCaption.propTypes = {
     message: PropTypes.node,
     /** `invalid` is announced; `warning`, `success` and `help` are described. */
     tone: PropTypes.oneOf(['help', 'invalid', 'warning', 'success']),
+    /** False for an error the host announces itself. */
+    isAnnounced: PropTypes.bool,
     countId: PropTypes.string,
     count: PropTypes.number,
     maxLength: PropTypes.number,
