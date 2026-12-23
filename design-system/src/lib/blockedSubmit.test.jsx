@@ -129,6 +129,81 @@ describe('useBlockedSubmit', () => {
         expect(group).toHaveAccessibleDescription('About it. More.');
     });
 
+    it('gives a group error to a control that replaces the focused one, on the next press', async () => {
+        const user = userEvent.setup();
+        const Swapped = ({ tried }) => {
+            const [key, setKey] = useState('a');
+            return (
+                <Fieldset legend="Name" error={tried ? 'Enter a name' : undefined}>
+                    <TextField key={key} label="First" />
+                    <button type="button" onClick={() => setKey('b')}>Swap</button>
+                </Fieldset>
+            );
+        };
+        render(<Form onSend={first}>{(tried) => <Swapped tried={tried} />}</Form>);
+        await send(user);
+        const before = screen.getByRole('textbox', { name: 'First' });
+        expect(before).toHaveAccessibleDescription('Enter a name');
+        await user.tab();
+        await send(user);
+        await waitFor(() => expect(before).toHaveFocus());
+        await act(() => screen.getByRole('button', { name: 'Swap' }).click());
+        const after = screen.getByRole('textbox', { name: 'First' });
+        expect(after).not.toBe(before);
+        await waitFor(() => expect([after, screen.getByRole('group', { name: 'Name' })]
+            .filter((el) => (el.getAttribute('aria-describedby') ?? '') !== '')).toHaveLength(1));
+        await send(user);
+        await waitFor(() => expect(after).toHaveFocus());
+        expect(after).toHaveAccessibleDescription('Enter a name');
+    });
+
+    it('moves a group error along when Enter in one of its fields goes to the next', async () => {
+        const user = userEvent.setup();
+        const Names = () => {
+            const form = useRef(null);
+            const { showFirstField } = useBlockedSubmit(form);
+            const [names, setNames] = useState({ First: '', Last: '' });
+            const [tried, setTried] = useState(false);
+            const isMissing = tried && Object.values(names).some((name) => !name);
+            return (
+                <form ref={form} onSubmit={(event) => { event.preventDefault(); setTried(true); showFirstField(); }}>
+                    <Fieldset legend="Name" error={isMissing ? 'Enter both names' : undefined}>
+                        {Object.keys(names).map((label) => (
+                            <TextField key={label} label={label} value={names[label]} invalid={tried && !names[label]}
+                                onChange={(event) => setNames({ ...names, [label]: event.target.value })} />
+                        ))}
+                    </Fieldset>
+                    <Button text="Send" type="submit" />
+                </form>
+            );
+        };
+        render(<Names />);
+        await send(user);
+        const [one, two] = screen.getAllByRole('textbox');
+        expect(one).toHaveAccessibleDescription('Enter both names');
+        await user.type(one, 'Ana{Enter}');
+        await waitFor(() => expect(two).toHaveFocus());
+        expect(two).toHaveAccessibleDescription('Enter both names');
+        expect(one).not.toHaveAccessibleDescription();
+        expect(screen.getByRole('group', { name: 'Name' })).not.toHaveAccessibleDescription();
+    });
+
+    it('leaves no trace of a radio group error that an answer clears', async () => {
+        const user = userEvent.setup();
+        const Radios = ({ tried }) => {
+            const [value, setValue] = useState(null);
+            return <RadioGroup legend="Format" options={['One', 'Two']} value={value} onValueChange={setValue} error={tried && !value ? 'Choose one' : undefined} />;
+        };
+        render(<Form onSend={first}>{(tried) => <Radios tried={tried} />}</Form>);
+        await send(user);
+        const choice = screen.getByRole('radio', { name: 'One' });
+        expect(choice).toHaveAccessibleDescription('Choose one');
+        await user.keyboard(' ');
+        expect(screen.queryByText('Choose one')).toBeNull();
+        expect(choice).toHaveFocus();
+        await waitFor(() => expect(choice).not.toHaveAttribute('aria-describedby'));
+    });
+
     it('announces a message again once the person has moved on', async () => {
         const user = userEvent.setup();
         const Words = ({ tried }) => {
