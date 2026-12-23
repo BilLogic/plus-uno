@@ -1477,7 +1477,7 @@ const SearchableTutors = () => {
     );
 };
 
-/** A selected row that a search hides stops counting: the bulk bar closes, the sort buttons come back, and the row returns unselected. By mouse, keyboard and touch. */
+/** A selected row that a search hides stops counting: the bulk bar closes and the sort buttons come back. The choice returns with the row. By mouse, keyboard and touch. */
 export const SelectedRowLeaves = {
     render: () => <SearchableTutors />,
     play: async ({ canvasElement }) => {
@@ -1502,14 +1502,23 @@ export const SelectedRowLeaves = {
             await waitFor(() => expect(sort(), `${way}: the sort button is back`).toBeVisible());
             await expect(canvas.queryByText(/selected/)).toBeNull();
             await userEvent.clear(search);
-            await expect(box('Casey Rivera'), `${way}: a row comes back unselected`).toHaveAttribute('aria-checked', 'false');
+            await waitFor(() => expect(canvas.getByText('2 selected'), `${way}: the choice comes back with its row`).toBeInTheDocument());
+            await press(box('Casey Rivera'));
+            await press(box('Morgan Lee'));
         }
     }
 };
 
-const LONG_PAGE = Array.from({ length: 500 }, (_, index) => ({ key: `s${index}`, cells: [{ content: `Student ${index + 1}` }] }));
+let nameRenders = 0;
+const CountedName = ({ number }) => {
+    nameRenders += 1;
+    return `Student ${number}`;
+};
+const LONG_PAGE = Array.from({ length: 500 }, (_, index) => ({ key: `s${index}`, cells: [{ content: <CountedName number={index + 1} /> }] }));
+/** A press draws the table once for the change, and at most once more for the bar. */
+const RENDERS_PER_PRESS = 2;
 
-/** Select all on 500 rows in one page answers at once: no box asks the browser for running animations, and none starts a fade. */
+/** Select all on 500 rows in one page answers at once: each row is drawn at most twice, no box asks the browser for running animations, and none starts a fade. */
 export const SelectAllOnALongPage = {
     render: () => (
         <DynamicTable label="Students" isSelectable maxHeight={320} head={{ cells: [{ key: 'name', content: 'Name' }] }} rows={LONG_PAGE} />
@@ -1532,11 +1541,13 @@ export const SelectAllOnALongPage = {
             let checked = false;
             for (const [way, press] of Object.entries(ways)) {
                 asks = 0;
+                nameRenders = 0;
                 checked = !checked;
                 await press();
                 await waitFor(() => expect(all).toHaveAttribute('aria-checked', String(checked)));
                 const fades = canvasElement.querySelector('tbody').getAnimations({ subtree: true }).length;
                 await expect(asks, `${way}: asks do not grow with the rows`).toBeLessThan(LONG_PAGE.length / 10);
+                await expect(nameRenders, `${way}: draws do not pile up`).toBeLessThanOrEqual(LONG_PAGE.length * RENDERS_PER_PRESS);
                 await expect(fades, `${way}: no box fades`).toBe(0);
                 await expect(canvasElement.querySelectorAll('tbody [role="checkbox"][aria-checked="true"]')).toHaveLength(checked ? LONG_PAGE.length : 0);
             }

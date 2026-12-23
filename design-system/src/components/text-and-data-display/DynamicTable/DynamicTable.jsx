@@ -6,6 +6,7 @@ import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
+import { changeDetails } from '@/lib/overlay';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
@@ -138,10 +139,14 @@ const deriveState = (state, isLoading, rowCount) => {
  *   is checked when every row on the page is selected and mixed when only
  *   some are. A selected row carries `aria-selected` and the selected fill.
  *   The keys come back through `onSelectionChange`; pass `selectedRowKeys`
- *   to own them. A selected row that leaves `rows`, removed or filtered out,
- *   stops counting and `onSelectionChange` hears the keys that are left, so an
- *   action never reaches a row nobody can see. It holds while rows load, and
- *   with `totalRows`, where `rows` is one page and the rest are out of sight.
+ *   to own them. A choice whose row leaves `rows`, as a search or a filter
+ *   hides it, is kept and comes back with the row; until then it isn't counted.
+ *   A table that holds its own selection reports only keys in `rows`, again
+ *   whenever the rows change which those are. With `selectedRowKeys` the page
+ *   gets every key back, hidden ones too, so its actions take only those in its
+ *   list, and it drops the key of a record that is gone. With `totalRows`,
+ *   `rows` is one page, so every key counts, and clearing Select all clears the
+ *   other pages too.
  * - **Bulk bar.** While rows are selected, the head row becomes the bulk bar:
  *   select-all stays in its cell, and one cell across the columns says
  *   "N selected" and holds `bulkActions` at the start. The labels cross-fade
@@ -236,9 +241,14 @@ const DynamicTable = ({
     const askedSelection = selectionControlled ? selectedProp : ownSelection;
     const bodyState = deriveState(state, isLoading, rows.length);
     const isWaiting = isLoading || bodyState === 'loading' || bodyState === 'refreshing';
-    // A key counts only while its row is in the table. Rows on their way, or one page of a server's rows, can't say what left.
-    const presentKeys = serverPaged || isWaiting ? null : new Set(sorted.map(rowKey));
-    const selected = presentKeys ? askedSelection.filter((key) => presentKeys.has(key)) : askedSelection;
+    // A key counts only while its row is in the table. One page of a server's rows can't say which others exist.
+    const presentKeys = serverPaged ? null : new Set(sorted.map(rowKey));
+    // While every row is on its way the bar keeps the rows it last had, and its actions wait.
+    const awaitsAllRows = isWaiting && rows.length === 0;
+    const lastPresentKeys = useRef(null);
+    const countedKeys = awaitsAllRows ? lastPresentKeys.current ?? presentKeys : presentKeys;
+    const isCounted = (key) => !countedKeys || countedKeys.has(key);
+    const selected = askedSelection.filter(isCounted);
     const selectedSet = new Set(selected);
     const isSelected = (key) => selectedSet.has(key);
     const visibleKeys = visible.map((row, index) => rowKey(row, start + index));
@@ -261,10 +271,14 @@ const DynamicTable = ({
     const headCellKey = (key) => head.cells.find((cell, index) => columnKey(cell, index) === key)?.key;
 
     // The page hears each change first; the table keeps its own state unless the page cancels it.
+    const reported = useRef(selected);
     const onSelectedChange = (keys, details) => {
-        const next = keys.map(originalKey).filter((key) => !presentKeys || presentKeys.has(key));
-        if (onSelectionChange) onSelectionChange(next, details);
-        if (!selectionControlled && !details.canceled) setOwnSelection(next);
+        const next = keys.map(originalKey);
+        const counted = next.filter(isCounted);
+        if (onSelectionChange) onSelectionChange(selectionControlled ? next : counted, details);
+        if (selectionControlled || details.canceled) return;
+        reported.current = counted;
+        setOwnSelection(next);
     };
     const onSortChange = ({ key, order }, details) => {
         const next = { key: headCellKey(key), sortOrder: order };
@@ -307,15 +321,14 @@ const DynamicTable = ({
     });
     const { api } = handle;
 
-    const lastPresentKeys = useRef(presentKeys);
+    // The page hears which choices count when the rows, not a press, change that.
     useEffect(() => {
-        // Rows that are loading or failed to load have not left, so the keys wait for them.
-        if (isWaiting || bodyState === 'error') return;
-        const before = lastPresentKeys.current;
-        lastPresentKeys.current = presentKeys;
-        if (!isSelectable || !before || !presentKeys) return;
-        const hasLeft = (key) => before.has(key) && !presentKeys.has(key);
-        if (askedSelection.some(hasLeft)) api.rowsLeft(askedSelection.filter((key) => !hasLeft(key)).map(String));
+        if (!awaitsAllRows) lastPresentKeys.current = presentKeys;
+        if (!isSelectable || selectionControlled) return;
+        const before = reported.current;
+        if (before.length === selected.length && before.every((key, index) => key === selected[index])) return;
+        reported.current = selected;
+        onSelectionChange?.(selected, changeDetails('rows-change'));
     });
 
     // A resizable column shows its width from the start, so measure once it is drawn.
@@ -501,7 +514,7 @@ const DynamicTable = ({
                                     checked={allOnPage}
                                     isIndeterminate={selectedOnPage > 0 && !allOnPage}
                                     disabled={visibleKeys.length === 0}
-                                    onCheckedChange={(next, details) => api.toggleAll({ event: details?.event })}
+                                    onCheckedChange={(next, details) => (serverPaged && allOnPage ? api.clearAll : api.toggleAll)({ event: details?.event })}
                                 />
                             </th>
                         )}
@@ -514,7 +527,7 @@ const DynamicTable = ({
                                     head.cells.some((cell) => cell.isSortable) && 'plus-dynamic-table-bulk--sortable'
                                 )}
                             >
-                                <TableBulkActions count={selected.length} actions={bulkActions} />
+                                <TableBulkActions count={selected.length} actions={bulkActions} disabled={awaitsAllRows} />
                             </th>
                         ) : headCells}
                     </tr>
@@ -699,11 +712,11 @@ DynamicTable.propTypes = {
     size: PropTypes.oneOf([32, 40, 48]),
     /** A checkbox column with select-all in the head. */
     isSelectable: PropTypes.bool,
-    /** The selected rows' keys, owned by the page. */
+    /** The selected rows' keys, owned by the page. A key whose row is not in `rows` is kept and not counted; drop it when the record is gone. */
     selectedRowKeys: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
     /** The rows selected at first when the table holds its own selection. */
     defaultSelectedRowKeys: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
-    /** Called with every selected key when the selection changes. */
+    /** Called with the selected keys when the selection changes: every key for a page that passes `selectedRowKeys`, only those in `rows` for a table that holds its own. */
     onSelectionChange: PropTypes.func,
     /** The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it. */
     bulkActions: PropTypes.arrayOf(PropTypes.shape({

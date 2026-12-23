@@ -25,6 +25,7 @@ one of them matters at a time — a settings page or an FAQ. Fields inside can b
 Each item is collapsed until asked for, so the page keeps its
 shape and the headers stay a readable index of what is there. Closing a section
 keeps what someone typed or picked in it, so the words are there when it opens again.
+A video or a timer in a closed section keeps running, so pause it from `onValueChange`.
 
 It is uncontrolled by default: give it `defaultValue` and it tracks the open
 item itself. Pass `value` and `onValueChange` together to control it. `multiple`
@@ -52,6 +53,7 @@ Accordion reads these motion tokens and no literal duration or curve.
 
 - Allowed: body text, short lists, links, small read-only groups of facts.
 - Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
+- If a form does put a required field in a section, don't leave it to the browser: a native `required` field in a closed section stops the submit and shows nothing. Set `noValidate` on the form, and on a submit with a gap open its section and move focus there, as the reflection's Wrap-up step does.
 - Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
 - A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
 - A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
@@ -219,7 +221,7 @@ Implemented as `AccordionItem`.
 
 ## Behavior
 
-ui-sdk: `react/accordion`. Composes: `Icon`.
+ui-sdk: `core`, `react/accordion`. Composes: `Icon`.
 Events: `onValueChange`.
 
 ## Tokens touched

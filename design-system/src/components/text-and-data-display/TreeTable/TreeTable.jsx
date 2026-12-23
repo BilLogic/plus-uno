@@ -135,7 +135,7 @@ const TreeTable = ({
             setLoaded((prev) => ({ ...prev, [item.id]: children || [] }));
         }, () => {
             setFailed((prev) => new Set(prev).add(item.id));
-            announce(`Couldn't load${nameOf(item) ? ` ${nameOf(item)}` : ''}. Press Right Arrow to try again.`);
+            announce(nameOf(item) ? `${nameOf(item)} didn't load. Try again.` : "Didn't load. Try again.");
         }).finally(() => {
             inFlight.current.delete(item.id);
             setLoading((prev) => without(prev, item.id));
@@ -243,7 +243,7 @@ const TreeTable = ({
                                         {row.kind === 'empty' && emptyMessage}
                                         {row.kind === 'error' && (
                                             <>
-                                                <span id={`${messageId}-${rowIndex}`}>Couldn’t load.</span>
+                                                <span id={`${messageId}-${rowIndex}`}>Didn’t load.</span>
                                                 {/* The table is one tab stop: from the keyboard, Right on the row above does this. */}
                                                 <Button
                                                     appearance="subtle"

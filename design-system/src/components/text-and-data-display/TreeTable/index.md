@@ -74,7 +74,7 @@ Don't: A link in the row, where a press means two things.
 - **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.
-- **A failed load is announced.** The announcer says "Couldn't load Roosevelt K-8. Press Right Arrow to try again.", and the parent is described by "Couldn’t load." while it stays open. Try again is a pointer and touch target; Right on the parent is its keyboard route.
+- **A failed load is announced.** The announcer says "Roosevelt K-8 didn't load. Try again.", and the parent is described by "Didn’t load." while it stays open. Try again is a pointer and touch target; Right on the parent is its keyboard route.
 
 ## Related
 

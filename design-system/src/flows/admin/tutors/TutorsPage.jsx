@@ -300,9 +300,7 @@ export const TutorsPageBody = ({
     const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
     const keptRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
-    // The table hears and reports only the tutors in this list; the rest of the choice stays with it.
-    const handleSelectionChange = (listKeys) => {
-        const nextKeys = [...keptRowKeys.filter((id) => !selectedRowKeys.includes(id)), ...listKeys];
+    const handleSelectionChange = (nextKeys) => {
         if (!isSelectionControlled) {
             setOwnSelectedRowKeys(nextKeys);
         }
@@ -903,7 +901,7 @@ export const TutorsPageBody = ({
                                         rows={rows}
                                         label="Tutor list"
                                         isSelectable={status === 'ready'}
-                                        selectedRowKeys={selectedRowKeys}
+                                        selectedRowKeys={keptRowKeys}
                                         onSelectionChange={handleSelectionChange}
                                         bulkActions={bulkActions}
                                         rowsPerPage={status === 'loading' ? undefined : 25}

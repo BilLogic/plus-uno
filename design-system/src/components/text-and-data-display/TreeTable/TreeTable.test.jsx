@@ -243,10 +243,10 @@ describe('TreeTable loading that cannot finish', () => {
         render(<TreeTable head={head} items={items} loadChildren={loadChildren} />);
         fireEvent.click(chevron());
         await retry();
-        expect(screen.getByText('Couldn’t load.')).toBeInTheDocument();
+        expect(screen.getByText('Didn’t load.')).toBeInTheDocument();
         expect(screen.queryByText('Nothing in here yet')).toBeNull();
         expect(roosevelt()).not.toHaveAttribute('aria-busy');
-        expect(roosevelt()).toHaveAccessibleDescription('Couldn’t load.');
+        expect(roosevelt()).toHaveAccessibleDescription('Didn’t load.');
 
         fireEvent.keyDown(roosevelt(), { key: 'ArrowRight' });
         expect(loadChildren).toHaveBeenCalledTimes(2);

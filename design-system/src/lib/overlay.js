@@ -303,6 +303,9 @@ export function overlayMountOf(fromNode) {
     return fromNode?.closest?.('.plus-modal-blanket, .plus-flag-container') ?? getOverlayPortalRoot();
 }
 
+/** Whether a component sits in a section that has closed around it (`HeightPanel`). What it had open closes too. */
+export const ClosedAreaContext = createContext(false);
+
 const OverlayContainerContext = createContext(undefined);
 
 /**
@@ -725,7 +728,8 @@ export function useLayer({
     const anchorElement = useResolvedElement(anchor);
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const [surfaceNode, setSurfaceNode] = useState(null);
-    const [open, , isHidden] = useHeldOpen(asksToOpen, { owner: fromNode, surface: surfaceNode });
+    const isInClosedArea = useContext(ClosedAreaContext);
+    const [open, , isHidden] = useHeldOpen(asksToOpen && !isInClosedArea, { owner: fromNode, surface: surfaceNode });
     const gap = useMemo(() => (open ? readScreenGap() : SCREEN_GAP), [open]);
     const ownOffset = useMemo(() => (open ? readPopupOffset() : POPUP_OFFSET), [open]);
     const sideOffset = askedOffset ?? ownOffset;
@@ -805,6 +809,13 @@ export function useLayer({
     };
 
     close.current = handleOpenChange;
+
+    const isLeftOpen = asksToOpen && isInClosedArea;
+    const latestOpenChange = useRef(onOpenChange);
+    latestOpenChange.current = onOpenChange;
+    useEffect(() => {
+        if (isLeftOpen) latestOpenChange.current?.(false, changeDetails('area-close'));
+    }, [isLeftOpen]);
 
     const { side, align } = sideAlignOf(placement);
     const fit = usePlacementFit({

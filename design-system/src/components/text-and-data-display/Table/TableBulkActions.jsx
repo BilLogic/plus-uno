@@ -15,7 +15,7 @@ const VISIBLE_ACTIONS = 3;
  * `bulkActions`; there is no Clear, since the checkboxes clear the selection.
  * The table announces the count, so this text is not read twice.
  */
-const TableBulkActions = ({ count, actions = [], className = '', ...props }) => {
+const TableBulkActions = ({ count, actions = [], disabled = false, className = '', ...props }) => {
     const shown = actions.slice(0, VISIBLE_ACTIONS);
     const overflow = actions.slice(VISIBLE_ACTIONS);
     return (
@@ -27,13 +27,15 @@ const TableBulkActions = ({ count, actions = [], className = '', ...props }) => 
                     text={action.label}
                     appearance="subtle"
                     spacing="compact"
+                    disabled={disabled}
+                    focusableWhenDisabled
                     onClick={action.onClick}
                     data-agent-confirm={action['data-agent-confirm']}
                 />
             ))}
             {overflow.length > 0 && (
                 <DropdownMenu
-                    trigger={<IconButton icon="ellipsis" label="More actions" spacing="compact" appearance="subtle" />}
+                    trigger={<IconButton icon="ellipsis" label="More actions" spacing="compact" appearance="subtle" disabled={disabled} />}
                     placement="bottom-end"
                 >
                     {overflow.map((action) => (
@@ -60,6 +62,8 @@ TableBulkActions.propTypes = {
         onClick: PropTypes.func,
         'data-agent-confirm': PropTypes.string,
     })),
+    /** The rows are on their way, so no action can say what it acts on. */
+    disabled: PropTypes.bool,
     className: PropTypes.string,
 };
 

@@ -167,10 +167,10 @@ export const LoadFails = {
         school.focus();
         await userEvent.keyboard('{ArrowRight}');
         await expect(await retry()).toBeVisible();
-        await expect(canvas.getByText('Couldn’t load.')).toBeVisible();
+        await expect(canvas.getByText('Didn’t load.')).toBeVisible();
         await expect(canvas.queryByText('Nothing in here yet'), 'a failure is not an empty answer').toBeNull();
-        await expect(school).toHaveAccessibleDescription('Couldn’t load.');
-        await waitFor(() => expect(heard()).toBe("Couldn't load Roosevelt K-8. Press Right Arrow to try again."));
+        await expect(school).toHaveAccessibleDescription('Didn’t load.');
+        await waitFor(() => expect(heard()).toBe("Roosevelt K-8 didn't load. Try again."));
         await userEvent.keyboard('{ArrowRight}');
         await expect(school, 'Right asks again').toHaveAttribute('aria-busy', 'true');
         await userEvent.click(await retry());

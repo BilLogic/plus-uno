@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { HeadingLevelContext } from '@/lib/headingLevel';
-import TextField from '../../forms-and-inputs/TextField';
+import { Button, ButtonItem, DropdownMenu, Popup, TextField } from '@/components';
 import Accordion from './Accordion';
 
 const items = [
@@ -162,6 +162,31 @@ describe('Accordion — interaction and disclosure', () => {
         await user.click(header);
         await waitFor(() => expect(screen.getByLabelText('Anything else?')).toBeVisible());
         expect(screen.getByLabelText('Anything else?')).toHaveValue('More practice');
+    });
+
+    it('closes a menu opened from inside when the page closes the section, and it stays closed', async () => {
+        const body = <DropdownMenu trigger={<Button text="More" />}><ButtonItem>Edit</ButtonItem></DropdownMenu>;
+        const ui = (value) => <Accordion items={[{ value: 'a', header: 'Notes', body }]} value={value} />;
+        const { rerender } = render(ui('a'));
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'More' }));
+        fireEvent.click(screen.getByRole('button', { name: 'More' }));
+        await screen.findByRole('menuitem', { name: 'Edit' });
+        rerender(ui(null));
+        await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull());
+        rerender(ui('a'));
+        await waitFor(() => expect(screen.getByRole('button', { name: 'More' })).toBeVisible());
+        expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    });
+
+    it('closes a popup opened from inside, telling the page', async () => {
+        const onOpenChange = vi.fn();
+        const body = <Popup trigger={<Button text="Why" />} open onOpenChange={onOpenChange} title="Reason">Because</Popup>;
+        const ui = (value) => <Accordion items={[{ value: 'a', header: 'Notes', body }]} value={value} />;
+        const { rerender } = render(ui('a'));
+        await screen.findByText('Because');
+        rerender(ui(null));
+        await waitFor(() => expect(screen.queryByText('Because')).toBeNull());
+        expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
     });
 
     it('moves focus to the header when a panel that holds focus closes', async () => {

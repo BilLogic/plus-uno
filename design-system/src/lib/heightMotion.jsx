@@ -1,6 +1,7 @@
 import { useMotionReduced } from './motionPreference';
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
+import { ClosedAreaContext } from './overlay';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 
 export { AnimatePresence };
@@ -32,13 +33,17 @@ export function HeightSurface({ children, className, ...props }) {
 /**
  * What a disclosure opens and closes, with `HeightSurface`'s motion. Its
  * contents mount the first time it opens and stay: closing hides them, so
- * nothing typed or picked inside is lost.
+ * nothing typed or picked inside is lost. While it closes they stay as they
+ * were, so the height does not jump, and what they had opened closes too.
  */
 export function HeightPanel({ open, children, className }) {
     const reduced = useMotionReduced();
     const [startsOpen] = useState(open);
     const [hasOpened, setHasOpened] = useState(open);
     const [isHidden, setIsHidden] = useState(false);
+    const isInClosedArea = useContext(ClosedAreaContext);
+    const shown = useRef(children);
+    if (open || isHidden) shown.current = children;
     if (open && !hasOpened) setHasOpened(true);
     if (open && isHidden) setIsHidden(false);
     if (!open && !hasOpened) return null;
@@ -51,7 +56,9 @@ export function HeightPanel({ open, children, className }) {
             transition={HEIGHT_TRANSITION}
             onAnimationComplete={() => { if (!open) setIsHidden(true); }}
             hidden={isHidden}
-        >{children}</motion.div>
+        >
+            <ClosedAreaContext.Provider value={isInClosedArea || !open}>{shown.current}</ClosedAreaContext.Provider>
+        </motion.div>
     );
 }
 
