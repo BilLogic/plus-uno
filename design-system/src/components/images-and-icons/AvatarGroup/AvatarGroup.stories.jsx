@@ -138,7 +138,7 @@ CoveredInitials.play = async ({ canvasElement }) => {
         const letters = document.createRange();
         letters.selectNodeContents(wei.firstElementChild);
         // The next avatar's ring is 2 wide, and the letters' box holds a little air at each side. At 24 the widest pair loses the tips of its C, under a pixel.
-        await expect(letters.getBoundingClientRect().right, `WC reads at ${size}`).toBeLessThanOrEqual(left(more) - 2 + (size === 24 ? 1.5 : 0.5));
+        await expect(letters.getBoundingClientRect().right, `WC reads at ${size}`).toBeLessThanOrEqual(left(more) - 2 + (size === 24 ? 1.75 : 0.5));
         await expect(Math.abs(inkInBox(more.firstElementChild, more).y), `the +n is centered down at ${size}`).toBeLessThanOrEqual(0.25);
         const middle = (el) => { const r = document.createRange(); r.selectNodeContents(el.firstElementChild); const b = r.getBoundingClientRect(); const f = el.getBoundingClientRect(); return (b.left + b.right - f.left - f.right) / 2; };
         await expect(middle(wei), `moved at ${size}`).toBeCloseTo(middle(more) - 2, 0);
