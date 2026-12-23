@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import { markOverflowEnd } from '@/lib/endFade';
+import { ScrollRegion } from '@/lib/ScrollRegion';
 import Checkbox from '../Checkbox';
 import Radio from '../Radio';
 import useFieldId from '../useFieldId';
@@ -99,8 +100,15 @@ const ChoiceGrid = ({
 
     const rowHeaderId = `${baseId}-row-header`;
 
+    // While the columns run past the edge the area has a role and a name, as a
+    // Table's does: it is the tab stop when the choices are disabled. A grid with
+    // no name of its own is a group, because two regions may not share a name.
+    const scrollingProps = props['aria-label'] || props['aria-labelledby']
+        ? { role: 'region' }
+        : { role: 'group', 'aria-label': 'Choice grid' };
+
     return (
-        <div className={wrapperClasses} style={style} data-size={size} {...props}>
+        <ScrollRegion className={wrapperClasses} style={style} data-size={size} scrollingProps={scrollingProps} {...props}>
             <table ref={tableRef} className="plus-choice-grid-table">
                 <thead>
                     <tr>
@@ -197,7 +205,7 @@ const ChoiceGrid = ({
                     })}
                 </tbody>
             </table>
-        </div>
+        </ScrollRegion>
     );
 };
 

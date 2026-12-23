@@ -174,3 +174,13 @@ export const tapAt = (x, y) => runBrowserCommand('tapAt', [x, y]);
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
 export const dragTo = (x, y, toX, toY) => runBrowserCommand('dragTo', [x, y, toX, toY]);
+
+/**
+ * Turns a real mouse wheel over a point of the story's frame: whatever the browser finds there scrolls.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} deltaX
+ * @param {number} deltaY
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const wheelAt = (x, y, deltaX, deltaY) => runBrowserCommand('wheelAt', [x, y, deltaX, deltaY]);
