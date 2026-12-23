@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Illustration, RadioGroup, VisuallyHidden, Card } from '@/components';
+import { Button, Illustration, RadioGroup, VisuallyHidden, Card, useBlockedSubmit } from '@/components';
 import LoginPage from './LoginPage.jsx';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -35,7 +35,8 @@ const DemoPage = ({
     const [selectedRole, setSelectedRole] = useState(null);
     const [hasError, setHasError] = useState(false);
     const reported = useRef(false);
-    const groupRef = useRef(null);
+    const formRef = useRef(null);
+    const { showFirstField } = useBlockedSubmit(formRef);
 
     const handleRoleChange = (role) => {
         setSelectedRole(role);
@@ -48,8 +49,7 @@ const DemoPage = ({
         if (reported.current) return;
         if (!selectedRole) {
             setHasError(true);
-            // RadioGroup takes no ref to an option, so the first one is found in the group.
-            groupRef.current?.querySelector('[role="radio"]')?.focus();
+            showFirstField();
             return;
         }
         reported.current = true;
@@ -64,23 +64,22 @@ const DemoPage = ({
         >
             <Card surface="raised" gap="md">
                 <form
+                    ref={formRef}
                     noValidate
                     onSubmit={handleSubmit}
                     style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}
                 >
-                    <div ref={groupRef}>
-                        <RadioGroup
-                            name="demo-view"
-                            legend={<VisuallyHidden>Demo view</VisuallyHidden>}
-                            appearance="tile"
-                            orientation="inline"
-                            options={DEMO_OPTIONS}
-                            value={selectedRole}
-                            onValueChange={handleRoleChange}
-                            error={hasError ? 'Pick a demo view to continue.' : undefined}
-                            shouldFitContainer
-                        />
-                    </div>
+                    <RadioGroup
+                        name="demo-view"
+                        legend={<VisuallyHidden>Demo view</VisuallyHidden>}
+                        appearance="tile"
+                        orientation="inline"
+                        options={DEMO_OPTIONS}
+                        value={selectedRole}
+                        onValueChange={handleRoleChange}
+                        error={hasError ? 'Pick a demo view to continue.' : undefined}
+                        shouldFitContainer
+                    />
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                         <Button
                             type="submit"
