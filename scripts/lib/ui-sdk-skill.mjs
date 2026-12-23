@@ -3,7 +3,7 @@
  * together. Everything that hands an agent the skill reads it here, so no tool
  * gets ui-sdk's text without PLUS's:
  *
- *   plusRules(root)            both PLUS pages as one text, for the Claude Code and Cursor skill
+ *   plusRules(root)            both PLUS pages as one text, without `ON_REQUEST`, for the Claude Code and Cursor skill
  *   guideUiSdk(root, name?)    `ds_guide("ui-sdk")`: PLUS's rules, then ui-sdk's skill, then its files by name
  *   skillFindings(root)        what a ui-sdk update moved or renamed, by name
  *
@@ -23,8 +23,12 @@ export const SDK_SKILL = 'skills/ui-sdk';
 const SDK_SKILL_NAME = 'ui-sdk';
 /** PLUS's rules: how to build on ui-sdk, then the PLUS component for each need. */
 export const PLUS_PAGES = ['docs/engineering/ui-sdk.md', 'docs/engineering/ui-sdk-parts.md'];
-/** The part of the first page only a maintainer taking a new version reads. */
 const UPDATING = 'Updating ui-sdk';
+/** Sections few readers need, asked for by name: taking a new version, and why a piece of a PLUS component isn't on ui-sdk. */
+const ON_REQUEST = {
+  updating: { page: PLUS_PAGES[0], heading: UPDATING },
+  kept: { page: PLUS_PAGES[1], heading: 'What PLUS keeps, and why' },
+};
 
 const readIf = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null);
 const bodyOf = (text) => frontmatter(text).body.trim();
@@ -52,24 +56,29 @@ export function readSkill(root) {
   };
 }
 
-/** The first page split at its section for maintainers. */
-function plusPage(root) {
-  const text = readIf(path.join(root, PLUS_PAGES[0]));
-  if (!text) return null;
-  const sections = bodyOf(text).split(/^(?=## )/m);
-  const isUpdating = (section) => section.startsWith(`## ${UPDATING}`);
-  return { rules: sections.filter((s) => !isUpdating(s)).join('').trim(), updating: sections.find(isUpdating)?.trim() ?? null };
+const sectionsOf = (text) => text.split(/^(?=## )/m);
+const isHeaded = (section, heading) => section.startsWith(`## ${heading}\n`);
+/** The generators' markers, a line each. */
+const withoutMarkers = (text) => text.replace(/^<!--.*-->(?:\n|$)/gm, '').trim();
+
+/** The `ON_REQUEST` sections this tree has, by name. */
+function onRequest(root) {
+  const found = Object.entries(ON_REQUEST).map(([name, { page, heading }]) => {
+    const text = sectionsOf(readIf(path.join(root, page)) ?? '').find((s) => isHeaded(s, heading));
+    return [name, text && { page, text: withoutMarkers(text) }];
+  });
+  return Object.fromEntries(found.filter(([, section]) => section));
 }
 
 /** The first page without its section for maintainers, frontmatter kept: what the package carries. */
-export const withoutUpdating = (text) => text.split(/^(?=## )/m).filter((s) => !s.startsWith(`## ${UPDATING}`)).join('').trimEnd() + '\n';
+export const withoutUpdating = (text) => `${sectionsOf(text).filter((s) => !isHeaded(s, UPDATING)).join('').trimEnd()}\n`;
 
-/** PLUS's rules for ui-sdk as one text, without the section on updating it or the generators' markers; null in a tree that has no such page. */
+/** PLUS's rules for ui-sdk as one text, without the sections in `ON_REQUEST` or the generators' markers; null in a tree that has no such page. */
 export function plusRules(root) {
-  const page = plusPage(root);
-  if (!page) return null;
-  const parts = readIf(path.join(root, PLUS_PAGES[1]));
-  return [page.rules, parts && bodyOf(parts)].filter(Boolean).join('\n\n').replace(/^<!--.*-->(?:\n|$)/gm, '').trim();
+  const pages = PLUS_PAGES.map((page) => readIf(path.join(root, page)));
+  if (!pages[0]) return null;
+  const isHeldBack = (section) => Object.values(ON_REQUEST).some(({ heading }) => isHeaded(section, heading));
+  return withoutMarkers(pages.filter(Boolean).map((text) => sectionsOf(bodyOf(text)).filter((s) => !isHeldBack(s)).join('').trim()).join('\n\n'));
 }
 
 /**
@@ -80,14 +89,14 @@ export function guideUiSdk(root, name = '') {
   const rules = plusRules(root);
   if (!rules) return null;
   const skill = readSkill(root);
-  const updating = plusPage(root).updating;
-  const names = [...Object.keys(skill?.references ?? {}), ...(updating ? ['updating'] : [])];
+  const extra = onRequest(root);
+  const names = [...Object.keys(skill?.references ?? {}), ...Object.keys(extra)];
   const calls = names.map((n) => `ds_guide("ui-sdk ${n}")`).join(', ');
   const asked = name.trim().toLowerCase().replace(/^references\//, '').replace(/\.md$/, '');
   const found = { brief: false, names };
 
-  if (asked === 'updating' && updating) {
-    return { ...found, topic: 'ui-sdk updating', path: PLUS_PAGES[0], text: updating, next: 'Next: ds_guide("ui-sdk") for the rules this page holds.' };
+  if (Object.hasOwn(extra, asked)) {
+    return { ...found, topic: `ui-sdk ${asked}`, path: extra[asked].page, text: extra[asked].text, next: 'Next: ds_guide("ui-sdk") for the rules this page holds.' };
   }
   if (asked && skill && Object.hasOwn(skill.references, asked)) {
     const rel = skill.references[asked];

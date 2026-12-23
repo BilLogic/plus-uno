@@ -1325,8 +1325,10 @@ propose it for the design system; Bill approves the move
 (\`docs/engineering/local-components.md\`, rung 4).
 
 When ui-sdk's version is worse than what PLUS has, keep PLUS's for that piece,
-record the reason in \`docs/engineering/ui-sdk-parts.md\` § What PLUS keeps, and why, and carry on. Worse means a person loses something
-they can do today, or meets a bug with no workaround.
+record the reason in \`docs/engineering/ui-sdk-parts.md\` § What PLUS keeps, and
+why, and carry on. Read that list before moving a piece of a PLUS component onto
+ui-sdk. Worse means a person loses something they can do today, or meets a bug
+with no workaround.
 
 ## Use ours instead
 

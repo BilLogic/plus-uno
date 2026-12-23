@@ -143,7 +143,7 @@ test('every link, path and command in an answer of the packed lookup leads somew
     ...Object.keys(index.topics).map((t) => ['guide', `${t} --full`]),
     ...Object.keys(index.rules).map((r) => ['guide', r]),
     ...index.flows.map((f) => ['guide', f.type === 'screen' ? `screen ${f.id}` : `flow ${f.name.toLowerCase()}`]),
-    ...['', 'flows', 'screens', 'ui-sdk', 'ui-sdk testing', 'patterns', 'containers'].map((t) => ['guide', t]),
+    ...['', 'flows', 'screens', 'ui-sdk', 'ui-sdk testing', 'ui-sdk kept', 'patterns', 'containers'].map((t) => ['guide', t]),
     ...index.entries.flatMap((e) => [['get', e.name], ['get', e.name, 'behavior']]),
   ];
   const dead = asks.flatMap(([op, name, section]) => {
@@ -155,7 +155,7 @@ test('every link, path and command in an answer of the packed lookup leads somew
     const head = op === 'guide' && answer.path && !/^https:/.test(answer.path) && !fs.existsSync(path.join(dist, from)) ? [`${name}: opens on (${answer.path}), which is not in the package`] : [];
     // ui-sdk's own text follows PLUS's rules in one answer; it is held to its links alone, as its files are.
     const plus = text.split("\n# ui-sdk's own skill\n")[0];
-    const own = /^ui-sdk .+/.test(name) && name !== 'ui-sdk updating' ? '' : plus;
+    const own = name === 'ui-sdk testing' ? '' : plus;
     return [...head, ...deadEnds(own, at, dist).map((d) => `ds ${op} ${name}: ${d}`)];
   });
   assert.equal(dead.length, 0, report([...new Set(dead)]));
