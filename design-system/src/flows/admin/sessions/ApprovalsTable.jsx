@@ -344,7 +344,7 @@ const optionsFrom = (values, allLabel, labelOf = (v) => v) => [
 /** A tutor cell: the avatar, then the name. */
 const TutorCell = ({ name }) => (
     <span style={rowStyle}>
-        <Avatar size={24} initials={initialsOf(name)} />
+        <Avatar size={24} initials={initialsOf(name)} colorFrom={name} />
         <span>{name}</span>
     </span>
 );
@@ -376,7 +376,7 @@ const UnexcusedList = ({ requests }) => (
         <ul style={{ ...columnStyle, gap: 'var(--stack-md)', margin: 0, padding: 0, listStyle: 'none' }}>
             {requests.map((r) => (
                 <li key={r.id} style={rowStyle}>
-                    <Avatar size={24} initials={initialsOf(r.name)} />
+                    <Avatar size={24} initials={initialsOf(r.name)} colorFrom={r.name} />
                     <span style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 }}>
                         <span>{r.name}</span>
                         <span className="body-sm" style={subtle}>{`${r.when} · ${r.schoolShort}`}</span>

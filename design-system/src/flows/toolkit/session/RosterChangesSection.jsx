@@ -222,7 +222,7 @@ export const RecordMatcher = ({ records, value, error, onChange }) => (
             // The detail goes in the label, under the name and beside the avatar; the radio's own caption would start under the avatar.
             label: (
                 <span style={RECORD_LABEL}>
-                    <Avatar initials={record.initials} size={24} />
+                    <Avatar initials={record.initials} colorFrom={record.name} size={24} />
                     <span style={RECORD_TEXT}>
                         <span style={RECORD_NAME}>
                             {record.name}

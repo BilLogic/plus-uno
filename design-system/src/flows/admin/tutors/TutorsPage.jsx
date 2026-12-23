@@ -544,7 +544,7 @@ export const TutorsPageBody = ({
                         key: `${tutor.surname}, ${tutor.name}`,
                         content: (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                                <Avatar initials={tutor.initials} size={24} />
+                                <Avatar initials={tutor.initials} colorFrom={tutor.name} size={24} />
                                 <Button
                                     appearance="link"
                                     data-drill-row={tutor.id}

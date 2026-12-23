@@ -12,7 +12,7 @@ const irisFollowUp = followUpFor(iris, 'Needs support');
 
 export const ANATOMY = [
     { label: 'Section', selector: '[data-testid="student-questions-item"]', component: 'Accordion', description: 'One item per student; open or closed', side: 'top', at: 'start', holds: true },
-    { label: 'Student avatar', selector: '[data-testid="student-questions-item"] .plus-avatar', component: 'Avatar', description: "Initials, in the color every person has, 32", side: 'start', at: 'middle' },
+    { label: 'Student avatar', selector: '[data-testid="student-questions-item"] .plus-avatar', component: 'Avatar', description: "Initials, in the student's own color, 32", side: 'start', at: 'middle' },
     { label: 'Name and status line', selector: '[data-testid="student-questions-header"]', component: 'Heading and Page-specific', description: 'Name as Heading (h4); Page-specific status line in small subtle text: goals when open, "3 questions" or the summary when closed', side: 'top', at: 'middle' },
     { label: 'Chevron', selector: '[data-testid="student-questions-item"] .plus-accordion-chevron', component: 'Icon', description: 'Points up when open, down when closed', side: 'end', at: 'middle' },
     { label: 'Session record', selector: '[data-testid="student-questions-item"] .plus-facts', component: 'Page-specific', description: 'Tinted read-only block showing Attendance and Engagement as label and value', side: 'start', at: 'middle' },

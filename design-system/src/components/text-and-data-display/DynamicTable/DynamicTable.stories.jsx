@@ -578,7 +578,7 @@ export const LinkNameTruncates = {
                 {
                     content: (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                            <Avatar initials="AM" size={24} />
+                            <Avatar initials="AM" colorFrom={LONG} size={24} />
                             <Button appearance="link" text={LONG} onClick={() => {}} />
                         </div>
                     )

@@ -51,7 +51,7 @@ authored half, counted rather than assumed.
 | [CountTag](CountTag/index.md) | 11 | ✅ | ✅ | ✅ |
 | [DateTag](DateTag/index.md) | 12 | ✅ | ✅ | ✅ |
 | [StatusTag](StatusTag/index.md) | 16 | ✅ | ✅ | ✅ |
-| [Tag](Tag/index.md) | 24 | ✅ | ✅ | ✅ |
+| [Tag](Tag/index.md) | 25 | ✅ | ✅ | ✅ |
 | [TagGroup](TagGroup/index.md) | 10 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 7/7 (100%) · Correct/incorrect 7/7 (100%) · Accessibility 7/7 (100%)
