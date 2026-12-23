@@ -102,13 +102,14 @@ piece adds its row.
 
 | Kept behavior | Where | Why |
 |---|---|---|
-| Folding to fit the width: tabs into More, tags into `+n`, filters into one button, site links into a menu | `Tabs`, `TagGroup`, `Section`, `NavigationMenu` | ui-sdk folds only the chips inside its combobox |
+| Folding when there is no room: tabs into More, tags into `+n`, filters into one button, site links into a menu | `Tabs`, `TagGroup`, `Section`, `NavigationMenu` | ui-sdk folds only the chips inside its combobox |
 | Arrow keys through the More tab, and the view menu opening on the checked view | `Tabs` | ui-sdk's arrow keys know only its own tabs, and its menu puts focus on the first row or on the menu |
 | Opening below when neither side has room, and staying inside a `container` | `@/lib/overlay` | ui-sdk tries only the opposite side, and measures only against the window |
 | One Modal at a time, an agent's question as a step in the open Modal, and everything else waiting for the answer | `Modal`, `@/lib/overlay` | A PLUS rule; ui-sdk stacks a dialog on a dialog |
 | A Modal that covers one part of the page | `Modal` | ui-sdk makes the whole document inert, not one part |
 | Docking, floating, and the peek on hover | `Frame`, `Sidebar` | ui-sdk has no page shell that decides by the width left |
 | Resizing the docked Panel: its keys, its width in pixels, the pull past a limit | `Frame` | ui-sdk's `resizable` shares one space between two panels in percent and stops dead at a limit. The drag is ui-sdk's `bindDrag` |
+| Space, Page Up, Page Down, Home, End and the arrows scrolling the Page when nothing has focus | `Frame` | The browser scrolls only what is around the focus, and ui-sdk's shortcuts would list these keys as the app's own |
 | Tab leaving a Panel that shares the page | `Panel`, `Frame` | ui-sdk sends Tab at either end back to the opener, which makes a loop |
 | Tab from a typed field into its popup, Tab onward inside a Modal, and focus after a press outside | `DatePicker`, `TreeSelect`, `Cascader` | ui-sdk moves Tab only from a trigger button, which would take Space and Enter from typing |
 | Right and Left between columns | `Cascader` | ui-sdk has no part for a list that opens beside a list |
