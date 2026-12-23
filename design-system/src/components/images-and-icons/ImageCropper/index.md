@@ -104,11 +104,11 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 | State | What changes |
 | --- | --- |
-| Loading | Covers the viewport with a spinner and status text; toolbar controls are disabled. |
+| Loading | Covers the viewport with a spinner and status text; toolbar controls are disabled, and the zoom icons gray out with them. |
 | Ready | Shows the picture, selection, and any handles or toolbar controls for editing. |
 | Dragging | Lines in thirds fade in over the kept area. |
-| Error | Shows an error message and a Try again button that remounts and reloads the picture. |
-| Disabled | Prevents focus and input on the selection, handles, and toolbar controls. |
+| Error | Shows an error message and a Try again button that remounts and reloads the picture; the toolbar looks as it does while loading. |
+| Disabled | Prevents focus and input on the selection, handles, and toolbar controls. The zoom icons gray out with the slider between them. |
 
 ### Tokens
 
@@ -122,7 +122,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Surface and shade | `--ds-surface-sunken`, `--ds-blanket` |
 | Selection and handles | `--border-width-selected`, `--border-width-default`, `--ds-icon-inverse`, `--ds-border-selected`, `--ds-border-disabled`, `--focus-ring-width` |
 | Grid motion | `--ds-motion-appearance-fast-duration`, `--ds-motion-appearance-fast` |
-| Status and toolbar | `--stack-xl`, `--stack-md`, `--inline-xl`, `--pad-x-sm`, `--ds-text-subtle`, `--ds-icon-subtle`, `--body-default`, `--body-default-tracking` |
+| Status and toolbar | `--stack-xl`, `--stack-md`, `--inline-xl`, `--pad-x-sm`, `--ds-text-subtle`, `--ds-icon-subtle`, `--ds-icon-disabled`, `--body-default`, `--body-default-tracking` |
 
 ## Content guidelines
 
