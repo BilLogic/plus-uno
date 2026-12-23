@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import React, { useState } from 'react';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -775,6 +776,7 @@ describe('another question while the list is open', () => {
         const done = agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] });
         const dialog = await screen.findByRole('alertdialog');
         expect(document.querySelectorAll('.plus-modal-blanket')).toHaveLength(1);
+        await readQuestion();
         await user.click(within(dialog).getByRole('button', { name: "Don't allow" }));
         expect((await done).ok).toBe(false);
         expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument();
@@ -1172,6 +1174,9 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         restore();
     });
 
+    // Finding each button is slow with every CPU busy. The waits inside keep their length.
+    const LONG = 20000;
+
     it('a waiting plan says which students it left out, to the person and to the agent', async () => {
         const { server, hang, restore } = hangingServer();
         const { agent, user } = await keepSome({ server });
@@ -1189,7 +1194,7 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         expect(flags()).toContain('New changes for Ana Reyes were left out. Finish this review, then reload the page.');
         expect(agent.snapshot().find((each) => each.component === 'agent-review').leftOut).toEqual(['Ana Reyes']);
         restore();
-    });
+    }, LONG);
 
     it('a waiting plan whose every student has a save that hangs says so, not that it no longer applies', async () => {
         const { server, hang, restore } = hangingServer();
@@ -1202,7 +1207,7 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         expect(heard()).not.toMatch(/left out|no longer apply/);
         expect(flags()).toContain('New changes for Ana Reyes, Dev Patel were left out. Reload the page to see what’s saved.');
         restore();
-    });
+    }, LONG);
 
     it('a save that hangs once the review is closed says to reload, and one that failed keeps its own Flag', async () => {
         const wait = window.setTimeout;

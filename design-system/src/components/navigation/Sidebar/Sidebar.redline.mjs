@@ -62,6 +62,8 @@ export const SIDEBAR_SPEC = {
     { part: 'sidebar', pad: 12 },
     { part: 'sidebar.row', left: 12, right: 228, height: 32, radius: 8 },
     { part: 'sidebar.title', left: 12, right: 228, height: 32, radius: 8 },
+    // The line under a locked group's title: as wide as a row, as tall as its text.
+    { part: 'sidebar.lock-line', left: 12, right: 228, required: false },
   ],
   gaps: [
     {
@@ -77,7 +79,8 @@ export const SIDEBAR_SPEC = {
       kind: 'siblings',
       within: 'sidebar.group',
       // A section title sits on its list like one more row, so it joins this 2px rhythm.
-      parts: ['sidebar.title', 'sidebar.row'],
+      // So does the line under a locked group's title.
+      parts: ['sidebar.title', { part: 'sidebar.lock-line', required: false }, 'sidebar.row'],
       expected: 2,
       guide: true,
     },

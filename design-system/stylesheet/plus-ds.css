@@ -17549,16 +17549,14 @@
   }
   .plus-container-sidebar__caret--lock {
     visibility: visible;
-    border-radius: var(--radius-sm);
-    cursor: default;
   }
-  .plus-container-sidebar__caret--lock:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-container-sidebar__caret--lock:focus-visible, .plus-container-sidebar__caret--lock[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
+  .plus-container-sidebar__lock-line {
+    margin: 0;
+    padding: 0 calc(2 * var(--pad-x-xs)) var(--pad-y-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+    overflow-wrap: anywhere;
   }
   /* ------------------------------------------------------------- rows */
   .plus-container-sidebar__row {
