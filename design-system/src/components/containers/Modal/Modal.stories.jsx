@@ -1,5 +1,5 @@
 import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -1598,6 +1598,57 @@ export const InPageKeepsFocus = {
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
         await expect(opener).toHaveFocus();
+    },
+};
+
+/** On a phone a Modal keeps the Blanket's side pad at every width step, over the page or in a part of it, and nothing scrolls sideways; from 768 it keeps its step. */
+export const FitsAPhone = {
+    name: 'Test: A Modal fits a phone',
+    tags: ['!dev'],
+    parameters: { layout: 'fullscreen' },
+    render: function Render() {
+        const [shown, setShown] = useState(null);
+        const kinds = { 'over the page': false, 'in the page': true };
+        return (
+            <>
+                {Object.keys(kinds).flatMap((kind) => MODAL_WIDTHS.map((width) => (
+                    <Button key={`${width} ${kind}`} text={`${width} ${kind}`} onClick={() => setShown({ kind, width })} />
+                )))}
+                <div style={{ position: 'relative', blockSize: '360px' /* demo frame */ }}>
+                    {shown ? (
+                        <Modal key={shown.kind} inline={kinds[shown.kind]} open width={shown.width} title={`${shown.width} ${shown.kind}`} onOpenChange={() => setShown(null)} footer={footerActions}>
+                            {bodyCopy}
+                        </Modal>
+                    ) : null}
+                </div>
+            </>
+        );
+    },
+    play: async ({ canvas, canvasElement }) => {
+        // Plain Storybook can't resize its own viewport.
+        if (!inTestRunner()) return;
+        const { body } = canvasElement.ownerDocument;
+        const page = within(body);
+        const pad = tokenLength(canvasElement, '--blanket-pad-x');
+        for (const kind of ['over the page', 'in the page']) {
+            for (const step of MODAL_WIDTHS) {
+                const name = `${step} ${kind}`;
+                await userEvent.click(canvas.getByRole('button', { name }));
+                const modal = await page.findByRole('dialog', { name });
+                await settleAnimations(body);
+                const blanket = modal.closest('.plus-modal-blanket');
+                for (const width of [320, 375, 390, 767, 768]) {
+                    await withTestViewport(width, 720, async () => {
+                        const room = blanket.clientWidth - 2 * pad;
+                        await expect(rect(modal).width, `${name} at ${width}`).toBeCloseTo(Math.min(MODAL_WIDTH_PX[step][0], room), 0);
+                        await expect(rect(modal).left - rect(blanket).left, `${name} at ${width}: side margin`).toBeGreaterThanOrEqual(pad - 0.01);
+                        await expect(blanket.scrollWidth, `${name} at ${width}: sideways scroll`).toBeLessThanOrEqual(blanket.clientWidth);
+                    });
+                }
+                await userEvent.keyboard('{Escape}');
+                await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+            }
+        }
     },
 };
 
