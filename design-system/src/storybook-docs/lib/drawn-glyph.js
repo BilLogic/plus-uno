@@ -4,7 +4,7 @@
  * An icon's own box is a square and a wide glyph is drawn past it, so the
  * `<i>`'s rectangle says nothing about where the picture is. `::before` draws the
  * glyph and has no rectangle to ask for, so this stands a real element in for it
- * (the same character, size and scale) for one measurement, then takes it out.
+ * (the same character, size, scale and place) for one measurement, then takes it out.
  */
 
 import { ICON_SELECTOR } from '../../lib/icon.js';
@@ -32,16 +32,21 @@ export const iconFonts = (doc = document) => {
 
 const drawing = (icon) => icon.ownerDocument.defaultView.getComputedStyle(icon, '::before');
 
+/** The styles that make a stand-in draw what `::before` draws, where it draws it. */
+export const standInStyle = (icon) => {
+    const { fontSize, left, letterSpacing, lineHeight, position, scale, translate } = drawing(icon);
+    return { font: 'inherit', fontSize, left, letterSpacing, lineHeight, position, scale, translate };
+};
+
 /** The character an icon draws, or '' when it draws none. */
 export const glyphOf = (icon) => JSON.parse(drawing(icon).content.match(/"(?:[^"\\]|\\.)*"/)?.[0] ?? '""');
 
 /** The rectangle each icon's glyph is drawn in, as wide as the font draws it. All are placed before any is measured, so a page of icons lays out once. */
 export const drawnGlyphs = (icons) => {
     const standIns = icons.map((icon) => {
-        const { fontSize, letterSpacing, lineHeight, scale } = drawing(icon);
         const el = icon.ownerDocument.createElement('span');
         el.textContent = glyphOf(icon);
-        Object.assign(el.style, { font: 'inherit', fontSize, letterSpacing, lineHeight, scale });
+        Object.assign(el.style, standInStyle(icon));
         return { icon, el, style: icon.getAttribute('style') };
     });
     for (const { icon, el } of standIns) {
@@ -132,8 +137,12 @@ function markOf(icon) {
 /** Whether a wide glyph would shrink here, asked of the stylesheet, so the icon a story happens to show does not matter. */
 const shrinksToFit = (icon) => {
     const style = icon.getAttribute('style');
-    icon.style.setProperty('--plus-icon-fit', '0.5');
-    const fits = drawing(icon).scale === '0.5';
+    const scaleAt = (fit) => {
+        icon.style.setProperty('--plus-icon-fit', fit);
+        return parseFloat(drawing(icon).scale);
+    };
+    // Half as large at half the fit, whatever size the part draws it at.
+    const fits = scaleAt(0.5) === scaleAt(1) / 2;
     if (style === null) icon.removeAttribute('style');
     else icon.setAttribute('style', style);
     return fits;

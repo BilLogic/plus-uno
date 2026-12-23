@@ -4,6 +4,8 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid, expectReadOnly } from '../_internal/fieldStatePlays';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
+import { Button } from '@/components';
+import { typeFast } from '@/storybook-docs/lib/type-fast';
 import TextArea from './TextArea';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
@@ -355,5 +357,55 @@ export const Overflow = {
         // The text is reachable: scrolling inside the field reaches the last line.
         area.scrollTop = area.scrollHeight;
         await expect(area.scrollTop + area.clientHeight).toBeGreaterThanOrEqual(area.scrollHeight - 1);
+    },
+};
+
+const FAST_NOTE = 'Iris kept going today and added three fractions';
+
+/** A page that holds the note through `onChange` gets every letter, however fast they come. */
+export const FastTyping = {
+    parameters: { docs: { disable: true } },
+    render: () => {
+        const [note, setNote] = useState('');
+        return (
+            <div style={fieldWrap}>
+                <TextArea label="Notes" value={note} onChange={(event) => setNote(event.target.value)} />
+                <output aria-label="Saved note">{note}</output>
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const field = canvas.getByRole('textbox', { name: 'Notes' });
+        await typeFast(field, FAST_NOTE);
+        await expect(field).toHaveValue(FAST_NOTE);
+        await expect(canvas.getByRole('status', { name: 'Saved note' })).toHaveTextContent(FAST_NOTE);
+    },
+};
+
+/** The first letter after a blocked submit clears the message and stays in the field. */
+export const FirstLetterAfterRequired = {
+    parameters: { docs: { disable: true } },
+    render: () => {
+        const [note, setNote] = useState('');
+        return (
+            <form style={fieldWrap} onSubmit={(event) => event.preventDefault()}>
+                <TextArea label="Notes" required errorMessage="Add a note before you send." value={note} onChange={(event) => setNote(event.target.value)} />
+                <Button text="Send" type="submit" />
+            </form>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const field = canvas.getByRole('textbox', { name: 'Notes' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
+        await waitFor(() => expect(field).toBeInvalid());
+        await expect(await canvas.findByRole('alert')).toHaveTextContent('Add a note before you send.');
+        await typeFast(field, 'I');
+        await expect(field).toHaveValue('I');
+        await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+        await waitFor(() => expect(canvas.queryByRole('alert')).toBeNull());
+        await typeFast(field, 'ris');
+        await expect(field).toHaveValue('Iris');
     },
 };

@@ -86,6 +86,15 @@
           "deprecated": null
         },
         {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text.",
+          "deprecated": null
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -1453,7 +1462,7 @@
       "import": "import { Avatar } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Avatar/Avatar.jsx",
-      "summary": "A person or an agent shown as a picture, initials or an icon. The picture shows once it loads; until then the initials do, then the icon, then a plain person glyph.",
+      "summary": "The profile picture of a person, an agent or a team, or their initials or an icon, in the one shape and color their type has. The picture shows once it loads; until then the initials do, then the icon.",
       "props": [
         {
           "name": "src",
@@ -1470,7 +1479,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The person's or agent's name. Gives the initials and, unless `label` is set, the accessible name.",
+          "description": "The person's, agent's or team's name. Gives the initials (an agent has none) and, unless `label` is set, the accessible name.",
           "deprecated": null
         },
         {
@@ -1488,7 +1497,20 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to `user`.",
+          "description": "The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to the type's own: `user`, `robot` or `user-group`.",
+          "deprecated": null
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": "'person'",
+          "values": [
+            "person",
+            "agent",
+            "team"
+          ],
+          "description": "Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal.",
           "deprecated": null
         },
         {
@@ -1511,19 +1533,19 @@
           "name": "shape",
           "type": "enum",
           "required": false,
-          "default": "'circle'",
+          "default": null,
           "values": [
             "circle",
             "square"
           ],
-          "description": "`circle` for a person, `square` for a team or an agent.",
+          "description": "Overrides the type's shape. Leave it out for a person, an agent or a team.",
           "deprecated": null
         },
         {
           "name": "color",
           "type": "enum",
           "required": false,
-          "default": "'blue'",
+          "default": null,
           "values": [
             "blue",
             "gray",
@@ -1533,7 +1555,7 @@
             "yellow",
             "teal"
           ],
-          "description": "The ground of the initials and icon, from the Tag color set. A picture covers it.",
+          "description": "Overrides the type's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team.",
           "deprecated": null
         },
         {
@@ -1573,6 +1595,8 @@
         "Initials",
         "Sizes",
         "DefaultSize",
+        "Types",
+        "TypeSetByHand",
         "Shapes",
         "Fallbacks",
         "IconWidths",
@@ -1687,12 +1711,12 @@
           "name": "shape",
           "type": "enum",
           "required": false,
-          "default": "'circle'",
+          "default": null,
           "values": [
             "circle",
             "square"
           ],
-          "description": "One shape for the whole row.",
+          "description": "One shape for the whole row. Without it each avatar keeps its own type's shape.",
           "deprecated": null
         },
         {
@@ -1728,6 +1752,7 @@
         "GroupFits",
         "Sizes",
         "GroupSizeAndShape",
+        "GroupTypes",
         "Interactive",
         "Rest",
         "Hovered",
@@ -5127,7 +5152,7 @@
             "agent",
             "team"
           ],
-          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar.",
+          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar.",
           "deprecated": null,
           "from": "Tag"
         },
@@ -5137,7 +5162,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative.",
+          "description": "The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to one letter, or to an agent's robot. Decorative.",
           "deprecated": null,
           "from": "Tag"
         },
@@ -7360,6 +7385,7 @@
         "StickyHeaderAndFrozenColumn",
         "SortableHeadCells",
         "SortableNameOnTextEdge",
+        "SortArrowCentered",
         "Rest",
         "Hovered",
         "Pressed",
@@ -17362,7 +17388,6 @@
           {
             "name": "section-message",
             "state": [
-              "label",
               "appearance",
               "choices",
               "dismissible"
@@ -21018,7 +21043,7 @@
           "name": "color",
           "type": "enum",
           "required": false,
-          "default": "'gray'",
+          "default": null,
           "values": [
             "gray",
             "blue",
@@ -21031,7 +21056,7 @@
             "lime",
             "brown"
           ],
-          "description": "A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; gray agents fill discovery (the AI purple) and gray teams the lightest blue.",
+          "description": "A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team.",
           "deprecated": null
         },
         {
@@ -21045,7 +21070,7 @@
             "agent",
             "team"
           ],
-          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar.",
+          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar.",
           "deprecated": null
         },
         {
@@ -21054,7 +21079,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative.",
+          "description": "The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to one letter, or to an agent's robot. Decorative.",
           "deprecated": null
         },
         {
@@ -21246,6 +21271,7 @@
         "NewColorsContrast",
         "Behaviors",
         "Types",
+        "TypesMatchAvatar",
         "AvatarFallback",
         "TypeBehaviors",
         "PersonFocusRing",
@@ -21311,7 +21337,6 @@
         "--ds-background-accent-yellow-subtlest",
         "--ds-background-accent-yellow-subtlest-pressed",
         "--ds-background-disabled",
-        "--ds-background-discovery-subtler",
         "--ds-background-neutral-subtle-hovered",
         "--ds-background-neutral-subtle-pressed",
         "--ds-border",
@@ -21365,14 +21390,14 @@
         "--ds-text-accent-teal",
         "--ds-text-accent-yellow",
         "--ds-text-disabled",
-        "--ds-text-discovery",
         "--focus-ring-width",
-        "--icon-md",
         "--icon-sm",
         "--image-xxs",
+        "--pad-x-sm",
         "--pad-x-xs",
         "--plus-tag-avatar",
         "--plus-tag-avatar-ink",
+        "--plus-tag-avatar-inset",
         "--plus-tag-border-rest",
         "--plus-tag-border-selected",
         "--plus-tag-height",
@@ -21380,6 +21405,7 @@
         "--plus-tag-hue",
         "--plus-tag-max",
         "--plus-tag-pressed",
+        "--plus-tag-radius",
         "--plus-tag-selected",
         "--plus-tag-swatch",
         "--radius-full",
@@ -21387,6 +21413,7 @@
         "--radius-sm",
         "--stack-sm",
         "--tag-dot-size",
+        "--tag-pad-x-end",
         "--type-family-heading",
         "--type-weight-medium"
       ],
@@ -22265,7 +22292,9 @@
         "FieldReadOnly",
         "GrowsToTenLines",
         "SubtleLongNote",
-        "Overflow"
+        "Overflow",
+        "FastTyping",
+        "FirstLetterAfterRequired"
       ],
       "behavior": {
         "parts": [
@@ -22677,7 +22706,9 @@
         "FieldDisabled",
         "FieldInvalid",
         "FieldReadOnly",
-        "Overflow"
+        "Overflow",
+        "FastTyping",
+        "FirstLetterAfterRequired"
       ],
       "behavior": {
         "parts": [
