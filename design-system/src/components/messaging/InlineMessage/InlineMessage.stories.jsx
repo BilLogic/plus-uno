@@ -103,6 +103,10 @@ export const Appearances = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getAllByRole('button')).toHaveLength(INLINE_MESSAGE_APPEARANCES.length);
+        for (const appearance of INLINE_MESSAGE_APPEARANCES) {
+            const icon = canvas.getByRole('button', { name: `${title(appearance)} info` }).querySelector('i');
+            await expect(getComputedStyle(icon).fontWeight, `${appearance}: icon is a filled shape`).toBe('900');
+        }
     },
 };
 
