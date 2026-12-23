@@ -2,7 +2,7 @@
 
 # Sessions table
 
-The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.
+The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week. A called-off session shows the same status in both, and its block goes quiet with its time struck out; a narrow column shows only the last word of a decision, or Pending.
 
 - **Screen:** Sessions/Overview
 - **Story file:** `design-system/src/screens/toolkit/sessions/SessionsTable.stories.jsx`
