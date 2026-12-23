@@ -8,7 +8,7 @@ Also asked as: loading, busy indicator, wait indicator, loading indicator.
 
 **Import:** `import { Spinner } from '@/components';`
 
-**Governed by:** Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Loading (`ds guide loading`); Search (`ds guide search`)
+**Governed by:** Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Forms (`ds guide forms`); Loading (`ds guide loading`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/progress-and-loading/Spinner/Spinner.jsx`
 
