@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -223,6 +224,7 @@ describe('Modal in place', () => {
 
         done = ask();
         await question();
+        await readQuestion();
         await user.click(button('Allow'));
         expect((await done).ok).toBe(true);
         expect(onRemove).toHaveBeenCalledTimes(1);

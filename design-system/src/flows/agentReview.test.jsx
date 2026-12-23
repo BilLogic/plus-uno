@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import React, { useState } from 'react';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -720,6 +721,7 @@ describe('another question while the list is open', () => {
         const done = agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] });
         const dialog = await screen.findByRole('alertdialog');
         expect(document.querySelectorAll('.plus-modal-blanket')).toHaveLength(1);
+        await readQuestion();
         await user.click(within(dialog).getByRole('button', { name: "Don't allow" }));
         expect((await done).ok).toBe(false);
         expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument();

@@ -1,4 +1,5 @@
 import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useState } from 'react';
@@ -1077,6 +1078,7 @@ export const QuestionOnAPhone = {
                     });
                 }
             }
+            await readQuestion();
             await userEvent.click(refuse);
             await expect(await asked).toBe(false);
         };

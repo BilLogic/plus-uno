@@ -6,13 +6,18 @@ import { askPerson, Button, DropdownMenu, ButtonItem, Modal, SectionMessage } fr
 import { wordsFor } from './askPerson';
 import { openOverlayCount } from '@/lib/overlay';
 import { startAgentBridge } from '@/lib/agentBridge';
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 
 const MARK = 'Removes Ben Carter from PLUS';
 const QUESTION = 'Let the AI assistant remove this tutor?';
 
 const press = (agent, ref) => agent.act({ steps: [{ ref, action: 'press' }] });
 const question = () => screen.findByRole('alertdialog', { name: QUESTION });
-const answer = async (name) => fireEvent.click(within(await question()).getByRole('button', { name }));
+const answer = async (name) => {
+    const button = within(await question()).getByRole('button', { name });
+    await readQuestion();
+    fireEvent.click(button);
+};
 
 const start = (isPersonThere = () => true) => startAgentBridge({ ask: askPerson, isPersonThere });
 
@@ -112,6 +117,7 @@ describe('an agent asks a person before a marked action', () => {
         const { ref } = agent.snapshot().find((entry) => entry.component === 'section-message');
         const done = agent.act({ steps: [{ ref, action: 'choose', args: ['Take it'] }] });
         const dialog = await screen.findByRole('alertdialog', { name: 'Let the AI assistant take the fill-in?' });
+        await readQuestion();
         fireEvent.click(within(dialog).getByRole('button', { name: 'Allow' }));
         expect((await done).ok).toBe(true);
         expect(onTake).toHaveBeenCalledTimes(1);
@@ -243,6 +249,7 @@ describe('what the question says', () => {
         const done = press(agent, label);
         const dialog = await screen.findByRole('alertdialog');
         const title = within(dialog).getByRole('heading').textContent;
+        await readQuestion();
         fireEvent.click(within(dialog).getByRole('button', { name: "Don't allow" }));
         await done;
         return title;
@@ -282,6 +289,7 @@ describe('what the question says', () => {
         const done = press(agent, 'Take fill-in');
         const dialog = await screen.findByRole('alertdialog', { name: 'Let the AI assistant take the fill-in at Arts and letters Middle?' });
         expect(dialog).toHaveAccessibleDescription('Puts it on your schedule.');
+        await readQuestion();
         fireEvent.click(within(dialog).getByRole('button', { name: "Don't allow" }));
         await done;
     });

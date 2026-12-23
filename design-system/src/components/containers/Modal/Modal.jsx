@@ -7,6 +7,7 @@ import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep, useHeldOpen, useQuestion, isPressSpent } from '@/lib/overlay';
+import { useReadFirst } from '@/lib/readFirst';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -83,7 +84,9 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
 
     // A Modal of its own asks until it has left the page, so what waited does not open before focus is back.
     // Before focus moves, so what the question hides does not take that as its cue to close.
-    useQuestion(isQuestion || (canHost && Boolean(step)), panel, openedAt, inPlace);
+    const isAsking = isQuestion || (canHost && Boolean(step));
+    useQuestion(isAsking, panel, openedAt, inPlace);
+    useReadFirst(isAsking, panel, step);
     useLayoutEffect(() => {
         const last = answered.current;
         answered.current = null;
@@ -218,7 +221,9 @@ const Modal = ({
     const blanketRef = useRef(null);
     useLayoutEffect(() => (inPlace && visible && blanketRef.current ? inertBehind(blanketRef.current) : undefined), [inPlace, visible]);
 
-    const [step, answerStep] = useStep(visible && !isPicture, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && Boolean(dialogProps['data-agent-question']) });
+    // A question of its own shows no other: the next waits its turn.
+    const isQuestion = Boolean(dialogProps['data-agent-question']);
+    const [step, answerStep] = useStep(visible && !isPicture && !isQuestion, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && isQuestion });
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
     // In place, the Blanket hears the click, which also ends a drag that began in the panel or a popup.
     const isFromInside = useRef(false);

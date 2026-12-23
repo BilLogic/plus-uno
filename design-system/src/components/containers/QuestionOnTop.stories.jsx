@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Frame, Modal, PanelBody, PanelContainer, PanelOverlay, Popup, Sidebar, Spotlight, TextField, Tooltip } from '@/components';
 import { createAgent } from '@ui-sdk/react/agent';
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import { inTestRunner, pressAt, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -147,6 +148,7 @@ const expectInCharge = async (label, others = []) => {
 /** One press answers the question and does nothing else. */
 const answerWith = async (key, label) => {
     const before = answers.length;
+    if (key !== 'Escape') await readQuestion();
     await pressKey(key);
     await waitFor(() => expect(answers.slice(before), `${label}: ${key} answers`).toEqual([key === 'Enter']));
 };
@@ -274,6 +276,7 @@ export const AnActionInAPopupRuns = {
                             await settled();
                             for (const text of ["Don't allow", 'Allow']) expect(drawnAt(centerOf(button(text))), `${label}: on top at ${text}`).toBe('question');
                             expect(document.activeElement, `${label}: focus is on the question`).toBe(button("Don't allow"));
+                            await readQuestion();
                             await pressAt(...centerOf(button(isAllowed ? 'Allow' : "Don't allow")));
                             expect(await result, `${label}: what the agent is told`).toBe(isAllowed);
                             expect(ran, `${label}: what ran`).toBe(isAllowed ? 1 : 0);
@@ -354,6 +357,7 @@ export const AMenuComesBackAsItWas = {
         const result = agent.act({ steps: [{ ref: 'Menu', action: 'press', args: ['Remove tutor'] }] });
         await shows('question', 'menu');
         button('Allow').focus();
+        await readQuestion();
         await pressKey('Enter');
         expect(await result, 'the agent is told').toMatchObject({ ok: true });
         expect(ran, 'it ran once').toBe(1);
@@ -404,15 +408,15 @@ export const KeepsTheOrderAfterwards = story(async () => {
         expect(covers(surfaceOf('pinned popup'), point), label).toBe(true);
         expect(drawnAt(point), label).toBe('Modal');
     });
-    await row('a second question inside the first', async (label) => {
+    await row('a second question waits for the first', async (label) => {
         await ask(label);
         set('popup', true);
-        await ask(label);
+        askNow('Sends 2 reminders\nBen Carter gets both today');
         await expectInCharge(label);
         await answerWith('Escape', label);
-        await settled();
-        expect(surfaceOf('popup'), `${label}: the first still waits for its answer`).toBeUndefined();
-        expect(drawnAt(centerOf(button('Allow'))), label).toBe('question');
+        await waitFor(() => expect(surfaceOf('question')?.textContent, `${label}: then the second`).toContain('reminders'));
+        // The popup had its turn in between, and is under this one.
+        await expectInCharge(label);
         await answerWith('Escape', label);
         await shows('popup', label);
     });

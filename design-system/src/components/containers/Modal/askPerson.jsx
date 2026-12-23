@@ -81,8 +81,11 @@ const WhenGone = ({ onSeen, onGone, children }) => {
 const Question = ({ title, text, tone, signal, onAnswered }) => {
     const [isOpen, setOpen] = useState(true);
     const isAllowed = useRef(false);
+    const isRefused = useRef(false);
     const answer = useCallback((allowed) => {
-        isAllowed.current = allowed;
+        // A no holds, whatever is pressed while it closes.
+        if (!allowed) isRefused.current = true;
+        isAllowed.current = allowed && !isRefused.current;
         setOpen(false);
     }, []);
     const isSeen = useRef(false);
