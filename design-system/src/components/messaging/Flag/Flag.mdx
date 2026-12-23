@@ -72,7 +72,7 @@ reply. It appears over the page and goes away on its own or when dismissed.
 
 ## Behavior
 
-<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description={<><code>timer</code> adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in <code>onOpenChange</code>. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused.</>} />
+<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description={<><code>timer</code> adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in <code>onOpenChange</code>, or when the person leaves the page. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused.</>} />
 
 <ComponentExample of={FlagStories.Dismiss} title="Dismiss" description="The shared CloseButton, last in a default flag's row. A bold flag has none." />
 
@@ -268,7 +268,7 @@ A bold flag competes with the page; routine news stays quiet and can be cleared.
 A title names the event; the description gives the next step.
 
 <DoDontPair
-    doExample={<Flag appearance="error" defaultExpanded title="Couldn't reschedule" actions={[{ text: 'Pick a time' }]}>Pick another time and try again.</Flag>}
+    doExample={<Flag appearance="error" defaultExpanded title="The session didn't move" actions={[{ text: 'Pick a time' }]}>Pick another time and try again.</Flag>}
     doCaption="Event in the title, next step below."
     dontExample={<Flag appearance="error" title="Error" />}
     dontCaption="A bare title with no next step."
@@ -294,9 +294,9 @@ The user can dismiss a flag before reading it, and that takes the only copy
 with it. A rejected form submit stays on the form, in a danger `SectionMessage`
 at the top with an error on each field.
 
-### Turn off Flag autohide for anything the user might need to re-read.
+### Turn off Flag autohide only when the person must act.
 
-With `autohide={false}`, or `delay={0}`, a default flag waits for its ×.
+With `autohide={false}`, or `delay={0}`, a default flag waits for its ×, over whatever is under it. Something to read again belongs on the page or in the Inbox. See [Notifications](?path=/docs/patterns-notifications--docs).
 
 ### Do not mix dismissible and non-dismissible flags in one stack.
 

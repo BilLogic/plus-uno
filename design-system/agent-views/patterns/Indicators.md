@@ -116,7 +116,7 @@ A status is read at a glance; a sentence belongs in the row text. A Status tag t
 
 **Checked:** Automatic
 
-Subtle neutral is the default. Bold asks for action now, so at most one bold count per area. Pass the raw number: the component renders nothing at 0 and caps past `max` with a "+". No skeleton on a count; it appears when the number arrives.
+Subtle neutral is the default. Bold asks for action now, so at most one bold count per area. Pass the raw number: the component renders nothing at 0 and caps past `max` with a "+". No skeleton on a count; it appears when the number arrives. A count in navigation drops as the work is done.
 
 ### Set the Change tag's good direction so up can be bad. {#set-the-change-tag-s-good-direction-so-up-can-be-bad}
 

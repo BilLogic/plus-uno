@@ -220,7 +220,7 @@ A Modal covers the whole screen. `inline` keeps it inside one part of the page: 
 
 <ComponentExample of={ModalStories.InPage} title="Inside one part of the page" description="Open it: the button behind it is out of reach, and the one beside it still works." />
 
-- **It starts focus on the first control.** Put `data-autofocus` on another control to start there. A confirm starts on its safe choice.
+- **It starts focus on the first control.** Put `data-autofocus` on a field to start there, never on a button that sends, shares or removes. A confirm starts on its safe choice.
 - **One at a time still holds.** Never open an in-page Modal on another Modal, or two in one part of the page. An agent's question takes the place of its content, as in any Modal.
 - **`inline="static"` is a picture.** It takes no focus and hears no key, for docs and stories only. A person can't use it, so it never ships on a screen.
 

@@ -61,9 +61,9 @@ Try these options in order; disable only when the earlier options do not fit.
 
 <ComponentExample of={DisabledStories.KeyBlocksAction} title="It blocks the main action" description="When the prerequisite blocks the main action or several items, a warning SectionMessage above says how to turn it on. Click Add school to turn them on, or Remove school to reset." />
 
-<ComponentExample of={DisabledStories.KeySelfEvident} title="Self-evident" description="Back on the first step, and the Danger button until the name matches: no reason needed beyond what is on screen." />
+<ComponentExample of={DisabledStories.KeySelfEvident} title="Self-evident" description="The Danger button until the name matches: the field's caption already says what it waits for." />
 
-<ComponentExample of={DisabledStories.KeySending} title="Sending" description="The only time a button disables: it swaps its label for a spinner and Cancel stays live. Click Cancel to stop sending and Save session to try again." />
+<ComponentExample of={DisabledStories.KeySending} title="Sending" description="The button that sends swaps its label for a spinner, and Cancel takes no press until the save ends." />
 
 <ComponentExample of={DisabledStories.AnswerReadOnly} title="Read-only" description="Neutral fill at full contrast, in the tab order so the time can be selected and copied." />
 
@@ -101,11 +101,12 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 </thead>
 <tbody>
 <tr><td>A submit with fields missing</td><td>Enabled; pressing it marks the fields</td><td>Field errors</td></tr>
-<tr><td>A button while its action sends</td><td>Disabled with a spinner in place</td><td>None; it is self-evident</td></tr>
+<tr><td>A button while its action sends, and the Cancel beside it</td><td>No press, a spinner in the button</td><td>None; it is self-evident</td></tr>
 <tr><td>A field that waits on another field on this screen</td><td>Disabled</td><td>The caption: "Choose a school first"</td></tr>
 <tr><td>An option that cannot apply</td><td>Disabled</td><td>The option's description line</td></tr>
 <tr><td>A prerequisite that blocks the main action or several items</td><td>Disabled, plus a warning `SectionMessage` above</td><td>The message says how to turn it on</td></tr>
-<tr><td>Back on step one; Danger until the name matches</td><td>Disabled</td><td>None, or the field caption</td></tr>
+<tr><td>Danger until the name matches</td><td>Disabled</td><td>The field caption</td></tr>
+<tr><td>Back on a first step</td><td>Left out</td><td>None</td></tr>
 <tr><td>Content this person must read but cannot change</td><td>Read-only</td><td>The caption</td></tr>
 <tr><td>An action this role can never take</td><td>Hidden</td><td>None</td></tr>
 <tr><td>The Toolkit during onboarding</td><td>Locked, visible</td><td>The line under its title: "Complete your assigned training to unlock the Toolkit"</td></tr>
@@ -119,8 +120,6 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 ## Alternatives
 
 - For a value this person cannot change but must read, follow <a target="_top" href="./?path=/docs/patterns-states-read-only--docs">Read-only</a>.
-- For what a role can never use, leave the control, page or Sidebar item out.
-- For a submit that is not ready, keep it enabled and let validation explain; see <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>.
 
 </div>
 
@@ -130,9 +129,9 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 
 ### Keep actions enabled and explain what is missing when pressed.
 
-<RuleTag kind="automatic" />
+<RuleTag kind="review" />
 
-A disabled button gives no direction and leaves the tab order. Pressing an action that cannot run yet marks what is missing. A button disables only while sending, when it keeps its tab stop. A form's submit follows <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>.
+A disabled button gives no direction and leaves the tab order. Pressing an action that cannot run yet marks what is missing. That holds for a submit and for a step's Next and Finish. A button takes no press only while its action, or the one beside it, is sending. A form's submit follows <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>.
 
 ### Disable a field or option only for a prerequisite the person can fix on the same screen.
 
@@ -140,17 +139,11 @@ A disabled button gives no direction and leaves the tab order. Pressing an actio
 
 Group waits on School; a time slot waits on a date. Anything blocked by something off this screen is enabled and explains, read-only, or hidden.
 
-### Put the reason in visible text where the cause is.
-
-<RuleTag kind="automatic" />
-
-The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Back on the first step.
-
 ### Keep the reason in text on the page, never in a tooltip on a control that cannot take focus.
 
 <RuleTag kind="automatic" />
 
-A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. A Tooltip may give the reason only where the locked item can still take focus: a locked step of a task in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus. Touch still misses it, so prefer a visible line, as the locked Toolkit has.
+A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. The reason is the field's caption, the option's description line, or one warning `SectionMessage` above when it blocks the main action or several items. A Tooltip may give the reason only where the locked item can still take focus: a locked step of a task in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus. Touch still misses it, so prefer a visible line, as the locked Toolkit has.
 
 <DoDontPair
     doExample={<ReasonInCaptionCase />}
@@ -160,6 +153,15 @@ A disabled field, choice or button takes no focus, and touch has no hover, so a 
     dontCode={CODE.ReasonInTooltip}
     dontCaption="The reason in a tooltip on a disabled field: it never opens on touch."
 />
+
+### Disable a group for everyone.
+
+<RuleTag kind="review" />
+
+A disabled group takes nothing from a mouse, a key, a touch or an agent, whatever is inside it. The group's `disabled` reaches native controls by itself; a component built here reads `useFieldsetDisabled()` from `@/lib/field`, and so does its agent layer.
+
+- **Right:** with the group off, its Tree select stays shut and tells an agent it is disabled.
+- **Wrong:** each field asks only its own `disabled`, so a menu in the group still opens.
 
 ### Hide what a role can never use.
 
@@ -180,13 +182,7 @@ An action a tutor can never take, such as deleting a school, is left out, not di
 
 <RuleTag kind="review" />
 
-Tutors see what training unlocks. The Toolkit's title shows a lock, a line under it says "Complete your assigned training to unlock the Toolkit", and its rows are faded and do nothing when pressed. The line keeps full contrast, shows on touch, and goes away when the Toolkit unlocks. It says the reason once, for the whole group: no Tooltip repeats it.
-
-### Make content people must read read-only, not disabled.
-
-<RuleTag kind="automatic" />
-
-A disabled field takes the disabled color tokens and leaves the tab order; read-only stays readable at full contrast. The two are never swapped.
+Tutors see what training unlocks: a lock on the title, one line under it that says how, and faded rows that do nothing. <a target="_top" href="./?path=/docs/components-navigation-sidebar-sidebar--docs">Sidebar</a> draws it.
 
 </div>
 
@@ -214,9 +210,9 @@ A disabled field takes the disabled color tokens and leaves the tab order; read-
 
 - A disabled field, choice or button leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.
 - A disabled item in a set people move through stays reachable, so they can tell it exists: tabs, the toggles of a disabled Toggle group, Accordion headers, Progress tracker steps, Previous and Next in Pagination, and menu and Tree rows. It carries `aria-disabled`, is announced as unavailable, and does nothing when pressed.
-- A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.
+- A locked Sidebar row, and any control that is saving, keep focus and their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.
 - The warning `SectionMessage` is announced when it appears.
-- Disabled controls take the disabled color tokens, never an opacity fade; the caption keeps full contrast, so the reason stays readable.
+- Everything in a disabled control takes the disabled color tokens, its icons, numbers and end words included, never an opacity fade. Only the caption with the reason keeps full contrast.
 
 </div>
 
@@ -226,15 +222,6 @@ A disabled field takes the disabled color tokens and leaves the tab order; read-
 
 - <a target="_top" href="./?path=/docs/patterns-states-read-only--docs">Read-only</a>: use when the value must be read.
 - <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>: use for the enabled submit.
-- <a target="_top" href="./?path=/docs/patterns-common-actions--docs">Common actions</a>: use for the sending button.
-- <a target="_top" href="./?path=/docs/patterns-navigation--docs">Navigation</a>: use for the Sidebar's locked Toolkit.
-- `Button`: use for a text action that is not available yet.
-- `IconButton`: use for a glyph-only action that is not available yet.
-- `Select`: use for a choice that cannot be changed yet.
-- `Checkbox`: use for an option that cannot be toggled yet.
-- `RadioGroup`: use for a set of choices that cannot be picked yet.
-- `DropdownMenu`: use for a menu whose items are not available yet.
-- `SectionMessage`: use to say what unlocks a disabled control.
 
 </div>
 

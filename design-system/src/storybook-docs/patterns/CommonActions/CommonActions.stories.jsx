@@ -392,12 +392,12 @@ export const SendingShown = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Save session' }), 'the spinner button takes no press').toHaveAttribute('aria-disabled', 'true');
-        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard stays live').not.toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
     },
 };
 
-/** Sending, tested from a clean start: the button swaps its label for a spinner in place; Discard stays live. */
+/** Sending, tested from a clean start: the button swaps its label for a spinner in place; Discard waits with it. */
 export const SendingKeepsWidth = {
     name: 'Test: Sending',
     render: () => staged(<Sending />),
@@ -412,7 +412,7 @@ export const SendingKeepsWidth = {
         await waitFor(() => expect(save).toHaveAttribute('aria-disabled', 'true'));
         await expect(rect(save).width, 'the button keeps its width').toBeCloseTo(before.width, 0);
         await expect(rect(footer).height, 'the footer keeps its height').toBeCloseTo(before.height, 0);
-        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard stays live').not.toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
     },
 };

@@ -10,7 +10,7 @@ Also asked as: cta, submit.
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); +4 more
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); +5 more
 
 **Source:** `design-system/src/components/buttons/Button/Button.jsx`
 
@@ -33,7 +33,7 @@ Use `Button` for an action on the current page: submit a form, mark attendance, 
 | Subtle | Secondary actions in headers, toolbars and button groups. Example: "Learn more" in a toolbar. Never "Not now": a declining action is a Default secondary in the left half of a footer. |
 | Warning | Confirms an action that may cause a significant change or a loss of data, often in a confirmation modal. Example: "Remove from this week". |
 | Danger | The final confirmation of a destructive, irreversible action. Example: "Delete session recording". |
-| Link | An action that leaves: text in the brand color with no fill, underlined on hover. It fills a footer's leading slot. Use it on a `LinkButton` to leave the page, or on a `Button` to leave the task. Examples: "Save and exit", "Open profile". |
+| Link | An action that leaves: text in the brand color with no fill, underlined on hover. It fills a footer's leading slot. Use it on a `LinkButton` to go to another page, such as "Open profile", or on a `Button` that does something first, such as "Save and exit". |
 | Danger link | A footer's leading destructive action: danger-colored text with no fill, so every leading action lines up as text. Example: "Delete", "Discard". Use Danger for the final confirmation. |
 | Discovery | The call to action for a new experience. Example: "Try the new schedule view". |
 | AI | The one primary AI action in a region. Draws the sparkle before its label. Example: "Generate summary". |
@@ -98,10 +98,7 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 
 - [AI Button](?path=/docs/ai-ui-components-button--docs): use when the AI runs the action, such as generate or summarize.
 - `FooterActions`: use when placing spacious buttons across the four-track footer slot of a Modal or Panel.
-- `IconButton`: use when space allows only an icon with a tooltip label.
-- `LinkButton`: use when the control navigates to another page or URL.
 - `ButtonGroup`: use when related buttons sit together in a spaced row.
-- `DropdownMenu`: use when a trigger opens a list of actions.
 - `ProgressBar`: use when showing progress on the page rather than inside the button.
 
 Same group: `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`

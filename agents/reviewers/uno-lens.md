@@ -17,12 +17,16 @@ Judges whether the artifact does what the PRD and its story set say, and violate
 ## Workflow
 
 1. Load the PRD and its story set; get the constraints touching this surface from a live blueprint read.
-2. Walk the artifact against each requirement + constraint; note both violations and silent omissions.
+2. Walk the artifact against each requirement + constraint; note both violations and silent omissions. Check the options in each list against the blueprint; a stand-in list is named as one.
 3. Mark every kept story built, deferred or missing, and read the artifact through the six lenses (`skills/uno-synthesize/references/story-set.md`), the data trail across roles first; an uncovered edge is a story gap (`skills/uno-review/references/method.md` § Story coverage).
 4. Return findings with the PRD/blueprint/story citation each traces to, plus the coverage table.
 
 ## Conventions it obeys
 
+- Judged by hand, in what the artifact does (`npm run ds -- guide <page>`):
+  - a save fails, is slow, or lands late: `common-actions` § Say saving, saved or failed for every save; `docs/engineering/coding.md` § Acting on something that changed or went
+  - someone leaves half-way and comes back: `forms` § Never lose what someone typed
+  - a message's names, counts and scope match what was done, and a step holds the control it names: `notifications`
 - `docs/connectors/supabase/overview.md` — blueprint is queried at task time, read-only here
 - `docs/connectors/supabase/blueprint.md` — the blueprint's own account: shape, path semantics, schema
 - `docs/connectors/supabase/blueprint-navigation.md` — how to cite a cell

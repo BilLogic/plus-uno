@@ -1407,7 +1407,7 @@ design-system component, in the PR.
 
 - **Does:** what the person can do, one line per action, by pointer and by touch.
 - **Keys:** each key and its result, for the first version.
-- **Focus:** where it lands on open, on close, and when the focused thing leaves.
+- **Focus:** where it lands on open, on close, and when the focused thing leaves (\`design-system/src/styles/Accessibility.mdx\` § Focus).
 - **Heard:** the name, the state and what is announced after a change.
 - **Agent:** the control's name, its actions, and any that need a person's yes.
 - **Runs on:** the ui-sdk components or behaviors chosen, or what is missing from both.
@@ -1444,6 +1444,10 @@ the two large files by heading.
 | Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
 | Any value and change prop names | \`docs/engineering/coding.md\` § Prop names |
 
+React sends a layer's keys and presses up to the component that opened it, though
+the layer sits elsewhere on the page. A parent's own handler ignores an event
+whose target is outside its element.
+
 \`design-system/src/storybook-docs/tech-stack/UiSdk.mdx\` documents the shared
 helpers in full. \`design-system/src/storybook-docs/tech-stack/building-on-ui-sdk/\`
 is a working example of path 2, with its tests. Working examples of a ui-sdk primitive: \`treeTableBehavior.js\`
@@ -1458,13 +1462,16 @@ and \`tableBehavior.js\`, beside their components.
   are not), and break each key once to see a test fail. A prototype has no test
   setup: press each line in the running preview and record the result beside it
   in the note.
-- \`window.agent.snapshot()\` lists every new control by a unique name, with its
-  state and actions. An action that affects someone else in a way they would
-  notice, or that can't be undone, carries \`data-agent-confirm\`: sending a
-  message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
-  your own draft or clearing a filter runs without it. A marked
-  action asks the person in a Modal, and is refused with nobody there.
-- You pressed through it in a real browser.
+- \`window.agent.snapshot()\` lists every control on the screen by a unique name,
+  with its state and actions; a plain \`<button>\` inside a component isn't
+  listed. An action that affects someone else in a way they would notice, or
+  that can't be undone, carries \`data-agent-confirm\`: sending a message,
+  deciding a request, removing a tutor, a call-off, a fill-in. Saving your own
+  draft or clearing a filter runs without it, once nobody is writing in that
+  field. A marked action asks the person in a Modal, and is refused with
+  nobody there.
+- You pressed through it in a real browser: twice quickly, with the key held, two
+  copies on one page, inside a Popup, and with Enter finishing a Japanese word.
 - \`npm run check:ds-usage\` has zero failing findings and, for a design-system
   component, so does \`npm run check:agent-layer\`. That check also needs an
   agent test for every interactive component: a test under

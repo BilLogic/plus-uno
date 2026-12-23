@@ -55,7 +55,7 @@ the keyboard appears at once.
 | --- | --- | --- |
 | `click` (default) | Opens on a press, by pointer or by Enter or Space | Opens on a press |
 | `hover` or `focus` | Opens on hover and on a press. Tabbing to the button does not open it | A link preview: opens on hover and on keyboard focus, and the link still works |
-| `manual` | You drive it with `open`; a click away and Escape don't close it |
+| `manual` | You drive it with `open`: open it from a press, close it on Escape and a click away, and return focus yourself |
 
 ## Motion
 
@@ -222,12 +222,9 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 ## Related
 
 - Section: use when a Popup opens from a Section header: a filter trigger's list, the Filter menu or More.
-- Modal: use when the content must be finished before going on.
 - Panel: use when the content is wider than 4-col or outlives a click.
 - Patterns: use when you need the rules around a Popup: Filtering, Overflow, Loading, Disabled.
 - `DropdownMenu`: use when the layer is a menu of commands rather than prose.
-- `Tooltip`: use when one line names a control.
-- `Flag`: use when a message arrives on its own.
 
 Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
 

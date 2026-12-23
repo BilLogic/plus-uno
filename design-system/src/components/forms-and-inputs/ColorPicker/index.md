@@ -73,8 +73,6 @@ const [color, setColor] = useState('#2a6fb0');
 
 ## Related
 
-- `TagInput`: use when tags need a color from the built-in set.
-- `Select`: use when choosing from a fixed list of named categories.
 - `TextField`: use when the value is text or a code that is not a color.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`

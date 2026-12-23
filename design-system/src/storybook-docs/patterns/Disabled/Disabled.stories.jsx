@@ -181,7 +181,7 @@ export const KeyBlocksAction = {
     },
 };
 
-/** Self-evident: Back on the first step and Danger until the name matches need no reason of their own. */
+/** Self-evident: Danger until the name matches needs no reason beyond the caption. */
 export const KeySelfEvident = {
     parameters: { redline: { gallery: true } },
     name: 'Key case: Self-evident',
@@ -189,17 +189,11 @@ export const KeySelfEvident = {
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        const back = canvas.getByRole('button', { name: 'Back' });
-        const next = canvas.getByRole('button', { name: 'Next' });
         const remove = canvas.getByRole('button', { name: 'Remove school' });
-        await expect(back).toBeDisabled();
         await expect(remove).toBeDisabled();
         await noTooltipCopy(canvasElement);
         await fitsCanvas(canvasElement);
 
-        await userEvent.click(next);
-        await expect(back).toBeEnabled();
-        await expect(next, 'Next does not disable on the last step').toBeEnabled();
         const confirm = canvas.getByLabelText('Type the school name to confirm');
         await userEvent.clear(confirm);
         await userEvent.type(confirm, 'Lincoln Middle School');
@@ -207,7 +201,7 @@ export const KeySelfEvident = {
     },
 };
 
-/** Sending: the only time a button disables; Cancel stays live. */
+/** Sending: the button that sends, and the Cancel that waits with it. */
 export const KeySending = {
     name: 'Key case: Sending',
     render: () => staged(<Sending />),
@@ -217,10 +211,8 @@ export const KeySending = {
         const save = canvas.getByRole('button', { name: /Save session/ });
         const cancel = canvas.getByRole('button', { name: 'Cancel' });
         await expect(save, 'busy and not pressable').toHaveAttribute('aria-disabled', 'true');
-        await expect(cancel, 'Cancel stays live').toBeEnabled();
+        await expect(cancel, 'Cancel waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
-        await userEvent.click(cancel);
-        await expect(save).toBeEnabled();
     },
 };
 

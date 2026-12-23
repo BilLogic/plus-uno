@@ -25,7 +25,7 @@ Four kinds of wait. Each has its own shape in the 1 to 10 s band; the time bands
 
 - **A list or cards.**
 
-- **A button action.** Click Cancel to stop the in-flight save.
+- **A button action.** The spinner sits in the button that started the save, and Cancel waits with it.
 
 - **A whole page.**
 
@@ -54,7 +54,6 @@ Use Loading while someone waits for a fetch or save. Choose the indicator by wha
 
 - For a wait whose length is known, use `ProgressBar`; it answers "how much longer".
 - For a view that turns out to have nothing, follow Empty.
-- For a load that failed, follow the Errors pattern: the error goes in the empty-state slot with Try again.
 
 ## Content guidelines
 
@@ -68,7 +67,6 @@ Use Loading while someone waits for a fetch or save. Choose the indicator by wha
 ## Accessibility
 
 - Every skeleton is `aria-hidden`, never takes focus and ignores the pointer.
-- The busy region's live label sits beside the region, not inside it, because content inside a busy region may be held back.
 - A spinner announces as a status with a label that says what is loading when it is not obvious.
 - Reduced motion: the shimmer stops and the spinner becomes a static ring; the shape still reads as working.
 
@@ -103,22 +101,28 @@ Loading reads these motion tokens and no literal duration or curve.
 
 **Checked:** Review
 
-Keep the old content, or leave the area blank on a first load. A skeleton or spinner that appears and vanishes reads as a glitch rather than work. A button blocks a second press at once.
+Keep the old content, or leave the area blank on a first load. A skeleton or spinner that appears and vanishes reads as a glitch rather than work. Search and filters stay usable while their list reloads.
 
 ### Draw a skeleton in the real shape from 1 s. {#draw-a-skeleton-in-the-real-shape-from-1-s}
 
 **Checked:** Review
 
-The same rows, columns and cards the content will have, as plain text bars, so nothing jumps when it arrives. The container owns the skeleton; labels become text bars rather than label shapes. The shimmer stays on while loading.
+The same rows, columns and cards the content will have, as plain text bars, so nothing jumps when it arrives. The container owns the skeleton; labels become text bars rather than label shapes. A status line keeps its room, so nothing below it moves.
 
 Do: A skeleton in the table's own shape, text bars throughout.
 Don't: One spinner in a blank area: the layout jumps when the rows arrive.
 
 ### Put the spinner inside the button that started the action. {#put-the-spinner-inside-the-button-that-started-the-action}
 
-**Checked:** Automatic
+**Checked:** Review
 
-The label swaps for a spinner in place and the button keeps its width. Only that button disables; the fields and Cancel stay live. One spinner per wait.
+The label swaps for a spinner in place, the button keeps its width and the fields stay live. A spinner never moves the control it reports on. One spinner per wait. What else waits, and what to say after: Common actions › Say saving, saved or failed for every save.
+
+### End every wait. {#end-every-wait}
+
+**Checked:** Review
+
+In a result, a failure, or back where it began, also when the person left meanwhile. The last choice wins: a late reply to an earlier one changes nothing.
 
 ### Draw the Frame and page header first. {#draw-the-frame-and-page-header-first}
 
@@ -145,7 +149,7 @@ Don't: A menu full of skeleton rows, promising items it may not have.
 
 **Checked:** Review
 
-`aria-busy` on the container that is loading, and a visually hidden status beside it whose text is set after mount: "Loading students…", then "Students loaded". Skeletons themselves are hidden from assistive technology.
+`aria-busy` on the container that is loading, and a visually hidden status beside it, never inside, whose text is set after mount: "Loading students…", then "Students loaded". An upload and a save that shows its own status say both ends too.
 
 ## In code
 

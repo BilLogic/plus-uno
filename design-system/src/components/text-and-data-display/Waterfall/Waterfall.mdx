@@ -256,7 +256,7 @@ Use `onValueChange` to show full metadata, logs, or error details for the chosen
 - **Spoken timing and status.** Each row announces its step name together with its start time, length, and failed or running status.
 - **Beyond color alone.** Failed steps show an exclamation icon and running steps display Running beside the bar, so status never relies on color alone.
 - **Full names when clipped.** A cut-off step name opens in a tooltip on pointer hover or when the name cell receives keyboard focus.
-- **Narrow layout.** On a narrow container, each bar stacks beneath its step name while staying aligned with the shared axis.
+- **Narrow layout.** On a narrow container, each bar stacks beneath its step name while staying aligned with the shared axis. In a parent sized by its content, such as a table cell, give it a minimum width: it measures its own container.
 
 </div>
 
@@ -264,9 +264,6 @@ Use `onValueChange` to show full metadata, logs, or error details for the chosen
 
 ## Related
 
-- `Timeline`: use when showing dated events in order.
-- `TreeTable`: use when nested items have several columns of data.
-- `ProgressTracker`: use when a person completes steps in order.
 - `Tree`: use when nested items need no time axis.
 - [Waterfall chart](?path=/docs/data-visualizations-temporal-waterfall-chart--docs): use when showing how gains and losses add up to a total.
 - [Bar chart](?path=/docs/data-visualizations-comparison-bar-chart--docs): use when comparing totals, such as minutes per student.

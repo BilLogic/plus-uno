@@ -41,7 +41,6 @@ A `Facts` list is plain text and takes no focus. For a value the reader edits or
 
 ## Related
 
-- `TextField`: use when the reader needs to select and copy the value from a field, with `readOnly`.
 - `Table`: use when the facts describe many things, one per row.
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`

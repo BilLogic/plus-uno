@@ -69,8 +69,6 @@ Pass `aria-label` with what it turns on, and `title` with the same words.
 
 ## Related
 
-- `ToggleGroup`: use when several toggles share one value.
-- `Switch`: use when a setting is on or off.
 - `Button`: use when an action does not stay on.
 
 Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `ToggleGroup`

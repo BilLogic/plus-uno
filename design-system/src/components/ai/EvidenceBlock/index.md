@@ -55,7 +55,6 @@ Don't: A link to the start of the recording.
 
 ## Related
 
-- `Card`: use when a quote is not evidence for a proposal.
 - `ProvenanceIndicator`: use when the proposal needs to say who suggested it.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`

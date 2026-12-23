@@ -14,7 +14,7 @@ Primary, Default, Subtle, Warning, Danger, Discovery and AI. One Primary per are
 
 ## Footers
 
-One question picks the footer: what does it finish? An action that leaves is a link; an action that does something is a button.
+One question picks the footer: what does it finish? An action that leaves looks like a link; an action that does something looks like a button. Save and exit saves first, so it is a `Button` with the link look.
 
 | Where | Footer |
 | --- | --- |
@@ -61,8 +61,6 @@ Three tiers, picked by whether the change can be undone. No danger-outline combi
 
 ## Usage
 
-Choose a button's appearance by importance, placement by what it acts on, and label by what happens.
-
 | Action | Appearance | Place | Word |
 | --- | --- | --- | --- |
 | The main action of an area | Primary, one per area | On a page form, first, before Cancel. In a footer and everywhere else, last in its group | Verb and object: "Add students" |
@@ -106,10 +104,8 @@ Choose a button's appearance by importance, placement by what it acts on, and la
 ## Accessibility
 
 - A button performs an action and a link navigates; the element gives the role. An icon-only button is an `IconButton` with a `label`: "Close", "Copy", "Edit", "More".
-- A sending button sets `aria-busy` and keeps its label in the tree; only that button disables, and the secondary action stays live.
-- The Danger button in a type-the-name confirm is disabled until the name matches; the field caption carries the reason, never a tooltip.
+- A sending button sets `aria-busy` and keeps its label in the tree.
 - The bulk bar's count is a polite live region; the select-all checkbox reports its mixed state. Focus stays on the checkbox that was ticked.
-- The focus ring takes `--ds-border-focused` on every appearance.
 
 ## Parts
 
@@ -168,35 +164,43 @@ FooterActions divides the footer into four equal tracks: filled buttons 48 high 
 Do: Two buttons filling the footer's four tracks.
 Don't: Small buttons in a group, with spare footer around them instead of filling the tracks.
 
+### Say saving, saved or failed for every save. {#say-saving-saved-or-failed-for-every-save}
+
+**Checked:** Review
+
+- **Saving.** The button that started it shows its spinner and takes no second press: return the promise from `onClick`, or set `isLoading`. Cancel and "Not now" take no press either, because Cancel promises nothing happened, and by then it may have. Close still works, and a Flag then says how the save ended.
+- **Saved.** Say it once the record has it, in the row's status or a Flag, and name each thing that was sent. A pop-up closes then, not on the press.
+- **Failed.** Say what didn't save, keep everything typed, and let the same button try again: Errors.
+
+Saves of one thing go one at a time, and the newest words win.
+
+| Do | Don't |
+| --- | --- |
+| "Save session" spins, the pop-up closes once it is saved, and a Flag says "Session saved". | The pop-up closes on the press and says "Saved", and nobody hears that it failed. |
+
 ### Keep the footer where it is. {#keep-the-footer-where-it-is}
 
-**Checked:** Automatic
+**Checked:** Review
 
-Header and footer stay pinned while the body scrolls. A blocked submit, a server message and a sending button change the body or a button, never the footer's size or place. A sending button swaps its label for a spinner in place and keeps its width; only that button disables, and the secondary action stays live.
+Header and footer stay pinned while the body scrolls. A blocked submit, a server message and a sending button change the body or a button, never the footer's size or place.
 
 ### Keep Close an icon button, and use Cancel only where there is no Close. {#keep-close-an-icon-button-and-use-cancel-only-where-there-is-no-close}
 
 **Checked:** Automatic
 
-Close ends a layer and lives in its header, or by Save and exit in a multi-step task. In a Modal and Panel the corner Close dismisses, so their footers carry real actions (such as Discard or Keep) and no Cancel. A page form has no Close, so it keeps a subtle Cancel. A Popup holds no form, so it has no Cancel; Escape or a click outside dismisses it.
+Close ends a layer and lives in its header, or by Save and exit in a multi-step task. In a Modal and Panel the corner Close dismisses, so their footers carry real actions (such as Discard or Keep) and no Cancel. A page form has no Close, so it keeps a subtle Cancel.
 
 ### Make Cancel Subtle on page forms. {#make-cancel-subtle-on-page-forms}
 
 **Checked:** Automatic
 
-Beside a Primary it is already clear the row is interactive, so Cancel steps back as Subtle. Cancel may be a link where a button would compete. In a Modal or Panel footer every filled track is a button, so the secondary action takes the Default fill to read as one. "Not now", "Skip" and "Keep editing" are that secondary action, never Subtle and never in the leading slot.
-
-### Say Clear in a menu and Reset filters everywhere else. {#say-clear-in-a-menu-and-reset-filters-everywhere-else}
-
-**Checked:** Automatic
-
-The words and where they sit: Filtering › Say Clear in a menu and Reset filters everywhere else.
+Beside a Primary it is already clear the row is interactive, so Cancel steps back as Subtle. Cancel may be a link where a button would compete. In a Modal or Panel footer every filled track is a button, so the secondary action takes the Default fill to read as one.
 
 ### Confirm a copy with a Copied tooltip, not a Flag. {#confirm-a-copy-with-a-copied-tooltip-not-a-flag}
 
-**Checked:** Automatic
+**Checked:** Review
 
-The tooltip opens on the Copy button the moment the value is on the clipboard and leaves on its own. Flags stay for events that happened somewhere else.
+The tooltip opens on the Copy button the moment the value is on the clipboard, a screen reader hears "Copied", and it leaves on its own.
 
 ### Edit one value inline and the whole record from More. {#edit-one-value-inline-and-the-whole-record-from-more}
 
@@ -214,13 +218,13 @@ Active: it can be undone, Discard (or a real alternative) and a Primary. Active 
 
 **Checked:** Automatic
 
-The bar and its words: Section › Turn the head row into the bulk bar when rows are selected.
+The bar and its words: Section › Turn the head row into the bulk bar when rows are selected. An action reaches only the selected rows it fits, and its label counts those: "Remind, 1".
 
-### Link one action in a card, and pair two. {#link-one-action-in-a-card-and-pair-two}
+### Draw a control only when pressing it does something. {#draw-a-control-only-when-pressing-it-does-something}
 
 **Checked:** Review
 
-A card's buttons hug the start of its footer. One action that goes somewhere is a link; two actions are a compact Default pair with no Primary. A card that is all one action is clickable instead and has no inner buttons.
+A value nobody can change here is text. When a record changes, the actions that no longer apply go with its old state: a finished session has no "Start session". A More menu holds two actions or more; a single one is a button in words.
 
 ## In code
 
