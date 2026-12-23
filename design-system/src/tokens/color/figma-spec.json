@@ -16570,6 +16570,64 @@
      }
     },
     {
+     "name": "color/text/chart/light",
+     "codeSyntax": {
+      "WEB": "var(--ds-text-chart-light)"
+     },
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "hiddenFromPublishing": false,
+     "description": "A name printed on a chart mark whose color is dark. The chart base picks this or color.text.chart.dark, whichever reads better on the painted color. PLUS: PLUS addition: pure white in every mode, because the 500 steps charts draw with sit between the two text inks.",
+     "values": {
+      "Light": {
+       "alias": "color / primitives",
+       "name": "neutral/0"
+      },
+      "Dark": {
+       "alias": "color / primitives",
+       "name": "neutral/0"
+      },
+      "Light IC": {
+       "alias": "color / primitives",
+       "name": "neutral/0"
+      },
+      "Dark IC": {
+       "alias": "color / primitives",
+       "name": "neutral/0"
+      }
+     }
+    },
+    {
+     "name": "color/text/chart/dark",
+     "codeSyntax": {
+      "WEB": "var(--ds-text-chart-dark)"
+     },
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "hiddenFromPublishing": false,
+     "description": "A name printed on a chart mark whose color is light. The chart base picks this or color.text.chart.light, whichever reads better on the painted color. PLUS: PLUS addition: near-black in every mode, because the 500 steps charts draw with sit between the two text inks.",
+     "values": {
+      "Light": {
+       "alias": "color / primitives",
+       "name": "darkNeutral/0"
+      },
+      "Dark": {
+       "alias": "color / primitives",
+       "name": "darkNeutral/0"
+      },
+      "Light IC": {
+       "alias": "color / primitives",
+       "name": "darkNeutral/0"
+      },
+      "Dark IC": {
+       "alias": "color / primitives",
+       "name": "darkNeutral/0"
+      }
+     }
+    },
+    {
      "name": "color/interaction/dragged",
      "codeSyntax": {
       "WEB": "var(--ds-interaction-dragged)"

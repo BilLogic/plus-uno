@@ -1029,6 +1029,8 @@ The color set, generated from a plan into `design-system/src/tokens/color/` with
 --ds-text-accent-yellow  /* Yellow text on subtlest and subtler yellow accent backgrounds when there is no meaning tied to the color */
 --ds-text-accent-yellow-bolder  /* Yellow text on subtle yellow accent backgrounds when there is no meaning tied to the color */
 --ds-text-brand  /* Text that reinforces our brand */
+--ds-text-chart-dark  /* A name printed on a chart mark whose color is light. The chart base picks this or --ds-text-chart-light, whichever reads better on the painted color. */
+--ds-text-chart-light  /* A name printed on a chart mark whose color is dark. The chart base picks this or --ds-text-chart-dark, whichever reads better on the painted color. */
 --ds-text-code-accent-1  /* An additional syntax-highlighting text color */
 --ds-text-code-accent-2  /* An additional syntax-highlighting text color */
 --ds-text-code-comments  /* Comments in syntax-highlighted code */

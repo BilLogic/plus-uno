@@ -13,7 +13,6 @@ import chartTheme, {
 } from '@/dataviz/chartTheme';
 import { CHART_LEGEND_ROW_CLASS, CHART_VALUE_CLASS, escapeHtml } from '@/dataviz/chartFormat';
 import { BRAND, CATEGORICAL, CHROME, sortCategories } from '@/dataviz/palette';
-import { inkFor, resolveColor, textInks, useColorModeKey } from '@/dataviz/colorMode';
 
 /**
  * StackedBarChart Component
@@ -30,10 +29,6 @@ const StackedBarChart = ({
     showAxes = true,
     showLegend = false,
 }) => {
-    // Labels sit on their segment, so their ink is resolved per mode: re-render when it changes.
-    useColorModeKey();
-    const inks = textInks();
-
     const { categories: orderedDates, series: [{ data: orderedData }] } = useMemo(
         () =>
             sort
@@ -144,8 +139,8 @@ const StackedBarChart = ({
                     enabled: !showLegend,
                     formatter: function () {
                         if (this.point.y < 1) return null;
-                        const ink = this.point.textColor || inkFor(resolveColor(this.point.color), inks);
-                        return `<span class="${CHART_VALUE_CLASS}" style="color: ${ink}">${this.point.customValue}</span>`;
+                        const { textColor, customValue } = this.point;
+                        return `<span class="${CHART_VALUE_CLASS}"${textColor ? ` style="color: ${textColor}"` : ''}>${customValue}</span>`;
                     },
                 },
                 // A line-width inverse-border gap separates adjacent stacked segments so touching

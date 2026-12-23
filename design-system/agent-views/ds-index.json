@@ -80083,6 +80083,20 @@
 			"intent": "Text that reinforces our brand"
 		},
 		{
+			"name": "--ds-text-chart-dark",
+			"tier": "semantic",
+			"group": "Color Tokens (--ds-)",
+			"value": "var(--palette-dark-neutral-0)",
+			"intent": "A name printed on a chart mark whose color is light. The chart base picks this or --ds-text-chart-light, whichever reads better on the painted color."
+		},
+		{
+			"name": "--ds-text-chart-light",
+			"tier": "semantic",
+			"group": "Color Tokens (--ds-)",
+			"value": "var(--palette-neutral-0)",
+			"intent": "A name printed on a chart mark whose color is dark. The chart base picks this or --ds-text-chart-dark, whichever reads better on the painted color."
+		},
+		{
 			"name": "--ds-text-code-accent-1",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
@@ -91234,7 +91248,9 @@
 				"tooltip into `.highcharts-tooltip-container` — a real `<div>` — and turns the\n",
 				"SVG box fully transparent (`backgroundColor: 'transparent'`, `borderWidth: 0`,\n",
 				"`shadow: false`) so the container's CSS surface (`chartTheme.css`) is the only\n",
-				"thing a reader sees. Every chart that sets its own `tooltip` block spreads\n",
+				"thing a reader sees. The padding is one `--popup-pad` a side, set as\n",
+				"`tooltip.padding` with `tooltip.distance: 0`: Highcharts otherwise widens the\n",
+				"container by its own distance. Every chart that sets its own `tooltip` block spreads\n",
 				"`chartTheme.tooltip` so it inherits this; `foundations.test.js` fails a chart\n",
 				"that doesn't.\n",
 				"\n",
@@ -91293,6 +91309,14 @@
 				"`--ds-text` while only the leading dot swatch (`●`) takes the series color. A\n",
 				"chart's title comes from the surrounding Section or Card header, not from Highcharts'\n",
 				"own `title` option (every chart sets `title: { text: null }`).\n",
+				"\n",
+				"A number in a data label takes the size of the words beside it. A name printed\n",
+				"on a mark is `--ds-text-chart-light` or `--ds-text-chart-dark`, whichever reads\n",
+				"better on the fill as painted, see-through marks included: `chartLabelInk.js`\n",
+				"decides for every chart, so a chart sets no label color. A value axis under\n",
+				"sideways bars prints a number about every 150px (`lyingValueAxis` in\n",
+				"`chartTheme.js`). A chart drawn before its font arrives measures its text again\n",
+				"and is laid out once more.\n",
 				"\n",
 				"## States\n",
 				"\n",

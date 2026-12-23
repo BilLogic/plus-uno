@@ -116,6 +116,18 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* An organization chart names each box in an `h4` of its own: it wears the label's ink, not the page's heading color. */
+.highcharts-data-label h4 {
+    color: inherit;
+}
+
+/* A number is as big as the words beside it, and as closely set, wherever it stands: in a label, a legend or a tooltip. */
+.highcharts-data-label text .plus-chart-value,
+.highcharts-legend-item .plus-chart-value {
+    font-size: inherit;
+    letter-spacing: inherit;
+}
+
 /*
  * The tooltip is a floating layer, so it takes the Popup container's surface,
  * overlay shadow, radius and padding (`design-system/src/components/

@@ -84,7 +84,7 @@ cycles, use `NetworkGraph`.
 ## Color and accessibility
 
 - **Depth-based color.** Colors mark tree depth rather than individual nodes; levels, links and labels carry the hierarchy without hue.
-- **Check label legibility across modes.** Node labels use `--ds-text` without an outline on colored fills, so verify legibility in both light and dark modes.
+- **Names read in every mode.** Each node's name is white or near-black, whichever reads better on its box.
 - **Avoid wide crowding.** Many siblings at one level squeeze labels; collapse branches or split the tree.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
 - **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).

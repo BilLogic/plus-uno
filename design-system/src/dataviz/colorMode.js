@@ -4,8 +4,8 @@
  *
  * Most charts never need this: Highcharts paints `var(--chart-*)` and the
  * browser resolves it in every mode. A color axis interpolates between stops,
- * and a label on a fill picks its ink by contrast, so those two need the real
- * colors, read here, and read again when the mode changes.
+ * and a name on a fill takes its ink by contrast (`chartLabelInk.js`), so those
+ * two need the real colors, read here, and read again when the mode changes.
  */
 import { useEffect, useState } from 'react';
 import { composite, contrast, parseColor } from '@/lib/tokens.mjs';
@@ -38,8 +38,7 @@ export const contrastRatio = (a, b) => {
 };
 
 /**
- * Of the inks given, the one that reads best on `fill`. A label inside a
- * heatmap cell takes the text token or its inverse, whichever contrasts more.
+ * Of the inks given, the one that reads best on `fill`.
  *
  * @param {string} fill  an `rgb()` color
  * @param {string[]} inks  `rgb()` colors
@@ -79,6 +78,3 @@ export const useColorModeKey = () => {
     }, []);
     return key;
 };
-
-/** The two text inks a label on a chart fill chooses between, resolved now. */
-export const textInks = () => [resolveColor('--ds-text'), resolveColor('--ds-text-inverse')];

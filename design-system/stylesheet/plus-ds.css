@@ -1272,6 +1272,8 @@
     --ds-surface-material-control: var(--palette-white-alpha-74);
     --ds-surface-material-overlay: var(--palette-white-alpha-94);
     --ds-border-material: var(--palette-neutral-0);
+    --ds-text-chart-light: var(--palette-neutral-0);
+    --ds-text-chart-dark: var(--palette-dark-neutral-0);
     --ds-interaction-dragged: var(--palette-neutral-alpha-700);
     --ds-interaction-inverse-hovered: var(--palette-dark-neutral-alpha-200);
     --ds-interaction-inverse-pressed: var(--palette-dark-neutral-alpha-500);
@@ -1838,6 +1840,8 @@
       --ds-surface-material-control: var(--palette-overlay-alpha-72);
       --ds-surface-material-overlay: var(--palette-overlay-alpha-94);
       --ds-border-material: var(--palette-white-alpha-14);
+      --ds-text-chart-light: var(--palette-neutral-0);
+      --ds-text-chart-dark: var(--palette-dark-neutral-0);
       --ds-interaction-dragged: var(--palette-dark-neutral-alpha-700);
       --ds-interaction-inverse-hovered: var(--palette-neutral-alpha-250);
       --ds-interaction-inverse-pressed: var(--palette-neutral-alpha-500);
@@ -2405,6 +2409,8 @@
       --ds-surface-material-control: var(--palette-overlay-alpha-72);
       --ds-surface-material-overlay: var(--palette-overlay-alpha-94);
       --ds-border-material: var(--palette-white-alpha-14);
+      --ds-text-chart-light: var(--palette-neutral-0);
+      --ds-text-chart-dark: var(--palette-dark-neutral-0);
       --ds-interaction-dragged: var(--palette-dark-neutral-alpha-700);
       --ds-interaction-inverse-hovered: var(--palette-neutral-alpha-250);
       --ds-interaction-inverse-pressed: var(--palette-neutral-alpha-500);

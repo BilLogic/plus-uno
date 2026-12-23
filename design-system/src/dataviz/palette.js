@@ -78,6 +78,9 @@ export const CHROME = {
     surface: v('surface'),
 };
 
+/** The inks of a name printed on a mark, the same pair in every mode; `chartLabelInk.js` picks the one that reads better. */
+export const LABEL_INKS = { light: v('text-chart-light'), dark: v('text-chart-dark') };
+
 /** The hues with a chart ramp. */
 export const HUES = ['blue', 'teal', 'green', 'lime', 'yellow', 'orange', 'red', 'magenta', 'purple', 'gray', 'brown'];
 
