@@ -25,7 +25,7 @@ import './Sidebar.scss';
 /** Where collapsed section titles are remembered, per person: `<key>:<account id>`. */
 export const SIDEBAR_SECTIONS_STORAGE_KEY = 'plus-sidebar-sections';
 
-/** The tooltip and message of a section locked until assigned training is done. */
+/** The line under the title of a section locked until assigned training is done. */
 export const lockMessage = (title) => `Complete your assigned training to unlock the ${title}`;
 
 /** What a Training row counts: assigned lessons, or onboarding modules while onboarding is in progress. */
@@ -114,9 +114,11 @@ ItemWithTabs.propTypes = {
  *   The group title color is intentionally light, and its axe color-contrast
  *   finding is accepted.
  * - **Locked group**: while `modulesLeft` is above 0, a group marked
- *   `lockedDuringOnboarding` shows a lock in the title's caret slot, its rows
- *   in the subtlest text with no hover, and the tooltip "Complete your assigned
- *   training to unlock the Toolkit" (no number). It neither collapses nor opens.
+ *   `lockedDuringOnboarding` shows a lock in the title's caret slot, the line
+ *   "Complete your assigned training to unlock the Toolkit" (no number) under
+ *   the title, and its rows in the subtlest text with no hover. The line
+ *   describes the group, so nothing else repeats it. It neither collapses nor
+ *   opens, so the line always shows.
  * - **Training counts**: a row with `training: 'lessons'` shows the Count tag of
  *   `lessonsLeft` ("2 assigned lessons left"); `training: 'modules'` shows
  *   `modulesLeft` ("3 onboarding modules left"), only while onboarding is in
@@ -640,7 +642,7 @@ const Sidebar = ({
         );
     };
 
-    const renderItem = (item, locked, message) => {
+    const renderItem = (item, locked) => {
         const own = locked || item.external ? [] : (resolvedTabs?.[item.id] ?? []);
         const rowSelected = resolvedActiveId === item.id;
         const select = item.external ? undefined : () => handleSelect(item.id, item);
@@ -648,13 +650,11 @@ const Sidebar = ({
         if (locked) {
             return (
                 <li key={item.id} className="plus-container-sidebar__item">
-                    <Tooltip text={message} placement="right">
-                        {renderRow({
-                            item,
-                            rowClass: 'plus-container-sidebar__row plus-container-sidebar__row--locked',
-                            'aria-disabled': 'true',
-                        })}
-                    </Tooltip>
+                    {renderRow({
+                        item,
+                        rowClass: 'plus-container-sidebar__row plus-container-sidebar__row--locked',
+                        'aria-disabled': 'true',
+                    })}
                 </li>
             );
         }
@@ -766,22 +766,21 @@ const Sidebar = ({
         const titleId = `${baseId}-${group.id}-title`;
         const listId = `${baseId}-${group.id}-list`;
         const locked = Boolean(group.lockedDuringOnboarding) && effectiveModulesLeft > 0;
-        const message = locked ? lockMessage(group.title) : null;
+        const lineId = locked && group.title ? `${baseId}-${group.id}-lock-line` : undefined;
         const shut = Boolean(group.title) && !locked && Boolean(shutGroups[group.id]);
 
         let title = null;
         if (group.title && locked) {
             title = (
-                <div className="plus-container-sidebar__title plus-container-sidebar__title--locked" data-redline="sidebar.title">
-                    <span id={titleId} className="plus-container-sidebar__title-text" data-redline="sidebar.title-text">{group.title}</span>
-                    <Tooltip text={message} placement="right">
-                        {/* The lock is focusable so a keyboard reaches its message. */}
-                        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-                        <span className="plus-container-sidebar__caret plus-container-sidebar__caret--lock" tabIndex={0} role="img" aria-label={`Locked. ${message}`}>
+                <>
+                    <div className="plus-container-sidebar__title plus-container-sidebar__title--locked" data-redline="sidebar.title">
+                        <span id={titleId} className="plus-container-sidebar__title-text" data-redline="sidebar.title-text">{group.title}</span>
+                        <span className="plus-container-sidebar__caret plus-container-sidebar__caret--lock" role="img" aria-label="Locked">
                             <Icon name="lock" />
                         </span>
-                    </Tooltip>
-                </div>
+                    </div>
+                    <p id={lineId} className="plus-container-sidebar__lock-line" data-redline="sidebar.lock-line">{lockMessage(group.title)}</p>
+                </>
             );
         } else if (group.title) {
             title = (
@@ -797,7 +796,7 @@ const Sidebar = ({
             );
         }
 
-        const list = group.items.map((item) => renderItem(item, locked, message));
+        const list = group.items.map((item) => renderItem(item, locked));
 
         if (group.title && !locked) {
             return (
@@ -824,6 +823,7 @@ const Sidebar = ({
                 className="plus-container-sidebar__group"
                 role={group.title ? 'group' : undefined}
                 aria-labelledby={group.title ? titleId : undefined}
+                aria-describedby={lineId}
                 data-redline="sidebar.group"
             >
                 {title}

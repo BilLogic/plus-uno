@@ -224,7 +224,7 @@ export const KeySending = {
     },
 };
 
-/** Locked, not hidden: the live Sidebar shows the Toolkit locked during onboarding. */
+/** Locked, not hidden: the live Sidebar shows the Toolkit locked during onboarding, with the line that says what unlocks it. */
 export const KeyLocked = {
     name: 'Key case: Locked, not hidden',
     render: () => staged(<LockedToolkitDemo />, 320),
@@ -237,9 +237,8 @@ export const KeyLocked = {
         const students = within(nav).getByRole('button', { name: 'Students' });
         await expect(sessions).toHaveAttribute('aria-disabled', 'true');
         await expect(students).toHaveAttribute('aria-disabled', 'true');
-        await expect(
-            within(nav).getByRole('img', { name: /Complete your assigned training to unlock the Toolkit/ }),
-        ).toHaveAttribute('tabindex', '0');
+        await reasonIsVisible(canvas, 'Complete your assigned training to unlock the Toolkit');
+        await noTooltipCopy(canvasElement);
         await fitsCanvas(canvasElement);
 
         const lessons = within(nav).getByRole('button', { name: /Lessons/ });
