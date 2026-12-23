@@ -614,7 +614,10 @@ describe('Select, one row of tags that scrolls', () => {
     let observers;
     beforeEach(() => {
         observers = [];
-        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400);
+        // Only the row is wider than its box: a clipped tag would draw a Tooltip.
+        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function width() {
+            return this.classList.contains('plus-field__content') ? 400 : 100;
+        });
         vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
         vi.stubGlobal('ResizeObserver', class {
             constructor(callback) { observers.push(() => callback([])); }
