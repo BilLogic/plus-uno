@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import {
-    ColorPicker, FilterMenu, InlineEditableTextfield, SearchField, Select, SettingRow, Switch, TagInput, TextArea, TextField,
+    AiNoteCleanup, ColorPicker, FilterMenu, InlineEditableTextfield, SearchField, Select, SettingRow, Switch, TagInput, TextArea, TextField,
 } from '@/components';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { iconFonts, glyphOf } from '@/storybook-docs/lib/drawn-glyph.js';
@@ -20,7 +20,7 @@ export default {
     tags: ['!dev', '!autodocs'],
 };
 
-const stack = { display: 'flex', flexDirection: 'column', gap: '16px', width: '320px' };
+const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', width: '320px' /* demo frame */ };
 
 const SPACINGS = ['default', 'compact'];
 
@@ -57,6 +57,7 @@ export const Steppers = {
     play: async ({ canvasElement }) => {
         await expect(await iconFonts(canvasElement.ownerDocument), 'the icon fonts load').toBe(true);
         const canvas = within(canvasElement);
+        const apart = tokenLength(canvasElement, '--pad-x-xs');
         const check = async (mode) => {
             for (const spacing of SPACINGS) {
                 for (const [label] of STEPPERS) {
@@ -66,10 +67,10 @@ export const Steppers = {
                     const plus = canvas.getByRole('button', { name: `Increase ${name}` });
                     const box = rect(minus.closest('.plus-field'));
                     const [first, last] = [rect(minus), rect(plus)];
-                    await near(last.left - first.right, 4, `${what}, between the buttons`);
-                    await near(box.right - last.right, 4, `${what}, after the last button`);
+                    await near(last.left - first.right, apart, `${what}, between the buttons`);
+                    await near(box.right - last.right, apart, `${what}, after the last button`);
                     for (const [side, gap] of [['above', last.top - box.top], ['below', box.bottom - last.bottom]]) {
-                        await near(gap, 4, `${what}, ${side} the buttons`);
+                        await near(gap, apart, `${what}, ${side} the buttons`);
                     }
                     for (const button of [minus, plus]) {
                         await near(rect(button).width, rect(button).height, `${what}, as wide as it is tall`);
@@ -209,12 +210,27 @@ export const LongNote = {
     },
 };
 
+/** With a button inside the field, the words stop above its row, and the field keeps its height. */
+export const LongNoteUnderAButton = {
+    render: () => (
+        <div style={stack}>
+            <AiNoteCleanup label="Session note" defaultValue={NOTE} onTidy={() => {}} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const area = within(canvasElement).getByRole('textbox');
+        const box = area.closest('.plus-field');
+        await near(rect(box).bottom - rect(area).bottom, tokenLength(canvasElement, '--control-md') + px(getComputedStyle(box).borderBottomWidth), 'the room under the words');
+        await expect(Math.round(rect(box).height)).toBe(255);
+    },
+};
+
 /* --------------------------------------------- the box around Confirm and Cancel */
 
 /** The box is 8 under the field, clear of its focus ring, with corners rounder than its buttons'. */
 export const ConfirmAndCancel = {
     render: () => (
-        <div style={{ ...stack, gap: '64px' }}>
+        <div style={{ ...stack, gap: '64px' /* demo frame: room for the buttons */ }}>
             {SPACINGS.map((spacing) => (
                 <InlineEditableTextfield key={spacing} label={nameOf('Preferred name', spacing)} defaultValue="Ada" spacing={spacing} keepEditViewOpenOnBlur />
             ))}
@@ -229,7 +245,7 @@ export const ConfirmAndCancel = {
             const [button] = actions.querySelectorAll('button');
             const pad = px(getComputedStyle(actions).paddingTop);
             const corner = (el) => px(getComputedStyle(el).borderTopLeftRadius);
-            await near(rect(actions).top - rect(box).bottom, 8, `${spacing}, under the field`);
+            await near(rect(actions).top - rect(box).bottom, tokenLength(canvasElement, '--stack-md'), `${spacing}, under the field`);
             await expect(corner(actions), `${spacing}, the box's corner`).toBe(spacing === 'compact' ? corner(button) + pad : tokenLength(canvasElement, '--popup-radius'));
             await expect(corner(actions), `${spacing}, rounder than the button by the padding or more`).toBeGreaterThanOrEqual(corner(button) + pad);
         }
@@ -363,5 +379,21 @@ export const DragHandle = {
                 }
             }
         });
+    },
+};
+
+/** Where words come before the tag, the space between them stays. */
+export const CreateRow = {
+    render: () => (
+        <div style={{ ...stack, minHeight: '280px' /* demo frame */ }}>
+            <TagInput label="Topics" options={TOPICS} onCreateOption={() => {}} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const doc = canvasElement.ownerDocument;
+        await userEvent.type(within(canvasElement).getByRole('combobox', { name: 'Topics' }), 'Facilitation');
+        const row = await within(doc.body).findByRole('option', { name: /Create/ });
+        const verb = row.querySelector('.plus-option-row-create-verb');
+        await expect(rect(row.querySelector('.plus-tag')).left - rect(verb).right, 'the space after Create').toBeGreaterThan(2);
     },
 };

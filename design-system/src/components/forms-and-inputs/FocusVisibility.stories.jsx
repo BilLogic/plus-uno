@@ -149,7 +149,7 @@ ForcedColorsKeepFocusAndSelection.play = async ({ canvasElement }) => {
     const fields = [
         canvas.getByRole('textbox', { name: 'Name' }),
         canvas.getByRole('textbox', { name: 'Notes' }),
-        canvas.getByLabelText(/Hours/),
+        canvas.getByRole('textbox', { name: 'Hours' }),
         canvas.getByRole('textbox', { name: 'Amount' }),
         canvas.getByRole('combobox', { name: 'Date' }),
         canvas.getByRole('combobox', { name: 'Site' }),

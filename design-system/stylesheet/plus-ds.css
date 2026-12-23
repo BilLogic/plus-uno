@@ -15974,8 +15974,8 @@
   }
   /* The handle drawn on every option row while the list can be reordered. */
   .plus-tag-input__grip-mark {
-    /* As wide as the drawing, so 12 before it and 8 after it are what a person sees. */
-    width: var(--inline-md);
+    /* 8: as wide as the drawing, two thirds of its size, so 12 before it and 8 after it are what a person sees. */
+    width: calc(var(--icon-sm) * 2 / 3);
     color: var(--ds-icon-subtle);
     /* Under the handle button, which draws the same mark. */
   }
@@ -22710,8 +22710,8 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  /* A tag that names the row sits in its middle, not on a line of text taller than the tag. */
-  .plus-option-row-label:has(> .plus-tag) {
+  /* A tag with no words before it sits in the row's middle, not on a line of text taller than the tag. */
+  .plus-option-row-label:has(> .plus-tag:first-child) {
     display: flex;
   }
   .plus-option-row-description {

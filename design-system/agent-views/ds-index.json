@@ -44171,7 +44171,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--plus-tag-input-ring-room` · `--stack-md`\n",
+					"`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--plus-tag-input-ring-room` · `--stack-md`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/TagInput/TagInput.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
