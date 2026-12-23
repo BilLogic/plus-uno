@@ -85246,6 +85246,7 @@
 				"- **A confirm Modal may open over a Panel or a Popup,** with its own Blanket.\n",
 				"- **Popups and Tooltips open over a Modal.**\n",
 				"- **The last one opened is on top,** and Escape closes that one first.\n",
+				"- **Nothing else opens while an agent's question is up.** It waits for the answer. Only a Flag still shows.\n",
 				"- **`--layer-*` tokens are for what stays in the page,** and are set in code. The `layers` collection in Figma records the same numbers. Components name the token, never a number.\n",
 				"\n",
 				"#### Stacking\n",
