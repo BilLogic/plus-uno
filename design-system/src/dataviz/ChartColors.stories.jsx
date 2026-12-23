@@ -282,7 +282,8 @@ const namesOnFills = (canvasElement, page) => [...canvasElement.querySelectorAll
         const box = text?.getBoundingClientRect();
         if (!box?.width || !text.textContent.trim() || getComputedStyle(label).visibility === 'hidden') return [];
         // A label in its own box, such as a timeline's, reads on the box.
-        if (isPainted(getComputedStyle(label.querySelector('.highcharts-label-box') ?? label).fill) && label.querySelector('.highcharts-label-box')) return [];
+        const ownBox = label.querySelector('.highcharts-label-box');
+        if (ownBox && isPainted(getComputedStyle(ownBox).fill)) return [];
         const spots = [0.05, 0.25, 0.5, 0.75, 0.95].map((share) => {
             if (html) return paintedAt(container, box.x + box.width * share, box.y + box.height / 2, page);
             // The letter itself, so a turned or curved name is read where it runs.

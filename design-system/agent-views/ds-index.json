@@ -91316,7 +91316,7 @@
 				"decides for every chart, so a chart sets no label color. A value axis under\n",
 				"sideways bars prints a number about every 150px (`lyingValueAxis` in\n",
 				"`chartTheme.js`). A chart drawn before its font arrives measures its text again\n",
-				"and is laid out once more.\n",
+				"and is laid out again once it does.\n",
 				"\n",
 				"## States\n",
 				"\n",

@@ -121,7 +121,7 @@
     color: inherit;
 }
 
-/* A number is as big as the words beside it, and as closely set, wherever it stands: in a label, a legend or a tooltip. */
+/* A number is as big as the words beside it, and as closely set, in a label or a legend. A tooltip is one size throughout already. */
 .highcharts-data-label text .plus-chart-value,
 .highcharts-legend-item .plus-chart-value {
     font-size: inherit;

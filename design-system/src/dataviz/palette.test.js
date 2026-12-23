@@ -22,7 +22,7 @@ import {
     toneByRank,
 } from './palette';
 import { dsName } from '../../../scripts/lib/color/emit.mjs';
-import { contrastRatio, inkFor } from './colorMode';
+import { contrastRatio } from './colorMode';
 
 const semantic = readFileSync(resolve(__dirname, '../tokens/color/_semantic.scss'), 'utf8');
 const defined = new Set(semantic.match(/--[\w-]+(?=:)/g));
@@ -65,12 +65,8 @@ describe('the data-viz palette', () => {
         expect(rampStops(['--a', '--b', '--c'], (t) => t.toUpperCase())).toEqual([[0, '--A'], [0.5, '--B'], [1, '--C']]);
     });
 
-    it('picks the ink that reads best on a fill', () => {
-        const dark = 'rgb(44, 44, 43)';
-        const light = 'rgb(255, 255, 255)';
-        expect(inkFor('rgb(220, 235, 250)', [dark, light])).toBe(dark);
-        expect(inkFor('rgb(20, 60, 120)', [dark, light])).toBe(light);
-        expect(contrastRatio(light, 'rgb(0, 0, 0)')).toBeCloseTo(21, 5);
+    it('measures contrast between two computed colors', () => {
+        expect(contrastRatio('rgb(255, 255, 255)', 'rgb(0, 0, 0)')).toBeCloseTo(21, 5);
     });
 
     it('colors one series in the brand chart color and several in categorical order', () => {

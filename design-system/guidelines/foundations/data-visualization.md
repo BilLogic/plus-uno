@@ -105,7 +105,7 @@ better on the fill as painted, see-through marks included: `chartLabelInk.js`
 decides for every chart, so a chart sets no label color. A value axis under
 sideways bars prints a number about every 150px (`lyingValueAxis` in
 `chartTheme.js`). A chart drawn before its font arrives measures its text again
-and is laid out once more.
+and is laid out again once it does.
 
 ## States
 

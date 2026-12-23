@@ -37,15 +37,6 @@ export const contrastRatio = (a, b) => {
     return contrast(x, y);
 };
 
-/**
- * Of the inks given, the one that reads best on `fill`.
- *
- * @param {string} fill  an `rgb()` color
- * @param {string[]} inks  `rgb()` colors
- * @returns {string}
- */
-export const inkFor = (fill, inks) => inks.reduce((best, ink) => (contrastRatio(fill, ink) > contrastRatio(fill, best) ? ink : best));
-
 const modeKey = () => {
     if (typeof document === 'undefined') return '';
     const root = document.documentElement;

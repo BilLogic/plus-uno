@@ -54,7 +54,7 @@ export const labelInk = (spots, { inks, page }) => {
 const settled = (state) => (state === 'inactive' ? '' : state);
 
 /** Every point that draws a mark or a name: a flow chart keeps its nodes apart from its links. */
-const pointsOf = (series) => [...(series.points ?? []), ...(series.nodes ?? [])];
+export const pointsOf = (series) => [...(series.points ?? []), ...(series.nodes ?? [])];
 
 /**
  * The marks of a chart in paint order, each with the fill it is settling on: a
@@ -69,8 +69,10 @@ const marksOf = (chart, resolve) => {
         .filter((shape) => shape.isPointInFill && !shape.closest(NOT_A_MARK))
         .flatMap((shape) => {
             const point = points.get(shape);
-            const painted = point ? point.series.pointAttribs(point, settled(point.state)) : getComputedStyle(shape);
-            if (typeof painted.fill !== 'string' || painted.fill === 'none') return [];
+            const drawn = getComputedStyle(shape);
+            const painted = point ? point.series.pointAttribs(point, settled(point.state)) : drawn;
+            // A series turned off in the legend stays in the drawing, hidden.
+            if (drawn.visibility === 'hidden' || typeof painted.fill !== 'string' || painted.fill === 'none') return [];
             const opacity = Number(painted.opacity ?? 1) * Number(painted['fill-opacity'] ?? painted.fillOpacity ?? 1);
             const box = shape.getBoundingClientRect();
             const matrix = shape.getScreenCTM()?.inverse();
@@ -101,14 +103,14 @@ const spotsOf = ({ text: { element } }) => {
 };
 
 /**
- * Inks every name in a chart, or one point's.
+ * Inks the names of a chart's points, all of them unless some are given.
  *
  * @param {Highcharts.Chart} chart
- * @param {Highcharts.Point} [only]
+ * @param {Highcharts.Point[]} [points]
  */
-export const inkLabels = (chart, only) => {
+export const inkLabels = (chart, points) => {
     if (!chart.seriesGroup || !chart.container) return;
-    const names = (only ? [only] : chart.series.filter((series) => series.visible).flatMap(pointsOf))
+    const names = (points ?? chart.series.filter((series) => series.visible).flatMap(pointsOf))
         .flatMap((point) => point.dataLabels ?? [])
         // A label in a box of its own reads on the box, not on a mark.
         .filter((label) => label?.text && (label.options?.backgroundColor ?? 'none') === 'none');
@@ -127,14 +129,15 @@ export const inkLabels = (chart, only) => {
 };
 
 /*
- * The moments a name or the fill under it settles: a draw, the end of an
- * entrance or a layout that moves the marks after it, and a hovered or selected
- * point.
+ * The moments a name or the fill under it settles: a draw, a layout that prints
+ * its names after the draw (packed bubbles), the end of an entrance, and a
+ * hovered or selected point.
  */
-const reink = ({ chart }) => { if (chart?.hasRendered) inkLabels(chart); };
 Highcharts.addEvent(Highcharts.Chart, 'render', function onRender() { inkLabels(this); });
-Highcharts.addEvent(Highcharts.Series, 'afterDrawDataLabels', function onLabels() { reink(this); });
-Highcharts.addEvent(Highcharts.Series, 'afterAnimate', function onEntered() { reink(this); });
+Highcharts.addEvent(Highcharts.Series, 'afterDrawDataLabels', function onLabels() {
+    if (this.layout && this.chart.hasRendered) inkLabels(this.chart, pointsOf(this));
+});
+Highcharts.addEvent(Highcharts.Series, 'afterAnimate', function onEntered() { inkLabels(this.chart, pointsOf(this)); });
 Highcharts.addEvent(Highcharts.Point, 'afterSetState', function onState() {
-    if (this.state !== 'inactive' && this.dataLabels?.length) inkLabels(this.series.chart, this);
+    if (this.state !== 'inactive' && this.dataLabels?.length) inkLabels(this.series.chart, [this]);
 });

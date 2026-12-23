@@ -2,7 +2,7 @@ import React, { forwardRef, useCallback, useContext, useEffect, useImperativeHan
 import PropTypes from 'prop-types';
 import HighchartsReact from 'highcharts-react-official';
 import Highcharts from '@/dataviz/highchartsModules';
-import { inkLabels } from '@/dataviz/chartLabelInk';
+import { inkLabels, pointsOf } from '@/dataviz/chartLabelInk';
 import chartTheme, { CHART_ANIMATION_DURATION_MS, lyingValueAxis } from '@/dataviz/chartTheme';
 import { ChartMotionContext, chartEntrance, chartStateTransition, fadeChartElement } from '@/dataviz/chartMotion';
 import { useColorModeKey } from '@/dataviz/colorMode';
@@ -72,7 +72,7 @@ function remeasureText(chart) {
     chart.renderer.cacheKeys = [];
     chart.axes.forEach((axis) => axis.update({}, false));
     chart.series.forEach((series) => {
-        [...(series.points ?? []), ...(series.nodes ?? [])].flatMap((point) => point.dataLabels ?? []).forEach((label) => {
+        pointsOf(series).flatMap((point) => point.dataLabels ?? []).forEach((label) => {
             if (label?.text) Object.assign(label.text, { textStr: undefined, textCache: undefined });
         });
         series.isDirty = true;
@@ -110,7 +110,7 @@ function remeasureText(chart) {
  *   so its numbers are few and evenly spaced.
  * - **Names on marks:** inks each one for the fill under it (`chartLabelInk.js`),
  *   and again when the color mode changes.
- * - **A late font:** measures the text again and lays the chart out once more
+ * - **A late font:** measures the text again and lays the chart out again
  *   when a face of its own font arrives after it was drawn.
  * - **Opt-out:** preserves an explicit `animation: false` (such as Sparkline,
  *   or Donut when `animate` is false).
