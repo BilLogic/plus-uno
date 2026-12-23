@@ -22,11 +22,15 @@ export default {
 };
 
 const LONG = 'Lincoln Middle after-school program for grades six through eight';
+// Narrow frames, so the long text clips at a known width.
+const FRAME = '320px'; /* docs-literal: a test frame narrower than the text, which no layout token is */
+const NARROW = '240px'; /* docs-literal: a test frame narrower than the text, which no layout token is */
+const COLUMN = '160px'; /* docs-literal: a column narrower than its header, which no layout token is */
 
 const OpeningCard = () => {
     const [opened, setOpened] = useState(0);
     return (
-        <div style={{ inlineSize: 'var(--size-2000)' }}>
+        <div style={{ inlineSize: FRAME }}>
             <Card title="Session 12" onClick={() => setOpened((n) => n + 1)}>
                 <StatusTag>{LONG}</StatusTag>
             </Card>
@@ -58,10 +62,10 @@ export const CardStillOpensOnAMousePress = {
 /** 2. Clipped text already inside a control: a breadcrumb link, a sortable header. */
 export const NoButtonInsideAControl = {
     render: () => (
-        <div style={{ inlineSize: 'var(--size-2000)' }}>
+        <div style={{ inlineSize: FRAME }}>
             <Breadcrumb items={[{ text: 'Home', href: '#home' }, { text: LONG, href: '#program' }, { text: 'Session 12' }]} />
             <table>
-                <thead><tr><HeadCell label={LONG} isSortable sort="none" onSort={() => {}} width="var(--size-1000)" /></tr></thead>
+                <thead><tr><HeadCell label={LONG} isSortable sort="none" onSort={() => {}} width={COLUMN} /></tr></thead>
             </table>
         </div>
     ),
@@ -80,7 +84,7 @@ const Resizable = () => {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', alignItems: 'start' }}>
             <Button onClick={() => setWide((was) => !was)}>{wide ? 'Narrow' : 'Widen'}</Button>
-            <div style={{ inlineSize: wide ? '100%' : 'var(--size-1500)' }}>
+            <div style={{ inlineSize: wide ? '100%' : NARROW }}>
                 <Breadcrumb items={[{ text: 'Home', href: '#home' }, { text: LONG }]} />
             </div>
         </div>
@@ -113,8 +117,8 @@ export const FitsThenClippedKeepsFocus = {
 /** 4. A column's name and a cell's name are their text, clipped or not. */
 export const TableNamesAreOnlyTheirText = {
     render: () => (
-        <div style={{ inlineSize: 'var(--size-2000)' }}>
-            <StaticTable headers={[{ text: LONG, width: 'var(--size-1000)' }, 'Sessions']} rows={[[LONG, '54']]} />
+        <div style={{ inlineSize: FRAME }}>
+            <StaticTable headers={[{ text: LONG, width: COLUMN }, 'Sessions']} rows={[[LONG, '54']]} />
         </div>
     ),
     play: async ({ canvasElement }) => {
