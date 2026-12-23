@@ -40,12 +40,44 @@ export const focused = (page) => page.evaluate(() => {
 
 export const WORK = { initialStage: 'work-with-students' };
 
+/** Two presses of the mouse in one place, `gap` ms apart, as a fast or unsure hand makes them. */
+export const pressTwice = async (page, target, gap = 150) => {
+    await target.scrollIntoViewIfNeeded();
+    const box = await target.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (const clickCount of [1, 2]) {
+        await page.mouse.down({ clickCount });
+        await page.waitForTimeout(40);
+        await page.mouse.up({ clickCount });
+        if (clickCount === 1) await page.waitForTimeout(gap);
+    }
+};
+
+/** Slows the computer, then types at a steady pace whether or not the page keeps up, as a person does. */
+export const typeOnSlowComputer = async ({ page, context }, text, { slower, gap }) => {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: slower });
+    const sent = [];
+    for (const key of text) {
+        sent.push(cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', text: key, unmodifiedText: key, key }), cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key }));
+        await new Promise((resolve) => { setTimeout(resolve, gap); });
+    }
+    await Promise.all(sent);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await page.waitForTimeout(500);
+};
+
+/** A room of `n`, for the screens' real amounts. */
+export const roomOf = (n) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, name: `Student ${i} Ray`, firstName: `Student${i}`, initials: 'SR', goalStatus: 'To set' }));
+
 /** The things a tutor does on this screen, by the names they see. */
 const helpers = (page) => {
     const row = (name) => page.getByRole('button', { name: `Notes and goals, ${name}` });
     const popup = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: /^Close/ }) });
     return {
         row, popup,
+        button: (name) => page.getByRole('button', { name, exact: true }),
+        wait: (ms) => page.waitForTimeout(ms),
         noteField: page.getByRole('textbox', { name: 'Today’s note' }),
         open: async (name) => { await row(name).click(); await page.getByRole('textbox', { name: 'Today’s note' }).waitFor(); await page.waitForTimeout(350); },
         close: async () => { await page.getByRole('button', { name: 'Close', exact: true }).click(); await popup.waitFor({ state: 'detached' }); },
