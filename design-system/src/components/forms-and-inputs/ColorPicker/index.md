@@ -81,7 +81,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Field.** A button showing the color swatch, uppercase hex text, and a chevron.
+1. **Field.** A button showing the color swatch, uppercase hex text, and an angle.
 2. **Presets** (`presets`). A row or grid of color swatches shown at the top of the popup.
 3. **Custom color.** A button below the presets that reveals the custom color controls.
 4. **Area.** A two-dimensional surface for picking saturation and brightness.

@@ -8,6 +8,8 @@ Also asked as: key-value, details list.
 
 **Import:** `import { Facts } from '@/components';`
 
+**Governed by:** Read-only (`ds guide read-only`)
+
 **Source:** `design-system/src/components/text-and-data-display/Facts/Facts.jsx`
 
 **Stories:** `design-system/src/components/text-and-data-display/Facts/Facts.stories.jsx` — Overview, AlignsValues, LongValueWraps, NotAControl, Interactive

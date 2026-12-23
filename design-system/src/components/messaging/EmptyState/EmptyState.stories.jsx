@@ -179,7 +179,7 @@ InATable.play = async ({ canvasElement }) => {
 export const LoadFailure = () => (
     <EmptyState
         icon="circle-exclamation"
-        header="Couldn't load sessions"
+        header="Sessions didn't load"
         description="Check your connection and try again."
         primaryAction={<Button text="Try again" appearance="primary" />}
     />
@@ -187,7 +187,7 @@ export const LoadFailure = () => (
 
 LoadFailure.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('heading', { name: "Couldn't load sessions" }), 'header says what failed').toBeVisible();
+    await expect(canvas.getByRole('heading', { name: "Sessions didn't load" }), 'header says what failed').toBeVisible();
     await expect(canvas.getAllByRole('button').map((b) => b.textContent.trim()), 'Try again is the one action').toEqual(['Try again']);
     await expect(canvasElement.querySelector('.plus-empty-state__icon').getAttribute('aria-hidden'), 'icon is decorative').toBe('true');
 };
@@ -217,7 +217,7 @@ export const LoadFailureInATable = () => (
             <EmptyState
                 spacing="compact"
                 icon="circle-exclamation"
-                header="Couldn't load students"
+                header="Students didn't load"
                 description="Check your connection and try again."
                 primaryAction={<Button text="Try again" appearance="primary" spacing="compact" />}
             />

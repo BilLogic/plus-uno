@@ -37,7 +37,7 @@ Primitives hold raw ramps and stay hidden; bind only semantic tokens. Names read
 
 PLUS ships four modes: light and dark, each at standard and increased contrast. `auto` follows OS `prefers-color-scheme` and `prefers-contrast`.
 
-- **Dark mode** is not light inverted: raised and overlay surfaces step lighter as they rise, because shadows are subtle on dark grounds. Design in dark mode by choosing the same token; never map your own values.
+- **Dark mode** is not light inverted: raised and overlay surfaces step lighter as they rise, because shadows are subtle on dark grounds. Design in dark mode by choosing the same token; never map your own values. Layer tokens without a blend mode: a multiply turns black in dark. Bold neutral turns light in dark, so it is for controls; the ground of a picture takes an accent gray.
 - **Increased contrast** pushes text to 7:1 and borders, icons and the focus ring to 4.5:1. Tints, surfaces and the Blanket stay unchanged.
 - **In code**, set `data-color-mode` (`light`, `dark`, `auto`) and `data-contrast-mode` (`no-preference`, `more`, `auto`) on `<html>`. No attribute means light at standard contrast.
 - **In Figma**, set the frame mode to Light, Dark, Light IC or Dark IC.
@@ -85,7 +85,7 @@ A surface lifts by shadow, never by a different gray. Surface levels and shadows
 
 Hover and press step along the token's own ladder. Focus is always a ring, never a fill (Border). AI color tokens live on AI UI › Color.
 
-- **Rows, menu items and sidebar items** take `color/background/neutral/subtle/hovered` and `/pressed`.
+- **Rows, menu items and sidebar items** take `color/background/neutral/subtle/hovered` and `/pressed`. At rest `color/background/neutral/subtle` is transparent, so a shape that must show, such as a bar, takes an accent or neutral fill.
 - **Selected elements** take `color/background/selected` (`selected/hovered` and `/pressed` on interaction), paired with a second cue such as a check mark or border. Never use brand, link or focused tokens for selection. Keep selected and focused distinct: selected persists to show a current choice, focus shows where the keyboard is, and a selected item stays recognizable while hovered or pressed.
 - **Fields** take `color/background/input/hovered` with `color/border/input` on hover; on focus they keep their fill and add the focus ring.
 - **Icons** have no hovered or pressed color tokens; show interaction with a subtle neutral background behind the icon.
@@ -114,7 +114,7 @@ Every foreground token pairs with a ground that clears WCAG AA across all four m
 
 ## Data-viz color
 
-Charts use `--chart-*` tokens (`chartPalette` from `@/components`). Never reach for an accent hue or a UI role token to draw a series. Color is the one foundation with chart rules of its own; charts take spacing, radius, elevation, stroke, type, layers and motion from the same component tokens as the rest of the system.
+Charts use `--chart-*` tokens (`chartPalette` from `@/components`). Never reach for an accent hue or a UI role token to draw a series. This holds for strips, meters and dots drawn by hand too: a status mark takes `--chart-success`, `-warning` or `-danger`, never the ground of a text. Color is the one foundation with chart rules of its own; charts take spacing, radius, elevation, stroke, type, layers and motion from the same component tokens as the rest of the system.
 
 | Job | What it encodes | Tokens |
 | --- | --- | --- |
@@ -127,7 +127,9 @@ Charts use `--chart-*` tokens (`chartPalette` from `@/components`). Never reach 
 
 - Use five or six categories at most and group the rest into "Other".
 - Never mix categorical and status colors in one chart, and give every series or state a second cue (label, shape, pattern, icon or backing table).
-- Titles, axes, gridlines, tooltips and threshold lines wear text and border tokens, never a chart color.
+- Titles, axes, gridlines and tooltips wear text and border tokens, never a chart color. Words that are the marks, as in a word cloud, are text too: `--ds-text-brand`. A line that carries meaning, such as a link or a waterfall's step line, takes `--ds-border-bold`. The empty part of a bar or ring takes `--ds-background-neutral-hovered`.
+- A comparison or an earlier value takes `--chart-neutral`, beside `--chart-brand` for the value it leads to.
+- A legend lists each color once, beside the plot or under it when the chart is narrow. A chart with one color has none.
 
 ### Categorical order
 
@@ -153,14 +155,16 @@ Three rules govern this sequence:
 
 ### Separators, ramps, SMART subjects and hover
 
-- **Separators:** keep a gap or `--ds-border-inverse` line where marks touch (stacked bars, histogram bins, waterfall steps). Lightness alternation identifies the series; the separator marks the boundary.
+- **Separators:** keep a gap or `--ds-border-inverse` line where marks touch or cross (stacked bars, treemap tiles, a dot on a bar). Lightness alternation identifies the series; the separator marks the boundary.
 - **Sequential and diverging ramps:** sequential runs `--ds-background-accent-<hue>-subtler` through `--chart-<hue>-bold`, `-bolder` and `-boldest` (strongest tone = largest value). Diverging runs two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green).
 - **SMART subjects:** each subject uses the emphasis that keeps S-M-A-R-T neighbors apart: social-emotional orange (`bold`), mastering content teal (`boldest`), advocacy lime (`bold`), relationship magenta (`boldest`), technology tools brown (`bold`). Label directly or keep the legend beside the chart.
-- **Labels and hover:** place labels beside marks; when a label must sit on a fill (heatmap cell, stacked segment), use `--ds-text` or `--ds-text-inverse`. Hovered marks take their `-hovered` token, and unselected series fade with `--ds-opacity-disabled`.
+- **Labels:** place labels beside marks. A name that must sit on a fill (heatmap cell, stacked segment) is pure white or near-black, whichever reads better on the color as painted; `textInks()` holds the pair and the chart picks. Right: white on brown. Wrong: `--ds-text` on every fill.
 
 ## Chart order, targets and ranges
 
 Sort categories from most to least (an ordinal set such as grades takes one hue ramp), put the strongest tone on the largest value, and mark targets and ranges without shading bands or repeating tooltip numbers beside the bar.
+
+Answers that are states are the exception: each keeps one status color, whatever its count, so two equal counts never look alike. Right: "On track" is success and "Needs support" is warning every week. Wrong: the most common answer is always the darkest.
 
 ### Sort biggest first and darken with the value
 
@@ -171,7 +175,7 @@ Don't: Grades in any order, one tone; the eye has to read every number to find t
 
 ### Mark the target with a tick and the range with an outline
 
-Attendance for one class against a 90% target.
+Attendance for one class against a 90% target. The tick is `--chart-success` with a 2 px edge in the surface color, so it shows on the bar as well as beside it.
 
 Do: A green tick at 90 and a green outline on the track.
 Don't: A shaded band and a value beside the bar; the band hides the bar's own end and the text repeats the tooltip.

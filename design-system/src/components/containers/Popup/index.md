@@ -139,6 +139,8 @@ When a list applies, and the words Clear and Reset filters: Filtering.
 
 **Checked:** Review
 
+A Popup never opens by itself, where it could cover what the person hasn't answered. With `manual`, your code also closes it on Escape and on an outside press.
+
 ```jsx
 // A click away and Escape both close it — `rootClose` defaults to true for
 // every trigger but `manual`.
@@ -331,7 +333,7 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | Token | Value | Used for |
 | --- | --- | --- |
 | `--popup-min-width`, `--popup-max-width` | 160, 320 | The auto range. |
-| `--popup-offset`, `--popup-gap-screen` | 4, 8 | Below the trigger; from the screen edge. |
+| `--popup-offset`, `--popup-gap-screen` | 4, 8 | Below the trigger; from the screen edge. A layer opened from a field that keeps focus starts at least 8 away, clear of the field's ring. |
 | `--popup-pad`, `--popup-radius` | 16, 12 | The layer's pad and its corner radius (12, `--popup-radius`). |
 | `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height. |
 | `--ds-surface-overlay`, `--ds-shadow-overlay` | pair | The layer's fill and its one edge, the shadow's ring. |

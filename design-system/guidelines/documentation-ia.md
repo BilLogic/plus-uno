@@ -98,7 +98,7 @@ A block with nothing to show prints a gap row ("No states declared") rather than
 
 ### Adding a Screen state
 
-1. Export the state as a story of the states file beside the Screen, in `design-system/src/screens/<area>/<screen>/`. That file's title is the Screen page's title, and its meta tags are `['!dev', '!autodocs']`. Every export is a state, except a story tagged `!dev` or `test`, which is a test and stays out of the picker. A state a Flow step names carries neither tag.
+1. Export the state as a story of the states file beside the Screen, in `design-system/src/screens/<area>/<screen>/`. That file's title is the Screen page's title, and its meta tags are `['!dev', '!autodocs']`. Every export is a state, except a story tagged `!dev` or `test`, which is a test and stays out of the picker. A state a Flow step names carries neither tag. A Screen that loads data has at least Default, Empty, Loading and Error; its records come from the area's shared fixtures, so one person or session reads the same on every page.
 2. A Screen page that passes `stateKeys` offers only those states; add the new key there.
 3. The Screen's `*_STATES_PREFIX` constant (`SESSIONS_STATES_PREFIX`) is the Storybook id of the Screen page (`screens-toolkit-sessions-overview`); the Flow steps read it.
 4. Run the same generate and `check:flow-drift` commands as for a Flow.

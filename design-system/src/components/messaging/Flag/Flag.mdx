@@ -268,7 +268,7 @@ A bold flag competes with the page; routine news stays quiet and can be cleared.
 A title names the event; the description gives the next step.
 
 <DoDontPair
-    doExample={<Flag appearance="error" defaultExpanded title="Couldn't reschedule" actions={[{ text: 'Pick a time' }]}>Pick another time and try again.</Flag>}
+    doExample={<Flag appearance="error" defaultExpanded title="The session didn't move" actions={[{ text: 'Pick a time' }]}>Pick another time and try again.</Flag>}
     doCaption="Event in the title, next step below."
     dontExample={<Flag appearance="error" title="Error" />}
     dontCaption="A bare title with no next step."
@@ -282,9 +282,9 @@ retry without leaving what they are doing. A failure to load a view is not a
 flag: it takes the view's `EmptyState`.
 
 <DoDontPair
-    doExample={<Flag appearance="error" defaultExpanded title="Couldn't sync notes" actions={[{ text: 'Try again' }]}>Your latest changes are saved on this device only.</Flag>}
+    doExample={<Flag appearance="error" defaultExpanded title="Notes didn't sync" actions={[{ text: 'Try again' }]}>Your latest changes are saved on this device only.</Flag>}
     doCaption="Error flag with Try again; it stays until the action resolves it."
-    dontExample={<Flag appearance="error" title="Couldn't sync notes" />}
+    dontExample={<Flag appearance="error" title="Notes didn't sync" />}
     dontCaption="A failure with no next action."
 />
 
@@ -294,9 +294,9 @@ The user can dismiss a flag before reading it, and that takes the only copy
 with it. A rejected form submit stays on the form, in a danger `SectionMessage`
 at the top with an error on each field.
 
-### Turn off Flag autohide for anything the user might need to re-read.
+### Turn off Flag autohide only when the person must act.
 
-With `autohide={false}`, or `delay={0}`, a default flag waits for its ×.
+With `autohide={false}`, or `delay={0}`, a default flag waits for its ×, over whatever is under it. Something to read again belongs on the page or in the Inbox. See [Notifications](?path=/docs/patterns-notifications--docs).
 
 ### Do not mix dismissible and non-dismissible flags in one stack.
 

@@ -10,9 +10,9 @@ summary: Message anatomy, type to component, and how to write each type
 
 ## Anatomy
 
-Every message has three parts.
+Every message, card notice and Inbox update has three parts. Names, counts and scope come from what was acted on, never typed in.
 
-1. **Title.** What happened, in 2 to 5 words.
+1. **Title.** What happened, in 2 to 5 words; a date goes in the body.
 2. **Body.** Why, and what it means for the reader, in 1 or 2 sentences.
 3. **Action.** A verb that says what the button does.
 
@@ -31,7 +31,7 @@ Props and variants come from each component's own file.
 
 ## Writing each type
 
-- **Error: reassure, then fix.** Say what broke, what is safe, and the next step.
+- **Error: reassure, then fix.** Say what didn't happen, what is safe, and the next step. "Sessions didn't load", in every place that can fail.
   - Do: "Notes didn't save" · "Your connection dropped. Your draft is safe on this device." · Try again
   - Don't: "Notes didn't save" · "Something went wrong. Try again."
 - **Warning: name who it affects.** Say what happens to other people, then name both buttons.

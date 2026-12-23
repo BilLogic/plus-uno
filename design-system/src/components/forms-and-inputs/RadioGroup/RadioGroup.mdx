@@ -413,11 +413,11 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
 
 ### Use `reveal` instead of a separate conditional field.
 
-When choosing one option should show an extra field, such as "Other, please specify", pass that field as the option's `reveal` rather than rendering it outside the group. It stays scoped to the option that triggers it and disappears when another option is chosen.
+When choosing one option should show an extra field, such as "Other, please specify", pass that field as the option's `reveal`. It opens under the option and goes when another is chosen. In an `inline` group the option is too narrow for a field, so put the field under the group, at full width.
 
 ### Let a `RadioGroup` legend and options longer than their line wrap.
 
-The group grows by lines and nothing in it is clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The group grows by lines and nothing in it is clipped. In a scale the numbers stay on one row, and the words at its ends wrap. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 

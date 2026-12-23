@@ -95,7 +95,7 @@ export const LoadFailure = ({ onRetry, padded = true }) => {
                 <EmptyState
                     spacing="compact"
                     icon="triangle-exclamation"
-                    header="Couldn't load this week's sessions"
+                    header="This week's sessions didn't load"
                     description="Check your connection and try again."
                     primaryAction={<Button text="Try again" appearance="default" onClick={handleRetry} />}
                 />
@@ -140,7 +140,7 @@ export const BackgroundJob = ({ padded = true }) => {
                 ) : (
                     <Flag
                         appearance="error"
-                        title="Couldn't save your session note"
+                        title="Your session note didn't save"
                         defaultExpanded
                         open={show}
                         actions={[{ text: 'Try again', onClick: () => setSaved(true) }]}

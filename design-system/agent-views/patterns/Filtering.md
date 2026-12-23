@@ -130,7 +130,7 @@ Don't: The filters squeezed in beside the views.
 
 **Checked:** Automatic
 
-A FilterButton's count, the Filter icon button's count on the selected fill, or a count beside each category in a side. No separate count tag, and no row of tags under the bar.
+A FilterButton's count, the Filter icon button's count on the selected fill, or a count beside each category in a side. No separate count tag, and no row of tags under the bar. The scope a page opens with is not a filter: its control is unlit, with no count and no Reset filters.
 
 Do: The count on the Filter icon button, on the selected fill.
 Don't: A row of tags under the bar, repeating what is on.

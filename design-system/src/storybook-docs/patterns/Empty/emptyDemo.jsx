@@ -65,8 +65,8 @@ const COPY = {
     },
     cant: {
         icon: 'triangle-exclamation',
-        header: "Couldn't load students",
-        description: 'Something went wrong on our side. Try again in a moment.',
+        header: "Students didn't load",
+        description: 'The problem is on our side. Try again in a moment.',
         actionLabel: 'Try again',
         appearance: 'primary',
     },

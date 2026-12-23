@@ -106,7 +106,7 @@ Use Overflow when a value may exceed its space. Choose by element so it behaves 
 <tr><td>Field error, Section message, Flag, Banner, Tooltip</td><td>Wrap</td><td>Always visible</td></tr>
 <tr><td>Column header</td><td>One line; the column fits its label</td><td>A short label carries its full name in a Tooltip</td></tr>
 <tr><td>Table cell</td><td>Truncate at the end, one line</td><td>Tooltip on hover and focus when clipped</td></tr>
-<tr><td>Tag (180), Status tag (200)</td><td>Truncate at the end</td><td>Tooltip when clipped; the tag becomes focusable</td></tr>
+<tr><td>Tag (180), Status tag (200), or its container's edge if that comes first</td><td>Truncate at the end</td><td>Tooltip when clipped; the tag becomes focusable</td></tr>
 <tr><td>Tags in a group</td><td>Fold into +n</td><td>The +n menu lists the hidden tags</td></tr>
 <tr><td>A table</td><td>Page</td><td>The range and the pager in the footer</td></tr>
 <tr><td>Tab label</td><td>Truncate at the end; with more tabs than fit, fold the rest into More</td><td>Tooltip when clipped; the More menu lists the hidden tabs by name</td></tr>
@@ -196,7 +196,7 @@ The Tooltip opens on hover and on focus, and the clipped element becomes a tab s
 
 <RuleTag kind="review" />
 
-A field that grows adds a whole line or a whole tag row and never a blank one: the room under the last row is the room above the first. Past its maximum height, three tag rows for a Tag input, the field scrolls inside itself and the page never moves. No field grows sideways, and none makes its well scroll sideways.
+A field that grows adds a whole line or a whole tag row and never a blank one: the room under the last row is the room above the first. Past its maximum height, three tag rows for a Tag input, the field scrolls inside itself and the page never moves. Its padding is inside the part that scrolls, so text runs to the edge of the box and is never cut short of it. No field grows sideways, and none makes its well scroll sideways.
 
 ### Reach the full value of a clipped field through focus or a Tooltip.
 
