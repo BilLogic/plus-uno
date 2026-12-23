@@ -14,7 +14,7 @@ import CloseButton from '@/components/buttons/CloseButton';
 import ProgressBar from '@/components/progress-and-loading/ProgressBar';
 import Button from '@/components/buttons/Button';
 import IconButton from '@/components/buttons/IconButton/IconButton';
-import { MESSAGE_APPEARANCE_ICONS } from '../messageAppearance';
+import { MESSAGE_APPEARANCE_ICONS, MESSAGE_ICON_STYLE } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';
 import { modeFor } from '@/sound';
 import { playMoment } from '@/sound/moments';
@@ -402,7 +402,7 @@ const FlagSurface = ({
                   * carries the meaning.
                   */}
                 {bold || !icon
-                    ? <Icon name={glyph} />
+                    ? <Icon name={glyph} iconStyle={MESSAGE_ICON_STYLE} />
                     : (typeof icon === 'string' ? <Icon name={icon} /> : icon)}
             </div>
             <div className="plus-flag-content">
