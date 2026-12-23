@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
+import { expectSelectedDisabled } from '@/storybook-docs/lib/button-states.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import Toggle from '../Toggle/Toggle';
 import ToggleGroup from './ToggleGroup';
@@ -74,6 +75,7 @@ export const Disabled = {
     play: async ({ canvasElement }) => {
         for (const toggle of within(canvasElement).getAllByRole('button')) await expect(toggle).toHaveAttribute('aria-disabled', 'true');
         await expect(pressed(canvasElement)).toEqual(['About right']);
+        await expectSelectedDisabled(canvasElement, named(canvasElement, 'About right'), 'About right');
     },
 };
 

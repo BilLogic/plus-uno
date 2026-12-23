@@ -1,7 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
+import { expectFocusRing, expectHovered, expectNoEdge, expectPressed, expectSelectedDisabled } from '@/storybook-docs/lib/button-states.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { LONG_SENTENCE, expectInsideWell } from '../../_internal/overflowPlays';
 import Toggle, { TOGGLE_APPEARANCES, TOGGLE_SPACINGS } from './Toggle';
@@ -104,11 +104,19 @@ export const Disabled = {
         <div style={row}>
             <Toggle text="Pin" disabled />
             <Toggle text="Pinned note" disabled defaultPressed />
+            <Toggle text="Bold" appearance="subtle" spacing="compact" disabled />
+            <Toggle text="Italic" appearance="subtle" spacing="compact" disabled defaultPressed />
         </div>
     ),
     play: async ({ canvasElement }) => {
-        await expect(toggle(canvasElement, 'Pin')).toBeDisabled();
-        await expect(toggle(canvasElement, 'Pinned note')).toHaveAttribute('aria-pressed', 'true');
+        for (const name of ['Pin', 'Bold']) {
+            await expect(toggle(canvasElement, name)).toBeDisabled();
+            await expectNoEdge(toggle(canvasElement, name), name);
+        }
+        for (const name of ['Pinned note', 'Italic']) {
+            await expect(toggle(canvasElement, name)).toHaveAttribute('aria-pressed', 'true');
+            await expectSelectedDisabled(canvasElement, toggle(canvasElement, name), name);
+        }
     },
 };
 
