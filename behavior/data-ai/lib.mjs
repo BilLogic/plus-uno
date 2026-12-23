@@ -103,7 +103,13 @@ export const failure = async (id, title, attempt, { tries = Number(process.env.T
     const seen = [];
     try {
         for (let i = 0; i < tries; i += 1) {
-            seen.push(await attempt(kit));
+            try {
+                seen.push(await attempt(kit));
+            } catch (error) {
+                console.log(`BROKEN  ${id}  ${title}\n       The script itself stopped: ${error.message.split('\n')[0]}`);
+                process.exitCode = 2;
+                return;
+            }
             await Promise.all(kit.browser.contexts().map((c) => c.close()));
         }
     } finally {
