@@ -47,7 +47,7 @@ export const launch = () => chromium.launch({
  * Opens one probe story.
  * @param {{ width?, height?, touch?, probe?, reduced? }} options `probe` is what the story reads from `window.probe`
  */
-export const open = async (browser, url, story, { width = 1440, height = 900, touch = false, probe = {}, reduced = false } = {}) => {
+export const open = async (browser, url, story, { prefix = 'probe', width = 1440, height = 900, touch = false, probe = {}, reduced = false } = {}) => {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: reduced ? 'reduce' : 'no-preference', permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
@@ -55,7 +55,7 @@ export const open = async (browser, url, story, { width = 1440, height = 900, to
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && page.logs.push(`${m.type()}: ${m.text()}`));
     page.on('pageerror', (e) => page.logs.push(`pageerror: ${e.message}`));
     await page.addInitScript((p) => { window.probe = p; }, probe);
-    await page.goto(`${url}/iframe.html?viewMode=story&id=probe--${story}`);
+    await page.goto(`${url}/iframe.html?viewMode=story&id=${prefix}--${story}`);
     await page.locator('#storybook-root button').first().waitFor({ timeout: 10000 });
     await page.waitForTimeout(400);
     return page;
@@ -70,8 +70,46 @@ export const focus = (page) => page.evaluate(() => {
 });
 
 export const calls = (page, name) => page.evaluate((n) => window.calls.filter((c) => !n || c.name === n), name);
-export const flags = (page) => page.locator('[data-testid="take-fill-in-flags"] [role="alert"], [data-testid="take-fill-in-flags"] [role="status"], [data-testid="take-fill-in-flags"] .plus-flag').allInnerTexts();
+export const flags = async (page) => (await page.locator('[data-testid="take-fill-in-flags"]').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+export const wait = (page, ms) => page.waitForTimeout(ms);
 export const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
+
+export const FILL_IN = 'Take session, Lincoln Middle, Fri, Nov 20';
+export const NEXT_FILL_IN = 'Take session, Roosevelt Middle, Wed, Nov 25';
+export const MONDAY = 'More actions, Westview K-8, Mon, Nov 23';
+
+/** A row of the Schedule's list, as text. */
+export const row = async (page, text) => (await page.locator('[data-testid="sessions-schedule"] tbody tr', { hasText: text }).first().innerText()).replace(/\s+/g, ' ').trim();
+
+/** An area in the Sidebar. */
+export const nav = (page, name) => page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name }).first();
+
+/** Calls a session off from its row, with a reason. */
+export const callOff = async (page, { row: label = MONDAY, beforeSend, clicks = 1 } = {}) => {
+    await button(page, label).click();
+    await wait(page, 300);
+    await page.getByRole('menuitem', { name: 'Call off this session' }).click();
+    await wait(page, 500);
+    await page.getByRole('combobox', { name: /Reason/ }).click();
+    await wait(page, 250);
+    await page.getByRole('option', { name: 'Illness' }).click();
+    await wait(page, 200);
+    await beforeSend?.();
+    await wait(page, 200);
+    const send = page.getByRole('dialog').getByRole('button', { name: 'Call off session' });
+    // Gone or off counts as "not sent": the check says what the person saw.
+    if (!(await send.isEnabled({ timeout: 1000 }).catch(() => false))) return;
+    await send.click({ clickCount: clicks, delay: 30 });
+    await wait(page, 700);
+};
+
+/** One step from an agent. Resolves with what the agent hears. */
+export const act = (page, step) => page.evaluate((s) => window.agent.act({ steps: [s] }), step);
+/** Presses Allow if the agent's step asks a person, then resolves with what the agent hears. */
+export const allow = async (page, reply) => {
+    await button(page, 'Allow').click({ timeout: 1200 }).catch(() => {});
+    return reply;
+};
 
 export const expect = (ok, message) => { if (!ok) throw new Failure(message); };
 /** What the person got instead of what they should get. Anything else thrown is a broken script. */

@@ -6,7 +6,7 @@ import HomePage from '@/flows/home/HomePage.jsx';
 import AppFlow from '@/flows/app/AppFlow.jsx';
 import ToDoSection from '@/flows/home/ToDoSection.jsx';
 import TodayCard from '@/flows/home/TodayCard.jsx';
-import { SESSIONS_DEFAULT_NOW, TUTOR } from '@/flows/toolkit/fixtures.js';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TUTOR } from '@/flows/toolkit/fixtures.js';
 import * as home from '@/flows/home/fixtures.js';
 import * as todayCards from '@/screens/home/home/TodayCard.stories.jsx';
 import { JOURNEY_ASSIGNED, JOURNEY_LESSONS } from '@/flows/training/lessons/fixtures.js';
@@ -18,8 +18,11 @@ import { JOURNEY_ASSIGNED, JOURNEY_LESSONS } from '@/flows/training/lessons/fixt
  * A script sets `window.probe` before the page loads:
  *   props    props for the screen
  *   replies  per callback, how the "server" answers: { ms, fail }
+ *   calendar Calendar sync's own two calls: { copyMs: [first, second…], copyFails, appleMs, appleOpens }
  * and reads `window.calls`, every callback in order. `window.setProps` changes
- * props later, the way another person's change would arrive.
+ * props later, the way another person's change would arrive, and
+ * `window.SESSIONS_PAGE` is the data Sessions reads, for a row that another
+ * tutor takes while it is on screen (change it, then call `setProps({})`).
  */
 const HANDLERS = {
     sessions: ['onTakeSession', 'onUndoTake', 'onSignUp', 'onSlotFilled', 'onAddToCalendar', 'onCallOff', 'onWithdrawCallOff', 'onOpenSession', 'onStartReflection', 'onUpload', 'onOpenReflection', 'onInbox'],
@@ -39,9 +42,30 @@ const handlersOf = (kind) => Object.fromEntries((HANDLERS[kind] ?? []).map((name
     });
 }]));
 
+window.SESSIONS_PAGE = SESSIONS_PAGE;
+
+const wait = (ms = 0) => new Promise((resolve) => { setTimeout(resolve, ms); });
+const calendarSync = () => {
+    const probe = window.probe?.calendar;
+    if (!probe) return undefined;
+    const times = [...(probe.copyMs ?? [])];
+    return {
+        copy: async () => {
+            calls.push({ name: 'copy' });
+            await wait(times.shift());
+            if (probe.copyFails) throw new Error('Clipboard refused');
+        },
+        openApple: async () => {
+            calls.push({ name: 'openApple' });
+            await wait(probe.appleMs);
+            return Boolean(probe.appleOpens);
+        },
+    };
+};
+
 const Live = ({ Part, kind, base }) => {
     const [props, setProps] = useState(() => ({ ...base, ...window.probe?.props }));
-    const [handlers] = useState(() => handlersOf(kind));
+    const [handlers] = useState(() => ({ ...handlersOf(kind), ...(kind === 'sessions' && window.probe?.calendar ? { calendarSync: calendarSync() } : {}) }));
     window.setProps = (next) => setProps((now) => ({ ...now, ...next }));
     return <div style={{ blockSize: '100vh' }}><Part {...handlers} {...props} /></div>;
 };
@@ -57,5 +81,6 @@ export const HomeLead = story(HomePage, 'home', { now: home.LEAD_DEFAULT_NOW, se
 export const HomeNotice = story(HomePage, 'home', { now: home.DEFAULT_NOW, session: home.HOME_SESSION_DEFAULT, account: TUTOR, notice: 'fillin' });
 export const HomeCertificate = story(HomePage, 'home', { now: home.DEFAULT_NOW, session: home.HOME_SESSION_DEFAULT, account: TUTOR, todoItems: home.CERTIFICATE_EARNED_TODO_ITEMS });
 export const App = story(AppFlow, 'app', { initialSignedIn: true, lessons: JOURNEY_LESSONS, assigned: JOURNEY_ASSIGNED, reflectionsState: 'owed', inboxCount: 3 });
+export const AppTwoSessions = story(AppFlow, 'app', { initialSignedIn: true, homeSession: todayCards.TwoSessionsToday.args.session, now: todayCards.TwoSessionsToday.args.now ?? home.DEFAULT_NOW });
 export const ToDo = story(ToDoSection, 'home');
 export const TwoSessions = story(TodayCard, 'home', todayCards.TwoSessionsToday.args);
