@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { announce } from '@ui-sdk/core';
 import {
-    count, FAILURES, isOpen, newsOf, plural, readPlan, resultOf, routineValue, routineWords, titleOf, undoAllLabelOf, undoneText, unseen, valueIn, viewOf,
+    count, FAILURES, isOpen, isUndoDue, leftOutText, newsOf, plural, readPlan, resultOf, routineValue, routineWords, titleOf, undoAllLabelOf, undoneText, unseen, valueIn, viewOf,
 } from './agentReviewPlan';
 import { assistantName } from './assistantName';
 import { hasDraft, isFocusNowhere, isPersonBusy, oncePersonIsFree, watchTyping } from './personBusy';
@@ -39,7 +39,8 @@ const watched = (change, fields) => fields[change.field].watches ?? [change.fiel
  * Brings each change up to what the page holds now. An open one goes out of
  * date when its value changed, and goes when its record left the page. A kept
  * one is left out of Undo once the page holds something else. An Undo counts as
- * done once it was sent and the page shows the old value.
+ * done once it was sent and the page shows the old value, and one still waiting
+ * for its save goes when its record left.
  */
 const compare = (changes, { records, subjects, fields }) => {
     let differs = false;
@@ -53,6 +54,7 @@ const compare = (changes, { records, subjects, fields }) => {
             // A save that failed may show its value for a moment longer.
             return change.isRollingBack && value === change.to ? change : put({ state: 'outdated' });
         }
+        if (isUndoDue(change) && !subjects.some(({ id }) => id === change.record)) return put({ state: 'gone' });
         const now = pick(record, watched(change, fields));
         const isNew = change.after && same(change.after, now);
         if (change.state === 'undoing' || (change.state === 'restored' && !change.isDone)) {
@@ -74,6 +76,13 @@ const compare = (changes, { records, subjects, fields }) => {
 
 /** Whether the last review saved something that Undo can still put back. */
 const canUndo = (plan) => Boolean(plan) && !plan.isUndone && !plan.changes.some(isOpen) && plan.changes.some((change) => change.state === 'kept' && !change.isEdited);
+
+/** What a review that has been undone, all or in part, says of itself. An Undo that failed leaves the rest of them on their way. */
+const undoNewsOf = (plan) => {
+    if (!plan || plan.changes.some(isOpen)) return '';
+    if (plan.isUndone) return undoneText(plan.changes);
+    return count(plan.changes, 'undoing') + count(plan.changes, 'restored') > 0 ? resultOf(plan.changes) : '';
+};
 
 /**
  * Lets a person review several of an agent's changes together. Give the result
@@ -112,6 +121,13 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     const sending = useRef(new Map());
     // Saves that failed with no review left to put them back in.
     const [lost, setLost] = useState([]);
+    // The names a plan opened without, since a save of theirs hangs. The agent reads them until its next plan.
+    const [leftOut, setLeftOut] = useState([]);
+    const [, redraw] = useReducer((times) => times + 1, 0);
+    /** Shows the Flag about saves that hang again, after a person closed it. */
+    const remind = useCallback((saves) => {
+        setLost((all) => [...all, ...saves.map(({ late }) => late).filter((late) => !all.includes(late))]);
+    }, []);
     const isHanging = (change) => [...sending.current.values()].some((each) => each.late && each.change.record === change.record);
     // The Frame's Panel around the list, which `AgentReviewStatus` fills in; null outside a Frame.
     const panelRef = useRef(null);
@@ -160,6 +176,9 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     const catching = useRef(null);
     useEffect(() => () => { clearTimeout(settling.current); waiting.current?.stop(); catching.current?.(); sending.current.forEach(({ timer }) => clearTimeout(timer)); }, []);
 
+    // How far an Undo has come, as last said.
+    const undoSaid = useRef('');
+
     /**
      * Draws where the plan stands, and says `say`, what is new and how many are left.
      * `press` is a person's own, with the change it was on. It moves focus to the next
@@ -177,17 +196,19 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         setPlan(next);
         if (!next) goTo.current = { id: was.view === 'list' ? 'panel' : 'page', onlyIfLost: true };
         else if (press || say || news || isNew) {
-            if (isNew) announce(`${plural(left.length)} from ${assistant} to check. Nothing is saved yet.`);
-            else if (!next.isUndone) announce([news, say, left.length ? `${left.length} left.` : resultOf(next.changes)].filter(Boolean).join(' '));
+            if (isNew) announce([`${plural(left.length)} from ${assistant} to check. Nothing is saved yet.`, say].filter(Boolean).join(' '));
+            else if (!next.isUndone) {
+                undoSaid.current = undoNewsOf(next);
+                announce([news, say, left.length ? `${left.length} left.` : resultOf(next.changes)].filter(Boolean).join(' '));
+            }
             const at = next.changes.findIndex((change) => change.id === press?.from);
             const to = left.find((change) => next.changes.indexOf(change) > at) ?? left[0];
             goTo.current = { id: to?.id ?? 'result', onlyIfLost: !press };
         }
     }, [assistant]);
 
-    // How far an Undo has come, said once it holds still: on most pages it is done as soon as it is pressed.
-    const undoSaid = useRef('');
-    const undoNews = plan?.isUndone ? undoneText(plan.changes) : '';
+    // Said once it holds still: on most pages an Undo is done as soon as it is pressed.
+    const undoNews = undoNewsOf(plan);
     useEffect(() => {
         const timer = setTimeout(() => {
             if (undoNews && undoNews !== undoSaid.current) announce(undoNews);
@@ -209,16 +230,22 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     /** Opens a plan, checked against the page as it is now. */
     const show = useCallback((next) => {
         // A second save of a record whose first one hangs could overtake it.
+        const offered = compare(next.changes, latest.current).filter(isOpen);
         const changes = compare(next.changes, latest.current).filter((change) => !isHanging(change));
+        const names = offered.filter(isHanging).map(({ name }) => name);
+        const say = leftOutText(names);
+        setLeftOut(names);
+        // The Flag about those saves says it too, though the person may have closed it.
+        if (say) remind([...sending.current.values()].filter(({ late, change }) => late && names.includes(change.name)));
         waiting.current = null;
         setIsWaiting(false);
         if (!changes.some(isOpen)) {
-            announce(`The changes from ${assistant} no longer apply. Nothing was saved.`);
+            announce(say || `The changes from ${assistant} no longer apply. Nothing was saved.`);
             return;
         }
         truth.current = { id: {}, changes, view: viewNow(changes), takesFocus: isFocusNowhere() };
-        draw();
-    }, [assistant, draw, viewNow]);
+        draw({ say });
+    }, [assistant, draw, viewNow, remind]);
 
     const actions = useMemo(() => {
         const now = () => latest.current;
@@ -255,7 +282,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 // Someone has set another value since, which is what the page keeps.
                 const { isReplaced = false } = compare([current], now())[0];
                 if (!truth.current?.changes.some((each) => each.id === id)) { if (!isReplaced) setLost((all) => [...all, { verb, name }]); }
-                else if (verb === 'save') settle(id, isReplaced ? { state: 'outdated' } : { state: 'open', hasFailed: true, isEdited: false, isRollingBack: true });
+                else if (verb === 'save') settle(id, isReplaced ? { state: 'outdated' } : { state: isHere(current) ? 'open' : 'gone', hasFailed: true, isEdited: false, isRollingBack: true });
                 else settle(id, { state: 'kept', hasUndoFailed: !isReplaced, isEdited: isReplaced, isReplaced, hasLanded: false });
             };
             const entry = { change, isUndoWaiting: false };
@@ -272,11 +299,11 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         };
         /** Puts one value back, unless it was edited or its record left since. */
         const undoOne = (change) => {
-            if (!isHere(change)) settle(change.id, { state: 'gone' });
+            if (change.state === 'gone' || !isHere(change)) settle(change.id, { state: 'gone' });
             else if (change.isEdited) settle(change.id, { state: 'kept', isEdited: true });
             else {
                 settle(change.id, { isSent: true });
-                send('undo', change, { ...now().records[change.record], ...change.before });
+                send('undo', { ...change, isSent: true }, { ...now().records[change.record], ...change.before });
             }
         };
 
@@ -336,9 +363,9 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                     // Its save failed before they saw that, so the old value is already there.
                     if (isOpen(change) && !isOpen(drawn.current.changes[index])) return { ...change, state: 'undoing', isSent: true, isAnswered: true };
                     if (change.state !== 'kept') return change;
-                    undos.push(change);
-                    if (change.isEdited) return change;
-                    return { ...change, state: isHere(change) ? 'undoing' : 'gone', isSent: false, isAnswered: false, isDone: false, hasUndoFailed: false };
+                    const undo = change.isEdited ? change : { ...change, state: isHere(change) ? 'undoing' : 'gone', isSent: false, isAnswered: false, isDone: false, hasUndoFailed: false };
+                    undos.push(undo);
+                    return undo;
                 });
                 put(changes, { isUndone: !changes.some(isOpen) });
                 draw({ press: {} });
@@ -347,6 +374,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                     if (saving) Object.assign(saving, { change, isUndoWaiting: true });
                     else undoOne(change);
                 });
+                remind([...sending.current.values()].filter(({ late, change }) => late && isUndoDue(change)));
             },
             /** Clears the failures that came after a review had closed. */
             dismissLost: () => setLost((all) => all.filter(({ verb }) => verb === 'late')),
@@ -360,6 +388,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 const next = readPlan(given, now());
                 const hanging = next.changes.filter(isHanging);
                 if (hanging.length) throw new Error(`An earlier save has not finished for ${hanging.map(({ name }) => name).join(', ')}. Leave them out.`);
+                setLeftOut([]);
                 // An Undo that fails in the meantime is theirs to try again first.
                 const isBusy = () => canUndo(truth.current) || canUndo(drawn.current) || [...sending.current.values()].some(({ late }) => !late) || isBusyFor(viewNow((waiting.current ?? next).changes));
                 if (isBusy()) {
@@ -371,13 +400,18 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 return `The person is reviewing ${plural(next.changes.length)}. Nothing is saved until they keep it.`;
             },
         };
-    }, [draw, catchUp, show, viewNow, isBusyFor, timeout]);
+    }, [draw, catchUp, show, viewNow, isBusyFor, remind, timeout]);
 
     // An edit on the page wins over the plan, open or waiting.
     useEffect(() => {
         const now = latest.current;
         if (waiting.current) waiting.current.changes = compare(waiting.current.changes, now);
-        sending.current.forEach((each) => { [each.change] = compare([each.change], now); });
+        sending.current.forEach((each) => {
+            const [change] = compare([each.change], now);
+            // What the Flag advises may differ now, with no plan left to draw it.
+            if (isUndoDue(each.change) !== isUndoDue(change)) redraw();
+            each.change = change;
+        });
         const open = truth.current;
         if (!open) return;
         const changes = compare(open.changes, now);
@@ -429,8 +463,12 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         lost: ['save', 'undo'].map((verb) => [verb, lostBy(verb)]).filter(([, who]) => who).map(([verb, who]) => `Could not ${verb} ${who}`).join('. '),
         /** "Changes for Ana Reyes may not have saved", while a save hangs. */
         unsure: lostBy('late') && `Changes for ${lostBy('late')} may not have saved`,
-        /** An Undo waits behind a save that hangs, and leaving the page would drop it. */
-        isUndoHeld: [...sending.current.values()].some(({ late, isUndoWaiting }) => late && isUndoWaiting),
+        /** An Undo waits behind a save that hangs, and leaving the page would drop it. As the plan on screen has it, so the result never says otherwise. */
+        isUndoHeld: [...sending.current.values()].some(({ late, change }) => late && isUndoDue(changes.find(({ id }) => id === change.id) ?? change)),
+        /** The names the last plan opened without, since a save of theirs hangs. */
+        leftOut,
+        /** The same for the person, while those saves still hang. */
+        leftOutText: leftOutText(leftOut.filter((name) => [...sending.current.values()].some(({ late, change }) => late && change.name === name))),
         title: titleOf({ changes, left, routine, assistant }),
         toCheck,
         /** For every change still open: gone once one is left, which has its own Undo. */

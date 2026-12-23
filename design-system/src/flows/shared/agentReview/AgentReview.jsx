@@ -51,6 +51,7 @@ export const AgentReviewStatus = ({ review }) => {
                 isOpen: review.isReviewing,
                 isWaiting: review.isWaiting,
                 canUndo: review.canUndo,
+                leftOut: review.leftOut,
                 left: review.left.length,
                 saved: review.saved,
                 outOfDate: review.changes.filter((change) => change.state === 'outdated').length,
@@ -73,7 +74,7 @@ export const AgentReviewStatus = ({ review }) => {
                         )}
                         {unsure && (
                             <Flag appearance="warning" title={unsure} defaultExpanded actions={[{ text: 'Got it', onClick: review.dismissUnsure }]} onOpenChange={(open) => !open && review.dismissUnsure()}>
-                                {whatNext(review)}
+                                {[review.leftOutText, whatNext(review)].filter(Boolean).join(' ')}
                             </Flag>
                         )}
                     </FlagGroup>
