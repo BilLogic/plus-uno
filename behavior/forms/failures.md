@@ -1,6 +1,6 @@
 # Forms and inputs: what breaks
 
-Ticket #4239. 30 causes: **12 serious, 15 moderate, 3 small**. Tested in Chromium on the branch's own build.
+Ticket #4239. 29 causes: **12 serious, 14 moderate, 3 small**. Tested in Chromium on the branch's own build.
 
 Each one failed **10 times out of 10**. Each has a script that fails today: `node behavior/forms/run.mjs 11`. See `README.md`.
 
@@ -18,7 +18,7 @@ File paths are under `design-system/src/components/forms-and-inputs/` unless the
 | [11](#11) | serious | Typing a time picks a different one | The component |
 | [13](#13) | serious | Holding Backspace to clear typed text removes every tag | **ui-sdk** |
 | [14](#14) | serious | A tag that fails to save wipes what is being typed | The component |
-| [18](#18) | serious | Tab never leaves an open TagInput | The component |
+| [18](#18) | serious | An open TagInput traps Tab, and a tap outside does not close it | The component |
 | [19](#19) | serious | One editor's toolbar formats another editor | The component |
 | [20](#20) | serious | An editor with focus ignores its page | The component |
 | [21](#21) | serious | A null value takes the page down | The components |
@@ -33,13 +33,12 @@ File paths are under `design-system/src/components/forms-and-inputs/` unless the
 | [23](#23) | moderate | Keys stop working when a TreeSelect's focused row goes | The component |
 | [24](#24) | moderate | One Escape closes a Select's list and cancels the edit around it | How InlineEdit uses Select |
 | [25](#25) | moderate | Escape does nothing on a tag's "…" button | The component |
-| [26](#26) | moderate | A tap outside does not close a TagInput | The component |
-| [27](#27) | moderate | A color drag goes on after its popup has closed | **ui-sdk** |
-| [28](#28) | moderate | At 200% zoom the end of a list is off the screen | The shared list |
-| [29](#29) | moderate | A failed load is announced as "No results" | The component |
+| [26](#26) | moderate | A color drag goes on after its popup has closed | **ui-sdk** |
+| [27](#27) | moderate | At 200% zoom the end of a list is off the screen | The shared list |
+| [28](#28) | moderate | A failed load is announced as "No results" | The component |
 | [2](#2) | small | PopupSelect with search leaves focus on the page while it fades | The component |
 | [5](#5) | small | A popup stays over a field that has been disabled | The components |
-| [30](#30) | small | An agent is told yes for a format that does not exist | The component |
+| [29](#29) | small | An agent is told yes for a format that does not exist | The component |
 
 ## Serious
 
@@ -51,7 +50,7 @@ File paths are under `design-system/src/components/forms-and-inputs/` unless the
 - **Steps:** Open a Popup that holds a PopupSelect. Press the PopupSelect.
 - **Should:** Its list opens over the Popup, and the Popup stays. `lib/overlay.js`, "Shared layer hook": a parent stays open while a child is.
 - **Does:** Both close at once. Nobody can reach the list. The same happens in a Popup inside a Modal. `isSearchable={false}` works.
-- **Cause:** `PopupSelect.jsx:92`: `focusSearch` focuses the search box as it mounts. The list is not yet registered as an open layer (`useLayer` does that in an effect), so the host Popup sees focus leave and closes. The order is read from the source, not traced.
+- **Cause:** `PopupSelect.jsx:92`: `focusSearch` focuses the search box as it mounts. The list is not yet registered as an open layer (`useLayer` does that in an effect), so the host Popup sees focus leave and closes. Traced: the search takes focus first, and the host closes about 50 ms later.
 
 <a id="3"></a>
 ### 3. A disabled Fieldset does not disable every field in it
@@ -124,14 +123,14 @@ File paths are under `design-system/src/components/forms-and-inputs/` unless the
 - **Cause:** `TagInput.jsx:394`: `setFilter(text)` without checking that the entry is empty.
 
 <a id="18"></a>
-### 18. Tab never leaves an open TagInput
+### 18. An open TagInput traps Tab, and a tap outside does not close it
 
-**In:** TagInput without row buttons. **Script:** `failing/18-tag-input-tab-trap.mjs`
+**In:** TagInput. **Scripts:** `failing/18-tag-input-tab-trap.mjs`, `failing/18-tag-input-tap-outside.mjs`
 
-- **Steps:** Focus it so the list opens. Press Tab.
-- **Should:** Focus moves on ("Every interactive element can be reached and operated from the keyboard", Accessibility).
-- **Does:** It stays, after 30 presses. Shift+Tab works, and so does Escape first. Also in the built Storybook. With row buttons it bounces back once.
-- **Cause:** `TagInput.jsx:599`: `handleBlur` closes the list while focus is leaving, ui-sdk gives focus back to the entry, and `handleFocus` (`:594`) opens the list again.
+- **Steps:** Focus it so the list opens. Press Tab. Or, on a touch screen, tap an empty part of the page.
+- **Should:** Focus moves on ("Every interactive element can be reached and operated from the keyboard", Accessibility), and a tap closes it, as it does a Select.
+- **Does:** It stays, after 30 presses. Shift+Tab works, and so does Escape first. Also in the built Storybook. With row buttons it bounces back once. A tap leaves the list open too, also in a scroll area and a table; a mouse press closes it.
+- **Cause:** Traced for the tap: the list closes, ui-sdk gives focus back to the entry, and 28 ms later the list is open again, because `handleFocus` (`TagInput.jsx:594`) opens it on any focus. For Tab, `handleBlur` (`:599`) starts the same loop.
 
 <a id="19"></a>
 ### 19. One editor's toolbar formats another editor
@@ -276,39 +275,29 @@ File paths are under `design-system/src/components/forms-and-inputs/` unless the
 - **Cause:** `TagInput.jsx:741`: the reorder handle beside it answers Escape (`:706`); this button does not.
 
 <a id="26"></a>
-### 26. A tap outside does not close a TagInput
+### 26. A color drag goes on after its popup has closed
 
-**In:** TagInput, on touch. **Script:** `failing/26-tag-input-tap-outside.mjs`
-
-- **Steps:** At 375px on a touch screen, open the list and tap an empty part of the page.
-- **Should:** It closes, as Select's does.
-- **Does:** It stays open over the page, also in a scroll area and a table. A mouse press closes it.
-- **Cause:** Not pinned down. The likely place is `TagInput.jsx:611`, which hands some closes to `handleBlur`; a tap on bare page moves no focus, so no blur comes.
-
-<a id="27"></a>
-### 27. A color drag goes on after its popup has closed
-
-**In:** ColorPicker. **Script:** `failing/27-color-drag-outlives-popup.mjs`
+**In:** ColorPicker. **Script:** `failing/26-color-drag-outlives-popup.mjs`
 
 - **Steps:** Drag in the color area. Without letting go, press Escape, then move the mouse.
 - **Should:** Closing ends the drag, as Escape does on a Range.
 - **Does:** The popup is gone, and the color still follows the mouse until the button is let go.
 - **Cause:** `@ui-sdk/core/dist/components/color-picker/color-picker-api.js:83`: the drag ends when the picker goes or is locked, not when its area does. It happens with ui-sdk alone (below).
 
-<a id="28"></a>
-### 28. At 200% zoom the end of a list is off the screen
+<a id="27"></a>
+### 27. At 200% zoom the end of a list is off the screen
 
-**In:** Select, TimePicker, DateTimePicker. **Script:** `failing/28-list-off-screen-at-200-zoom.mjs`
+**In:** Select, TimePicker, DateTimePicker. **Script:** `failing/27-list-off-screen-at-200-zoom.mjs`
 
 - **Steps:** In a 1280 × 720 window at 200% zoom, open a Select with 12 options near the top. Hold Down.
 - **Should:** The active row is in view. "A screen stays legible at any zoom level" (Accessibility).
 - **Does:** The last rows sit up to 77px below the window. On a short page or in a Modal nothing scrolls to them.
 - **Cause:** `_internal/Listbox.scss:16`: a fixed 320px maximum height. ui-sdk offers `--available-height` for this, and `ColorPicker.scss:53` uses it.
 
-<a id="29"></a>
-### 29. A failed load is announced as "No results"
+<a id="28"></a>
+### 28. A failed load is announced as "No results"
 
-**In:** Select with `loadOptions`. **Script:** `failing/29-failed-load-says-no-results.mjs`
+**In:** Select with `loadOptions`. **Script:** `failing/28-failed-load-says-no-results.mjs`
 
 - **Steps:** Open it with a screen reader on, and let the load fail.
 - **Should:** It says that loading failed, as the list shows ("Couldn't load options", Retry).
@@ -337,10 +326,10 @@ File paths are under `design-system/src/components/forms-and-inputs/` unless the
 - **Does:** It stays, and looks live. Changes in it are refused.
 - **Cause:** Nothing closes the popup when `disabled` changes. `TreeSelect.jsx:158` checks it only on opening.
 
-<a id="30"></a>
-### 30. An agent is told yes for a format that does not exist
+<a id="29"></a>
+### 29. An agent is told yes for a format that does not exist
 
-**In:** RichTextEditor. **Script:** `failing/30-agent-unknown-format.mjs`
+**In:** RichTextEditor. **Script:** `failing/29-agent-unknown-format.mjs`
 
 - **Steps:** As an agent: `format("nonsense")`, `format("link")` or `format("image")`.
 - **Should:** No, with a reason, as the other components answer.
@@ -362,7 +351,7 @@ Both happen with ui-sdk 0.1.0-beta.26 and nothing of PLUS's. The pages are `sdkC
 </Combobox>
 ```
 
-**27. The drag that goes on.** Start a drag, set `shown` to false, move the mouse: `onValueChange` still runs.
+**26. The drag that goes on.** Start a drag, set `shown` to false, move the mouse: `onValueChange` still runs.
 
 ```jsx
 <ColorPicker aria-label="Color" defaultValue="#0055cc" onValueChange={console.log}>

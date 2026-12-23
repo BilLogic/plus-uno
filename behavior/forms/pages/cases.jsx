@@ -12,7 +12,7 @@ const later = (ms, value) => new Promise((resolve) => { setTimeout(() => resolve
 const many = (n) => Array.from({ length: n }, (_, i) => ({ value: `s${i}`, label: `Student ${i}` }));
 
 export const cases = {
-    // ui-sdk alone, with nothing of PLUS's: the smallest page for failures 13 and 27.
+    // ui-sdk alone, with nothing of PLUS's: the smallest page for failures 13 and 26.
     sdkChips: ({ on }) => (
         <Combobox multiple defaultValue={['one', 'two', 'three']} onValueChange={(v) => on('change')(v)}>
             <ComboboxLabel>Numbers</ComboboxLabel>

@@ -11,10 +11,10 @@ Ticket #4239. All 32 components in `design-system/src/components/forms-and-input
 | Checkbox | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | held up |
 | CheckboxGroup | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | held up |
 | ChoiceGrid | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [21](failures.md#21) |
-| ColorPicker | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [5](failures.md#5), [21](failures.md#21), [27](failures.md#27) |
+| ColorPicker | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [5](failures.md#5), [21](failures.md#21), [26](failures.md#26) |
 | Comment | ✓ | a | ✓ | b | b | ✓ | ✓ | ✓ | d | ✓ | held up |
 | DatePicker | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [4](failures.md#4), [16](failures.md#16), [17](failures.md#17) |
-| DateTimePicker | ✓ | ✓ | ✓ | ✓ | c | ✓ | ✓ | ✓ | ✓ | ✓ | [17](failures.md#17), [28](failures.md#28) |
+| DateTimePicker | ✓ | ✓ | ✓ | ✓ | c | ✓ | ✓ | ✓ | ✓ | ✓ | [17](failures.md#17), [27](failures.md#27) |
 | Fieldset | ✓ | a | ✓ | b | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3) |
 | FileItem | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [9](failures.md#9), [10](failures.md#10) |
 | FileUpload | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [9](failures.md#9), [10](failures.md#10) |
@@ -27,16 +27,16 @@ Ticket #4239. All 32 components in `design-system/src/components/forms-and-input
 | RadioGroup | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | held up |
 | Range | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | held up |
 | Rating | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | held up |
-| RichTextEditor | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [5](failures.md#5), [16](failures.md#16), [19](failures.md#19), [20](failures.md#20), [21](failures.md#21), [30](failures.md#30) |
+| RichTextEditor | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [5](failures.md#5), [16](failures.md#16), [19](failures.md#19), [20](failures.md#20), [21](failures.md#21), [29](failures.md#29) |
 | SearchField | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [21](failures.md#21) |
 | SegmentedControl | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | held up |
-| Select | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [4](failures.md#4), [6](failures.md#6), [9](failures.md#9), [13](failures.md#13), [24](failures.md#24), [28](failures.md#28), [29](failures.md#29) |
+| Select | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [4](failures.md#4), [6](failures.md#6), [9](failures.md#9), [13](failures.md#13), [24](failures.md#24), [27](failures.md#27), [28](failures.md#28) |
 | SettingRow | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | d | ✓ | held up |
 | Switch | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | held up |
-| TagInput | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [9](failures.md#9), [13](failures.md#13), [14](failures.md#14), [15](failures.md#15), [18](failures.md#18), [25](failures.md#25), [26](failures.md#26) |
+| TagInput | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [9](failures.md#9), [13](failures.md#13), [14](failures.md#14), [15](failures.md#15), [18](failures.md#18), [25](failures.md#25) |
 | TextArea | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [8](failures.md#8) |
 | TextField | ✓ | a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [8](failures.md#8) |
-| TimePicker | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [4](failures.md#4), [6](failures.md#6), [11](failures.md#11), [12](failures.md#12), [16](failures.md#16), [17](failures.md#17), [28](failures.md#28) |
+| TimePicker | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [4](failures.md#4), [6](failures.md#6), [11](failures.md#11), [12](failures.md#12), [16](failures.md#16), [17](failures.md#17), [27](failures.md#27) |
 | TreeSelect | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | [3](failures.md#3), [5](failures.md#5), [23](failures.md#23) |
 
 **Not run, and why**
