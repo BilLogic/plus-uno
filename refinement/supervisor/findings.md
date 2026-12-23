@@ -190,6 +190,9 @@ For [#4233](https://github.com/BilLogic/plus-uno/issues/4233), under [#4228](htt
 - **Icon:** `file-csv` is wider than its space and crowds the file name. (Add tutors)
 - **Select:** the open list has an empty strip under its last option. (University, picture 15)
 
-## Asked on #4228
+## Decided on #4228
 
-Sample data disagrees between screens. See the `[needs-decision]` comment there.
+Sample data disagreed between screens. Bill decided on 23 Dec; neither is changed in the product yet.
+
+- **Garfield, Thursday 2:10 PM** has enough tutors and needs a lead. Home stops counting it as looking for a fill-in and says it needs a lead. Do this with 5 or 7.
+- **Diego Alvarez** has 1 unexcused call-off this term everywhere. Admin Sessions changes from 0 to 1, so the "Makes … this term" words for Diego follow from 1.

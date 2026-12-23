@@ -8,7 +8,7 @@ For [#4233](https://github.com/BilLogic/plus-uno/issues/4233). Storybook built f
 
 | Area | Flow | States seen | Result |
 |---|---|---|---|
-| Pre-session | Check today's sessions and fill-ins | loaded, loading, error | 5, 10; question on #4228 |
+| Pre-session | Check today's sessions and fill-ins | loaded, loading, error | 5, 10; sample data decided on #4228 |
 | Pre-session | Settle my To do list | default, busiest, quiet day, by kind, call-offs failed | 5, 7 |
 | Pre-session | Try again when call-offs did not load | failed | good: says what failed and offers Try again |
 | Pre-session | Decide late call-offs | queue, Panel, one, several, decided, automated, nothing left, Undo | 1, 2, 6 |
