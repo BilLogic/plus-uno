@@ -51,7 +51,7 @@
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;
-    min-width: max(var(--popup-min-width), var(--anchor-width, 0px));
+    min-width: min(max(var(--popup-min-width), var(--anchor-width, 0px)), #{$popup-fit-width});
     max-width: min(max(var(--popup-max-width), var(--anchor-width, 0px)), #{$popup-fit-width});
     padding: var(--popup-pad);
     box-sizing: border-box;

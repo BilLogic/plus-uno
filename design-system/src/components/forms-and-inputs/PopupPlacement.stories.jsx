@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Button, ButtonItem, Calendar, DateTag, DropdownMenu, Modal, Popup, PromptInput, SearchField, Spotlight, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components';
+import { AiNoteCleanup, Button, ButtonItem, Calendar, DateTag, DropdownMenu, Modal, Popup, PromptInput, SearchField, Spotlight, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inTestRunner, pressAt, pressKey, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
@@ -18,7 +18,8 @@ import TreeSelect from './TreeSelect';
  * `Cascader`. The `Dropdown` menu has its own placement stories beside it.
  * The short-screen stories at the end also cover `DatePicker`, `DateTag`,
  * `PopupSelect`, `FilterMenu`, `SearchField`, `DropdownMenu`, `Popup`,
- * `Spotlight` and `PromptInput`'s lists.
+ * `Spotlight` and `PromptInput`'s lists, and one story holds that a popup
+ * with room draws no scrollbar.
  *
  * - **Offset:** `--popup-offset` between the field and the popup, below
  *   it or, with no room below, above it.
@@ -261,6 +262,8 @@ CascaderClosesOnAnOutsidePress.play = async ({ canvasElement }) => expectOutside
 /** 1280 by 720 at 200% zoom, 1280 by 900 at 400%, and a phone on its side. */
 const ZOOMED = [640, 360];
 const ZOOMED_FOUR_TIMES = [320, 225];
+const PHONE = [375, 740];
+const SMALL_PHONE = [320, 568];
 const PHONE_ON_ITS_SIDE = [740, 375];
 
 const MANY = Array.from({ length: 30 }, (_, index) => ({ value: `s${index + 1}`, label: `Student ${index + 1}` }));
@@ -460,14 +463,27 @@ export const FilterMenuFitsANarrowScreen = () => (
         />
     </InTheMiddle>
 );
-FilterMenuFitsANarrowScreen.play = onShortScreen(ZOOMED_FOUR_TIMES, async ({ canvas, canvasElement }) => {
-    await pressOn(canvas.getByRole('button', { name: /Filters/ }));
-    const menu = await expectOnScreen();
-    const apply = within(canvasElement.ownerDocument.body).getByRole('button', { name: 'Apply' });
-    await wheelTo(menu, 1000, apply, 'Apply');
-    const [button, edge] = [apply.getBoundingClientRect(), menu.getBoundingClientRect()];
-    await expect(button.right, 'Apply is not cut off at the side').toBeLessThanOrEqual(edge.right);
-});
+FilterMenuFitsANarrowScreen.play = async (context) => {
+    for (const size of [ZOOMED_FOUR_TIMES, SMALL_PHONE, PHONE]) {
+        await onShortScreen(size, async ({ canvas, canvasElement }) => {
+            await pressOn(canvas.getByRole('button', { name: /Filters/ }));
+            const menu = await expectOnScreen();
+            const apply = within(canvasElement.ownerDocument.body).getByRole('button', { name: 'Apply' });
+            const expectApply = async (how) => {
+                await expectInView(apply, `Apply, by ${how}`);
+                await expect(apply.getBoundingClientRect().right, 'Apply is not cut off at the side').toBeLessThanOrEqual(menu.getBoundingClientRect().right);
+            };
+            await wheelTo(menu, 1000, apply, 'Apply');
+            await expectApply('wheel');
+            await wheelTo(menu, -1000, within(menu).getAllByRole('checkbox')[0], 'the first filter');
+            for (let stop = 0; stop < 15 && document.activeElement !== apply; stop += 1) await pressKey('Tab');
+            await expect(apply).toHaveFocus();
+            await expectApply('Tab');
+            await pressKey('Escape');
+            await waitFor(() => expect(openPopups()).toHaveLength(0));
+        })(context);
+    }
+};
 
 /** A cascader's columns scroll sideways when they are wider than the screen. */
 export const CascaderFitsANarrowScreen = () => (
@@ -500,8 +516,9 @@ SearchFieldFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas }) => {
     await expectInView(highlighted(), 'the suggestion ArrowUp reached');
 });
 
-// The text area keeps focus and points at the highlighted row, so the keys reach every row of a
-// list that takes no focus itself. axe exempts such a list only when a combobox owns it.
+// A false alarm: axe excuses a list its field drives only when that field is a combobox, and HTML gives a
+// text area no role but its own. The text area does name the list (`aria-controls`) and the highlighted
+// row (`aria-activedescendant`), so the keys reach every row, as the stories below press.
 const LIST_KEPT_FROM_FOCUS = { a11y: { config: { rules: [{ id: 'scrollable-region-focusable', enabled: false }] } } };
 
 const expectPromptListFits = (typed) => onShortScreen(ZOOMED, async ({ canvas }) => {
@@ -527,6 +544,58 @@ export const PromptMentionsFitAShortScreen = () => (
 );
 PromptMentionsFitAShortScreen.parameters = LIST_KEPT_FROM_FOCUS;
 PromptMentionsFitAShortScreen.play = expectPromptListFits('@');
+
+/** With the pointer on a row, the wheel scrolls a tag's option menu: its list fits it, so the menu itself has to scroll. */
+export const TagInputOptionMenuFitsAShortScreen = () => (
+    <InTheMiddle><TagInput label="Topics" options={SHORT} onRename={() => {}} onDelete={() => {}} onColorChange={() => {}} /></InTheMiddle>
+);
+TagInputOptionMenuFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas, canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await pressOn(canvas.getByRole('combobox'));
+    await userEvent.hover(await page.findByRole('option', { name: 'North High' }));
+    await userEvent.click(await page.findByRole('button', { name: 'Options for North High' }));
+    await expectOnScreen(2);
+    const menu = within(await page.findByRole('listbox', { name: 'Options for North High' }));
+    await wheelTo(menu.getByRole('option', { name: 'Delete' }), 1000, menu.getByRole('option', { name: 'Brown' }), 'the last color');
+});
+
+/** On a very short screen the wheel over a row scrolls the list, then the popup around it. */
+export const PopupSelectScrollsWithItsList = () => <InTheMiddle><PopupSelect label="Student" options={MANY} /></InTheMiddle>;
+PopupSelectScrollsWithItsList.play = onShortScreen([320, 180], async ({ canvas, canvasElement }) => {
+    await pressOn(canvas.getByRole('button', { name: /Student/ }));
+    const popup = await expectOnScreen();
+    const list = within(canvasElement.ownerDocument.body).getByRole('listbox');
+    await expect(popup.scrollHeight, 'the popup is taller than its room').toBeGreaterThan(popup.clientHeight);
+    const wheelOverARow = async (by, target, what) => {
+        for (let turn = 0; turn < 8; turn += 1) {
+            const { height, shown } = shownPart(target);
+            if (shown >= height - 1) break;
+            const { left, top } = list.getBoundingClientRect();
+            await expect(list.contains(document.elementFromPoint(left + 40, top + 8)), 'the pointer is on the list').toBe(true);
+            await wheelAt(left + 40, top + 8, 0, by);
+            // A turn soon after the last one belongs to the same scroll, which never moves on to the popup.
+            await new Promise((resolve) => { setTimeout(resolve, 400); });
+        }
+        await expectInView(target, what);
+    };
+    await wheelOverARow(1500, within(list).getByRole('option', { name: 'Student 30' }), 'the last row');
+    await wheelOverARow(-1500, document.activeElement.closest('.plus-field'), 'the search box');
+    await wheelOverARow(1500, within(list).getByRole('option', { name: 'Student 30' }), 'the last row again');
+});
+
+/** A popup with room never needs a scrollbar: the old words of a suggested change wrap inside it. */
+export const PopupWithRoomDrawsNoScrollbar = () => (
+    <div style={{ padding: '120px 24px' }}>
+        <AiNoteCleanup label="Session note" status="review" segments={[{ id: 'more', from: 'Needs a lot more practice with 2-step.', to: 'Needs more with 2-step equations.' }]} />
+    </div>
+);
+PopupWithRoomDrawsNoScrollbar.play = async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /2-step equations/ }));
+    await waitFor(() => expect(openPopups()).toHaveLength(1));
+    const [popup] = openPopups();
+    await expect(popup.scrollWidth, 'nothing is wider than the popup').toBe(popup.clientWidth);
+    await expect(popup.scrollHeight, 'nothing is taller than the popup').toBe(popup.clientHeight);
+};
 
 /** A list opened from inside a scrolling popup is not cut off by it. */
 export const PopupInsideAPopupFitsAShortScreen = () => (
