@@ -61,8 +61,6 @@ Three tiers, picked by whether the change can be undone. No danger-outline combi
 
 ## Usage
 
-Choose a button's appearance by importance, placement by what it acts on, and label by what happens.
-
 | Action | Appearance | Place | Word |
 | --- | --- | --- | --- |
 | The main action of an area | Primary, one per area | On a page form, first, before Cancel. In a footer and everywhere else, last in its group | Verb and object: "Add students" |
@@ -107,7 +105,6 @@ Choose a button's appearance by importance, placement by what it acts on, and la
 
 - A button performs an action and a link navigates; the element gives the role. An icon-only button is an `IconButton` with a `label`: "Close", "Copy", "Edit", "More".
 - A sending button sets `aria-busy` and keeps its label in the tree.
-- The Danger button in a type-the-name confirm is disabled until the name matches; the field caption carries the reason, never a tooltip.
 - The bulk bar's count is a polite live region; the select-all checkbox reports its mixed state. Focus stays on the checkbox that was ticked.
 
 ## Parts
