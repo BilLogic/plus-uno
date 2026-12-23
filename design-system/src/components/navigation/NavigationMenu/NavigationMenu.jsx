@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import * as Sdk from '@ui-sdk/react/navigation-menu';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { unlessDisabled, useDisabled } from '@/lib/disabled';
+import { useDisabled } from '@/lib/disabled';
 import { escapeIsTaken, renderTrigger, useLayer } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
@@ -293,10 +293,10 @@ const NavigationMenu = ({
         },
     });
 
-    const handleValueChange = unlessDisabled(disabled, (next, details) => {
+    const handleValueChange = (next, details) => {
         asked.current = next;
         layer.onOpenChange(next !== null, details);
-    });
+    };
 
     const reduced = useMotionReduced();
     const keyboardOpen = useKeyboardOpen(current !== null);
