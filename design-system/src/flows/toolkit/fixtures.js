@@ -317,21 +317,24 @@ const CAUGHT_UP_REFLECTIONS = [
 ];
 
 /**
- * The tutor's Toolkit › Reflections page in its two drawn states, `owed`
- * (four reflections to write) and `caughtUp` (none, all nine submitted). Each holds:
+ * The tutor's Toolkit › Reflections page in its states: `owed` (four
+ * reflections to write), `caughtUp` (none, all nine submitted), `new` (a new
+ * tutor, before the first session), `loading` and `error`. The first two hold:
  *
  * - `onTime`: reflections written within 24 hours of the session ending, of all.
- * - `oldestOwed`: the oldest owed session and its school, or null.
+ * - `oldestOwed`: the oldest owed session, or null.
  * - `pastWeek`: the charts' data, from the tutor's own submitted answers only:
  *   `ratings` (the 1 to 5 answer to "How did it go?" per session), `goals`
  *   (one "Goal progress this week" answer per student) and `needsSupport`
  *   (each student's sessions answered "Needs support", of their sessions).
  * - `reflections`: the rows, owed first, then submitted newest first.
+ *
+ * `new` holds only `isNew`, and `loading` and `error` only their `status`.
  */
 export const REFLECTIONS_PAGE = {
     owed: {
         onTime: { written: 4, of: 8 },
-        oldestOwed: { date: 'Tue, Nov 3', school: 'Lincoln Middle' },
+        oldestOwed: { date: 'Tue, Nov 3' },
         pastWeek: {
             range: 'Nov 10 to Nov 17',
             reflectionCount: 5,
@@ -372,6 +375,9 @@ export const REFLECTIONS_PAGE = {
         },
         reflections: CAUGHT_UP_REFLECTIONS,
     },
+    new: { isNew: true },
+    loading: { status: 'loading' },
+    error: { status: 'error' },
 };
 
 /**

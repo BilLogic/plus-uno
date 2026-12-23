@@ -14,6 +14,7 @@ import {
     StatusTag,
     Tag,
     TextArea,
+    useBlockedSubmit,
 } from '@/components';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -98,6 +99,7 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
     const [draft, setDraft] = useState('');
     const [isMissing, setMissing] = useState(false);
     const rootRef = useRef(null);
+    const { showFirstField } = useBlockedSubmit(rootRef);
     const hasToggled = useRef(false);
     const notes = item.thread ?? [];
 
@@ -124,7 +126,7 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
         const text = draft.trim();
         if (!text) {
             setMissing(true);
-            rootRef.current?.querySelector('textarea')?.focus();
+            showFirstField();
             return;
         }
         setReplies((list) => [...list, { id: `reply-${list.length + 1}`, text }]);

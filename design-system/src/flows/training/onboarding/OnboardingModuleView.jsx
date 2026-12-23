@@ -329,8 +329,11 @@ export const OnboardingModuleViewBody = ({
     const previous = steps[index - 1];
     const next = steps[index + 1];
     const isDone = current.kind === 'done';
-    // Every step before the current one is done, unless the caller says which are; a done module is done throughout.
-    const done = completed || isDone ? steps.map((step) => step.id) : (doneIds ?? steps.slice(0, index).map((step) => step.id));
+    // How far the tutor has been: going back undoes nothing.
+    const [furthest, setFurthest] = useState(index);
+    if (index > furthest) setFurthest(index);
+    // Every step before the furthest one is done, unless the caller says which are; a done module is done throughout.
+    const done = completed || isDone ? steps.map((step) => step.id) : (doneIds ?? steps.slice(0, furthest).map((step) => step.id));
 
     const go = (stepId) => setInternalStepId(stepId);
 
@@ -359,7 +362,7 @@ export const OnboardingModuleViewBody = ({
     // The Sidebar has one Quiz row for every quiz step; it opens the first.
     const handleSelect = (stepId) => {
         const step = steps.find((candidate) => (candidate.rowId ?? candidate.id) === stepId);
-        if (!step || step.kind === 'upcoming') return;
+        if (!step || sidebarInner.rows.find((row) => row.id === stepId)?.disabled) return;
         go(step.id);
         onOpenStep?.(step.id);
     };
@@ -367,10 +370,10 @@ export const OnboardingModuleViewBody = ({
     const sidebarInner = useMemo(() => ({
         areaLabel: 'Onboarding',
         label: 'Module sections',
-        rows: isReady ? rows(steps, done) : [],
+        rows: isReady ? rows(steps, done, activeId) : [],
     // `done` is rebuilt each render; its content is what matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [isReady, steps, done.join('|')]);
+    }), [isReady, steps, done.join('|'), activeId]);
 
     useEffect(() => {
         onSidebarChange?.({ inner: sidebarInner });
