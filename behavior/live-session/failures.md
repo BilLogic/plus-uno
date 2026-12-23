@@ -116,7 +116,8 @@ None of the causes is in ui-sdk itself.
 - **Happens instead:** the report closes and is empty when opened again. The check-in goes back to last week's numbers.
 - **How often:** 10 of 10, each.
 - **Cause:** `session/StudentModal.jsx:839` ignores a press outside only during a check-in, not a report. The report's draft is the pop-up's own state (`:561`), and `start` in `session/GoalCheckInSection.jsx:167` begins again from the old goals.
-- **Two docs disagree:** the Roster changes rule says the draft is kept only "until the pop-up closes". Asked on #4238.
+- **Decided by Bill, 23 Dec:** keep the report. Opening the student again finds it as it was, with no question on closing. The fix also changes the Roster changes rule ("until the pop-up closes") and the test that holds it, "closing the pop-up clears it" in `session/SessionRoster.test.jsx:209`.
+- **Still open:** Bill was asked about the report. Keeping a check-in's answers the same way is the matching fix, but he hasn't said so.
 - **Scripts:** `F07`, `F07b`
 
 <a id="8"></a>
