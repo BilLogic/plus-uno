@@ -7,12 +7,15 @@
  */
 import { glyphOf, standInStyle } from './drawn-glyph.js';
 
+/** How many times larger a glyph is measured. Some systems round its edges to whole pixels, which at 12 is as much as this looks for. */
+const ENLARGED = 16;
+
 /** `x` and `y`, in px: positive is right of, or below, the middle of `box`. */
 export const inkInBox = (el, box) => {
     const doc = el.ownerDocument;
     const icon = glyphOf(el);
     const text = icon || el.textContent;
-    const { font, fontFamily, fontSize, fontWeight, scale } = doc.defaultView
+    const { fontFamily, fontSize, fontStyle, fontWeight, scale } = doc.defaultView
         .getComputedStyle(el, icon ? '::before' : null);
     const drawnAt = (icon && parseFloat(scale)) || 1;
 
@@ -34,12 +37,19 @@ export const inkInBox = (el, box) => {
     else el.setAttribute('style', style);
 
     const pen = doc.createElement('canvas').getContext('2d');
-    pen.font = font || `${fontWeight} ${fontSize} ${fontFamily}`;
-    const ink = pen.measureText(text);
+    const inkAt = (times) => {
+        pen.font = `${fontStyle} ${fontWeight} ${parseFloat(fontSize) * times}px ${fontFamily}`;
+        const ink = pen.measureText(text);
+        const edge = (side) => (ink[`actualBoundingBox${side}`] / times) * drawnAt;
+        return { left: -edge('Left'), right: edge('Right'), top: -edge('Ascent'), bottom: edge('Descent') };
+    };
+    const down = inkAt(ENLARGED);
+    // The room beside a letter changes with its size, so across, letters are measured at their own.
+    const across = icon ? down : inkAt(1);
     const frame = box.getBoundingClientRect();
     const middle = (from, to) => (from + to) / 2;
     return {
-        x: start + middle(-ink.actualBoundingBoxLeft, ink.actualBoundingBoxRight) * drawnAt - middle(frame.left, frame.right),
-        y: line + middle(-ink.actualBoundingBoxAscent, ink.actualBoundingBoxDescent) * drawnAt - middle(frame.top, frame.bottom),
+        x: start + middle(across.left, across.right) - middle(frame.left, frame.right),
+        y: line + middle(down.top, down.bottom) - middle(frame.top, frame.bottom),
     };
 };
