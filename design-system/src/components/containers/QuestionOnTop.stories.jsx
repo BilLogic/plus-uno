@@ -305,7 +305,7 @@ export const AMenuComesBackAsItWas = {
         // A pick closes it, an agent's as a person's.
         const agent = createAgent({ allow: (step, { signal }) => askPerson(step, signal) });
         await openMenu();
-        const result = agent.act({ steps: [{ ref: 'Menu', action: 'choose', args: ['Remove tutor'] }] });
+        const result = agent.act({ steps: [{ ref: 'Menu', action: 'press', args: ['Remove tutor'] }] });
         await shows('question', 'menu');
         button('Allow').focus();
         await pressKey('Enter');
