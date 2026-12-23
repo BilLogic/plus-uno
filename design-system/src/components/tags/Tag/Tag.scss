@@ -329,11 +329,6 @@ $tag-colors: (
     @include avatar-glyph(var(--icon-sm));
 }
 
-.plus-tag__elem-before,
-.plus-tag__avatar {
-    @include icon-fit;
-}
-
 /* ------------------------------------------------------------ interactive */
 
 /* Selectable tag: the tag is the button. */
