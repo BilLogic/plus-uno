@@ -38,7 +38,7 @@ border-width: var(--border-width-focused);
 Figma holds `Border/width-default`, `Border/width-selected` and `Border/width-focused` in `spacing / semantics`, paired with `color/border/*` in `color / semantics`.
 
 <Callout title="Border rules">
-A card has no border: its edge comes from <a href="?path=/docs/foundations-visual-elevation-overview--docs" style={{ color: 'var(--ds-link)', textDecoration: 'underline' }}>Elevation</a>. A line between groups of content is a <a href="?path=/docs/components-utilities-separator--docs" style={{ color: 'var(--ds-link)', textDecoration: 'underline' }}>Separator</a>.
+Only a Default card shows a border, 1 px in <C>color/border/default</C>. A Sunken or Raised card takes its edge from <a href="?path=/docs/foundations-visual-elevation-overview--docs" style={{ color: 'var(--ds-link)', textDecoration: 'underline' }}>Elevation</a>. A line between groups of content is a <a href="?path=/docs/components-utilities-separator--docs" style={{ color: 'var(--ds-link)', textDecoration: 'underline' }}>Separator</a>.
 </Callout>
 
 </FoundationSection>
@@ -50,7 +50,7 @@ Three widths cover every border. Pick by what the line says, never by how heavy 
 <TokenTable
     rows={[
         { token: '--border-width-default', figma: 'Border/width-default', use: 'Every standard border and divider: field edges, table lines, section rules.' },
-        { token: '--border-width-selected', figma: 'Border/width-selected', use: 'The chosen option in a group: an active tab, a selected tile or row.' },
+        { token: '--border-width-selected', figma: 'Border/width-selected', use: 'The chosen option in a group: an active tab or a selected tile. Also the outline of a Checkbox or Radio, chosen or not.' },
         { token: '--border-width-focused', figma: 'Border/width-focused', use: 'The focus ring that shows keyboard users where they are.' },
     ]}
     valueHeader="Value (px)"
@@ -71,7 +71,8 @@ Take both width and color from this table.
         [<C>Border/width-default</C>, <C>color/border/disabled</C>, 'A disabled control.'],
         [<C>Border/width-default</C>, <C>color/border/bold</C>, 'A tag or button that is selected and disabled.'],
         [<C>Border/width-selected</C>, <C>color/border/selected</C>, 'The selected option in a group.'],
-        [<C>Border/width-focused</C>, <C>color/border/focused</C>, <>The focus ring. Use <C>color/border/focused/inverse</C> on a dark surface.</>],
+        [<C>Border/width-selected</C>, <C>color/border/input</C>, 'The outline of a Checkbox or Radio that is not chosen.'],
+        [<C>Border/width-focused</C>, <C>color/border/focused</C>, <>The focus ring. Use <C>color/border/focused/inverse</C> on a dark surface, and <C>color/border/danger</C> on an invalid field.</>],
     ]}
 />
 
@@ -88,9 +89,9 @@ The focus ring shows keyboard users where they are. It is a ring, never a fill: 
     rows={[
         ['Width', <>2 px, <C>--border-width-focused</C></>],
         ['Distance', <>2 px away from the control (<C>--focus-ring-width</C>)</>],
-        ['Color', <><C>color/border/focused</C> (<C>--ds-border-focused</C>); <C>color/border/focused/inverse</C> on a dark surface</>],
+        ['Color', <><C>color/border/focused</C> (<C>--ds-border-focused</C>); <C>color/border/focused/inverse</C> on a dark surface; <C>color/border/danger</C> on an invalid field</>],
         ['Radius', <>The control’s radius plus 2 px. <a href="?path=/docs/foundations-visual-radius--docs">Radius</a> owns the pairs.</>],
-        ['Containers', 'Cards and modals draw no ring of their own'],
+        ['Containers', 'A clickable Card draws the ring. A Modal, Popup or Panel draws none of its own'],
     ]}
 />
 
@@ -102,7 +103,9 @@ The focus ring shows keyboard users where they are. It is a ring, never a fill: 
 
 <FoundationSection title="Selected states">
 
-A selected option, active tab or chosen tile takes `Border/width-selected` (2 px) in `color/border/selected` on every side, paired with a second cue such as a check or a fill. State and emphasis use the whole shape, never a colored stripe on one edge.
+A selected tile takes `Border/width-selected` (2 px) in `color/border/selected` on every side, with a selected fill as the second cue. An active tab takes the same line along its lower edge only. A selected table row takes no border: a fill covers the whole row, and its checkbox is the second cue.
+
+Apart from the tab, state and emphasis use the whole shape, never a colored stripe on one edge.
 
 </FoundationSection>
 
@@ -126,7 +129,8 @@ Take pattern borders from this table rather than adding one of your own.
         ['Table', 'Grid lines and the head rule', <><C>color/border/default</C> · <C>color/border/bold</C></>, 'The selected row fills the whole row with color/background/selected. The checkbox is the second cue.'],
         ['Docked sidebar', 'One 1 px divider on the edge that faces the Page', <C>color/border/default</C>, 'The Page carries no border of its own.'],
         ['Banner', 'None', '—', 'Meaning comes from the fill and the icon.'],
-        ['Card', 'None', '—', 'The edge comes from elevation, not a border.'],
+        ['Card, Default', 'A 1 px outline', <C>color/border/default</C>, 'For a card on the Frame, on a Sunken or colored area, or dense with rows.'],
+        ['Card, Sunken or Raised', 'None shown', '—', 'The edge comes from the surface and shadow. A transparent 1 px border shows only in forced colors.'],
     ]}
 />
 
@@ -144,17 +148,17 @@ The sidebar ends in a 1 px divider in `color/border/default`. The page header ha
 
 <FoundationSubsection title="Show selection with the whole outline">
 
-A selected row takes the 2 px selected border on every side, in `color/border/selected`.
+A selected tile takes the 2 px selected border on every side, in `color/border/selected`.
 
-<DoDontStory of={BorderStories.WholeSelectionOutline} doCaption="The 2 px outline wraps the whole row." dontCaption="A colored stripe on one edge marks nothing the system recognizes. Use the full outline, a fill or an icon." />
+<DoDontStory of={BorderStories.WholeSelectionOutline} doCaption="The 2 px outline wraps the whole tile." dontCaption="A colored stripe on one edge marks nothing the system recognizes. Use the full outline, a fill or an icon." />
 
 </FoundationSubsection>
 
 <FoundationSubsection title="Use the selected width only for selection">
 
-`Border/width-default` is the width for everything that is not a state.
+`Border/width-default` is the width for every edge at rest. The one exception is the small outline of a Checkbox or Radio, which is 2 px so it is easy to see.
 
-<DoDontStory of={BorderStories.SelectedWidthOnlyForSelection} doCaption="Resting rows and cards keep Border/width-default." dontCaption="The 2 px width on a resting row reads as selected, so users cannot tell what is chosen." />
+<DoDontStory of={BorderStories.SelectedWidthOnlyForSelection} doCaption="Resting tiles and cards keep Border/width-default." dontCaption="The 2 px width on a resting tile reads as selected, so users cannot tell what is chosen." />
 
 </FoundationSubsection>
 
@@ -164,7 +168,7 @@ A selected row takes the 2 px selected border on every side, in `color/border/se
 
 - A border that is the only cue for a control's edge clears 3:1 against its surround (WCAG 1.4.11). Use `color/border/input` for fields.
 - The focus ring is the one signal for keyboard focus and clears 3:1 against what it sits on.
-- Selection never rests on color alone: the 2 px width is the second cue beside `color/border/selected`.
+- Selection never rests on color alone: a tile adds the 2 px width to its color, and a table row adds a checked checkbox to its fill.
 - A subtle accent background needs an accent border to reach 3:1 against the surface.
 
 </FoundationSection>
@@ -175,7 +179,7 @@ A selected row takes the 2 px selected border on every side, in `color/border/se
     items={[
         { title: 'Color', description: 'The color/border/* roles each width pairs with.', href: '?path=/docs/foundations-visual-color--docs' },
         { title: 'Radius', description: 'The corner of a bordered shape and of its focus ring.', href: '?path=/docs/foundations-visual-radius--docs' },
-        { title: 'Elevation', description: 'How a card gets its edge without a border.', href: '?path=/docs/foundations-visual-elevation-overview--docs' },
+        { title: 'Elevation', description: 'How a Sunken or Raised card gets its edge.', href: '?path=/docs/foundations-visual-elevation-overview--docs' },
         { title: 'Tokens: Spacing and size', description: 'Every size, stroke and pad token.', href: '?path=/docs/foundations-tokens-spacing-and-size--docs' },
     ]}
 />
