@@ -177,6 +177,8 @@ export function buildSemantics(basePalette, atlassian = loadAtlassian()) {
     'color.blanket': [NA(32), ref('blackAlpha', 60), null, null, "Today's 0.32 scrim in light; in dark the scrim is black at 60%, because paper at any opacity would lighten the page."],
     'color.blanket.selected': [NA(8), DA(8), null, null, 'Selection is neutral.'],
     'color.blanket.danger': [hueAlpha('red', '500', 8), hueAlpha('red', '600', 8), null, null, "Atlassian's alpha re-based on the PLUS red."],
+    'color.background.disabled': [null, DA(8), null, null,
+      "In dark, the same fill as neutral, so a control you can't use is never the brightest. Atlassian's is stronger than its neutral (about 12% against 7%, which land on our 16% and 8% steps); in light the two already match. Increased contrast takes this value from dark."],
     'color.background.inverse.subtle': [NA(16), DA(16), null, null, "Atlassian's alpha re-based on PLUS ink and paper."],
     'color.background.inverse.subtle.hovered': [NA(24), DA(24), null, null, "Atlassian's alpha re-based on PLUS ink and paper."],
     'color.background.inverse.subtle.pressed': [NA(32), DA(32), null, null, "Atlassian's alpha re-based on PLUS ink and paper."],
