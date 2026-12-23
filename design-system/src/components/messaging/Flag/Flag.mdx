@@ -72,7 +72,7 @@ reply. It appears over the page and goes away on its own or when dismissed.
 
 ## Behavior
 
-<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description="`timer` adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in `onOpenChange`. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused." />
+<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description={<><code>timer</code> adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in <code>onOpenChange</code>. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused.</>} />
 
 <ComponentExample of={FlagStories.Dismiss} title="Dismiss" description="The shared CloseButton, last in a default flag's row. A bold flag has none." />
 
@@ -184,7 +184,7 @@ A flag plays a sound as it lands: Error for an error flag, Notify for every othe
 1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph. Decorative.
 2. **Title.** What happened, in a few words, in `--heading-xs` whatever level the page around it is at.
 3. **Timestamp.** Optional, subtle, after the title.
-4. **Description.** At most one line.
+4. **Description.** Keep it to one line; longer text wraps.
 5. **Actions.** At most two, under the description: links on a default flag, compact `Button`s on a bold one; an action with an `href` navigates either way.
 6. **Expand toggle.** Only on a bold flag that has a description or actions; it starts collapsed to its title.
 7. **Dismiss.** The shared `CloseButton`, named "Dismiss flag", on default flags only.
@@ -201,8 +201,8 @@ A flag plays a sound as it lands: Error for an error flag, Notify for every othe
 </thead>
 <tbody>
 <tr><td>Rest</td><td>The appearance icon color on the overlay surface; a bold flag fills the surface instead.</td></tr>
-<tr><td>Hovered</td><td>The flag does not react; Dismiss and the toggle take the subtle hovered step.</td></tr>
-<tr><td>Pressed</td><td>Dismiss and the toggle take the subtle pressed step.</td></tr>
+<tr><td>Hovered</td><td>The flag does not react. Dismiss takes the subtle hovered step; the toggle, on a bold fill, takes the inverse hovered step.</td></tr>
+<tr><td>Pressed</td><td>Dismiss takes the subtle pressed step; the toggle takes the inverse pressed step.</td></tr>
 <tr><td>Focused</td><td>The flag itself, Dismiss, the toggle and each action show the focus ring. On a bold fill the ring of the controls is inverse.</td></tr>
 <tr><td>Disabled</td><td>Not supported.</td></tr>
 <tr><td>Expanded</td><td>A bold flag shows its description and actions; collapsed, only the title.</td></tr>
@@ -224,7 +224,8 @@ A flag plays a sound as it lands: Error for an error flag, Notify for every othe
 <tr><td>Title, description</td><td><code>--heading-xs</code>, <code>--ds-text</code>; <code>--body-default</code>, <code>--ds-text-subtle</code></td></tr>
 <tr><td>Icon</td><td><code>--ds-icon-subtle</code>, <code>--ds-icon-information</code>, <code>--ds-icon-success</code>, <code>--ds-icon-warning</code>, <code>--ds-icon-danger</code>, at <code>--icon-md</code></td></tr>
 <tr><td>Bold fill</td><td><code>--ds-background-neutral-bold</code> (information), <code>-success-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, with <code>--ds-text-inverse</code> (<code>--ds-text-warning-inverse</code> on warning)</td></tr>
-<tr><td>Dismiss, toggle</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
+<tr><td>Dismiss</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
+<tr><td>Toggle</td><td><code>--ds-interaction-inverse-hovered</code>, <code>--ds-interaction-inverse-pressed</code></td></tr>
 <tr><td>Gaps</td><td><code>--inline-lg</code> before Dismiss, <code>--inline-md</code>, <code>--stack-sm</code>; <code>--flag-stack</code> between flags</td></tr>
 <tr><td>Group</td><td><code>--layer-flag</code>, <code>--popup-gap-screen</code></td></tr>
 </tbody>

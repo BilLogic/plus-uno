@@ -76,9 +76,9 @@ Don't: Repeats the label the control already shows.
 Do: One line, sentence case, no closing period.
 Don't: Two sentences that wrap, with a closing period.
 
-### Never put a tooltip on a disabled control. {#never-put-a-tooltip-on-a-disabled-control}
+### Never put a tooltip on a control that can't take focus. {#never-put-a-tooltip-on-a-control-that-can-t-take-focus}
 
-A disabled control takes no hover and no focus, so a tooltip on it never opens, and touch has no hover at all. Explain why in text on the page; see Disabled.
+A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked row in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: Disabled.
 
 ```jsx
 // Incorrect: the disabled button cannot show the tooltip.
@@ -112,7 +112,8 @@ Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip
   plain `<span>` or `<div>` is never named by the text inside it, so a screen
   reader is told of no tip. Put the tooltip on the control, or on the `Icon`
   with its `label`, not on a wrapper around them.
-- **No Escape or focus stop.** There is no way to move focus into the tooltip,
+- **Escape closes it, and focus never enters it.** Escape hides the tooltip and
+  leaves focus on the trigger. There is no way to move focus into the tooltip,
   so its content must stay non-interactive.
 
 ### A tooltip describes; it does not name.
@@ -178,7 +179,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | State | What changes |
 | --- | --- |
 | Hidden | Only the trigger shows. |
-| Shown | After `delayShow` of hover or focus; hides after `delayHide` once both leave. |
+| Shown | After `delayShow` of hover, or at once on keyboard focus; hides after `delayHide` once both leave. |
 | Hovered, pressed | The tooltip does not react. |
 | Focused | The trigger shows the focus ring; the tooltip is never a focus stop. |
 | Disabled | An empty `trigger` list turns it off, for a trigger that only needs one when its text is truncated. |
