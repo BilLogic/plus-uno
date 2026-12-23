@@ -2693,7 +2693,7 @@ the two large files by heading.
 
 | The skill says | In PLUS |
 |---|---|
-| Install the packages | This repo has both, and takes a new version in a pull request of its own. In another project, `ds add` brings them with the first component that needs them |
+| Install the packages | This repo has both, and takes a new version in a pull request of its own (§ Updating ui-sdk). In another project, `ds add` brings them with the first component that needs them |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. `main.scss` names the `ui-sdk` layer first instead, which keeps ui-sdk's own rules under every PLUS style. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | The same. Call `useLayer` from `@/lib/overlay` for PLUS's placement and Escape rules; open a Modal with `Modal`, so there is only ever one |
 | Call `createAgent()` | Call `startAgentBridge({ ask: askPerson })` from `@/lib/agentBridge`, with `askPerson` from `@/components`, in Storybook and prototypes only. The prototype scaffold already does. It answers for `data-agent-confirm`: a PLUS Modal asks the person |
