@@ -175,28 +175,28 @@ TagInputRightAligns.play = async ({ canvasElement }) => expectRightAligned(await
 
 /* ------------------------------------------------------------- TreeSelect */
 
-export const TreeSelectBelow = () => <AtTop><TreeSelect options={SHORT_TREE} /></AtTop>;
+export const TreeSelectBelow = () => <AtTop><TreeSelect aria-label="School" options={SHORT_TREE} /></AtTop>;
 TreeSelectBelow.play = async ({ canvasElement }) => expectBelow(await openPopup(canvasElement, 'treeSelect'));
 
-export const TreeSelectFlipsAbove = () => <AtBottom><TreeSelect options={SHORT_TREE} /></AtBottom>;
+export const TreeSelectFlipsAbove = () => <AtBottom><TreeSelect aria-label="School" options={SHORT_TREE} /></AtBottom>;
 TreeSelectFlipsAbove.play = async ({ canvasElement }) => expectAbove(await openPopup(canvasElement, 'treeSelect'));
 
-export const TreeSelectRightAligns = () => <AtRightEdge><TreeSelect options={TREE} /></AtRightEdge>;
+export const TreeSelectRightAligns = () => <AtRightEdge><TreeSelect aria-label="School" options={TREE} /></AtRightEdge>;
 TreeSelectRightAligns.play = async ({ canvasElement }) => expectRightAligned(await openPopup(canvasElement, 'treeSelect'));
 
-export const TreeSelectWidthIsTheFieldsWhenContentIsShort = () => <AtTop width={240}><TreeSelect options={SHORT_TREE} /></AtTop>;
+export const TreeSelectWidthIsTheFieldsWhenContentIsShort = () => <AtTop width={240}><TreeSelect aria-label="School" options={SHORT_TREE} /></AtTop>;
 TreeSelectWidthIsTheFieldsWhenContentIsShort.play = async ({ canvasElement }) => {
     const { field, popup } = await openPopup(canvasElement, 'treeSelect');
     await expect(popup.width, 'as wide as the field').toBeCloseTo(field.width, 0);
 };
 
-export const TreeSelectWidthCapsLongContent = () => <AtTop width={120}><TreeSelect options={TREE} /></AtTop>;
+export const TreeSelectWidthCapsLongContent = () => <AtTop width={120}><TreeSelect aria-label="School" options={TREE} /></AtTop>;
 TreeSelectWidthCapsLongContent.play = async ({ canvasElement }) => {
     const { popup } = await openPopup(canvasElement, 'treeSelect');
     await expect(popup.width, 'long content stops at the cap').toBeCloseTo(POPUP_MAX_WIDTH, 0);
 };
 
-export const TreeSelectWidthFollowsAWideField = () => <AtTop width={360}><TreeSelect options={TREE} /></AtTop>;
+export const TreeSelectWidthFollowsAWideField = () => <AtTop width={360}><TreeSelect aria-label="School" options={TREE} /></AtTop>;
 TreeSelectWidthFollowsAWideField.play = async ({ canvasElement }) => {
     const { field, popup } = await openPopup(canvasElement, 'treeSelect');
     await expect(popup.width, 'a field past the cap keeps its width').toBeCloseTo(field.width, 0);
@@ -204,17 +204,17 @@ TreeSelectWidthFollowsAWideField.play = async ({ canvasElement }) => {
 
 /* ---------------------------------------------------------------- Cascader */
 
-export const CascaderBelow = () => <AtTop><Cascader options={CASCADE} /></AtTop>;
+export const CascaderBelow = () => <AtTop><Cascader aria-label="Tutoring block" options={CASCADE} /></AtTop>;
 CascaderBelow.play = async ({ canvasElement }) => expectBelow(await openPopup(canvasElement, 'cascader'));
 
-export const CascaderFlipsAbove = () => <AtBottom><Cascader options={CASCADE} /></AtBottom>;
+export const CascaderFlipsAbove = () => <AtBottom><Cascader aria-label="Tutoring block" options={CASCADE} /></AtBottom>;
 CascaderFlipsAbove.play = async ({ canvasElement }) => expectAbove(await openPopup(canvasElement, 'cascader'));
 
-export const CascaderRightAligns = () => <AtRightEdge><Cascader options={CASCADE} /></AtRightEdge>;
+export const CascaderRightAligns = () => <AtRightEdge><Cascader aria-label="Tutoring block" options={CASCADE} /></AtRightEdge>;
 CascaderRightAligns.play = async ({ canvasElement }) => expectRightAligned(await openPopup(canvasElement, 'cascader'));
 
 /** Columns are exempt from the cap: an opened path grows the popup past 320px. */
-export const CascaderColumnsPassTheCap = () => <AtTop width={120}><Cascader options={CASCADE} /></AtTop>;
+export const CascaderColumnsPassTheCap = () => <AtTop width={120}><Cascader aria-label="Tutoring block" options={CASCADE} /></AtTop>;
 CascaderColumnsPassTheCap.play = async ({ canvasElement }) => {
     const { field } = await openPopup(canvasElement, 'cascader');
     await userEvent.click(within(canvasElement.ownerDocument.body).getByRole('option', { name: /Middle schools/ }));
@@ -242,14 +242,14 @@ const WithOutside = ({ children }) => (
     </AtTop>
 );
 
-export const TreeSelectClosesOnAnOutsidePress = () => <WithOutside><TreeSelect options={TREE} /></WithOutside>;
+export const TreeSelectClosesOnAnOutsidePress = () => <WithOutside><TreeSelect aria-label="School" options={TREE} /></WithOutside>;
 TreeSelectClosesOnAnOutsidePress.play = async ({ canvasElement }) => expectOutsidePressCloses(
     canvasElement,
     'treeSelect',
     (canvas) => canvas.getByRole('treeitem', { name: /Middle schools/ }).querySelector('.plus-option-row-toggle'),
 );
 
-export const CascaderClosesOnAnOutsidePress = () => <WithOutside><Cascader options={CASCADE} /></WithOutside>;
+export const CascaderClosesOnAnOutsidePress = () => <WithOutside><Cascader aria-label="Tutoring block" options={CASCADE} /></WithOutside>;
 CascaderClosesOnAnOutsidePress.play = async ({ canvasElement }) => expectOutsidePressCloses(
     canvasElement,
     'cascader',

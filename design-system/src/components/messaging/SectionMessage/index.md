@@ -133,7 +133,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Parts
 
-1. **Leading icon.** The appearance glyph on the first line, decorative.
+1. **Leading icon.** The appearance glyph on the first line, a filled shape in every appearance, decorative.
 2. **Title.** An optional heading; set `headingLevel` to fit the outline.
 3. **Description.** What the person needs to act. A link in it keeps the text color and is underlined.
 4. **Actions.** Link buttons, separated by a divider.
@@ -158,7 +158,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Icon | `--icon-md` (16), in `--ds-icon-brand`, `--ds-icon-subtle`, `--ds-icon-success`, `--ds-icon-danger`, `--ds-icon-warning` or `--ds-icon-information` |
 | Title, body, link | `--heading-sm`, `--body-default`, `--ds-text`; actions at `--type-weight-medium` |
 | Divider | `--ds-border`, `--border-width-default` |
-| Padding, gaps, corner | `--card-pad`, `--card-inline-sm`, `--stack-md`, `--card-radius` |
+| Padding, gaps, corner | `--card-pad`, `--card-inline-md` (8, icon to text to ×), `--stack-md`, `--card-radius` |
 | Dismiss | `--control-md` |
 
 ## Content guidelines
@@ -178,7 +178,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | `title` | string | — | Optional title/heading for the message |
 | `headingLevel` | enum | — | Heading level the title renders as, 1 through 6. Defaults to `h2`. |
 | `children` | node (required) | — | Message content - supports text, JSX, or React components |
-| `icon` | bool or string or node | `true` | Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. |
+| `icon` | bool or string or node | `true` | Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. |
 | `actions` | arrayOf | — | Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. |
 | `dismissible` | bool | `true` | Whether the message can be dismissed |
 | `onDismiss` | func | — | Callback when the message is dismissed |
@@ -200,7 +200,7 @@ Events: `onDismiss`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--card-inline-sm` · `--card-pad` · `--card-radius` · `--control-md` · `--ds-border` · `--ds-text` · `--heading-sm` · `--heading-sm-tracking` · `--icon-md` · `--stack-md` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--card-inline-md` · `--card-pad` · `--card-radius` · `--control-md` · `--ds-border` · `--ds-text` · `--heading-sm` · `--heading-sm-tracking` · `--icon-md` · `--stack-md` · `--type-weight-medium`
 
 From `design-system/src/components/messaging/SectionMessage/SectionMessage.scss`. Override these through the token layer, never with a literal.
 
