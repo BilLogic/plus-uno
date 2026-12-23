@@ -256,7 +256,7 @@ const TypedIn = () => {
         </div>
     );
 };
-export const AnActionInAPopupRuns = {
+const actionInAPopup = (isAllowed) => ({
     render: () => <TypedIn />,
     play: async () => {
         if (!inTestRunner()) return;
@@ -264,31 +264,31 @@ export const AnActionInAPopupRuns = {
             const agent = createAgent({ allow: (step, { signal }) => askPerson(step, signal) });
             try {
                 for (const names of [['Modal', 'pinned in the Modal'], ['Modal', 'popup in the Modal'], ['Modal in place', 'pinned popup']]) {
-                    for (const isAllowed of [true, false]) {
-                        await row(`${names.join(', then ')}, ${isAllowed ? 'Allow' : "Don't allow"}`, async (label) => {
-                            ran = 0;
-                            await open(names, label);
-                            const popup = surfaceOf(names[1]);
-                            const field = within(popup).getByRole('textbox', { name: 'Reason' });
-                            await userEvent.type(field, 'Moved away');
-                            const result = agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] }).then(({ ok }) => ok, () => false);
-                            await shows('question', label);
-                            await settled();
-                            for (const text of ["Don't allow", 'Allow']) expect(drawnAt(centerOf(button(text))), `${label}: on top at ${text}`).toBe('question');
-                            expect(document.activeElement, `${label}: focus is on the question`).toBe(button("Don't allow"));
-                            await readQuestion();
-                            await pressAt(...centerOf(button(isAllowed ? 'Allow' : "Don't allow")));
-                            expect(await result, `${label}: what the agent is told`).toBe(isAllowed);
-                            expect(ran, `${label}: what ran`).toBe(isAllowed ? 1 : 0);
-                            await shows(names[1], label);
-                            expect(field.isConnected && field.value, `${label}: what was typed`).toBe('Moved away');
-                        });
-                    }
+                    await row(`${names.join(', then ')}, ${isAllowed ? 'Allow' : "Don't allow"}`, async (label) => {
+                        ran = 0;
+                        await open(names, label);
+                        const popup = surfaceOf(names[1]);
+                        const field = within(popup).getByRole('textbox', { name: 'Reason' });
+                        await userEvent.type(field, 'Moved away');
+                        const result = agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] }).then(({ ok }) => ok, () => false);
+                        await shows('question', label);
+                        await settled();
+                        for (const text of ["Don't allow", 'Allow']) expect(drawnAt(centerOf(button(text))), `${label}: on top at ${text}`).toBe('question');
+                        expect(document.activeElement, `${label}: focus is on the question`).toBe(button("Don't allow"));
+                        await readQuestion();
+                        await pressAt(...centerOf(button(isAllowed ? 'Allow' : "Don't allow")));
+                        expect(await result, `${label}: what the agent is told`).toBe(isAllowed);
+                        expect(ran, `${label}: what ran`).toBe(isAllowed ? 1 : 0);
+                        await shows(names[1], label);
+                        expect(field.isConnected && field.value, `${label}: what was typed`).toBe('Moved away');
+                    });
                 }
             } finally { agent.destroy?.(); }
         });
     },
-};
+});
+export const AnAllowedActionInAPopupRuns = actionInAPopup(true);
+export const ARefusedActionInAPopupDoesNot = actionInAPopup(false);
 
 const MenuInAModal = () => {
     const [is, setIs] = useState({});
@@ -471,8 +471,10 @@ const sameTick = (rows) => story(async () => {
         });
     }
 });
-export const AlwaysShowsWhenAnotherOpens = sameTick(SAME_TICK.slice(0, 6));
-export const AlwaysShowsWhenAModalCloses = sameTick(SAME_TICK.slice(6));
+export const AlwaysShowsAfterAnotherOpens = sameTick(SAME_TICK.slice(0, 3));
+export const AlwaysShowsBeforeAnotherOpens = sameTick(SAME_TICK.slice(3, 6));
+export const AlwaysShowsWhenAModalOpensAndCloses = sameTick(SAME_TICK.slice(6, 9));
+export const AlwaysShowsWhenTheOpenModalCloses = sameTick(SAME_TICK.slice(9));
 
 /** Two questions at once are each answered by the person, and one taken back never shows. Each promise settles once. */
 const settles = (...before) => story(async () => {

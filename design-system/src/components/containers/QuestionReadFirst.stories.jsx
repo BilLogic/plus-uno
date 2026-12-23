@@ -232,35 +232,36 @@ export const KeysInAModal = keys('a Modal');
 export const KeysInAModalInPlace = keys('a Modal in place');
 
 /** A question that comes while another is being read waits, so a press aimed at one never answers the other. */
-export const ASecondQuestionWaits = {
+const secondWaits = (host) => ({
     render: () => <Screen />,
     play: async () => {
         if (!inTestRunner()) return;
-        for (const host of ['the page', 'a Modal', 'a Modal in place']) {
-            ran = [];
-            show(host);
-            await wait(300);
-            const answers = [];
-            const first = askPerson({ label: 'Tutor', action: 'press', confirm: FIRST }, new AbortController().signal).then((isAllowed) => answers.push(isAllowed && 'Ben'));
-            await asks('Ben', host);
-            await readQuestion();
-            const second = askPerson({ label: 'Tutor', action: 'press', confirm: SECOND }, new AbortController().signal).then((isAllowed) => answers.push(isAllowed && 'Ana'));
-            // One whose agent stops waiting before its turn is a no, and never shows.
-            const gone = askPerson({ label: 'Tutor', action: 'press', confirm: FIRST }, AbortSignal.timeout(200));
-            await wait(60);
-            await PRESS.mouse();
-            await first;
-            expect(answers, `${host}: the one that was read`).toEqual(['Ben']);
-            await asks('Ana', host);
-            expect(await gone, `${host}: nobody waits for it`).toBe(false);
-            await readQuestion();
-            await PRESS.mouse();
-            await second;
-            expect(answers, `${host}: then the other`).toEqual(['Ben', 'Ana']);
-            await wait(300);
-            expect(questions(), `${host}: nothing more`).toEqual([]);
-            show(null);
-            await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
-        }
+        ran = [];
+        show(host);
+        await wait(300);
+        const answers = [];
+        const first = askPerson({ label: 'Tutor', action: 'press', confirm: FIRST }, new AbortController().signal).then((isAllowed) => answers.push(isAllowed && 'Ben'));
+        await asks('Ben', host);
+        await readQuestion();
+        const second = askPerson({ label: 'Tutor', action: 'press', confirm: SECOND }, new AbortController().signal).then((isAllowed) => answers.push(isAllowed && 'Ana'));
+        // One whose agent stops waiting before its turn is a no, and never shows.
+        const gone = askPerson({ label: 'Tutor', action: 'press', confirm: FIRST }, AbortSignal.timeout(200));
+        await wait(60);
+        await PRESS.mouse();
+        await first;
+        expect(answers, `${host}: the one that was read`).toEqual(['Ben']);
+        await asks('Ana', host);
+        expect(await gone, `${host}: nobody waits for it`).toBe(false);
+        await readQuestion();
+        await PRESS.mouse();
+        await second;
+        expect(answers, `${host}: then the other`).toEqual(['Ben', 'Ana']);
+        await wait(300);
+        expect(questions(), `${host}: nothing more`).toEqual([]);
+        show(null);
+        await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
     },
-};
+});
+export const ASecondQuestionWaitsOnThePage = secondWaits('the page');
+export const ASecondQuestionWaitsInAModal = secondWaits('a Modal');
+export const ASecondQuestionWaitsInAModalInPlace = secondWaits('a Modal in place');
