@@ -25,7 +25,7 @@ export default {
             storyOnly: true,
             table: { disable: true },
         },
-        onChange: { table: { disable: true } },
+        onValueChange: { table: { disable: true } },
         style: { table: { disable: true } },
         options: { table: { disable: true, category: 'Development' } },
         value: { table: { disable: true, category: 'Development' } },

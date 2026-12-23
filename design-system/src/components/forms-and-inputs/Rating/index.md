@@ -154,7 +154,6 @@ The selected fill is the bold brand step because an item is a small filled contr
 | `commentsLabel` | node | `'Comments'` | Text under the stars in the `comments` type. Defaults to "Comments". |
 | `disabled` | bool | `false` | Disables every icon so no rating can be picked. |
 | `onValueChange` | func | — | Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. |
-| `onChange` | func | — | Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`. |
 | `className` | string | `''` | Extra class on the wrapper around the label and stars. |
 | `style` | object | — | Inline style on the wrapper around the label and stars. |
 | `icon` | enum | `'star'` | The glyph used for every choice: `star` (default) or `thumbs-up`. |
@@ -173,7 +172,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `react/field`, `react/label`, `react/rating`. Composes: `Icon`.
 States: `required`, `disabled`.
-Events: `onValueChange`, `onChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

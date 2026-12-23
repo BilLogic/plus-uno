@@ -406,7 +406,7 @@ export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
         inline
         width="6-col"
         title={unexcusedTitle(requests.length)}
-        onClose={onCancel}
+        onOpenChange={(open, details) => !open && onCancel?.(details.event)}
         primaryButton={{
             text: `Unexcused, ${requests.length}`,
             appearance: 'warning',
@@ -1031,7 +1031,7 @@ const ApprovalsTable = ({
                 rows={queueRows}
                 rowsPerPage={ROWS_PER_PAGE}
                 page={page}
-                onSetPage={setPage}
+                onPageChange={setPage}
                 sortKey={sort.key}
                 sortOrder={sort.order}
                 onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
@@ -1060,7 +1060,7 @@ const ApprovalsTable = ({
                 rows={decidedTableRows}
                 rowsPerPage={ROWS_PER_PAGE}
                 page={page}
-                onSetPage={setPage}
+                onPageChange={setPage}
                 state={noMatches ? 'no results' : undefined}
                 noResultsView={noResultsView}
             />
@@ -1073,7 +1073,7 @@ const ApprovalsTable = ({
                 rows={automatedTableRows}
                 rowsPerPage={ROWS_PER_PAGE}
                 page={page}
-                onSetPage={setPage}
+                onPageChange={setPage}
                 state={noMatches ? 'no results' : undefined}
                 noResultsView={noResultsView}
             />

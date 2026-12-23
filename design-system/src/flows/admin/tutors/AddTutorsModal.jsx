@@ -564,7 +564,7 @@ export default function AddTutorsModal({
             inline={inline}
             width="8-col"
             title="Add a new tutor"
-            onClose={onClose}
+            onOpenChange={(open, details) => !open && onClose?.(details.event)}
             footer={(
                 <FooterActions>
                     <Button

@@ -235,8 +235,6 @@ const [month, setMonth] = useState("2026-10");
 />
 ```
 
-The older names still work: `viewDate` and `onViewDateChange` for the month, `selected`, `rangeStart` and `rangeEnd` for the value, `minDate` and `maxDate` for the bounds, and `onPick(date)`. `onPick` hears a new day, a range's start, and the end that completes it; a day already picked is silent.
-
 ### Name the calendar for an agent.
 
 With ui-sdk's agent bridge on, an agent reads the calendar by its `aria-label`, with its value and month, and can set a date; `onValueChange` then gets `details.source` of `"agent"`. Give each calendar on a page a different name, such as "Check-in date".

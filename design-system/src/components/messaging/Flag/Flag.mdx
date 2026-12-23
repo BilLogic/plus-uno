@@ -72,7 +72,7 @@ reply. It appears over the page and goes away on its own or when dismissed.
 
 ## Behavior
 
-<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description="`timer` adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in `onDismiss`. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused." />
+<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description="`timer` adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in `onOpenChange`. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused." />
 
 <ComponentExample of={FlagStories.Dismiss} title="Dismiss" description="The shared CloseButton, last in a default flag's row. A bold flag has none." />
 
@@ -126,8 +126,8 @@ reply. It appears over the page and goes away on its own or when dismissed.
 ## Usage
 
 Use `Flag` to confirm something that has already happened and needs no reply:
-saved, sent, copied. `open` and `onDismiss` are yours; the component holds no
-state, and `onDismiss` says why the flag is closing. `FlagGroup` positions a stack of them,
+saved, sent, copied. `open` and `onOpenChange` are yours; the component holds no
+state, and `onOpenChange` says why the flag is closing. `FlagGroup` positions a stack of them,
 and `useFlagQueue` keeps the newest on screen while older ones wait their turn.
 
 `appearance` alone decides the kind of flag and its controls. A **default flag**

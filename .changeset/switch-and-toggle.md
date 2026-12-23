@@ -12,5 +12,5 @@ Rename every `Toggle` you have to `Switch` before you use the new `Toggle`. A `T
 
 | Old name | New name | Scope |
 |---|---|---|
-| `Toggle` | `Switch` | The on/off setting; every prop keeps its name |
+| `Toggle` | `Switch` | The on/off setting; every prop keeps its name, except that `onChange` is now `onCheckedChange` |
 | `.plus-toggle` and its parts, such as `.plus-toggle-thumb` | `.plus-switch`, `.plus-switch-thumb` | Class names |

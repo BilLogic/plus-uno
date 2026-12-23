@@ -34,7 +34,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Initially expanded item(s) - single key or array for alwaysOpen",
+          "description": "Initially expanded item(s) - single key or array with `multiple`",
           "deprecated": null
         },
         {
@@ -68,7 +68,7 @@
           "deprecated": null
         },
         {
-          "name": "alwaysOpen",
+          "name": "multiple",
           "type": "bool",
           "required": false,
           "default": "false",
@@ -774,7 +774,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The note, when the page owns it. Pair it with `onChange`.",
+          "description": "The note, when the page owns it. Pair it with `onValueChange`.",
           "deprecated": null
         },
         {
@@ -787,7 +787,7 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
+          "name": "onValueChange",
           "type": "func",
           "required": false,
           "default": null,
@@ -932,7 +932,7 @@
         ],
         "states": [],
         "events": [
-          "onChange",
+          "onValueChange",
           "onTidy",
           "onResolve"
         ]
@@ -2117,7 +2117,7 @@
       "import": "import { Calendar } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Calendar/Calendar.jsx",
-      "summary": "Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use, built on ui-sdk's Calendar, so selection, focus and the keys come from there. - **Grid:** only the weeks the month spans, four to six rows of seven cells, weeks starting on Sunday. Cells outside the month stay empty. - **Days:** each is a `gridcell` named with its full date. `aria-selected` marks the picked day, or the days of a range; `data-range-middle` marks the days between; `aria-current=\"date\"` marks today. - **Mode:** `single` picks one day, `multiple` toggles days, `range` picks a start and then an end. Values are ISO `YYYY-MM-DD` strings. - **Bounds:** days before `min` or after `max` are disabled; `unavailable` names days that cannot be picked but can still be focused. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens. - **Keyboard:** one day is in the tab order. Left and Right move by a day, Up and Down by a week, Home and End to the start and end of the week, Page Up and Page Down by a month (Shift for a year), Enter and Space pick. A move past the month on show turns to that month; `min` and `max` stop it. - **Agents:** with ui-sdk's agent bridge on, the calendar reads as one component named by `aria-label`, with its value and month, and can be set to a date. - **Old props:** `viewDate`, `onViewDateChange`, `selected`, `rangeStart`, `rangeEnd`, `minDate`, `maxDate` and `onPick` still work. `onPick` hears the day pressed; a day already picked is silent.",
+      "summary": "Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use, built on ui-sdk's Calendar, so selection, focus and the keys come from there. - **Grid:** only the weeks the month spans, four to six rows of seven cells, weeks starting on Sunday. Cells outside the month stay empty. - **Days:** each is a `gridcell` named with its full date. `aria-selected` marks the picked day, or the days of a range; `data-range-middle` marks the days between; `aria-current=\"date\"` marks today. - **Mode:** `single` picks one day, `multiple` toggles days, `range` picks a start and then an end. Values are ISO `YYYY-MM-DD` strings. - **Bounds:** days before `min` or after `max` are disabled; `unavailable` names days that cannot be picked but can still be focused. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens. - **Keyboard:** one day is in the tab order. Left and Right move by a day, Up and Down by a week, Home and End to the start and end of the week, Page Up and Page Down by a month (Shift for a year), Enter and Space pick. A move past the month on show turns to that month; `min` and `max` stop it. - **Agents:** with ui-sdk's agent bridge on, the calendar reads as one component named by `aria-label`, with its value and month, and can be set to a date.",
       "props": [
         {
           "name": "mode",
@@ -2261,78 +2261,6 @@
           "values": null,
           "description": null,
           "deprecated": null
-        },
-        {
-          "name": "viewDate",
-          "type": "instanceOf",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old `month`: any day in it.",
-          "deprecated": null
-        },
-        {
-          "name": "onViewDateChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old `onMonthChange`: `(firstOfMonth)`.",
-          "deprecated": null
-        },
-        {
-          "name": "selected",
-          "type": "DATE",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old `value` in `single` mode.",
-          "deprecated": null
-        },
-        {
-          "name": "rangeStart",
-          "type": "DATE",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old `value[0]` in `range` mode.",
-          "deprecated": null
-        },
-        {
-          "name": "rangeEnd",
-          "type": "DATE",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old `value[1]` in `range` mode.",
-          "deprecated": null
-        },
-        {
-          "name": "minDate",
-          "type": "DATE",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old name for min.",
-          "deprecated": null
-        },
-        {
-          "name": "maxDate",
-          "type": "DATE",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old name for max.",
-          "deprecated": null
-        },
-        {
-          "name": "onPick",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old `onValueChange`: `(date)`, the day pressed.",
-          "deprecated": null
         }
       ],
       "stories": [
@@ -2356,8 +2284,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/calendar",
-          "react/date"
+          "react/calendar"
         ],
         "uses": [],
         "agent": [],
@@ -2367,9 +2294,7 @@
         ],
         "events": [
           "onValueChange",
-          "onMonthChange",
-          "onViewDateChange",
-          "onPick"
+          "onMonthChange"
         ]
       }
     },
@@ -2679,7 +2604,7 @@
       "import": "import { Carousel } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/Carousel/Carousel.jsx",
-      "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. Built on ui-sdk's Carousel for native scrolling, drag, keyboard, loop, autoplay holding and agent access. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same CSS clock, and a caption that changes with the slide. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move fades in place. - **Old props:** `defaultIndex` (0-based) and `onSlideChange` still work; `defaultPage` (1-based) wins when both are given, and both callbacks run.",
+      "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. Built on ui-sdk's Carousel for native scrolling, drag, keyboard, loop, autoplay holding and agent access. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same CSS clock, and a caption that changes with the slide. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move fades in place.",
       "props": [
         {
           "name": "slides",
@@ -2748,7 +2673,7 @@
           "name": "defaultPage",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "1",
           "values": null,
           "description": "The page shown first, 1-based, when uncontrolled. Defaults to `1`.",
           "deprecated": null
@@ -2760,24 +2685,6 @@
           "default": null,
           "values": null,
           "description": "Called with `(page, details)` whenever the page changes.",
-          "deprecated": null
-        },
-        {
-          "name": "defaultIndex",
-          "type": "number",
-          "required": false,
-          "default": "0",
-          "values": null,
-          "description": "Old `defaultPage`: 0-based index of the slide shown first. Defaults to `0`.",
-          "deprecated": null
-        },
-        {
-          "name": "onSlideChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Old `onPageChange`: called with the 0-based index whenever the slide changes.",
           "deprecated": null
         },
         {
@@ -2899,8 +2806,7 @@
         "agent": [],
         "states": [],
         "events": [
-          "onPageChange",
-          "onSlideChange"
+          "onPageChange"
         ]
       }
     },
@@ -2973,15 +2879,6 @@
           "default": "[]",
           "values": null,
           "description": "The first level. An option with `children` opens the next column.",
-          "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `onValueChange`. Still called with the whole path.",
           "deprecated": null
         },
         {
@@ -3124,7 +3021,6 @@
           "invalid"
         ],
         "events": [
-          "onChange",
           "onValueChange"
         ]
       }
@@ -3283,7 +3179,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The form key the box submits under, and sent in the `onChange` payload.",
+          "description": "The form key the box submits under.",
           "deprecated": null
         },
         {
@@ -3301,7 +3197,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The value submitted with a form when the box is selected, and sent in the `onChange` payload.",
+          "description": "The value submitted with a form when the box is selected.",
           "deprecated": null
         },
         {
@@ -3427,15 +3323,6 @@
           "default": null,
           "values": null,
           "description": "Called with `(checked, details)` when the box is toggled.",
-          "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Called with `{ target: { name, value, checked } }` when the box is toggled; use `onCheckedChange`.",
           "deprecated": null
         },
         {
@@ -3582,7 +3469,6 @@
         ],
         "events": [
           "onCheckedChange",
-          "onChange",
           "onFocus",
           "onBlur",
           "onClick"
@@ -3670,15 +3556,6 @@
           "default": null,
           "values": null,
           "description": "Called with `(value, details)` when a box is toggled.",
-          "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Receives the next array of selected option values when a box is toggled; use `onValueChange`.",
           "deprecated": null
         },
         {
@@ -3825,8 +3702,7 @@
           "invalid"
         ],
         "events": [
-          "onValueChange",
-          "onChange"
+          "onValueChange"
         ]
       }
     },
@@ -3887,10 +3763,10 @@
           "deprecated": null
         },
         {
-          "name": "values",
+          "name": "value",
           "type": "object",
           "required": false,
-          "default": "{}",
+          "default": null,
           "values": null,
           "description": "Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`.",
           "deprecated": null
@@ -3933,15 +3809,6 @@
           "default": null,
           "values": null,
           "description": "Called with `(nextValues, details)` when any cell changes.",
-          "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Radio: `(rowId, columnId)`. Checkbox: `(nextValues)`. Use `onValueChange`.",
           "deprecated": null
         },
         {
@@ -4011,8 +3878,7 @@
           "readOnly"
         ],
         "events": [
-          "onValueChange",
-          "onChange"
+          "onValueChange"
         ]
       }
     },
@@ -5220,7 +5086,7 @@
       "import": "import { DatePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/DatePicker/DatePicker.jsx",
-      "summary": "DatePicker — a date field that opens a month calendar (Figma `DatePicker`). Built from the shared parts: the field is `FieldBox` with the calendar icon in Trailing, and the calendar is the shared month grid on the `_Listbox` surface, which DateTimePicker opens too. ui-sdk's date picker holds the value, the bounds and the month. - **Typing:** the field takes a date with its full year, month first: 10/21/2026, 10-21-2026, 10212026, 2026-10-21, Oct 21, 2026 or October 21, 2026 (and, with `range`, two dates joined by a dash), and shows MM/DD/YYYY. It is checked when you press Enter or leave the field: a real day inside `minDate`…`maxDate` is picked, anything else is kept as typed and marked invalid, and `onChange` is not called. - **Form value:** the field shows the text as typed, but `name` belongs to a hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), empty until a day is accepted. - **Range:** the first click sets the first day, the second the last; a click before the first day ends the range with the two days in order. `onChange` receives `[start, end]` once both are picked; Escape drops a lone first day. - **Clearing:** when a value or typed text is in a live field, a subtle `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a subtle \"Clear\" button (in the tab order) sits in the calendar footer. Both empty the field, call `onChange` with `''` (or `[null, null]` with `range`) when a pick was set, and keep focus in the input. - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned (or as `calendarAlign` asks), and flips above with the same gap when there is no room below. - **Agents:** the field, or the filter trigger, is one entry under its own name, whose value is ISO. An agent sets, clears and opens it, and is refused while the person is typing a date. The presets popup's draft is the person's. While the field shows one end of a range, or text that is no date, the agent gets the field's Clear button instead. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the input, which is the control a screen reader lands on. `label` does not name the plain field: it is the filter trigger's text and turns DatePicker into the filter popup. Name a plain field with `aria-label`, or a visible label tied to it with `htmlFor` and the field's `id`. A filter takes only the `data-*` ones, on its trigger.",
+      "summary": "DatePicker — a date field that opens a month calendar (Figma `DatePicker`). Built from the shared parts: the field is `FieldBox` with the calendar icon in Trailing, and the calendar is the shared month grid on the `_Listbox` surface, which DateTimePicker opens too. ui-sdk's date picker holds the value, the bounds and the month. - **Typing:** the field takes a date with its full year, month first: 10/21/2026, 10-21-2026, 10212026, 2026-10-21, Oct 21, 2026 or October 21, 2026 (and, with `range`, two dates joined by a dash), and shows MM/DD/YYYY. It is checked when you press Enter or leave the field: a real day inside `minDate`…`maxDate` is picked, anything else is kept as typed and marked invalid, and `onValueChange` is not called. - **Form value:** the field shows the text as typed, but `name` belongs to a hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), empty until a day is accepted. - **Range:** the first click sets the first day, the second the last; a click before the first day ends the range with the two days in order. `onValueChange` receives `[start, end]` once both are picked; Escape drops a lone first day. - **Clearing:** when a value or typed text is in a live field, a subtle `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a subtle \"Clear\" button (in the tab order) sits in the calendar footer. Both empty the field, call `onValueChange` with `''` (or `[null, null]` with `range`) when a pick was set, and keep focus in the input. - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned (or as `calendarAlign` asks), and flips above with the same gap when there is no room below. - **Agents:** the field, or the filter trigger, is one entry under its own name, whose value is ISO. An agent sets, clears and opens it, and is refused while the person is typing a date. The presets popup's draft is the person's. While the field shows one end of a range, or text that is no date, the agent gets the field's Clear button instead. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the input, which is the control a screen reader lands on. `label` does not name the plain field: it is the filter trigger's text and turns DatePicker into the filter popup. Name a plain field with `aria-label`, or a visible label tied to it with `htmlFor` and the field's `id`. A filter takes only the `data-*` ones, on its trigger.",
       "props": [
         {
           "name": "id",
@@ -5431,17 +5297,6 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated: use `onValueChange`.",
-          "deprecated": {
-            "replacement": "onValueChange"
-          }
-        },
-        {
           "name": "onFocus",
           "type": "func",
           "required": false,
@@ -5548,7 +5403,6 @@
         ],
         "events": [
           "onValueChange",
-          "onChange",
           "onFocus",
           "onBlur"
         ]
@@ -6032,17 +5886,6 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated: use `onValueChange`.",
-          "deprecated": {
-            "replacement": "onValueChange"
-          }
-        },
-        {
           "name": "onFocus",
           "type": "func",
           "required": false,
@@ -6111,7 +5954,6 @@
         ],
         "events": [
           "onValueChange",
-          "onChange",
           "onFocus",
           "onBlur"
         ]
@@ -6662,7 +6504,7 @@
       "import": "import { DynamicTable } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
-      "summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row buttons. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onSetPage` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
+      "summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row buttons. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
       "props": [
         {
           "name": "head",
@@ -6755,7 +6597,7 @@
           "deprecated": null
         },
         {
-          "name": "onSetPage",
+          "name": "onPageChange",
           "type": "func",
           "required": false,
           "default": null,
@@ -7058,6 +6900,7 @@
         "LinkNameOnTextEdge",
         "LinkNameTruncates",
         "NarrowPage",
+        "PhoneFooter",
         "Selection",
         "BulkBarColumnWidths",
         "StickyHeaderAndFrozenColumn",
@@ -7103,7 +6946,7 @@
         ],
         "events": [
           "onRowsPerPageChange",
-          "onSetPage",
+          "onPageChange",
           "onSort",
           "onSelectionChange",
           "onColumnWidthsChange"
@@ -8721,12 +8564,12 @@
           "deprecated": null
         },
         {
-          "name": "onDismiss",
+          "name": "onOpenChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false.",
+          "description": "Called with `(open, details)` when the flag asks to close. `open` is `false`, and `details` is ui-sdk's: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false.",
           "deprecated": null
         },
         {
@@ -8753,7 +8596,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause together.",
+          "description": "Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onOpenChange` commits. The bar and the wait pause together.",
           "deprecated": null
         },
         {
@@ -8948,7 +8791,7 @@
           "open"
         ],
         "events": [
-          "onDismiss",
+          "onOpenChange",
           "onExited"
         ]
       }
@@ -11784,7 +11627,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close.",
+          "description": "Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close.",
           "deprecated": null
         },
         {
@@ -11837,21 +11680,12 @@
           "deprecated": null
         },
         {
-          "name": "onClose",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it).",
-          "deprecated": null
-        },
-        {
           "name": "onOpenChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. A second modal that is refused reports `refused`, which cannot be canceled.",
+          "description": "Called with `(open, details)` when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). `open` is `false`, and `details` holds the `reason` (`close-press`, `escape-key` or `outside-press`) and the `event`. Leave `open` as it is to keep the modal open. A second modal that is refused reports `refused`.",
           "deprecated": null
         },
         {
@@ -11991,7 +11825,6 @@
         ],
         "events": [
           "onTabChange",
-          "onClose",
           "onOpenChange"
         ]
       }
@@ -12993,7 +12826,7 @@
       "import": "import { Pagination } from '@/components';",
       "group": "navigation",
       "source": "design-system/src/components/navigation/Pagination/Pagination.jsx",
-      "summary": "A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last.",
+      "summary": "A numbered page row with Previous and Next. It shows the current page, one page either side and both ends, and keeps its length from the first page to the last. Below 768 it shows Previous, \"Page 1 of 10\" and Next.",
       "props": [
         {
           "name": "page",
@@ -13115,7 +12948,8 @@
         "Current",
         "Disabled",
         "OuterHeight",
-        "StepsInPlace"
+        "StepsInPlace",
+        "PhoneWidth"
       ],
       "tokens": [
         "--body-default",
@@ -13146,6 +12980,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/pagination"
         ],
         "uses": [
@@ -13547,17 +13382,6 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated: use `onValueChange`. `(value, option)`, called the moment a row is picked.",
-          "deprecated": {
-            "replacement": "onValueChange"
-          }
-        },
-        {
           "name": "label",
           "type": "string",
           "required": false,
@@ -13723,7 +13547,6 @@
         ],
         "events": [
           "onValueChange",
-          "onChange",
           "onOpenChange"
         ]
       }
@@ -14276,7 +14099,7 @@
       "import": "import { PromptInput } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/PromptInput/PromptInput.jsx",
-      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
+      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onValueChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
       "props": [
         {
           "name": "id",
@@ -14315,12 +14138,12 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
+          "name": "onValueChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the change event as the text changes.",
+          "description": "Called with `(text, details)` as the text changes; the event is `details.event`.",
           "deprecated": null
         },
         {
@@ -14579,7 +14402,7 @@
           "disabled"
         ],
         "events": [
-          "onChange",
+          "onValueChange",
           "onSubmit",
           "onStop",
           "onAddFiles",
@@ -14755,7 +14578,7 @@
           "required": true,
           "default": null,
           "values": null,
-          "description": "Form key of the radio group. Options that belong together share it, and it is reported in `onChange`.",
+          "description": "Form key of the radio group. Options that belong together share it.",
           "deprecated": null
         },
         {
@@ -14773,7 +14596,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Form value of this option, and the `target.value` that `onChange` reports when it is chosen.",
+          "description": "Form value of this option.",
           "deprecated": null
         },
         {
@@ -14890,15 +14713,6 @@
           "default": null,
           "values": null,
           "description": "Called with `(checked, details)` when the option's checked state changes.",
-          "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Called with `{ target: { name, value, checked: true } }` when the option is chosen; use `onCheckedChange`.",
           "deprecated": null
         },
         {
@@ -15039,7 +14853,6 @@
         ],
         "events": [
           "onCheckedChange",
-          "onChange",
           "onFocus",
           "onBlur",
           "onClick"
@@ -15127,15 +14940,6 @@
           "default": null,
           "values": null,
           "description": "Called with `(value, details)` when the chosen option changes.",
-          "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Receives the next answer's value; use `onValueChange`.",
           "deprecated": null
         },
         {
@@ -15322,8 +15126,7 @@
           "invalid"
         ],
         "events": [
-          "onValueChange",
-          "onChange"
+          "onValueChange"
         ]
       }
     },
@@ -15435,15 +15238,6 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`.",
-          "deprecated": null
-        },
-        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -15506,8 +15300,7 @@
           "disabled"
         ],
         "events": [
-          "onValueChange",
-          "onChange"
+          "onValueChange"
         ]
       }
     },
@@ -15625,15 +15418,6 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`.",
-          "deprecated": null
-        },
-        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -15731,8 +15515,7 @@
           "disabled"
         ],
         "events": [
-          "onValueChange",
-          "onChange"
+          "onValueChange"
         ]
       }
     },
@@ -15877,12 +15660,12 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
+          "name": "onValueChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Called with the new content as HTML after each edit.",
           "deprecated": null
         },
         {
@@ -15982,7 +15765,7 @@
           "disabled"
         ],
         "events": [
-          "onChange",
+          "onValueChange",
           "onFocus",
           "onBlur"
         ]
@@ -17158,15 +16941,6 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Called with the chosen segment's value; use `onValueChange`.",
-          "deprecated": null
-        },
-        {
           "name": "spacing",
           "type": "enum",
           "required": false,
@@ -17281,8 +17055,7 @@
           "disabled"
         ],
         "events": [
-          "onValueChange",
-          "onChange"
+          "onValueChange"
         ]
       }
     },
@@ -17292,7 +17065,7 @@
       "import": "import { Select } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Select/Select.jsx",
-      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `isMulti`), controlled or not. - **`isMulti`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
+      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
       "props": [
         {
           "name": "id",
@@ -17331,7 +17104,7 @@
           "deprecated": null
         },
         {
-          "name": "isMulti",
+          "name": "multiple",
           "type": "bool",
           "required": false,
           "default": "false",
@@ -17354,7 +17127,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picked id, or ids with `isMulti`. Pass it to control the field.",
+          "description": "The picked id, or ids with `multiple`. Pass it to control the field.",
           "deprecated": null
         },
         {
@@ -17363,7 +17136,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picked id, or ids with `isMulti`, to start with when the field is uncontrolled.",
+          "description": "The picked id, or ids with `multiple`, to start with when the field is uncontrolled.",
           "deprecated": null
         },
         {
@@ -17439,10 +17212,10 @@
           "deprecated": null
         },
         {
-          "name": "defaultSearchTerm",
+          "name": "defaultQuery",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "The text the search input starts with, so the list opens already filtered. Used by a searchable field.",
           "deprecated": null
@@ -17456,7 +17229,7 @@
             "tags",
             "text"
           ],
-          "description": "With `isMulti`: `tags` (Tag tags) or `text` (comma-separated).",
+          "description": "With `multiple`: `tags` (Tag tags) or `text` (comma-separated).",
           "deprecated": null
         },
         {
@@ -17465,7 +17238,7 @@
           "required": false,
           "default": "true",
           "values": null,
-          "description": "With `isMulti`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways.",
+          "description": "With `multiple`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways.",
           "deprecated": null
         },
         {
@@ -17474,7 +17247,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "With `isMulti`: the tags collapse into a \"+n\" count until the field is focused. With `displayMode=\"text\"` the row clips with a fade.",
+          "description": "With `multiple`: the tags collapse into a \"+n\" count until the field is focused. With `displayMode=\"text\"` the row clips with a fade.",
           "deprecated": null
         },
         {
@@ -17579,7 +17352,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "With `isMulti`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick.",
+          "description": "With `multiple`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick.",
           "deprecated": null
         },
         {
@@ -17588,7 +17361,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field. Defaults to true with `isMulti` and to `!required` otherwise; a sort passes `false`.",
+          "description": "Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field. Defaults to true with `multiple` and to `!required` otherwise; a sort passes `false`.",
           "deprecated": null
         },
         {
@@ -17597,7 +17370,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "With `isMulti`: a \"Select all\" row at the top of the list, hidden past 50 matches.",
+          "description": "With `multiple`: a \"Select all\" row at the top of the list, hidden past 50 matches.",
           "deprecated": null
         },
         {
@@ -17606,7 +17379,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "With `isMulti`: the most values; past it the other rows are disabled and the list says why.",
+          "description": "With `multiple`: the most values; past it the other rows are disabled and the list says why.",
           "deprecated": null
         },
         {
@@ -17663,7 +17436,7 @@
             "check",
             "radio"
           ],
-          "description": "How a single pick is marked: `check` (default) or `radio`. `isMulti` always draws checkboxes.",
+          "description": "How a single pick is marked: `check` (default) or `radio`. `multiple` always draws checkboxes.",
           "deprecated": null
         },
         {
@@ -17672,19 +17445,8 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(next, details)`: an id, or an array of ids with `isMulti`. `details.reason` is `item-press`, `input-change`, `remove-press`, `clear-press`, `imperative` or, for a `commitOnClose` change, `close`.",
+          "description": "`(next, details)`: an id, or an array of ids with `multiple`. `details.reason` is `item-press`, `input-change`, `remove-press`, `clear-press`, `imperative` or, for a `commitOnClose` change, `close`.",
           "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated: use `onValueChange`. `(next)`: an id, or an array of ids with `isMulti`.",
-          "deprecated": {
-            "replacement": "onValueChange"
-          }
         },
         {
           "name": "onFocus",
@@ -17823,7 +17585,6 @@
           "onCreate",
           "onOpenChange",
           "onValueChange",
-          "onChange",
           "onFocus",
           "onBlur"
         ]
@@ -19068,12 +18829,12 @@
           "deprecated": null
         },
         {
-          "name": "onDismiss",
+          "name": "onOpenChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Called with `(open, details)` when the spotlight asks to close: its Dismiss button, Escape or a press outside. `open` is `false`; `details` holds the `reason` and the `event`.",
           "deprecated": null
         },
         {
@@ -19151,7 +18912,7 @@
           "open"
         ],
         "events": [
-          "onDismiss"
+          "onOpenChange"
         ]
       }
     },
@@ -19793,7 +19554,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Form key sent with the hidden checkbox and sent in the `onChange` payload.",
+          "description": "Form key sent with the hidden checkbox.",
           "deprecated": null
         },
         {
@@ -19811,7 +19572,7 @@
           "required": false,
           "default": "'on'",
           "values": null,
-          "description": "Form value sent when the switch is on, and sent in the `onChange` payload. Defaults to `on`.",
+          "description": "Form value sent when the switch is on. Defaults to `on`.",
           "deprecated": null
         },
         {
@@ -19878,15 +19639,6 @@
           "default": null,
           "values": null,
           "description": "Called with `(checked, details)` when the switch is switched. Not called while it is read-only or loading.",
-          "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated. Called with `{ target: { name, value, checked } }` when the switch is switched; use `onCheckedChange`.",
           "deprecated": null
         },
         {
@@ -20026,7 +19778,6 @@
         ],
         "events": [
           "onCheckedChange",
-          "onChange",
           "onFocus",
           "onBlur",
           "onClick",
@@ -21240,19 +20991,19 @@
           "deprecated": null
         },
         {
-          "name": "tags",
+          "name": "value",
           "type": "arrayOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picked tags, controlled. Pass `onValueChange` or `onChange` with it.",
+          "description": "The picked tags, controlled. Pass `onValueChange` with it.",
           "deprecated": null
         },
         {
-          "name": "defaultTags",
+          "name": "defaultValue",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "The picked tags at first, uncontrolled.",
           "deprecated": null
@@ -21357,15 +21108,6 @@
           "default": null,
           "values": null,
           "description": "`(tags, details)`: the new list, after any add, remove or option change.",
-          "deprecated": null
-        },
-        {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "`(tags)`: the new list, after any add or remove.",
           "deprecated": null
         },
         {
@@ -21541,7 +21283,6 @@
           "onCreate",
           "onRemove",
           "onValueChange",
-          "onChange",
           "onRename",
           "onDelete",
           "onColorChange",
@@ -23513,15 +23254,6 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `onValueChange`. Still called with the new value.",
-          "deprecated": null
-        },
-        {
           "name": "onValueChange",
           "type": "func",
           "required": false,
@@ -23531,7 +23263,7 @@
           "deprecated": null
         },
         {
-          "name": "isMulti",
+          "name": "multiple",
           "type": "bool",
           "required": false,
           "default": "false",
@@ -23672,7 +23404,6 @@
           "invalid"
         ],
         "events": [
-          "onChange",
           "onValueChange"
         ]
       }
@@ -23683,7 +23414,7 @@
       "import": "import { TreeTable } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
-      "summary": "Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpandedIds` seeds the open rows; `expandedIds` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.",
+      "summary": "Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpanded` seeds the open rows; `expanded` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.",
       "props": [
         {
           "name": "head",
@@ -23731,7 +23462,7 @@
           "deprecated": null
         },
         {
-          "name": "expandedIds",
+          "name": "expanded",
           "type": "arrayOf",
           "required": false,
           "default": null,
@@ -23740,10 +23471,10 @@
           "deprecated": null
         },
         {
-          "name": "defaultExpandedIds",
+          "name": "defaultExpanded",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "The rows open at first when the table holds its own expansion.",
           "deprecated": null
@@ -23848,7 +23579,7 @@
       "import": "import { VisuallyHidden } from '@/components';",
       "group": "utilities",
       "source": "design-system/src/components/utilities/VisuallyHidden/VisuallyHidden.jsx",
-      "summary": "Text that assistive technology reads and nobody sees: a one-pixel, clipped span taken out of the flow. It is the `.visually-hidden` class `main.scss` defines, which the rest of the system already uses by class name, given a component so the caller never types the class. It paints nothing, so it takes no tokens.",
+      "summary": "Text that only screen readers hear and nobody sees: a one-pixel, clipped span taken out of the flow. It is the `.visually-hidden` class `main.scss` defines, which the rest of the system already uses by class name, given a component so the caller never types the class. It paints nothing, so it takes no tokens.",
       "props": [
         {
           "name": "children",

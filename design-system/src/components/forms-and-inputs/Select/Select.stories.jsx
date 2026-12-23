@@ -39,7 +39,7 @@ export default {
             table: { disable: true },
         },
         style: { table: { disable: true } },
-        isMulti: {
+        multiple: {
             control: 'boolean',
             table: { category: 'Design' }
         },
@@ -114,7 +114,6 @@ export default {
         value: { control: false, table: { disable: true, category: 'Development' } },
         defaultValue: { control: false, table: { disable: true, category: 'Development' } },
         onValueChange: { control: false, table: { disable: true, category: 'Development' } },
-        onChange: { control: false, table: { disable: true, category: 'Development' } },
         onCreate: { control: false, table: { disable: true, category: 'Development' } },
         onFocus: { control: false, table: { disable: true, category: 'Development' } },
         onBlur: { control: false, table: { disable: true, category: 'Development' } },
@@ -124,7 +123,7 @@ export default {
         suggested: { control: false, table: { disable: true, category: 'Development' } },
         isLoading: { table: { disable: true, category: 'Development' } },
         defaultOpen: { table: { disable: true, category: 'Development' } },
-        defaultSearchTerm: { table: { disable: true, category: 'Development' } },
+        defaultQuery: { table: { disable: true, category: 'Development' } },
         lineWrap: { table: { disable: true, category: 'Development' } },
         truncate: { table: { disable: true, category: 'Development' } },
         open: { table: { disable: true, category: 'Development' } },
@@ -190,7 +189,7 @@ export const Multi = {
     render: () => (
         <div style={field}>
             <Select label="Site" options={sampleOptions} defaultValue="lincoln" />
-            <Select label="Sites" isMulti options={sampleOptions} defaultValue={['lincoln', 'roosevelt']} placeholder="Select sites" />
+            <Select label="Sites" multiple options={sampleOptions} defaultValue={['lincoln', 'roosevelt']} placeholder="Select sites" />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -213,7 +212,7 @@ export const MultiRows = {
     render: () => (
         <div style={narrow}>
             <Select label="One site" options={sampleOptions} defaultValue="lincoln" />
-            <Select label="Many sites" isMulti options={sampleOptions} defaultValue={longTags} />
+            <Select label="Many sites" multiple options={sampleOptions} defaultValue={longTags} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -243,7 +242,7 @@ export const MultiRows = {
 /** The same long tag set in each overflow mode, for the Behavior › Multi examples. */
 const OverflowSet = (props) => (
     <div style={narrow}>
-        <Select label="Many sites" isMulti options={sampleOptions} defaultValue={longTags} {...props} />
+        <Select label="Many sites" multiple options={sampleOptions} defaultValue={longTags} {...props} />
     </div>
 );
 
@@ -343,7 +342,7 @@ export const NotSearchable = {
 };
 
 export const Creatable = {
-    render: () => <div style={field}><Select label="Sites" isMulti isCreatable options={sampleOptions} placeholder="Type to search or create" /></div>,
+    render: () => <div style={field}><Select label="Sites" multiple isCreatable options={sampleOptions} placeholder="Type to search or create" /></div>,
 };
 
 export const SpacingDefault = {
@@ -580,16 +579,16 @@ export const Overview = {
  */
 export const Interactive = {
     render: (args) => {
-        const [value, setValue] = useState(args.isMulti ? [] : '');
+        const [value, setValue] = useState(args.multiple ? [] : '');
 
         useEffect(() => {
-            setValue(args.isMulti ? [] : '');
-        }, [args.isMulti]);
+            setValue(args.multiple ? [] : '');
+        }, [args.multiple]);
 
         return (
             <div style={{ maxWidth: '400px' /* demo frame */ }}>
                 <p style={{ margin: '0 0 var(--stack-md)', ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                    Selected: {args.isMulti
+                    Selected: {args.multiple
                         ? (value.length > 0 ? value.join(', ') : 'None')
                         : (value || 'None')
                     }
@@ -604,7 +603,7 @@ export const Interactive = {
         );
     },
     args: {
-        isMulti: false,
+        multiple: false,
         label: 'Site',
         placeholder: 'Select a site',
         caption: '',
@@ -636,7 +635,7 @@ export const Colors = {
     render: () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', maxWidth: '320px' /* demo frame */ }}>
             <Select label="Site" options={COLOR_OPTIONS} placeholder="Pick a site" />
-            <Select label="Sites" isMulti selectAll options={COLOR_OPTIONS} defaultValue={['lincoln-middle']} />
+            <Select label="Sites" multiple selectAll options={COLOR_OPTIONS} defaultValue={['lincoln-middle']} />
         </div>
     ),
     play: async ({ canvasElement }) => {

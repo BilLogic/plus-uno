@@ -24,7 +24,7 @@ describe('SettingRow', () => {
                 id="session-reminders"
                 label="Session reminders"
                 description="Send an email before each scheduled tutoring session."
-                control={<Switch defaultChecked onChange={onChange} />}
+                control={<Switch defaultChecked onCheckedChange={onChange} />}
             />
         );
 
@@ -55,7 +55,7 @@ describe('SettingRow', () => {
                         isSearchable={false}
                         options={LEAD_TIMES}
                         value="1h"
-                        onChange={() => {}}
+                        onValueChange={() => {}}
                     />
                 )}
             />
@@ -146,7 +146,7 @@ describe('SettingRow', () => {
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours."
                 error="Could not save SMS alerts. Check your connection and try again."
-                control={<Switch checked={false} onChange={() => {}} />}
+                control={<Switch checked={false} onCheckedChange={() => {}} />}
             />
         );
 
@@ -169,7 +169,7 @@ describe('SettingRow', () => {
             <SettingRow
                 label="Auto-record sessions"
                 description="Start cloud recording when a video room opens."
-                control={<Switch checked isLoading onChange={onReadOnlyChange} />}
+                control={<Switch checked isLoading onCheckedChange={onReadOnlyChange} />}
             />
         );
 
@@ -184,7 +184,7 @@ describe('SettingRow', () => {
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
                 disabled
-                control={<Switch checked={false} onChange={onReadOnlyChange} />}
+                control={<Switch checked={false} onCheckedChange={onReadOnlyChange} />}
             />
         );
 
@@ -197,7 +197,7 @@ describe('SettingRow', () => {
                 label="Background check reminders"
                 description="Managed by your program supervisor; required for active tutors."
                 readOnly
-                control={<Switch defaultChecked onChange={onReadOnlyChange} />}
+                control={<Switch defaultChecked onCheckedChange={onReadOnlyChange} />}
             />
         );
 

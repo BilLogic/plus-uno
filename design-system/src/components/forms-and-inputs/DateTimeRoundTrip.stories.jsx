@@ -100,7 +100,7 @@ TypedTextThatIsNotATimeIsRefused.play = async ({ canvasElement }) => {
 export const PickIsReportedWithoutADate = {
     args: { onChange: fn() },
     render: (args) => (
-        <DateTimePicker label="Session start" timeValue="09:15 AM" onChange={args.onChange} />
+        <DateTimePicker label="Session start" timeValue="09:15 AM" onValueChange={args.onChange} />
     ),
 };
 

@@ -42,8 +42,8 @@ const isEmpty = (value) => value === undefined || value === null || value === ''
  * - **Agents.** An agent can read the field and its value, open it, and set
  *   its value; ui-sdk provides these on the field itself.
  * - **Values are ids; options are objects.** `value` is an option's `value` (an
- *   array with `isMulti`), controlled or not.
- * - **`isMulti`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap
+ *   array with `multiple`), controlled or not.
+ * - **`multiple`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap
  *   by default, so the field is as tall as its tag rows; `lineWrap={false}`
  *   keeps one row that scrolls sideways, and `truncate` collapses them into
  *   "+n" without focus.
@@ -57,7 +57,7 @@ const Select = ({
     name,
     label,
     caption,
-    isMulti = false,
+    multiple = false,
     options = [],
     value,
     defaultValue,
@@ -69,7 +69,7 @@ const Select = ({
     open: openProp,
     defaultOpen = false,
     onOpenChange,
-    defaultSearchTerm = '',
+    defaultQuery: defaultSearchTerm = '',
     displayMode = 'tags',
     lineWrap = true,
     truncate = false,
@@ -94,14 +94,13 @@ const Select = ({
     recent,
     suggested,
     onValueChange,
-    onChange,
     onFocus,
     onBlur,
     className = '',
     style,
     ...props
 }) => {
-    const multi = isMulti;
+    const multi = multiple;
     // A required single pick cannot be emptied; multi and optional fields can.
     const canClear = clearable ?? (multi || !required);
     const fieldId = useFieldId(id);
@@ -118,7 +117,6 @@ const Select = ({
     const reasonRef = useRef(null);
     const emit = (next) => {
         onValueChange?.(next, { reason: reasonRef.current?.reason ?? 'close', event: reasonRef.current?.event });
-        onChange?.(next);
     };
     const picked = useStagedValue({ multi, value, defaultValue, onChange: emit, staged: multi && commitOnClose });
     const { empty, committed, committedList, current, commit } = picked;
@@ -647,7 +645,7 @@ Select.propTypes = {
     /** Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced. */
     caption: PropTypes.node,
     /** Several values, shown as Tags in the field and checkboxes in the list. */
-    isMulti: PropTypes.bool,
+    multiple: PropTypes.bool,
     /** Objects: `value` is the id, `label` (or `text`) what is shown. `group` puts consecutive options under a heading. */
     options: PropTypes.arrayOf(PropTypes.shape({
         value: valueType.isRequired,
@@ -656,9 +654,9 @@ Select.propTypes = {
         description: PropTypes.node,
         group: PropTypes.string,
     })),
-    /** The picked id, or ids with `isMulti`. Pass it to control the field. */
+    /** The picked id, or ids with `multiple`. Pass it to control the field. */
     value: PropTypes.oneOfType([valueType, PropTypes.arrayOf(valueType)]),
-    /** The picked id, or ids with `isMulti`, to start with when the field is uncontrolled. */
+    /** The picked id, or ids with `multiple`, to start with when the field is uncontrolled. */
     defaultValue: PropTypes.oneOfType([valueType, PropTypes.arrayOf(valueType)]),
     /** The text shown when nothing is picked. It names the field when there is no label. */
     placeholder: PropTypes.string,
@@ -681,12 +679,12 @@ Select.propTypes = {
     /** `(open, details)`: the list asks to open or close. `details.reason` says why and `details.cancel()` keeps it as it is. */
     onOpenChange: PropTypes.func,
     /** The text the search input starts with, so the list opens already filtered. Used by a searchable field. */
-    defaultSearchTerm: PropTypes.string,
-    /** With `isMulti`: `tags` (Tag tags) or `text` (comma-separated). */
+    defaultQuery: PropTypes.string,
+    /** With `multiple`: `tags` (Tag tags) or `text` (comma-separated). */
     displayMode: PropTypes.oneOf(['tags', 'text']),
-    /** With `isMulti`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways. */
+    /** With `multiple`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways. */
     lineWrap: PropTypes.bool,
-    /** With `isMulti`: the tags collapse into a "+n" count until the field is focused. With `displayMode="text"` the row clips with a fade. */
+    /** With `multiple`: the tags collapse into a "+n" count until the field is focused. With `displayMode="text"` the row clips with a fade. */
     truncate: PropTypes.bool,
     /** `default` draws 40 and `compact` draws 32. */
     spacing: PropTypes.oneOf(SELECT_SPACINGS),
@@ -708,17 +706,17 @@ Select.propTypes = {
     isValid: PropTypes.bool,
     /** The caption shown under the field while `isValid` is set. */
     successMessage: PropTypes.node,
-    /** With `isMulti`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick. */
+    /** With `multiple`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick. */
     commitOnClose: PropTypes.bool,
     /**
      * Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field.
-     * Defaults to true with `isMulti` and to `!required` otherwise; a sort
+     * Defaults to true with `multiple` and to `!required` otherwise; a sort
      * passes `false`.
      */
     clearable: PropTypes.bool,
-    /** With `isMulti`: a "Select all" row at the top of the list, hidden past 50 matches. */
+    /** With `multiple`: a "Select all" row at the top of the list, hidden past 50 matches. */
     selectAll: PropTypes.bool,
-    /** With `isMulti`: the most values; past it the other rows are disabled and the list says why. */
+    /** With `multiple`: the most values; past it the other rows are disabled and the list says why. */
     maxSelections: PropTypes.number,
     /**
      * The field this one depends on: `{ value, label }`. Until `value` is set
@@ -741,12 +739,10 @@ Select.propTypes = {
     recent: PropTypes.arrayOf(valueType),
     /** Ids shown under "Suggested" before typing, in a list of more than 50. */
     suggested: PropTypes.arrayOf(valueType),
-    /** How a single pick is marked: `check` (default) or `radio`. `isMulti` always draws checkboxes. */
+    /** How a single pick is marked: `check` (default) or `radio`. `multiple` always draws checkboxes. */
     marker: PropTypes.oneOf(['check', 'radio']),
-    /** `(next, details)`: an id, or an array of ids with `isMulti`. `details.reason` is `item-press`, `input-change`, `remove-press`, `clear-press`, `imperative` or, for a `commitOnClose` change, `close`. */
+    /** `(next, details)`: an id, or an array of ids with `multiple`. `details.reason` is `item-press`, `input-change`, `remove-press`, `clear-press`, `imperative` or, for a `commitOnClose` change, `close`. */
     onValueChange: PropTypes.func,
-    /** Deprecated: use `onValueChange`. `(next)`: an id, or an array of ids with `isMulti`. */
-    onChange: PropTypes.func,
     /** Focus entering the field from outside it. */
     onFocus: PropTypes.func,
     /** Focus leaving the field and its list. */

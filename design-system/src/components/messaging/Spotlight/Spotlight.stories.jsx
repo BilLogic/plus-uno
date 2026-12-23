@@ -30,7 +30,7 @@ export default {
         media: { table: { disable: true } },
         primaryAction: { table: { disable: true } },
         secondaryAction: { table: { disable: true } },
-        onDismiss: { table: { disable: true } },
+        onOpenChange: { table: { disable: true } },
         open: { table: { disable: true } },
         className: { table: { disable: true } },
         primaryActionText: {
@@ -139,7 +139,7 @@ export function Dismissible() {
             <div style={calloutCanvas}>
                 <SpotlightTarget><Button text="Session tips" /></SpotlightTarget>
                 {isOpen && (
-                    <Spotlight headline="Warm-up notes added" onDismiss={() => setIsOpen(false)}>
+                    <Spotlight headline="Warm-up notes added" onOpenChange={(open) => !open && setIsOpen(false)}>
                         See what your student practiced before the session. Select the close button to dismiss it.
                     </Spotlight>
                 )}
@@ -379,7 +379,7 @@ function SpotlightMotionDemo() {
                 <Spotlight
                     open={open}
                     headline="Warm-up notes added"
-                    onDismiss={() => setOpen(false)}
+                    onOpenChange={(open) => !open && setOpen(false)}
                     primaryAction={<SpotlightAction appearance="primary" onClick={() => setOpen(false)}>Got it</SpotlightAction>}
                 >
                     See what your student practiced before the session.

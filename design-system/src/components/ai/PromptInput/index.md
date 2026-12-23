@@ -2,7 +2,7 @@
 
 # PromptInput
 
-Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.
+Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onValueChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.
 
 Also asked as: ask the assistant, prompt box, chat input.
 
@@ -158,7 +158,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `label` | string (required) | — | The field's accessible name, such as "Message to AI chat". |
 | `value` | string | — | The text, for a controlled field. |
 | `defaultValue` | string | `''` | The starting text of an uncontrolled field. |
-| `onChange` | func | — | Called with the change event as the text changes. |
+| `onValueChange` | func | — | Called with `(text, details)` as the text changes; the event is `details.event`. |
 | `onSubmit` | func | — | Called with the text and `{ skill, attachments }` on Enter or the send button. |
 | `isLoading` | bool | `false` | A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder. |
 | `onStop` | func | — | What the Stop button does while `isLoading`. |
@@ -190,7 +190,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ui-sdk: `core`, `react/field`, `react/file-input`, `react/label`, `react/trigger-menu`. Composes: `FileItem`, `GenerativeBorder`, `IconButton`, `Tag`.
 Agent layer `prompt-input`: state `label`, `value`, `skill`, `skills`, `attachments`, `loading`, `canSend`, `disabled`; actions `setValue`, `setSkill`.
 States: `isLoading`, `disabled`.
-Events: `onChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyDown`.
+Events: `onValueChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyDown`.
 
 ## Tokens touched
 

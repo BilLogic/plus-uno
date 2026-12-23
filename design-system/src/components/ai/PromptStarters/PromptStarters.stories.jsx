@@ -88,7 +88,7 @@ export const FillsThePromptInput = () => {
     const [value, setValue] = useState('');
     return (
         <div style={{ ...wrap, display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-            <PromptInput label="Message to AI chat" value={value} onChange={(e) => setValue(e.target.value)} onSubmit={fn()} />
+            <PromptInput label="Message to AI chat" value={value} onValueChange={(text) => setValue(text)} onSubmit={fn()} />
             <PromptStarters
                 label="Suggested prompts"
                 starters={STARTERS}

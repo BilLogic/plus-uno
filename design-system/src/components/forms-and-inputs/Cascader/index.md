@@ -85,8 +85,8 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   can't be chosen at any column.
 - **Leaving halfway restores the previous choice:** closing by Escape, a press
   outside, Tab or scrolling away before finishing a choice restores the last
-  complete choice (or the empty placeholder). Neither `onChange` nor
-  `onValueChange` is called for it.
+  complete choice (or the empty placeholder). `onValueChange` is not
+  called for it.
 - **Agents:** an agent can read the path, the options and whether it is open
   while the field is closed, and can open, close and set it. If the person is
   using another control, focus stays there.
@@ -150,7 +150,6 @@ Same group: `Calendar` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | `info` | node | — | Text for the info tooltip beside the label. |
 | `value` | arrayOf | `NO_PATH` | The chosen path, outermost value first. |
 | `options` | arrayOf | `[]` | The first level. An option with `children` opens the next column. |
-| `onChange` | func | — | Use `onValueChange`. Still called with the whole path. |
 | `onValueChange` | func | — | Called with the whole path and ui-sdk's details when a person or an agent picks a last level. |
 | `placeholder` | string | `'Please select'` | Hint text shown in the field while no path is selected. Defaults to `Please select`. |
 | `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
@@ -175,7 +174,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ui-sdk: `core`, `react/field`, `react/label`, `react/listbox`, `react/popover`. Composes: `Icon`.
 Agent layer `cascader`.
 States: `disabled`, `required`, `invalid`.
-Events: `onChange`, `onValueChange`.
+Events: `onValueChange`.
 
 ## Tokens touched
 

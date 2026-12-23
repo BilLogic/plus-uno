@@ -16,7 +16,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'Tree select allows selection from hierarchical data. The trigger input opens a panel of expandable tree nodes; in single mode clicking a node selects it, while with `isMulti` checkboxes cascade through the branch with indeterminate parent states.',
+                    'Tree select allows selection from hierarchical data. The trigger input opens a panel of expandable tree nodes; in single mode clicking a node selects it, while with `multiple` checkboxes cascade through the branch with indeterminate parent states.',
             },
         },
     },
@@ -46,7 +46,7 @@ export default {
             control: 'text',
             table: { category: 'Content' },
         },
-        isMulti: {
+        multiple: {
             control: 'boolean',
             table: { category: 'Design' },
         },
@@ -124,7 +124,7 @@ export const Overview = () => {
                 value={value}
                 options={sampleOptions}
                 onValueChange={setValue}
-                isMulti
+                multiple
                 placeholder="Please select"
             />
         </div>
@@ -148,7 +148,7 @@ export const MultiSelect = () => {
     const [value, setValue] = useState(['factoring', 'quadratic-formula', 'quadratics']);
     return (
         <div style={fieldWrap}>
-            <TreeSelect id="tree-select-multi" label="Topics" value={value} options={sampleOptions} onValueChange={setValue} isMulti />
+            <TreeSelect id="tree-select-multi" label="Topics" value={value} options={sampleOptions} onValueChange={setValue} multiple />
         </div>
     );
 };
@@ -160,29 +160,29 @@ MultiSelect.play = async ({ canvasElement }) => {
 
 export const SpacingDefault = () => (
     <div style={fieldWrap}>
-        <TreeSelect id="tree-select-default" label="Topics" value={[]} options={sampleOptions} onValueChange={() => {}} isMulti />
+        <TreeSelect id="tree-select-default" label="Topics" value={[]} options={sampleOptions} onValueChange={() => {}} multiple />
     </div>
 );
 
 export const SpacingCompact = () => (
     <div style={fieldWrap}>
-        <TreeSelect id="tree-select-compact" label="Topics" spacing="compact" value={[]} options={sampleOptions} onValueChange={() => {}} isMulti />
+        <TreeSelect id="tree-select-compact" label="Topics" spacing="compact" value={[]} options={sampleOptions} onValueChange={() => {}} multiple />
     </div>
 );
 
 export const Interactive = (args) => {
     const presetValue = args.contentPreset === 'preselected'
-        ? (args.isMulti ? ['factoring', 'quadratic-formula', 'quadratics'] : 'factoring')
-        : (args.isMulti ? [] : '');
+        ? (args.multiple ? ['factoring', 'quadratic-formula', 'quadratics'] : 'factoring')
+        : (args.multiple ? [] : '');
     const [value, setValue] = useState(presetValue);
 
     useEffect(() => {
         setValue(args.contentPreset === 'preselected'
-            ? (args.isMulti ? ['factoring', 'quadratic-formula', 'quadratics'] : 'factoring')
-            : (args.isMulti ? [] : ''));
-    }, [args.contentPreset, args.isMulti]);
+            ? (args.multiple ? ['factoring', 'quadratic-formula', 'quadratics'] : 'factoring')
+            : (args.multiple ? [] : ''));
+    }, [args.contentPreset, args.multiple]);
 
-    const selectionSummary = args.isMulti
+    const selectionSummary = args.multiple
         ? (Array.isArray(value) && value.length > 0 ? value.join(', ') : '')
         : (value || '');
 
@@ -194,7 +194,7 @@ export const Interactive = (args) => {
                 value={value}
                 options={sampleOptions}
                 onValueChange={setValue}
-                isMulti={args.isMulti}
+                multiple={args.multiple}
                 spacing={args.spacing}
                 disabled={args.disabled}
                 invalid={args.invalid}
@@ -213,7 +213,7 @@ export const Interactive = (args) => {
 Interactive.args = {
     contentPreset: 'empty',
     label: 'Topic',
-    isMulti: true,
+    multiple: true,
     spacing: 'default',
     disabled: false,
     invalid: false,

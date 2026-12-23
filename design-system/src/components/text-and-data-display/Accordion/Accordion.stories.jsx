@@ -50,7 +50,7 @@ export default {
         },
 
         // BEHAVIOR
-        alwaysOpen: {
+        multiple: {
             control: 'boolean',
             description: 'Allow multiple items to be open simultaneously',
             table: { category: 'Behavior' }
@@ -147,7 +147,7 @@ function AccordionBehaviorDemos() {
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Multiple accordion items can be open simultaneously.
                 </p>
-                <Accordion items={sampleItems} defaultValue={['0', '1']} alwaysOpen />
+                <Accordion items={sampleItems} defaultValue={['0', '1']} multiple />
             </section>
             <section>
                 <DemoLabel>ALL COLLAPSED</DemoLabel>
@@ -285,9 +285,9 @@ export const Interactive = (args) => {
             <Accordion
                 appearance={args.appearance}
                 flush={args.flush}
-                alwaysOpen={args.alwaysOpen}
+                multiple={args.multiple}
                 items={items}
-                defaultValue={args.alwaysOpen ? ['0'] : '0'}
+                defaultValue={args.multiple ? ['0'] : '0'}
             />
         </div>
     );
@@ -296,7 +296,7 @@ export const Interactive = (args) => {
 Interactive.args = {
     appearance: 'separated',
     flush: false,
-    alwaysOpen: false,
+    multiple: false,
     itemCount: 3
 };
 

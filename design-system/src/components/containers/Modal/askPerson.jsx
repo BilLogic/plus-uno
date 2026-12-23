@@ -84,7 +84,7 @@ const Question = ({ title, text, tone, signal, onAnswered }) => {
                 open={isOpen}
                 width="4-col"
                 title={title}
-                onClose={() => answer(false)}
+                onOpenChange={(open) => !open && answer(false)}
                 secondaryButton={{ text: "Don't allow", onClick: () => answer(false) }}
                 primaryButton={{ text: 'Allow', appearance: tone, onClick: () => answer(true) }}
                 data-agent-hidden=""

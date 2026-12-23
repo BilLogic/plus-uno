@@ -2,7 +2,7 @@
 
 # Carousel
 
-A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. Built on ui-sdk's Carousel for native scrolling, drag, keyboard, loop, autoplay holding and agent access. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same CSS clock, and a caption that changes with the slide. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move fades in place. - **Old props:** `defaultIndex` (0-based) and `onSlideChange` still work; `defaultPage` (1-based) wins when both are given, and both callbacks run.
+A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. Built on ui-sdk's Carousel for native scrolling, drag, keyboard, loop, autoplay holding and agent access. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same CSS clock, and a caption that changes with the slide. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move fades in place.
 
 Also asked as: slideshow, gallery.
 
@@ -27,7 +27,7 @@ and `description` fill the caption under the controls and name each step in the
 progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 `peek` shows the neighbors; turn it off to show the current slide alone.
 `page` and `defaultPage` are 1-based, and `onPageChange(page, details)` runs on
-every change (`defaultIndex` and `onSlideChange` still work; `defaultPage` wins over `defaultIndex`). Give the region a
+every change. Give the region a
 name with `aria-label` or `aria-labelledby`.
 
 ## Motion
@@ -142,10 +142,8 @@ Same group: `Accordion` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` ·
 | `loop` | bool | `true` | Lets the arrows and arrow keys wrap from the last slide to the first. Autoplay always wraps. Defaults to `true`. |
 | `aspectRatio` | number | `16 / 10` | Width over height of a slide. Defaults to `16 / 10`. |
 | `page` | number | — | The current page, 1-based. Pass it to control the carousel. |
-| `defaultPage` | number | — | The page shown first, 1-based, when uncontrolled. Defaults to `1`. |
+| `defaultPage` | number | `1` | The page shown first, 1-based, when uncontrolled. Defaults to `1`. |
 | `onPageChange` | func | — | Called with `(page, details)` whenever the page changes. |
-| `defaultIndex` | number | `0` | Old `defaultPage`: 0-based index of the slide shown first. Defaults to `0`. |
-| `onSlideChange` | func | — | Old `onPageChange`: called with the 0-based index whenever the slide changes. |
 | `className` | string | — | Extra class names on the root, beside `plus-carousel`. |
 | `style` | object | — | Inline styles on the root. |
 | `aria-label` | requireName | — | Names the carousel region. This or `aria-labelledby` is required. |
@@ -154,7 +152,7 @@ Same group: `Accordion` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` ·
 ## Behavior
 
 ui-sdk: `react/carousel`. Composes: `Heading`, `Icon`, `IconButton`, `ProgressIndicator`.
-Events: `onPageChange`, `onSlideChange`.
+Events: `onPageChange`.
 
 ## Tokens touched
 

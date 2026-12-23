@@ -21,6 +21,7 @@ import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import { RowIconButton, expectNameUnseen, nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { heard } from '@/lib/heard';
+import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { LONG_TUTOR, LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
 /**
@@ -56,7 +57,7 @@ export default {
         page: { control: false, table: { category: 'Paging' } },
         defaultPage: { control: 'number', table: { category: 'Paging' } },
         totalRows: { control: 'number', table: { category: 'Paging' } },
-        onSetPage: { control: false, table: { category: 'Paging' } },
+        onPageChange: { control: false, table: { category: 'Paging' } },
         sortKey: { control: false, table: { category: 'Sorting' } },
         sortOrder: { control: false, table: { category: 'Sorting' } },
         defaultSortKey: { control: 'text', table: { category: 'Sorting' } },
@@ -141,7 +142,7 @@ const StatelessRoster = (args) => {
             sortOrder={sort.order}
             onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
             page={page}
-            onSetPage={setPage}
+            onPageChange={setPage}
         />
     );
 };
@@ -626,6 +627,35 @@ export const NarrowPage = {
         canvas.getByTestId('narrow-stage').style.width = '375px' /* demo frame */;
         await waitFor(() => expect(scroll).toHaveAttribute('role', 'region'));
     }
+};
+
+/** On a phone the footer holds the page-size Select and a pager in words, and neither runs past it. */
+export const PhoneFooter = {
+    args: {
+        head,
+        rows: rows.slice(0, 4),
+        label: 'Students',
+        rowsPerPage: 4,
+        totalRows: 40,
+        rowsPerPageOptions: [4, 10],
+        onRowsPerPageChange: () => {},
+    },
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const canvas = within(canvasElement);
+        const footer = canvasElement.querySelector('.plus-table-footer');
+        for (const width of [320, 375, 767]) {
+            await withTestViewport(width, 800, async () => {
+                await expect(canvas.getByText('Page 1 of 10')).toBeVisible();
+                await expect(canvas.getByRole('combobox', { name: 'Rows per page' })).toBeVisible();
+                await expect(footer.scrollWidth, `nothing runs past the footer at ${width}`).toBeLessThanOrEqual(footer.clientWidth);
+                await expect(document.documentElement.scrollWidth, `no sideways scroll at ${width}`).toBeLessThanOrEqual(width);
+            });
+        }
+        await withTestViewport(768, 1024, async () => {
+            await expect(canvas.getByRole('button', { name: 'Page 10' })).toBeVisible();
+        });
+    },
 };
 
 const BULK = ['Message', 'Export', 'Assign tutor', 'Remove'];

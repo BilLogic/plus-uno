@@ -101,7 +101,7 @@ from a list or adds, such as the topics a session covers.
 
 <ComponentExample of={TagInputStories.Reordering} title="Reordering" description="With onReorder, each row has a handle to drag, or to pick up with Space and move with the arrows." />
 
-<ComponentExample of={TagInputStories.Controlled} title="Controlled" description="With onChange or onRemove the × removes the tag; with neither there is no ×." />
+<ComponentExample of={TagInputStories.Controlled} title="Controlled" description="With onValueChange or onRemove the × removes the tag; with neither there is no ×." />
 
 </div>
 
@@ -173,7 +173,7 @@ Use `TagInput` when a field's value is a set of short labels the person picks fr
 ## Alternatives
 
 - For one value from a list, use `Select`.
-- For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
+- For several values from a fixed list nobody adds to, use `Select` with `multiple`.
 - For up to five multi-select options visible all at once, use `CheckboxGroup`.
 - For a color saved as its own value, use `ColorPicker`.
 
@@ -276,9 +276,9 @@ The tags take Tag's own tokens.
 A visible label says what the tags are; tags alone do not.
 
 <DoDontPair
-    doExample={<TagInput label="Topics" options={topics} defaultTags={['Fractions']} />}
+    doExample={<TagInput label="Topics" options={topics} defaultValue={['Fractions']} />}
     doCaption="A label names what is being tagged."
-    dontExample={<TagInput options={topics} defaultTags={['Fractions']} />}
+    dontExample={<TagInput options={topics} defaultValue={['Fractions']} />}
     dontCaption="Tags with no label leave the field unnamed."
 />
 
@@ -326,14 +326,14 @@ failure is announced.
 />
 ```
 
-### Give a controlled field an `onChange` handler.
+### Give a controlled field an `onValueChange` handler.
 
 ```jsx
 // Incorrect — controlled with no handler, so no tag can be removed and none shows a ×.
-<TagInput label="Topics" options={topics} tags={picked} />
+<TagInput label="Topics" options={topics} value={picked} />
 
-// Correct — onChange receives the new list.
-<TagInput label="Topics" options={topics} tags={picked} onChange={setPicked} />
+// Correct — onValueChange receives the new list.
+<TagInput label="Topics" options={topics} value={picked} onValueChange={setPicked} />
 ```
 
 ### Let people tidy options where they pick them.
@@ -358,7 +358,7 @@ A field with none of them works as before, with no "…" and no handle.
 ```
 
 - **Delete** also removes a picked tag made from that option, through
-  `onChange` and `onRemove`. Rename and a color change update that tag too.
+  `onValueChange` and `onRemove`. Rename and a color change update that tag too.
 - **Reorder** works on the whole list, so the handles hide while text is
   typed. `onReorder(fromIndex, toIndex)` gives places in `options`.
 
@@ -426,7 +426,7 @@ No blank line is drawn under the last row, and past its maximum height the field
 
 - `Tag`: use when rendering a single category or attribute label.
 - `TagGroup`: use when displaying a read-only set of tags outside a form field.
-- `Select`: use when choosing multiple values from a fixed list (`isMulti`).
+- `Select`: use when choosing multiple values from a fixed list (`multiple`).
 
 </div>
 

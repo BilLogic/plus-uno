@@ -40,7 +40,7 @@ const SessionFields = () => {
                 onChange={(e) => setStudent(e.target.value)}
                 caption="First and last name, as on the roster."
             />
-            <Select label="Site" required options={SITES} value={site} onChange={setSite} />
+            <Select label="Site" required options={SITES} value={site} onValueChange={setSite} />
             <TextField label="Notes" labelMarker="optional" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Fieldset>
     );
@@ -74,7 +74,7 @@ export const OneColumnFields = () => {
     return (
         <Fieldset legend="Session">
             <TextField label="Student" required value={student} onChange={(e) => setStudent(e.target.value)} />
-            <Select label="Site" required options={SITES} value={site} onChange={setSite} />
+            <Select label="Site" required options={SITES} value={site} onValueChange={setSite} />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--inline-md)' }}>
                 <TextField label="Session date" required value={date} onChange={(e) => setDate(e.target.value)} />
                 <TextField label="Start time" required value={time} onChange={(e) => setTime(e.target.value)} />
@@ -92,7 +92,7 @@ export const TwoColumnFields = () => {
         <Fieldset legend="Session">
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--inline-md)' }}>
                 <TextField label="Student" required value={student} onChange={(e) => setStudent(e.target.value)} />
-                <Select label="Site" required options={SITES} value={site} onChange={setSite} />
+                <Select label="Site" required options={SITES} value={site} onValueChange={setSite} />
                 <TextField label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
                 <TextField label="Notes" labelMarker="optional" value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>

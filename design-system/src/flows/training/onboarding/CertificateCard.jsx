@@ -45,7 +45,7 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
         <Card>
             <Accordion
                 flush
-                alwaysOpen
+                multiple
                 items={[
                     {
                         value: 'modules',

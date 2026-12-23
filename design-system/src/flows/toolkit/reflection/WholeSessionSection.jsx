@@ -154,7 +154,7 @@ const WholeSessionSection = ({
             orientation="inline"
             options={options(WORKED_OPTIONS, otherField('wrap-up-worked-other', a.workedOther, 'workedOther'))}
             value={a.worked}
-            onChange={(worked) => pickInSession({ worked })}
+            onValueChange={(worked) => pickInSession({ worked })}
             error={followUpMissing && a.rating !== 3 && !a.worked.length ? MISSING_ANY : undefined}
         />
     );
@@ -169,7 +169,7 @@ const WholeSessionSection = ({
             orientation="inline"
             options={options(BETTER_OPTIONS, otherField('wrap-up-better-other', a.betterOther, 'betterOther'))}
             value={a.better}
-            onChange={(better) => pickInSession({ better })}
+            onValueChange={(better) => pickInSession({ better })}
             error={followUpMissing && !a.better.length ? MISSING_ANY : undefined}
         />
     );
@@ -210,7 +210,7 @@ const WholeSessionSection = ({
                         id="wrap-up-rating-stars"
                         data-testid="whole-session-rating"
                         value={a.rating}
-                        onChange={(rating) => pickInSession({ rating })}
+                        onValueChange={(rating) => pickInSession({ rating: rating ?? 0 })}
                         showCommentsLabel={a.rating > 0}
                         commentsLabel={RATING_WORDS[a.rating] ?? ''}
                     />
@@ -234,7 +234,7 @@ const WholeSessionSection = ({
                         orientation="inline"
                         options={options(CONCERN_OPTIONS)}
                         value={a.concern.choices}
-                        onChange={pickConcern}
+                        onValueChange={pickConcern}
                         error={marked(!a.concern.choices.length)}
                     />
                     {concernNeedsDescription(a) ? (

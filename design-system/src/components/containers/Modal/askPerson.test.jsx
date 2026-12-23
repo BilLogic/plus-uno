@@ -126,7 +126,7 @@ describe('a marked action inside the open Modal', () => {
                 type="default"
                 open={isOpen}
                 title="Remove Ben?"
-                onClose={close}
+                onOpenChange={(open) => !open && close()}
                 keyboard={keyboard}
                 secondaryButton={{ text: 'Leave', onClick: close }}
                 primaryButton={{ text: 'Remove tutor', appearance: 'danger', onClick: onRemove, 'data-agent-confirm': MARK }}

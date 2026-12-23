@@ -142,7 +142,7 @@ export const Notifications = {
             <>
                 <Button text="Log session" appearance="primary" onClick={() => setLogged(true)} />
                 <FlagGroup>
-                    <Flag icon="circle-check" title="Session logged" open={logged} onDismiss={() => setLogged(false)}>
+                    <Flag icon="circle-check" title="Session logged" open={logged} onOpenChange={(open) => !open && setLogged(false)}>
                         Maya's supervisor will see it Friday.
                     </Flag>
                 </FlagGroup>
@@ -184,7 +184,7 @@ export const Disabled = {
     render: function DisabledExample() {
         return (
             <div>
-                <Select label="Group" options={[]} value={null} onChange={() => {}} disabled caption="Choose a school first." />
+                <Select label="Group" options={[]} value={null} onValueChange={() => {}} disabled caption="Choose a school first." />
                 <Button text="Save review" />
             </div>
         );

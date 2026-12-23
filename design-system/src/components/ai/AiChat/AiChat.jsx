@@ -219,7 +219,7 @@ const ChatSurface = ({ presentation }) => {
                         label={`Message to ${title}`}
                         placeholder={placeholder}
                         value={draft}
-                        onChange={(event) => setDraft(event.target.value)}
+                        onValueChange={(text) => setDraft(text)}
                         skills={skills}
                         mentions={mentions}
                         onSubmit={(text, extra) => { setDraft(''); send(text, extra?.skill); }}

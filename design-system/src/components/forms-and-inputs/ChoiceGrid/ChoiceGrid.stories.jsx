@@ -97,7 +97,7 @@ export const Overview = () => {
                 type="radio"
                 rows={singleRow}
                 columns={overviewColumns}
-                values={radioValues}
+                value={radioValues}
                 onValueChange={setRadioValues}
             />
         </div>
@@ -125,7 +125,7 @@ export const Variants = () => {
                     type="radio"
                     rows={singleRow}
                     columns={columns}
-                    values={radioValues}
+                    value={radioValues}
                     onValueChange={setRadioValues}
                 />
             </div>
@@ -137,7 +137,7 @@ export const Variants = () => {
                     type="checkbox"
                     rows={singleRow}
                     columns={columns}
-                    values={checkboxValues}
+                    value={checkboxValues}
                     onValueChange={setCheckboxValues}
                 />
             </div>
@@ -160,12 +160,12 @@ export const Layout = () => (
                 { id: 'row-3', label: 'Wednesday' },
             ]}
             columns={columns}
-            values={{
+            value={{
                 'row-1': 'col-1',
                 'row-2': 'col-3',
                 'row-3': 'col-2',
             }}
-            onChange={() => {}}
+            onValueChange={() => {}}
         />
     </div>
 );
@@ -182,9 +182,9 @@ export const Size = () => (
                     type="radio"
                     rows={singleRow}
                     columns={overviewColumns}
-                    values={{ 'row-1': 'col-2' }}
+                    value={{ 'row-1': 'col-2' }}
                     size={size}
-                    onChange={() => {}}
+                    onValueChange={() => {}}
                 />
             </div>
         ))}
@@ -205,7 +205,7 @@ export const InteractionStates = () => (
             type="radio"
             rows={singleRow}
             columns={columns}
-            values={{ 'row-1': 'col-2' }}
+            value={{ 'row-1': 'col-2' }}
             disabled
         />
     </div>
@@ -224,14 +224,14 @@ export const TwoGridsWithoutIds = () => {
                 type="radio"
                 rows={singleRow}
                 columns={overviewColumns}
-                values={first}
+                value={first}
                 onValueChange={setFirst}
             />
             <ChoiceGrid
                 type="radio"
                 rows={singleRow}
                 columns={overviewColumns}
-                values={second}
+                value={second}
                 onValueChange={setSecond}
             />
         </div>
@@ -258,7 +258,7 @@ export const ReadOnly = () => (
             type="checkbox"
             rows={singleRow}
             columns={overviewColumns}
-            values={{ 'row-1': { 'col-1': true } }}
+            value={{ 'row-1': { 'col-1': true } }}
             readOnly
             onValueChange={() => {
                 throw new Error('a read-only grid reported a change');
@@ -296,7 +296,7 @@ export const Interactive = (args) => {
                 type={args.type}
                 rows={rows}
                 columns={cols}
-                values={args.type === 'radio' ? radioValues : checkboxValues}
+                value={args.type === 'radio' ? radioValues : checkboxValues}
                 disabled={args.disabled}
                 onValueChange={
                     args.type === 'radio'
@@ -327,7 +327,7 @@ export const Keyboard = () => {
                 type="radio"
                 rows={singleRow}
                 columns={overviewColumns}
-                values={radioValues}
+                value={radioValues}
                 onValueChange={setRadioValues}
             />
         </div>
@@ -360,7 +360,7 @@ const cell = (canvasElement, name, role = 'radio') => within(canvasElement).getB
 export const Unselected = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-off" type="radio" rows={singleRow} columns={overviewColumns} values={{}} onChange={() => {}} />
+            <ChoiceGrid id="cg-ex-off" type="radio" rows={singleRow} columns={overviewColumns} value={{}} onValueChange={() => {}} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -371,7 +371,7 @@ export const Unselected = {
 export const Selected = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-on" type="radio" rows={singleRow} columns={overviewColumns} values={{ 'row-1': 'col-2' }} onChange={() => {}} />
+            <ChoiceGrid id="cg-ex-on" type="radio" rows={singleRow} columns={overviewColumns} value={{ 'row-1': 'col-2' }} onValueChange={() => {}} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -384,7 +384,7 @@ export const Selected = {
 export const Hovered = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-hover" type="radio" rows={singleRow} columns={overviewColumns} values={{}} onChange={() => {}} />
+            <ChoiceGrid id="cg-ex-hover" type="radio" rows={singleRow} columns={overviewColumns} value={{}} onValueChange={() => {}} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -398,7 +398,7 @@ export const Hovered = {
 export const Focused = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-focus" type="checkbox" rows={singleRow} columns={overviewColumns} values={{ 'row-1': { 'col-1': true } }} onChange={() => {}} />
+            <ChoiceGrid id="cg-ex-focus" type="checkbox" rows={singleRow} columns={overviewColumns} value={{ 'row-1': { 'col-1': true } }} onValueChange={() => {}} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -416,7 +416,7 @@ export const Focused = {
 export const Disabled = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-disabled" type="radio" rows={singleRow} columns={overviewColumns} values={{ 'row-1': 'col-2' }} disabled />
+            <ChoiceGrid id="cg-ex-disabled" type="radio" rows={singleRow} columns={overviewColumns} value={{ 'row-1': 'col-2' }} disabled />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -453,8 +453,8 @@ export const Overflow = {
                 type="radio"
                 rows={[{ id: 'row-1', label: LONG_TOPIC }, { id: 'row-2', label: 'Monday' }]}
                 columns={columns}
-                values={{}}
-                onChange={() => {}}
+                value={{}}
+                onValueChange={() => {}}
             />
         </div>
     ),

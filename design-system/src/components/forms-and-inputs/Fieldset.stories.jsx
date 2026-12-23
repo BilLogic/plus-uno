@@ -58,7 +58,7 @@ export const CheckboxGroup = () => {
                     value={option.value}
                     label={option.label}
                     checked={reasons.includes(option.value)}
-                    onChange={(event) => toggle(option.value, event.target.checked)}
+                    onCheckedChange={(checked) => toggle(option.value, checked)}
                 />
             ))}
         </Fieldset>

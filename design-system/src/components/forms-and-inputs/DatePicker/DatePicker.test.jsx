@@ -104,7 +104,7 @@ describe('DatePicker, typing', () => {
     it('picks a typed date on Enter, reports it as ISO and shows it', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), '10/21/2026{Enter}');
         expect(onChange).toHaveBeenCalledTimes(1);
         expect(onChange).toHaveBeenCalledWith('2026-10-21');
@@ -115,7 +115,7 @@ describe('DatePicker, typing', () => {
     it('accepts one-digit months and days', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), '3/4/2026{Enter}');
         expect(onChange).toHaveBeenLastCalledWith('2026-03-04');
         expect(field()).toHaveValue('03/04/2026');
@@ -124,7 +124,7 @@ describe('DatePicker, typing', () => {
     it('reads typed text when focus leaves the field', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), '10/21/2026');
         expect(onChange).not.toHaveBeenCalled();
         await user.tab();
@@ -143,7 +143,7 @@ describe('DatePicker, typing', () => {
     ])('keeps %s as typed, marks it invalid and reports nothing', async (text) => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), `${text}{Enter}`);
         expect(field()).toHaveValue(text);
         expect(field()).toHaveAttribute('aria-invalid', 'true');
@@ -153,7 +153,7 @@ describe('DatePicker, typing', () => {
     it.each(['10/21/2026', '10-21-2026', '10212026', '2026-10-21', 'Oct 21, 2026', 'oct 21, 2026', '  10/21/2026 ', ' 2026-10-21 ', ' Oct 21, 2026 ', 'October 21, 2026', 'OCTOBER 21, 2026'])('reads %s as October 21, 2026', async (text) => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), `${text}{Enter}`);
         expect(onChange).toHaveBeenCalledWith('2026-10-21');
         expect(field()).toHaveValue('10/21/2026');
@@ -162,7 +162,7 @@ describe('DatePicker, typing', () => {
     it.each(['2026-10-05 – 2026-10-06', '2026-10-05 - 2026-10-06', '10/05/2026-10/06/2026', 'Oct 5, 2026 – Oct 6, 2026', 'October 5, 2026 - October 6, 2026'])('reads the range %s', async (text) => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range onChange={onChange} />);
+        render(<Dated text="Report period" range onValueChange={onChange} />);
         await user.type(field('Report period'), `${text}{Enter}`);
         expect(onChange).toHaveBeenCalledWith(['2026-10-05', '2026-10-06']);
     });
@@ -170,7 +170,7 @@ describe('DatePicker, typing', () => {
     it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves a word being composed alone: %s', async (_, init) => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onChange} />);
         await user.click(field());
         await screen.findByRole('dialog');
         await user.type(field(), '10/2');
@@ -194,7 +194,7 @@ describe('DatePicker, typing', () => {
     it('refuses a typed date outside minDate and maxDate, and accepts the edges', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" minDate="2026-10-12" maxDate="2026-10-25" onChange={onChange} />);
+        render(<Dated text="Session date" minDate="2026-10-12" maxDate="2026-10-25" onValueChange={onChange} />);
         await user.type(field(), '10/11/2026{Enter}');
         expect(field()).toHaveAttribute('aria-invalid', 'true');
         await user.clear(field());
@@ -212,7 +212,7 @@ describe('DatePicker, typing', () => {
     it('reports an empty value when the text is erased after a pick', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.clear(field());
         await user.keyboard('{Enter}');
         expect(onChange).toHaveBeenLastCalledWith('');
@@ -221,7 +221,7 @@ describe('DatePicker, typing', () => {
     it('reads a typed range of two dates joined by a dash', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range onChange={onChange} />);
+        render(<Dated text="Report period" range onValueChange={onChange} />);
         await user.type(field('Report period'), '10/05/2026 – 10/06/2026{Enter}');
         expect(onChange).toHaveBeenLastCalledWith(['2026-10-05', '2026-10-06']);
         expect(field('Report period')).toHaveValue('10/05/2026 – 10/06/2026');
@@ -230,7 +230,7 @@ describe('DatePicker, typing', () => {
     it('refuses a typed range that ends before it starts', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range onChange={onChange} />);
+        render(<Dated text="Report period" range onValueChange={onChange} />);
         await user.type(field('Report period'), '10/06/2026 - 10/05/2026{Enter}');
         expect(field('Report period')).toHaveAttribute('aria-invalid', 'true');
         expect(onChange).not.toHaveBeenCalled();
@@ -259,7 +259,7 @@ describe('DatePicker, the calendar', () => {
     it('opens with ArrowDown, picks a day, reports it, closes and keeps focus in the field', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" today="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" today="2026-10-21" onValueChange={onChange} />);
         await user.tab();
         await user.keyboard('{ArrowDown}');
         await user.click(await screen.findByRole('gridcell', { name: /October 14, 2026/ }));
@@ -273,7 +273,7 @@ describe('DatePicker, the calendar', () => {
     it('closes and returns focus to the field when the day already picked is pressed', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.click(field());
         await user.click(await screen.findByRole('gridcell', { name: /October 21, 2026/ }));
         expect(onChange).toHaveBeenLastCalledWith('2026-10-21');
@@ -285,7 +285,7 @@ describe('DatePicker, the calendar', () => {
     it('moves between days with the arrow keys once focus is in the calendar, and picks with Enter', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.click(field());
         await screen.findByRole('dialog');
         act(() => day('October 21, 2026').focus());
@@ -300,7 +300,7 @@ describe('DatePicker, the calendar', () => {
     it('closes on Escape and reports nothing', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.click(field());
         await screen.findByRole('dialog');
         await user.keyboard('{Escape}');
@@ -312,7 +312,7 @@ describe('DatePicker, the calendar', () => {
     it('cannot pick a day outside minDate and maxDate', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" minDate="2026-10-12" maxDate="2026-10-25" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" minDate="2026-10-12" maxDate="2026-10-25" onValueChange={onChange} />);
         await user.click(field());
         await screen.findByRole('dialog');
         expect(day('October 11, 2026')).toHaveAttribute('aria-disabled', 'true');
@@ -340,7 +340,7 @@ describe('DatePicker, the calendar', () => {
     it('turns to the next month and picks a day there', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.click(field());
         await user.click(await screen.findByRole('button', { name: 'Next month' }));
         await user.click(await screen.findByRole('gridcell', { name: /November 3, 2026/ }));
@@ -352,7 +352,7 @@ describe('DatePicker, range', () => {
     it('starts a new range on a full one, and reports it once both days are picked', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onChange={onChange} />);
+        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onValueChange={onChange} />);
         await user.click(field('Report period'));
         await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
         expect(onChange).not.toHaveBeenCalled();
@@ -366,7 +366,7 @@ describe('DatePicker, range', () => {
     it('ends the range with the two days in order when the second click comes before the first day', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onChange={onChange} />);
+        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onValueChange={onChange} />);
         await user.click(field('Report period'));
         await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
         await user.click(day('October 12, 2026'));
@@ -377,7 +377,7 @@ describe('DatePicker, range', () => {
     it('picks a one-day range when the same day is pressed twice', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range today="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Report period" range today="2026-10-21" onValueChange={onChange} />);
         await user.click(field('Report period'));
         await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
         await user.click(day('October 19, 2026'));
@@ -388,7 +388,7 @@ describe('DatePicker, range', () => {
     it('Escape drops a first day picked alone, then closes, and reports nothing', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range today="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Report period" range today="2026-10-21" onValueChange={onChange} />);
         await user.click(field('Report period'));
         await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
         await user.keyboard('{Escape}');
@@ -446,7 +446,7 @@ describe('DatePicker, a first day picked alone', () => {
     it('goes when the calendar closes: it reopens on the range the field shows', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onChange={onChange} />);
+        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onValueChange={onChange} />);
         await user.click(field('Report period'));
         await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
         fireEvent.keyDown(field('Report period'), { key: 'Enter' });
@@ -463,7 +463,7 @@ describe('DatePicker, a first day picked alone', () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         const held = bounds.minDate ? ['2026-10-05', '2026-10-06'] : ['2026-10-26', '2026-10-27'];
-        render(<><Dated text="Report period" range defaultValue={held} onChange={onChange} {...bounds} /><button type="button">Outside</button></>);
+        render(<><Dated text="Report period" range defaultValue={held} onValueChange={onChange} {...bounds} /><button type="button">Outside</button></>);
         await user.click(field('Report period'));
         await user.click(await screen.findByRole('gridcell', { name: /October 14, 2026/ }));
         expect(day('October 14, 2026')).toHaveAttribute('aria-selected', 'true');
@@ -477,7 +477,7 @@ describe('DatePicker, a first day picked alone', () => {
     it('clears a range with only one end, and reports it', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range defaultValue={['2026-10-05', null]} onChange={onChange} />);
+        render(<Dated text="Report period" range defaultValue={['2026-10-05', null]} onValueChange={onChange} />);
         expect(field('Report period').value).toMatch(/^10\/05\/2026/);
         await user.click(screen.getByRole('button', { name: 'Clear dates' }));
         expect(onChange).toHaveBeenCalledTimes(1);
@@ -506,13 +506,13 @@ describe.each(['America/Los_Angeles', 'UTC', 'Asia/Tokyo', 'Pacific/Kiritimati',
         expect(submitted(screen.getByTestId('form'))).toEqual([['day', iso]]);
         given.unmount();
 
-        const bounded = render(<Dated text="Session date" minDate={iso} maxDate={iso} onChange={onChange} />);
+        const bounded = render(<Dated text="Session date" minDate={iso} maxDate={iso} onValueChange={onChange} />);
         await user.type(field(), `${shown}{Enter}`);
         expect(onChange).toHaveBeenLastCalledWith(iso);
         bounded.unmount();
 
         onChange.mockClear();
-        render(<Dated text="Session date" today={iso} onChange={onChange} />);
+        render(<Dated text="Session date" today={iso} onValueChange={onChange} />);
         await user.click(field());
         const name = new Date(+y, m - 1, +d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
         await user.click(await screen.findByRole('gridcell', { name: new RegExp(name) }));
@@ -543,7 +543,7 @@ describe('DatePicker, for an agent', () => {
     it('sets, clears and opens it by name', async () => {
         const agent = createAgent();
         const onChange = vi.fn();
-        render(<Dated text="Session date" maxDate="2026-12-31" onChange={onChange} />);
+        render(<Dated text="Session date" maxDate="2026-12-31" onValueChange={onChange} />);
         expect((await run(agent, 'Session date', 'setValue', '2026-11-02')).ok).toBe(true);
         expect(onChange).toHaveBeenLastCalledWith('2026-11-02');
         expect(field()).toHaveValue('11/02/2026');
@@ -560,11 +560,11 @@ describe('DatePicker, for an agent', () => {
     it('sets a range, and a filter by the name on its trigger', async () => {
         const agent = createAgent();
         const onChange = vi.fn();
-        const { unmount } = render(<Dated text="Report period" range onChange={onChange} />);
+        const { unmount } = render(<Dated text="Report period" range onValueChange={onChange} />);
         expect((await run(agent, 'Report period', 'setValue', ['2026-10-05', '2026-10-06'])).ok).toBe(true);
         expect(onChange).toHaveBeenLastCalledWith(['2026-10-05', '2026-10-06']);
         unmount();
-        render(<DatePicker label="Created" today="2026-10-21" onChange={onChange} />);
+        render(<DatePicker label="Created" today="2026-10-21" onValueChange={onChange} />);
         const { ref } = entries(agent, 'date-picker')[0];
         expect((await run(agent, ref, 'setValue', ['2026-10-15', '2026-10-21'])).ok).toBe(true);
         expect(screen.getByRole('button', { name: 'Created: Last 7 days' })).toBeInTheDocument();
@@ -621,7 +621,7 @@ describe('DatePicker, for an agent', () => {
         const user = userEvent.setup();
         const agent = createAgent();
         const onChange = vi.fn();
-        render(<><Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} /><button type="button">Outside</button></>);
+        render(<><Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} /><button type="button">Outside</button></>);
         await user.type(field(), 'x');
         await user.click(screen.getByRole('button', { name: 'Outside' }));
         expect((await run(agent, 'Session date', 'clear')).ok).toBe(true);
@@ -647,7 +647,7 @@ describe('DatePicker, for an agent', () => {
         const user = userEvent.setup();
         const agent = createAgent();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.clear(field());
         await user.type(field(), '11/0');
         expect((await run(agent, 'Session date', 'setValue', '2026-12-01')).ok).toBe(false);
@@ -674,7 +674,7 @@ describe('DatePicker, with presets', () => {
                 label="Created"
                 today="2026-10-21"
                 value={value}
-                onChange={(next) => { setValue(next); onChange(next); }}
+                onValueChange={(next) => { setValue(next); onChange(next); }}
             />
         );
     };
@@ -827,7 +827,7 @@ describe('DatePicker, clearing', () => {
     it('clears with the field button, reports an empty value and keeps focus in the field', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.click(screen.getByRole('button', { name: 'Clear date' }));
         expect(onChange).toHaveBeenLastCalledWith('');
         expect(field()).toHaveValue('');
@@ -837,7 +837,7 @@ describe('DatePicker, clearing', () => {
     it('reports a cleared range as two nulls', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onChange={onChange} />);
+        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onValueChange={onChange} />);
         await user.click(screen.getByRole('button', { name: 'Clear dates' }));
         expect(onChange).toHaveBeenLastCalledWith([null, null]);
     });
@@ -845,7 +845,7 @@ describe('DatePicker, clearing', () => {
     it('clears typed text that was never a date without reporting a change', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), 'soon{Enter}');
         await user.click(screen.getByRole('button', { name: 'Clear date' }));
         expect(field()).toHaveValue('');
@@ -856,7 +856,7 @@ describe('DatePicker, clearing', () => {
     it('clears from the calendar footer and closes it', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.click(field());
         const dialog = await screen.findByRole('dialog');
         await user.click(within(dialog).getByRole('button', { name: 'Clear' }));
@@ -896,7 +896,7 @@ describe('DatePicker, disabled and read-only', () => {
     it('does not open, take typing or change when disabled', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" disabled defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" disabled defaultValue="2026-10-21" onValueChange={onChange} />);
         expect(field()).toBeDisabled();
         await user.click(field());
         await user.keyboard('{ArrowDown}');
@@ -908,7 +908,7 @@ describe('DatePicker, disabled and read-only', () => {
     it('shows the date, stays focusable and cannot be opened, typed in or cleared when read-only', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" readOnly defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" readOnly defaultValue="2026-10-21" onValueChange={onChange} />);
         expect(field()).toHaveAttribute('aria-readonly', 'true');
         await user.tab();
         expect(field()).toHaveFocus();
@@ -929,7 +929,7 @@ describe('DatePicker, focus events', () => {
             <DatePicker
                 aria-label="Session date"
                 onFocus={() => order.push('focus')}
-                onChange={() => order.push('change')}
+                onValueChange={() => order.push('change')}
                 onBlur={() => order.push('blur')}
             />,
         );
@@ -940,7 +940,7 @@ describe('DatePicker, focus events', () => {
 });
 
 describe('DatePicker, in a form', () => {
-    // The field keeps the typed text; the form posts the ISO date `onChange` reports.
+    // The field keeps the typed text; the form posts the ISO date `onValueChange` reports.
     it('submits the ISO date under its name while the field keeps the typed text', async () => {
         const user = userEvent.setup();
         const { container } = render(
@@ -1016,14 +1016,12 @@ describe('DatePicker, prop names', () => {
         expect(field()).toHaveAttribute('aria-invalid', 'true');
     });
 
-    it('reports through onValueChange and the deprecated onChange', async () => {
+    it('reports through onValueChange', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
-        const onChange = vi.fn();
-        render(<Dated text="Session date" onValueChange={onValueChange} onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onValueChange} />);
         await user.type(field(), '10/21/2026{Enter}');
         expect(onValueChange).toHaveBeenCalledWith('2026-10-21');
-        expect(onChange).toHaveBeenCalledWith('2026-10-21');
     });
 
     it('hands a trigger function open, and Enter picks a preset', async () => {
@@ -1043,7 +1041,7 @@ describe('DatePicker, prop names', () => {
 describe('DatePicker while an input method is composing', () => {
     it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('Enter does not read the date yet: %s', (_, init) => {
         const onChange = vi.fn();
-        render(<Dated text="Session date" onChange={onChange} />);
+        render(<Dated text="Session date" onValueChange={onChange} />);
         fireEvent.change(field(), { target: { value: '10/05/2026' } });
         fireEvent.keyDown(field(), { key: 'Enter', ...init });
         expect(onChange).not.toHaveBeenCalled();

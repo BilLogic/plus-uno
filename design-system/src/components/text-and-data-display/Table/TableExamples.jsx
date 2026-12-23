@@ -191,7 +191,7 @@ export const TreeHierarchy = () => (
             head: { cells: [{ key: 'name', content: 'Name' }, { key: 'type', content: 'Type' }, { key: 'sessions', content: 'Sessions', align: 'number' }] },
             items: schools,
             label: 'Schools',
-            defaultExpandedIds: ['lincoln', 'g7'],
+            defaultExpanded: ['lincoln', 'g7'],
         }}
     />
 );
@@ -368,7 +368,7 @@ const treeItems = [
 const lazyItems = [{ id: 'b', cells: [{ content: 'Roosevelt K-8' }, { content: 'School' }], hasChildren: true }];
 
 export const ConsistentTreeColumns = () => (
-    <TreeTable head={treeHead} items={treeItems} label="Schools" defaultExpandedIds={['a']} />
+    <TreeTable head={treeHead} items={treeItems} label="Schools" defaultExpanded={['a']} />
 );
 
 export const DroppedTreeColumns = () => (
@@ -376,7 +376,7 @@ export const DroppedTreeColumns = () => (
         head={treeHead}
         items={[{ id: 'a', cells: [{ content: 'Lincoln Middle' }], children: [{ id: 'a1', cells: [{ content: 'Grade 7 · Math' }] }] }]}
         label="Schools"
-        defaultExpandedIds={['a']}
+        defaultExpanded={['a']}
     />
 );
 

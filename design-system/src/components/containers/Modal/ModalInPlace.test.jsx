@@ -22,7 +22,7 @@ const Page = ({ onClose, start = true, body, ...props }) => {
         <main>
             <div style={{ position: 'relative' }}>
                 <div><button type="button" onClick={() => setOpen(true)}>Open it</button></div>
-                <Modal inline open={open} title="Edit note" onClose={close} footer={<Button data-autofocus={start || undefined} text="Save" />} {...props}>
+                <Modal inline open={open} title="Edit note" onOpenChange={(open, details) => !open && close(details.event)} footer={<Button data-autofocus={start || undefined} text="Save" />} {...props}>
                     {body ?? <TextField label="Note" />}
                 </Modal>
             </div>
@@ -103,7 +103,7 @@ describe('Modal in place', () => {
                         type="confirm"
                         open={going !== null}
                         title="Delete student?"
-                        onClose={() => setGoing(null)}
+                        onOpenChange={(open) => !open && setGoing(null)}
                         footer={<><Button text="Keep" /><Button text="Delete" appearance="danger" onClick={() => { setNames(names.filter((name) => name !== going)); setGoing(null); }} /></>}
                     />
                 </main>
@@ -234,7 +234,7 @@ describe('Modal as a picture', () => {
     it('takes no focus, hears no Escape and leaves the page alone', async () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
-        render(<main><button type="button">Before</button><Modal inline="static" open title="Edit note" onClose={onClose} footer={<Button text="Save" />} /></main>);
+        render(<main><button type="button">Before</button><Modal inline="static" open title="Edit note" onOpenChange={onClose} footer={<Button text="Save" />} /></main>);
         await user.click(button('Before'));
         await user.keyboard('{Escape}');
         expect(button('Before')).toHaveFocus();

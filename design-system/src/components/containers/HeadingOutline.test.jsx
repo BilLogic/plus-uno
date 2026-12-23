@@ -80,7 +80,7 @@ describe('the page outline', () => {
 describe('a dialog', () => {
     it('is named by its h1 title, and a section inside it is an h2', () => {
         render(
-            <Modal open title="Edit session" description="Changes apply to the series." onClose={() => {}}>
+            <Modal open title="Edit session" description="Changes apply to the series." onOpenChange={() => {}}>
                 <Section title="When">
                     <Card title="Monday" />
                 </Section>
@@ -98,7 +98,7 @@ describe('a dialog', () => {
 
     it('steps a PageHeader with titleAs="h2" below the dialog title', () => {
         render(
-            <Modal open title="Edit session" onClose={() => {}}>
+            <Modal open title="Edit session" onOpenChange={() => {}}>
                 <PageHeader title="Details" titleAs="h2" />
             </Modal>,
         );

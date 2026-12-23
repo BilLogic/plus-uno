@@ -751,7 +751,7 @@ const WithModal = (args) => {
                 title="Settings"
                 body="Opening this closed the floating sidebar."
                 primaryButton={{ text: 'Done', onClick: close }}
-                onClose={close}
+                onOpenChange={(open) => !open && close()}
             />
         </div>
     );
@@ -830,7 +830,7 @@ const WithModalTooltip = (args) => {
                         <Button text="Reset" />
                     </Tooltip>
                 )}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
             />
         </div>
     );
@@ -1026,7 +1026,7 @@ const WithPanel = ({ withModal = false, withHeaderTrigger = false, ...args }) =>
                     title="Settings"
                     body="The Panel stays open under this Modal."
                     primaryButton={{ text: 'Done', onClick: () => setModal(false) }}
-                    onClose={() => setModal(false)}
+                    onOpenChange={(open) => !open && setModal(false)}
                 />
             ) : null}
         </>
@@ -1668,7 +1668,7 @@ const WithPanelModalTooltip = (args) => {
                         <Button text="Reset" />
                     </Tooltip>
                 )}
-                onClose={() => setOpen(false)}
+                onOpenChange={(open) => !open && setOpen(false)}
             />
         </>
     );
@@ -2082,7 +2082,7 @@ const FrameState = ({ act, overlay, ...args }) => {
                     title="Settings"
                     body="Choose how this page shows your sessions."
                     primaryButton={{ text: 'Done', onClick: close }}
-                    onClose={close}
+                    onOpenChange={(open) => !open && close()}
                 />
             ) : null}
         </div>
@@ -3368,7 +3368,7 @@ const RecordOverlayDemo = () => {
                         inline="static"
                         open={Boolean(modalStudent)}
                         title={modalStudent ? `Edit ${modalStudent.name}` : 'Edit student'}
-                        onClose={closeModal}
+                        onOpenChange={(open) => !open && closeModal()}
                         footer={<Button text="Done" appearance="primary" onClick={closeModal} />}
                     >
                         <TextField label="Notes" value={modalStudent?.detail ?? ''} onChange={() => {}} />

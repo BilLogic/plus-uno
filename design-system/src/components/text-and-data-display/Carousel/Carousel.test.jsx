@@ -31,18 +31,15 @@ describe('Carousel (ui-sdk)', () => {
         vi.useRealTimers();
     });
 
-    it('supports old and new page/callback props with new winning when both are given', () => {
+    it('starts on defaultPage and reports the next page', () => {
         const onPageChange = vi.fn();
-        const onSlideChange = vi.fn();
         const { container } = render(
             <Carousel
                 aria-label="Tour"
                 slides={SLIDES}
                 autoplay={false}
-                defaultIndex={1}
                 defaultPage={3}
                 onPageChange={onPageChange}
-                onSlideChange={onSlideChange}
             />
         );
 
@@ -50,13 +47,12 @@ describe('Carousel (ui-sdk)', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
         expect(onPageChange).toHaveBeenCalledWith(4, expect.objectContaining({ reason: 'next-press' }));
-        expect(onSlideChange).toHaveBeenCalledWith(3);
     });
 
-    it('supports old defaultIndex (0-based) and controlled page prop', () => {
+    it('starts on defaultPage, then follows a controlled page', () => {
         const onPageChange = vi.fn();
         const { container, rerender } = render(
-            <Carousel aria-label="Tour" slides={SLIDES} autoplay={false} defaultIndex={2} />
+            <Carousel aria-label="Tour" slides={SLIDES} autoplay={false} defaultPage={3} />
         );
         expect(activeItem(container)).toHaveAttribute('aria-label', '3 of 5');
 
