@@ -38,7 +38,7 @@ export const NO_HISTORY = [{ date: 'Sep 14', what: 'No call-offs before this one
  *   The table works Coverage out from them and `noLead`.
  * - `noLead`: the session has no lead without this tutor; `fillIn` is the tutor
  *   signed up who has led before, and `startsIn` how soon the session starts.
- * - `staffing`: the seats in words, for the Panel, which adds the lead when `noLead`.
+ * - `staffing`: the seats in words, for the Panel.
  * - `isMine`: one of Sam's own tutors.
  */
 export const CALL_OFFS = [
