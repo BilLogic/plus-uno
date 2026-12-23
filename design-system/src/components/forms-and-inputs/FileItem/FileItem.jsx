@@ -206,7 +206,7 @@ const FileItem = ({
     const canOpen = Boolean(href) && resolvedStatus === 'done' && !disabled;
 
     // The name element, with the head ellipsizing: its measureRef says when it is clipped.
-    const renderName = (measureRef, truncated) => {
+    const renderName = (measureRef) => {
         const inner = (
             <>
                 <VisuallyHidden>{name}</VisuallyHidden>
@@ -223,7 +223,7 @@ const FileItem = ({
                 {inner}
             </Link>
         ) : (
-            <span className="plus-file-item__name" tabIndex={truncated ? 0 : undefined}>
+            <span className="plus-file-item__name">
                 {inner}
             </span>
         );
@@ -345,8 +345,8 @@ const FileItem = ({
 
             <div className="plus-file-item__body">
                 <div className="plus-file-item__label">
-                    <ClippedTooltip text={name} placement="top">
-                        {({ measureRef, truncated }) => renderName(measureRef, truncated)}
+                    <ClippedTooltip text={name} placement="top" plainText={!canOpen}>
+                        {({ measureRef }) => renderName(measureRef)}
                     </ClippedTooltip>
                 </div>
                 <div
