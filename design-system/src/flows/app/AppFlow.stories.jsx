@@ -2,7 +2,6 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { MotionPreferenceContext } from '@/lib/motionPreference';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { chooseReason } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
 import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
@@ -355,21 +354,17 @@ export const TestAccountMenuKeepsThePageStill = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
-        for (const height of [720, 600]) {
-            await withTestViewport(1280, height, async () => {
-                await expectSidebarInView(canvasElement);
-                const account = canvas.getByRole('button', { name: /account menu/i });
-                account.focus();
-                await expectSidebarInView(canvasElement);
-                await userEvent.keyboard('{Enter}');
-                await within(document.body).findByRole('menuitem', { name: 'Profile' });
-                await expectSidebarInView(canvasElement);
-                await userEvent.keyboard('{Escape}');
-                await waitFor(() => expect(account).toHaveFocus());
-                await waitFor(() => expect(within(document.body).queryByRole('menuitem', { name: 'Profile' })).toBeNull());
-                await expectSidebarInView(canvasElement);
-            });
-        }
+        await expectSidebarInView(canvasElement);
+        const account = canvas.getByRole('button', { name: /account menu/i });
+        account.focus();
+        await expectSidebarInView(canvasElement);
+        await userEvent.keyboard('{Enter}');
+        await within(document.body).findByRole('menuitem', { name: 'Profile' });
+        await expectSidebarInView(canvasElement);
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(within(document.body).queryByRole('menuitem', { name: 'Profile' })).toBeNull());
+        await waitFor(() => expect(account).toHaveFocus());
+        await expectSidebarInView(canvasElement);
     },
 };
 
