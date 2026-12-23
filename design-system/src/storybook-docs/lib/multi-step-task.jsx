@@ -6,6 +6,7 @@ import { BrowserWindow } from './docs-page-parts.jsx';
 import { ScreenStage } from './fit-stage.jsx';
 import { typeStyle } from './type-style.js';
 import { ACCOUNT } from './docs-demo-parts.jsx';
+import './multi-step-task.scss';
 
 /**
  * The multi-step task, shared by the Frame, Form and Common actions pages: one
@@ -105,7 +106,7 @@ export const MultiStepTask = ({
                         }}
                     >
                         <div style={{ maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}>
-                            <h1 ref={titleRef} tabIndex={-1} style={{ margin: 0, marginBlockEnd: 'var(--stack-md)', ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>{title}</h1>
+                            <h1 ref={titleRef} className="plus-task-title" tabIndex={-1} style={{ margin: 0, marginBlockEnd: 'var(--stack-md)', ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>{title}</h1>
                             <StepStage step={at} axis="down" maxSteps={labels.length} labels={labels}>
                                 {(typeof children === 'function' ? children(at) : children) ?? <Skeleton preset="text" lines={4} />}
                             </StepStage>
