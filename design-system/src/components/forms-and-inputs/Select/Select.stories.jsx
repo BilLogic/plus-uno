@@ -722,7 +722,8 @@ export const FieldReadOnlyShowsLabel = {
     ),
     play: async ({ canvasElement }) => {
         const control = within(canvasElement).getByRole('combobox', { name: 'Site' });
-        const shown = control.value ?? control.textContent;
+        // An input shows its value; the trigger of a Select that is picked from is a button showing text.
+        const shown = control.tagName === 'INPUT' ? control.value : control.textContent;
         await expect(shown).toContain('Lincoln Middle');
         await expect(shown).not.toContain('lincoln');
     },

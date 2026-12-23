@@ -39,6 +39,17 @@
 .plus-select-combobox {
     flex: 1 1 auto;
     min-width: 0;
+    // A native button, so it takes focus and keys by itself. As the field's control
+    // (`.plus-field__control`) it draws nothing and the box rings for it; it keeps the
+    // look of the field's text, and sits after a multi-select's tags rather than under them.
+    appearance: none;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: inherit;
+
+    &.plus-field__control {
+        width: auto;
+    }
 
     &:focus {
         @include plus-ring-reset;

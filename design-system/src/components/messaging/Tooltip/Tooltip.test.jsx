@@ -13,7 +13,7 @@ import Popup from '../../containers/Popup/Popup';
 import Tooltip from './Tooltip';
 import * as stories from './Tooltip.stories.jsx';
 
-const { ShowHandedBack } = composeStories(stories);
+const { ShowHandedBack, Toggletip } = composeStories(stories);
 
 // Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
 // first (loading a story runs the last run's cleanups), and its open or closing popup leaves the page with it.
@@ -217,5 +217,22 @@ describe('Tooltip description, trigger types, nested triggers, and agent layer',
         await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [true] }] });
         await screen.findByRole('tooltip');
         expect(agent.snapshot().find((item) => item.ref === entry.ref)?.open).toBe(true);
+    });
+});
+
+describe('Tooltip, toggleable', () => {
+    it('draws a named button around its content, which a press opens and closes', async () => {
+        await Toggletip.run();
+    });
+
+    it('keeps its press from the row or card around it', async () => {
+        const onRow = vi.fn();
+        render(
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+            <div onClick={onRow}><Tooltip text="The school is closed." toggleable>Closed</Tooltip></div>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Closed' }));
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('The school is closed.');
+        expect(onRow).not.toHaveBeenCalled();
     });
 });

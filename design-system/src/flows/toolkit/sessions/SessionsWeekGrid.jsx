@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, IconButton, StatusTag, Tooltip } from '@/components';
 
 import { JOIN_OPENS_MINUTES_BEFORE } from '../fixtures.js';
-import { TipTag } from './describedControls.jsx';
+import { TipTag } from '@/flows/shared/describedControls.jsx';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { weekLabel } from './slotDates.js';
