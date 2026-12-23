@@ -25,6 +25,6 @@ Any Figma work: [`registry-load-gate.md`](figma/registry-load-gate.md), then [`m
 | A disabled state | [`Disabled.md`](../agent-views/patterns/Disabled.md) |
 | Slot props | [`coding.md`](../../docs/engineering/coding.md) § Slot names |
 | Animation | Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), the transition's page), [`motion/library.md`](../agent-views/motion/library.md) (component tokens), and the generated file's Motion section |
-| A sound | Sound ([`SoundOverview.mdx`](../src/styles/SoundOverview.mdx), then `SoundWhenToPlay.mdx`), the row's Motion section (`sound`); code: [`sound.md`](../../docs/engineering/sound.md) |
+| A sound | Sound ([`SoundOverview.mdx`](../src/styles/SoundOverview.mdx), then [`SoundWhenToPlay.mdx`](../src/styles/SoundWhenToPlay.mdx)), the row's Motion section (`sound`); code: [`sound.md`](../../docs/engineering/sound.md) |
 | Verifying a component's API, or writing a story's code | [`ds-mcp.md`](../../docs/connectors/ds-mcp.md) (`plus-ds` / `npm run ds`) and [`storybook-mcp.md`](../../docs/connectors/storybook-mcp.md) |
 | Grid or Figma breakpoint modes | [`Grid.mdx`](../src/styles/Grid.mdx) (`ds guide grid`) |

@@ -4,6 +4,7 @@ import { Checkbox as SdkCheckbox, CheckboxIndicator } from '@ui-sdk/react/checkb
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
 import { useOptionTooltip } from '../optionTooltip';
+import Icon from '../../images-and-icons/Icon';
 import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
 import './Checkbox.scss';
 
@@ -135,10 +136,7 @@ const Checkbox = ({
                     {label}
                 </FieldLabel>
                 {isSoft && (
-                    <i
-                        className={`fa-solid ${isIndeterminate ? 'fa-minus' : 'fa-check'} plus-choice-soft-check`}
-                        aria-hidden="true"
-                    />
+                    <Icon name={isIndeterminate ? 'minus' : 'check'} iconStyle="solid" className="plus-choice-soft-check" />
                 )}
             </div>
             <FieldCaption messageId={messageId} message={description} tone="help" />

@@ -3,8 +3,12 @@ import { expect, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { Button, IconButton } from '@/components';
+import { Avatar, Button, IconButton, Tag, Tile } from '@/components';
+import { FREE_BRANDS_ICONS, FREE_SOLID_ICONS } from '@/lib/icon-free.generated';
+import { FREE_REGULAR_ICONS } from '@/lib/icon-regular.generated';
 import Icon, { ICON_COLORS, ICON_SIZES, ICON_STYLES } from './Icon';
+import { findBrokenIcons, glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { GRID, iconFaces, measureGlyphs } from '@/storybook-docs/lib/icon-font.mjs';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -119,6 +123,98 @@ Sizes.play = async ({ canvasElement }) => {
         await expect(px(getComputedStyle(glyph).height), `${glyph.dataset.size} height`).toBe(want);
         await expect(px(getComputedStyle(glyph).fontSize), `${glyph.dataset.size} glyph`).toBe(want);
     }
+};
+
+/* ------------------------------------------------------------ wide icons */
+
+/** From wide to narrow: how Font Awesome draws each, on a grid 512 high. */
+const WIDTHS = { robot: 640, 'user-group': 576, 'circle-check': 512, info: 192 };
+
+export const WideIcons = () => (
+    <div style={{ display: 'grid', gap: 'var(--stack-lg)', justifyItems: 'start' }}>
+        {Object.keys(WIDTHS).map((name) => (
+            <div key={name} style={{ ...row, alignItems: 'center' }}>
+                <span data-full={name}><Icon name={name} color="default" /></span>
+                <span data-full={name}><IconButton icon={name} label={name} /></span>
+                <span data-fit={name}><Tile icon={name} color="blue" /></span>
+                <span data-fit={name}><Avatar icon={name} color="purple" /></span>
+                <span data-fit={name} data-lead><Tag elemBefore={<Icon name={name} />}>{name}</Tag></span>
+            </div>
+        ))}
+    </div>
+);
+
+/** Every glyph is whole and centered. A wide one keeps its size alone and in a button, and shrinks to its square on a colored ground; one that fits is the same in both. */
+WideIcons.play = async ({ canvasElement }) => {
+    await expect(await iconFonts(), 'the icon fonts load; without them no story measured its icons').toBe(true);
+    const size = tokenLength(canvasElement, '--icon-md');
+    for (const [name, units] of Object.entries(WIDTHS)) {
+        for (const host of canvasElement.querySelectorAll(`[data-full="${name}"], [data-fit="${name}"]`)) {
+            const icon = host.querySelector('i');
+            // A tag's icon leads its words, so its own square is the box to be centered in.
+            const box = 'lead' in host.dataset || icon.parentElement === host ? icon : host;
+            const { width, offCenter, cut } = glyphInBox(icon, box);
+            const full = (units / 512) * size;
+            const fits = 'fit' in host.dataset;
+            await expect(width, `${name} is drawn at its size`).toBeCloseTo(fits ? Math.min(full, size) : full, 0);
+            await expect(offCenter, `${name} is centered`).toBeLessThanOrEqual(0.1);
+            if (fits) await expect(cut, `${name} is whole`).toBeLessThanOrEqual(0.1);
+        }
+    }
+};
+
+/** The sweep every story runs through, seen both ways: it names an icon that is cut off, off center or squeezed, and is quiet on a good one. */
+export const SweepFindsBrokenIcons = () => (
+    <span data-testid="holder" style={{ display: 'inline-flex' }}><Icon name="robot" data-testid="swept" /></span>
+);
+
+SweepFindsBrokenIcons.play = async ({ canvasElement }) => {
+    await expect(await iconFonts(), 'the icon fonts load; without them no story measured its icons').toBe(true);
+    const canvas = within(canvasElement);
+    const icon = canvas.getByTestId('swept');
+    const holder = canvas.getByTestId('holder');
+    await expect(findBrokenIcons(canvasElement), 'a wide icon with room').toEqual([]);
+    const broken = async (el, styles, want) => {
+        Object.assign(el.style, styles);
+        const found = findBrokenIcons(canvasElement);
+        for (const property of Object.keys(styles)) el.style[property] = '';
+        await expect(found, JSON.stringify(styles)).toEqual([expect.stringMatching(want)]);
+    };
+    await broken(holder, { overflow: 'hidden' }, /^cut off by 2\.0px/);
+    await broken(icon, { justifyContent: 'flex-start' }, /^2\.0px too far right/);
+    await broken(icon, { boxSizing: 'border-box', paddingInlineStart: 'var(--inline-md)' }, /squeezed by/);
+    // A mark: a small colored ground with an icon and no words, which has to say `icon-fit`, whichever icon it holds today.
+    const ground = { background: 'var(--ds-background-discovery)', padding: 'var(--inline-md)' };
+    await broken(holder, ground, /colored ground without icon-fit/);
+    icon.classList.replace('fa-robot', 'fa-check');
+    await broken(holder, ground, /colored ground without icon-fit/);
+    icon.classList.replace('fa-check', 'fa-robot');
+    await expect(findBrokenIcons(canvasElement), 'put right again').toEqual([]);
+};
+
+/** The list of wide icons is the font's own: every name Font Awesome Free draws, old names too, shrinks by exactly what its glyph needs. */
+export const WidthsMatchTheFont = () => <Tile icon="robot" data-testid="ground" />;
+
+WidthsMatchTheFont.play = async ({ canvasElement }) => {
+    await expect(await iconFonts(), 'the icon fonts load; without them no story measured its icons').toBe(true);
+    const icon = within(canvasElement).getByTestId('ground').querySelector('i');
+    const drawn = { solid: [...FREE_SOLID_ICONS], regular: [...FREE_REGULAR_ICONS], brands: [...FREE_BRANDS_ICONS] };
+    const wrong = [];
+    let wide = 0;
+    for (const { names, widths } of await measureGlyphs({ drawn, faces: iconFaces(`${GRID}px`) })) {
+        if (!Object.keys(widths).length) wrong.push(`${names[0]}: in the font and in no icon list`);
+        for (const [style, width] of Object.entries(widths)) {
+            for (const name of names) {
+                icon.className = `fa-${style} fa-${name}`;
+                const scale = parseFloat(getComputedStyle(icon, '::before').scale) || 1;
+                if (width > GRID) wide += 1;
+                if (Math.abs(scale - Math.min(GRID / width, 1)) > 0.001) wrong.push(`${icon.className}: drawn ${width} wide, scaled ${scale}`);
+            }
+        }
+    }
+    icon.className = 'fa-solid fa-robot';
+    await expect(wrong, 'run `npm run generate:icon-widths`').toEqual([]);
+    await expect(wide, 'the font was read').toBeGreaterThan(500);
 };
 
 /* ----------------------------------------------------------------- colors */
