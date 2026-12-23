@@ -177,6 +177,7 @@ const SemesterMap = ({
                                                             blockSize: 'var(--control-sm)',
                                                             borderRadius: 'var(--radius-sm)',
                                                             backgroundColor: bgColor,
+                                                            printColorAdjust: 'exact',
                                                             border: level === 0 ? 'var(--border-width-default) solid var(--ds-border)' : undefined,
                                                             boxSizing: 'border-box',
                                                             outline: isToday
@@ -217,6 +218,7 @@ const SemesterMap = ({
                                         blockSize: 'var(--icon-md)',
                                         borderRadius: 'var(--radius-sm)',
                                         backgroundColor: bg,
+                                        printColorAdjust: 'exact',
                                         border: idx === 0 ? 'var(--border-width-default) solid var(--ds-border)' : undefined,
                                         boxSizing: 'border-box',
                                     }}
