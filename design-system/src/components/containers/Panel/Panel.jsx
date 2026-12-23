@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
-import { useHeldOpen, useSurfaceLayer, getOverlayPortalRoot, useResolvedElement, openOverlayCount, changeDetails } from '@/lib/overlay';
+import { useHeldOpen, isPressSpent, useSurfaceLayer, getOverlayPortalRoot, useResolvedElement, openOverlayCount, changeDetails } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import Heading from '../../text-and-data-display/Heading';
@@ -106,8 +106,8 @@ export const PanelOverlay = ({
         if (next) return;
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
-            // The trigger toggles by itself.
-            if (triggerRef?.current?.contains(target)) {
+            // The trigger toggles by itself, and a press that closed a menu closes only that.
+            if (triggerRef?.current?.contains(target) || isPressSpent(details.event)) {
                 details.cancel();
                 return;
             }
