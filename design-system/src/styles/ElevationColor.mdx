@@ -2,6 +2,7 @@ import { Meta, Canvas } from '@storybook/addon-docs/blocks';
 import { C, RefTable } from '@/storybook-docs/foundation-blocks.jsx';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import {
+    DocsLink,
     FoundationSection,
     FoundationSubsection,
     FoundationRelated,
@@ -18,6 +19,12 @@ import * as ElevationStories from './Elevation.stories.jsx';
 />
 
 <Canvas of={ElevationStories.SurfaceColorTable} />
+
+<FoundationSection title="Solid surfaces">
+
+A Modal, a floating Panel and the floating Sidebar are solid, in every width, state and color mode. They take <C>--ds-surface-overlay</C> (the Inbox and any other <C>PanelOverlay</C>, <C>--ds-surface</C>), so nothing of the page shows through them, or through a button on them. Their 1px edge is <C>--ds-border-material</C>, or <C>--ds-border</C> on the Inbox and any other <C>PanelOverlay</C>. Only small things over a picture or over scrolling content are see-through: see <DocsLink id="foundations-visual-elevation-material">Material</DocsLink>.
+
+</FoundationSection>
 
 <FoundationSection title="States and adaptive fills">
 
@@ -79,7 +86,7 @@ Raised is the exception: in dark it keeps the page tone (<C>--ds-surface-raised<
 
 <FoundationRelated
     items={[
-        { title: 'Material', description: 'Translucent surfaces for what floats.', href: '?path=/docs/foundations-visual-elevation-material--docs' },
+        { title: 'Material', description: 'See-through surfaces for small things over a picture or the page.', href: '?path=/docs/foundations-visual-elevation-material--docs' },
         { title: 'Shadow ramp', description: 'The four shadows and what uses each.', href: '?path=/docs/foundations-visual-elevation-shadow-ramp--docs' },
         { title: 'Color', description: 'Every surface token and its measured contrast.', href: '?path=/docs/foundations-visual-color--docs' },
     ]}

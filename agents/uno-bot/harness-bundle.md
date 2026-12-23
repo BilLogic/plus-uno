@@ -2084,7 +2084,7 @@ The full-height area at the left of the **Frame**, holding navigation. From 1024
 _Avoid_: "left nav", "side nav", "side navigation"
 
 **Panel**:
-The full-height layer at the right of the **Frame**, with no **Blanket**. Details is 320 to 640 wide (400 by default) and floats over the **Page** on the overlay material and shadow at every width while the **Page** and **Sidebar** keep their full width. Details and Notifications are its two types; the AI panel is its own region of the Frame and is the only panel that **docks** beside the **Page** (from a Frame 1168 wide). The Panel parts (`PanelContainer` and its header, body and footer) fill it.
+The full-height layer at the right of the **Frame**, with no **Blanket**. Details is 320 to 640 wide (400 by default) and floats over the **Page** on the overlay surface and shadow at every width while the **Page** and **Sidebar** keep their full width. Details and Notifications are its two types; the AI panel is its own region of the Frame and is the only panel that **docks** beside the **Page** (from a Frame 1168 wide). The Panel parts (`PanelContainer` and its header, body and footer) fill it.
 _Avoid_: "right sidebar", "side panel", "inspector", "Card" for the area
 
 **Docked / overlay**:

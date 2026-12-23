@@ -154,7 +154,7 @@ The Sidebar's width, 240, belongs to the Frame: see Frame.
 | Account row | 8 above: `--stack-md`; 12 below and at the start: `--frame-sidebar-pad`; 16 at the end: `--pad-x-lg`. |
 | Account row divider | `--ds-border`. |
 
-Docked, collapsed, peeking and overlay are the Frame's states, on the Frame page.
+Docked, collapsed, peeking and overlay are the Frame's states (peeking or overlay, the Sidebar is solid), on the Frame page.
 
 ## Content guidelines
 

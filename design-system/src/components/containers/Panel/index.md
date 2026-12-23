@@ -284,7 +284,7 @@ The Panel components are the parts: header with its fixed actions, subheader, bo
 | `--panel-width-default` | 400 | The width a Panel opens at. |
 | `--inbox-width` | 360 | The width the Inbox opens at, beside the Sidebar. |
 | `--panel-min-width` | 320 | The narrowest. |
-| `--ds-surface-material-overlay`, `--ds-border-material`, `--ds-shadow-overlay` | pair | The floating Panel's fill, edge and elevation. The fill is translucent with no blur, and turns solid under reduced transparency and increased contrast. Standalone parts outside a Frame use `--ds-surface` and an edge line. |
+| `--ds-surface-overlay`, `--ds-border-material`, `--ds-shadow-overlay` | pair | The floating Panel's fill, edge and elevation. The fill is solid, so the page never shows through. Standalone parts outside a Frame use `--ds-surface` and an edge line. |
 | `--ds-border`, `--border-width-default` | color, 1 | The edge line on a standalone Panel (and a docked AI panel inside Frame): the color and its width. |
 
 From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a resize.
