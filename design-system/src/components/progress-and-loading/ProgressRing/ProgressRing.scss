@@ -1,7 +1,7 @@
 /*
  * ProgressRing — a determinate ring for a known amount of progress.
  *
- * THE TRACK AND FILL. `--ds-background-neutral` for the track,
+ * THE TRACK AND FILL. `--ds-background-neutral-hovered` for the track,
  * `--ds-background-brand-bold` for the default fill. `inverse` sits on a bold
  * or colored ground: `--ds-background-inverse-subtle` for the track and
  * `--ds-icon-inverse` for the fill.
@@ -43,7 +43,7 @@
 }
 
 .plus-progress-ring__track {
-    stroke: var(--ds-background-neutral);
+    stroke: var(--ds-background-neutral-hovered);
 }
 
 .plus-progress-ring__fill {

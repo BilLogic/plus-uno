@@ -6,6 +6,7 @@ import {
     ChecklistInPage,
     ChecklistInSidebar,
     ChecklistOnHome,
+    CompactChecklist,
     HOME_CHECKLIST_STEPS,
     ONE_DAY_MS,
 } from './checklistDemo.jsx';
@@ -159,5 +160,10 @@ describe('Checklist (Containers › Page, Checklist)', () => {
 
         expect(screen.getByRole('heading', { name: 'Get ready for your first session' })).toBeInTheDocument();
         expect(screen.getAllByText('Connect your calendar').length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('draws the compact card with nothing to open', () => {
+        render(<CompactChecklist title="First session" />);
+        expect(screen.getByText('First session')).toBeInTheDocument();
     });
 });
