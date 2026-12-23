@@ -512,7 +512,7 @@ test('a story the agent check did not run on fails the run', () => {
 });
 
 /** A page of `total` controls, listed as ui-sdk does: those not hidden, 100 at a time, then how many are left. */
-const longPage = (total, { holds = () => false, unnamed = [] } = {}) => {
+const longPage = (total, { names = () => false, unnamed = [] } = {}) => {
   const els = Array.from({ length: total }, (_, i) => {
     const marks = new Set();
     return {
@@ -520,7 +520,8 @@ const longPage = (total, { holds = () => false, unnamed = [] } = {}) => {
       hasAttribute: (name) => marks.has(name),
       setAttribute: (name) => marks.add(name),
       removeAttribute: (name) => marks.delete(name),
-      querySelector: () => (holds(i) ? {} : null),
+      // Inside a <label>, so it names another control and is never hidden.
+      closest: () => (names(i) ? {} : null),
       isHidden: () => marks.size > 0,
     };
   });
@@ -532,13 +533,13 @@ const longPage = (total, { holds = () => false, unnamed = [] } = {}) => {
 };
 
 test('a page of more than 100 controls is read to its end, and left as it was', () => {
-  const { els, agent, find } = longPage(250, { holds: (i) => i % 10 === 0, unnamed: ['c7', 'c130', 'c249'] });
+  const { els, agent, find } = longPage(250, { names: (i) => i % 10 === 0, unnamed: ['c7', 'c130', 'c249'] });
   assert.deepEqual(unnamedEntries(agent, find), ['button c7', 'button c130', 'button c249']);
   assert.equal(els.some((el) => el.isHidden()), false);
 });
 
 test('a long page that cannot be read to its end fails, never passes in part', () => {
-  const stuck = longPage(150, { holds: () => true });
+  const stuck = longPage(150, { names: () => true });
   assert.deepEqual(unnamedEntries(stuck.agent, stuck.find), ['unread 50']);
 });
 

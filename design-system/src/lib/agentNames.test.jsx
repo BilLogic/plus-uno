@@ -17,6 +17,12 @@ describe('the rendered agent check, on a long page', () => {
         expect(container.innerHTML).toBe(before);
     });
 
+    it('reads past more than 100 controls that have parts of their own', () => {
+        const many = Array.from({ length: 110 }, (_, i) => <React.Fragment key={i}>{tabs({ 'aria-label': `Set ${i + 1}` })}</React.Fragment>);
+        render(<>{many}{tabs()}</>);
+        expect(unnamedEntries(createAgent())).toEqual([expect.stringMatching(/^tabs /)]);
+    });
+
     it.each([
         ['before', <>{tabs({ 'aria-labelledby': 'heading' })}{buttons(120)}</>],
         ['past', <>{buttons(120)}{tabs({ 'aria-labelledby': 'heading' })}</>],

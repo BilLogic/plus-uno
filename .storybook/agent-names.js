@@ -40,58 +40,57 @@ const namesAnother = (el) => {
 
 /**
  * Every control on the page. Each round hides from agents the listed controls
- * that hold no other part and name nothing else, so the next round lists the ones
- * after them. A control keeps its first reading, from before anything was hidden. Two
- * controls can share an element, as a button and its menu do, so each round is
- * counted: one that also hid a control not listed yet is taken back and done one
- * element at a time, leaving those. With nothing left to hide, the rest is `unread`.
+ * that hold no other listed control and name nothing else, so the next round
+ * lists the ones after them. A control keeps its first reading, from before
+ * anything was hidden. Hiding is counted, because an element can hold a control
+ * not listed yet, or share one with it, as a button and its menu do: a group that
+ * hid more than was listed is taken back and split, down to the element that did
+ * it, which stays. With nothing left to hide, the rest is `unread`.
  */
 const readPage = (agent, find) => {
   const seen = new Map();
   const hidden = new Set();
-  const shared = new Set();
+  const kept = new Set();
   // `more` counts what a story left behind too, so those listed count here.
   const count = (entries) => entries.filter((entry) => !isSummary(entry)).length + leftOut(entries);
-  const mark = (el) => {
-    el.setAttribute(HIDDEN, '');
-    hidden.add(el);
-  };
   const unmark = (el) => {
     el.removeAttribute(HIDDEN);
     hidden.delete(el);
   };
+  /** Hides a group of `[element, how many listed controls are on it]`, and returns the page after it. */
+  const hide = (group, before) => {
+    if (!leftOut(before)) return before;
+    for (const [el] of group) {
+      el.setAttribute(HIDDEN, '');
+      hidden.add(el);
+    }
+    const after = agent.snapshot();
+    if (count(after) >= count(before) - group.reduce((sum, [, n]) => sum + n, 0)) return after;
+    for (const [el] of group) unmark(el);
+    if (group.length === 1) {
+      kept.add(group[0][0]);
+      return before;
+    }
+    const half = Math.ceil(group.length / 2);
+    return hide(group.slice(half), hide(group.slice(0, half), before));
+  };
   try {
-    for (;;) {
-      const entries = agent.snapshot();
+    for (let entries = agent.snapshot(); ;) {
       const listed = entries.filter(isControl);
       for (const entry of listed) if (!seen.has(entry.ref)) seen.set(entry.ref, entry);
       const more = leftOut(entries);
       if (!more) return { controls: [...seen.values()], unread: 0 };
 
-      // Each element, and how many of the listed controls are on it.
       const on = new Map();
       for (const entry of listed) {
         const el = find(entry.ref);
-        if (el && !shared.has(el) && !el.hasAttribute(HIDDEN) && !el.querySelector('[data-slot]') && !namesAnother(el)) on.set(el, (on.get(el) ?? 0) + 1);
+        if (el) on.set(el, (on.get(el) ?? 0) + 1);
       }
-      if (!on.size) return { controls: [...seen.values()], unread: more };
-
-      const total = count(entries);
-      for (const el of on.keys()) mark(el);
-      if (count(agent.snapshot()) >= total - [...on.values()].reduce((sum, n) => sum + n, 0)) continue;
-
-      for (const el of on.keys()) unmark(el);
-      let left = total;
-      for (const [el, n] of on) {
-        mark(el);
-        const now = count(agent.snapshot());
-        if (now >= left - n) {
-          left = now;
-        } else {
-          unmark(el);
-          shared.add(el);
-        }
-      }
+      const holders = new Set();
+      for (const el of on.keys()) for (let up = el.parentElement; up; up = up.parentElement) if (on.has(up)) holders.add(up);
+      const group = [...on].filter(([el]) => !holders.has(el) && !kept.has(el) && !hidden.has(el) && !namesAnother(el));
+      if (!group.length) return { controls: [...seen.values()], unread: more };
+      entries = hide(group, entries);
     }
   } finally {
     for (const el of [...hidden]) unmark(el);
