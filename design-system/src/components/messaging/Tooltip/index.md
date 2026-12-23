@@ -78,7 +78,7 @@ Don't: Two sentences that wrap, with a closing period.
 
 ### Never put a tooltip on a control that can't take focus. {#never-put-a-tooltip-on-a-control-that-can-t-take-focus}
 
-A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked row in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: Disabled.
+A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked step of a task in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: Disabled.
 
 ```jsx
 // Incorrect: the disabled button cannot show the tooltip.

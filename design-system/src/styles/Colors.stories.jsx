@@ -1,12 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button, TextField } from '@/components';
+import { Button, TextField, Icon } from '@/components';
 import { ModeCompare, Do, Dont, DoDont, C } from '@/storybook-docs/foundation-blocks.jsx';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { expect } from 'storybook/test';
 import { applyColorModes, resolveColorScheme } from '@/storybook-docs/lib/color-modes.js';
 import { colorPreferencesFor, restoreColorPreferences, stubColorSchemeQuery } from '@/storybook-docs/lib/color-preferences.js';
 import figmaSpec from '../tokens/color/figma-spec.json';
-import { iconClass } from '../lib/icon';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 /**
@@ -49,7 +48,7 @@ const Swatch = ({ token, kind = 'background', on }) => {
     } else if (kind === 'text') {
         sample = <span style={{ ...typeStyle('heading-sm'), color: `var(${token})` }}>Aa</span>;
     } else if (kind === 'icon') {
-        sample = <i className={iconClass('calendar-days')} aria-hidden="true" style={{ fontSize: 'var(--icon-md)', color: `var(${token})` }} />;
+        sample = <Icon name="calendar-days" style={{ fontSize: 'var(--icon-md)', color: `var(${token})` }} />;
     } else if (kind === 'border') {
         box.boxShadow = `inset 0 0 0 var(--border-width-selected) var(${token})`;
     }
@@ -621,7 +620,7 @@ const AWarningWrittenDoFigure = () => (
     <>
         <div style={{ ...sample, boxShadow: 'none', background: 'var(--ds-background-warning)' }}>
             <span style={{ display: 'inline-flex', gap: 'var(--inline-md)', alignItems: 'center', ...typeStyle('body-default'), color: 'var(--ds-text-warning)' }}>
-                <i className={iconClass('triangle-exclamation')} aria-hidden="true" style={{ color: 'var(--ds-icon-warning)', fontSize: 'var(--icon-md)' }} />
+                <Icon name="triangle-exclamation" style={{ color: 'var(--ds-icon-warning)', fontSize: 'var(--icon-md)' }} />
                 Two reflections are due today.
             </span>
         </div>

@@ -36,7 +36,7 @@ import { keyProblems } from './generate-component-registry-from-storybook.js';
 const KEY = '9148f7dd1a54116f4d159d84ebc48a2b6932622d';
 const registryWith = (set, pattern) => ({
   components: { Accordion: { figma: { sets: [set] } } },
-  patterns: { 'Template/Frame': pattern },
+  patterns: { 'Container/Frame': pattern },
 });
 const GOOD_SET = { name: 'Accordion', componentSetNodeId: '1:1', key: KEY, keyType: 'COMPONENT_SET' };
 const GOOD_PATTERN = { componentSetNodeId: '2:2', key: KEY, keyType: 'COMPONENT_SET' };
@@ -55,7 +55,7 @@ test('a component set without a key is named', () => {
 test('a container without a key is named', () => {
   const { key, ...bare } = GOOD_PATTERN;
   assert.deepEqual(keyProblems(registryWith(GOOD_SET, bare)), [
-    'Template/Frame (2:2): no published key',
+    'Container/Frame (2:2): no published key',
   ]);
 });
 
