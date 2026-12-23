@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 
 import LessonView from './LessonView.jsx';
 import LessonsPage from './LessonsPage.jsx';
+import { TOP_CARD } from './LessonsTopCard.jsx';
 import useLessonSession from './useLessonSession.js';
 
 /** The patterns the Lessons journey follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -14,14 +15,23 @@ export const FLOW_PATTERNS = ['Common actions', 'Navigation'];
  *
  * Catalog:
  * - Resume, Start, or Start next opens the lesson with content from the map prop.
- * - Opening a Done lesson from the catalog opens it read-only.
+ * - A lesson opened before opens where the tutor left it, with their answers,
+ *   feedback and finished sections; the top card and the lesson's card show how
+ *   far along it is.
+ * - Opening a Done lesson from the catalog opens it read-only, with the tutor's
+ *   own answers when they finished it here.
  * - An unmapped lesson identifier does not open and triggers onLessonUnavailable.
  *
  * Lesson view:
  * - Free-text answering, requesting AI feedback, rating feedback, advancing
- *   through sections, and finishing on the last section.
+ *   through sections, and finishing on the last section. Sections past the
+ *   tutor's answers are off in the Sidebar; one finished before stays open.
+ * - Leaving a question while AI reads the answer keeps waiting: the reply lands
+ *   on that question, wherever the tutor is by then.
  * - Finishing marks the lesson done, increments the completed count, shows the
  *   "Lesson complete" Flag, and sets the next assigned lesson as "Start next".
+ * - A failed save (`saveOutcome="failure"`) keeps the tutor on the lesson with a
+ *   warning, told again each time it fails.
  * - Save and exit and the Sidebar back button return to Lessons. Focus returns
  *   to the opener button or card, or if it no longer exists (after Finish), the
  *   Lessons page h1.
@@ -81,13 +91,14 @@ const LessonsFlow = ({
 
         if (screen === 'lessons') {
             if (returnToOpenerRef.current) {
-                const { lessonId, isTopCard, topAction } = returnToOpenerRef.current;
+                const { lessonId, isTopCard } = returnToOpenerRef.current;
                 returnToOpenerRef.current = null;
-                // LessonsPage gives no ref to that button, so it is found by its text, or a lesson card by its lesson.
+                // LessonsPage gives no ref to that button, so it is found in the top card, or a lesson card by its lesson.
+                // The top card's button can read Resume now where it read Start.
                 const elements = rootRef.current?.querySelectorAll('button') ?? [];
                 let openerBtn = null;
                 if (isTopCard) {
-                    openerBtn = Array.from(elements).find((b) => b.textContent?.trim() === topAction);
+                    openerBtn = rootRef.current?.querySelector(`[data-drill-row="${TOP_CARD}"] button`);
                 }
                 if (!openerBtn) {
                     openerBtn = Array.from(elements).find((b) => b.dataset.drillRow === String(lessonId));
@@ -115,8 +126,7 @@ const LessonsFlow = ({
         // Record opener info before navigating
         const inProgress = session.lessonsList.find((l) => l.status === 'in-progress' || (l.progress != null && l.progress > 0 && l.status !== 'done'));
         const isTop = inProgress ? inProgress.id === lessonId : session.assignedList[0]?.id === lessonId;
-        const topAction = inProgress ? 'Resume' : 'Start';
-        returnToOpenerRef.current = { lessonId, isTopCard: Boolean(isTop), topAction };
+        returnToOpenerRef.current = { lessonId, isTopCard: Boolean(isTop) };
 
         const opened = session.openLesson(lessonId);
         if (opened) {
@@ -149,7 +159,7 @@ const LessonsFlow = ({
                     feedbackUsed={session.currentFeedbackUsed}
                     rating={session.currentRating}
                     readOnly={session.isReadOnly}
-                    saved={!session.saveFailed}
+                    saved={session.saved}
                     saveFailed={session.saveFailed}
                     onAnswerChange={session.handleAnswerChange}
                     onGetFeedback={session.handleGetFeedback}
@@ -192,7 +202,7 @@ LessonsFlow.propTypes = {
     })),
     /** Initial draft answer string. */
     defaultAnswer: PropTypes.string,
-    /** Async function returning AI feedback. */
+    /** Async function returning AI feedback. It must resolve or reject: the question reads until it does. */
     getFeedback: PropTypes.func,
     /** Save outcome: 'success' or 'failure'. */
     saveOutcome: PropTypes.oneOf(['success', 'failure']),

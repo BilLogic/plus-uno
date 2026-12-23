@@ -226,13 +226,15 @@ const AiFeedbackCard = ({
                 </div>
             )}
 
-            <div
-                style={{
-                    borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
-                }}
-            />
+            {readOnly && !ratingValue ? null : (
+                <div
+                    style={{
+                        borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                    }}
+                />
+            )}
 
-            {readOnly ? (
+            {readOnly && !ratingValue ? null : readOnly ? (
                 <div
                     style={{
                         display: 'flex',
@@ -272,7 +274,7 @@ AiFeedbackCard.propTypes = {
     feedbackMax: PropTypes.number,
     /** Current rating value or rating payload object. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
-    /** When true, hides the FeedbackRating controls and displays the submitted rating line. */
+    /** When true, hides the FeedbackRating controls and displays the submitted rating line, or nothing when no rating was sent. */
     readOnly: PropTypes.bool,
     /** Handler called with `{ rating, comment }` when feedback is rated. */
     onSubmitRating: PropTypes.func,

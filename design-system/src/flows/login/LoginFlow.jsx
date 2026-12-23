@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
+import useToldAgain from '../shared/useToldAgain.js';
 import BeforeYouStartPage from './BeforeYouStartPage.jsx';
 import DemoPage from './DemoPage.jsx';
 import LoginView from './LoginView.jsx';
@@ -15,7 +16,7 @@ const destinationFor = (role) => (role === 'supervisor' || role === 'school-admi
  * The Login journey: wires Log in, Before you start, and Try a demo together
  * with in-memory state. Role decides whether Before you start shows: tutors who
  * have not accepted see it; supervisors, school admins, and returning tutors
- * who already accepted skip it.
+ * who already accepted skip it. A log-in that fails again is told again.
  */
 const LoginFlow = ({
     role = 'tutor',
@@ -31,6 +32,8 @@ const LoginFlow = ({
 }) => {
     const [screen, setScreen] = useState(initialScreen);
     const [notice, setNotice] = useState(initialNotice);
+    const [failedLogins, setFailedLogins] = useState(0);
+    const isTold = useToldAgain(failedLogins);
     const [saveStatus, setSaveStatus] = useState('idle');
     const [destination, setDestination] = useState(() => destinationFor(role));
 
@@ -67,12 +70,9 @@ const LoginFlow = ({
     }, [screen]);
 
     const handleGoogle = () => {
-        if (googleOutcome === 'failed') {
-            setNotice('failed');
-            return;
-        }
-        if (googleOutcome === 'no-invite') {
-            setNotice('no-invite');
+        if (googleOutcome === 'failed' || googleOutcome === 'no-invite') {
+            setNotice(googleOutcome);
+            setFailedLogins((times) => times + 1);
             return;
         }
         if (role === 'tutor' && !hasAccepted) {
@@ -152,7 +152,7 @@ const LoginFlow = ({
             default:
                 return (
                     <LoginView
-                        notice={notice}
+                        notice={isTold ? notice : 'none'}
                         email={email}
                         contactHref={contactHref}
                         onGoogle={handleGoogle}

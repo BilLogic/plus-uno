@@ -11,17 +11,17 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
 
 ## Steps
 
-1. Choose Resume or Start on Lessons to open the lesson.
+1. Choose Resume or Start on Lessons to open the lesson. A lesson left partway opens where you left it, with your answers, feedback and finished sections kept.
    - **Screen:** Training/Lessons/Overview
    - **State:** `Lessons`
    - **Parts:** none
 
-2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question).
+2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.
    - **Screen:** Training/Lessons/Detail
    - **State:** `Lesson`
    - **Parts:** none
 
-3. While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled.
+3. While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled. You can leave the question: the feedback is there when you come back.
    - **Screen:** Training/Lessons/Detail
    - **State:** `ReadingTheAnswer`
    - **Parts:** none

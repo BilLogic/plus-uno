@@ -106,7 +106,7 @@ export const TRY_AGAIN_AFTER_A_FAILED_LOG_IN = {
     steps: [
         {
             number: 1,
-            text: 'Google authentication fails; a warning SectionMessage ("Login didn\'t complete. Try again.") displays on the Log in card, dismissible by the user.',
+            text: 'Google authentication fails; a warning SectionMessage ("Login didn\'t complete. Try again.") displays on the Log in card, dismissible by the user. If it fails again, the message is announced again.',
             screen: 'Login/Overview',
             state: 'LoginFailed',
             parts: ['Login card'],
@@ -353,7 +353,7 @@ export const FINISH_MY_ONBOARDING_MODULES = {
         },
         {
             number: 3,
-            text: 'Read each section and choose Next; the Sidebar ticks each one passed. Content that depends on the tutor\'s profile shows only the version that fits.',
+            text: 'Read each section and choose Next; the Sidebar ticks each one passed and keeps it open to go back to; steps past your answers are off. Content that depends on the tutor\'s profile shows only the version that fits.',
             screen: 'Training/Onboarding/Detail',
             state: 'BeforeStudentsJoin',
             parts: [],
