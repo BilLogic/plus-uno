@@ -28,6 +28,8 @@ describe('Calendar — agent', () => {
         await ok(agent, [{ ref: 'Session day', action: 'setValue', args: ['2026-01-15'] }]);
         expect(onValueChange).toHaveBeenCalled();
         const picked = onValueChange.mock.calls.at(-1)[0];
-        expect(new Date(picked).getDate()).toBe(15);
+        // The day as Calendar gives it: a date string, which `new Date` would read as UTC midnight,
+        // the 14th west of UTC.
+        expect(picked).toBe('2026-01-15');
     });
 });
