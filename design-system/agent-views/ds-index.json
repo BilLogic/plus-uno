@@ -872,7 +872,7 @@
 					"\n",
 					"**Import:** `import { AiChat } from '@/components';`\n",
 					"\n",
-					"**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`); AI suggests, you decide (`ds guide ai-suggests-you-decide`)\n",
+					"**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)\n",
 					"\n",
 					"**Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`\n",
 					"\n",
@@ -1240,7 +1240,7 @@
 					"\n",
 					"**Import:** `import { AiIcon } from '@/components';`\n",
 					"\n",
-					"**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`); AI suggests, you decide (`ds guide ai-suggests-you-decide`)\n",
+					"**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)\n",
 					"\n",
 					"**Source:** `design-system/src/components/ai/AiIcon/AiIcon.jsx`\n",
 					"\n",
@@ -1523,8 +1523,6 @@
 					"An assistant reply, marked as AI by the small AI icon at its start (named \"AI\" for assistive technology), so no answer reads as a person's. Text is Markdown: paragraphs, lists, headings, code, bold, italic and links. The content is `text`, or `parts` when a reply mixes text with other content: a part is `{ type: 'text', text }` or any other `{ type, ... }`, which `renderPart` draws. - `status=\"complete\"` is a finished message. - `status=\"streaming\"` is text still arriving: a caret follows the last character and the message is marked busy for assistive technology. - `status=\"thinking\"` is before any text exists: the AI icon pulses beside the status line \"AI is writing\". `sources` lists what a finished answer read, folded under the message behind one toggle: the answer links what it names in its own text, so the list is there to check, not to read. `onFeedback` puts thumbs up and down under a finished answer; `feedback` holds the rating when the page owns it.\n",
 					"\n",
 					"**Import:** `import { AiMessage } from '@/components';`\n",
-					"\n",
-					"**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`)\n",
 					"\n",
 					"**Source:** `design-system/src/components/ai/AiMessage/AiMessage.jsx`\n",
 					"\n",
@@ -2797,7 +2795,7 @@
 					"\n",
 					"**Import:** `import { Avatar } from '@/components';`\n",
 					"\n",
-					"**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`); Overflow (`ds guide overflow`)\n",
+					"**Governed by:** Overflow (`ds guide overflow`)\n",
 					"\n",
 					"**Source:** `design-system/src/components/images-and-icons/Avatar/Avatar.jsx`\n",
 					"\n",
@@ -19478,7 +19476,7 @@
 					"\n",
 					"**Used in:** Modal (`ds guide modal`); Panel (`ds guide panel`); Section (`ds guide section`)\n",
 					"\n",
-					"**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`); AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); +4 more\n",
+					"**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +2 more\n",
 					"\n",
 					"**Source:** `design-system/src/components/images-and-icons/Icon/Icon.jsx`\n",
 					"\n",
@@ -25665,7 +25663,7 @@
 					"\n",
 					"**Used in:** Frame (`ds guide frame`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)\n",
 					"\n",
-					"**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`); AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); +6 more\n",
+					"**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); +4 more\n",
 					"\n",
 					"**Source:** `design-system/src/components/containers/Page/Page.jsx`\n",
 					"\n",
@@ -30145,7 +30143,7 @@
 					"\n",
 					"**Import:** `import { PromptInput } from '@/components';`\n",
 					"\n",
-					"**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`); Overflow (`ds guide overflow`)\n",
+					"**Governed by:** Overflow (`ds guide overflow`)\n",
 					"\n",
 					"**Source:** `design-system/src/components/ai/PromptInput/PromptInput.jsx`\n",
 					"\n",
@@ -51852,52 +51850,6 @@
 		},
 		{
 			"kind": "pattern",
-			"intro": "Eight rules every AI surface in PLUS follows, for tutors and students alike.",
-			"name": "AI interaction guidelines",
-			"doc": "design-system/agent-views/ai/AiInteractionGuidelines.md",
-			"text": {
-				"$lines": [
-					"# AI interaction guidelines\n",
-					"\n",
-					"Eight rules every AI surface in PLUS follows, for tutors and students alike.\n",
-					"\n",
-					"## Identity and trust\n",
-					"\n",
-					"1. **One unnamed AI identity.** Mark AI with the AI icon. Give it no persona name, face or avatar; its voice is a plain \"I\".\n",
-					"2. **Mark every AI answer.** Use an AI message for replies. Mark generated content, including drafts and summaries, with the AI icon until a person decides on it. After that, the provenance mark in rule 7 takes over.\n",
-					"3. **Say fallibility once.** Show \"AI can make mistakes. Check important info.\" under the Prompt input, never on each message.\n",
-					"\n",
-					"## Working with people\n",
-					"\n",
-					"4. **List sources.** An answer that uses records lists what it read with AI sources.\n",
-					"5. **Proposals wait for a person.** An AI proposal shows its source and its evidence next to it, and offers Accept, Edit and Dismiss, always those three words, with Accept as the primary at the end. Nothing changes until a person decides. An edit the AI has already made in the person's own words, such as Tidy up in a note, offers Keep and Undo on each change instead: the text already shows it, and Undo puts back what was there.\n",
-					"6. **Offer feedback on every answer.** Use AI feedback for thumbs up and down.\n",
-					"7. **Provenance stays visible.** An item keeps its \"suggested by\" mark after a person accepts it. An edit adds a \"supervisor edited\" note, and an approval adds \"supervisor approved\". Neither erases that the AI suggested it.\n",
-					"8. **A person's words and place are theirs.** While someone has focus in a field that holds words they wrote, an agent never changes that field, however long they pause: no replacing, adding, picking or clearing. It may once they leave it, and in other fields once they have stopped typing for 2 seconds. A change made sooner is refused at once, with a reason the agent can act on: \"Someone is writing here. Offer your text in the chat, or try again when they leave the field.\" After an allowed change, one Ctrl+Z in the field brings their words back. An agent never moves their focus, or closes or folds what they are in.\n",
-					"    - **Right:** the tutor stops mid-note to think, and the agent offers its version in the chat.\n",
-					"    - **Wrong:** the agent replaces the half-written note, and the page saves it.\n",
-					"\n",
-					"## Related\n",
-					"\n",
-					"- About AI UI\n",
-					"- AI chat"
-				]
-			},
-			"slots": "",
-			"slotNames": [],
-			"rules": [],
-			"components": [
-				"AiChat",
-				"AiIcon",
-				"AiMessage",
-				"Avatar",
-				"Icon",
-				"Page",
-				"PromptInput"
-			]
-		},
-		{
-			"kind": "pattern",
 			"intro": "The AI offers a suggestion, and a person decides whether to take it.",
 			"name": "AI suggests, you decide",
 			"doc": "design-system/agent-views/ai/AiSuggestions.md",
@@ -52070,7 +52022,7 @@
 					"## Related\n",
 					"\n",
 					"- About AI UI: the four modes side by side.\n",
-					"- AI interaction guidelines: the proposal and provenance rules.\n",
+					"- AI interaction guidelines (`AiInteractionGuidelines.mdx`): the proposal and provenance rules, and what an agent may change while someone writes.\n",
 					"- Provenance indicator: use for who suggested an item.\n",
 					"- Evidence block: use for what a suggestion rests on.\n",
 					"- AI note cleanup: use for tidying a note's wording.\n",
@@ -54517,22 +54469,18 @@
 		"AiChat": {
 			"usedIn": [],
 			"governedBy": [
-				"AI interaction guidelines",
 				"AI suggests, you decide"
 			]
 		},
 		"AiIcon": {
 			"usedIn": [],
 			"governedBy": [
-				"AI interaction guidelines",
 				"AI suggests, you decide"
 			]
 		},
 		"AiMessage": {
 			"usedIn": [],
-			"governedBy": [
-				"AI interaction guidelines"
-			]
+			"governedBy": []
 		},
 		"AiNoteCleanup": {
 			"usedIn": [],
@@ -54551,7 +54499,6 @@
 		"Avatar": {
 			"usedIn": [],
 			"governedBy": [
-				"AI interaction guidelines",
 				"Overflow"
 			]
 		},
@@ -54904,7 +54851,6 @@
 				"Section"
 			],
 			"governedBy": [
-				"AI interaction guidelines",
 				"AI suggests, you decide",
 				"Common actions",
 				"Empty",
@@ -55050,7 +54996,6 @@
 				"Section"
 			],
 			"governedBy": [
-				"AI interaction guidelines",
 				"AI suggests, you decide",
 				"Common actions",
 				"Disabled",
@@ -55154,7 +55099,6 @@
 		"PromptInput": {
 			"usedIn": [],
 			"governedBy": [
-				"AI interaction guidelines",
 				"Overflow"
 			]
 		},
@@ -84219,10 +84163,8 @@
 	},
 	"topics": {
 		"accessibility": "design-system/agent-views/foundations/Accessibility.md",
-		"ai-interaction-guidelines": "design-system/agent-views/ai/AiInteractionGuidelines.md",
 		"ai-suggestions": "design-system/agent-views/ai/AiSuggestions.md",
 		"ai-suggests-you-decide": "design-system/agent-views/ai/AiSuggestions.md",
-		"aiinteractionguidelines": "design-system/agent-views/ai/AiInteractionGuidelines.md",
 		"aisuggestions": "design-system/agent-views/ai/AiSuggestions.md",
 		"border": "design-system/agent-views/foundations/Border.md",
 		"card": "design-system/src/components/containers/Card/index.md",
@@ -84331,38 +84273,6 @@
 		"voice-and-tone": "design-system/guidelines/foundations/content/voice-and-tone.md"
 	},
 	"guides": {
-		"design-system/agent-views/ai/AiInteractionGuidelines.md": {
-			"$lines": [
-				"# AI interaction guidelines\n",
-				"\n",
-				"Eight rules every AI surface in PLUS follows, for tutors and students alike.\n",
-				"\n",
-				"**Kind:** AI UI page\n",
-				"\n",
-				"**Storybook page:** `design-system/src/storybook-docs/ai/AiInteractionGuidelines.mdx`\n",
-				"\n",
-				"## Identity and trust\n",
-				"\n",
-				"1. **One unnamed AI identity.** Mark AI with the AI icon. Give it no persona name, face or avatar; its voice is a plain \"I\".\n",
-				"2. **Mark every AI answer.** Use an AI message for replies. Mark generated content, including drafts and summaries, with the AI icon until a person decides on it. After that, the provenance mark in rule 7 takes over.\n",
-				"3. **Say fallibility once.** Show \"AI can make mistakes. Check important info.\" under the Prompt input, never on each message.\n",
-				"\n",
-				"## Working with people\n",
-				"\n",
-				"4. **List sources.** An answer that uses records lists what it read with AI sources.\n",
-				"5. **Proposals wait for a person.** An AI proposal shows its source and its evidence next to it, and offers Accept, Edit and Dismiss, always those three words, with Accept as the primary at the end. Nothing changes until a person decides. An edit the AI has already made in the person's own words, such as Tidy up in a note, offers Keep and Undo on each change instead: the text already shows it, and Undo puts back what was there.\n",
-				"6. **Offer feedback on every answer.** Use AI feedback for thumbs up and down.\n",
-				"7. **Provenance stays visible.** An item keeps its \"suggested by\" mark after a person accepts it. An edit adds a \"supervisor edited\" note, and an approval adds \"supervisor approved\". Neither erases that the AI suggested it.\n",
-				"8. **A person's words and place are theirs.** While someone has focus in a field that holds words they wrote, an agent never changes that field, however long they pause: no replacing, adding, picking or clearing. It may once they leave it, and in other fields once they have stopped typing for 2 seconds. A change made sooner is refused at once, with a reason the agent can act on: \"Someone is writing here. Offer your text in the chat, or try again when they leave the field.\" After an allowed change, one Ctrl+Z in the field brings their words back. An agent never moves their focus, or closes or folds what they are in.\n",
-				"    - **Right:** the tutor stops mid-note to think, and the agent offers its version in the chat.\n",
-				"    - **Wrong:** the agent replaces the half-written note, and the page saves it.\n",
-				"\n",
-				"## Related\n",
-				"\n",
-				"- About AI UI\n",
-				"- AI chat"
-			]
-		},
 		"design-system/agent-views/ai/AiSuggestions.md": {
 			"$lines": [
 				"# AI suggests, you decide\n",
@@ -84495,7 +84405,7 @@
 				"## Related\n",
 				"\n",
 				"- About AI UI: the four modes side by side.\n",
-				"- AI interaction guidelines: the proposal and provenance rules.\n",
+				"- AI interaction guidelines (`AiInteractionGuidelines.mdx`): the proposal and provenance rules, and what an agent may change while someone writes.\n",
 				"- Provenance indicator: use for who suggested an item.\n",
 				"- Evidence block: use for what a suggestion rests on.\n",
 				"- AI note cleanup: use for tidying a note's wording.\n",
@@ -92156,7 +92066,7 @@
 				"\n",
 				"**Used in:** Frame (`ds guide frame`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)\n",
 				"\n",
-				"**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`); AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); +6 more\n",
+				"**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); +4 more\n",
 				"\n",
 				"**Source:** `design-system/src/components/containers/Page/Page.jsx`\n",
 				"\n",

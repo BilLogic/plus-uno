@@ -130,7 +130,7 @@ For how the reason is worded, see Voice and tone.
 ## Related
 
 - About AI UI: the four modes side by side.
-- AI interaction guidelines: the proposal and provenance rules.
+- AI interaction guidelines (`AiInteractionGuidelines.mdx`): the proposal and provenance rules, and what an agent may change while someone writes.
 - Provenance indicator: use for who suggested an item.
 - Evidence block: use for what a suggestion rests on.
 - AI note cleanup: use for tidying a note's wording.

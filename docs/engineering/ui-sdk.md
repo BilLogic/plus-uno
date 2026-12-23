@@ -179,7 +179,7 @@ and `tableBehavior.js`, beside their components.
   that can't be undone, carries `data-agent-confirm`: sending a message,
   deciding a request, removing a tutor, a call-off, a fill-in. Saving your own
   draft or clearing a filter runs without it, once nobody is writing in that
-  field. A marked action asks the person in a Modal, and is refused with
+  field (rule 8, `design-system/src/storybook-docs/ai/AiInteractionGuidelines.mdx`). A marked action asks the person in a Modal, and is refused with
   nobody there.
 - You pressed through it in a real browser: twice quickly, with the key held, two
   copies on one page, inside a Popup, and with Enter finishing a Japanese word.

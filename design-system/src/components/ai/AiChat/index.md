@@ -8,7 +8,7 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Import:** `import { AiChat } from '@/components';`
 
-**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`); AI suggests, you decide (`ds guide ai-suggests-you-decide`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
