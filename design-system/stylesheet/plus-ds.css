@@ -11140,7 +11140,9 @@
     outline-offset: 0;
   }
   .plus-prompt-input__toolbar .plus-btn--primary:focus-visible {
-    border-color: var(--ds-background-input);
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
+    background-clip: padding-box;
     box-shadow: inset 0 0 0 calc(var(--focus-ring-width) - var(--border-width-default)) var(--ds-background-input);
   }
   .plus-prompt-input__tools,

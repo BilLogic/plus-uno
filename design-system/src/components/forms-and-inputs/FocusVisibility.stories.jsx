@@ -225,10 +225,8 @@ ButtonInsideAField.play = async ({ canvasElement }) => {
             await expect(px(style.outlineWidth), name).toBe(2);
             // A ring on a fill of its own color would not show, so the field's color parts them.
             if (button.matches('.plus-btn--primary')) {
-                button.style.transition = 'none';
-                const field = tokenColor(canvasElement, '--ds-background-input');
-                await expect(style.borderTopColor, `${name}: the ring shows beside the fill`).toBe(field);
-                await expect(style.boxShadow, `${name}: and the gap is 2 wide`).toBe(`${field} 0px 0px 0px 1px inset`);
+                await expect(style.backgroundClip, `${name}: the fill stops at the border, so the ring shows beside it`).toBe('padding-box');
+                await expect(style.boxShadow, `${name}: and the gap is 2 wide`).toBe(`${tokenColor(canvasElement, '--ds-background-input')} 0px 0px 0px 1px inset`);
             }
             const ring = ringBox(button);
             const outer = box.getBoundingClientRect();

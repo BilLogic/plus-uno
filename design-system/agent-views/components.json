@@ -14865,6 +14865,7 @@
         "--control-md",
         "--ds-background-disabled",
         "--ds-background-input",
+        "--ds-border-focused",
         "--ds-icon-disabled",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",

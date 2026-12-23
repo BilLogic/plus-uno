@@ -731,7 +731,8 @@ export const TestFeedbackTransition = {
         const body = within(canvasElement.ownerDocument.body);
         await expect(body.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
 
-        // The heading focus moves to when feedback arrives shows the ring, as any heading does.
+        // The heading focus moves to when feedback arrives shows the ring, as any heading does. The unit tests play this too, and draw nothing.
+        if (!window.__vitest_browser__) return;
         const heading = within(canvas.getByRole('article', { name: 'AI feedback' })).getByText('AI feedback').closest('[tabindex]');
         heading.focus({ focusVisible: true });
         await expectRingDrawn(canvasElement, heading, 'the feedback heading');
