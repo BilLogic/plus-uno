@@ -1925,6 +1925,8 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
     describe('Story play loop', () => {
         for (const [key, Story] of Object.entries(composed)) {
+            // These resize the window and press real keys, which only the browser run of the stories can.
+            if (/ThroughAResize$/.test(key)) continue;
             if (Story.play) {
                 const isWalk = /walk/i.test(Story.storyName ?? key);
                 it(Story.storyName ?? key, async () => {
