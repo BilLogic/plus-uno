@@ -211,7 +211,7 @@ What these Parts and Screens build themselves that PLUS or ui-sdk already has.
 
 ## Console errors and warnings
 
-No page errors, console errors or ui-sdk warnings appeared in any test on the stories. These are production builds, which leave out ui-sdk's development warnings, so this doesn't show that there are none.
+No page errors, console errors or ui-sdk warnings came from the app in any test. One story's own test fails at 375: "Certificate earned" looks for a tab named "All", which is a menu button at that width. These are production builds, which leave out ui-sdk's development warnings, so this doesn't show that there are none.
 
 ## Settled or already in hand
 
