@@ -11,7 +11,7 @@ One student's section on the Students step: it opens to the session record and t
 ## Built from
 
 - **Containers:** none
-- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `CheckboxGroup`, `Facts`, `Icon`, `RadioGroup`, `TextArea`, `Tooltip`
+- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `CheckboxGroup`, `Facts`, `Icon`, `RadioGroup`, `TextArea`
 - **Patterns:** none
 
 ## Where used

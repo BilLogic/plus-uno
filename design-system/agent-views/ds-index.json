@@ -6744,6 +6744,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "tooltip",
+					"type": "node",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label.",
+					"deprecated": null
+				},
+				{
 					"name": "appearance",
 					"type": "enum",
 					"required": false,
@@ -7024,6 +7033,7 @@
 					"| `required` | bool | `false` | Set aria-required on the checkbox |\n",
 					"| `description` | node | — | Secondary text under the label. It describes the box and does not name it. |\n",
 					"| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |\n",
+					"| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |\n",
 					"| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |\n",
 					"| `grouped` | bool | `false` | Set by `CheckboxGroup`. Not for direct use. |\n",
 					"| `onCheckedChange` | func | — | Called with `(checked, details)` when the box is toggled. |\n",
@@ -7044,7 +7054,7 @@
 					"\n",
 					"## Behavior\n",
 					"\n",
-					"ui-sdk: `react/checkbox`, `react/field`, `react/label`.\n",
+					"ui-sdk: `react/checkbox`, `react/field`, `react/label`, `react/tooltip`.\n",
 					"States: `checked`, `defaultChecked`, `isIndeterminate`, `invalid`, `disabled`, `readOnly`, `required`.\n",
 					"Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.\n",
 					"\n",
@@ -7347,7 +7357,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.stories.jsx` — Overview, Orientation, Descriptions, Reveal, Soft, Tiles, Unselected, Selected, Required, Invalid, ReadOnly, Disabled, TileRest, TileHovered, TileSelected, TileFocused, TileInvalid, TileReadOnly, TileDisabled, SoftRest, SoftHovered, SoftPressed, SoftSelected, SoftSelectedHovered, SoftFocused, SoftInvalid, SoftInvalidSelected, SoftReadOnly, SoftDisabled, Interactive, Overflow\n",
+					"**Stories:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.stories.jsx` — Overview, Orientation, Descriptions, OptionTooltip, Reveal, Soft, Tiles, Unselected, Selected, Required, Invalid, ReadOnly, Disabled, TileRest, TileHovered, TileSelected, TileFocused, TileInvalid, TileReadOnly, TileDisabled, SoftRest, SoftHovered, SoftPressed, SoftSelected, SoftSelectedHovered, SoftFocused, SoftInvalid, SoftInvalidSelected, SoftReadOnly, SoftDisabled, Interactive, Overflow\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.mdx`\n",
 					"\n",
@@ -30843,6 +30853,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "tooltip",
+					"type": "node",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label.",
+					"deprecated": null
+				},
+				{
 					"name": "appearance",
 					"type": "enum",
 					"required": false,
@@ -31101,6 +31120,7 @@
 					"| `required` | bool | `false` | Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form. |\n",
 					"| `description` | node | — | Secondary text under the label. It describes the option; it does not name it. |\n",
 					"| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |\n",
+					"| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |\n",
 					"| `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |\n",
 					"| `grouped` | bool | `false` | Set by `RadioGroup`. Not for direct use. |\n",
 					"| `onCheckedChange` | func | — | Called with `(checked, details)` when the option's checked state changes. |\n",
@@ -31121,7 +31141,7 @@
 					"\n",
 					"## Behavior\n",
 					"\n",
-					"ui-sdk: `react/field`, `react/label`, `react/radio`.\n",
+					"ui-sdk: `react/field`, `react/label`, `react/radio`, `react/tooltip`.\n",
 					"States: `checked`, `defaultChecked`, `invalid`, `disabled`, `readOnly`, `required`.\n",
 					"Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.\n",
 					"\n",
@@ -46761,6 +46781,24 @@
 					"values": null,
 					"description": "A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button.",
 					"deprecated": null
+				},
+				{
+					"name": "anchor",
+					"type": "object",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`.",
+					"deprecated": null
+				},
+				{
+					"name": "controller",
+					"type": "object",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`.",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -46987,6 +47025,8 @@
 					"| `delayShow` | number | `600` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. |\n",
 					"| `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |\n",
 					"| `toggleable` | bool | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. |\n",
+					"| `anchor` | object | — | Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`. |\n",
+					"| `controller` | object | — | A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -60914,7 +60954,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61112,7 +61151,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61417,7 +61455,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61993,7 +62030,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -62187,7 +62223,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -71764,8 +71799,7 @@
 				"StepStage",
 				"Switch",
 				"TextArea",
-				"Tile",
-				"Tooltip"
+				"Tile"
 			],
 			"patterns": [
 				"Forms",
@@ -71932,7 +71966,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`, `Tooltip`\n"
+					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`\n"
 				]
 			}
 		},
@@ -72091,8 +72125,7 @@
 				"SectionMessage",
 				"Sidebar",
 				"TextArea",
-				"Tile",
-				"Tooltip"
+				"Tile"
 			],
 			"patterns": [
 				"Forms",
@@ -72152,7 +72185,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`, `Tooltip`\n"
+					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
 				]
 			}
 		},

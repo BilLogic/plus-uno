@@ -11,7 +11,7 @@ Periodic section on the Wrap-up step asking how intuitive the reflection form wa
 ## Built from
 
 - **Containers:** `Card`
-- **Components:** `Accordion`, `AiQuestionBlock`, `CheckboxGroup`, `Fieldset`, `Icon`, `RadioGroup`, `Rating`, `TextArea`, `Tile`, `Tooltip`
+- **Components:** `Accordion`, `AiQuestionBlock`, `CheckboxGroup`, `Fieldset`, `Icon`, `RadioGroup`, `Rating`, `TextArea`, `Tile`
 - **Patterns:** none
 
 ## Where used

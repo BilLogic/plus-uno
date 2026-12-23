@@ -29,4 +29,4 @@ WholeFlow, ReportWhatHappened, RecordingYes, SubmitWithGaps, RecordingMissingOnS
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`
-- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`, `Tooltip`
+- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`

@@ -735,8 +735,7 @@
           "RadioGroup",
           "Rating",
           "TextArea",
-          "Tile",
-          "Tooltip"
+          "Tile"
         ],
         "containers": [
           "Card"
@@ -945,8 +944,7 @@
           "Heading",
           "RadioGroup",
           "TextArea",
-          "Tile",
-          "Tooltip"
+          "Tile"
         ],
         "containers": [
           "Card"
@@ -1231,8 +1229,7 @@
           "Facts",
           "Icon",
           "RadioGroup",
-          "TextArea",
-          "Tooltip"
+          "TextArea"
         ],
         "containers": [],
         "patterns": []
@@ -1391,8 +1388,7 @@
           "Icon",
           "Rating",
           "TextArea",
-          "Tile",
-          "Tooltip"
+          "Tile"
         ],
         "containers": [],
         "patterns": []

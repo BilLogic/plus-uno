@@ -164,6 +164,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `required` | bool | `false` | Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `description` | node | — | Secondary text under the label. It describes the option; it does not name it. |
 | `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
+| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |
 | `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
 | `grouped` | bool | `false` | Set by `RadioGroup`. Not for direct use. |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the option's checked state changes. |
@@ -184,7 +185,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/label`, `react/radio`.
+ui-sdk: `react/field`, `react/label`, `react/radio`, `react/tooltip`.
 States: `checked`, `defaultChecked`, `invalid`, `disabled`, `readOnly`, `required`.
 Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 
