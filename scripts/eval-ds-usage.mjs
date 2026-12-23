@@ -2417,6 +2417,19 @@ function stageBuild(folder, repoRoot) {
   }
 }
 
+/** How the error of a step our own setup broke begins, in `render_error` and `behavior_error`. */
+const SETUP = 'setup: ';
+const isSetupError = (error) => Boolean(error?.startsWith(SETUP));
+
+/** Keeps the photo at `file` as it is now: the returned function puts it back, or takes a new one away. */
+function keepPhoto(file) {
+  const before = file && fs.existsSync(file) ? fs.readFileSync(file) : null;
+  return () => {
+    if (before) fs.writeFileSync(file, before);
+    else if (file) fs.rmSync(file, { force: true });
+  };
+}
+
 /** At most this many loads for a page to come up with every package ready. */
 const LOADS_AHEAD = 5;
 
@@ -2427,14 +2440,15 @@ const LOADS_AHEAD = 5;
  * files another is serving, and a page without React draws nothing.
  *
  * Returns the address; `ready(browser)`, which loads the page until every
- * package is prepared, before anything is measured; `check()`, which throws a
- * `setup: ` error if the server lost a package or reloaded the page since,
+ * package is prepared, before anything is measured; `broken()`, a `setup: `
+ * error if the server lost a package or reloaded the page since, else null,
  * so that is never read as the build's doing; and `close()`.
  */
 async function serveBuild(target, vite) {
   const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-vite-'));
   let running = false;
   let trouble = [];
+  let unready = null;
   const watch = {
     name: 'eval-setup-watch',
     configureServer({ httpServer, environments }) {
@@ -2456,7 +2470,7 @@ async function serveBuild(target, vite) {
     await server?.close().catch(() => {});
     fs.rmSync(cacheDir, { recursive: true, force: true });
   };
-  const failure = (when) => new Error(`setup: ${when} (${[...new Set(trouble)].slice(0, 3).join(', ')}); not the build's doing, so nothing is counted. Run it again`);
+  const failure = (when) => new Error(`${SETUP}${when} (${[...new Set(trouble)].slice(0, 3).join(', ')}); not the build's doing, so nothing is counted. Run it again`);
   const ready = async (browser) => {
     if (!running) return;
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
@@ -2472,11 +2486,10 @@ async function serveBuild(target, vite) {
     } finally {
       await page.close().catch(() => {});
     }
-    throw failure('the page never had all its packages');
+    unready = failure('the page never had all its packages');
+    throw unready;
   };
-  const check = () => {
-    if (trouble.length) throw failure('the page broke while it was being checked');
-  };
+  const broken = () => unready ?? (trouble.length ? failure('the page broke while it was being checked') : null);
   let url;
   try {
     server = await vite.createServer({
@@ -2492,7 +2505,7 @@ async function serveBuild(target, vite) {
     await server.listen();
     url = server.resolvedUrls?.local?.[0];
     if (!url) throw new Error('vite gave no local URL');
-    return { url, ready, check, close };
+    return { url, ready, broken, close };
   } catch (error) {
     await close();
     throw error;
@@ -2512,7 +2525,8 @@ async function serveBuild(target, vite) {
  * failure after the findings `a11y_error` alone, and the run goes on. Each
  * keeps its message's first line, on purpose (later lines, such as a require
  * stack, are dropped for the public ledger), with paths and URLs replaced as
- * in `pageErrorLine`. Axe violations are counted by affected node, by rule
+ * in `pageErrorLine`. A page our own setup broke records that alone, as
+ * `setup: …`, and keeps the photo from before. Axe violations are counted by affected node, by rule
  * id. Uncaught page errors
  * from navigation until the probe runs become `page_errors` (`pageErrorLine`,
  * distinct, at most `PAGE_ERROR_CAP`); null when no page opened.
@@ -2520,6 +2534,7 @@ async function serveBuild(target, vite) {
 export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, load = loadBrowserTools }) {
   const out = { screenshot: null, ...UNRENDERED };
   const message = (error) => publicErrorLine(error?.message ?? error, 500);
+  const restorePhoto = keepPhoto(screenshotPath);
   let staged = null;
   let served;
   let browser;
@@ -2574,13 +2589,16 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
     } catch (error) {
       out.a11y_error = message(error);
     }
-    try {
-      served.check();
-    } catch (error) {
-      Object.assign(out, { render_findings: null, page_errors: null, a11y_violations: null });
-      throw error;
+    const broken = served.broken();
+    if (broken) throw broken;
+  } catch (caught) {
+    // Whatever failed on a page our own setup broke, the setup is why.
+    const broken = served?.broken();
+    const error = broken ?? caught;
+    if (broken) {
+      Object.assign(out, { screenshot: null, ...UNRENDERED });
+      restorePhoto();
     }
-  } catch (error) {
     out.render_error = message(error);
     if (!out.a11y_violations) out.a11y_error = message(error);
   } finally {
@@ -2603,6 +2621,7 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
  */
 export async function behavior({ folder, task, shotPath, repoRoot = REPO_ROOT, load = loadBrowserTools, pace }) {
   if (!BEHAVIOR[task]) return { behavior: null, behavior_error: null };
+  const restorePhoto = keepPhoto(shotPath);
   let staged = null;
   let served;
   let browser;
@@ -2617,10 +2636,14 @@ export async function behavior({ folder, task, shotPath, repoRoot = REPO_ROOT, l
     await served.ready(browser);
     const brief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, task, 'BRIEF.md'), 'utf8');
     const found = await probeBehavior({ browser, url, task, brief, shotPath, ...(pace ? { pace } : {}) });
-    served.check();
+    const broken = served.broken();
+    if (broken) throw broken;
     for (const check of Object.values(found.checks)) check.saw = publicErrorLine(check.saw, PAGE_ERROR_LENGTH);
     return { behavior: found, behavior_error: null };
-  } catch (error) {
+  } catch (caught) {
+    const broken = served?.broken();
+    if (broken) restorePhoto();
+    const error = broken ?? caught;
     return { behavior: null, behavior_error: publicErrorLine(error?.message ?? error, 500) };
   } finally {
     await browser?.close().catch(() => {});
@@ -3058,7 +3081,8 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT, outputs = 
  * `a11y_violations` and `a11y_error` replaced and `rendered_at` stamped with
  * the checkout that rendered it; every other field stays as recorded,
  * `scored_at` included, since no escape, warning or fit is recomputed. A row whose kept folder is gone is left alone
- * and counted, and so is an errored build (`agent_error`) that does not render.
+ * and counted, and so are an errored build (`agent_error`) that does not render
+ * and one our own setup broke, which is rendered by running this again.
  * With no browser here it stops before rendering anything.
  */
 export async function rerender(
@@ -3069,7 +3093,7 @@ export async function rerender(
   if (!rows.some((row) => row.harness_commit === commit)) throw new Error(`rerender --commit ${commit}: no ledger row ran at that commit; nothing rewritten`);
   const missing = await missingFn();
   if (missing) throw new Error(`rerender --commit ${commit}: ${missing}; nothing rewritten`);
-  const counts = { rendered: 0, render_errors: 0, folder_gone: 0, errored_not_rendered: 0 };
+  const counts = { rendered: 0, render_errors: 0, folder_gone: 0, errored_not_rendered: 0, setup_errors: 0 };
   const out = [];
   for (const row of rows) {
     if (row.harness_commit !== commit) {
@@ -3090,6 +3114,11 @@ export async function rerender(
       continue;
     }
     const pressed = BEHAVIOR[row.task] ? await behaviorFn({ folder, task: row.task, shotPath: path.join(folder, BEHAVIOR_SHOT), repoRoot }) : {};
+    if (isSetupError(r.render_error) || isSetupError(pressed.behavior_error)) {
+      counts.setup_errors += 1;
+      out.push(row);
+      continue;
+    }
     if (r.render_error) counts.render_errors += 1;
     else counts.rendered += 1;
     out.push({
@@ -3621,6 +3650,7 @@ export function summarize(allRows) {
       render: { measured: 0, errors: 0, blank: 0, drawn: 0, findings: 0, byKind: {}, flagged: {} },
       unrecorded: { checked: 0, yes: 0 },
       behavior: {},
+      setup: { builds: 0, rerender: [] },
     });
     a.runs += 1;
     // Counted on every run, an errored one too: a missing lookup is a reason a build may have failed.
@@ -3696,11 +3726,16 @@ export function summarize(allRows) {
       a.read.lookups += row.read_set.lookups.length;
       for (const file of row.read_set.files) a.read.byFile[file] = (a.read.byFile[file] ?? 0) + 1;
     }
+    // Our own setup broke the page: the build was not measured, so it is named here and is no build's error below.
+    if (isSetupError(row.render_error) || isSetupError(row.behavior_error)) {
+      a.setup.builds += 1;
+      a.setup.rerender.push(row.output);
+    }
     if (row.a11y_violations) {
       a.a11y.measured += 1;
       a.a11y.violations += row.a11y_violations.count;
       add(a.a11y.byRule, row.a11y_violations.by_rule);
-    } else if (row.a11y_error) a.a11y.errors += 1;
+    } else if (row.a11y_error && !isSetupError(row.a11y_error)) a.a11y.errors += 1;
     if (Array.isArray(row.render_findings) && row.render_findings.some((f) => f.kind === 'blank-page')) {
       // A blank page cannot clip, so it is counted apart and leaves the per-build ratios below.
       a.render.measured += 1;
@@ -3715,8 +3750,8 @@ export function summarize(allRows) {
         kinds.add(finding.kind);
       }
       for (const kind of kinds) a.render.flagged[kind] = (a.render.flagged[kind] ?? 0) + 1;
-    } else if (row.render_error) a.render.errors += 1;
-    if (row.behavior || row.behavior_error) {
+    } else if (row.render_error && !isSetupError(row.render_error)) a.render.errors += 1;
+    if (row.behavior || (row.behavior_error && !isSetupError(row.behavior_error))) {
       const b = (a.behavior[row.task] ??= { builds: 0, notRun: 0, passed: 0, failed: 0, errors: 0, byCheck: {} });
       if (!row.behavior) b.notRun += 1;
       else {
@@ -3775,6 +3810,7 @@ export function summarize(allRows) {
           blank_pages: `${a.render.blank}/${a.render.measured}`,
         }
       : null,
+    setup_errors: a.setup.builds ? a.setup : null,
     tokens_per_clean_build: a.clean.inputRuns ? Math.round(a.clean.tokens / a.clean.inputRuns) : null,
     turns_per_clean_build: per(a.clean.turns, a.clean.runs),
     by_rule: a.byRule,

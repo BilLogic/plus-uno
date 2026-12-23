@@ -1268,7 +1268,7 @@ test('rerender: re-renders one run kept builds in place; other fields, other run
     };
     const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', renderer: 'new5678', outputs: dir, renderFn, missingFn: async () => null, log: () => {} });
     assert.deepEqual(rendered, ['ok', 'broken', 'errored-no-render', 'errored-renders'], 'one run only, one build at a time, gone folders not attempted');
-    assert.deepEqual(counts, { rendered: 2, render_errors: 1, folder_gone: 1, errored_not_rendered: 1 });
+    assert.deepEqual(counts, { rendered: 2, render_errors: 1, folder_gone: 1, errored_not_rendered: 1, setup_errors: 0 });
     assert.deepEqual(out[0], {
       ...rows[0],
       screenshot: path.join('ok', 'screenshot.png'),
@@ -4428,12 +4428,14 @@ const watchedTools = (servers, breakIt) => async () => {
   };
 };
 const LESSONS = "export default () => <main><h1>Lessons</h1></main>;\n";
-/** As when another server replaces the packages this one prepared: they answer 504. */
-const losePackages = (server) => server.middlewares.stack.splice(1, 0, { route: '', handle: (req, res, next) => {
-  if (!/\/deps\/react/.test(req.url)) return next();
+/** As when another server replaces the packages this one prepared: they answer 504, and so does what `also` matches. */
+const losePackages = (also = /^$/) => (server) => server.middlewares.stack.splice(1, 0, { route: '', handle: (req, res, next) => {
+  if (!/\/deps\/react/.test(req.url) && !also.test(req.url)) return next();
   res.statusCode = 504;
   return res.end();
 } });
+/** As when vite finds one more package while the page is in use. */
+const reloads = (server) => { server.middlewares.stack.splice(1, 0, { route: '', handle: (req, res, next) => { if (/App\.jsx/.test(req.url)) server.environments.client.hot.send({ type: 'full-reload' }); next(); } }); };
 
 test('serving: each page server prepares its packages in a folder of its own, outside every checkout, and takes it away after', REAL_VITE, async (t) => {
   const servers = [];
@@ -4448,14 +4450,54 @@ test('serving: each page server prepares its packages in a folder of its own, ou
   }
 });
 
-test('behavior and render: packages our own setup lost are a setup error, never failed checks or a blank build', REAL_VITE, async (t) => {
-  const folder = servedBuild(t, LESSONS);
-  const ran = await evalMod.behavior({ folder, task: REORDER, pace: QUICK, load: watchedTools([], losePackages) });
-  assert.equal(ran.behavior, null);
-  assert.match(ran.behavior_error, /^setup: /);
-  const drawn = await render({ folder, load: watchedTools([], losePackages) });
-  assert.deepEqual([drawn.render_findings, drawn.a11y_violations], [null, null]);
-  assert.match(drawn.render_error, /^setup: /);
+for (const [what, breakIt] of [
+  ['packages our own setup lost', losePackages()],
+  ['a page our own server reloaded', reloads],
+  ['packages and a stylesheet lost together', losePackages(/look\.css/)],
+]) {
+  test(`behavior and render: ${what} is a setup error, never failed checks, a failed render or a blank build, and keeps the photo from before`, REAL_VITE, async (t) => {
+    const folder = servedBuild(t, LESSONS);
+    fs.writeFileSync(path.join(folder, 'look.css'), 'h1 { color: black; }');
+    fs.writeFileSync(path.join(folder, 'index.html'), fs.readFileSync(path.join(folder, 'index.html'), 'utf8').replace('</head>', '<link rel="stylesheet" href="/look.css"></head>'));
+    const [good, none] = [path.join(folder, 'screenshot.png'), path.join(folder, 'behavior.png')];
+    fs.writeFileSync(good, 'the photo from before');
+    const [ran, drawn] = await Promise.all([
+      evalMod.behavior({ folder, task: REORDER, shotPath: none, pace: QUICK, load: watchedTools([], breakIt) }),
+      render({ folder, screenshotPath: good, load: watchedTools([], breakIt) }),
+    ]);
+    assert.equal(ran.behavior, null);
+    assert.match(ran.behavior_error, /^setup: /);
+    assert.deepEqual([drawn.screenshot, drawn.render_findings, drawn.page_errors, drawn.a11y_violations], [null, null, null, null]);
+    assert.match(drawn.render_error, /^setup: /);
+    assert.equal(fs.readFileSync(good, 'utf8'), 'the photo from before');
+    assert.equal(fs.existsSync(none), false, 'no photo of the broken page');
+  });
+}
+
+test('summarize: a build our own setup broke is counted apart from one that does not render, and named to measure again', () => {
+  const row = (output, extra) => ({ arm: 'current', task: REORDER, model: 'm', escapes: 0, by_rule: {}, judge: {}, agent_error: false, output, ...extra });
+  const setup = 'setup: the page broke while it was being checked';
+  const s = summarize([
+    row('a', { render_error: 'vite: build failed', a11y_error: 'vite: build failed', behavior: null, behavior_error: 'vite: build failed' }),
+    row('b', { render_error: setup, a11y_error: setup, behavior: null, behavior_error: setup }),
+    row('c', { render_findings: [], a11y_violations: { count: 0, by_rule: {} }, behavior: null, behavior_error: setup }),
+  ]).current.m;
+  assert.deepEqual([s.render.errors, s.render.measured, s.behavior[REORDER].not_run], [1, 1, 1]);
+  assert.deepEqual(s.setup_errors, { builds: 2, rerender: ['b', 'c'] });
+  assert.equal(summarize([row('a', {})]).current.m.setup_errors, null);
+});
+
+test('rerender: a build our own setup breaks keeps its row as recorded, and is counted', async (t) => {
+  const outputs = buildOf(t, { 'kept/x.txt': '' });
+  const row = { harness_commit: 'abc1234', task: REORDER, output: 'kept', render_findings: [], screenshot: 'kept/screenshot.png' };
+  for (const [renderError, behaviorError] of [['setup: lost', null], [null, 'setup: lost']]) {
+    const { rows, counts } = await rerender([row], {
+      commit: 'abc1234', renderer: 'new', outputs, missingFn: async () => null, log: () => {},
+      renderFn: async () => ({ screenshot: null, render_findings: null, render_error: renderError }),
+      behaviorFn: async () => ({ behavior: null, behavior_error: behaviorError }),
+    });
+    assert.deepEqual([rows, counts.setup_errors, counts.rendered, counts.render_errors], [[row], 1, 0, 0]);
+  }
 });
 
 test('behavior and render: a build that draws nothing by its own fault still counts against it', REAL_VITE, async (t) => {
