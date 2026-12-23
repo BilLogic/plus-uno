@@ -20,7 +20,7 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 **Source:** `design-system/src/components/containers/Panel/Panel.jsx`
 
-**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView
+**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView, OverlayTextOnlyFocus, OverlayControlFocus
 
 **Storybook page:** `design-system/src/components/containers/Panel/Panel.mdx`
 
@@ -243,7 +243,7 @@ A floating Panel and the docked AI panel sit side by side, and the AI panel is n
 | Rest | The page ground with a leading edge. |
 | Hovered | Nothing changes on the panel. |
 | Pressed | Nothing changes on the panel. |
-| Focused | Not focusable. Focus goes to the fixed actions and the content. |
+| Focused | Not a tab stop. Focus goes to the fixed actions and the content. A floating Panel with nothing to focus takes focus itself and shows no ring. |
 | Disabled | A panel has no disabled state. Disable the controls in it. |
 
 ### Tokens

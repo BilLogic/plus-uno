@@ -21,24 +21,35 @@ const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 const NOT_A_THING = new Set(['all', 'it', 'this', 'them', 'me', 'up', 'out', 'off', 'in', 'on', 'back', 'again', 'now', 'anyway']);
 
 /**
- * What the action does, to follow "Let Claude": the control's own words where
- * they are the sentence's verb and one thing ("Delete student" is "delete this
- * student"), else the mark's sentence ("Sends the message" is "send the
- * message"), since a control may read only "Send" or "Absent". A sentence with
- * a second action gives its first; the line under the question has them all.
+ * What the action does, to follow "Let Claude". A mark on two lines gives the
+ * first. A mark on one gives the control's own words where they are its verb
+ * and one thing ("Delete student" is "delete this student"), else itself,
+ * since a control may read only "Send" or "Absent".
  */
-const actionFor = (step) => {
-    const [, adverb = '', verb, rest] = lowerFirst(step.confirm.trim()).match(/^(\w+ly )?(\S+)(.*)$/);
-    const does = baseVerb(verb);
-    const [, own, thing] = nameOf(step)?.match(/^(\w+) ([a-z]+)$/) ?? [];
-    if (own?.toLowerCase() === does && !NOT_A_THING.has(thing)) {
-        return `${does} ${/[^s]s$/.test(thing) ? 'these' : 'this'} ${thing}`;
+const actionFor = (step, does, isWhole) => {
+    const [, adverb = '', verb, rest] = lowerFirst(does.trim()).match(/^(\w+ly )?(\S+)(.*)$/);
+    const base = baseVerb(verb);
+    const [, own, thing] = (isWhole && nameOf(step)?.match(/^(\w+) ([a-z]+)$/)) || [];
+    if (own?.toLowerCase() === base && !NOT_A_THING.has(thing)) {
+        return `${base} ${/[^s]s$/.test(thing) ? 'these' : 'this'} ${thing}`;
     }
-    return `${adverb}${does}${rest.replace(/,? and [a-z]+s .*$/, '')}`;
+    return `${adverb}${base}${rest}`;
 };
 
-/** Names the assistant only where it is known: "Let Claude delete this student?" */
-const questionFor = (step) => `Let ${step.assistant ?? 'the AI assistant'} ${actionFor(step)}?`;
+/**
+ * The question's title, and the line under it. A mark's first line says what
+ * the action does and is the title; its second says what else to know and is
+ * the line. With no second line, the line is the whole mark, so nothing the
+ * title leaves out is lost. The assistant is named only where it is known.
+ */
+export const wordsFor = (step) => {
+    const [does, more] = step.confirm.split('\n');
+    return {
+        title: `Let ${step.assistant ?? 'the AI assistant'} ${actionFor(step, does, !more)}?`,
+        // A line may end in a name that has its own period, such as "Sam R."
+        text: (more || does).replace(/\.?$/, '.'),
+    };
+};
 
 const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
 
@@ -122,7 +133,7 @@ const askInOwnModal = (question, signal) => new Promise((resolve) => {
  */
 export const askPerson = (step, signal) => {
     const control = controlFor(step);
-    const question = { title: questionFor(step), text: `${step.confirm}.`, tone: toneOf(control) };
+    const question = { ...wordsFor(step), tone: toneOf(control) };
     let takeAway = null;
     const inModal = new Promise((resolve) => {
         takeAway = showModalStep({ ...question, returnFocus: control, onAnswer: resolve });

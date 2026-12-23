@@ -340,7 +340,7 @@ export const LessonViewBody = ({
                     disabled={isNextDisabled}
                     aria-describedby={isNextBlockedByFeedback ? nextReasonId : undefined}
                     onClick={onNext}
-                    data-agent-confirm={!readOnly && isLastSection ? 'Finishes the lesson' : undefined}
+                    data-agent-confirm={!readOnly && isLastSection ? 'Finishes the lesson\nMakes your answers read-only' : undefined}
                 />,
             ]}
         >

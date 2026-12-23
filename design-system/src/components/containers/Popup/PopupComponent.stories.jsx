@@ -1,5 +1,6 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectFocusRing, expectOverlayFocusWithoutRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
@@ -279,6 +280,31 @@ export const Focused = {
     },
 };
 
+/** Holding only text, the popup takes focus itself and draws no ring: it is not a control. */
+export const TextOnlyFocus = {
+    render: () => <MotionStory id="popup-text-focus" />,
+    play: async ({ canvasElement }) => {
+        const doc = canvasElement.ownerDocument;
+        await expectOverlayFocusWithoutRing(within(canvasElement).getByRole('button', { name: 'Details' }), () => doc.getElementById('popup-text-focus'), 'popup');
+    },
+};
+
+/** A button inside takes the focus instead, and shows the ring. */
+export const ControlFocus = {
+    render: () => (
+        <MotionStory id="popup-control-focus">
+            <Button text="Open session" />
+        </MotionStory>
+    ),
+    play: async ({ canvasElement }) => {
+        within(canvasElement).getByRole('button', { name: 'Details' }).focus({ focusVisible: true });
+        await userEvent.keyboard('{Enter}');
+        const inside = await within(canvasElement.ownerDocument.body).findByRole('button', { name: 'Open session' });
+        await waitFor(() => expect(inside).toHaveFocus());
+        await expectFocusRing(canvasElement, inside, 'button in the popup');
+    },
+};
+
 /** Open: the trigger announces the popup it controls. */
 export const Open = {
     render: () => <StatePopup />,
@@ -423,10 +449,10 @@ export const KeyboardOpenIsInstant = {
     },
 };
 
-const MotionStory = ({ id }) => (
+const MotionStory = ({ id, children = 'Ran 45 minutes over.' }) => (
     <div style={{ padding: 'calc(var(--pad-x-lg) * 16) calc(var(--pad-x-lg) * 4)', display: 'flex', justifyContent: 'center' }}>
         <Popup id={id} trigger={<Button appearance="primary" text="Details" />} title="Session 12" placement="bottom-start">
-            Ran 45 minutes over.
+            {children}
         </Popup>
     </div>
 );

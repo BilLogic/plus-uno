@@ -68,7 +68,7 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
                 label="Rate this answer"
                 value={rating ? [rating] : []}
                 onValueChange={([next = null]) => rate(next)}
-                data-agent-confirm="Rates this answer in your name"
+                data-agent-confirm={'Rates this answer in your name\nReplaces any rating you gave it'}
             >
                 <Toggle
                     value="up"
@@ -111,7 +111,7 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
                     />
                     <div className="plus-ai-feedback__actions">
                         <Button text="Skip" appearance="subtle" spacing="compact" onClick={close} />
-                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm="Sends the comment" />
+                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm={'Sends the comment\nAttaches your Bad answer rating'} />
                     </div>
                 </div>
             </Popup>

@@ -42,7 +42,7 @@ underline the question."
 
 ## Out of scope — do not draw
 
-Edit/delete controls · share or visibility toggles · student-facing views ·
+Edit/delete controls · share or visibility switches · student-facing views ·
 any session chrome beyond the panel and back link.
 
 ## Open questions — answer before higher fidelity (do NOT invent)
@@ -62,5 +62,5 @@ any session chrome beyond the panel and back link.
 - [ ] Wireframe fidelity — no color styling, no photography
 - [ ] Nothing from the out-of-scope list appears
 - [ ] Nothing drawn states a fact the PRD does not (e.g. an edit control or
-      a share toggle) — an invented requirement is a defect, not a helpful
+      a share switch) — an invented requirement is a defect, not a helpful
       default

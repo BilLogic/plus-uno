@@ -113,6 +113,13 @@ FieldMenu.propTypes = {
     confirmFor: PropTypes.func,
 };
 
+/** What changing attendance does to what is already recorded for this session. */
+const attendanceConfirm = (student, { attendance, engagement }, value) => {
+    if (value === 'Absent' && engagement) return `Marks ${student.name} ${value}\nClears “${engagement}” from engagement`;
+    if (attendance && attendance !== value) return `Marks ${student.name} ${value}\nReplaces “${attendance}”`;
+    return `Marks ${student.name} ${value}\nAdds it to this session’s record`;
+};
+
 const Attendance = ({ student, row, onRecord }) => (
     <FieldMenu
         field="Attendance"
@@ -121,7 +128,7 @@ const Attendance = ({ student, row, onRecord }) => (
         value={row.attendance}
         options={ATTENDANCE_OPTIONS}
         onPick={(value) => onRecord?.(student.id, withAttendance(row, value))}
-        confirmFor={(value) => `Marks ${student.name} ${value}`}
+        confirmFor={(value) => attendanceConfirm(student, row, value)}
     />
 );
 

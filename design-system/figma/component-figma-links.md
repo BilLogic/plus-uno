@@ -5,7 +5,7 @@
 # Component Figma Links
 
 Consolidated reference of every component design system Figma node.
-113 docs-page links + 117 style/variant entries across 113 components.
+115 docs-page links + 119 style/variant entries across 115 components.
 Links may span multiple Figma files — see the Figma link column per row.
 
 ## Docs pages (Resources → Figma)
@@ -53,7 +53,7 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Components | EmptyState | `20455:3707` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-3707) |
 | Components | EvidenceBlock | `23209:432` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-432) |
 | Components | Facts | `22589:24848` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22589-24848) |
-| Components | FeedbackRating | `23209:915` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-915) |
+| Components | FeedbackRating | `25245:9405` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25245-9405) |
 | Components | Fieldset | `20981:620` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-620) |
 | Components | FileItem | `22249:380` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22249-380) |
 | Components | FileUpload | `13337:2288` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13337-2288) |
@@ -120,6 +120,8 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Components | Tile | `19592:516` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-516) |
 | Components | Timeline | `25130:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-156) |
 | Components | TimePicker | `20593:28` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20593-28) |
+| Components | Toggle | `25240:1977` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25240-1977) |
+| Components | ToggleGroup | `25241:159` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25241-159) |
 | Components | Tooltip | `3497:19486` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19486) |
 | Components | Tree | `25138:156` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-156) |
 | Components | TreeSelect | `13265:5904` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13265-5904) |
@@ -233,7 +235,7 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | StaticTable | Static table | `20095:12263` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-12263) | verified |
 | Components | StatusTag | Status tag | `20095:99` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-99) | verified |
 | Components | Suggestion | Suggestion | `20094:1242` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20094-1242) | verified |
-| Components | Switch | Toggle | `20328:89241` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241) | verified |
+| Components | Switch | Switch | `20328:89241` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241) | verified |
 | Components | Tabs | Tabs | `20095:11829` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11829) | verified |
 | Components | Tag | Tag | `20117:1260` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20117-1260) | verified |
 | Components | TagGroup | Tag group | `20095:1896` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-1896) | verified |
@@ -244,6 +246,8 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | Tile | Tile | `17878:1928` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17878-1928) | verified |
 | Components | Timeline | Timeline | `25130:309` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-309) | mapped |
 | Components | TimePicker | Time picker / Variant matrix | `20009:77903` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-77903) | verified |
+| Components | Toggle | Toggle | `25240:2546` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25240-2546) | verified |
+| Components | ToggleGroup | Toggle group | `25241:160` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25241-160) | verified |
 | Components | Tooltip | Tooltip | `20871:3142` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20871-3142) | verified |
 | Components | Tree | Tree | `25138:650` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-650) | mapped |
 | Components | TreeSelect | Tree select | `20076:3599` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20076-3599) | mapped |

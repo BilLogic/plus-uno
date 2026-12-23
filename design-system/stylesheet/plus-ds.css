@@ -5475,10 +5475,10 @@
     --range-track-height-6: 6px; /* Range size 12 */
     --range-track-height-8: 8px; /* Range size 16 */
     /* Forms and inputs / Toggle */
-    --toggle-track-height-16: 16px; /* Toggle size 16 */
-    --toggle-track-height-20: 20px; /* Toggle size 20 */
-    --toggle-track-width-16: 32px; /* Toggle size 16 */
-    --toggle-track-width-20: 40px; /* Toggle size 20 */
+    --toggle-track-height-16: 16px; /* Switch size 16 */
+    --toggle-track-height-20: 20px; /* Switch size 20 */
+    --toggle-track-width-16: 32px; /* Switch size 16 */
+    --toggle-track-width-20: 40px; /* Switch size 20 */
     --toggle-pad: var(--space-0125); /* both sizes */
     /* Forms and inputs / Setting row */
     --setting-row-pad-y: var(--space-075);
@@ -6411,6 +6411,16 @@
   .plus-footer-actions__track-4 {
     grid-column: 4/5;
   }
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__track-1-2,
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__track-3-4 {
+    flex: 1 0 max-content;
+    min-inline-size: calc((100% - var(--inline-md)) / 2);
+    max-inline-size: 100%;
+  }
   @container (max-width: 400px) {
     .plus-footer-actions__track-3-4:only-child {
       grid-column: 1/5;
@@ -6880,6 +6890,11 @@
     background-color: var(--ds-surface-overlay);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-popup:focus {
+    outline: none;
+    box-shadow: none;
     box-shadow: var(--ds-shadow-overlay);
   }
   .plus-popup.plus-popup--3-col, .plus-popup.plus-popup--4-col {
@@ -11727,6 +11742,11 @@
   }
   .plus-panel-overlay[data-open][data-instant=click], .plus-panel-overlay[data-instant=keyboard] {
     animation: none;
+  }
+  .plus-panel-overlay:focus {
+    outline: none;
+    box-shadow: none;
+    box-shadow: var(--ds-shadow-overlay);
   }
   .plus-panel-overlay :focus {
     scroll-margin: var(--panel-pad);
@@ -16632,6 +16652,11 @@
     color: var(--ds-text-inverse);
     border-radius: var(--popup-radius);
     padding: var(--spotlight-pad);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-spotlight:focus {
+    outline: none;
+    box-shadow: none;
     box-shadow: var(--ds-shadow-overlay);
   }
   .plus-spotlight[hidden] {

@@ -111,17 +111,19 @@ export const PreferredNameEdit = ({
         input.current?.select();
     }, []);
 
+    // Empty when Save would change nothing.
+    const newName = value.trim() === defaultValue ? '' : value.trim();
+
     const save = async () => {
         if (isSaving) return;
-        const name = value.trim();
-        if (!name || name === defaultValue) {
+        if (!newName) {
             onCancel?.();
             return;
         }
         setFailed(false);
         setIsSaving(true);
         try {
-            await onSave?.(name);
+            await onSave?.(newName);
         } catch {
             setFailed(true);
         } finally {
@@ -163,7 +165,7 @@ export const PreferredNameEdit = ({
                     aria-describedby={failed ? errorId : undefined}
                     onClick={save}
                     isLoading={isSaving}
-                    data-agent-confirm={`Changes the name every tutor sees for ${legalName}`}
+                    data-agent-confirm={`Changes the name every tutor sees for ${legalName}\n${newName ? `Shows “${newName}” instead` : 'No new name is typed yet'}`}
                 />
                 <Button text="Cancel" onClick={onCancel} />
             </div>
@@ -330,7 +332,7 @@ export const WalkInPrompt = ({ student, teacher, onAnswer }) => {
                             text={answer}
                             spacing="default"
                             onClick={() => onAnswer?.(student.id, answer)}
-                            data-agent-confirm={`Tells your supervisor about ${first}’s class`}
+                            data-agent-confirm={`Tells your supervisor about ${first}’s class\nAnswers “${answer}”`}
                         />
                     ))}
                 </ButtonGroup>

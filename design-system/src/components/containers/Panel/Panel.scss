@@ -1,4 +1,5 @@
 @use '../../../styles/overlay-motion' as *;
+@use '../../../styles/state' as *;
 
 .plus-panel {
     display: flex;
@@ -79,6 +80,7 @@
     box-shadow: var(--ds-shadow-overlay);
 
     @include menu-fade;
+    @include plus-overlay-ring-reset;
 
     // Scrolled into view on open, a focused control keeps room for its ring.
     :focus { scroll-margin: var(--panel-pad); }

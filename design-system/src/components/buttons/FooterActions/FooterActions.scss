@@ -53,6 +53,20 @@
     grid-column: 4 / 5;
 }
 
+// Two actions share the row in halves, and stack at full width when either label
+// needs more than its half. Reading order stays: the secondary is on top.
+.plus-footer-actions:has(> .plus-footer-actions__track-1-2) {
+    display: flex;
+    flex-wrap: wrap;
+
+    > .plus-footer-actions__track-1-2,
+    > .plus-footer-actions__track-3-4 {
+        flex: 1 0 max-content;
+        min-inline-size: calc((100% - var(--inline-md)) / 2);
+        max-inline-size: 100%;
+    }
+}
+
 @container (max-width: 400px) {
     .plus-footer-actions__track-3-4:only-child {
         grid-column: 1 / 5;

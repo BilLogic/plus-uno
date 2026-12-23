@@ -112,7 +112,7 @@ const CallOffModal = ({
             primaryButton={{
                 text: SEND_TEXT[mode],
                 onClick: send,
-                'data-agent-confirm': mode === 'swap' ? 'Asks other tutors to swap' : `Calls off the session and tells ${supervisor}`,
+                'data-agent-confirm': mode === 'swap' ? `Asks other tutors to swap\nSends it to ${supervisor} to review if someone fills in` : `Calls off the session\nTells ${supervisor}`,
             }}
         >
             <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>

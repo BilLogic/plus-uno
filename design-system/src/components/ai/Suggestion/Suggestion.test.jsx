@@ -16,7 +16,7 @@ describe('Suggestion for an agent', () => {
         const entry = entryOf(agent);
         expect(entry).toMatchObject({ type: 'insert', text: 'Biology', disabled: false });
         expect(entry.actions).toContain('accept');
-        expect(entry.confirm).toBe('Adds the suggested value Biology');
+        expect(entry.confirm).toBe('Adds the suggested value Biology\nCounts it as your choice');
 
         const result = await agent.act({ steps: [{ ref: entry.ref, action: 'accept', args: [] }] });
         expect(result.ok).toBe(false);
@@ -39,7 +39,7 @@ describe('Suggestion for an agent', () => {
         render(<Suggestion type="prompt" label="Summarize" text="Summarize this page" />);
         const entry = entryOf(agent);
         expect(entry).toMatchObject({ type: 'prompt', text: 'Summarize this page' });
-        expect(entry.confirm).toBe('Uses the suggested prompt Summarize');
+        expect(entry.confirm).toBe('Uses the suggested prompt Summarize\nTreats it as your own words');
     });
 });
 
