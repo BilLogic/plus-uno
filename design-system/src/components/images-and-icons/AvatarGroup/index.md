@@ -82,7 +82,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | State | What changes |
 | --- | --- |
 | Rest | Overlapping avatars; the `+n` in `--ds-background-accent-gray-subtler`. |
-| Hovered | The `+n` takes `--ds-background-accent-gray-subtler-hovered`. The avatars do not change. |
+| Hovered | The `+n` takes `--ds-interaction-hovered` over its gray, so its number still reads. The avatars do not change. |
 | Pressed | Opens the menu and sets `aria-expanded`. Escape closes it. |
 | Focused | Shows the focus ring on the `+n` for keyboard focus; see Border. |
 | Disabled | None. With nothing to fold there is no `+n`, only pictures. |
@@ -93,7 +93,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | --- | --- |
 | Avatar size | `--image-xxs` to `--image-lg`, then `--avatar-size-96` and `--avatar-size-128`, from the group's `size`. |
 | Overlap | An eighth of the avatar size. |
-| Overflow fill | `--ds-background-accent-gray-subtler`; hovered `--ds-background-accent-gray-subtler-hovered`. |
+| Overflow fill | `--ds-background-accent-gray-subtler`; hovered `--ds-interaction-hovered` over it. |
 | Focus ring | `--ds-border-focused`. |
 
 ## Content guidelines

@@ -16652,7 +16652,7 @@
     cursor: pointer;
   }
   button.plus-avatar--overflow:hover, button.plus-avatar--overflow[data-hovered] {
-    background-color: var(--ds-background-accent-gray-subtler-hovered);
+    background-image: linear-gradient(var(--ds-interaction-hovered), var(--ds-interaction-hovered));
   }
   button.plus-avatar--overflow:focus {
     outline: none;

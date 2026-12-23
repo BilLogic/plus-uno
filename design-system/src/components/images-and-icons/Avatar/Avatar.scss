@@ -154,7 +154,8 @@ button.plus-avatar--overflow {
 
     @include plus-state(
         $states: (
-            hovered: (background-color: var(--ds-background-accent-gray-subtler-hovered)),
+            // The hover layer over the gray, one quiet step in light and in dark. The gray's own hovered step is too light for the number in dark.
+            hovered: (background-image: linear-gradient(var(--ds-interaction-hovered), var(--ds-interaction-hovered))),
         )
     );
 }

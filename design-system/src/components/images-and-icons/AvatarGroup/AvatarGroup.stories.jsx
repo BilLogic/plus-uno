@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
+import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
@@ -231,13 +231,15 @@ export const Hovered = {
     play: async ({ canvasElement }) => {
         const more = overflowOf(canvasElement);
         more.style.transition = 'none';
-        const fill = withForcedPseudo(more, ':hover', () => getComputedStyle(more).backgroundColor);
-        await expect(fill).toBe(tokenColor(canvasElement, '--ds-background-accent-gray-subtler-hovered'));
         await inEveryColorMode(async (mode) => {
-            // In dark this step is the one it has always been: 4.3:1.
-            if (!mode.startsWith('light')) return;
-            const [ground, ink] = withForcedPseudo(more, ':hover', () => [getComputedStyle(more).backgroundColor, getComputedStyle(more).color]);
-            await expect(contrastRatio(ink, ground), `${mode}: the number reads while hovered`).toBeGreaterThanOrEqual(4.5);
+            const rest = getComputedStyle(more).backgroundColor;
+            const { ground, layer, ink } = withForcedPseudo(more, ':hover', () => {
+                const { backgroundColor, backgroundImage, color } = getComputedStyle(more);
+                return { ground: backgroundColor, layer: backgroundImage.match(/rgba?\([^)]*\)/)?.[0], ink: color };
+            });
+            const drawn = layer ? paintedOver(layer, ground) : ground;
+            await expect(contrastRatio(drawn, rest), `${mode}: pointing at it shows`).toBeGreaterThan(1.1);
+            await expect(contrastRatio(ink, drawn), `${mode}: the number reads while hovered`).toBeGreaterThanOrEqual(4.5);
         });
     },
 };
