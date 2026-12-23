@@ -237,6 +237,7 @@ export default defineConfig({
                 await (session ? session.send('Emulation.setTouchEmulationEnabled', { enabled: true }) : mouse.move(at.x, at.y));
                 const press = async () => {
                   if (how === 'key') return keyboard.press('Enter');
+                  if (how === 'space') return keyboard.press('Space');
                   if (how === 'mouse') return mouse.down().then(() => mouse.up());
                   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
                   return session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

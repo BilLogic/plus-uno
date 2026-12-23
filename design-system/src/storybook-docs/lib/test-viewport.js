@@ -177,7 +177,7 @@ export const dragTo = (x, y, toX, toY) => runBrowserCommand('dragTo', [x, y, toX
 
 /**
  * Presses twice in one place, as a double press does.
- * @param {'mouse' | 'tap' | 'key'} how a key's is Enter, where focus is
+ * @param {'mouse' | 'tap' | 'key' | 'space'} how `key` is Enter and `space` is Space, where focus is
  * @param {number} gap milliseconds from the start of one press to the start of the next
  * @param {number} x
  * @param {number} y

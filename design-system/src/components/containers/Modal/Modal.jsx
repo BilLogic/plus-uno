@@ -64,7 +64,7 @@ const movedOutOf = (panel) => {
  * Answering brings the content back first, then focus, then reports the
  * answer, so an allowed action finds its control on screen.
  */
-const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) => {
+const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion, isOpen }) => {
     const [step, setStep] = useState(null);
     const asked = useRef(null);
     const answered = useRef(null);
@@ -84,9 +84,10 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
 
     // A Modal of its own asks until it has left the page, so what waited does not open before focus is back.
     // Before focus moves, so what the question hides does not take that as its cue to close.
-    const isAsking = isQuestion || (canHost && Boolean(step));
-    useQuestion(isAsking, panel, openedAt, inPlace);
-    useReadFirst(isAsking, panel, step);
+    const isStep = canHost && Boolean(step);
+    useQuestion(isQuestion || isStep, panel, openedAt, inPlace);
+    // Only until the answer: the page is in reach again while a Modal of its own fades.
+    useReadFirst((isQuestion && isOpen) || isStep, panel, step);
     useLayoutEffect(() => {
         const last = answered.current;
         answered.current = null;
@@ -223,7 +224,7 @@ const Modal = ({
 
     // A question of its own shows no other: the next waits its turn.
     const isQuestion = Boolean(dialogProps['data-agent-question']);
-    const [step, answerStep] = useStep(visible && !isPicture && !isQuestion, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && isQuestion });
+    const [step, answerStep] = useStep(visible && !isPicture && !isQuestion, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && isQuestion, isOpen: visible });
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
     // In place, the Blanket hears the click, which also ends a drag that began in the panel or a popup.
     const isFromInside = useRef(false);
