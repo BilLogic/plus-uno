@@ -142,7 +142,7 @@ piece adds its row.
 | An action that leaves the flag open | `Flag` | ui-sdk closes it by default, and closing commits what Undo takes back |
 | Escape closing an open part of the page | `Section`, `NavigationMenu` | ui-sdk's `collapsible` has no Escape |
 | Delete to close an open tab | `Sidebar` | The rows are links in ui-sdk's `collapsible`, which has no part to remove |
-| A name for the whole set | `Accordion` | ui-sdk's accordion has no label slot, so the page passes `aria-label` |
+| A name for the whole set | `Accordion` | ui-sdk's accordion has no label slot, so PLUS's takes a `label` and becomes a named group |
 | Scrolling to a spot with focus on it, and going back to the row and the scroll position a page was opened from | `@/lib/navigationMotion` | ui-sdk has no page navigation, and its focus recovery answers for a part that goes away |
 | Springs, the clean fade and their reduced forms | `@/lib/overlayMotion`, `@/lib/swapMotion`, `@/lib/heightMotion`, `@/lib/listMotion` | ui-sdk waits for an exit to end and draws no motion |
 | A press beside a field that leaves focus in it | `@/lib/pressKeepsFocus` | ui-sdk does this for its own parts and doesn't export it |
