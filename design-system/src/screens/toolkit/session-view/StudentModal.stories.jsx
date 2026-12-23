@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { expectShowMoreHeard } from '@/storybook-docs/lib/show-more-play.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import StudentModal from '@/flows/toolkit/session/StudentModal.jsx';
 import {
@@ -474,6 +475,24 @@ export const TestPastNotesWalk = {
         await expect(showAllAgain).toHaveFocus();
         await expect(showAllAgain).toHaveAttribute('aria-expanded', 'false');
         await expect(header).toHaveAttribute('aria-expanded', 'true');
+    },
+};
+
+/** Test: Show all and Show fewer say how many notes show, once a press, by keyboard, mouse and touch. */
+export const TestPastNotesHeard = {
+    name: 'Test: past notes say the count',
+    tags: TEST,
+    args: {
+        ...forStudent(IRIS),
+        initialPastNotes: 'open',
+        isFocused: true,
+    },
+    render: (args) => <Framed {...args} />,
+    play: async ({ canvasElement }) => {
+        await expectShowMoreHeard(dialogOf(canvasElement).getByRole('button', { name: 'Show all 5 notes' }), {
+            open: 'Showing 5 of 5 notes',
+            close: 'Showing 3 of 5 notes',
+        });
     },
 };
 
