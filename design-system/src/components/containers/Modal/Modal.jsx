@@ -6,7 +6,7 @@ import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_W
 import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useSurfaceLayer, useTooltipEscapeClaim, pageLayerProps, getOverlayPortalRoot, changeDetails, hostModalStep } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep } from '@/lib/overlay';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -108,8 +108,7 @@ const useStep = (canHost, panelRef) => {
  * Modal container (`@/components`): a Dialog on a Blanket with modal behavior on
  * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
  * blanket-press rule). `type="confirm"` gives it an alert dialog's role and
- * rules. It stays out of the browser's top layer, on the page's `--layer-*`
- * scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so
+ * rules. It opens in the browser's top layer. One Modal is open at a time (`useOverlaySlot`), so
  * an agent's question about a control in it is a step inside it (`useStep`).
  *
  * `inline` keeps it where it is in the page: it covers its nearest positioned
@@ -196,6 +195,7 @@ const Modal = ({
         else if (keyboard) requestClose(changeDetails('escape-key', event));
     };
     useTooltipEscapeClaim(blanketRef, inPlace && visible && (keyboard || Boolean(step)), closeOnEscape);
+    useOpenSurface(inPlace && visible);
     useSurfaceLayer({
         open: visible && !isPicture,
         // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.
@@ -325,7 +325,6 @@ const Modal = ({
             container={getOverlayPortalRoot()}
         >
             <DialogViewport
-                {...pageLayerProps('--layer-blanket')}
                 render={(viewportProps) => <Blanket {...viewportProps} show={visible} />}
             >
                 <DialogContent

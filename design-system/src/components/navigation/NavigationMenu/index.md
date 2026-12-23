@@ -122,7 +122,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar`
 | Part | Token |
 | --- | --- |
 | Bar layout | `--inline-lg`, `--inline-md`, `--stack-lg`, `--pad-x-lg`, `--ds-surface`, `--ds-text` |
-| Panel surface | `--layer-popup`, `--viewport-width`, `--viewport-height`, `--available-height`, `--ds-surface-overlay`, `--border-width-default`, `--popup-radius`, `--ds-shadow-overlay` |
+| Panel surface | `--viewport-width`, `--viewport-height`, `--available-height`, `--ds-surface-overlay`, `--border-width-default`, `--popup-radius`, `--ds-shadow-overlay` |
 | Panel content | `--popup-min-width`, `--popup-max-width`, `--dropdown-menu-pad`, `--ds-motion-appearance-fast-duration`, `--ds-motion-appearance-fast` |
 | Link states | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed`, `--focus-ring-width` |
 | Described and current links | `--stack-sm`, `--pad-y-lg`, `--type-weight-medium`, `--body-default`, `--body-default-tracking`, `--ds-text-subtle`, `--ds-background-selected`, `--ds-background-selected-hovered`, `--ds-background-selected-pressed`, `--ds-text-selected`, `--ds-border-selected` |
@@ -159,7 +159,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--available-height` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-lg` · `--inline-md` · `--layer-popup` · `--pad-x-lg` · `--pad-y-lg` · `--plus-navigation-panel-height` · `--popup-max-width` · `--popup-min-width` · `--popup-radius` · `--stack-lg` · `--stack-sm` · `--type-weight-medium` · `--viewport-height` · `--viewport-width`
+`--available-height` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-lg` · `--inline-md` · `--pad-x-lg` · `--pad-y-lg` · `--plus-navigation-panel-height` · `--popup-max-width` · `--popup-min-width` · `--popup-radius` · `--stack-lg` · `--stack-sm` · `--type-weight-medium` · `--viewport-height` · `--viewport-width`
 
 From `design-system/src/components/navigation/NavigationMenu/NavigationMenu.scss`. Override these through the token layer, never with a literal.
 

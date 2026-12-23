@@ -109,8 +109,8 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   when it closes. An overlay AI panel (and a full-width Details Panel under
  *   768) is modal with the Page and Sidebar inert. Docked or peeking it is not
  *   modal. Docked, a Panel takes focus when it opens and closes on Escape from
- *   inside it (the Page's own Escape leaves it alone); a peek, or a Panel open
- *   when the Frame mounts, leaves focus where it is. Its open state, dismissal
+ *   inside it (the Page's own Escape leaves it alone); a peek, a Panel open when
+ *   the Frame mounts, or a docked one with `panelTakesFocus` off leaves focus where it is. Its open state, dismissal
  *   and focus run on a ui-sdk `Dialog` written inline in the Frame's row, so a
  *   dock or overlay switch never remounts the Panel's content. Its splitter resizes
  *   it from 320 to 640 (when docked, never past what keeps 720 beside a docked
@@ -141,6 +141,7 @@ const Frame = ({
     onPanelOpenChange,
     panelDefaultWidth = FRAME_LAYOUT.panelDefault,
     panelPeek = false,
+    panelTakesFocus = true,
     panelStorageKey = PANEL_STORAGE_KEY,
     width = 'default',
     contentAs: Content = 'main',
@@ -212,14 +213,17 @@ const Frame = ({
     }, [defaultOpen]);
     const [peek, setPeek] = useState(false);
 
-    const layout = useMemo(() => resolveFrameLayout({
-        frameWidth,
-        panelWidth,
-        sidebar: hand === null ? { open: defaultOpen, setBy: 'default' } : { open: hand, setBy: 'hand' },
-        sidebarPeek: peek,
-        chatMode: panelOpen ? 'panel' : 'popup',
-        panelKind,
-    }), [frameWidth, panelWidth, hand, defaultOpen, peek, panelOpen, panelKind]);
+    const [layout, panelOpensAs] = useMemo(() => {
+        const resolve = (chatMode) => resolveFrameLayout({
+            frameWidth,
+            panelWidth,
+            sidebar: hand === null ? { open: defaultOpen, setBy: 'default' } : { open: hand, setBy: 'hand' },
+            sidebarPeek: peek,
+            chatMode,
+            panelKind,
+        });
+        return [resolve(panelOpen ? 'panel' : 'popup'), resolve('panel').panel];
+    }, [frameWidth, panelWidth, hand, defaultOpen, peek, panelOpen, panelKind]);
 
     const narrow = frameWidth < FRAME_LAYOUT.dockMin;
     // The page width everything inside reads for its narrow form (Tabs, and Section next).
@@ -357,6 +361,12 @@ const Frame = ({
         setHand(next);
     }, [cancelLeave, setHand, setPanelOpen]);
 
+    // An agent may not close a Panel whose content a person is not done with, and hears why.
+    const refuseAgentClose = () => {
+        const why = panelRef.current?.querySelector('[data-agent-keeps-open]')?.getAttribute('data-agent-keeps-open');
+        if (why) throw new Error(`${why} Leave the Panel open until they close it.`);
+    };
+
     // A peek has no pointer on it once the Sidebar docks or opens as an overlay.
     useEffect(() => {
         if (layout.sidebar === 'docked' || layout.sidebar === 'overlay') setPeek(false);
@@ -439,7 +449,7 @@ const Frame = ({
     const handleSidebarOpenChange = (next, details) => {
         if (next) return;
         if (details?.reason === 'outside-press') {
-            if (openOverlayCount() > 0 || toggleRef.current?.contains(details.event?.target)) {
+            if (toggleRef.current?.contains(details.event?.target)) {
                 details.cancel();
                 return;
             }
@@ -519,9 +529,10 @@ const Frame = ({
      */
     const handlePanelOpenChange = (next, details) => {
         if (next) return;
+        if (details?.source === 'agent') refuseAgentClose();
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
-            if (openOverlayCount() > 0 || !frameRef.current?.contains(target)
+            if (!frameRef.current?.contains(target)
                 || target.closest?.(`[aria-controls="${panelId}"]`)) {
                 details.cancel();
                 return;
@@ -563,12 +574,13 @@ const Frame = ({
 
     // Opening moves focus in, docked or floating. A peek never takes it, and
     // neither does a docked Panel that no person just opened: one already open
-    // when the Frame mounted (a reload must not steal focus), or an agent's.
+    // when the Frame mounted (a reload must not steal focus), an agent's, or one
+    // with `panelTakesFocus` off.
     const panelOpenedQuietlyRef = useRef(panelShown);
     useEffect(() => {
         if (!panelShown) panelOpenedQuietlyRef.current = false;
     }, [panelShown]);
-    const panelInitialFocus = panelPeekShown || (panelOpenedQuietlyRef.current && panelState === 'docked') ? 'none' : 'auto';
+    const panelInitialFocus = panelPeekShown || ((panelOpenedQuietlyRef.current || !panelTakesFocus) && panelState === 'docked') ? 'none' : 'auto';
 
     // Closing hands focus back to what opened it, or to the toggle that is left
     // if that opener left the page. ui-sdk only asks when focus was inside or lost.
@@ -595,9 +607,10 @@ const Frame = ({
         open: panelOpen,
         setOpen: setPanelOpen,
         state: panelOpen ? panelState : 'none',
+        opensAs: panelOpensAs,
         width: layout.panelWidth,
         panelId,
-    } : null), [hasPanel, panelOpen, setPanelOpen, panelState, layout.panelWidth, panelId]);
+    } : null), [hasPanel, panelOpen, setPanelOpen, panelState, panelOpensAs, layout.panelWidth, panelId]);
 
     const lastPanelLook = useRef({ mode: panelCanDock(panelKind) ? 'docked' : 'overlay', width: panelWidth, narrow });
     const prevPanelLiveRef = useRef(panelPeekShown ? 'peek' : panelState);
@@ -743,16 +756,24 @@ const Frame = ({
     else if (hasPanel) panelMode = panelShown ? panelState : 'closed';
     const agentSetPanelOpen = (next) => {
         if (!hasPanel || typeof next !== 'boolean') return;
+        if (!next) refuseAgentClose();
         if (next !== panelOpen) {
             panelOpenedQuietlyRef.current = next;
             setPanelOpen(next);
         } else if (!next) setPanelPeeking(false);
     };
 
+    const agentSetSidebarOpen = (next) => {
+        if (!hasSidebar) return;
+        // Under 1024 an opening Sidebar takes a floating Panel's place.
+        if (next === true && narrow && panelState === 'overlay') refuseAgentClose();
+        setSidebarOpen(next);
+    };
+
     return useAgentLayer({
         name: 'frame',
         state: { sidebar: hasSidebar ? layout.sidebar : null, panel: panelMode, panelWidth: hasPanel ? panelWidth : null },
-        actions: { setSidebarOpen: (next) => (hasSidebar ? setSidebarOpen(next) : undefined), setPanelOpen: agentSetPanelOpen },
+        actions: { setSidebarOpen: agentSetSidebarOpen, setPanelOpen: agentSetPanelOpen },
     }, (
         <div id={id} ref={frameRef} className={classes} style={style} data-redline={sidebarClosed ? 'sidebar.closed' : undefined} {...props}>
             <PageWidthContext.Provider value={pageWidth}>
@@ -871,6 +892,8 @@ Frame.propTypes = {
     panelDefaultWidth: PropTypes.number,
     /** Hovering the Frame's right edge peeks a closed Panel over the Page, with no Blanket. Off by default. */
     panelPeek: PropTypes.bool,
+    /** Whether a docked Panel takes focus as it opens. Turn it off when the page opens the Panel by itself while a person is on something else. A Panel that covers the Page always takes it. */
+    panelTakesFocus: PropTypes.bool,
     /** The sessionStorage key the Panel's width and open state are kept under; null keeps nothing. */
     panelStorageKey: PropTypes.string,
     /** Content type: default caps the grid at 1232, full has no cap (chat, a board, a wide table), reading caps it at 864. */

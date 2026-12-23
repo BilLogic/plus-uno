@@ -10,7 +10,6 @@
     border: 0;
     box-sizing: border-box;
     width: var(--anchor-width, auto);
-    z-index: var(--layer-popup);
     display: block;
     border-radius: var(--radius-control-lg);
     background-color: var(--ds-surface-overlay);

@@ -2,7 +2,7 @@
 
 # Modal
 
-ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type="confirm"` gives it an alert dialog's role and rules. It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline="static"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.
+ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type="confirm"` gives it an alert dialog's role and rules. It opens in the browser's top layer. One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline="static"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.
 
 A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline.
 
@@ -12,7 +12,7 @@ Also asked as: confirm, confirmation dialog, destructive confirm, popup window.
 
 **Used in:** Card (`ds guide card`); Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Errors (`ds guide errors`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Errors (`ds guide errors`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/containers/Modal/Modal.jsx`
 
@@ -402,7 +402,7 @@ Events: `onTabChange`, `onOpenChange`.
 
 ## Tokens touched
 
-`--blanket-max-height-modal` · `--blanket-pad-x` · `--blanket-pad-y` · `--ds-blanket` · `--layer-blanket` · `--layer-modal` · `--modal-shadow` · `--modal-stack-md` · `--plus-overlay-origin` · `--plus-overlay-screen` · `--plus-overlay-screen-height` · `--transform-origin`
+`--blanket-max-height-modal` · `--blanket-pad-x` · `--blanket-pad-y` · `--ds-blanket` · `--layer-blanket` · `--modal-shadow` · `--modal-stack-md` · `--plus-overlay-origin` · `--plus-overlay-screen` · `--plus-overlay-screen-height` · `--transform-origin`
 
 From `design-system/src/components/containers/Modal/Modal.scss`. Override these through the token layer, never with a literal.
 

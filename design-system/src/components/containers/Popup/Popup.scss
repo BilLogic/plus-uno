@@ -44,7 +44,6 @@
 // system's reduced-motion setting keeps the fade.
 .plus-popup {
     display: flex;
-    z-index: var(--layer-popup);
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;

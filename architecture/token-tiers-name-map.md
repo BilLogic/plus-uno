@@ -345,8 +345,5 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Layer | `--layer-dialog` |  |
 | Layer | `--layer-popup` |  |
 | Layer | `--layer-blanket` | the Blanket's z-index; the old declaration's value, written directly so this file carries no old-language word |
-| Layer | `--layer-modal` |  |
 | Layer | `--layer-flag` |  |
-| Layer | `--layer-spotlight` |  |
-| Layer | `--layer-tooltip` |  |
 

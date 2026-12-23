@@ -186,12 +186,10 @@ describe('PanelOverlay', () => {
         expect(screen.getByRole('complementary', { name: 'Details' })).toBeInTheDocument();
     });
 
-    it('never becomes a top-layer popover', async () => {
+    it('is part of its host, not a top-layer popover', async () => {
         const { panel } = await openIt();
-        const event = new Event('beforetoggle', { cancelable: true });
-        event.newState = 'open';
-        panel.dispatchEvent(event);
-        expect(event.defaultPrevented).toBe(true);
+        expect(panel).not.toHaveAttribute('popover');
+        expect(panel.style.zIndex).toBe('');
     });
 
     it('scrolls into view when a person opens it, not when the page loads with it open', async () => {

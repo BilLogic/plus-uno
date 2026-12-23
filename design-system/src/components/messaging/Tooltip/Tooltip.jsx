@@ -78,7 +78,6 @@ const Tooltip = ({
         anchor,
         dismissible: !isControlled,
         takesFocus: false,
-        layer: '--layer-tooltip',
         open: isOpen,
         onOpenChange: (next, details) => {
             if (details?.canceled) return;

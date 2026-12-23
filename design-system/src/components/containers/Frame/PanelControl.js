@@ -8,6 +8,7 @@ import { createContext, useContext } from 'react';
  * - `open`: whether the Panel is open (docked or overlay).
  * - `setOpen(next)`: opens or closes it.
  * - `state`: 'none' | 'docked' | 'overlay', as the layout resolver decided.
+ * - `opensAs`: 'docked' | 'overlay', what `state` is or would be if it opened now.
  * - `width`: the Panel's width in pixels.
  * - `panelId`: the Panel area's id, for a trigger's `aria-controls`.
  *
@@ -15,5 +16,5 @@ import { createContext, useContext } from 'react';
  */
 export const PanelControlContext = createContext(null);
 
-/** @returns {{ open: boolean, setOpen: (next: boolean) => void, state: 'none' | 'docked' | 'overlay', width: number, panelId: string } | null} */
+/** @returns {{ open: boolean, setOpen: (next: boolean) => void, state: 'none' | 'docked' | 'overlay', opensAs: 'docked' | 'overlay', width: number, panelId: string } | null} */
 export const usePanelControl = () => useContext(PanelControlContext);

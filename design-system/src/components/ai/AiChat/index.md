@@ -137,7 +137,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | Button | `--ai-chat-fab-size` square, `--page-pad` from the Page's bottom and right edges, `--ds-shadow-overlay`. |
 | Popup | `--ai-chat-width` wide and `--ai-chat-height` high; without the button it floats `--stack-md` above where the button would be. |
 | Floating popup fill | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--popup-radius`. |
-| Full screen | `--ds-surface`, on `--layer-dialog`; the conversation is capped at `--content-max-width-reading`. |
+| Full screen | `--ds-surface`, over the whole window; the conversation is capped at `--content-max-width-reading`. |
 | Header AI icon | `--ds-icon`, so it reads as an icon, not as the title beside it. |
 | Conversation | `--stack-md` between messages, `--body-default` in `--ds-text`. |
 | The person's message | `--ds-surface-sunken`, `--pad-y-sm` by `--pad-x-md`, `--radius-md`. |
@@ -190,7 +190,7 @@ Events: `onModeChange`, `onFeedback`.
 
 ## Tokens touched
 
-`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--ds-icon` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--layer-dialog` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--popup-radius` · `--radius-md` · `--stack-lg` · `--stack-md` · `--stack-sm`
+`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--ds-icon` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--popup-radius` · `--radius-md` · `--stack-lg` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/AiChat/AiChat.scss`. Override these through the token layer, never with a literal.
 

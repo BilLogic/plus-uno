@@ -32,7 +32,6 @@ const TriggerList = ({
     const layer = useLayer({
         placement: 'top-start',
         anchor,
-        layer: '--layer-popup',
         takesFocus: false,
         open,
         onOpenChange,

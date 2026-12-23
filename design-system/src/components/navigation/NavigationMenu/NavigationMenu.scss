@@ -58,7 +58,6 @@
 .plus-navigation-menu__panel {
     display: block;
     box-sizing: border-box;
-    z-index: var(--layer-popup);
     inline-size: var(--viewport-width, auto);
     block-size: var(--viewport-height, auto);
     overflow: hidden;

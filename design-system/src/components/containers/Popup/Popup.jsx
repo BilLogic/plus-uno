@@ -113,7 +113,6 @@ const Popup = ({
         triggerNode,
         sideOffset: away ?? along,
         dismissible,
-        layer: '--layer-popup',
         open: isOpen,
         onOpenChange: handleOpenChange,
     });

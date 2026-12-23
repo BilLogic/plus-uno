@@ -12,7 +12,7 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 **Used in:** Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`); Search (`ds guide search`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/containers/Popup/Popup.jsx`
 
@@ -338,7 +338,6 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | `--popup-pad`, `--popup-radius` | 16, 12 | The layer's pad and its corner radius (12, `--popup-radius`). |
 | `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height. |
 | `--ds-surface-overlay`, `--ds-shadow-overlay` | pair | The layer's fill and its one edge, the shadow's ring. |
-| `--layer-popup` | 400 | The layer's place in the stack. |
 
 ## Content guidelines
 
@@ -391,7 +390,7 @@ Events: `onOpenChange`.
 
 ## Tokens touched
 
-`--anchor-width` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--heading-xs` · `--heading-xs-tracking` · `--layer-popup` · `--popup-max-width` · `--popup-min-width` · `--popup-offset` · `--popup-pad` · `--popup-radius` · `--stack-md`
+`--anchor-width` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--heading-xs` · `--heading-xs-tracking` · `--popup-max-width` · `--popup-min-width` · `--popup-offset` · `--popup-pad` · `--popup-radius` · `--stack-md`
 
 From `design-system/src/components/containers/Popup/Popup.scss`. Override these through the token layer, never with a literal.
 

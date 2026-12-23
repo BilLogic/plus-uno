@@ -11,18 +11,15 @@ import { isComposing } from '@ui-sdk/core';
  * - **Portal container.** `getOverlayPortalRoot()` is `document.body` itself
  *   (no dedicated wrapper, so tests and tools reading body's direct children
  *   see one child per open overlay). `overlayMountOf(fromNode)` mounts inside
- *   the nearest `.plus-modal-blanket` when opened from a Modal, else body.
+ *   the Modal's Blanket or the Flag group it was opened from, else body.
  * - **Shared layer hook (`useLayer`).** `Popup`, `Tooltip`, `Spotlight` and
- *   `DropdownMenu` use `useLayer` for layer order (`beforetoggle` prevented so surfaces
- *   stay in the page's `--layer-*` stack), placement, bounded docs previews,
+ *   `DropdownMenu` use `useLayer` for placement, bounded docs previews,
  *   Escape coordination (`escapeIsTaken`), and keeping open while a child
  *   listbox is open.
- * - **Nothing goes into the browser's top layer.** The browser orders its top
- *   layer by opening time, so a Modal opened after a Flag or a Spotlight would
- *   cover it, and a popup of the page could sit over a Modal. The floating Panel, the raised
- *   Sidebar, in-place Modals and bounded docs previews are ordinary page
- *   elements that the top layer would always cover. So every overlay stays on
- *   the page's `--layer-*` scale (`pageLayerProps`).
+ * - **Order is ui-sdk's.** Popups, Modals, the full-screen AI chat and Flags open in the browser's
+ *   top layer: the last one opened is on top, and Flags stay above them all. A floating Panel, a
+ *   raised Sidebar and an in-place Modal are ui-sdk's `inline`: parts of the page on the
+ *   `--layer-*` scale, under everything in the top layer. So is a surface given a `container`.
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
  *   A question about a control in the open Modal is a step inside it
@@ -81,6 +78,23 @@ export function openOverlay({ keepsSidebar = false } = {}) {
 
 /** How many Modals are open: zero or one. */
 export const openOverlayCount = () => count;
+
+// Surfaces a person is in the middle of: menus, popups, floating Panels and Sidebars.
+// A Tooltip, a docked Panel and an AI chat that stays open beside the page are not.
+const openSurfaces = new Set();
+
+/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal calls it, since it takes no Modal slot. */
+export function useOpenSurface(isOpen, node) {
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const surface = { node };
+        openSurfaces.add(surface);
+        return () => { openSurfaces.delete(surface); };
+    }, [isOpen, node]);
+}
+
+/** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page, other than the Panel `except`. */
+export const isAnythingOpen = (except) => count > 0 || [...openSurfaces].some(({ node }) => !except || node !== except);
 
 let stepHost = null;
 
@@ -176,20 +190,14 @@ export function getOverlayPortalRoot() {
 }
 
 /**
- * Where a trigger's floating surface mounts: the Blanket a Modal placed it in, or the shared portal root. The one rule
- * every popup resolves through, so there is one spelling of it rather than
- * copies of `.closest('.plus-modal-blanket') ?? document.body`.
+ * Where a trigger's floating surface mounts: the Blanket a Modal placed it in, the Flag group it is in, or the
+ * shared portal root. ui-sdk lifts a Flag group above every popup that opens outside it, so a Flag's own mounts inside.
  *
  * @param {Element | null | undefined} fromNode a node inside the trigger
  * @returns {Element | null} `null` only without a `document` (SSR)
  */
 export function overlayMountOf(fromNode) {
-    return fromNode?.closest?.('.plus-modal-blanket') ?? getOverlayPortalRoot();
-}
-
-/** Compatibility for consumers that hold a trigger ref rather than its node. */
-export function popupMountOf(triggerRef) {
-    return overlayMountOf(triggerRef?.current);
+    return fromNode?.closest?.('.plus-modal-blanket, .plus-flag-container') ?? getOverlayPortalRoot();
 }
 
 const OverlayContainerContext = createContext(undefined);
@@ -269,7 +277,8 @@ export function useOverlaySlot(active, onRefused) {
 /**
  * Whether a Modal is open that the surface owning `ownerNode` sits
  * outside of. While one is, the surface is not dismissed by Escape (which
- * belongs to the Modal) or by focus moving into the Modal.
+ * belongs to the Modal, unless focus is in the surface) or by focus moving
+ * into the Modal. ui-sdk already keeps presses in the Modal from it.
  *
  * @param {Element | null | undefined} ownerNode the trigger or root of the surface asking
  * @returns {boolean}
@@ -334,7 +343,6 @@ export function isButtonLike(element) {
 }
 
 const DISMISS_REASONS = new Set(['outside-press', 'escape-key', 'focus-out']);
-const SUPPORTS_TOP_LAYER = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
 const BOUNDED_COLLISION_PADDING = -10000;
 
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
@@ -409,6 +417,7 @@ export const changeDetails = (reason, event) => {
 export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEscape }) {
     const latest = useRef(onEscape);
     latest.current = onEscape;
+    useOpenSurface(open && anywhere, surface);
     useEffect(() => {
         if (!open) return undefined;
         const entry = { owner, surface, takesFocus: true, isHost: true, anywhere, escape: (event) => latest.current?.(event) };
@@ -457,24 +466,15 @@ function resolveElement(anchor) {
     return anchor;
 }
 
-// Keeps a surface out of the browser's top layer (see this module's header).
-// Passed as the capture handler: React hears `beforetoggle` on the element
-// itself only when React set its `popover` attribute, and ui-sdk sets it by hand.
-const preventTopLayer = (event) => {
-    if (event.newState === 'open' && event.target === event.currentTarget) event.preventDefault();
+// Keeps a surface given a `container` in it: a docs example, or a picture of an open menu. ui-sdk's own
+// `inline` leaves placing it to CSS, so this stops the top layer and nothing else. A capture handler: React
+// hears `beforetoggle` on the element itself only when React set its `popover` attribute, and ui-sdk sets it.
+const STAYS_IN_CONTAINER = {
+    onBeforeToggleCapture: (event) => {
+        if (event.newState === 'open' && event.target === event.currentTarget) event.preventDefault();
+    },
+    style: { zIndex: 'var(--layer-popup)' },
 };
-
-/**
- * Props that keep a ui-sdk part on the page's `--layer-*` scale: out of the top
- * layer, and where a browser has no top layer, at that layer's z-index (ui-sdk
- * would set a huge one inline).
- *
- * @param {string} [layer] a custom property name such as `--layer-blanket`
- */
-export const pageLayerProps = (layer) => ({
-    onBeforeToggleCapture: preventTopLayer,
-    ...(!SUPPORTS_TOP_LAYER && layer ? { style: { zIndex: `var(${layer})` } } : {}),
-});
 
 /**
  * Draws a PLUS element as a ui-sdk trigger: pass the result to the trigger
@@ -589,7 +589,6 @@ export function useLayer({
     sideOffset: askedOffset,
     dismissible = true,
     takesFocus = true,
-    layer,
     flip = true,
     open = false,
     onOpenChange,
@@ -607,12 +606,14 @@ export function useLayer({
     const anchorElement = useResolvedElement(anchor);
 
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
+    const staysInContainer = useContext(OverlayContainerContext) !== undefined || Boolean(container);
     const bounded = useBoundedOverlay({ container, fromNode });
     const explicitContainer = container && typeof container === 'object' && 'current' in container
         ? container.current
         : container;
     const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
 
+    useOpenSurface(open && takesFocus);
     const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;
@@ -692,7 +693,7 @@ export function useLayer({
         ...(anchor !== undefined ? { anchor: anchorElement ?? undefined } : {}),
         container: resolvedContainer,
         ref: setSurfaceRef,
-        ...pageLayerProps(layer),
+        ...(staysInContainer ? STAYS_IN_CONTAINER : {}),
     };
 
     return {
