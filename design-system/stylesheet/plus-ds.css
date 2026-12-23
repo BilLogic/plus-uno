@@ -8128,10 +8128,10 @@
     text-align: center;
   }
   .plus-table-head-cell[aria-sort=ascending] .plus-table-head-cell-sort {
-    translate: 0 0.2890625em;
+    translate: 0 0.28125em;
   }
   .plus-table-head-cell[aria-sort=descending] .plus-table-head-cell-sort {
-    translate: 0 -0.2890625em;
+    translate: 0 -0.28125em;
   }
   .plus-table-head-cell-label {
     flex: none;
