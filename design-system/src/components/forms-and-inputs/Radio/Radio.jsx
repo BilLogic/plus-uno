@@ -5,6 +5,7 @@ import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
 import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
 import { useOptionTooltip } from '../optionTooltip';
+import Icon from '../../images-and-icons/Icon';
 import './Radio.scss';
 
 /**
@@ -146,7 +147,7 @@ const Radio = ({
                 >
                     {label}
                 </FieldLabel>
-                {isSoft && <i className="fa-solid fa-check plus-choice-soft-check" aria-hidden="true" />}
+                {isSoft && <Icon name="check" iconStyle="solid" className="plus-choice-soft-check" />}
             </div>
             <FieldCaption messageId={messageId} message={description} tone="help" />
         </FieldFrame>

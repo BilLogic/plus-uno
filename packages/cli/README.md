@@ -29,4 +29,4 @@ npx @plus-uno/cli check src
 
 `ds_check` checks code you pass it; it does not read files from disk.
 
-The package name lives in `src/constants.mjs`. `dist/` is built by `prepack` (`scripts/build-cli-package.mjs`) and holds the lookup source plus the facts the hosted `/mcp/ds` serves; `snapshot-budget.json` caps its size.
+The package name lives in `src/constants.mjs`. `dist/` is built by `prepack` ([`scripts/build-cli-package.mjs`](https://github.com/BilLogic/plus-uno/blob/main/scripts/build-cli-package.mjs)) and holds the lookup source plus the facts the hosted `/mcp/ds` serves; [`snapshot-budget.json`](https://github.com/BilLogic/plus-uno/blob/main/packages/cli/snapshot-budget.json) caps its size. A link in the guidance to something the package leaves out opens on GitHub or in the [published Storybook](https://plus-uno.netlify.app/storybook/).

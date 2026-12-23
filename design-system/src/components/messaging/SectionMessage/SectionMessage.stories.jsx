@@ -7,7 +7,7 @@ import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { Button } from '@/components';
+import { Button, Icon } from '@/components';
 import SectionMessage, { SECTION_MESSAGE_ICONS, SECTION_MESSAGE_APPEARANCES } from './SectionMessage';
 import { iconClass } from '../../../lib/icon';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
@@ -285,7 +285,7 @@ export const LeadingIcon = () => (
         <SectionMessage appearance="info" title="Replaced by name" icon="bell" data-testid="icon-named">
             A Font Awesome solid name replaces the default icon.
         </SectionMessage>
-        <SectionMessage appearance="info" icon={<i className={iconClass('star')} />} data-testid="icon-node">
+        <SectionMessage appearance="info" icon={<Icon name="star" />} data-testid="icon-node">
             A node replaces it too.
         </SectionMessage>
         <SectionMessage appearance="warning" icon={false} data-testid="icon-none">
