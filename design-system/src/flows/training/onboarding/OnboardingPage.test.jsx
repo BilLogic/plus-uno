@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import OnboardingPage from './OnboardingPage.jsx';
 import { formatMinutes, LESSONS, MODULES, moduleRowsOf, progressOf } from './fixtures.js';
 
+import { actionsIn } from '@/flows/shared/describedControls.jsx';
 afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
@@ -78,7 +79,7 @@ describe('Training › OnboardingPage', () => {
 
             const locked = rowOf(table, 'Tutoring Tools');
             expect(within(locked).getByText('Locked')).toBeInTheDocument();
-            expect(within(locked).queryByRole('button')).toBeNull();
+            expect(actionsIn(locked), 'a locked module offers no action to press; its tip is allowed').toHaveLength(0);
             expect(within(locked).getByText('Unlocks after Helping Students')).toBeInTheDocument();
             expect(within(rowOf(table, 'Goal-Setting Practices')).getByText('20 min')).toBeInTheDocument();
         });

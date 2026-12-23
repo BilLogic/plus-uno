@@ -7223,6 +7223,18 @@
   .plus-tooltip {
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
   }
+  .plus-tooltip-toggletip {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    cursor: inherit;
+  }
   @keyframes plus-overlay-fade {
     from {
       opacity: 0;
@@ -14668,6 +14680,13 @@
   .plus-select-combobox {
     flex: 1 1 auto;
     min-width: 0;
+    appearance: none;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: inherit;
+  }
+  .plus-select-combobox.plus-field__control {
+    width: auto;
   }
   .plus-select-combobox:focus {
     outline: none;
