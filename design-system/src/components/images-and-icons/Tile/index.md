@@ -6,6 +6,8 @@ Tile: a small square frame that holds a logo, thumbnail or icon standing for a t
 
 **Import:** `import { Tile } from '@/components';`
 
+**Used in:** Card (`ds guide card`)
+
 **Source:** `design-system/src/components/images-and-icons/Tile/Tile.jsx`
 
 **Stories:** `design-system/src/components/images-and-icons/Tile/Tile.stories.jsx` — Sizes, DefaultSize, IconSubtle, IconBold, Logos, LogoDefaultsToWhite, Images, WithBorder, Decorative, Labeled, IconWidths, Interactive, Rest

@@ -11808,6 +11808,17 @@
     letter-spacing: var(--heading-xs-tracking);
     color: var(--card-text);
   }
+  .plus-container-card-title :is(.plus-avatar, .plus-tile) {
+    display: inline-flex;
+    align-items: center;
+  }
+  .plus-container-card-title :is(.plus-avatar, .plus-tile)::before {
+    content: " ";
+    white-space: pre;
+    width: 0;
+    margin-inline-end: calc(-1 * 0px);
+    font: var(--heading-xs);
+  }
   .plus-container-card-description {
     margin: 0;
     font: var(--card-description-font);
