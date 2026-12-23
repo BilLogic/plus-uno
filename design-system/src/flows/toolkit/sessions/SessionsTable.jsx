@@ -21,6 +21,7 @@ import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { takeConfirm } from './takeConfirm.js';
 import { dayOf, toDate } from './slotDates.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
+import { closedEscalationTip } from '../reflection/escalations.js';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
 import { DescribedButton, DescribedText, TipTag } from '@/flows/shared/describedControls.jsx';
@@ -350,7 +351,7 @@ const earlierStatus = (row) => {
             ),
         };
     }
-    const closed = escalation ? `Escalation closed. ${row.escalation.tip}` : null;
+    const closed = escalation ? closedEscalationTip(row.escalation.tip) : null;
     if (left) {
         return {
             text: left.tag,

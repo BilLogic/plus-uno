@@ -880,7 +880,7 @@
       "name": "Reflection due card",
       "componentName": "ReflectionDueCard",
       "flow": "Toolkit",
-      "description": "The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.",
+      "description": "The card at the top of Reflections: how many reflections are owed, the next one to write and the oldest, the on-time meter and one primary action.",
       "source": "design-system/src/flows/toolkit/reflections/ReflectionDueCard.jsx",
       "storyFile": "design-system/src/screens/toolkit/reflections/ReflectionDueCard.stories.jsx",
       "builtFrom": {
@@ -897,7 +897,9 @@
       ],
       "states": [
         "Owed",
-        "CaughtUp"
+        "CaughtUp",
+        "OneToWrite",
+        "NextIsOverdue"
       ]
     },
     "ReflectionsTable": {

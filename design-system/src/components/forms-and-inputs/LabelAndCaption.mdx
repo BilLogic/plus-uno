@@ -301,7 +301,8 @@ when they need it, and it is low contrast by design. Put help in a caption.
   the control. `FileUpload` is a button, so it says "Required." in its
   description instead.
 - **Standing help is described, not announced.** A `caption` is attached to the
-  control with `aria-describedby`; an error is also announced when it appears.
+  control with `aria-describedby`; an error is also announced when it appears,
+  unless a blocked submit moves focus to the field, which then reads it once.
 - **Do not hide the label.** `isLabelHidden` is meant to move pixels, not to
   remove the name; on `TextField` it clips the label and keeps it, which is the
   behavior to expect.

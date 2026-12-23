@@ -5,7 +5,7 @@ import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import CloseButton from '@/components/buttons/CloseButton';
 import { headingTag } from '@/lib/headingLevel';
-import { messageIcon } from '../messageAppearance';
+import { MESSAGE_ICON_STYLE, messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';
 import './SectionMessage.scss';
 
@@ -94,7 +94,7 @@ const SectionMessage = ({
     const strut = <span className={`plus-section-message-strut ${firstLineClass}`} aria-hidden="true">{'​'}</span>;
 
     // `true` (the default) is the style's own icon; a string is a Font Awesome
-    // solid name, as Button and Status take it; a node renders as given.
+    // Free name, drawn regular where Free has a regular; a node renders as given.
     const visual = icon === true ? (SECTION_MESSAGE_ICONS[sectionMessageAppearance] ?? SECTION_MESSAGE_ICONS.primary) : icon;
 
     const actionElement = (text) => {
@@ -127,7 +127,7 @@ const SectionMessage = ({
                 <div className="plus-section-message-leading" aria-hidden="true">
                     {strut}
                     {typeof visual === 'string'
-                        ? <Icon name={visual} className="plus-section-message-leading-icon" />
+                        ? <Icon name={visual} iconStyle={icon === true ? MESSAGE_ICON_STYLE : undefined} className="plus-section-message-leading-icon" />
                         : <span className="plus-section-message-leading-icon">{visual}</span>}
                 </div>
             )}
@@ -202,7 +202,7 @@ SectionMessage.propTypes = {
     headingLevel: PropTypes.oneOf([1, 2, 3, 4, 5, 6]),
     /** Message content - supports text, JSX, or React components */
     children: PropTypes.node.isRequired,
-    /** Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. */
+    /** Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. */
     icon: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.node]),
     /** Link-button actions after the body, in the order given. Avoid more than two. While `onClick`'s promise runs, another press on that action does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({

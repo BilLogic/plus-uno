@@ -83,7 +83,8 @@
     box-shadow: var(--ds-shadow-raised);
 
     &[data-visible] {
-        visibility: visible;
+        // `inherit`, not `visible`, which would show it inside a hidden parent.
+        visibility: inherit;
     }
 
     // Glide only once a selection has moved it: the first placement lands at once.
