@@ -56,6 +56,20 @@
     "componentName": null
   },
   {
+    "file": "design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx",
+    "title": "AI UI/AI suggests, you decide",
+    "categoryRoot": "AI UI",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx",
+    "title": "AI UI/AI suggests, you decide",
+    "categoryRoot": "AI UI",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
     "file": "design-system/src/storybook-docs/containers/ContainersOverview.mdx",
     "title": "Components/Containers/Overview",
     "categoryRoot": "Containers",

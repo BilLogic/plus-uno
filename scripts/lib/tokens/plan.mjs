@@ -487,7 +487,7 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-overflow-reach', old: null, ref: 'var(--space-150)', use: 'How far a table lets a row\'s overflow, such as a focus ring, reach past its clip.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-cell-max-width', old: null, ref: 'var(--size-300)', use: 'Maximum width of a table cell before its text truncates.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-fit-cell-max-width', old: null, ref: 'var(--size-750)', use: 'Maximum width of a Dynamic or Tree table cell in a column sized to its content before its text truncates.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-fill-cell-min-width', old: null, ref: 'var(--size-750)', use: 'Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-fill-cell-min-width', old: null, ref: 'var(--size-750)', use: 'Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content, and a long row label in a Choice grid.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-message-gap', old: null, ref: 'var(--space-0625)', use: 'Vertical gap between parts of a Table empty or error message row.' },
 
   // ─── Components / Text and data display / Carousel ───

@@ -389,6 +389,8 @@ SentSkill.propTypes = {
  * - The conversation moves with the mode and is kept for the tab (the last
  *   50 messages, under `${storageKey}-messages`), so a reload keeps it. There is no backend: `respond(text, history)` returns the reply, `history` being the turns before it as `{ role, text }`.
  *   A reply is text, or `{ text, sources }`: the pages or records it drew on list under it.
+ *
+ * @passes-props-to Frame
  */
 const AiChat = ({
     defaultMode = 'popup',

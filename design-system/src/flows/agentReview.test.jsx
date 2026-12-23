@@ -784,8 +784,6 @@ describe('another question while the list is open', () => {
 /** Every live region on the page that is saying this, and is not behind something. */
 const sayers = (text) => [...document.querySelectorAll('[role="status"], [role="alert"], [aria-live]')]
     .filter((el) => el.textContent.includes(text) && !el.closest('[inert]'));
-/** Leaves out the live regions, which hold what was said for a while. */
-const ON_SCREEN = { ignore: '[aria-live], [aria-live] *' };
 const pause = (ms) => act(() => new Promise((done) => { setTimeout(done, ms); }));
 
 /** The same page in a Frame, as an app draws it: the list in the Panel, where a chat may have been. */
@@ -1079,6 +1077,10 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await act(async () => { expect((await propose(agent, NEXT)).ok).toBe(true); });
     });
 
+    /** The words on the Flags in view. A screen reader's copy of them stays on the page after a Flag goes. */
+    const flags = () => [...document.querySelectorAll('.plus-flag')].map((each) => each.textContent).join(' ');
+    const flagSays = (words) => waitFor(() => expect(flags()).toContain(words), { timeout: 3000 });
+
     it('a save with no answer after 30 seconds is said to be unsure, until it answers', async () => {
         // 30 seconds pass in one, and every other wait keeps its length.
         const wait = window.setTimeout;
@@ -1087,18 +1089,20 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         const answers = [];
         const { agent, user } = await open({ view, server: () => new Promise((done) => { answers.push(done); }) });
         await user.click(button('Keep Absent for Ben Okafor'));
-        expect(screen.queryByText(/may not have saved/, ON_SCREEN)).toBeNull();
-        expect(await screen.findByText('Changes for Ben Okafor may not have saved', {}, { timeout: 3000 })).toBeInTheDocument();
-        expect(screen.getByText('Finish this review, then reload the page.')).toBeInTheDocument();
+        expect(screen.queryByText(/may not have saved/)).toBeNull();
+        await flagSays('Changes for Ben Okafor may not have saved');
+        expect(flags()).toContain('Finish this review, then reload the page.');
         await user.click(button('Undo the other 3'));
-        expect(screen.getByText(/^Finish this review/), 'its Undo is still on offer').toBeInTheDocument();
+        expect(flags(), 'its Undo is still on offer').toContain('Finish this review');
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
-        expect(screen.getByText('Keep this page open. Your Undo is waiting.')).toBeInTheDocument();
+        expect(flags()).toContain('Keep this page open. Your Undo is waiting.');
         const refused = await propose(agent, NEXT);
         expect(JSON.stringify(refused)).toMatch(/has not finished for Ben Okafor/);
-        await act(async () => { answers[0](); });
-        await waitFor(() => expect(screen.queryByText(/may not have saved/, ON_SCREEN)).toBeNull());
+        // The Undo that waited is a save of its own. With its 30 seconds back, the Flag can't return for it here.
         timer.mockRestore();
+        await act(async () => { answers[0](); });
+        await waitFor(() => expect(answers).toHaveLength(2));
+        await waitFor(() => expect(flags()).not.toMatch(/may not have saved/));
     });
 
     /** A server whose saves land only when told, and whose 30 seconds pass only when `hang` is called. */
@@ -1117,7 +1121,7 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         onTestFinished(() => timer.mockRestore());
         return { server, calls, hang, restore: () => timer.mockRestore() };
     };
-    const unsureOf = (names) => screen.findByText(`Changes for ${names} may not have saved`, {}, { timeout: 3000 });
+    const unsureOf = (names) => flagSays(`Changes for ${names} may not have saved`);
     const HELD = 'Keep this page open. Your Undo is waiting.';
 
     it('an Undo that starts to wait brings its Flag back after Got it', async () => {
@@ -1126,10 +1130,10 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await hang();
         await unsureOf('Ana Reyes, Dev Patel');
         await user.click(button('Got it'));
-        await waitFor(() => expect(screen.queryByText(/may not have saved/, ON_SCREEN)).toBeNull());
+        await waitFor(() => expect(flags()).not.toMatch(/may not have saved/));
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
         await unsureOf('Ana Reyes, Dev Patel');
-        expect(screen.getByText(HELD)).toBeInTheDocument();
+        expect(flags()).toContain(HELD);
         restore();
     });
 
@@ -1143,10 +1147,10 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
             await hang();
             await unsureOf('Ana Reyes, Dev Patel');
             await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
-            expect(screen.getByText(HELD)).toBeInTheDocument();
+            expect(flags()).toContain(HELD);
             if (isClosed) await closeIt(user);
             await act(async () => change());
-            await waitFor(() => expect(screen.queryByText(HELD)).toBeNull());
+            await waitFor(() => expect(flags()).not.toContain(HELD));
             if (!isClosed) expect(finished()).not.toHaveTextContent('Undoing');
             restore();
             unmount();
@@ -1181,7 +1185,7 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await waitFor(() => expect(heard('assertive')).toContain(leftOut));
         // The Flag reads it out, so the plan doesn't.
         expect([...document.querySelectorAll('[aria-live]')].filter((el) => el.textContent.includes(leftOut))).toHaveLength(1);
-        expect(screen.getByText('New changes for Ana Reyes were left out. Finish this review, then reload the page.')).toBeInTheDocument();
+        expect(flags()).toContain('New changes for Ana Reyes were left out. Finish this review, then reload the page.');
         expect(agent.snapshot().find((each) => each.component === 'agent-review').leftOut).toEqual(['Ana Reyes']);
         restore();
     });
@@ -1195,7 +1199,7 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await hang();
         await waitFor(() => expect(heard('assertive')).toContain('New changes for Ana Reyes, Dev Patel were left out.'), { timeout: 3000 });
         expect(heard()).not.toMatch(/left out|no longer apply/);
-        expect(screen.getByText('New changes for Ana Reyes, Dev Patel were left out. Reload the page to see what’s saved.')).toBeInTheDocument();
+        expect(flags()).toContain('New changes for Ana Reyes, Dev Patel were left out. Reload the page to see what’s saved.');
         restore();
     });
 
@@ -1207,10 +1211,10 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         const { user } = await keepSome({ server: (id) => new Promise((_, reject) => { fails[id] = reject; }) });
         await closeIt(user);
         await act(async () => { fails.dev(new Error('offline')); });
-        expect(await screen.findByText('Changes for Ana Reyes may not have saved', {}, { timeout: 3000 })).toBeInTheDocument();
-        expect(screen.getByText('Reload the page to see what’s saved.')).toBeInTheDocument();
-        expect(screen.getByText('Could not save Dev Patel').closest('.plus-flag')).toHaveClass('plus-flag--error');
-        expect(screen.getByText(/may not have saved/).closest('.plus-flag')).toHaveClass('plus-flag--warning');
+        await flagSays('Changes for Ana Reyes may not have saved');
+        expect(flags()).toContain('Reload the page to see what’s saved.');
+        expect(document.querySelector('.plus-flag--error')).toHaveTextContent('Could not save Dev Patel');
+        expect(document.querySelector('.plus-flag--warning')).toHaveTextContent(/may not have saved/);
         timer.mockRestore();
     });
 

@@ -8,7 +8,7 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Import:** `import { AiChat } from '@/components';`
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); AI suggests, you decide (`ds guide ai-suggests-you-decide`); AI suggests, you decide (`ds guide ai-suggests-you-decide`)
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
@@ -182,6 +182,8 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `panelLabel` | string | — | Overrides the Panel landmark's name; defaults to `title`. |
 | `pageNotice` | shape | `null` | What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action, onAction }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls `onAction`. Until it is null an agent can't move or close chat. |
 | `children` | node | — | The Page content. |
+
+It also passes these on to `Frame`, whose page describes them: `id` · `areaKey` · `header` · `sidebar` · `sidebarDocked` · `panel` · `panelKind` · `panelOpen` · `defaultPanelOpen` · `onPanelOpenChange` · `panelDefaultWidth` · `panelPeek` · `panelTakesFocus` · `panelStorageKey` · `width` · `contentAs` · `contentClassName` · `surfaceDirect` · `toggleInPage` · `className` · `style`
 
 ## Variants
 

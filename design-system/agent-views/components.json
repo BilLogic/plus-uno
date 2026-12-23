@@ -118,6 +118,7 @@
         "Expanded",
         "ExpandedGrouped",
         "Disabled",
+        "DisabledOpen",
         "MotionOpenClose",
         "MotionReduced",
         "WithSummary",
@@ -132,18 +133,20 @@
         "--border-width-default",
         "--card-pad",
         "--card-radius",
+        "--ds-background-disabled",
         "--ds-background-neutral-subtle-hovered",
         "--ds-background-neutral-subtle-pressed",
         "--ds-background-selected",
         "--ds-background-selected-hovered",
         "--ds-border",
+        "--ds-icon-disabled",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-motion-spatial-fast",
         "--ds-motion-spatial-fast-duration",
-        "--ds-opacity-disabled",
         "--ds-surface",
         "--ds-text",
+        "--ds-text-disabled",
         "--ds-text-subtle",
         "--heading-sm",
         "--heading-sm-tracking",
@@ -396,6 +399,223 @@
           "values": null,
           "description": "The Page content.",
           "deprecated": null
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id set on the frame element.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "areaKey",
+          "type": "string or number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "header",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The Page's header row, the top band (36 high, y 24 to 60), level with the logo row: the breadcrumb. While the Sidebar is closed it follows the toggle.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "sidebar",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The Sidebar, `<Sidebar user activeId />`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type).",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "sidebarDocked",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Sets the Sidebar's default request: true opens it, false closes it. Under 1024 it never docks. Unset opens it where it fits.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panel",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Panel area content, usually a `PanelContainer` and its parts. Without it there is no Panel.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelKind",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "ai",
+            "details"
+          ],
+          "description": "Whether the Panel is a Details Panel (`'details'`, the default — always floats over the Page with no Blanket) or the dockable AI panel (`'ai'`).",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled open state. Leave unset to let the Frame keep it (and remember it for the tab).",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "defaultPanelOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Uncontrolled: whether the Panel starts open when the tab has nothing remembered.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "onPanelOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next open state whenever the Panel opens or closes.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelDefaultWidth",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The width (px) the Panel opens at when the tab has nothing remembered: 320 to 640, default 400.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelPeek",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hovering the Frame's right edge peeks a closed Panel over the Page, with no Blanket. Off by default.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelTakesFocus",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether a docked Panel takes focus as it opens. Turn it off when the page opens the Panel by itself while a person is on something else. A Panel that covers the Page always takes it.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelStorageKey",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The sessionStorage key the Panel's width and open state are kept under; null keeps nothing.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "width",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "full",
+            "reading"
+          ],
+          "description": "Content type: default caps the grid at 1232, full has no cap (chat, a board, a wide table), reading caps it at 864.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "contentAs",
+          "type": "elementType",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Element for the content box. `main` by default, the Page's landmark; pass `div` when the page supplies its own `main`.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names added to the content box beside the component's own.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "surfaceDirect",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Render children straight into the page, with no content box or grid (full-bleed views). The Page itself is then the `main`.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "toggleInPage",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page (`surfaceDirect`) whose band runs to the Frame's edges.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names added to the frame element beside the component's own.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline styles on the frame element.",
+          "deprecated": null,
+          "from": "Frame"
         }
       ],
       "stories": [
@@ -3867,7 +4087,9 @@
         "Hovered",
         "Focused",
         "Disabled",
-        "Overflow"
+        "Overflow",
+        "ShortLabelsStayWhole",
+        "EndFadesWhileMoreLiesPast"
       ],
       "tokens": [
         "--body-default",
@@ -3882,8 +4104,10 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--inline-3xl",
         "--pad-x-md",
         "--pad-y-md",
+        "--table-fill-cell-min-width",
         "--table-radius"
       ],
       "behavior": {
@@ -4890,6 +5114,211 @@
           "values": null,
           "description": "Extra class on the tag element.",
           "deprecated": null
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "plain",
+            "person",
+            "agent",
+            "team"
+          ],
+          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "avatar",
+          "type": "string or node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "trailingMetric",
+          "type": "number or string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "swatchBefore",
+          "type": "bool or string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A 10 color square in front of the text, off by default, for a tag that uses color for wayfinding such as a chart legend entry. `true` draws it in the tag's own color; a background color token (`background-accent-blue-bolder`, or `--ds-background-accent-blue-bolder`) draws a custom one. Never a raw CSS color. Plain tags only.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "maxWidth",
+          "type": "number or string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Makes the tag a link to this address.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "linkComponent",
+          "type": "elementType",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Router link to render instead of `<a>` for a link tag.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "isSelected",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "isRemovable",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables this tag. A field disables all of its tags through `TagContext`.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "isElevated",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "material",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "bold",
+            "subtle"
+          ],
+          "description": "Colored material for a read-only tag over media or a material surface: a bold or subtle fill with the material edge.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "materialColor",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "brand",
+            "success",
+            "warning",
+            "danger",
+            "information",
+            "discovery"
+          ],
+          "description": "The color of the material: a status, brand or category identity.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "onClick",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Fires on a selectable tag and on a link.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "onAfterRemoveAction",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the tag's text and the event after the Remove button is pressed. The caller removes the tag.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "removeButtonLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Overrides the Remove button's accessible name. Defaults to `Remove <label>`.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id set on the tag element.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the tag element, merged over the `maxWidth` cap.",
+          "deprecated": null,
+          "from": "Tag"
         }
       ],
       "stories": [
@@ -5392,6 +5821,7 @@
         "--border-width-default",
         "--dropdown-menu-pad",
         "--ds-border",
+        "--ds-icon-disabled",
         "--ds-icon-subtle",
         "--field-width-sm",
         "--inline-md",
@@ -5715,7 +6145,7 @@
           "name": "datePlaceholder",
           "type": "string",
           "required": false,
-          "default": "'MM/DD/YY'",
+          "default": "'MM/DD/YYYY'",
           "values": null,
           "description": "Placeholder text for the date input",
           "deprecated": null
@@ -5904,7 +6334,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ date, time, utc })` when either half changes.",
+          "description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store.",
           "deprecated": null
         },
         {
@@ -9454,7 +9884,7 @@
             "color.text.inverse",
             "color.text.warning.inverse"
           ],
-          "description": "Applies inverse text color automatically when the ground is dark.",
+          "description": "The text color. Defaults to `color.text`; pass an inverse color when the heading sits on a dark or warning ground, since it does not change on its own.",
           "deprecated": null
         },
         {
@@ -15756,7 +16186,6 @@
         "--ds-border",
         "--ds-border-disabled",
         "--ds-border-input",
-        "--ds-opacity-disabled",
         "--ds-text",
         "--ds-text-disabled",
         "--ds-text-subtlest",
@@ -17581,6 +18010,7 @@
         "--ds-border",
         "--ds-border-input",
         "--ds-border-selected",
+        "--ds-icon-disabled",
         "--ds-icon-inverse",
         "--ds-icon-subtle",
         "--ds-surface-overlay",
@@ -20038,6 +20468,177 @@
           ],
           "description": "`page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section",
           "deprecated": null
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id set on the section element.",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "header",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Free-form header in place of title and description (header type `custom`)",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "custom"
+          ],
+          "description": "Header type: `default` (title and description) or `custom` (your own `header`). Read from the slots when left off.",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "onOpenFilters",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Runs when the one Filter button is pressed: a narrow Section's, or the fold of four or more `filters`.",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws a skeleton shape at each header control's real size and position, with no text, and marks the section busy",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "layout",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "single",
+            "split",
+            "subsections"
+          ],
+          "description": "Body layout: the content alone, content beside `side`, or stacked subsections",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "side",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Side column of `layout=\"split\"`",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detail",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detailTitle",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Title on the detail disclosure button; also names the detail region",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detailDescription",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Optional description on the detail disclosure button",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detailFooter",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Detail footer, such as \"Open full review\"",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detailOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled open state of the inline detail expand",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "defaultDetailOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether an uncontrolled inline detail expand starts open",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "onDetailOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next open boolean when the inline detail expand toggles",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "compact",
+            "spacious"
+          ],
+          "description": "Space between the header, the body and the footer (Section/stack tokens); `default` is the Figma value",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "named",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Makes the section a region named by its title, for a section that stands apart as a landmark",
+          "deprecated": null,
+          "from": "Section"
         }
       ],
       "stories": [
@@ -22950,7 +23551,7 @@
           "required": false,
           "default": "600",
           "values": null,
-          "description": "Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600.",
+          "description": "Milliseconds the pointer must stay before the tooltip shows. Keyboard focus shows it at once. Defaults to 600.",
           "deprecated": null
         },
         {

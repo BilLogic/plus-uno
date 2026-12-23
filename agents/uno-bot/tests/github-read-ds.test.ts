@@ -85,6 +85,17 @@ test("a hosted miss on a name falls back to the built-in answer and says why", a
   assert.equal(out.answer.import, "import { Card } from '@/components';");
 });
 
+test("a prop a component passes on says which component it comes from, and the note says how to read that", async () => {
+  const whole = await parse(lookupDesignSystem("AiChat"));
+  const props = whole.answer.props as Array<{ name: string; from?: string }>;
+  assert.equal(props.find((p) => p.name === "sidebar")?.from, "Frame");
+  assert.equal(props.find((p) => p.name === "respond")?.from, undefined);
+  const one = await parse(lookupDesignSystem("AiChat.sidebar"));
+  assert.equal(one.answer.status, "exists");
+  assert.equal(one.answer.from, "Frame");
+  assert.match(one.note, /comes from Frame/);
+});
+
 test("a hosted miss on a task in words falls back, and says the built-in facts match names only", async () => {
   const { client } = fakeClient({ ok: false, reason: "no-key", detail: "DS_MCP_KEY is not set" });
   const out = await parse(lookupDesignSystem("choose many options from a list", { ds: client }));

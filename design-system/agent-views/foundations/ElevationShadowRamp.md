@@ -36,3 +36,5 @@ How dark the ground is at each px below a surface's edge, computed from the toke
 ### Every slot
 
 Each value reads offset x and y, blur, spread, then ink opacity. In dark the ambient is a tight dark halo: a wide soft shadow does not show on a dark ground.
+
+## Related

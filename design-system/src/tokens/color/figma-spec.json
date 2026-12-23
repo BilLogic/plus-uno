@@ -12337,7 +12337,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only. Follow numbered sequence PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12368,7 +12368,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.categorical.1 PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12399,7 +12399,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only. Follow numbered sequence PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12430,7 +12430,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.categorical.2 PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12461,7 +12461,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only. Follow numbered sequence PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12492,7 +12492,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.categorical.3 PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12523,7 +12523,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only. Follow numbered sequence PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12554,7 +12554,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.categorical.4 PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12585,7 +12585,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only. Follow numbered sequence PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12616,7 +12616,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.categorical.5 PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12647,7 +12647,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only. Follow numbered sequence PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12678,7 +12678,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.categorical.6 PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12709,7 +12709,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only. Follow numbered sequence PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12740,7 +12740,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.categorical.7 PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12771,7 +12771,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only. Follow numbered sequence PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12802,7 +12802,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.categorical.8 PLUS: PLUS: series 1-6 are lagoon (the brand hue), orange, blue, magenta, lime and purple, ordered so neighbors alternate light and dark steps (deltaE(L) >= 0.08 OKLCH, direction flipping in dark) and stay apart under protan and deutan simulation (deltaE >= 8) and for full color vision (deltaE >= 15), in both plans (the mapping is by family/step, not hex, so it is plan-independent), light and dark. Dark mostly steps one lighter than light: lagoon (1) 600 to 500, orange (2) 800 to 700, magenta (4) 800 to 700, lime (5) 500 to 400, blue (8) 800 to 700. Three slots hold their light step instead: blue (3) and orange (7) stay at 500 (no softer step without losing their place in the alternation), and purple (6) stays at 700 because stepping down to 600 crowded both of its dark-mode neighbors. No yellow, which reads as warning, no red, which reads as danger, and no teal, which reads as the brand. 7 and 8 are reprises of 2 (orange) and 3 (blue) for overflow past the limit of six.",
      "values": {
       "Light": {
@@ -12833,7 +12833,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -12864,7 +12864,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.lime.bold",
      "values": {
       "Light": {
@@ -12895,7 +12895,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -12926,7 +12926,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.lime.bolder",
      "values": {
       "Light": {
@@ -12957,7 +12957,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -12988,7 +12988,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.lime.boldest",
      "values": {
       "Light": {
@@ -13019,7 +13019,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "A secondary color for data visualisation or to communicate 'to-do' statues PLUS: PLUS increased-contrast fix: darkNeutral.750, half a step past Atlassian, so the mark keeps 4.5:1 on overlays.",
      "values": {
       "Light": {
@@ -13050,7 +13050,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.neutral",
      "values": {
       "Light": {
@@ -13081,7 +13081,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13112,7 +13112,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.red.bold",
      "values": {
       "Light": {
@@ -13143,7 +13143,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13174,7 +13174,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.red.bolder",
      "values": {
       "Light": {
@@ -13205,7 +13205,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13236,7 +13236,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.red.boldest",
      "values": {
       "Light": {
@@ -13267,7 +13267,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13298,7 +13298,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.orange.bold",
      "values": {
       "Light": {
@@ -13329,7 +13329,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13360,7 +13360,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.orange.bolder",
      "values": {
       "Light": {
@@ -13391,7 +13391,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13422,7 +13422,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.orange.boldest",
      "values": {
       "Light": {
@@ -13453,7 +13453,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13484,7 +13484,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.yellow.bold",
      "values": {
       "Light": {
@@ -13515,7 +13515,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13546,7 +13546,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.yellow.bolder",
      "values": {
       "Light": {
@@ -13577,7 +13577,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13608,7 +13608,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.yellow.boldest",
      "values": {
       "Light": {
@@ -13639,7 +13639,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13670,7 +13670,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.green.bold",
      "values": {
       "Light": {
@@ -13701,7 +13701,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13732,7 +13732,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.green.bolder",
      "values": {
       "Light": {
@@ -13763,7 +13763,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13794,7 +13794,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.green.boldest",
      "values": {
       "Light": {
@@ -13825,7 +13825,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13856,7 +13856,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.teal.bold",
      "values": {
       "Light": {
@@ -13887,7 +13887,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13918,7 +13918,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.teal.bolder",
      "values": {
       "Light": {
@@ -13949,7 +13949,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -13980,7 +13980,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.teal.boldest",
      "values": {
       "Light": {
@@ -14011,7 +14011,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14042,7 +14042,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.blue.bold",
      "values": {
       "Light": {
@@ -14073,7 +14073,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14104,7 +14104,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.blue.bolder",
      "values": {
       "Light": {
@@ -14135,7 +14135,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14166,7 +14166,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.blue.boldest",
      "values": {
       "Light": {
@@ -14197,7 +14197,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14228,7 +14228,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.purple.bold",
      "values": {
       "Light": {
@@ -14259,7 +14259,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14290,7 +14290,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.purple.bolder",
      "values": {
       "Light": {
@@ -14321,7 +14321,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14352,7 +14352,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.purple.boldest",
      "values": {
       "Light": {
@@ -14383,7 +14383,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14414,7 +14414,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.magenta.bold",
      "values": {
       "Light": {
@@ -14445,7 +14445,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14476,7 +14476,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.magenta.bolder",
      "values": {
       "Light": {
@@ -14507,7 +14507,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14538,7 +14538,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.magenta.boldest",
      "values": {
       "Light": {
@@ -14569,7 +14569,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only PLUS: PLUS increased-contrast fix: darkNeutral.750, half a step past Atlassian, so the mark keeps 4.5:1 on overlays.",
      "values": {
       "Light": {
@@ -14600,7 +14600,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.gray.bold",
      "values": {
       "Light": {
@@ -14631,7 +14631,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14662,7 +14662,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.gray.bolder",
      "values": {
       "Light": {
@@ -14693,7 +14693,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only",
      "values": {
       "Light": {
@@ -14724,7 +14724,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.gray.boldest",
      "values": {
       "Light": {
@@ -14755,7 +14755,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Our primary color for data visualisation. Use when only one color is required",
      "values": {
       "Light": {
@@ -14786,7 +14786,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.brand",
      "values": {
       "Light": {
@@ -14817,7 +14817,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation communicating negative information, such as 'off track'",
      "values": {
       "Light": {
@@ -14848,7 +14848,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.danger",
      "values": {
       "Light": {
@@ -14879,7 +14879,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "A stronger emphasis option of color.chart.danger",
      "values": {
       "Light": {
@@ -14910,7 +14910,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.danger.bold",
      "values": {
       "Light": {
@@ -14941,7 +14941,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation communicating caution, such as 'at risk' statuses",
      "values": {
       "Light": {
@@ -14972,7 +14972,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.warning",
      "values": {
       "Light": {
@@ -15003,7 +15003,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "A stronger emphasis option of color.chart.warning",
      "values": {
       "Light": {
@@ -15034,7 +15034,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.warning.bold",
      "values": {
       "Light": {
@@ -15065,7 +15065,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation communicating positive information, such as 'on track'",
      "values": {
       "Light": {
@@ -15096,7 +15096,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.success",
      "values": {
       "Light": {
@@ -15127,7 +15127,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "A stronger emphasis option of color.chart.success",
      "values": {
       "Light": {
@@ -15158,7 +15158,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.success.bold",
      "values": {
       "Light": {
@@ -15189,7 +15189,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation communicating 'new' statuses",
      "values": {
       "Light": {
@@ -15220,7 +15220,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.discovery",
      "values": {
       "Light": {
@@ -15251,7 +15251,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "A stronger emphasis option of color.chart.discovery",
      "values": {
       "Light": {
@@ -15282,7 +15282,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.discovery.bold",
      "values": {
       "Light": {
@@ -15313,7 +15313,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation communicating low priority or in-progress statuses",
      "values": {
       "Light": {
@@ -15344,7 +15344,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.information",
      "values": {
       "Light": {
@@ -15375,7 +15375,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "A stronger emphasis option of color.chart.information",
      "values": {
       "Light": {
@@ -15406,7 +15406,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.information.bold",
      "values": {
       "Light": {
@@ -16274,7 +16274,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only PLUS: PLUS addition: brown, Notion's tag color that Atlassian lacks. Same shape as every accent.",
      "values": {
       "Light": {
@@ -16305,7 +16305,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.brown.bold PLUS: PLUS addition: brown, Notion's tag color that Atlassian lacks. Same shape as every accent.",
      "values": {
       "Light": {
@@ -16336,7 +16336,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only PLUS: PLUS addition: brown, Notion's tag color that Atlassian lacks. Same shape as every accent.",
      "values": {
       "Light": {
@@ -16367,7 +16367,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.brown.bolder PLUS: PLUS addition: brown, Notion's tag color that Atlassian lacks. Same shape as every accent.",
      "values": {
       "Light": {
@@ -16398,7 +16398,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "For data visualisation only PLUS: PLUS addition: brown, Notion's tag color that Atlassian lacks. Same shape as every accent.",
      "values": {
       "Light": {
@@ -16429,7 +16429,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.brown.boldest PLUS: PLUS addition: brown, Notion's tag color that Atlassian lacks. Same shape as every accent.",
      "values": {
       "Light": {
@@ -18913,7 +18913,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Chart series for the social-emotional subject. Aliases color.chart.orange.bold. PLUS: PLUS product layer: SMART social-emotional charts in the orange hue, at bold so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -18944,7 +18944,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.smart.social-emotional. PLUS: PLUS product layer: SMART social-emotional charts in the orange hue, at bold so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -18975,7 +18975,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Chart series for the mastering-content subject. Aliases color.chart.teal.boldest. PLUS: PLUS product layer: SMART mastering-content charts in the teal hue, at boldest so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -19006,7 +19006,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.smart.mastering-content. PLUS: PLUS product layer: SMART mastering-content charts in the teal hue, at boldest so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -19037,7 +19037,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Chart series for the advocacy subject. Aliases color.chart.lime.bold. PLUS: PLUS product layer: SMART advocacy charts in the lime hue, at bold so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -19068,7 +19068,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.smart.advocacy. PLUS: PLUS product layer: SMART advocacy charts in the lime hue, at bold so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -19099,7 +19099,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Chart series for the relationship subject. Aliases color.chart.magenta.boldest. PLUS: PLUS product layer: SMART relationship charts in the magenta hue, at boldest so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -19130,7 +19130,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.smart.relationship. PLUS: PLUS product layer: SMART relationship charts in the magenta hue, at boldest so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -19161,7 +19161,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Chart series for the technology-tools subject. Aliases color.chart.brown.bold. PLUS: PLUS product layer: SMART technology-tools charts in the brown hue, at bold so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {
@@ -19192,7 +19192,7 @@
       "SHAPE_FILL",
       "STROKE_COLOR"
      ],
-     "hiddenFromPublishing": true,
+     "hiddenFromPublishing": false,
      "description": "Hovered state of color.chart.smart.technology-tools. PLUS: PLUS product layer: SMART technology-tools charts in the brown hue, at bold so neighbors in S-M-A-R-T order stay apart.",
      "values": {
       "Light": {

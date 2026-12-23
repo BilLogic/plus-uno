@@ -4,6 +4,7 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import {
     FoundationSection,
     FoundationSubsection,
+    FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
 import * as ElevationStories from './Elevation.stories.jsx';
 
@@ -79,5 +80,17 @@ Each value reads offset x and y, blur, spread, then ink opacity. In dark the amb
 <Canvas of={ElevationStories.SlotTable} />
 
 </FoundationSubsection>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+<FoundationRelated
+    items={[
+        { title: 'Layer system', description: 'The five layers and the three page surfaces.', href: '?path=/docs/foundations-visual-elevation-layer-system--docs' },
+        { title: 'Color', description: 'The surface color of each layer, and dark mode.', href: '?path=/docs/foundations-visual-elevation-color--docs' },
+        { title: 'Tokens: Elevation and layers', description: 'Shadow values and the stacking order.', href: '?path=/docs/foundations-tokens-elevation-and-layers--docs' },
+    ]}
+/>
 
 </FoundationSection>

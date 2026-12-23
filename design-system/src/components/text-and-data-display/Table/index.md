@@ -16,7 +16,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Used in:** Modal (`ds guide modal`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); +1 more
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); AI suggests, you decide (`ds guide ai-suggests-you-decide`); AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); +5 more
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
@@ -463,6 +463,8 @@ Row states are layered over each cell's fill, never swapped for it.
 | `hasNoMatches` | bool | — | Hides the header's "Reset filters" while the empty state shows its own; passed to the Section |
 | `isTitleHidden` | bool | — | Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section |
 | `level` | enum | — | `page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section |
+
+It also passes these on to `Section`, whose page describes them: `id` · `header` · `type` · `onOpenFilters` · `isLoading` · `layout` · `side` · `detail` · `detailTitle` · `detailDescription` · `detailFooter` · `detailOpen` · `defaultDetailOpen` · `onDetailOpenChange` · `spacing` · `named`
 
 ## Variants
 
