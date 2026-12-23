@@ -190,7 +190,8 @@ test('the follower notices a new link the package cannot open', () => {
     'See [tokens](../agent-views/tokens/tokens.md#no-such-heading).',
     'See [Disabled](?path=/docs/patterns-states-disabled--docs).',
     'See [gone](https://github.com/BilLogic/plus-uno/blob/main/docs/no-such-page.md).',
-    'See [gone](https://plus-uno.netlify.app/storybook/?path=/docs/no-such-page--docs).',
+    // Built from parts: `check:storybook-links` reads this file too, and would take it for a real link.
+    `See [gone](${STORYBOOK}?path=/docs/${'no-such-page'}--docs).`,
     'Read `docs/engineering/setup.md` first.',
     'Look in `docs/adr/`.',
     'Open `.claude/skills/ui-sdk/package/SKILL.md`.',
