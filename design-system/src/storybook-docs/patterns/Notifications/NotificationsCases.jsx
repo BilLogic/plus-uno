@@ -87,26 +87,26 @@ export const FlagWithActionsCase = () => {
     );
 };
 
-/** Timed Undo Flag paired with its restored confirmation Flag. */
+/** A timed Undo Flag; pressing Undo swaps it for the restored Flag, and letting it go keeps the deletion. */
 export const FlagUndoCase = () => {
-    const [undone, setUndone] = useState(false);
-    const [showRestored, setShowRestored] = useState(true);
+    const [open, setOpen] = useState(true);
+    const [restored, setRestored] = useState(false);
     return (
         <TopRight>
             <Flag
                 title="Session deleted"
                 timer
                 delay={60000}
-                open={!undone}
-                onOpenChange={(open) => !open && setUndone(true)}
-                actions={[{ text: 'Undo', onClick: () => setUndone(true) }]}
+                open={open}
+                onOpenChange={setOpen}
+                actions={[{ text: 'Undo', onClick: () => { setOpen(false); setRestored(true); } }]}
             />
             <Flag
                 icon="circle-check"
                 title="Session restored"
                 autohide={false}
-                open={showRestored}
-                onOpenChange={(open) => !open && setShowRestored(false)}
+                open={restored}
+                onOpenChange={setRestored}
             />
         </TopRight>
     );

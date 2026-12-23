@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import { announce } from '@ui-sdk/core';
 import {
     Button,
     ButtonItem,
@@ -141,7 +142,7 @@ export const Copy = ({ held = false }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--stack-md)', padding: 'var(--page-pad)', paddingBlockStart: 'calc(var(--page-pad) * 2)' }}>
             <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text)' }}>plus.org/join/algebra-b</span>
             <Tooltip text="Copied" placement="top" open={copied ? true : undefined}>
-                <IconButton icon="copy" label="Copy" appearance="subtle" isTooltipDisabled onClick={() => setCopied(true)} />
+                <IconButton icon="copy" label="Copy" appearance="subtle" isTooltipDisabled onClick={() => { setCopied(true); announce('Copied'); }} />
             </Tooltip>
         </div>
     );
@@ -212,7 +213,7 @@ export const ManyRows = () => {
     );
 };
 
-/** Sending: only the pressed button disables, swapping its label for a spinner in place at the same width. */
+/** Sending: the pressed button swaps its label for a spinner in place at the same width, and Discard waits with it. */
 export const Sending = ({ sending: started = false }) => {
     const [sending, setSending] = useState(started);
     return (
@@ -220,7 +221,7 @@ export const Sending = ({ sending: started = false }) => {
             title="Log a session"
             footer={(
                 <FooterCells>
-                    <Button text="Discard" shouldFitContainer onClick={() => {}} />
+                    <Button text="Discard" shouldFitContainer disabled={sending} onClick={() => {}} />
                     <Button text="Save session" appearance="primary" shouldFitContainer isLoading={sending} onClick={() => setSending(true)} />
                 </FooterCells>
             )}

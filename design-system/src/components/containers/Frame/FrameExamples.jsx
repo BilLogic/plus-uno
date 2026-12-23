@@ -22,14 +22,14 @@ import {
 const ACCOUNT = { id: 'john-doe', name: 'John Doe', role: 'Lead' };
 
 export const BarInOrder = () => (
-    <FooterActions leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" />}>
+    <FooterActions leadingAction={<Button text="Save and exit" appearance="link" spacing="default" />}>
         <Button text="Back" spacing="default" />
         <Button text="Next" appearance="primary" spacing="default" />
     </FooterActions>
 );
 
 export const BarScrambled = () => (
-    <FooterActions leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" />}>
+    <FooterActions leadingAction={<Button text="Save and exit" appearance="link" spacing="default" />}>
         <Button text="Cancel" spacing="default" />
         <Button text="Next" appearance="primary" spacing="default" />
     </FooterActions>
