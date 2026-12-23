@@ -28,6 +28,7 @@
 }
 
 .plus-color-picker__chip {
+    print-color-adjust: exact;
     inline-size: var(--icon-md);
     block-size: var(--icon-md);
     flex: none;

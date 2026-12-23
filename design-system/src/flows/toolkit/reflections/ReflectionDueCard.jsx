@@ -37,6 +37,7 @@ const OnTimeMeter = ({ written, of }) => {
                     blockSize: 'var(--progress-bar-height)',
                     borderRadius: 'var(--radius-full)',
                     background: 'var(--ds-background-neutral)',
+                    printColorAdjust: 'exact',
                     overflow: 'hidden',
                 }}
             >
