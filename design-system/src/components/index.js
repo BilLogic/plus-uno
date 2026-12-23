@@ -124,7 +124,7 @@ export { default as Facts } from '@/components/text-and-data-display/Facts';
 export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvider, useHeadingLevel } from '@/components/text-and-data-display/Heading';
 export { default as SortableList } from '@/components/text-and-data-display/SortableList';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
-export { default as Table, HeadCell, ListRow, ROW_ACTION_WIDTH, RowAction, RowLink, TABLE_KINDS, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
+export { default as Table, HeadCell, ListRow, ROW_ACTION_MENU_WIDTH, ROW_ACTION_WIDTH, RowAction, RowLink, TABLE_KINDS, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
 export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';
 export { default as Tree } from '@/components/text-and-data-display/Tree';
 export { default as TreeTable } from '@/components/text-and-data-display/TreeTable';

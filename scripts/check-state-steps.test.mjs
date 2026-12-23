@@ -405,8 +405,8 @@ test('Table shell: row states are layered over the cell fill — neutral subtle 
   // Every cell draws the row's state as an image over its fill, never as the fill.
   expectRule(file, `${table} th`, { 'background-image': over(state) });
   expectRule(file, `${table} td`, { 'background-image': over(state) });
-  // Only a row that does something when pressed reacts: one that opens, or a Tree table's.
-  const reacts = ':is(.plus-table-row--clickable, .plus-tree-table-row)';
+  // Only a row that does something when pressed reacts: one that opens, or a Tree table's parent that a press expands.
+  const reacts = ':is(.plus-table-row--clickable, .plus-tree-table-row--expands)';
   // A press on the row's word or menu is not one on the row.
   const pressed = ':active:not(:has(.plus-row-action :active))';
   assert.equal(declarations(sheet(file), `${row}:hover`) ?? null, null, 'a row that opens nothing takes the hovered step');

@@ -582,9 +582,9 @@ export const TestDrillReportAndWaysOut = {
     },
 };
 
-/** Test walk: View on a submitted row opens read-only reflection, returns via Sidebar back arrow. */
+/** Test walk: a submitted row opens its reflection read-only, returns via Sidebar back arrow. */
 export const TestDrillViewAndReturn = {
-    name: 'Test: View opens submitted reflection read-only and returns with focus on opener',
+    name: 'Test: A row opens its submitted reflection read-only and returns with focus on opener',
     tags: TEST,
     args: {
         role: 'tutor',

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { ButtonItem, DropdownMenu, DynamicTable, IconButton, ListRow, RowAction, RowLink, StatusTag, Tooltip } from '@/components';
+import { isOnRowControl } from './rowPress';
 
 // One bridge per file: it remembers components earlier tests removed.
 const agent = createAgent();
@@ -133,6 +134,13 @@ describe('A row that opens', () => {
         await user.click(await screen.findByRole('menuitem', { name: 'Edit' }));
         expect(onEdit).toHaveBeenCalledTimes(1);
         expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    it('counts a control by its role, whatever element draws it', () => {
+        const row = document.createElement('div');
+        row.innerHTML = '<span role="radio"><i></i></span><span role="combobox"><i></i></span><span class="fact"><i></i></span>';
+        const [radio, combobox, fact] = row.querySelectorAll('i');
+        expect([radio, combobox, fact].map(isOnRowControl)).toEqual([true, true, false]);
     });
 
     it('holds a row with its own onClick to the same presses', async () => {

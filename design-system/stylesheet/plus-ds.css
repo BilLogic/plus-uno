@@ -5589,6 +5589,7 @@
     --table-fit-cell-max-width: var(--size-750);
     --table-fill-cell-min-width: var(--size-750);
     --table-row-action-width: var(--width-500);
+    --table-row-action-width-narrow: var(--space-400);
     --table-message-gap: var(--space-0625);
     /* Text and data display / Carousel */
     --carousel-control-offset: var(--space-0625);
@@ -21351,7 +21352,7 @@
     text-decoration: none;
   }
   .plus-row-action--narrow .plus-btn.plus-btn--link.plus-row-action__word {
-    min-width: calc(2 * var(--control-md));
+    min-width: var(--table-row-action-width-narrow);
   }
   .plus-row-action--fill .plus-btn.plus-btn--link.plus-row-action__word {
     flex: 1;
@@ -21416,10 +21417,10 @@
     color: var(--ds-text-subtle);
     border-bottom-color: var(--ds-border-bold);
   }
-  .plus-table-shell-table tbody tr:is(.plus-table-row--clickable, .plus-tree-table-row):hover {
+  .plus-table-shell-table tbody tr:is(.plus-table-row--clickable, .plus-tree-table-row--expands):hover {
     --plus-table-shell-row-state: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-table-shell-table tbody tr:is(.plus-table-row--clickable, .plus-tree-table-row):active:not(:has(.plus-row-action :active)) {
+  .plus-table-shell-table tbody tr:is(.plus-table-row--clickable, .plus-tree-table-row--expands):active:not(:has(.plus-row-action :active)) {
     --plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-table-shell-table {
@@ -21433,10 +21434,10 @@
   .plus-table-shell-table tbody tr[aria-selected=true] {
     --plus-table-shell-row-state: var(--ds-background-selected);
   }
-  .plus-table-shell-table tbody tr[aria-selected=true]:is(.plus-table-row--clickable, .plus-tree-table-row):hover {
+  .plus-table-shell-table tbody tr[aria-selected=true]:is(.plus-table-row--clickable, .plus-tree-table-row--expands):hover {
     --plus-table-shell-row-state: var(--ds-background-selected-hovered);
   }
-  .plus-table-shell-table tbody tr[aria-selected=true]:is(.plus-table-row--clickable, .plus-tree-table-row):active:not(:has(.plus-row-action :active)) {
+  .plus-table-shell-table tbody tr[aria-selected=true]:is(.plus-table-row--clickable, .plus-tree-table-row--expands):active:not(:has(.plus-row-action :active)) {
     --plus-table-shell-row-state: var(--ds-background-selected-pressed);
   }
   /*

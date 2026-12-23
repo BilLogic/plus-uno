@@ -48,7 +48,7 @@ When a row opens, what its one word says, and when it says nothing: Common actio
 
 - **Open the row.** Give the row an `href`, and `onOpen` to open it in place: a table of students opens the student. Its first cell becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`.
 - **Ask for one thing.** Put a `RowAction` in the last cell: `word` is what people see, `label` the whole sentence. Set that column's `width` to `ROW_ACTION_WIDTH`, so the words start at one place.
-- **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. It sits at the row's end on every row. Beside a menu, `width="narrow"` gives the word 64 in place of 80.
+- **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. It sits at the row's end on every row. In a table whose rows have menus, set `width="narrow"`, which gives the word 64 in place of 80, and set the column's `width` to `ROW_ACTION_MENU_WIDTH`.
 - **In a list,** outside a table, use `ListRow` with a `RowLink` for the name and the same `RowAction`.
 
 ```jsx
@@ -272,7 +272,7 @@ Don't: A link in the row, where a press means two things.
 ### Dynamic table accessibility
 
 - **A row that opens is one link.** Its name is a real link: Tab reaches it once, Enter opens it, and it opens in a new tab like any link. The row adds no role or tab stop of its own.
-- **A press on a control is not a press on the row.** A checkbox, a word, a menu or a tag with a tip never opens the row too, and neither does selecting its text.
+- **A press on a control is not a press on the row.** A checkbox, a word, a menu or a tag that opens a tip never opens the row too, and neither does selecting its text. A middle click opens a new tab from the name.
 - **A word is heard as a sentence.** `RowAction` takes the sentence as `label`, with the word in it, and its press area is at least `24` by `24`.
 - **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
 - **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.

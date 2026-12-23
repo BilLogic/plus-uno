@@ -12,6 +12,9 @@ const warn = devWarn('RowAction');
 /** The width of a column that holds a `RowAction`: the word's box and the cell's own padding. */
 export const ROW_ACTION_WIDTH = 'calc(var(--table-row-action-width) + 2 * var(--table-pad-x-cell))';
 
+/** The same for a `RowAction` with a `menu`: the narrow word, the menu beside it, and the cell's own padding. */
+export const ROW_ACTION_MENU_WIDTH = 'calc(var(--table-row-action-width-narrow) + var(--control-sm) + 2 * var(--table-pad-x-cell))';
+
 const ROW_ACTION_WIDTHS = ['default', 'narrow', 'fill'];
 
 /**
@@ -116,7 +119,8 @@ RowAction.propTypes = {
 
 /**
  * A row in a list, outside a table, that opens the way a table row does. It
- * holds one `RowLink`, and a `RowAction` when it is the person's turn.
+ * holds one `RowLink`, and a `RowAction` when it is the person's turn. The
+ * press is the row's own, so it takes no `onClick`: `RowLink` has `onOpen`.
  */
 export const ListRow = ({ as: Element = 'div', className, children, ...props }) => (
     <Element className={clsx('plus-list-row', className)} {...props} onClick={openRow}>

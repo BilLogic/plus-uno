@@ -22,8 +22,8 @@ import ReflectionsPage, { NeedsSupportBars } from '@/flows/toolkit/reflections/R
  *
  * One story per drawn board (1.1 owed, 1.2 submitted), each ending on its
  * board; walks beyond a board are `Test: …` stories, kept out of the sidebar.
- * Whole flow is the journey: the list opens each row's form (Write, Explain
- * absence, Report what happened, View) and every way out comes back to it,
+ * Whole flow is the journey: the list opens each row's form (reflect, explain an
+ * absence, report what happened, or read a sent one) and every way out comes back to it,
  * all in memory (`ReflectionsJourney.jsx`). A `Test: …` journey story walks
  * to each of the four forms and back.
  * A story with a play is a test: `Reflections.test.jsx` runs each one on

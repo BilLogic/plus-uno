@@ -105,8 +105,8 @@ ReflectionsPageBody.propTypes = {
     /** Which drawn state the page opens in: `owed` (board 1.1) or `caughtUp` (board 1.2). */
     state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
     /**
-     * The Button that takes focus when the page opens, as it does back from
-     * the form it opened: a row's id, or `banner` for the Due banner's Write
+     * What takes focus when the page opens, as it does back from a form: a
+     * row's id for that row's name, or `banner` for the Due banner's Write
      * reflection.
      */
     returnFocusTo: PropTypes.string,
@@ -123,7 +123,7 @@ ReflectionsPageBody.propTypes = {
 /**
  * Toolkit › Reflections: the tutor's own reflections in the Frame with the
  * PLUS Sidebar. The Due banner, the Past week charts, then All reflections.
- * Everything is read from the Toolkit fixtures in memory; a row's Button
+ * Everything is read from the Toolkit fixtures in memory; a row, or its word,
  * reports which row and action through `onOpen`, and wiring it to the
  * Reflect, No-show and Report forms is the journey's job.
  */

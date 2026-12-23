@@ -77,14 +77,14 @@ Controls that share a row share a height. Fields (text, search, select) are one 
 | --- | --- | --- | --- | --- |
 | Toolbar, Section header rows | `size-200` | compact | default | `size-125` |
 | Field with its own button (add, send) | `size-200` | compact | default | — |
-| Table row | `size-250` | compact when editing | compact 24 | `size-125` |
+| Table row | `size-250` | compact when editing | row action, 24 | `size-125` |
 | Form | 40 per field | default | footer default 32 | — |
 
 ### Toolbar: 32 throughout
 
 ### Field with its own button: 32
 
-### Table rows: compact 24 actions, 20 tags
+### Table rows: 24 row actions, 20 tags
 
 Each row draws one rule along its bottom edge, inside its 40; the head row’s rule is stronger. The last row drops its rule when the table sits in a frame, so the frame’s edge is never doubled.
 

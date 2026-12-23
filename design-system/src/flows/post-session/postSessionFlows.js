@@ -427,7 +427,7 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections (with the Submitted pill or once caught up), click View on a submitted row to open the reflection read-only.',
+            text: 'In Reflections (with the Submitted pill or once caught up), click a submitted row to open the reflection read-only.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Submitted',
             parts: ['Reflections table'],

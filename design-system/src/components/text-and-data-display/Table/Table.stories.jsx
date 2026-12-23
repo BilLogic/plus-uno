@@ -4,7 +4,7 @@ import { removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import Table, { TABLE_KINDS } from './Table';
-import { Button, ButtonItem, DropdownMenu, IconButton, ListRow, Modal, ROW_ACTION_WIDTH, RowAction, RowLink, StaticTable, StatusTag } from '@/components';
+import { Button, ButtonItem, DropdownMenu, IconButton, ListRow, Modal, ROW_ACTION_MENU_WIDTH, RowAction, RowLink, StaticTable, StatusTag } from '@/components';
 import PlusEmptyState from '../../messaging/EmptyState';
 
 const MEMBERS = [
@@ -363,7 +363,7 @@ export const RowActions = {
                         { key: 'date', content: 'Date' },
                         { key: 'school', content: 'School' },
                         { key: 'status', content: 'Status' },
-                        { key: 'action', content: 'Action', isLabelHidden: true, width: `calc(${ROW_ACTION_WIDTH} + var(--control-sm))` },
+                        { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_MENU_WIDTH },
                     ],
                 },
                 rows: REFLECTIONS.map(({ id, date, school, status, word, label }) => ({
@@ -374,7 +374,7 @@ export const RowActions = {
                         { content: date },
                         { content: school },
                         { content: <StatusTag appearance={STATUS[status][0]}>{STATUS[status][1]}</StatusTag> },
-                        { content: <RowAction word={word} label={label} onClick={() => onWord(id)} menu={moreFor(date)} /> },
+                        { content: <RowAction word={word} label={label} onClick={() => onWord(id)} menu={moreFor(date)} width="narrow" /> },
                     ],
                 })),
             }}
@@ -391,6 +391,8 @@ export const RowActions = {
         await expect(word).toHaveTextContent(/^Report$/);
         const box = word.getBoundingClientRect();
         await expect(Math.min(box.width, box.height), 'the press area is at least 24 by 24').toBeGreaterThanOrEqual(24);
+        const cell = word.closest('td');
+        await expect(cell.scrollWidth, 'the word and its menu fit their column').toBeLessThanOrEqual(cell.clientWidth);
         const rest = wordEdges(canvasElement);
         await expect(new Set(rest).size, 'every word starts at one place').toBe(1);
 

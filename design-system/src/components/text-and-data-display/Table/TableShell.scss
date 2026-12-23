@@ -7,7 +7,7 @@
 @use '../../../styles/state' as *;
 
 // The rows that react to the pointer.
-$reacts: '.plus-table-row--clickable, .plus-tree-table-row';
+$reacts: '.plus-table-row--clickable, .plus-tree-table-row--expands';
 
 .plus-table-shell {
     // How far past a sticky edge `clip-path` lets the overflow shadow reach.

@@ -69,7 +69,7 @@ Don't: A second AI button competes with the first, and Save notes is not an AI a
 
 ### Pick the spacing for the surrounding space. {#pick-the-spacing-for-the-surrounding-space}
 
-Use `default` spacing in most places, `compact` where Dimensions § Accessibility lists it (tables and list rows, inline toolbars, Section, Card, Modal and Panel headers, a component's own action bar, Card footers and inline popups), and `spacious` in modal and panel footers.
+Use `default` spacing in most places, `compact` where Dimensions § Accessibility lists it (inline toolbars, Section, Card, Modal and Panel headers, a component's own action bar, Card footers and inline popups), and `spacious` in modal and panel footers.
 
 ### Keep an action enabled and explain on press. {#keep-an-action-enabled-and-explain-on-press}
 
@@ -161,7 +161,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `children` | node | — | The label, used when `text` is not given. Omit both for an icon-only button. |
 | `title` | string | — | The `title` attribute, a native tooltip on hover. It is left off while the button is disabled or loading. |
 | `appearance` | enum | `'default'` | The visual style. |
-| `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers. |
+| `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers. |
 | `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |
 | `onClick` | func | — | Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |

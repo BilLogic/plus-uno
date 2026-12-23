@@ -118,7 +118,7 @@ const deriveState = (state, isLoading, rowCount) => {
  *   person is a `RowAction` in the last cell.
  * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
  *   the column's header for assistive technology and draws nothing, for a
- *   column of row buttons. The cell keeps its width. A sortable column stays
+ *   column of row actions. The cell keeps its width. A sortable column stays
  *   operable: its sort arrow shows and the button is named by the hidden text.
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
  *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass

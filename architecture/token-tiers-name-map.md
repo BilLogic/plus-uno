@@ -301,6 +301,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Text and data display | Table | `--table-fit-cell-max-width` |  |
 | Text and data display | Table | `--table-fill-cell-min-width` |  |
 | Text and data display | Table | `--table-row-action-width` |  |
+| Text and data display | Table | `--table-row-action-width-narrow` |  |
 | Text and data display | Table | `--table-message-gap` |  |
 | Text and data display | Carousel | `--carousel-control-offset` |  |
 | Text and data display | Carousel | `--carousel-control-pad` |  |

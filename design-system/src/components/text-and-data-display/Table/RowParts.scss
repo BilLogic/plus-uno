@@ -73,7 +73,7 @@ $row: ':is(.plus-table-row, .plus-list-row)';
 }
 
 .plus-row-action--narrow .plus-btn.plus-btn--link.plus-row-action__word {
-    min-width: calc(2 * var(--control-md));
+    min-width: var(--table-row-action-width-narrow);
 }
 
 .plus-row-action--fill .plus-btn.plus-btn--link.plus-row-action__word {

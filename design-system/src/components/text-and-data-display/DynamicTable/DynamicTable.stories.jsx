@@ -516,11 +516,11 @@ export const LongTextInLaterColumn = {
                 { content: index === 0 ? LONG_NOTE : 'None' },
                 { content: String(sessions) },
                 { content: index === 0 ? <StatusTag appearance="info">{WIDE_STATUS}</StatusTag> : <StatusTag appearance={appearance}>{status}</StatusTag> },
-                { content: <Button spacing="compact" text="Send reminder" onClick={() => {}} /> }
+                { content: <RowAction word="Remind" label={`Remind ${name}`} onClick={() => {}} /> }
             ]
         }))
     },
-    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways. A tag or a button wider than the cap stays whole.' } } },
+    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways. A tag wider than the cap stays whole, and so does the word on a row.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         for (const text of [LONG_EMAIL, LONG_SCHOOL, LONG_NEXT, LONG_NOTE]) {
@@ -1204,7 +1204,7 @@ export const FocusRingInCells = {
                 { key: name, content: <Button appearance="link" spacing="compact">{name}</Button> },
                 { key: 'tutor', content: <Button appearance="link" spacing="compact">{`Tutor of ${name}`}</Button> },
                 { key: 'lesson', content: LONG_SENTENCE },
-                { key: 'action', content: <Button spacing="compact" aria-label={`Open ${name}`}>Open</Button> }
+                { key: 'action', content: <RowAction word="Message" label={`Message ${name}`} onClick={() => {}} /> }
             ]
         }))
     },

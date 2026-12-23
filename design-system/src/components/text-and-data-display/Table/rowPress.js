@@ -1,5 +1,5 @@
 /** What takes a press for itself inside a row: a press on one of these is never a press on the row. */
-export const ROW_CONTROL = 'a, button, input, select, textarea, label, summary, [contenteditable="true"], [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="menuitem"]';
+export const ROW_CONTROL = 'a, button, input, select, textarea, label, summary, [contenteditable="true"], [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="combobox"], [role="option"], [role="slider"], [role="tab"], [role="menuitem"]';
 
 /** The link that names a row; there is one in a row that opens. */
 const ROW_LINK = '[data-row-link]';
