@@ -203,7 +203,6 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 <tr><td><code>--popup-pad</code>, <code>--popup-radius</code></td><td>16, 12</td><td>The layer's pad and its corner radius (12, <code>--popup-radius</code>).</td></tr>
 <tr><td><code>--dropdown-menu-max-height</code></td><td>320</td><td>A menu's rows scroll past this height.</td></tr>
 <tr><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code></td><td>pair</td><td>The layer's fill and its one edge, the shadow's ring.</td></tr>
-<tr><td><code>--layer-popup</code></td><td>400</td><td>The layer's place in the stack.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -311,11 +310,11 @@ How a Popup closes: click away, Escape, and what a manual `open` ignores.
 
 ## Behavior
 
-Floating layer sizing, z-index layering, screen-edge padding, Tooltip dimensions, and Flag stacking.
+Floating layer sizing, opening over the page, screen-edge padding, Tooltip dimensions, and Flag stacking.
 
 <ComponentExample of={PopupBehaviorStories.PopupWidths} title="Popup widths" description="Auto hugs 160 to 320, 3-col and 4-col span the screen grid, padded 16 and 4 from the trigger." />
 
-<ComponentExample of={PopupBehaviorStories.PopupLayers} title="Popup layers" description="On the popup layer from the page, and riding the modal layer inside a Modal blanket." />
+<ComponentExample of={PopupBehaviorStories.PopupLayers} title="Popup layers" description="In the browser's top layer: nothing in the page clips or covers it. One given a `container` stays in it." />
 
 <ComponentExample of={PopupBehaviorStories.PopupKeepsOffTheScreenEdge} title="Keeps off the screen edge" description="A wide popup opened near the edge stays at least 8 from the viewport." />
 

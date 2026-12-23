@@ -192,7 +192,6 @@ const Select = ({
     const layer = useLayer({
         placement: 'bottom-start',
         anchor: fieldEl,
-        layer: '--layer-popup',
         open: shown,
         onOpenChange: setOpen,
     });

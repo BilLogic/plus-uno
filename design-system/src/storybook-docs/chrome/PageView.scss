@@ -28,7 +28,7 @@
 .plus-page-view--full {
     position: fixed;
     inset: 0;
-    z-index: var(--layer-modal);
+    z-index: var(--layer-blanket);
     display: flex;
     flex-direction: column;
     background: var(--ds-surface);

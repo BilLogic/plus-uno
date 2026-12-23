@@ -2,7 +2,6 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
 import { IconButton, LinkIconButton } from '@/components';
-import { pageLayerProps } from '@/lib/overlay';
 import './DocsFab.scss';
 
 /** The Notion catalog of prototypes; the in-app /market route is retired. */
@@ -45,7 +44,6 @@ export const DocsFab = ({ aiAgent = null }) => (
                 )}
             />
             <MenuContent
-                {...pageLayerProps('--layer-popup')}
                 side="top"
                 align="center"
                 sideOffset={8}

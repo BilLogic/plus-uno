@@ -5687,10 +5687,7 @@
     --layer-dialog: 300;
     --layer-popup: 400;
     --layer-blanket: 500; /* the Blanket's z-index; the old declaration's value, written directly so this file carries no old-language word */
-    --layer-modal: 510;
     --layer-flag: 600;
-    --layer-spotlight: 700;
-    --layer-tooltip: 800;
   }
 }
 @layer components {
@@ -6265,13 +6262,12 @@
   }
   /**
    * Modal container styles (`components/containers/Modal/Modal.scss`).
-   * Combines the Blanket layer (`--layer-blanket`, `--ds-blanket`, `--blanket-pad-*`)
+   * Combines the Blanket (`--ds-blanket`, `--blanket-pad-*`)
    * with `--modal-*` component tokens on the Dialog panel.
    */
   .plus-modal-blanket {
     position: fixed;
     inset: 0;
-    z-index: var(--layer-blanket);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -6307,10 +6303,6 @@
   }
   .plus-modal-blanket {
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
-    --layer-popup: var(--layer-modal);
-  }
-  :where(.plus-modal-blanket) > :where(*) {
-    z-index: var(--layer-modal);
   }
   .plus-modal-blanket > .plus-dialog,
   .plus-modal-blanket > .plus-modal {
@@ -6320,15 +6312,11 @@
   .plus-modal-blanket-inline {
     position: relative;
     inset: auto;
-    z-index: auto;
     width: var(--plus-overlay-screen, 100%);
     height: var(--plus-overlay-screen-height, auto);
     min-height: var(--plus-overlay-screen-height, 0);
     max-width: 100%;
     --plus-overlay-max-height: calc(var(--plus-overlay-screen-height, 100dvh) - 2 * var(--blanket-pad-y));
-  }
-  .plus-modal-blanket-inline > * {
-    z-index: auto;
   }
   .plus-modal-blanket-inline > .plus-dialog,
   .plus-modal-blanket-inline > .plus-modal {
@@ -6878,7 +6866,6 @@
   }
   .plus-popup {
     display: flex;
-    z-index: var(--layer-popup);
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;
@@ -7174,7 +7161,6 @@
    */
   .plus-tooltip {
     display: block;
-    z-index: var(--layer-tooltip);
     box-sizing: border-box;
     padding: var(--tooltip-pad-y) var(--pad-x-sm);
     max-width: var(--tooltip-max-width);
@@ -9265,7 +9251,6 @@
   .plus-ai-chat__fullscreen {
     position: fixed;
     inset: 0;
-    z-index: var(--layer-dialog);
     display: flex;
     background-color: var(--ds-surface);
   }
@@ -10366,7 +10351,6 @@
     border: 0;
     box-sizing: border-box;
     width: var(--anchor-width, auto);
-    z-index: var(--layer-popup);
     display: block;
     border-radius: var(--radius-control-lg);
     background-color: var(--ds-surface-overlay);
@@ -10591,7 +10575,6 @@
    */
   .plus-dropdown-menu {
     display: block;
-    z-index: var(--layer-popup);
     padding: 0;
     box-sizing: border-box;
     max-height: var(--dropdown-menu-max-height);
@@ -14427,7 +14410,6 @@
     }
   }
   .plus-search-field__popup.plus-popup {
-    z-index: var(--layer-popup);
     padding: var(--dropdown-menu-pad);
   }
   .plus-search-field__panel {
@@ -15404,13 +15386,9 @@
     /*
      * Popup/max-height-menu 320: nine rows and the cut tenth that says the
      * list scrolls. There is no floor: a short list is as tall as its rows, so
-     * two options leave no empty band under them. A floating list is on the
-     * popup layer; one opened from a field inside a modal mounts in the
-     * modal's overlay and takes its layer, so the dialog never covers it
-     * (inline, where no layer is taken, it paints after the isolated dialog).
+     * two options leave no empty band under them.
      */
     --plus-listbox-max-height: var(--dropdown-menu-max-height);
-    --plus-listbox-z-index: var(--layer-popup);
     /*
      * The popup placement rule: content grows a list past its field up to
      * Popup/max-width-menu 320. `min-width` (the field's width) wins over
@@ -15438,7 +15416,6 @@
     padding: 0;
     color: var(--ds-text);
     position: fixed;
-    z-index: var(--plus-listbox-z-index);
     min-width: var(--anchor-width, 0);
     width: max-content;
     width: calc-size(max-content, round(up, size, 1px));
@@ -16616,7 +16593,6 @@
   }
   .plus-spotlight {
     display: block;
-    z-index: var(--layer-spotlight);
     --plus-overlay-origin: center;
     animation: plus-overlay-scale-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default), plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
@@ -16952,7 +16928,6 @@
   .plus-navigation-menu__panel {
     display: block;
     box-sizing: border-box;
-    z-index: var(--layer-popup);
     inline-size: var(--viewport-width, auto);
     block-size: var(--viewport-height, auto);
     overflow: hidden;

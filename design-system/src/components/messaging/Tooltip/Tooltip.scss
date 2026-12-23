@@ -12,7 +12,6 @@
 
 .plus-tooltip {
     display: block;
-    z-index: var(--layer-tooltip);
     box-sizing: border-box;
     padding: var(--tooltip-pad-y) var(--pad-x-sm);
     max-width: var(--tooltip-max-width);

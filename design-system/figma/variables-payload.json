@@ -1702,31 +1702,10 @@
           }
         },
         {
-          "name": "Layer/modal",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--layer-modal)"
-          }
-        },
-        {
           "name": "Layer/flag",
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--layer-flag)"
-          }
-        },
-        {
-          "name": "Layer/spotlight",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--layer-spotlight)"
-          }
-        },
-        {
-          "name": "Layer/tooltip",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--layer-tooltip)"
           }
         }
       ]

@@ -128,8 +128,8 @@ insertion. The steps and their role tokens are owned by
 
 Rule id `z-order` (report).
 
-Overlays stack on one ladder, each overlay on its own `--layer-*` step exactly
-and never a literal z-index. The steps, their order and the reasoning are owned
+Overlays open in the browser's top layer and take no z-index. One that stays in
+the page sits on its own `--layer-*` step exactly, never a literal z-index. The steps, their order and the reasoning are owned
 by [`ElevationLayerSystem.mdx`](../../src/styles/ElevationLayerSystem.mdx).
 
 ## One Primary per area

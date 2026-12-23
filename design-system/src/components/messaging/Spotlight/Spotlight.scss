@@ -3,7 +3,6 @@
 
 .plus-spotlight {
     display: block;
-    z-index: var(--layer-spotlight);
     --plus-overlay-origin: center;
     @include overlay-motion(plus-overlay-scale-in, none, default, fast);
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));

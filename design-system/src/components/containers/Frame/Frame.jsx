@@ -439,7 +439,7 @@ const Frame = ({
     const handleSidebarOpenChange = (next, details) => {
         if (next) return;
         if (details?.reason === 'outside-press') {
-            if (openOverlayCount() > 0 || toggleRef.current?.contains(details.event?.target)) {
+            if (toggleRef.current?.contains(details.event?.target)) {
                 details.cancel();
                 return;
             }
@@ -521,7 +521,7 @@ const Frame = ({
         if (next) return;
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
-            if (openOverlayCount() > 0 || !frameRef.current?.contains(target)
+            if (!frameRef.current?.contains(target)
                 || target.closest?.(`[aria-controls="${panelId}"]`)) {
                 details.cancel();
                 return;

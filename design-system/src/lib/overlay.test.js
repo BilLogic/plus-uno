@@ -14,7 +14,6 @@ import {
     useLayer,
     escapeIsTaken,
     giveEscapeToInner,
-    pageLayerProps,
     useSurfaceLayer,
     useOverlaySlot,
     useTooltipEscapeClaim,
@@ -172,6 +171,14 @@ describe('overlayMountOf', () => {
     it('falls back to the shared portal root for a node-less trigger', () => {
         expect(overlayMountOf(null)).toBe(getOverlayPortalRoot());
         expect(overlayMountOf(undefined)).toBe(getOverlayPortalRoot());
+    });
+});
+
+describe('overlayMountOf from a Flag', () => {
+    it('mounts in the Flag group, which ui-sdk keeps above everything open', () => {
+        document.body.innerHTML = '<section class="plus-flag-container"><button></button></section>';
+        expect(overlayMountOf(document.querySelector('button'))).toBe(document.querySelector('section'));
+        document.body.innerHTML = '';
     });
 });
 
@@ -359,9 +366,18 @@ describe('useLayer and escapeIsTaken', () => {
     });
 });
 
-describe('pageLayerProps', () => {
-    it('prevents the top layer on an opening beforetoggle of the element itself', () => {
-        const props = pageLayerProps('--layer-blanket');
+describe('useLayer and the top layer', () => {
+    const given = (value) => ({ container: value });
+
+    it('leaves a surface to ui-sdk, which opens it in the top layer', () => {
+        const { result } = renderHook(() => useLayer());
+        expect(result.current.contentProps.onBeforeToggleCapture).toBeUndefined();
+        expect(result.current.contentProps.style).toBeUndefined();
+    });
+
+    it('keeps a surface in the container it was given, above what is there', () => {
+        const props = renderHook(() => useLayer(given(document.createElement('div')))).result.current.contentProps;
+        expect(props.style.zIndex).toBe('var(--layer-popup)');
         const el = document.createElement('div');
         const open = new Event('beforetoggle', { cancelable: true });
         open.newState = 'open';

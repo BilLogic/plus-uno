@@ -79,10 +79,7 @@ Basic.play = async () => {
     const dismiss = document.querySelector('.plus-spotlight-dismiss-button');
     await expect(dismiss).toBeTruthy();
     await expect(getComputedStyle(document.querySelector('.plus-spotlight')).borderTopLeftRadius, 'Spotlight radius is 12').toBe('12px');
-    // The surface itself carries the layer.
-    const surface = getComputedStyle(document.querySelector('.plus-spotlight'));
-    await expect(surface.position, 'the layer sits on a positioned element').not.toBe('static');
-    await expect(surface.zIndex, 'spotlight layer').toBe(probe(document.body, 'zIndex', 'var(--layer-spotlight)', { position: 'relative' }));
+    await expect(document.querySelector('.plus-spotlight').matches(':popover-open'), 'in the top layer').toBe(true);
 };
 
 export const WithMedia = () => (
