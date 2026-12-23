@@ -120,6 +120,10 @@ Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
 based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
 
+When something on the page waits for the person, such as a review of an agent's
+changes, pass it as `pageNotice`. The popup and full screen end the
+conversation with a button that closes chat and goes there.
+
 ### In the Storybook docs
 
 The docs' floating button has an AI chat action that opens chat; the docs' chat keeps its mode under its own `storageKey`.
@@ -149,8 +153,9 @@ and the component index and names that fallback.
 2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
 3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs.
 4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
-5. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
-6. **Fallibility line.** One line under the prompt input.
+5. **Page notice** (optional). A Button under the newest message, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
+6. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
+7. **Fallibility line.** One line under the prompt input.
 
 The same surface fills every mode; the mode only changes which header controls show and where the surface sits.
 
@@ -267,7 +272,7 @@ Full screen gives long answers room. A docked Panel squeezes them.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
 - The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
 - Full screen is a dialog named by `title`, and focus moves into it.
-- **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, <a href="?path=/docs/ai-ui-ai-suggests-you-decide--docs#foundation-several-changes-at-once">a question asks the person first</a>.
+- **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, <a href="?path=/docs/ai-ui-ai-suggests-you-decide--docs#foundation-several-changes-at-once">a question asks the person first</a>. While a page notice shows, an agent can't open, move or close chat.
 
 </div>
 

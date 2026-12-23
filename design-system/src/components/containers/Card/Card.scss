@@ -1,5 +1,6 @@
 /* PLUS card: sunken, default, or raised surface, full-bleed image, padded content. */
 
+@use '../../../styles/card-lift' as *;
 @use '../../../styles/card-title' as *;
 @use '../../../styles/first-line' as *;
 @use '../../../styles/state' as *;
@@ -81,21 +82,8 @@ button.plus-container-card {
 }
 
 // A clickable sunken or default card lifts to Raised on hover in place;
-// pressed settles to the raised shadow.
-@include plus-state(
-    (
-        hovered: (
-            --ds-utility-elevation-surface-current: var(--card-surface-raised),
-            border-color: transparent,
-            box-shadow: var(--card-shadow-raised),
-        ),
-        pressed: (
-            --ds-utility-elevation-surface-current: var(--card-surface-raised-pressed),
-            border-color: transparent,
-            box-shadow: var(--card-shadow-raised),
-        ),
-    ),
-    $ring: false,
+// pressed settles to the raised shadow (`styles/_card-lift.scss`).
+@include card-lift(
     $hovered-selector: '.plus-container-card--clickable:not(.plus-container-card--dragging):hover, .plus-container-card--clickable:not(.plus-container-card--dragging)[data-hovered]',
     $pressed-selector: '.plus-container-card--clickable:not(.plus-container-card--dragging):active, .plus-container-card--clickable:not(.plus-container-card--dragging)[data-pressed]'
 );

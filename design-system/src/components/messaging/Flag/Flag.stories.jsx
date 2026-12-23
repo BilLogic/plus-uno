@@ -382,6 +382,7 @@ FlagContent.play = async ({ canvasElement }) => {
         const flag = canvas.getByTestId(`flag-${style}`);
         const icon = flag.querySelector('.plus-flag-icon i');
         await expect(getComputedStyle(icon).fontSize, `${style}: icon 16`).toBe('16px');
+        await expect(getComputedStyle(icon).fontWeight, `${style}: icon is a filled shape`).toBe('900');
         if (style === 'normal') {
             await expect(getComputedStyle(flag).backgroundColor, 'normal: overlay surface').toBe(surface);
             await expect(getComputedStyle(flag.querySelector('.plus-flag-title')).color, 'normal: title').toBe(text);

@@ -278,6 +278,25 @@ export const IndicatorFollowsOptions = {
     },
 };
 
+/** Inside a hidden parent, such as a loading header's shell, the whole control is unseen, the indicator too. */
+export const HiddenWithParent = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div data-testid="parent" style={{ visibility: 'hidden' }}>
+            <Controlled label="Calendar range" options={RANGES} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const parent = within(canvasElement).getByTestId('parent');
+        const group = parent.querySelector('.plus-segmented-control');
+        const indicator = group.querySelector('.plus-segmented-control__indicator');
+        await expectIndicatorUnder(group);
+        await expect(getComputedStyle(indicator).visibility, 'the indicator hides with its parent').toBe('hidden');
+        parent.style.visibility = 'visible';
+        await expect(getComputedStyle(indicator).visibility, 'and shows with it').toBe('visible');
+    },
+};
+
 /** Overflow: in a narrow well the segments shrink and long labels end in an ellipsis; the group stays on one line. */
 export const Overflow = {
     render: () => (

@@ -154,7 +154,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 
 ## Parts
 
-1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph. Decorative.
+1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph, always a filled shape. Decorative.
 2. **Title.** What happened, in a few words, in `--heading-xs` whatever level the page around it is at.
 3. **Timestamp.** Optional, subtle, after the title.
 4. **Description.** Keep it to one line; longer text wraps.
