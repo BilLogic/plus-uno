@@ -6053,11 +6053,15 @@
    * radius and state. The gap is the inline spacing between items in a row.
    */
   .plus-button-group {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, max-content);
     align-items: center;
     vertical-align: middle;
     gap: var(--inline-md);
+    inline-size: max-content;
     max-width: 100%;
+    flex-shrink: 0;
   }
   .plus-button-group > .plus-btn {
     min-width: 0;
@@ -6396,6 +6400,7 @@
     grid-column: 1/3;
     justify-self: start;
     inline-size: max-content;
+    max-inline-size: 100%;
   }
   .plus-footer-actions__leading.plus-btn.plus-btn--link, .plus-footer-actions__leading.plus-btn.plus-btn--danger-link {
     padding-inline-start: 0;
@@ -6424,15 +6429,31 @@
   .plus-footer-actions__track-4 {
     grid-column: 4/5;
   }
+  .plus-footer-actions[data-stacked],
   .plus-footer-actions:has(> .plus-footer-actions__track-1-2) {
     display: flex;
     flex-wrap: wrap;
   }
-  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__track-1-2,
-  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__track-3-4 {
+  .plus-footer-actions[data-stacked] > [class*=plus-footer-actions__track-],
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > [class*=plus-footer-actions__track-] {
     flex: 1 0 max-content;
     min-inline-size: calc((100% - var(--inline-md)) / 2);
     max-inline-size: 100%;
+  }
+  .plus-footer-actions[data-stacked] > .plus-footer-actions__track-1,
+  .plus-footer-actions[data-stacked] > .plus-footer-actions__track-2,
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__track-1,
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__track-2 {
+    flex-basis: 100%;
+  }
+  .plus-footer-actions[data-stacked] > .plus-footer-actions__leading,
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__leading {
+    flex: none;
+    margin-inline-end: 50%;
+  }
+  .plus-footer-actions[data-measuring] > :nth-child(n) {
+    inline-size: max-content;
+    max-inline-size: none;
   }
   @container (max-width: 400px) {
     .plus-footer-actions__track-3-4:only-child {
