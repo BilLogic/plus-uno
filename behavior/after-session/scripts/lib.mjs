@@ -38,7 +38,7 @@ export const check = async (cases, { person = false, tries = Number(process.argv
             const page = await context.newPage();
             page.setDefaultTimeout(5000);
             const goto = async (url) => {
-                await page.goto(url);
+                await page.goto(url, { timeout: 60000 }); // a dev server's first load is slow
                 await page.locator('#storybook-root h1, #root h1').first().waitFor({ timeout: 20000 });
                 await page.evaluate(() => document.fonts.ready);
                 await page.waitForTimeout(900);
