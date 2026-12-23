@@ -457,17 +457,17 @@ describe('Flows › Admin › Tutors', () => {
             expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
         });
 
-        it('counts and reminds only tutors in the list, and brings the others back with the search cleared', () => {
+        it('counts and reminds only tutors in the list, and brings the others back with the search cleared', async () => {
             const onRemindSelected = vi.fn();
             render(<TutorsPage tutors={MY_TUTORS} onRemindSelected={onRemindSelected} defaultSelectedRowKeys={['ben-carter', 'nina-becker']} />);
             const search = screen.getByRole('searchbox');
-            fireEvent.change(search, { target: { value: 'Ben Carter' } });
-            expect(screen.getByText('1 selected')).toBeInTheDocument();
+            fireEvent.input(search, { target: { value: 'Ben Carter' } });
+            expect(await screen.findByText('1 selected')).toBeInTheDocument();
             fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
             expect(onRemindSelected).toHaveBeenLastCalledWith(['ben-carter']);
             fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
-            fireEvent.change(search, { target: { value: '' } });
-            fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+            fireEvent.input(search, { target: { value: '' } });
+            fireEvent.click(await screen.findByRole('button', { name: 'Remind' }));
             expect(onRemindSelected).toHaveBeenLastCalledWith(['nina-becker']);
         });
 

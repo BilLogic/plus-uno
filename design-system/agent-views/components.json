@@ -16946,7 +16946,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down",
+          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down Closing keeps what was typed inside; give it the record's `key` when it can show another record.",
           "deprecated": null
         },
         {
@@ -20559,7 +20559,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down",
+          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down Closing keeps what was typed inside; give it the record's `key` when it can show another record.",
           "deprecated": null,
           "from": "Section"
         },

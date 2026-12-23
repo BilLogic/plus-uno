@@ -34379,7 +34379,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Inline expand content that opens in place inside the Section and pushes the content below it down",
+					"description": "Inline expand content that opens in place inside the Section and pushes the content below it down Closing keeps what was typed inside; give it the record's `key` when it can show another record.",
 					"deprecated": null
 				},
 				{
@@ -34780,7 +34780,7 @@
 					"| `layout` | enum | `'single'` | Body layout: the content alone, content beside `side`, or stacked subsections |\n",
 					"| `side` | node | — | Side column of `layout=\"split\"` |\n",
 					"| `footer` | node | — | Footer, for \"View all\" or paging only; aligned to the end |\n",
-					"| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down |\n",
+					"| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down Closing keeps what was typed inside; give it the record's `key` when it can show another record. |\n",
 					"| `detailTitle` | node | — | Title on the detail disclosure button; also names the detail region |\n",
 					"| `detailDescription` | node | — | Optional description on the detail disclosure button |\n",
 					"| `detailFooter` | node | — | Detail footer, such as \"Open full review\" |\n",
@@ -41399,7 +41399,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Inline expand content that opens in place inside the Section and pushes the content below it down",
+					"description": "Inline expand content that opens in place inside the Section and pushes the content below it down Closing keeps what was typed inside; give it the record's `key` when it can show another record.",
 					"deprecated": null,
 					"from": "Section"
 				},
@@ -93404,7 +93404,7 @@
 				"| `layout` | enum | `'single'` | Body layout: the content alone, content beside `side`, or stacked subsections |\n",
 				"| `side` | node | — | Side column of `layout=\"split\"` |\n",
 				"| `footer` | node | — | Footer, for \"View all\" or paging only; aligned to the end |\n",
-				"| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down |\n",
+				"| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down Closing keeps what was typed inside; give it the record's `key` when it can show another record. |\n",
 				"| `detailTitle` | node | — | Title on the detail disclosure button; also names the detail region |\n",
 				"| `detailDescription` | node | — | Optional description on the detail disclosure button |\n",
 				"| `detailFooter` | node | — | Detail footer, such as \"Open full review\" |\n",

@@ -266,7 +266,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `layout` | enum | `'single'` | Body layout: the content alone, content beside `side`, or stacked subsections |
 | `side` | node | — | Side column of `layout="split"` |
 | `footer` | node | — | Footer, for "View all" or paging only; aligned to the end |
-| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down |
+| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down Closing keeps what was typed inside; give it the record's `key` when it can show another record. |
 | `detailTitle` | node | — | Title on the detail disclosure button; also names the detail region |
 | `detailDescription` | node | — | Optional description on the detail disclosure button |
 | `detailFooter` | node | — | Detail footer, such as "Open full review" |
