@@ -14,6 +14,7 @@
  * move on the standard one. Both read the motion duration tokens, which drop
  * to 0ms under reduced motion.
  */
+@use '../../../styles/icon-glyph' as *;
 @use '../../../styles/label-heights' as label;
 @use '../../../styles/type' as *;
 
@@ -52,6 +53,8 @@
     align-items: center;
     justify-content: center;
     flex: none;
+
+    @include icon-fit;
 
     > i {
         font-size: var(--icon-sm);
