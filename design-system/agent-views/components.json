@@ -4534,7 +4534,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`.",
+          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked.",
           "deprecated": null
         },
         {
@@ -10970,6 +10970,7 @@
         "ButtonsDoNotMoveThePage",
         "WithAnotherEditView",
         "EscapeWithAListOpen",
+        "EscapeWithSuggestionsOpen",
         "EscapeWithATypedListOpen",
         "Placeholder",
         "Interactive",

@@ -10,7 +10,7 @@ InlineEdit — one line of text that reads as text and becomes a field when it i
 
 **Source:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.stories.jsx` — Textfield, LeavingConfirms, KeepOpenOnBlur, Validation, FailedConfirm, TypingDuringASave, WithoutButtons, StartsOpen, SameHeight, SpacingDefault, SpacingCompact, ButtonsDoNotMoveThePage, WithAnotherEditView, EscapeWithAListOpen, EscapeWithATypedListOpen, Placeholder, Interactive, Overflow, OverflowEditing
+**Stories:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.stories.jsx` — Textfield, LeavingConfirms, KeepOpenOnBlur, Validation, FailedConfirm, TypingDuringASave, WithoutButtons, StartsOpen, SameHeight, SpacingDefault, SpacingCompact, ButtonsDoNotMoveThePage, WithAnotherEditView, EscapeWithAListOpen, EscapeWithSuggestionsOpen, EscapeWithATypedListOpen, Placeholder, Interactive, Overflow, OverflowEditing
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.mdx`
 
@@ -83,6 +83,15 @@ Return the save's promise from `onConfirm`, so the inline edit knows when it is 
 - **Escape and the cross do nothing.** The save is already on its way, so there is nothing to stop. Once it is done, Escape cancels what was typed since.
 
 A subtle `TextField` and `TextArea` follow the same rules.
+
+### Give an InlineEdit a `key` for its record. {#give-an-inlineedit-a-key-for-its-record}
+
+Give the field a `key` for its record, such as `key={student.id}`, when one field shows one record after another. The field can't tell a new record from a new value of the same record. Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. A save already on its way still reaches the record it was made on, and the page says so if it fails.
 
 ### Leave the InlineEdit editor open where a stray click would do harm. {#leave-the-inlineedit-editor-open-where-a-stray-click-would-do-harm}
 

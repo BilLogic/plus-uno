@@ -139,7 +139,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `id` | string | — | Id of the field button, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key used when submitting the selected hex color. |
 | `value` | string | — | Controlled hex color value. `null` shows black and submits nothing. |
-| `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. |
+| `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked. |
 | `onValueChange` | func | — | Called with `(value, details)` on every step of a drag, key press, or preset pick. |
 | `onValueCommit` | func | — | Called with `(value, details)` once a drag, key press, or typed color finishes. |
 | `presets` | arrayOf | — | List of `{ value, label }` preset swatches shown at the top of the popup. |
