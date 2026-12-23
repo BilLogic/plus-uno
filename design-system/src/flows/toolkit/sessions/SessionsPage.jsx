@@ -126,7 +126,7 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * that came back; after a fill-in was taken first, a slot found full, or when
  * the tutor closes a Flag, the row now in its place, or, when a refresh had
  * already dropped it, the table's first. The Flag says the take worked, to a
- * screen reader too; F6 moves to it, and Undo is the next Tab.
+ * screen reader too, and the page scrolls to it if it has to; F6 moves to it, and Undo is the next Tab.
  * After a sign-up focus lands on its Flag's View in schedule, and after that
  * on the first new session. Every chain ends on the Open to you title, outside the Flags, so focus
  * never rests on a Flag that is leaving or a row that is gone. Take session
@@ -202,10 +202,14 @@ const SessionsPageContent = ({
     };
 
     const take = (row, { from = 'open' } = {}) => {
-        const { result, next } = session.take(row, { from });
-        // A row that leaves its table hands focus on by the table's own rule. One that stays has lost its button.
-        if (from !== 'open' && result === 'taken') focusAfterRender.current = () => focusInPlace(row, from);
-        else if (from === 'calendar') focusAfterRender.current = () => focusInPlace(next, from);
+        const { id, result, next } = session.take(row, { from });
+        focusAfterRender.current = () => {
+            // A row that leaves its table hands focus on by the table's own rule. One that stays has lost its button.
+            if (from !== 'open' && result === 'taken') focusInPlace(row, from);
+            else if (from === 'calendar') focusInPlace(next, from);
+            // Then the Flag, which a scrolled page can hide.
+            flags()?.querySelector(`[id="${id}"]`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        };
     };
 
     const undo = (flagId) => {

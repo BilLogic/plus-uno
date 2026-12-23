@@ -5,7 +5,7 @@ import { listen } from '@/lib/heard';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { SESSIONS_DEFAULT_NOW } from '@/flows/toolkit/fixtures.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
-import { holdKey, inTestRunner, pressAt, pressKey, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
+import { holdKey, inTestRunner, pressAt, pressKey, pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * One press does one thing on Sessions: a double press or a held Enter takes
@@ -153,6 +153,22 @@ export const TwoQuickTakesBothCount = {
         await waitFor(() => expect(schoolsOf(args.onTakeSession)).toEqual(['Roosevelt Middle, Wed, Nov 25', 'Lincoln Middle, Fri, Nov 20']));
     }),
 };
+
+/** On a small screen the page is scrolled to reach a Take session, and the Flag with Undo still comes into view. */
+const showsTheFlag = (table) => pressed(async ({ canvas }) => {
+    await withTestViewport(375, 667, async () => {
+        const take = within(canvas.getByRole(...table)).getByRole('button', { name: TAKE_LINCOLN });
+        take.scrollIntoView({ block: 'center', inline: 'center' });
+        await newPress(300);
+        await pressAt(...center(take));
+        await waitFor(() => {
+            const { left, right, top, bottom } = button(canvas, 'Undo').getBoundingClientRect();
+            expect(left >= 0 && right <= window.innerWidth && top >= 0 && bottom <= window.innerHeight, 'Undo is on screen').toBe(true);
+        });
+    });
+});
+export const SmallScreenShowsTheFlag = { play: showsTheFlag(['table', { name: 'Open to you' }]) };
+export const SmallScreenCalendarShowsTheFlag = { args: { defaultFormat: 'calendar', view: 'all' }, play: showsTheFlag(['group', { name: /^Calendar, / }]) };
 
 /** By keyboard: the news is said, F6 goes to the Flag, Undo is the next Tab, and Undo's own Enter does nothing more. */
 export const UndoByKeyboard = {
