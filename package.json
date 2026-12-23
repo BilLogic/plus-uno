@@ -133,6 +133,7 @@
     "check:ds-usage": "node scripts/check-ds-usage.mjs",
     "check:no-primitive-reads": "node scripts/check-no-primitive-reads.mjs",
     "check:no-templates-import": "node scripts/check-no-templates-import.mjs",
+    "check:ui-sdk-modules": "node scripts/check-ui-sdk-modules.mjs",
     "check:cli-snapshot": "node scripts/check-cli-snapshot.mjs",
     "check:unspread-rest": "node scripts/check-unspread-rest.mjs",
     "check:docs-tabs": "node scripts/check-docs-tabs.mjs",

@@ -74,7 +74,6 @@ const Tooltip = ({
     const wasOpen = useRef(isOpen);
     useEffect(() => { wasOpen.current = isOpen; });
     const [mounted, setMounted] = useState(isOpen);
-    if (isOpen && !mounted) setMounted(true);
 
     // Letting go of `open` keeps the tip only on a trigger that has keyboard focus.
     const wasControlled = useRef(isControlled);
@@ -104,6 +103,8 @@ const Tooltip = ({
         },
     });
 
+    if (layer.open && !mounted) setMounted(true);
+
     const tipText = typeof text === 'string' ? text.trim() : (layer.surfaceNode?.textContent?.trim() ?? '');
     const triggerName = triggerNode
         ? (triggerNode.getAttribute('aria-label')?.trim() || triggerNode.textContent?.trim() || '')
@@ -112,8 +113,9 @@ const Tooltip = ({
 
     return (
         <SdkTooltip
-            // Always controlled, by `open` or by Tooltip's own state, so ui-sdk never sees `open` let go.
-            open={isOpen}
+            // Always controlled, by `open` or by Tooltip's own state, so ui-sdk never sees `open` let go;
+            // the layer keeps it shut while an agent's question is up.
+            open={layer.open}
             controller={controller}
             onOpenChange={layer.onOpenChange}
             onOpenChangeComplete={(next) => { if (!next) setMounted(false); }}
@@ -134,7 +136,7 @@ const Tooltip = ({
                     // A tooltip that is off has no trigger as far as ui-sdk knows, so an agent is not told of it.
                 })(disabled ? sdkProps : { ...sdkProps, ref: sdkRef })}
             />
-            {(mounted || isOpen) && (
+            {(mounted || layer.open) && (
                 <TooltipContent
                     {...layer.contentProps}
                     id={id}
