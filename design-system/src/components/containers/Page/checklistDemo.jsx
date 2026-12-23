@@ -5,6 +5,7 @@ import Page from './';
 import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { typeStyle } from '../../../storybook-docs/lib/type-style.js';
+import { AgentLabel } from '@/lib/agentLayer';
 
 /**
  * The checklist: setup or compliance steps in three layouts (a
@@ -307,7 +308,8 @@ export const CompactChecklist = ({
                         gap: 'var(--card-inline-sm)',
                     }}
                 >
-                    <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>{title}</span>
+                    {/* The card opens the checklist on a click, so an agent lists it by its title. */}
+                    <AgentLabel render={<span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>{title}</span>} />
                     <span
                         className="body-sm"
                         style={{
