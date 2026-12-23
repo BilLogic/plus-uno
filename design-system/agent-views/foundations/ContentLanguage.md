@@ -96,6 +96,7 @@ One way to write each thing, so every screen reads the same.
 | Capitalization | Sentence case everywhere | Open session notes |
 | Punctuation | No period in titles, buttons or labels. No exclamation marks in errors. | Reflection submitted |
 | Numbers | Digits in the UI. Spell out one to nine in a sentence. | 3 sessions left |
+| Part of a list | “Showing”, how many show, “of”, the total, then the noun in the plural; no period | Showing 3 of 7 tabs |
 | Dates | Shortest clear format. Add the year only in records. | Wed, Nov 13 |
 | Times | Local time, 12-hour with AM or PM, no time zone label | 3:30 PM |
 | Ranges | En dash, no spaces; write AM or PM once when shared | 3:30–4:15 PM |
