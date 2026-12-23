@@ -1,4 +1,4 @@
-import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { isComposing } from '@ui-sdk/core';
 
@@ -20,6 +20,8 @@ import { isComposing } from '@ui-sdk/core';
  *   top layer: the last one opened is on top, and Flags stay above them all. A floating Panel, a
  *   raised Sidebar and an in-place Modal are ui-sdk's `inline`: parts of the page on the
  *   `--layer-*` scale, under everything in the top layer. So is a surface given a `container`.
+ * - **Nothing else opens while an agent's question is up.** It waits, and opens once the question
+ *   is answered (`useHeldOpen`). Only a Flag, and what opens from it, shows at once.
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
  *   A question about a control in the open Modal is a step inside it
@@ -95,6 +97,50 @@ export function useOpenSurface(isOpen, node) {
 
 /** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page, other than the Panel `except`. */
 export const isAnythingOpen = (except) => count > 0 || [...openSurfaces].some(({ node }) => !except || node !== except);
+
+// The agent's question that is up: its panel, when the Modal it is asked in opened, and whether that Modal is in place.
+let question = null;
+const questionListeners = new Set();
+const setQuestion = (next) => {
+    question = next;
+    questionListeners.forEach((listener) => listener());
+};
+const onQuestion = (listener) => {
+    questionListeners.add(listener);
+    return () => questionListeners.delete(listener);
+};
+let openings = 0;
+
+/**
+ * Whether a surface is on screen. While an agent's question is up nothing else
+ * opens: it waits, and opens once the question is answered. What was already
+ * open under the question stays; what was over it waits too. What opens from the
+ * question itself or from a Flag never waits.
+ *
+ * @param {boolean} open what the caller asks for
+ * @param {{ owner?: Element | null, inline?: boolean }} [options] the control it opens from, and whether it is part of the page rather than in the top layer
+ * @returns {[boolean, React.MutableRefObject<number>]} whether to show it, and its place in the order things opened, for `useQuestion`
+ */
+export function useHeldOpen(open, { owner, inline = false } = {}) {
+    const asking = useSyncExternalStore(onQuestion, () => question, () => null);
+    const openedAt = useRef(0);
+    const isUnder = openedAt.current > 0 && (inline || (!asking?.inPlace && openedAt.current <= asking?.openedAt));
+    // A step hides the Modal's own content, so what opens from there is not part of the question.
+    const isFree = owner?.closest?.('.plus-flag-container') || (asking?.panel.contains(owner ?? null) && !owner.closest('[hidden]'));
+    const shown = open && (!asking || isUnder || Boolean(isFree));
+    if (!shown) openedAt.current = 0;
+    else if (!openedAt.current) openedAt.current = ++openings;
+    return [shown, openedAt];
+}
+
+/** Says that `panel` is asking an agent's question while `isAsking`. */
+export function useQuestion(isAsking, panel, openedAt, inPlace) {
+    useLayoutEffect(() => {
+        if (!isAsking || !panel) return undefined;
+        setQuestion({ panel, openedAt: openedAt.current, inPlace });
+        return () => setQuestion(null);
+    }, [isAsking, panel, openedAt, inPlace]);
+}
 
 let stepHost = null;
 
@@ -577,7 +623,7 @@ export function useResolvedElement(value) {
 
 /**
  * Shared floating layer hook for ui-sdk Popup, Tooltip, Spotlight, and later
- * movers. Returns `container`, `contentProps` for the ui-sdk content part, a
+ * movers. Returns `open` for the ui-sdk root (false while it waits for an agent's question), `container`, `contentProps` for the ui-sdk content part, a
  * guarded `onOpenChange`, and `onDismissAttempt` for a root that can be pinned.
  * `takesFocus={false}` is for a layer focus never enters, such as a Tooltip.
  */
@@ -590,9 +636,12 @@ export function useLayer({
     dismissible = true,
     takesFocus = true,
     flip = true,
-    open = false,
+    open: asksToOpen = false,
     onOpenChange,
 } = {}) {
+    const anchorElement = useResolvedElement(anchor);
+    const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
+    const [open] = useHeldOpen(asksToOpen, { owner: fromNode });
     const gap = useMemo(() => (open ? readScreenGap() : SCREEN_GAP), [open]);
     const ownOffset = useMemo(() => (open ? readPopupOffset() : POPUP_OFFSET), [open]);
     const sideOffset = askedOffset ?? ownOffset;
@@ -603,9 +652,6 @@ export function useLayer({
         setSurfaceNode(node);
     }, []);
 
-    const anchorElement = useResolvedElement(anchor);
-
-    const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const staysInContainer = useContext(OverlayContainerContext) !== undefined || Boolean(container);
     const bounded = useBoundedOverlay({ container, fromNode });
     const explicitContainer = container && typeof container === 'object' && 'current' in container
@@ -613,6 +659,13 @@ export function useLayer({
         : container;
     const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
 
+    // Opened from the Modal that now asks a question, it closes for good, as when focus leaves it. Anything else waits and comes back.
+    const wasShown = useRef(false);
+    useEffect(() => {
+        const isDropped = wasShown.current && asksToOpen && !open && dismissible && takesFocus && fromNode?.closest?.('.plus-modal-blanket');
+        wasShown.current = open;
+        if (isDropped) onOpenChange?.(false, changeDetails('focus-out'));
+    });
     useOpenSurface(open && takesFocus);
     const close = useRef(null);
     useEffect(() => {
@@ -697,6 +750,7 @@ export function useLayer({
     };
 
     return {
+        open,
         container: resolvedContainer,
         surfaceNode,
         contentProps,

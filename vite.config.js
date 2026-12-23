@@ -264,7 +264,7 @@ export default defineConfig({
                 const scale = box.width / await frame.evaluate(() => window.innerWidth);
                 await context.page.mouse.click(box.x + x * scale, box.y + y * scale);
                 // Off the frame, so the mouse hovers nothing in the next story.
-                await context.page.mouse.move(0, 0);
+                await context.page.mouse.move(-1, -1);
               }
             }
           },

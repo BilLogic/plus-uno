@@ -538,7 +538,7 @@ const Select = ({
         itemToLabel: textFor,
         // Given rows and no list part, ui-sdk draws a list of its own, and a read-only field has no list.
         items: readOnly ? undefined : toListItems(visible),
-        open: shown,
+        open: layer.open,
         onOpenChange: handleOpenChange,
         onValueChange: handleValueChange,
         onLoadMore: paging.loadMore,
@@ -561,7 +561,7 @@ const Select = ({
     };
 
     const surface = readOnly ? null : (
-        <OptionListSurface Content={parts.Content} layer={layer} open={shown}>
+        <OptionListSurface Content={parts.Content} layer={layer} open={layer.open}>
             <OptionList
                 ref={optionListRef}
                 parts={parts}

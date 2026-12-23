@@ -88,6 +88,7 @@ const Question = ({ title, text, tone, signal, onAnswered }) => {
                 secondaryButton={{ text: "Don't allow", onClick: () => answer(false) }}
                 primaryButton={{ text: 'Allow', appearance: tone, onClick: () => answer(true) }}
                 data-agent-hidden=""
+                data-agent-question="true"
             >
                 <WhenGone onGone={onGone}>{text}</WhenGone>
             </Modal>

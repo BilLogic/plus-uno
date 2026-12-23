@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import PropTypes from 'prop-types';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
-import { openOverlayCount, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
+import { openOverlayCount, useHeldOpen, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
@@ -470,7 +470,7 @@ const Frame = ({
 
     /* ------------------------------------------------------------- panel */
 
-    const panelShown = panelOpen && panelState !== 'none';
+    const [panelShown] = useHeldOpen(panelOpen && panelState !== 'none', { inline: true });
     const panelPeekShown = hasPanel && panelPeek && !panelOpen && panelPeeking;
 
     const cancelPanelLeave = useCallback(() => {

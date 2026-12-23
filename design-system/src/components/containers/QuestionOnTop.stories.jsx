@@ -1,0 +1,243 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { expect, waitFor, within } from 'storybook/test';
+import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Modal, PanelBody, PanelContainer, PanelOverlay, Popup, Spotlight, Tooltip } from '@/components';
+import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+
+/**
+ * While an agent's question is up, nothing else opens: it waits, and opens once
+ * the question is answered. So nothing covers the question or takes focus from it.
+ *
+ * All of it is placed over the middle of the window, where the question's title
+ * and buttons are. `OverlayOrder.stories.jsx` has what each closes on Escape.
+ */
+const OPENED_BY_CODE = ['Spotlight', 'popup', 'pinned popup', 'menu', 'tooltip', 'Panel'];
+
+const SURFACES = {
+    question: '[role="alertdialog"]',
+    Modal: '.question-modal',
+    'Modal in place': '.question-modal-in-place',
+    Spotlight: '.plus-spotlight',
+    popup: '.plus-popup:not(.question-pinned, .question-inner)',
+    'pinned popup': '.question-pinned',
+    menu: '[role="menu"]',
+    Panel: '.plus-panel-overlay',
+    'popup in the Modal': '.question-inner',
+    tooltip: '.question-tooltip',
+    'tooltip in the Flag': '.question-flag-tooltip',
+    Flag: '.plus-flag',
+};
+
+const SITES = ['Allen', 'Baker', 'Carver', 'Garfield', 'Lincoln', 'Madison', 'Roosevelt', 'Taft', 'Wilson'];
+const tall = <div style={{ width: '280px', height: '260px' }}>New here</div>;
+const long = 'Sessions you lead, and the ones you cover for someone else, are listed here with the newest first. '.repeat(6);
+
+let set;
+
+const Screen = () => {
+    const [open, setOpen] = useState({});
+    const target = useRef(null);
+    const change = (name) => (next) => setOpen((now) => ({ ...now, [name]: next }));
+    const is = (name) => Boolean(open[name]);
+    useEffect(() => { set = (name, next) => (name ? change(name)(next) : setOpen({})); }, []);
+    return (
+        <div style={{ position: 'relative', height: '100vh' }}>
+            <Tooltip text={long} open={is('tooltip')} placement="bottom" className="question-tooltip">
+                <span ref={target} style={{ position: 'fixed', top: '37%', left: '50%', width: '1px', height: '1px' }} />
+            </Tooltip>
+            <Popup anchor={target} placement="bottom" label="Session 12" open={is('popup')} onOpenChange={change('popup')}>{tall}</Popup>
+            <Popup anchor={target} placement="bottom" label="Session 13" rootClose={false} className="question-pinned" open={is('pinned popup')}>{tall}<Button>Open</Button></Popup>
+            <div style={{ position: 'fixed', top: 'calc(37% - 32px)', left: '50%', translate: '-50%' }}>
+                <DropdownMenu trigger={<Button>Menu</Button>} placement="bottom" open={is('menu')} onOpenChange={change('menu')}>
+                    {SITES.map((site) => <ButtonItem key={site}>{`Copy the session to ${site}`}</ButtonItem>)}
+                </DropdownMenu>
+            </div>
+            <Spotlight open={is('Spotlight')} onOpenChange={change('Spotlight')} target={target} headline="Your sessions">{tall}</Spotlight>
+            <Modal open={is('Modal')} onOpenChange={change('Modal')} width="4-col" title="Edit session" className="question-modal">
+                <Popup trigger={<Button>Details</Button>} placement="bottom" label="Session 14" rootClose={false} className="question-inner" open={is('popup in the Modal')}>{tall}</Popup>
+            </Modal>
+            <Modal inline open={is('Modal in place')} onOpenChange={change('Modal in place')} width="4-col" title="Edit session" className="question-modal-in-place">Notes</Modal>
+            <PanelOverlay open={is('Panel')} onOpenChange={change('Panel')} label="Session 12" width="100%"><PanelContainer><PanelBody><Button>Open</Button></PanelBody></PanelContainer></PanelOverlay>
+            <FlagGroup>
+                {is('Flag') && (
+                    <Flag title="Notes saved" autohide={false}>
+                        <Tooltip text="Opens the notes" open={is('tooltip in the Flag')} placement="bottom" className="question-flag-tooltip"><Button>Open</Button></Tooltip>
+                    </Flag>
+                )}
+            </FlagGroup>
+        </div>
+    );
+};
+
+const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]'));
+const centerOf = (el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return [left + width / 2, top + height / 2];
+};
+/** What is drawn on top at a point. An inert surface or a Tooltip is drawn but never hit, so both count for the length of the read. */
+const drawnAt = (point) => {
+    const inert = [...document.querySelectorAll('[inert]')];
+    const style = document.createElement('style');
+    style.textContent = '* { pointer-events: auto !important; }';
+    document.head.append(style);
+    inert.forEach((el) => el.removeAttribute('inert'));
+    try {
+        const hit = document.elementFromPoint(...point);
+        return Object.keys(SURFACES).find((name) => hit?.closest(SURFACES[name])) ?? hit?.className;
+    } finally {
+        inert.forEach((el) => el.setAttribute('inert', ''));
+        style.remove();
+    }
+};
+const covers = (el, [x, y]) => {
+    const box = el.getBoundingClientRect();
+    return x > box.left && x < box.right && y > box.top && y < box.bottom;
+};
+
+const frames = async (count) => { for (let i = 0; i < count; i += 1) await new Promise(requestAnimationFrame); };
+const settled = async () => {
+    await frames(3);
+    await waitFor(() => expect(document.getAnimations().filter((each) => each.playState === 'running')).toEqual([]));
+};
+const shows = (name, label) => waitFor(() => expect(Boolean(surfaceOf(name)), `${label}: ${name} opens`).toBe(true));
+
+let answers;
+const asking = new Set();
+const ask = async (label) => {
+    const abort = new AbortController();
+    asking.add(abort);
+    askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS' }, abort.signal).then((isAllowed) => answers.push(isAllowed));
+    await shows('question', label);
+};
+const open = async (names, label) => {
+    for (const name of names) {
+        set(name, true);
+        await shows(name, label);
+    }
+    await settled();
+};
+const button = (name) => within(surfaceOf('question')).getByRole('button', { name });
+/** The question is on top at its title and both buttons, and has the keyboard. `others` are open and at the same points. */
+const expectInCharge = async (label, others = []) => {
+    await settled();
+    for (const part of [within(surfaceOf('question')).getByRole('heading'), button("Don't allow"), button('Allow')]) {
+        const point = centerOf(part);
+        for (const name of others) expect(covers(surfaceOf(name), point), `${label}: ${name} is at ${part.textContent} too`).toBe(true);
+        expect(drawnAt(point), `${label}: on top at ${part.textContent}`).toBe('question');
+    }
+    expect(document.activeElement, `${label}: focus stays`).toBe(button("Don't allow"));
+    await pressKey('Tab');
+    expect(document.activeElement, `${label}: Tab goes on to Allow`).toBe(button('Allow'));
+    await pressKey('Tab');
+    expect(surfaceOf('question').contains(document.activeElement), `${label}: Tab stays in the question`).toBe(true);
+    button('Allow').focus();
+};
+/** One press answers the question and does nothing else. */
+const answerWith = async (key, label) => {
+    const before = answers.length;
+    await pressKey(key);
+    await waitFor(() => expect(answers.slice(before), `${label}: ${key} answers`).toEqual([key === 'Enter']));
+};
+const clear = async (label) => {
+    asking.forEach((abort) => abort.abort());
+    asking.clear();
+    set(null);
+    await waitFor(() => expect(Object.values(SURFACES).filter((selector) => document.querySelector(selector)), `${label}: cleared`).toEqual([]));
+};
+const row = async (label, check) => {
+    answers = [];
+    try { await check(label); } finally { await clear(label); }
+};
+
+const story = (play) => ({
+    render: () => <Screen />,
+    play: async () => { if (inTestRunner()) await withTestViewport(1200, 900, play); },
+});
+
+export default {
+    title: 'Components/Containers/Question on top',
+    tags: ['!dev', '!autodocs'],
+    parameters: { layout: 'fullscreen' },
+};
+
+/** Opened by code during the question, each waits, then opens. `inside` is the Modal that asks, if any. */
+const waits = (inside, key, names = OPENED_BY_CODE) => story(async () => {
+    for (const name of names) {
+        await row([...inside, 'question', name].join(', then '), async (label) => {
+            await open(inside, label);
+            await ask(label);
+            set(name, true);
+            await expectInCharge(label);
+            expect(surfaceOf(name), `${label}: ${name} waits`).toBeUndefined();
+            await answerWith(key, label);
+            await shows(name, label);
+        });
+    }
+});
+export const WaitsForAQuestion = waits([], 'Escape');
+export const WaitsForAStepInAModal = waits(['Modal'], 'Escape');
+export const WaitsForAStepInAModalInPlace = waits(['Modal in place'], 'Escape', [...OPENED_BY_CODE, 'Modal']);
+export const WaitsWhileEnterAnswers = waits(['Modal'], 'Enter', ['Spotlight', 'pinned popup']);
+
+/** Open before the question: one on the page stays under it; one over the Modal that asks goes, and comes back. A popup that closes when focus leaves it does so. */
+const wasOpen = (inside, names) => story(async () => {
+    for (const name of names) {
+        await row([...inside, name, 'question'].join(', then '), async (label) => {
+            await open([...inside, name], label);
+            await ask(label);
+            if (inside.length) await waitFor(() => expect(surfaceOf(name), `${label}: ${name} goes`).toBeUndefined());
+            await expectInCharge(label, inside.length || name === 'Panel' ? [] : [name]);
+            await answerWith('Escape', label);
+            await shows(name, label);
+        });
+    }
+});
+export const OpenBeforeAQuestion = wasOpen([], OPENED_BY_CODE);
+export const OpenBeforeAStepInAModal = wasOpen(['Modal'], ['Spotlight', 'popup', 'pinned popup', 'menu', 'tooltip', 'popup in the Modal']);
+export const OpenBeforeAStepInAModalInPlace = wasOpen(['Modal in place'], ['pinned popup', 'tooltip']);
+
+export const KeepsTheOrderAfterwards = story(async () => {
+    await row('a popup under the Modal that asks stays under it', async (label) => {
+        await open(['pinned popup', 'Modal'], label);
+        await ask(label);
+        await answerWith('Escape', label);
+        await settled();
+        const point = centerOf(surfaceOf('Modal'));
+        expect(covers(surfaceOf('pinned popup'), point), label).toBe(true);
+        expect(drawnAt(point), label).toBe('Modal');
+    });
+    await row('a second question inside the first', async (label) => {
+        await ask(label);
+        set('popup', true);
+        await ask(label);
+        await expectInCharge(label);
+        await answerWith('Escape', label);
+        await settled();
+        expect(surfaceOf('popup'), `${label}: the first still waits for its answer`).toBeUndefined();
+        expect(drawnAt(centerOf(button('Allow'))), label).toBe('question');
+        await answerWith('Escape', label);
+        await shows('popup', label);
+    });
+});
+
+export const WhatStaysAbove = story(async () => {
+    const isOnTop = (name, label) => expect(drawnAt(centerOf(surfaceOf(name))), `${label}: on top`).toBe(name);
+    await row('a Spotlight over an ordinary Modal, before and after a question', async (label) => {
+        await open(['Modal', 'Spotlight'], label);
+        isOnTop('Spotlight', label);
+        await ask(label);
+        await answerWith('Escape', label);
+        await shows('Spotlight', label);
+        await settled();
+        isOnTop('Spotlight', label);
+    });
+    await row('a Flag over a question, and a Tooltip on it', async (label) => {
+        await ask(label);
+        await open(['Flag'], label);
+        isOnTop('Flag', label);
+        await open(['tooltip in the Flag'], label);
+        isOnTop('tooltip in the Flag', label);
+        const dismiss = within(surfaceOf('Flag')).getByRole('button', { name: 'Dismiss flag' });
+        dismiss.focus();
+        expect(document.activeElement, `${label}: a person can go to it`).toBe(dismiss);
+    });
+});

@@ -957,7 +957,7 @@ const TagInput = ({
                 // What a form reset goes back to; a parent that controls the tags answers a reset itself.
                 defaultValue={isControlled ? undefined : startingTags.map(textOf)}
                 items={toListItems(listOptions)}
-                open={listOpen}
+                open={layer.open}
                 onOpenChange={layer.onOpenChange}
                 onValueChange={handleComboboxValueChange}
                 onHighlight={(val, details) => {
@@ -968,7 +968,7 @@ const TagInput = ({
                 container={layer.container}
             >
                 {agentAnchor}
-                <OptionListSurface Content={comboboxParts.Content} layer={layer} open={listOpen} data-agent-confirm={agentConfirm}>
+                <OptionListSurface Content={comboboxParts.Content} layer={layer} open={layer.open} data-agent-confirm={agentConfirm}>
                     <OptionList
                         ref={optionListRef}
                         parts={comboboxParts}

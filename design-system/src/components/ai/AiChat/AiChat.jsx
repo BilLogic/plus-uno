@@ -7,7 +7,7 @@ import {
     ScrollArea, ScrollAreaContent, ScrollAreaViewport, createScrollAreaController,
 } from '@ui-sdk/react/scroll-area';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { getOverlayPortalRoot, useSurfaceLayer } from '@/lib/overlay';
+import { getOverlayPortalRoot, useHeldOpen, useSurfaceLayer } from '@/lib/overlay';
 import {
     AiIcon,
     AiMessage,
@@ -250,9 +250,10 @@ ChatSurface.propTypes = { presentation: PropTypes.oneOf(['popup', 'panel', 'full
  * hands it back on close. The floating chat sits in flow and the page stays
  * usable; full screen is modal, in the portal root.
  */
-const ChatLayer = ({ open, onClose, presentation }) => {
+const ChatLayer = ({ open: asksToOpen, onClose, presentation }) => {
     const { title } = useAiChat();
     const fullscreen = presentation === 'fullscreen';
+    const [open] = useHeldOpen(asksToOpen, { inline: !fullscreen });
     const [node, setNode] = useState(null);
     // Escape inside is nobody else's; a let-go press still reaches the chat.
     useSurfaceLayer({ open, surface: node, onEscape: onClose });

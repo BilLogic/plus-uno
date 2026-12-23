@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
-import { useSurfaceLayer, getOverlayPortalRoot, useResolvedElement, openOverlayCount, changeDetails } from '@/lib/overlay';
+import { useHeldOpen, useSurfaceLayer, getOverlayPortalRoot, useResolvedElement, openOverlayCount, changeDetails } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import Heading from '../../text-and-data-display/Heading';
@@ -81,7 +81,7 @@ export const PanelOverlay = ({
 
     const resolved = useResolvedElement(container);
     const host = container == null ? getOverlayPortalRoot() : resolved;
-    const visible = open && Boolean(host);
+    const [visible] = useHeldOpen(open && Boolean(host), { owner: triggerRef?.current, inline: true });
 
     const [panelNode, setPanelNode] = useState(null);
     // A press outside leaves focus where it landed; every other close gives it back to the trigger.

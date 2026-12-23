@@ -6,7 +6,7 @@ import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_W
 import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep, useHeldOpen, useQuestion } from '@/lib/overlay';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -139,7 +139,7 @@ const Modal = ({
     ...dialogProps
 }) => {
     const reduced = useMotionReduced();
-    const isOpen = Boolean(open);
+    const [isOpen, openedAt] = useHeldOpen(Boolean(open), { inline: Boolean(inline) });
     // Read only while open, so a caller that resets it as it closes the Modal doesn't cut the exit short.
     const shownType = useRef(type);
     if (isOpen) shownType.current = type;
@@ -188,6 +188,7 @@ const Modal = ({
     useLayoutEffect(() => (inPlace && visible && blanketRef.current ? inertBehind(blanketRef.current) : undefined), [inPlace, visible]);
 
     const [step, answerStep] = useStep(visible && !isPicture, panelRef);
+    useQuestion(visible && Boolean(step || dialogProps['data-agent-question']), panelNode, openedAt, inPlace);
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
     const requestClose = (details) => onOpenChange?.(false, details);
     const closeOnEscape = (event) => {
