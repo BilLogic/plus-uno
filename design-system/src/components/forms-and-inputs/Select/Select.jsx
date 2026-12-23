@@ -146,10 +146,8 @@ const Select = ({
         setTyped(null);
         setRefusal(null);
     };
-    /** ui-sdk is done with the typed text. With `readTyped`, leaving the field still has to read it. */
-    const releaseTyped = (reason) => {
-        if (!readTyped || (ENDS_TYPING.has(reason) && !refusing.current)) endTyping();
-    };
+    // ui-sdk is done with the typed text when the list closes. With `readTyped`, leaving the field still has to read it.
+    const keepsTyped = (reason) => Boolean(readTyped) && (refusing.current || !ENDS_TYPING.has(reason));
     // An input method is still writing the word: a loader waits for the finished one.
     const [composing, setComposing] = useState(false);
     const [focused, setFocused] = useState(false);
@@ -167,7 +165,7 @@ const Select = ({
         enabled: live,
         onOpen: picked.beginStaging,
         onClose: (details) => {
-            releaseTyped(details?.reason);
+            if (!keepsTyped(details?.reason)) endTyping();
             picked.endStaging();
         },
     });
@@ -286,8 +284,10 @@ const Select = ({
             setRefusal(null);
             // Picks shown as text come back once the typed word is gone.
             setTyped(text || !picksAsText ? text : null);
-        } else {
-            releaseTyped(details.reason);
+        } else if (!keepsTyped(details.reason)) {
+            endTyping();
+        } else if (typed !== null) {
+            details.cancel();
         }
         setComposing(Boolean(details.composing));
     };
@@ -334,8 +334,7 @@ const Select = ({
             return;
         }
         if (onCreate) onCreate(text);
-        // A host can turn the typed text into its own option (a time picker
-        // reads "1430" as 2:30 PM), or refuse it with null.
+        // A host can turn the typed text into its own option, or refuse it with null.
         const option = createOption ? createOption(text) : { value: text, label: text };
         if (!option) return;
         if (!source.optionFor(option.value)) source.addCreated(option);

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { expectFieldDisabled, expectFieldFocused, expectFieldHovered, expectFieldInvalid, expectFieldReadOnly, fieldBox } from '@/storybook-docs/lib/field-states.js';
+import { Button } from '@/components';
 import TimePicker from './TimePicker';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { expectNoSilentClip, expectInsideWell, expectReachableByFocus } from '../../_internal/overflowPlays';
@@ -182,7 +183,7 @@ const TypedField = ({ onValueChange, ...props }) => {
     return (
         <div style={wrap}>
             <TimePicker aria-label="Reminder time" value={value} onValueChange={(next) => { onValueChange(next); setValue(next); }} {...props} />
-            <button type="button">Next</button>
+            <Button>Next</Button>
         </div>
     );
 };

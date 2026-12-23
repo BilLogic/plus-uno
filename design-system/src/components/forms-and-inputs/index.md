@@ -162,7 +162,7 @@ authored half, counted rather than assumed.
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |
 | [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
-| [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
+| [Select](Select/index.md) | 46 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Switch](Switch/index.md) | 19 | ✅ | ✅ | ✅ |
 | [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
