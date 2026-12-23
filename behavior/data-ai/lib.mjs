@@ -43,12 +43,14 @@ export const open = async () => {
         page.setDefaultTimeout(8000);
         page.noise = [];
         page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) page.noise.push(`${m.type()}: ${m.text()}`); });
+        page.on('response', (r) => { if (r.status() >= 400) page.noise.push(`http ${r.status()}: ${r.url().replace(/^http:..127[^/]*/, '')}`); });
         page.on('pageerror', (e) => page.noise.push(`pageerror: ${e.message}`));
         // Everything a live region says, in order.
         await ctx.addInitScript(() => {
             window.heard = [];
             const last = new WeakMap();
             const read = () => document.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]').forEach((el) => {
+                if (el.closest('[aria-hidden="true"], [inert]')) return;
                 const text = el.textContent.trim();
                 if (text === (last.get(el) ?? '')) return;
                 last.set(el, text);
@@ -111,4 +113,29 @@ export const failure = async (id, title, attempt, { tries = Number(process.env.T
     console.log(`${bad.length ? 'FAILS' : 'passes'}  ${id}  ${title}  (${bad.length} of ${tries})`);
     [...new Set(bad)].forEach((s) => console.log(`       ${s}`));
     process.exitCode = bad.length ? 1 : 0;
+};
+
+/** An agent's step on the one component of that type and label. */
+export const actOn = async (page, component, label, action, ...args) => {
+    const hits = (await snapshot(page)).filter((c) => c.component === component && (label === null || c.label === label));
+    if (hits.length !== 1) throw new Error(`${hits.length} components are ${component} "${label}"`);
+    return act(page, hits[0].ref, action, ...args);
+};
+
+/** A sweep: runs each probe on its own page and prints what it saw. `node sweeps/x.mjs [part of a name]` runs some. */
+export const sweep = (probes) => async () => {
+    const kit = await open();
+    const only = process.argv[2];
+    await Promise.all([0, 1, 2].map(async (lane) => {
+        for (const [name, run] of Object.entries(probes).filter(([n]) => !only || n.includes(only)).filter((_, i) => i % 3 === lane)) {
+            const pages = [];
+            const scene = async (...a) => { const p = await kit.scene(...a); pages.push(p); return p; };
+            let out;
+            try { out = JSON.stringify(await run(scene, kit)); } catch (e) { out = `THREW ${e.message.slice(0, 700)}`; }
+            const noise = [...new Set(pages.flatMap((p) => p.noise))].map((s) => `\n   ! ${s.slice(0, 300)}`).join('');
+            console.log(`## ${name}\n   ${out}${noise}`);
+            await Promise.all(pages.map((p) => p.context().close()));
+        }
+    }));
+    await kit.close();
 };

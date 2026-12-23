@@ -5,6 +5,10 @@ import '@/styles/main.scss';
 import * as C from '@/components';
 import * as D from '@/dataviz';
 import * as T from '@/components/text-and-data-display/Table';
+import * as sdkTree from '@ui-sdk/react/tree';
+import * as sdkTrigger from '@ui-sdk/react/trigger-menu';
+import * as sdkCheckbox from '@ui-sdk/react/checkbox';
+import * as sdkCarousel from '@ui-sdk/react/carousel';
 import { useAiChat } from '@/components/ai/AiChat/AiChat';
 import { startAgentBridge } from '@/lib/agentBridge';
 
@@ -14,9 +18,11 @@ startAgentBridge({ ask: C.askPerson, isPersonThere: () => window.personIsThere }
 
 window.log = [];
 const log = (...entry) => { window.log.push(entry); };
+// ui-sdk with nothing of ours on it, to tell whose cause a failure is.
+const sdk = { ...sdkTree, ...sdkTrigger, ...sdkCheckbox, ...sdkCarousel };
 let root;
-window.H = { React, C, D, T, useAiChat };
-/** `source` is `({ h, C, D, React, log }) => Component`. The scene's setters go on `window.scene`. */
+window.H = { React, C, D, T, sdk, useAiChat };
+/** `source` is `({ h, C, D, sdk, React, log }) => Component`. The scene's setters go on `window.scene`. */
 window.mount = (source, { strict = false } = {}) => {
     root?.unmount();
     document.getElementById('root').replaceChildren();
@@ -24,7 +30,7 @@ window.mount = (source, { strict = false } = {}) => {
     window.scene = {};
     // eslint-disable-next-line no-new-func
     const make = new Function(`return (${source})`)();
-    const Scene = make({ h: React.createElement, C, D, T, React, log, useAiChat, ...React });
+    const Scene = make({ h: React.createElement, C, D, T, sdk, React, log, useAiChat, ...React });
     root = createRoot(document.getElementById('root'));
     const element = React.createElement(Scene);
     root.render(strict ? React.createElement(React.StrictMode, null, element) : element);
