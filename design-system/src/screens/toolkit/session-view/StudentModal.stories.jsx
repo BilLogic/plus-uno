@@ -63,6 +63,7 @@ export const RULES = [
     'Your past notes shows only the tutor’s own earlier notes, newest first, and blank ones do not count. It opens to the latest 3, and Show all opens the rest in place.',
     'Goals shows Effort and Progress, each with this week’s goal and a bullet chart of the weeks so far (the same history as a table for screen readers), and, for a student prompted for one, the strategy or "No strategy set yet". Before the first goal check-in it shows its empty state.',
     'Start goal check-in, or Edit goals once the student is Checked, switches this Modal to the goal check-in (its own Part).',
+    'While the goal check-in is open the Blanket is opaque and covers the page, because the tutor shares that view with the student. It comes with the check-in’s first step and stays until the tutor leaves. Every other view keeps the usual Blanket.',
 ];
 
 const DEFAULT_PROPS = {

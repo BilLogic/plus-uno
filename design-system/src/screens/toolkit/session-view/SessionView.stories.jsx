@@ -699,7 +699,8 @@ export const GoalCheckinReview = {
 /**
  * Goal check-in, update: Start goal check-in switches Iris's pop-up to the
  * check-in in the same Modal, named "Iris C.": the share message, the steps
- * Progress, Effort and Strategy, and her progress goal with last week.
+ * Progress, Effort and Strategy, and her progress goal with last week. The
+ * page behind is covered, so no classmate's name shows on a shared screen.
  */
 export const GoalCheckinUpdate = {
     name: 'Goal check-in: update',
