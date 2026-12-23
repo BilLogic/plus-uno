@@ -33,48 +33,34 @@ ChartCard.propTypes = {
     children: PropTypes.node.isRequired,
 };
 
-// The goal answers in their order on the form.
+// The goal answers in their order on the form, each with one fixed color, so a
+// color always means the same answer, whatever the counts.
+const { STATUS } = chartPalette;
 const GOAL_LEVELS = [
-    { key: 'ahead', label: 'Ahead of goal' },
-    { key: 'onTrack', label: 'On track' },
-    { key: 'needsSupport', label: 'Needs support' },
+    { key: 'ahead', label: 'Ahead of goal', color: STATUS.successBold },
+    { key: 'onTrack', label: 'On track', color: STATUS.success },
+    { key: 'needsSupport', label: 'Needs support', color: STATUS.warning },
 ];
-
-// Teal tones by size: the biggest count draws darkest and equal counts share
-// one tone, so a tone always means a size.
-const toneBySize = (items, value) => {
-    const sizes = [...new Set(items.map(value))].sort((a, b) => b - a);
-    return items.map((item) => ({
-        ...item,
-        color: chartPalette.sequentialTone(sizes.indexOf(value(item)), sizes.length, 'teal'),
-    }));
-};
 
 // Goal progress: one stacked bar of the answers in form order on the Core
 // stacked bar chart, with no axes and a legend that carries the counts.
-const GoalProgressBar = ({ goals, range }) => {
-    const levels = toneBySize(
-        GOAL_LEVELS.map((level) => ({ ...level, count: goals[level.key] })),
-        (level) => level.count,
-    );
-    return (
-        <StackedBarChart
-            height={CHART_BAR_HEIGHT}
-            horizontal
-            showAxes={false}
-            showLegend
-            dates={[range]}
-            data={[{
-                segments: levels.map((level) => ({
-                    name: level.label,
-                    value: level.count,
-                    height: String(level.count),
-                    color: level.color,
-                })),
-            }]}
-        />
-    );
-};
+const GoalProgressBar = ({ goals, range }) => (
+    <StackedBarChart
+        height={CHART_BAR_HEIGHT}
+        horizontal
+        showAxes={false}
+        showLegend
+        dates={[range]}
+        data={[{
+            segments: GOAL_LEVELS.map((level) => ({
+                name: level.label,
+                value: goals[level.key],
+                height: String(goals[level.key]),
+                color: level.color,
+            })),
+        }]}
+    />
+);
 
 GoalProgressBar.propTypes = {
     goals: PropTypes.shape({ ahead: PropTypes.number, onTrack: PropTypes.number, needsSupport: PropTypes.number }).isRequired,

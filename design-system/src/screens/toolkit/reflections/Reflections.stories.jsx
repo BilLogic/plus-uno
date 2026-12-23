@@ -195,10 +195,13 @@ const expectTrackThickBars = async (group) => {
     for (const box of barBoxes(group)) await expect(Math.round(box.height)).toBe(track);
 };
 
+/** Each goal answer's fixed color, in form order, whatever the counts. */
+const GOAL_COLORS = ['var(--chart-success-bold)', 'var(--chart-success)', 'var(--chart-warning)'];
+
 /**
  * Goal progress as the Charts part draws it: one bar of the answers in form
  * order, no axes, and a legend that carries the counts, its swatches in the
- * segments' tones. Returns the tones, in form order.
+ * segments' colors. Returns the colors, in form order.
  */
 const expectGoalProgress = async (canvas, legend) => {
     const goals = await drawnChart(canvas, 'Goal progress');
@@ -281,9 +284,8 @@ export const Owed = {
             await expect(chart(canvas, title)).toBeInTheDocument();
         }
         await expectQuietRatings(canvas, 'Tue, Nov 10', 'Tue, Nov 17', 5);
-        const [ahead, onTrack, needsSupport] = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 4', 'Needs support 4']);
-        await expect(onTrack).toBe(needsSupport);
-        await expect(ahead).not.toBe(onTrack);
+        const goalColors = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 4', 'Needs support 4']);
+        await expect(goalColors).toEqual(GOAL_COLORS);
         await expect(canvas.getByText('11 answers across 5 reflections')).toBeInTheDocument();
         const [iris, wren] = await expectStudentsWhoNeedSupport(canvas, ['Iris Calloway', 'Wren Haddad'], ['3 of 3', '1 of 3']);
         if (iris) await expect(iris).not.toBe(wren);
@@ -339,8 +341,8 @@ export const Submitted = {
         await expect(canvas.getByText('Nov 9 to Nov 17')).toBeInTheDocument();
         await expect(canvas.getByText('12 answers across 6 reflections')).toBeInTheDocument();
         await expectQuietRatings(canvas, 'Mon, Nov 9', 'Tue, Nov 17', 6);
-        const [ahead, onTrack, needsSupport] = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 5', 'Needs support 4']);
-        await expect(new Set([ahead, onTrack, needsSupport]).size).toBe(3);
+        const goalColors = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 5', 'Needs support 4']);
+        await expect(goalColors).toEqual(GOAL_COLORS);
         await expectStudentsWhoNeedSupport(canvas, ['Iris Calloway', 'Wren Haddad'], ['3 of 3', '1 of 3']);
 
         const rows = bodyRows(canvas);
