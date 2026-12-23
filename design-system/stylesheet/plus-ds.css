@@ -6037,10 +6037,6 @@
   }
   .plus-breadcrumb .plus-breadcrumb-item.plus-breadcrumb-plain {
     color: var(--ds-text-subtlest);
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   /*
    * Button group: a plain row of spaced Button children. The group paints
