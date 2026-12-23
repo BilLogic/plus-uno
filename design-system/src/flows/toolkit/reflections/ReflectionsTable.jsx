@@ -70,7 +70,7 @@ const tableRow = (row, onOpen) => {
             {
                 key: statusRank(row),
                 content: (
-                    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-sm)', verticalAlign: 'top' }}>
                         {row.owed ? (
                             <StatusTag appearance={row.due === 'Overdue' ? 'danger' : 'warning'}>{row.due}</StatusTag>
                         ) : (
