@@ -60657,7 +60657,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -60855,7 +60854,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61160,7 +61158,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61736,7 +61733,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61930,7 +61926,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -71507,8 +71502,7 @@
 				"StepStage",
 				"Switch",
 				"TextArea",
-				"Tile",
-				"Tooltip"
+				"Tile"
 			],
 			"patterns": [
 				"Forms",
@@ -71675,7 +71669,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`, `Tooltip`\n"
+					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`\n"
 				]
 			}
 		},
