@@ -168,7 +168,7 @@ spoken out loud.
 **The component page template.** Every component page has the same four faces, in this order:
 
 - **Examples:** one story per appearance, state and size, each as a `ComponentExample` (an h3 and a one-line description over the live canvas), then the interactive playground.
-- **Code:** generated. The import line (from the `@/components` barrel, `@/components`) and the props table, read from the component's generated file, so neither is authored. A container page adds its Slots table between them.
+- **Code:** generated. The import line (from the `@/components` barrel) and the props table, read from the component's generated file, so neither is authored. A container page adds its Slots table between them.
 - **Usage:** the Usage spine below, with parts (anatomy and tokens) and content guidelines after its Usage section.
 - **Harness:** generated. The component's generated file, byte for byte — what agents read, with a raw-text view, Copy, and a "Report a problem" link that opens a GitHub issue. Author nothing for it: the page and the source are its inputs.
 

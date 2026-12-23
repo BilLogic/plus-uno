@@ -289,6 +289,17 @@ body,
     display: inline !important;
 }
 
+/* A name in a table stays whole: the table scrolls in its box instead of breaking "className" in three. */
+.sbdocs .sb-ds-agent-view__table :not(pre) > code {
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 767px) {
+    .sbdocs .sb-ds-doc-table-wrap :not(pre) > code {
+        overflow-wrap: break-word;
+    }
+}
+
 /* A wide block (a swatch row, a table) scrolls inside its own box. */
 .sbdocs .sb-docs-scroll {
     position: relative;

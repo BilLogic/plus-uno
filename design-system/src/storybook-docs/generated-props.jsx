@@ -1,10 +1,9 @@
 /**
  * The generated file of a component, and the props table read from it.
  *
- * Storybook's own props table needs a docgen package that Storybook 11 no longer
- * brings with it. Without one it knows only the props a story writes `argTypes`
- * for: it calls every other prop `any`, marks it required, and gives it no
- * description. The generated file has all of that already, read from the
+ * Storybook 11 reads a component's TypeScript types, not its propTypes, and these
+ * components have no types: its own table calls most props `any`, marks them required
+ * and gives no description. The generated file has all of that, read from the
  * component's propTypes, and it is what agents read, so the page shows that table.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
