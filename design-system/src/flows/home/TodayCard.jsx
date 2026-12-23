@@ -115,6 +115,12 @@ const TodayCard = ({
 
     const activeSession = (session.sessions && session.sessions.find((s) => s.id === activeSelectedId)) || session;
 
+    // Every action says which session it means: the one the card shows, with the day's own fields where it has none.
+    const { sessions: _sessions, days: _days, ...shownSession } = { ...session, ...activeSession };
+    const openSession = () => onOpenSession?.(shownSession);
+    const joinZoom = () => onJoinZoom?.(shownSession);
+    const backToSession = () => onBackToSession?.(shownSession);
+
     const handleSessionClick = (sess) => {
         if (!isControlled) {
             setInternalSelectedId(sess.id);
@@ -267,8 +273,6 @@ const TodayCard = ({
         state = 'today-canceled';
     } else if (session.isFreeDay) {
         state = 'free-day';
-    } else if (session.sessions && session.sessions.length > 1) {
-        state = 'two-sessions';
     } else if (nowMinutes >= endMinutes) {
         state = 'ended';
     } else if (nowMinutes > startMinutes) {
@@ -306,7 +310,7 @@ const TodayCard = ({
             iconName = 'calendar-days';
             countdown = activeSession.countdown || `in ${diffStartMin} min`;
             actions = [
-                { id: 'open', text: 'Open session', appearance: 'primary', onClick: onOpenSession },
+                { id: 'open', text: 'Open session', appearance: 'primary', onClick: openSession },
             ];
             showNowMarker = true;
             break;
@@ -316,8 +320,8 @@ const TodayCard = ({
             iconName = 'calendar-days';
             countdown = activeSession.countdown || `in ${diffStartMin} min`;
             actions = [
-                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
-                { id: 'zoom', text: 'Join Zoom', appearance: 'primary', onClick: onJoinZoom },
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: openSession },
+                { id: 'zoom', text: 'Join Zoom', appearance: 'primary', onClick: joinZoom },
             ];
             showNowMarker = true;
             break;
@@ -327,8 +331,8 @@ const TodayCard = ({
             iconName = 'circle-dot';
             countdown = activeSession.countdown || 'Starting now';
             actions = [
-                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
-                { id: 'zoom', text: 'Join Zoom', appearance: 'primary', onClick: onJoinZoom },
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: openSession },
+                { id: 'zoom', text: 'Join Zoom', appearance: 'primary', onClick: joinZoom },
             ];
             showNowMarker = true;
             break;
@@ -338,8 +342,8 @@ const TodayCard = ({
             iconName = 'circle-dot';
             countdown = activeSession.countdown || `${diffEndMin} min left`;
             actions = [
-                { id: 'back', text: 'Back to the session', appearance: 'primary', onClick: onBackToSession },
-                { id: 'zoom', text: 'Join Zoom', appearance: 'default', onClick: onJoinZoom },
+                { id: 'back', text: 'Back to the session', appearance: 'primary', onClick: backToSession },
+                { id: 'zoom', text: 'Join Zoom', appearance: 'default', onClick: joinZoom },
             ];
             showNowMarker = true;
             break;
@@ -349,8 +353,8 @@ const TodayCard = ({
             iconName = 'clock';
             countdown = activeSession.countdown || `${diffEndMin} min left`;
             actions = [
-                { id: 'back', text: 'Back to the session', appearance: 'primary', onClick: onBackToSession },
-                { id: 'zoom', text: 'Join Zoom', appearance: 'default', onClick: onJoinZoom },
+                { id: 'back', text: 'Back to the session', appearance: 'primary', onClick: backToSession },
+                { id: 'zoom', text: 'Join Zoom', appearance: 'default', onClick: joinZoom },
             ];
             showNowMarker = true;
             break;
@@ -360,17 +364,7 @@ const TodayCard = ({
             iconName = 'calendar-days';
             countdown = 'Done for today';
             actions = [
-                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
-            ];
-            showNowMarker = true;
-            break;
-
-        case 'two-sessions':
-            label = 'Next session';
-            iconName = 'calendar-days';
-            countdown = activeSession.countdown || `in ${diffStartMin} min`;
-            actions = [
-                { id: 'open', text: 'Open session', appearance: 'primary', onClick: onOpenSession },
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: openSession },
             ];
             showNowMarker = true;
             break;
@@ -380,7 +374,7 @@ const TodayCard = ({
             iconName = 'calendar-days';
             countdown = session.countdown || 'in 4 days';
             actions = [
-                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: openSession },
             ];
             showNowMarker = false;
             break;
@@ -390,7 +384,7 @@ const TodayCard = ({
             iconName = 'calendar-days';
             countdown = session.countdown || 'tomorrow';
             actions = [
-                { id: 'open', text: 'Open session', appearance: 'default', onClick: onOpenSession },
+                { id: 'open', text: 'Open session', appearance: 'default', onClick: openSession },
             ];
             showNowMarker = false;
             break;
@@ -964,11 +958,11 @@ TodayCard.propTypes = {
     showNextDays: PropTypes.bool,
     /** Fixed reference time string (ISO) or Date. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
-    /** Called when Back to the session is selected while a session is live. */
+    /** Called with the session shown when Back to the session is selected while it is live. */
     onBackToSession: PropTypes.func,
-    /** Called when Join Zoom is selected. */
+    /** Called with the session shown when Join Zoom is selected. */
     onJoinZoom: PropTypes.func,
-    /** Called when Open session is selected. */
+    /** Called with the session shown when Open session is selected: on a day with several, the one picked on the timeline. */
     onOpenSession: PropTypes.func,
     /** Called when a session pill is selected on a multi-session day. */
     onSelectSession: PropTypes.func,

@@ -12,7 +12,7 @@ As a tutor, I want to see when my next session starts and review my student grou
 
 ## Steps
 
-1. Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days.
+1. Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days. Anything taken, signed up for, or called off in Sessions shows here too; with two sessions today, pick one on the timeline to see it.
    - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** Today card

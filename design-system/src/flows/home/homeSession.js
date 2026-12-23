@@ -1,0 +1,95 @@
+import { hoursOf, SHORT_WEEKDAYS, addDays, dateOf, dayOf } from '../toolkit/sessions/slotDates.js';
+import { formatRowTime, formatTime, pad } from '../shared/sessionTimes.js';
+import { deriveDateLine, toDate } from './fixtures.js';
+
+/** Home's days: today, then the next four school days. */
+const DAYS_SHOWN = 5;
+
+/** "15:30" from hours on a 24-hour clock, 15.5. */
+const clockOf = (hours) => `${pad(Math.floor(hours))}:${pad(Math.round((hours % 1) * 60))}`;
+
+/** A row's teacher, from its teacher and period: "Ms. Whitaker, period 8". */
+const teacherOf = (row) => row.period.split(',')[0];
+
+/** A teacher as a day's tile names them: "Whitaker". */
+const surnameOf = (row) => teacherOf(row).replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.)\s*/, '');
+
+/** A Schedule row as Home's card shows it, under the same id. */
+const cardOf = (row) => ({
+    id: row.id,
+    school: row.school,
+    teacher: teacherOf(row),
+    date: row.day,
+    dateLabel: deriveDateLine(dateOf(row.day)),
+    time: formatRowTime(row),
+    startTime: row.start,
+    endTime: clockOf(hoursOf(row.time)[1]),
+});
+
+/** Today and the school days after it. */
+const daysFrom = (today) => {
+    const days = [today];
+    for (let day = addDays(today, 1); days.length < DAYS_SHOWN; day = addDays(day, 1)) {
+        if (dateOf(day).getDay() % 6 !== 0) days.push(day);
+    }
+    return days;
+};
+
+/**
+ * Home's session and Next 5 days at `now`, read from the tutor's own
+ * sessions as Sessions holds them (`useSessionsSession`): `mine`, with what
+ * was taken and signed up for, and `callOffs`. Nothing is kept here, so Home
+ * says what Sessions says. The shape is the `session` Home and its Today card
+ * take: today's session, or each of them in `sessions` with the first not
+ * over selected; with none today, the next one.
+ */
+export const homeSessionOf = ({ mine, callOffs = {} }, now) => {
+    const at = toDate(now);
+    const today = dayOf(at);
+    // The ranges overlap, so a session is in several.
+    const rows = [...new Map(Object.values(mine).flat().flatMap((week) => week.rows).map((row) => [row.id, row])).values()]
+        .sort((a, b) => `${a.day} ${a.start}`.localeCompare(`${b.day} ${b.start}`));
+    const isOn = (row) => !row.canceled && !callOffs[row.id];
+    const rowsOn = (day) => rows.filter((row) => (row.allDay?.days ?? [row.day]).includes(day));
+
+    const days = daysFrom(today).map((day) => {
+        const isToday = day === today;
+        const tile = { day: `${SHORT_WEEKDAYS[dateOf(day).getDay()]} ${dateOf(day).getDate()}`, ...(isToday && { isToday }) };
+        const here = rowsOn(day);
+        const on = here.filter(isOn);
+        if (on.length) {
+            return {
+                ...tile,
+                time: `${formatTime(on[0].start)}${on.length > 1 ? ` +${on.length - 1}` : ''}`,
+                status: isToday ? 'Today' : surnameOf(on[0]),
+            };
+        }
+        const [off] = here;
+        if (!off) return { ...tile, time: '—', status: 'Free', isFree: true };
+        if (off.time === 'All day') return { ...tile, time: 'Break', status: 'Break' };
+        return { ...tile, time: formatTime(off.start), status: off.canceled ? 'Canceled' : 'Called off', isCanceled: true };
+    });
+
+    const todays = rows.filter((row) => row.day === today && isOn(row)).map(cardOf);
+    if (todays.length) {
+        const nowClock = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+        const shown = todays.find((s) => s.endTime > nowClock) ?? todays.at(-1);
+        return {
+            ...shown,
+            ...(todays.length > 1 && { sessions: todays.map((s) => (s === shown ? { ...s, isSelected: true } : s)) }),
+            days,
+        };
+    }
+
+    const next = rows.find((row) => row.day > today && isOn(row));
+    if (!next) return { isSemesterOver: true, dateLabel: deriveDateLine(at), countdown: 'No session', days };
+    const daysAway = Math.round((dateOf(next.day) - dateOf(today)) / 86400000);
+    return {
+        ...cardOf(next),
+        ...(days[0].isCanceled ? { isTodayCanceled: true } : { isFreeDay: true }),
+        countdown: daysAway === 1 ? 'tomorrow' : `in ${daysAway} days`,
+        days,
+    };
+};
+
+export default homeSessionOf;

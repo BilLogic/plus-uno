@@ -1804,6 +1804,32 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(within(nav()).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-current', 'page');
         });
 
+        it('with two sessions at one school, Home opens the one it shows, and the switcher lists both', async () => {
+            const user = userEvent.setup();
+            const onOpenSession = vi.fn();
+            const onJoinZoom = vi.fn();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} sessionsState="twoToday" now="2026-11-19T13:30:00" onOpenSession={onOpenSession} onJoinZoom={onJoinZoom} />);
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            const alvarez = expect.objectContaining({ id: 'lincoln-middle-alvarez-nov-19' });
+
+            await user.click(screen.getByRole('button', { name: 'Join Zoom' }));
+            expect(onJoinZoom).toHaveBeenCalledExactlyOnceWith(alvarez);
+            await user.click(screen.getByRole('button', { name: 'Open session' }));
+            await getReady();
+            expect(onOpenSession).toHaveBeenCalledExactlyOnceWith(alvarez);
+            await user.click(within(nav()).getByRole('button', { name: 'Switch session: Alvarez · 1:40 PM' }));
+            expect(await screen.findByRole('menuitem', { name: 'Ms. Whitaker · 3:30 PM' })).toBeInTheDocument();
+        });
+
+        it('Back to the session opens the live session Home shows', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} sessionsState="twoToday" now="2026-11-19T14:00:00" />);
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            await user.click(screen.getByRole('button', { name: 'Back to the session' }));
+            await getReady();
+            expect(within(nav()).getByRole('button', { name: 'Switch session: Alvarez · 1:40 PM' })).toBeInTheDocument();
+        });
+
         it('a session tab opens its session; what the tutor did stays when they leave and come back, and Log out resets it', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} />);

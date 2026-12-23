@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, userEvent } from 'storybook/test';
 
 import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
@@ -32,14 +32,16 @@ export const ANATOMY = [
     { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'One bar per session; the selected one is filled, a finished one is muted', side: 'start', at: 'middle' },
     { label: 'Next 5 days card', selector: '[data-testid="next-5-days"]', component: 'Card', description: 'Raised card with its title inside', side: 'top', at: 'end', holds: true },
     { label: 'Title', selector: '[data-testid="next-5-days"] h2', component: 'Heading', description: '"Next 5 days"', side: 'end', at: 'start' },
-    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over a tile: the time and teacher, or Free, Canceled or Break; today is marked', side: 'end', at: 'middle' },
+    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over a tile: the time and teacher, or Free, Canceled, Called off or Break; today is marked', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
     'The countdown reads in minutes, then Starting now, then minutes left while live, then Done for today.',
     'One primary action at a time: Open session, then Join Zoom, then Back to the session (Common actions pattern).',
     'The day timeline shows on every session day from 8 AM to 5 PM, with hour labels centered on their ticks and no overlapping labels or lines.',
-    'On a multi-session day, the timeline pills are selectable, name the teacher rather than the period number, and the card text follows the selected pill.',
+    'On a multi-session day, the timeline pills are selectable, name the teacher rather than the period number, and the whole card follows the selected pill: its text, its countdown or ended state, and the session its actions open.',
+    'Next 5 days reads the same sessions as Sessions: one taken or signed up for shows its time and teacher, and one the tutor called off reads "Called off".',
+    'When sessions fail to load, the message stays until they have loaded. Try again shows nothing as loaded before then.',
 ];
 
 const renderPage = () => (
@@ -224,6 +226,45 @@ export const TwoSessionsToday = {
         await expect(pill).toHaveFocus();
         await expect(getComputedStyle(pill).zIndex, 'focused pill').toBe('1');
         await expect(getComputedStyle(canvas.getByRole('button', { name: 'Whitaker' })).zIndex, 'the other pill').toBe('auto');
+    },
+};
+
+/** The earlier of two sessions, once it is over: it reads as a single ended session does, and the later one still counts down. */
+export const TestEarlierSessionEnded = {
+    ...TwoSessionsToday,
+    tags: ['!dev'],
+    name: 'Test: the earlier of two sessions has ended',
+    play: async ({ canvas, args }) => {
+        await userEvent.click(canvas.getByRole('button', { name: 'Alvarez' }));
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Session ended' })).toBeInTheDocument();
+        await expect(canvas.getByTestId('countdown')).toHaveTextContent(/^Done for today$/);
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await expect(args.onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'lincoln-middle-alvarez-nov-19' }));
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Whitaker' }));
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Next session' })).toBeInTheDocument();
+        await expect(canvas.getByTestId('countdown')).toHaveTextContent(/^in 35 min$/);
+    },
+};
+
+/** The earlier of two sessions, under way: it reads as a single live session does, and each action names it. */
+export const TestEarlierSessionLive = {
+    ...TwoSessionsToday,
+    tags: ['!dev'],
+    name: 'Test: the earlier of two sessions is live',
+    args: {
+        ...TwoSessionsToday.args,
+        now: '2026-11-19T14:00:00',
+    },
+    play: async ({ canvas, args }) => {
+        await userEvent.click(canvas.getByRole('button', { name: 'Alvarez' }));
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Live now' })).toBeInTheDocument();
+        await expect(canvas.getByTestId('countdown')).toHaveTextContent(/^40 min left$/);
+        const alvarez = expect.objectContaining({ id: 'lincoln-middle-alvarez-nov-19' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Join Zoom' }));
+        await expect(args.onJoinZoom).toHaveBeenLastCalledWith(alvarez);
+        await userEvent.click(canvas.getByRole('button', { name: 'Back to the session' }));
+        await expect(args.onBackToSession).toHaveBeenLastCalledWith(alvarez);
     },
 };
 

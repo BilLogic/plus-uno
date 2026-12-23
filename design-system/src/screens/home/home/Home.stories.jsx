@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
@@ -48,6 +48,23 @@ const expectNext5DaysTitleStyle = async (canvas) => {
     const peerStyle = window.getComputedStyle(peer);
     await expect(nextStyle.fontSize).toBe(peerStyle.fontSize);
     await expect(nextStyle.fontWeight).toBe(peerStyle.fontWeight);
+};
+
+/**
+ * Home with a host that loads its sessions again on Try again, as an app
+ * does. Each press takes the next of `outcomes`; `whileLoading` is the status
+ * the host gives until the reply is in.
+ */
+const HomeThatRetries = ({ outcomes = ['ready'], whileLoading = 'loading', onRetry, sessionsStatus, ...props }) => {
+    const [status, setStatus] = useState(sessionsStatus);
+    const [left, setLeft] = useState(outcomes);
+    const retry = (part) => {
+        onRetry?.(part);
+        setStatus(whileLoading);
+        setLeft(left.slice(1));
+        setTimeout(() => setStatus(left[0]), 300);
+    };
+    return <HomePage {...props} sessionsStatus={status} onRetry={retry} />;
 };
 
 /**
@@ -242,6 +259,7 @@ export const TutorError = {
     args: {
         sessionsStatus: 'error',
     },
+    render: (args) => <HomeThatRetries {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
@@ -297,7 +315,7 @@ export const TutorError = {
 };
 
 /**
- * Test story: Try again on a failed session card reloads the card in-memory.
+ * Test story: Try again on a failed session card loads the card.
  */
 export const TestTryAgainLoadsCard = {
     tags: ['!dev'],
@@ -311,6 +329,7 @@ export const TestTryAgainLoadsCard = {
         sessionsStatus: 'error',
         onRetry: fn(),
     },
+    render: (args) => <HomeThatRetries {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
 
@@ -333,6 +352,41 @@ export const TestTryAgainLoadsCard = {
 
         // onRetry callback was called
         await expect(args.onRetry).toHaveBeenCalled();
+    },
+};
+
+/** Test story: Try again keeps the message until the sessions are in: while it waits, after a second failure, and until the one that loads. */
+export const TestTryAgainFailsAgain = {
+    tags: ['!dev'],
+    name: 'Test › Try again that fails keeps the message',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
+    args: {
+        sessionsStatus: 'error',
+        onRetry: fn(),
+    },
+    render: (args) => <HomeThatRetries {...args} outcomes={['error', 'ready']} whileLoading="error" />,
+    play: async ({ canvasElement, args }) => {
+        const card = within(within(canvasElement).getByTestId('next-session-card'));
+        const expectNotLoaded = async () => {
+            await expect(card.getByText("Sessions didn't load.")).toBeInTheDocument();
+            await expect(card.queryByTestId('countdown')).toBeNull();
+            await expect(card.queryByRole('button', { name: 'Open session' })).toBeNull();
+        };
+
+        await userEvent.click(card.getByRole('button', { name: 'Try again' }));
+        await expectNotLoaded();
+        await new Promise((resolve) => { setTimeout(resolve, 500); });
+        await expectNotLoaded();
+
+        await userEvent.click(card.getByRole('button', { name: 'Try again' }));
+        await expectNotLoaded();
+        await expect(await card.findByRole('button', { name: 'Open session' })).toBeInTheDocument();
+        await expect(card.getByTestId('countdown')).toHaveTextContent('in 35 min');
+        await expect(args.onRetry).toHaveBeenCalledTimes(2);
     },
 };
 
@@ -766,6 +820,7 @@ export const LeadError = {
         asOf: LEAD_AS_OF,
         lessonsLeft: 0,
     },
+    render: (args) => <HomeThatRetries {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
