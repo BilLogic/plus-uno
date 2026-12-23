@@ -265,8 +265,8 @@ describe('FeedbackPageBody', () => {
                 expect.stringMatching(/^Greet each student by name when they join\.2 of 7 sessionsAI/),
             ]);
             expect(within(group('Doing well')).getAllByRole('button').map((b) => b.textContent)).toEqual([
-                expect.stringMatching(/^You asked students to explain their steps\.\s*SRSam R\./),
-                expect.stringMatching(/^You checked in with every student within 5 minutes\.\s*SRSam R\./),
+                expect.stringMatching(/^You asked students to explain their steps\.\s*SSam R\./),
+                expect.stringMatching(/^You checked in with every student within 5 minutes\.\s*SSam R\./),
             ]);
         });
 
