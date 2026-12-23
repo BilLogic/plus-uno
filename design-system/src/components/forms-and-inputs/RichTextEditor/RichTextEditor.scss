@@ -82,15 +82,11 @@
     gap: var(--stack-sm);
 }
 
+// Read-only and disabled both disable the toolbar's buttons, which draw their
+// own disabled colors, so the toolbar never fades.
 .plus-rich-text-editor-readonly .plus-rich-text-editor-toolbar,
 .plus-rich-text-editor-disabled .plus-rich-text-editor-toolbar {
     pointer-events: none;
-}
-
-// Read-only dims its inert toolbar. Disabled does not fade: its buttons are
-// disabled and draw their own disabled colors.
-.plus-rich-text-editor-readonly .plus-rich-text-editor-toolbar {
-    opacity: var(--ds-opacity-disabled);
 }
 
 /* ========== Writing area ========== */
