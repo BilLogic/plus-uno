@@ -29,7 +29,7 @@ Heading.propTypes = {
     as: PropTypes.oneOf(HEADING_TAGS),
     /** The text style. Required: a heading with no size is not a heading. */
     size: PropTypes.oneOf(HEADING_SIZES).isRequired,
-    /** Applies inverse text color automatically when the ground is dark. */
+    /** The text color. Defaults to `color.text`; pass an inverse color when the heading sits on a dark or warning ground, since it does not change on its own. */
     color: PropTypes.oneOf(HEADING_COLORS),
     id: PropTypes.string,
     testId: PropTypes.string,

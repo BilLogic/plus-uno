@@ -157,7 +157,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `isLabelHidden` | bool | `false` | — |
 | `showSectionLabels` | bool | `true` | Show or hide the Date/Time section labels above each input |
 | `showDate` | bool | `true` | — |
-| `datePlaceholder` | string | `'MM/DD/YY'` | Placeholder text for the date input |
+| `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |
 | `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
 | `dateValue` | string | — | — |
 | `timeValue` | string | — | — |
@@ -177,7 +177,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `otherPerson` | string | — | Who the other person is, as the caption says it: "the student". |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
-| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. |
+| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store. |
 | `onFocus` | func | — | — |
 | `onBlur` | func | — | — |
 

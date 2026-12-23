@@ -17,7 +17,7 @@ import './Tooltip.scss';
  * @param {string} [props.id]
  * @param {string} [props.className]
  * @param {boolean} [props.open] - Controlled visibility (skips hover delay)
- * @param {number} [props.delayShow=600] - ms before show on hover/focus
+ * @param {number} [props.delayShow=600] - ms before show on hover; focus shows it at once
  * @param {number} [props.delayHide=0] - ms before hide
  * @param {Element} [props.anchor] - where the tip opens, when not over its trigger
  * @param {object} [props.controller] - a controller from ui-sdk's `createTooltipController()`, to open the tip from outside its trigger
@@ -154,7 +154,7 @@ Tooltip.propTypes = {
     className: PropTypes.string,
     /** Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. */
     open: PropTypes.bool,
-    /** Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. */
+    /** Milliseconds the pointer must stay before the tooltip shows. Keyboard focus shows it at once. Defaults to 600. */
     delayShow: PropTypes.number,
     /** Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. */
     delayHide: PropTypes.number,

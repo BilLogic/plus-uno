@@ -7944,7 +7944,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.stories.jsx` — Overview, Variants, Layout, Size, InteractionStates, TwoGridsWithoutIds, ReadOnly, Interactive, Keyboard, Unselected, Selected, Hovered, Focused, Disabled, Overflow\n",
+					"**Stories:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.stories.jsx` — Overview, Variants, Layout, Size, InteractionStates, TwoGridsWithoutIds, ReadOnly, Interactive, Keyboard, Unselected, Selected, Hovered, Focused, Disabled, Overflow, ShortLabelsStayWhole, EndFadesWhileMoreLiesPast\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.mdx`\n",
 					"\n",
@@ -8113,7 +8113,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--checkbox-control-size` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--table-radius`\n",
+					"`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--checkbox-control-size` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--inline-3xl` · `--pad-x-md` · `--pad-y-md` · `--table-fill-cell-min-width` · `--table-radius`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -12075,7 +12075,7 @@
 					"name": "datePlaceholder",
 					"type": "string",
 					"required": false,
-					"default": "'MM/DD/YY'",
+					"default": "'MM/DD/YYYY'",
 					"values": null,
 					"description": "Placeholder text for the date input",
 					"deprecated": null
@@ -12264,7 +12264,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "`({ date, time, utc })` when either half changes.",
+					"description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store.",
 					"deprecated": null
 				},
 				{
@@ -12451,7 +12451,7 @@
 					"| `isLabelHidden` | bool | `false` | — |\n",
 					"| `showSectionLabels` | bool | `true` | Show or hide the Date/Time section labels above each input |\n",
 					"| `showDate` | bool | `true` | — |\n",
-					"| `datePlaceholder` | string | `'MM/DD/YY'` | Placeholder text for the date input |\n",
+					"| `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |\n",
 					"| `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |\n",
 					"| `dateValue` | string | — | — |\n",
 					"| `timeValue` | string | — | — |\n",
@@ -12471,7 +12471,7 @@
 					"| `otherPerson` | string | — | Who the other person is, as the caption says it: \"the student\". |\n",
 					"| `className` | string | `''` | — |\n",
 					"| `style` | object | — | — |\n",
-					"| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. |\n",
+					"| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store. |\n",
 					"| `onFocus` | func | — | — |\n",
 					"| `onBlur` | func | — | — |\n",
 					"\n",
@@ -19249,7 +19249,7 @@
 						"color.text.inverse",
 						"color.text.warning.inverse"
 					],
-					"description": "Applies inverse text color automatically when the ground is dark.",
+					"description": "The text color. Defaults to `color.text`; pass an inverse color when the heading sits on a dark or warning ground, since it does not change on its own.",
 					"deprecated": null
 				},
 				{
@@ -19399,7 +19399,7 @@
 					"|------|------|---------|-------------|\n",
 					"| `as` | enum | — | Overrides the HTML element the heading renders as. |\n",
 					"| `size` | enum (required) | — | The text style. Required: a heading with no size is not a heading. |\n",
-					"| `color` | enum | — | Applies inverse text color automatically when the ground is dark. |\n",
+					"| `color` | enum | — | The text color. Defaults to `color.text`; pass an inverse color when the heading sits on a dark or warning ground, since it does not change on its own. |\n",
 					"| `id` | string | — | — |\n",
 					"| `testId` | string | — | — |\n",
 					"| `children` | node (required) | — | — |\n",
@@ -47394,7 +47394,7 @@
 					"required": false,
 					"default": "600",
 					"values": null,
-					"description": "Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600.",
+					"description": "Milliseconds the pointer must stay before the tooltip shows. Keyboard focus shows it at once. Defaults to 600.",
 					"deprecated": null
 				},
 				{
@@ -47656,7 +47656,7 @@
 					"| `id` | string | — | Id set on the tooltip popup. |\n",
 					"| `className` | string | `''` | Extra class on the tooltip popup. |\n",
 					"| `open` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |\n",
-					"| `delayShow` | number | `600` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. |\n",
+					"| `delayShow` | number | `600` | Milliseconds the pointer must stay before the tooltip shows. Keyboard focus shows it at once. Defaults to 600. |\n",
 					"| `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |\n",
 					"| `toggleable` | bool | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. |\n",
 					"| `anchor` | object | — | Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`. |\n",
@@ -83752,7 +83752,7 @@
 			"tier": "component",
 			"group": "Ladder Components",
 			"value": "var(--size-750)",
-			"intent": "Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content."
+			"intent": "Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content, and a long row label in a Choice grid."
 		},
 		{
 			"name": "--table-fit-cell-max-width",

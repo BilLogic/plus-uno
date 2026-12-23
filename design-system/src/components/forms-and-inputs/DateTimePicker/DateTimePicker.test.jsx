@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
@@ -32,6 +32,60 @@ describe('DateTimePicker, in a form', () => {
         await user.type(date, '10/21/2026{Enter}');
         expect(date).toHaveValue('10/21/2026');
         expect(submitted(form).find(([key]) => key === 'starts-date')).toEqual(['starts-date', '2026-10-21']);
+    });
+});
+
+describe('DateTimePicker, the hints', () => {
+    it('takes a date typed the way its hint shows, and shows it the same way', async () => {
+        const user = userEvent.setup();
+        render(<DateTimePicker label="Session start" />);
+        const date = screen.getByRole('combobox', { name: /Date/ });
+        const typed = date.placeholder.replace('MM', '10').replace('DD', '21').replace('YYYY', '2026').replace('YY', '26');
+        await user.type(date, `${typed}{Enter}`);
+        expect(date).not.toHaveAttribute('aria-invalid', 'true');
+        expect(date).toHaveValue(typed);
+    });
+
+    it('takes a time typed the way its hint shows, spaces included', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        render(<DateTimePicker label="Session start" onValueChange={onValueChange} />);
+        const time = screen.getByRole('combobox', { name: /Time/ });
+        const typed = time.placeholder.replace('__', '10').replace('__', '45');
+        await user.type(time, `${typed}{Enter}`);
+        expect(time).not.toHaveAttribute('aria-invalid', 'true');
+        expect(time).toHaveValue('10:45 AM');
+        expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ time: '10:45 AM' }));
+    });
+});
+
+describe('DateTimePicker, the reported date', () => {
+    it('reports the date as the field shows it, and keeps its century when passed back', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const Saved = () => {
+            const [date, setDate] = useState('');
+            return (
+                <DateTimePicker
+                    label="Start"
+                    dateValue={date}
+                    onValueChange={(change) => {
+                        onValueChange(change);
+                        setDate(change.date);
+                    }}
+                />
+            );
+        };
+        render(<Saved />);
+        const date = screen.getByRole('combobox', { name: /Date/ });
+        await user.type(date, '10/21/1999{Enter}');
+        expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ date: '10/21/1999' }));
+        expect(date).toHaveValue('10/21/1999');
+    });
+
+    it('still reads a saved two-digit year as 20XX', () => {
+        render(<DateTimePicker label="Start" dateValue="03/14/26" />);
+        expect(screen.getByRole('combobox', { name: /Date/ })).toHaveValue('03/14/2026');
     });
 });
 

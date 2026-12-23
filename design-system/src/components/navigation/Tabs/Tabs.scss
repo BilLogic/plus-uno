@@ -1,3 +1,4 @@
+@use '../../../styles/end-fade' as *;
 @use '../../../styles/state' as *;
 
 /*
@@ -138,7 +139,7 @@
     }
 
     &[data-overflow-end] > .plus-tabs-list {
-        mask-image: linear-gradient(to right, black calc(100% - var(--tabs-edge-fade)), transparent);
+        @include end-fade(var(--tabs-edge-fade));
     }
 }
 
