@@ -12,7 +12,7 @@ Also asked as: matrix question.
 
 **Source:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.stories.jsx` — Overview, Variants, Layout, Size, InteractionStates, TwoGridsWithoutIds, ReadOnly, Interactive, Keyboard, Unselected, Selected, Hovered, Focused, Disabled, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.stories.jsx` — Overview, Variants, Layout, Size, InteractionStates, TwoGridsWithoutIds, ReadOnly, Interactive, Keyboard, Unselected, Selected, Hovered, Focused, Disabled, Overflow, ShortLabelsStayWhole, EndFadesWhileMoreLiesPast, DisabledScrolls
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.mdx`
 
@@ -60,7 +60,7 @@ Selecting a column always sets it; there is no path back to "not answered". If t
 
 ### Keep the grid small. {#keep-the-grid-small}
 
-Every cell is a control, so a six-by-five grid is thirty tab stops. Past that, ask the questions one at a time with Radio group.
+Every checkbox is a tab stop, so a six-by-five checkbox grid is thirty of them; a radio row is one. Past that size, ask the questions one at a time with `CheckboxGroup` or `RadioGroup`.
 
 ### Give the grid a question above it. {#give-the-grid-a-question-above-it}
 
@@ -94,12 +94,12 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 
 ## Accessibility
 
-- **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Agree" rather than as an unnamed radio in a table.
+- **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Often" rather than as an unnamed radio in a table.
 - **Every cell is the real control.** Cells render Checkbox and Radio, so focus, states and read-only behave as they do anywhere else.
 - **Radio rows are grouped per row.** Each row's inputs share a `name` built from the grid's id and the row's id, which makes one answer per row and arrow-key movement along it. With no `id` or `name` the grid generates its own base, so two grids on a page never share ids or radio groups.
-- **The grid itself has no name.** There is no caption and no `aria-label` on the table. Put the question above it as a heading, and describe the scale in the column headers.
+- **The grid itself has no name.** There is no caption and no `aria-label` on the table. Put the question above it as a heading, and describe the scale in the column headers. To name the grid, pass `aria-label` or `aria-labelledby`: a screen reader hears it while the grid scrolls, or "Choice grid" without one.
 - **The row-header column is empty on purpose.** It carries a visually hidden "Row" so the header row is not a blank cell.
-- **On a narrow screen this is a wide table.** Put it in a horizontal scroll area rather than letting the columns crush.
+- **On a narrow screen this is a wide table.** The grid scrolls sideways inside itself when its columns need more room than the screen has. Tab goes to the choices. When they are disabled the grid is one tab stop instead, only while it scrolls, and the arrow keys scroll it.
 
 ## Related
 
@@ -135,7 +135,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 | --- | --- |
 | Surface | `--ds-surface-sunken` on the table, headers, labels and cells. |
 | Padding | `--pad-y-md` and `--pad-x-md` on headers, labels and cells. |
-| Corner | `--radius-md`. |
+| Corner | `--table-radius`. |
 | Text | `--ds-text`, body default, or the label font `size` picks. |
 | Control | `--checkbox-control-size`, or `--choice-grid-control-size-10` and `-12` through `size`. |
 
@@ -175,13 +175,13 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/radio`. Composes: `Checkbox`, `Radio`.
+ui-sdk: `react/radio`, `react/scroll-area`. Composes: `Checkbox`, `Radio`.
 States: `disabled`, `readOnly`.
 Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--checkbox-control-size` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--table-radius`
+`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--checkbox-control-size` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-3xl` · `--pad-x-md` · `--pad-y-md` · `--table-fill-cell-min-width` · `--table-radius`
 
 From `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.scss`. Override these through the token layer, never with a literal.
 

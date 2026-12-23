@@ -33,7 +33,7 @@ Navigation icons are always outlined: a selected row shows a fill, not a filled 
 
 - For AI actions such as generate or summarize or rewrite, use `AiIcon`.
 - For an action shown as an icon alone, use `IconButton`.
-- For a mark bigger than 16, or a framed mark, logo or thumbnail, use `Tile`.
+- For a mark bigger than 16 or a framed logo or thumbnail, use `Tile`.
 - For a typed record glyph such as a task or bug, use `Object`.
 
 ## Best practices
@@ -57,7 +57,7 @@ Don't: The brand role on a status mark.
 
 ## Related
 
-- A glyph for an AI action? See also [AI Icon](?path=/docs/ai-ui-components-icon--docs).
+- [AI Icon](?path=/docs/ai-ui-components-icon--docs): use when the glyph marks an AI action.
 - Iconography: use when choosing which glyph, style or size step fits a surface.
 - `IconButton`: use when an icon is an interactive trigger with no visible text label.
 
@@ -82,6 +82,13 @@ Same group: `Avatar` · `AvatarGroup` · `Illustration` · `Image` · `ImageCrop
 | `color` | `default` · `subtle` · `subtlest` | `--ds-icon` · `--ds-icon-subtle` · `--ds-icon-subtlest`: beside body text, beside a label, beside metadata. |
 | `color` | `success` · `warning` · `danger` · `information` · `discovery` | The status icon tokens, such as `--ds-icon-danger`. |
 | `color` | `brand` · `selected` · `disabled` · `inverse` · `warning-inverse` | The brand, selected and disabled icon tokens, and the inverse pair for a bold background. |
+
+## Content guidelines
+
+| Do | Don't |
+| --- | --- |
+| Write `label` as what the icon means here: "Approved". | The name of the glyph: "Circle check". |
+| Leave `label` out when the words beside the icon already say it. | A `label` that repeats the words beside it, so they are read twice. |
 
 ## Props
 

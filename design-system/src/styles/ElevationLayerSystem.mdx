@@ -5,6 +5,7 @@ import {
     DocsLink,
     FoundationSection,
     FoundationSubsection,
+    FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
 import { LayerDetailRow } from '@/storybook-docs/elevation-folder-figures.jsx';
 import * as ElevationStories from './Elevation.stories.jsx';
@@ -105,6 +106,8 @@ The Modal, and nothing else.
 - **A confirm Modal may open over a Panel or a Popup,** with its own Blanket.
 - **Popups and Tooltips open over a Modal.**
 - **The last one opened is on top,** and Escape closes that one first.
+- **One press outside closes one layer.** What is open in a Modal or a Panel goes first; the next press closes the Modal or Panel. A press on another control closes the menu and still works the control.
+- **Nothing else opens while an agent's question is up.** It waits for the answer. Only a Flag still shows.
 - **`--layer-*` tokens are for what stays in the page,** and are set in code. The `layers` collection in Figma records the same numbers. Components name the token, never a number.
 
 #### Stacking
@@ -181,8 +184,21 @@ The one card a view is about, a clickable card on hover, a grabbed control.
 
 <Canvas of={ElevationStories.ByContainer} />
 
-How a Section, its side and its detail sit on the page is in <DocsLink id="components-containers-section">Containers › Section</DocsLink>; the table and its empty box are in <DocsLink id="components-text-and-data-display-table">Containers › Table</DocsLink>; the Card and its three surfaces are in <DocsLink id="components-containers-card">Containers › Card</DocsLink>. Elevation sets only their surface: a Section takes none.
+How a Section, its side and its detail sit on the page is in <DocsLink id="components-containers-section">Containers › Section</DocsLink>; the table and its empty box are in <DocsLink id="components-text-and-data-display-table">Components › Table</DocsLink>; the Card and its three surfaces are in <DocsLink id="components-containers-card">Containers › Card</DocsLink>. Elevation sets only their surface: a Section takes none.
 
 </FoundationSubsection>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+<FoundationRelated
+    items={[
+        { title: 'Shadow ramp', description: 'The four shadows and what uses each.', href: '?path=/docs/foundations-visual-elevation-shadow-ramp--docs' },
+        { title: 'Tokens: Elevation and layers', description: 'Shadow values and the stacking order.', href: '?path=/docs/foundations-tokens-elevation-and-layers--docs' },
+        { title: 'Panel', description: 'Where a Panel floats and where it docks.', href: '?path=/docs/components-containers-panel--docs' },
+        { title: 'Modal', description: 'The one blocking overlay.', href: '?path=/docs/components-containers-modal--docs' },
+    ]}
+/>
 
 </FoundationSection>

@@ -128,7 +128,7 @@ Use `FeedbackRating` on an item the reader may want to correct: a Feedback item 
 
 ## Alternatives
 
-- For thumbs on an AI chat answer, use `AiFeedback`.
+- For thumbs on an AI chat answer, use `AiMessage`, which draws them when you pass `onFeedback`.
 - For a star rating of something, use `Rating`.
 - For a free-text reply with no rating, use `TextArea`.
 
@@ -218,10 +218,9 @@ A rating is complete without words. Send works with the field empty.
 
 ## Related
 
-- `AiFeedback`: thumbs on a chat answer.
-- `ToggleGroup` and `Toggle`: the ratings.
-- `Button`: Send.
-- `TextArea`: the follow-up field.
+- `AiFeedback`: use when a person rates a chat answer with thumbs.
+- `ToggleGroup`: use when a set of toggles is not a rating.
+- `TextArea`: use when a person writes a comment with no rating.
 
 </div>
 

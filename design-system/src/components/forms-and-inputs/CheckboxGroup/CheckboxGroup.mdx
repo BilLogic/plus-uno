@@ -42,7 +42,7 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 <ComponentExample of={CheckboxGroupStories.Overview} title="Stacked" description="A legend over a stacked set of checkboxes, reporting an array of selected values." />
 
-<ComponentExample of={CheckboxGroupStories.Orientation} title="Orientation" description="`stacked` (default) or `inline`." />
+<ComponentExample of={CheckboxGroupStories.Orientation} title="Orientation" description={<><code>stacked</code> (default) or <code>inline</code>.</>} />
 
 </div>
 
@@ -50,11 +50,11 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## Content
 
-<ComponentExample of={CheckboxGroupStories.Descriptions} title="Descriptions and card" description="Each option can carry a `description` under its label, plain or in `card` appearance." />
+<ComponentExample of={CheckboxGroupStories.Descriptions} title="Descriptions and card" description={<>Each option can carry a <code>description</code> under its label, plain or in <code>card</code> appearance.</>} />
 
-<ComponentExample of={CheckboxGroupStories.OptionTooltip} title="Option tooltip" description="An option's `tooltip` is one line of help about it. It belongs to the option's checkbox, so keyboard focus opens it and a screen reader reads it with the option, and it opens over the label, which a mouse can hover too. A touch on the label still selects the option." />
+<ComponentExample of={CheckboxGroupStories.OptionTooltip} title="Option tooltip" description={<>An option's <code>tooltip</code> is one line of help about it. It belongs to the option's checkbox, so keyboard focus opens it and a screen reader reads it with the option, and it opens over the label, which a mouse can hover too. A touch on the label still selects the option.</>} />
 
-<ComponentExample of={CheckboxGroupStories.Reveal} title="Reveal" description="An option's `reveal` content shows while that option is selected." />
+<ComponentExample of={CheckboxGroupStories.Reveal} title="Reveal" description={<>An option's <code>reveal</code> content shows while that option is selected.</>} />
 
 </div>
 
@@ -62,7 +62,7 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## Soft appearance
 
-<ComponentExample of={CheckboxGroupStories.Soft} title="Soft options" description="`appearance=&quot;soft&quot;` draws neutral option rows without a visible checkbox box; selection is carried by the selected fill, 1px selected border, and trailing check." />
+<ComponentExample of={CheckboxGroupStories.Soft} title="Soft options" description={<><code>appearance=&quot;soft&quot;</code> draws neutral option rows without a visible checkbox box; selection is carried by the selected fill, 1px selected border, and trailing check.</>} />
 
 <ComponentExample of={CheckboxGroupStories.SoftRest} title="Soft rest" description="Neutral fill, no edge, no check." />
 
@@ -90,7 +90,7 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## Tile appearance
 
-<ComponentExample of={CheckboxGroupStories.Tiles} title="Choice tiles" description="`appearance=&quot;tile&quot;` lays out 224px pictured tiles inline and wrapping, with a Checkbox at each tile's top end." />
+<ComponentExample of={CheckboxGroupStories.Tiles} title="Choice tiles" description={<><code>appearance=&quot;tile&quot;</code> lays out 224px pictured tiles inline and wrapping, with a Checkbox at each tile's top end.</>} />
 
 <ComponentExample of={CheckboxGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered label and description." />
 
@@ -112,17 +112,17 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## State
 
-<ComponentExample of={CheckboxGroupStories.Unselected} title="Unselected" description="No option is selected at the start unless `defaultValue` names one." />
+<ComponentExample of={CheckboxGroupStories.Unselected} title="Unselected" description={<>No option is selected at the start unless <code>defaultValue</code> names one.</>} />
 
 <ComponentExample of={CheckboxGroupStories.Selected} title="Selected" description="Any number of options can hold the selected bold fill." />
 
 <ComponentExample of={CheckboxGroupStories.Required} title="Required" description="Marks the legend when at least one choice is needed." />
 
-<ComponentExample of={CheckboxGroupStories.Invalid} title="Invalid" description="`error` renders one message for the group and marks unselected boxes invalid." />
+<ComponentExample of={CheckboxGroupStories.Invalid} title="Invalid" description={<><code>error</code> renders one message for the group and marks unselected boxes invalid.</>} />
 
 <ComponentExample of={CheckboxGroupStories.ReadOnly} title="Read-only" description="Focusable, full contrast, and the answers do not change." />
 
-<ComponentExample of={CheckboxGroupStories.Disabled} title="Disabled" description="`disabled` on the group overrides every option's own." />
+<ComponentExample of={CheckboxGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> on the group overrides every option's own.</>} />
 
 </div>
 
@@ -340,7 +340,7 @@ The group grows by lines and nothing in it is clipped. See [Overflow](?path=/doc
 ## Accessibility
 
 - **Native `<fieldset>` grouping.** `Fieldset` wires the `legend` to name the group so screen readers announce the question when entering the checkboxes.
-- **Standard checkbox keyboard behavior.** `Tab` moves between checkboxes in the group and `Space` toggles the focused checkbox, in plain, card and tile appearances alike.
+- **Standard checkbox keyboard behavior.** `Tab` moves between checkboxes in the group and `Space` toggles the focused checkbox, in every appearance.
 - **Decorative illustrations.** In `tile` appearance, `illustration` is marked `aria-hidden="true"` so each tile is announced by its `label`, `description` (`aria-describedby`), and checked state.
 - **One error, announced once.** `error` renders a single `role="alert"` message linked to the `<fieldset>` via `aria-describedby`.
 

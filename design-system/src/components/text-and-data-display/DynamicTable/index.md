@@ -14,7 +14,7 @@ Also asked as: data table, interactive table.
 
 **Source:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, RemoveRowsAcrossPages
+**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, SortableNameOnTextEdge, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, RemoveRowsAcrossPages
 
 **Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -92,8 +92,7 @@ Don't: The whole list loaded to page on the screen, when it is thousands of rows
 - **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
 - **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
 - **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
-- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (64 and 960 px). Each change is announced, like "Student column, 240 wide."
-- **An agent reads and acts on the table.** It finds the table by its name (the `label` or the caption) and reads the selected rows, sort, page and column widths. It can set each of them too, through the same handlers as a person, so `onSelectionChange`, `onSort`, `onPageChange` and `onColumnWidthsChange` hear it.
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Each change is announced, like "Student column, 240 wide."
 
 ## Related
 
@@ -102,7 +101,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `He
 ## Parts
 
 1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
-2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted.
+2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted. It follows the name, and comes before it in a number column, so the name lines up with its cells either way.
 3. **Row.** Cells in a band, with hover and selected grounds.
 4. **Footer.** States the range on a table that pages.
 5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.

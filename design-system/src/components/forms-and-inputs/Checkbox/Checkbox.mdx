@@ -55,7 +55,7 @@ A checkbox lets a person select one or more options from a list, or confirm a si
 
 <ComponentExample of={CheckboxStories.Card} title="Card" description="The choice drawn as a bordered row, for choices that need more room." />
 
-<ComponentExample of={CheckboxStories.Soft} title="Soft" description="`appearance=&quot;soft&quot;` draws a neutral row without a visible checkbox box; selection shows the selected fill, 1px selected border, and trailing check." />
+<ComponentExample of={CheckboxStories.Soft} title="Soft" description={<><code>appearance=&quot;soft&quot;</code> draws a neutral row without a visible checkbox box; selection shows the selected fill, 1px selected border, and trailing check.</>} />
 
 </div>
 
@@ -63,7 +63,7 @@ A checkbox lets a person select one or more options from a list, or confirm a si
 
 ## Tile appearance
 
-<ComponentExample of={CheckboxStories.Tile} title="Choice tiles" description="`appearance=&quot;tile&quot;` draws a 224px pictured tile with the Checkbox at its top end." />
+<ComponentExample of={CheckboxStories.Tile} title="Choice tiles" description={<><code>appearance=&quot;tile&quot;</code> draws a 224px pictured tile with the Checkbox at its top end.</>} />
 
 </div>
 
@@ -212,7 +212,7 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
 
 <DoDontPair
     doExample={<FigureRow gap="lg"><Checkbox label="Mastering content" description="Concept fluency." appearance="tile" defaultChecked /><Checkbox label="Student advocacy" description="Self-advocacy skills." appearance="tile" /></FigureRow>}
-    doCaption="Two tiles with descriptions with top-end checkboxes for one focal question."
+    doCaption="Two described tiles, each with its checkbox at the top end, for one focal question."
     dontExample={<FigureRow gap="lg"><Checkbox label="Monday" appearance="tile" /><Checkbox label="Tuesday" appearance="tile" /><Checkbox label="Wednesday" appearance="tile" /></FigureRow>}
     dontCaption="Bare one-word options drawn as tiles."
 />
@@ -241,7 +241,7 @@ Sentence case reads as a statement. All caps and a trailing period read as a war
 
 ### Keep each label to one line.
 
-A short label sits level with the box. A long one wraps and pushes the box away from its first line.
+A short label sits level with the box. A long one wraps, and the box centers on the whole label, away from its first line.
 
 <DoDontPair
     doExample={<Checkbox label="Remind me by email" />}
@@ -293,7 +293,7 @@ The underlying value is still checked or unchecked. Clicking a mixed box resolve
 
 ### Let a `Checkbox` label longer than its line wrap.
 
-The box keeps its size at the top of the row, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The box keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 

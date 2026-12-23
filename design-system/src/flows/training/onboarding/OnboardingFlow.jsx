@@ -110,7 +110,7 @@ const OnboardingFlow = ({
     };
 
     return (
-        <div ref={rootRef}>
+        <div ref={rootRef} style={{ blockSize: '100%' }}>
             {screen === 'module' && content ? (
                 <OnboardingModuleView
                     key={moduleId}

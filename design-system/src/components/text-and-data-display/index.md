@@ -27,32 +27,27 @@ authored half, counted rather than assumed.
 - **[Heading](Heading/index.md)** — Use `Heading` for every heading in the product: a page title, a section header, a card title. Never style plain text to look like a heading: a sighted-only "heading" breaks navigation by heading for anyone using assistive technology.
   - For a page's top title row with breadcrumbs and actions, use `PageHeader`.
 - **[SortableList](SortableList/index.md)** — No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.
-  - Use `TagInput` to reorder options where people pick them.
-  - Use `DynamicTable` to sort by a column.
+  - For options people reorder where they pick them, use `TagInput`.
+  - For rows people sort by a column, use `DynamicTable`.
 - **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
 - **[Table](Table/index.md)** — A table sits in a Section and spans it: how the two fit together is on the Section page, under Section with a table. This page covers the table itself.
   - For a few objects people scan one by one, use `Card`.
-  - For a table people sort or filter or page, use `Table`.
-  - For a fixed grid people only read or a nested hierarchy, use `Table`.
-  - For a flat grid people read or sort or page, use `Table`.
+  - For the labels and values of one record, use `Facts`.
+  - For rows people put in order by dragging, use `SortableList`.
+  - For nested items with no columns of data, use `Tree`.
 - **[Timeline](Timeline/index.md)** — No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
-  - Looking for a chart of numbers over time? See [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs).
-  - Use `ProgressTracker` for steps a person has to finish in sequence.
-  - Use `TimelineChart` for events plotted on a time axis.
-  - Use `DynamicTable` when people sort, filter, or compare many records.
+  - For steps a person has to finish in sequence, use `ProgressTracker`.
+  - For many records people sort or filter or compare, use `DynamicTable`.
 - **[Tree](Tree/index.md)** — No PLUS screen uses `Tree` yet. It fits a navigation or browsing panel where items nest inside groups, such as browsing lessons by skill.
-  - To pick from nested options in a form, use `TreeSelect`.
-  - When each item has columns of data, use `TreeTable`.
+  - For picking from nested options in a form, use `TreeSelect`.
+  - For items that each have columns of data, use `TreeTable`.
   - For expandable sections of content, use `Accordion`.
   - For one path chosen one column per level, use `Cascader`.
 - **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels: a curriculum of units and lessons, a folder of sessions.
 - **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
-  - Looking for a chart of numbers over time? See [Waterfall chart](?path=/docs/data-visualizations-temporal-waterfall-chart--docs).
-  - To compare totals, such as minutes per student, use a bar chart instead.
-  - To show a value over days or weeks, use a line chart.
-  - `Timeline`: use for dated events in chronological order.
-  - `TreeTable`: use for nested rows with multiple columns of data.
-  - `ProgressTracker`: use for sequential steps a person works through.
+  - For dated events in chronological order, use `Timeline`.
+  - For nested rows with several columns of data, use `TreeTable`.
+  - For steps a person works through in order, use `ProgressTracker`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|

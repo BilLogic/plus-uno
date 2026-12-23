@@ -3,13 +3,15 @@ import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
-import { useSurfaceLayer, getOverlayPortalRoot, useResolvedElement, openOverlayCount, changeDetails } from '@/lib/overlay';
+import { mergeProps } from '@ui-sdk/react/primitive';
+import { useHeldOpen, isPressSpent, useSurfaceLayer, getOverlayPortalRoot, useResolvedElement, openOverlayCount, changeDetails } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import Heading from '../../text-and-data-display/Heading';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../buttons/IconButton';
 import { HeadingLevelContext } from '@/lib/headingLevel';
+import { usePanelControl } from '../Frame/PanelControl';
 import './Panel.scss';
 
 /**
@@ -45,6 +47,29 @@ export const usePanelManager = () => {
     return context;
 };
 
+// The floating Panels that are open: where each one floats, and what closes it.
+const floatingPanels = new Set();
+
+/**
+ * One floating Panel at a time: while `area` is given the Panel floats in it, and
+ * opening it closes any other floating Panel over the same page. ui-sdk closes
+ * a non-modal layer only on a press outside, so a keyboard would leave both open.
+ * `isQuiet` is a Panel the page loaded with, which closes nothing.
+ */
+const useOneFloatingPanel = (area, close, isQuiet = false) => {
+    const latest = useRef(null);
+    latest.current = { close, isQuiet };
+    useEffect(() => {
+        if (!area) return undefined;
+        const others = [...floatingPanels].filter((other) => area.contains(other.area) || other.area.contains(area));
+        const panel = { area, close: () => latest.current.close() };
+        floatingPanels.add(panel);
+        // After ui-sdk has moved focus into this one, so the one that closes doesn't pull it back.
+        if (!latest.current.isQuiet) queueMicrotask(() => others.filter((other) => floatingPanels.has(other)).forEach((other) => other.close()));
+        return () => { floatingPanels.delete(panel); };
+    }, [area]);
+};
+
 /** Where a PanelOverlay opens: `start` beside the Sidebar (the Inbox), `end` at the far edge. */
 export const PANEL_PLACEMENTS = ['start', 'end'];
 
@@ -56,9 +81,11 @@ export const PANEL_PLACEMENTS = ['start', 'end'];
  *   (`--inbox-width`), over the Page and never over the Sidebar; `"end"` opens
  *   at the far edge at `--panel-width-default`.
  * - It is a non-modal ui-sdk Dialog: the page stays usable and nothing is inert.
- *   Escape closes it from inside or beside it, and a press outside closes it. A
+ *   Tab moves on to the page from either end. Escape closes it from inside or
+ *   beside it, and so do a press outside and another floating Panel opening. A
  *   press on the trigger is the trigger's own toggle. Closing returns focus to
- *   the trigger, except after a press outside, which leaves it where it landed.
+ *   the trigger, except after a press outside or for another Panel, which
+ *   leaves it where it landed.
  * - It fades in and out on `appearance.fast`, like a menu: a keyboard open
  *   shows with no animation, and in-app Reduced mode shows it with none at all.
  *
@@ -81,12 +108,12 @@ export const PanelOverlay = ({
 
     const resolved = useResolvedElement(container);
     const host = container == null ? getOverlayPortalRoot() : resolved;
-    const visible = open && Boolean(host);
+    const [visible] = useHeldOpen(open && Boolean(host), { owner: triggerRef?.current, inline: true });
 
     const [panelNode, setPanelNode] = useState(null);
-    // A press outside leaves focus where it landed; every other close gives it back to the trigger.
-    const [pressedOutside, setPressedOutside] = useState(false);
-    useEffect(() => { if (visible) setPressedOutside(false); }, [visible]);
+    // A press outside, or another Panel opening, leaves focus where it landed; every other close gives it back to the trigger.
+    const [leavesFocus, setLeavesFocus] = useState(false);
+    useEffect(() => { if (visible) setLeavesFocus(false); }, [visible]);
     // ui-sdk focuses without scrolling, so a page scrolled down would leave the Panel out of view.
     // A page that loads with the Panel open stays at its top.
     const openFromLoad = useRef(open);
@@ -106,14 +133,14 @@ export const PanelOverlay = ({
         if (next) return;
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
-            // The trigger toggles by itself.
-            if (triggerRef?.current?.contains(target)) {
+            // The trigger toggles by itself, and a press that closed a menu closes only that.
+            if (triggerRef?.current?.contains(target) || isPressSpent(details.event)) {
                 details.cancel();
                 return;
             }
         }
         onOpenChange?.(false, details);
-        if (details?.reason === 'outside-press' && !details.canceled) setPressedOutside(true);
+        if (details?.reason === 'outside-press' && !details.canceled) setLeavesFocus(true);
     };
 
     useSurfaceLayer({
@@ -127,6 +154,12 @@ export const PanelOverlay = ({
         },
     });
 
+    useOneFloatingPanel(visible ? host : null, () => {
+        const details = changeDetails('panel-opened');
+        onOpenChange?.(false, details);
+        if (!details.canceled) setLeavesFocus(true);
+    }, openFromLoad.current);
+
     // ui-sdk names the panel from its own title; the overlay is a landmark named by `label`.
     const drawPanel = ({ 'aria-labelledby': _labelledBy, 'aria-describedby': _describedBy, 'aria-label': _label, style, ...theirs }) => (
         <div
@@ -134,6 +167,8 @@ export const PanelOverlay = ({
             role="complementary"
             aria-label={label}
             tabIndex={-1}
+            // ui-sdk sends Tab at either end back to the trigger, which loops. The Panel is part of the page, so the browser moves it.
+            onKeyDown={(event) => { if (event.key !== 'Tab') theirs.onKeyDown?.(event); }}
             className={clsx('plus-panel-overlay', `plus-panel-overlay--${placement}`, className)}
             data-reduced={reduced ? 'true' : undefined}
             data-instant={keyboard ? 'keyboard' : undefined}
@@ -152,7 +187,7 @@ export const PanelOverlay = ({
             <DialogContent
                 inline
                 ref={setPanelNode}
-                finalFocus={pressedOutside ? 'none' : () => triggerRef?.current}
+                finalFocus={leavesFocus ? 'none' : () => triggerRef?.current}
                 render={drawPanel}
             />
         </Dialog>,
@@ -163,7 +198,7 @@ export const PanelOverlay = ({
 PanelOverlay.propTypes = {
     /** Whether the overlay is open. */
     open: PropTypes.bool,
-    /** Called with `false` and the change details (`reason`, `event`, `cancel()`) on Escape or a press outside. */
+    /** Called with `false` and the change details (`reason`, `event`, `cancel()`) on Escape, a press outside or another floating Panel opening. */
     onOpenChange: PropTypes.func,
     /** `start` beside the Sidebar at `--inbox-width`; `end` at the far edge at `--panel-width-default` */
     placement: PropTypes.oneOf(PANEL_PLACEMENTS),
@@ -186,12 +221,17 @@ PanelOverlay.propTypes = {
 export const PanelContainer = ({ width, className, style, children, ...props }) => {
     const panelContext = useContext(PanelContext);
     const hosted = useContext(PanelHostContext);
+    // In the Frame's Panel area it is Details or the AI panel, and may float. One that holds focus stays: the page behind it opens nothing.
+    const control = usePanelControl();
+    const [node, setNode] = useState(null);
+    const area = control?.state === 'overlay' && node?.closest('.plus-frame__panel') ? node.closest('.plus-frame') : null;
+    useOneFloatingPanel(area, () => { if (!node.closest('[aria-modal="true"]')) control.setOpen(false); });
     const resolvedWidth = hosted ? '100%' : (width ?? panelContext?.width ?? DEFAULT_WIDTH);
 
     return (
         <section
             className={clsx('plus-panel', hosted && 'plus-panel--hosted', className)}
-            {...props}
+            {...mergeProps({ ref: setNode }, props)}
             style={{ width: resolvedWidth, ...style }}
         >
             {children}

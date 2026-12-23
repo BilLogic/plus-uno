@@ -111,7 +111,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 |------|------|---------|-------------|
 | `as` | enum | — | Overrides the HTML element the heading renders as. |
 | `size` | enum (required) | — | The text style. Required: a heading with no size is not a heading. |
-| `color` | enum | — | Applies inverse text color automatically when the ground is dark. |
+| `color` | enum | — | The text color. Defaults to `color.text`; pass an inverse color when the heading sits on a dark or warning ground, since it does not change on its own. |
 | `id` | string | — | — |
 | `testId` | string | — | — |
 | `children` | node (required) | — | — |

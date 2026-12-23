@@ -53,7 +53,7 @@ A comment is one entry in a threaded discussion: who wrote it, when, and what th
 
 <ComponentExample of={CommentStories.Restricted} title="Restricted" description="Who can see the comment, stated as text in the header." />
 
-<ComponentExample of={CommentStories.WithNestedReplies} title="Nested replies" description="Replies sit below the comment, indented, and nest one heading level deeper." />
+<ComponentExample of={CommentStories.WithNestedReplies} title="Nested replies" description={<>Replies sit below the comment, indented. A heading inside one takes the level <code>headingLevel</code> sets.</>} />
 
 </div>
 
@@ -119,7 +119,7 @@ Use `Comment` for one entry in a threaded discussion, such as a note on a sessio
 2. **Header.** The author, the time, an edited marker and, when restricted, who the comment is visible to.
 3. **Content.** The comment body.
 4. **Actions**, or **saving text** in their place while a change is in flight.
-5. **Nested replies.** Sit below, indented, at one heading level deeper through `headingLevel`.
+5. **Nested replies.** Sit below, indented. `headingLevel` sets the level a heading inside them takes.
 
 ### States
 
@@ -158,7 +158,7 @@ A comment has no hover, pressed, focus or disabled state of its own. The actions
 
 ### Nest replies through `nestedReplies`, not by composing comments yourself.
 
-Passing replies through `nestedReplies` opens a heading context at `headingLevel`, so any `Heading` inside the reply tree nests one level deeper automatically. Composing comments directly without this prop skips that step.
+Passing replies through `nestedReplies` indents them and gives any `Heading` inside them the level in `headingLevel`. The level does not count down by itself, so raise it on each nested comment that holds replies of its own.
 
 ```jsx
 <Comment
@@ -174,9 +174,9 @@ Passing replies through `nestedReplies` opens a heading context at `headingLevel
 Set `isSaving` rather than conditionally rendering `actions`. It keeps the saving state in one prop instead of two places making the same decision.
 
 <DoDontPair
-    doExample={<Comment author="Ari Patel" time="2h ago" content="Can we move Thursday's session to 5 pm?" actions={<Button appearance="subtle" spacing="compact" text="Reply" />} isSaving savingText="Saving your reply…" />}
+    doExample={<Comment author="Ari Patel" time="2h ago" content="Can we move Thursday's session to 5 PM?" actions={<Button appearance="subtle" spacing="compact" text="Reply" />} isSaving savingText="Saving your reply…" />}
     doCaption="While the reply saves, the saving text replaces the Reply action."
-    dontExample={<Comment author="Ari Patel" time="2h ago" content="Can we move Thursday's session to 5 pm?" actions={<Button appearance="subtle" spacing="compact" text="Reply" />} />}
+    dontExample={<Comment author="Ari Patel" time="2h ago" content="Can we move Thursday's session to 5 PM?" actions={<Button appearance="subtle" spacing="compact" text="Reply" />} />}
     dontCaption="The Reply action stays live, with nothing to say a reply is saving."
 />
 
@@ -185,9 +185,9 @@ Set `isSaving` rather than conditionally rendering `actions`. It keeps the savin
 Every comment names its author and time. Anonymous, undated comments cannot be trusted or followed up.
 
 <DoDontPair
-    doExample={<Comment author="Maya Chen" time="2 h ago" content="Moved your 3 pm session to 4 pm." />}
+    doExample={<Comment author="Maya Chen" time="2h ago" content="Moved your 3 PM session to 4 PM." />}
     doCaption="Author and time are both present."
-    dontExample={<Comment author="Someone" time="recently" content="Moved your 3 pm session to 4 pm." />}
+    dontExample={<Comment author="Someone" time="recently" content="Moved your 3 PM session to 4 PM." />}
     dontCaption="No name, no time."
 />
 
@@ -196,9 +196,9 @@ Every comment names its author and time. Anonymous, undated comments cannot be t
 Sentence case, normal punctuation. Capitals and stacked marks read as shouting.
 
 <DoDontPair
-    doExample={<Comment author="Maya Chen" time="2 h ago" content="Can you add the due date?" />}
+    doExample={<Comment author="Maya Chen" time="2h ago" content="Can you add the due date?" />}
     doCaption="A plain question."
-    dontExample={<Comment author="Maya Chen" time="2 h ago" content="ADD THE DATE!!!" />}
+    dontExample={<Comment author="Maya Chen" time="2h ago" content="ADD THE DATE!!!" />}
     dontCaption="All caps, stacked marks."
 />
 
@@ -207,9 +207,9 @@ Sentence case, normal punctuation. Capitals and stacked marks read as shouting.
 Name the action and the detail. An open "Thoughts?" leaves the reader guessing.
 
 <DoDontPair
-    doExample={<Comment author="Maya Chen" time="2 h ago" content="Can you confirm the 3 pm slot?" />}
+    doExample={<Comment author="Maya Chen" time="2h ago" content="Can you confirm the 3 PM slot?" />}
     doCaption="One action, one detail."
-    dontExample={<Comment author="Maya Chen" time="2 h ago" content="Thoughts?" />}
+    dontExample={<Comment author="Maya Chen" time="2h ago" content="Thoughts?" />}
     dontCaption="No action named."
 />
 
@@ -241,8 +241,8 @@ Nothing in the comment is clipped. See [Overflow](?path=/docs/patterns-states-ov
 
 ## Accessibility
 
-- **A real article.** Each comment is an `<article>`, giving assistive technology a landmark per entry in the thread.
-- **Replies nest their headings correctly.** Because `nestedReplies` opens its own heading context, a reply thread's headings read in the right outline order rather than all landing at the same level.
+- **A real article.** Each comment is an `<article>`, so a screen reader can move through the thread one entry at a time.
+- **Headings inside replies need a level.** Set `headingLevel` one below the heading the thread sits under, so the page's outline stays in order.
 - **Restricted visibility is stated, not just implied.** `restrictedTo` renders as visible text in the header, so who can see the comment is not communicated by color or icon alone.
 
 </div>

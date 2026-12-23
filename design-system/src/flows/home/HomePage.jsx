@@ -980,9 +980,9 @@ const HomePage = ({
     });
 
     return (
-        <div ref={setHost} style={{ position: 'relative' }}>
+        <div ref={setHost} style={{ position: 'relative', blockSize: '100%' }}>
             {/* The certificate Modal draws after the Frame and covers all of it. */}
-            <div>
+            <div style={{ blockSize: '100%' }}>
                 <Frame
                     sidebarDocked
                     sidebar={(

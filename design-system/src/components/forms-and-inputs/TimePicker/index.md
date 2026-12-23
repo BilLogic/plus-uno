@@ -78,7 +78,6 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **An agent can use it.** It can read the field and its value, open the list, clear the time and set any time in the list, as with Select.
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
 - **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list, Delete clears the time. Tab closes the list and moves on.
 - **A refused typed time marks the field invalid** with `aria-invalid`, so the person hears that it was not taken.
@@ -102,7 +101,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | `--ds-background-input` fill with a `--ds-border-input` border. |
 | Hovered | The border takes `--ds-border-focused`. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the box. |
-| Invalid | The border takes `--ds-border-danger`. |
+| Invalid | The border takes `--ds-border-danger`, and a danger icon sits before the angle. |
+| Valid | With `isValid`, the border takes `--ds-border-success`. |
 | Read-only | The box takes `--ds-background-neutral`, at full contrast with no hover. The angle is not drawn and a press opens no list. |
 | Disabled | The box takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
 

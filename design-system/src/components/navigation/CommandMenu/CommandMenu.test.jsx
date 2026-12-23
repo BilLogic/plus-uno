@@ -445,10 +445,10 @@ describe('CommandMenu', () => {
         expect(entry.items[0].label).toBeTruthy();
         expect(entry.label).toBe('Search actions and pages');
 
-        await act(async () => {
-            await agent.act({
-                steps: [{ ref: entry.ref, action: 'setQuery', args: ['ref'] }],
-            });
+        // Not inside React's `act`, which holds every render until it ends: ui-sdk would see the query
+        // stay put while the agent waits on it, as no browser ever shows.
+        await agent.act({
+            steps: [{ ref: entry.ref, action: 'setQuery', args: ['ref'] }],
         });
 
         expect(screen.getAllByRole('option').map((opt) => opt.textContent)).toEqual([

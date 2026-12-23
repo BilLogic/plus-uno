@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import PropTypes from 'prop-types';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
-import { openOverlayCount, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { openOverlayCount, useHeldOpen, isPressSpent, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { AreaStage } from '@/lib/navigationMotion';
@@ -440,8 +440,8 @@ const Frame = ({
     /**
      * A raised Sidebar is a non-modal ui-sdk `Dialog`, and the Frame keeps the
      * rules: it closes on a press outside it or on Escape. A press on the
-     * Page's toggle (which toggles it itself) or under an open modal leaves it
-     * open, and so does an Escape that belongs to what was opened from inside
+     * Page's toggle (which toggles it itself), under an open modal, or that
+     * closed a menu open over it leaves it open, and so does an Escape that belongs to what was opened from inside
      * it (the Inbox). An Escape that only closed a Tooltip in the Frame closes
      * it too (see the `tooltip-escape` overlay event above). Focus leaving it
      * does not close it. Focus is the Frame's: it goes to a toggle, never by the dialog.
@@ -449,7 +449,7 @@ const Frame = ({
     const handleSidebarOpenChange = (next, details) => {
         if (next) return;
         if (details?.reason === 'outside-press') {
-            if (toggleRef.current?.contains(details.event?.target)) {
+            if (toggleRef.current?.contains(details.event?.target) || isPressSpent(details.event)) {
                 details.cancel();
                 return;
             }
@@ -470,7 +470,7 @@ const Frame = ({
 
     /* ------------------------------------------------------------- panel */
 
-    const panelShown = panelOpen && panelState !== 'none';
+    const [panelShown] = useHeldOpen(panelOpen && panelState !== 'none', { inline: true });
     const panelPeekShown = hasPanel && panelPeek && !panelOpen && panelPeeking;
 
     const cancelPanelLeave = useCallback(() => {
@@ -522,7 +522,7 @@ const Frame = ({
     /**
      * ui-sdk reports each attempt to dismiss the Panel's dialog; the Frame
      * keeps the rules. A press outside closes an overlay or a peek, but not
-     * under an open modal, outside the Frame (a popup drawn elsewhere), or on a
+     * under an open modal, when it closed a menu, outside the Frame (a popup drawn elsewhere), or on a
      * trigger that controls the Panel (which toggles or swaps it itself).
      * Escape closes it from inside, docked or floating, unless what was opened
      * from inside it (a menu, the Inbox) takes it first.
@@ -532,7 +532,8 @@ const Frame = ({
         if (details?.source === 'agent') refuseAgentClose();
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
-            if (!frameRef.current?.contains(target)
+            if (isPressSpent(details.event)
+                || !frameRef.current?.contains(target)
                 || target.closest?.(`[aria-controls="${panelId}"]`)) {
                 details.cancel();
                 return;
@@ -580,7 +581,18 @@ const Frame = ({
     useEffect(() => {
         if (!panelShown) panelOpenedQuietlyRef.current = false;
     }, [panelShown]);
-    const panelInitialFocus = panelPeekShown || ((panelOpenedQuietlyRef.current || !panelTakesFocus) && panelState === 'docked') ? 'none' : 'auto';
+    // One that waited for an agent's question to be answered leaves the person where they are, unless it covers the Page.
+    const panelWaitedRef = useRef(false);
+    useEffect(() => {
+        if (!panelShown) panelWaitedRef.current = panelOpen;
+    }, [panelOpen, panelShown]);
+    // The first control in the content, or one marked for it, as ui-sdk's `auto` picks, but never the splitter. With no control, the Panel itself.
+    const firstPanelStop = () => {
+        const stops = [...panelRef.current.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, [contenteditable], [tabindex]')]
+            .filter((el) => el.tabIndex >= 0 && !el.matches('.plus-frame__splitter, :disabled') && !el.closest('[inert]') && el.checkVisibility?.({ visibilityProperty: true }) !== false);
+        return stops.find((el) => el.matches('[autofocus], [data-autofocus]')) ?? stops[0] ?? panelRef.current;
+    };
+    const panelInitialFocus = panelPeekShown || (panelWaitedRef.current && !panelModal) || ((panelOpenedQuietlyRef.current || !panelTakesFocus) && panelState === 'docked') ? 'none' : firstPanelStop;
 
     // Closing hands focus back to what opened it, or to the toggle that is left
     // if that opener left the page. ui-sdk only asks when focus was inside or lost.
@@ -641,6 +653,8 @@ const Frame = ({
                 aria-modal={panelModal ? 'true' : undefined}
                 aria-label={panelLabel}
                 tabIndex={-1}
+                // ui-sdk sends Tab at either end back to the opener, which loops. A Panel that doesn't hold focus is part of the page, so the browser moves it.
+                onKeyDown={(event) => { if (panelModal || event.key !== 'Tab') theirs.onKeyDown?.(event); }}
                 className={`plus-frame__panel plus-frame__panel--${mode}${mode === 'overlay' && lookNarrow ? ' plus-frame__panel--narrow' : ''}`}
                 data-entering={panelEnteringRef.current ? 'true' : undefined}
                 data-reduced={reduced ? 'true' : undefined}
@@ -648,6 +662,14 @@ const Frame = ({
                 onPointerEnter={panelPeekShown ? cancelPanelLeave : undefined}
                 onPointerLeave={panelPeekShown ? leavePanel : undefined}
             >
+                <PanelHostContext.Provider value>
+                    {/* A blocking panel is its own page, so its title stays an h1.
+                        Docked, peeking and non-modal panels sit beside the page, so the title is an h2. */}
+                    <HeadingLevelContext.Provider value={panelModal ? 1 : 2}>
+                        {panel}
+                    </HeadingLevelContext.Provider>
+                </PanelHostContext.Provider>
+                {/* After the content, so opening starts on the content and the handle is the last Tab stop. */}
                 {resizable ? (
                     <PanelSplitter
                         width={panelWidth}
@@ -658,13 +680,6 @@ const Frame = ({
                         onPreview={setPanelPreview}
                     />
                 ) : null}
-                <PanelHostContext.Provider value>
-                    {/* A blocking panel is its own page, so its title stays an h1.
-                        Docked, peeking and non-modal panels sit beside the page, so the title is an h2. */}
-                    <HeadingLevelContext.Provider value={panelModal ? 1 : 2}>
-                        {panel}
-                    </HeadingLevelContext.Provider>
-                </PanelHostContext.Provider>
             </div>
         );
     };
@@ -776,6 +791,8 @@ const Frame = ({
         actions: { setSidebarOpen: agentSetSidebarOpen, setPanelOpen: agentSetPanelOpen },
     }, (
         <div id={id} ref={frameRef} className={classes} style={style} data-redline={sidebarClosed ? 'sidebar.closed' : undefined} {...props}>
+            {/* What an agent calls the Frame, whose actions open and close the Sidebar and Panel. A screen reader hears nothing new. */}
+            <AgentLabel render={<span hidden>Page layout</span>} />
             <PageWidthContext.Provider value={pageWidth}>
             <PanelControlContext.Provider value={panelControl}>
                 <SidebarControlContext.Provider value={control}>

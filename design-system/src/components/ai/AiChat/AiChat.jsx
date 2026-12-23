@@ -7,7 +7,7 @@ import {
     ScrollArea, ScrollAreaContent, ScrollAreaViewport, createScrollAreaController,
 } from '@ui-sdk/react/scroll-area';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { getOverlayPortalRoot, useSurfaceLayer } from '@/lib/overlay';
+import { getOverlayPortalRoot, useHeldOpen, useSurfaceLayer } from '@/lib/overlay';
 import {
     AiIcon,
     AiMessage,
@@ -250,10 +250,11 @@ ChatSurface.propTypes = { presentation: PropTypes.oneOf(['popup', 'panel', 'full
  * hands it back on close. The floating chat sits in flow and the page stays
  * usable; full screen is modal, in the portal root.
  */
-const ChatLayer = ({ open, onClose, presentation }) => {
+const ChatLayer = ({ open: asksToOpen, onClose, presentation }) => {
     const { title } = useAiChat();
     const fullscreen = presentation === 'fullscreen';
     const [node, setNode] = useState(null);
+    const [open] = useHeldOpen(asksToOpen, { surface: node, inline: !fullscreen });
     // Escape inside is nobody else's; a let-go press still reaches the chat.
     useSurfaceLayer({ open, surface: node, onEscape: onClose });
     return (
@@ -354,6 +355,8 @@ SentSkill.propTypes = {
  * - The conversation moves with the mode and is kept for the tab (the last
  *   50 messages, under `${storageKey}-messages`), so a reload keeps it. There is no backend: `respond(text, history)` returns the reply, `history` being the turns before it as `{ role, text }`.
  *   A reply is text, or `{ text, sources }`: the pages or records it drew on list under it.
+ *
+ * @passes-props-to Frame
  */
 const AiChat = ({
     defaultMode = 'popup',

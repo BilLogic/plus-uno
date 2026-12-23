@@ -6,7 +6,8 @@
  * Collections:
  *   color / primitives   one mode, hidden from publishing, scopes [] (picked only through foundations)
  *   color / foundations  Light, Dark, Light IC, Dark IC; every value an alias to a primitive except
- *                        shadow layer colors and transparent, which are literal
+ *                        shadow layer colors and transparent, which are literal. Code colors and
+ *                        shadow layers are hidden from publishing
  *   opacity              one mode
  * Effect styles: elevation/shadow/{raised,overlay,blocking,overflow}. Every field of every layer is bound to a
  * foundations variable (COLOR for the color, FLOAT for offsets, radius and spread), so shadows switch
@@ -61,7 +62,7 @@ export function figmaSpec(plan, { rows, shadows, opacity, palette }) {
       name: path(r.name),
       codeSyntax: { WEB: `var(${dsName(r.name)})` },
       scopes: scopes(r.name),
-      hiddenFromPublishing: r.name.includes('.chart.') || r.name.includes('.code.') || r.name.endsWith('.code'),
+      hiddenFromPublishing: r.name.includes('.code.') || r.name.endsWith('.code'),
       description: desc.trim(),
       values,
     });

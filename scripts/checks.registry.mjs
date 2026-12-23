@@ -717,6 +717,14 @@ export const CHECKS = [
     guards: 'live code, docs and scripts from importing or citing the retired templates alias or the old templates folder (only exact historical records are exempted).',
   },
   {
+    name: 'check:ui-sdk-modules',
+    script: 'node scripts/check-ui-sdk-modules.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-ui-sdk-modules.mjs',
+    guards: 'every ui-sdk module the source imports being pre-bundled for the story tests, so Vite does not find one mid-run and reload.',
+  },
+  {
     name: 'check:cli-snapshot',
     script: 'node scripts/check-cli-snapshot.mjs',
     pkg: 'root',

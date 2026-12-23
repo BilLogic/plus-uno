@@ -127,7 +127,7 @@ A link icon button has no disabled or loading state.
 | Icon | `--ds-icon` (default), `--ds-icon-subtle` (subtle), `--ds-icon-inverse` (primary, discovery); the selected role. 16, `--icon-md`. |
 | Focus ring | `--ds-border-focused`, 2px, 2px offset. |
 | Size | 32: `--control-md`. 24: `--control-sm`. Square. |
-| Radius | 6: `--button-radius-default`. Compact 4: `--button-radius-compact`. Circle 50%. |
+| Radius | 6: `--button-radius-default`. Compact 4: `--button-radius-compact`. Circle: `--radius-full`. |
 
 ## Content guidelines
 

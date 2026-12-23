@@ -19,7 +19,7 @@ authored half, counted rather than assumed.
 - **[Icon](Icon/index.md)** — Pass the icon's name to the component that shows it. Where no component takes the name, draw it with `Icon`:
   - For AI actions such as generate or summarize or rewrite, use `AiIcon`.
   - For an action shown as an icon alone, use `IconButton`.
-  - For a mark bigger than 16, or a framed mark, logo or thumbnail, use `Tile`.
+  - For a mark bigger than 16 or a framed logo or thumbnail, use `Tile`.
   - For a typed record glyph such as a task or bug, use `Object`.
 - **[Illustration](Illustration/index.md)** — Use `Illustration` with `scene` on a full view a person meets once (an empty or error state, a lesson cover) or in one card or notice that names a single moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so small slots take an icon. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on Illustrations.
   - For a small square picture of a school or tool or lesson, use `Tile`.
@@ -31,9 +31,9 @@ authored half, counted rather than assumed.
   - For a person or an agent's picture or initials, use `Avatar`.
   - For a vector PLUS character, use `Illustration`.
 - **[ImageCropper](ImageCropper/index.md)** — No PLUS screen uses `ImageCropper` yet. It fits flows such as adjusting a tutor's profile photo or framing a lesson banner.
-  - `FileUpload`: use to let people choose the image file from their device first.
-  - `Image`: use to show a picture when no cropping is needed.
-  - `Avatar`: use to show the cropped profile photo once saved.
+  - For choosing the image file from a device first, use `FileUpload`.
+  - For a picture that needs no cropping, use `Image`.
+  - For a profile photo that is already cropped, use `Avatar`.
 - **[Object](Object/index.md)** — Use an `Object` icon (`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` or `NoteIcon`) beside the name of the record it represents: a session in a list, a student in a reference, a note in a breadcrumb. Each kind is its own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults to the kind's name unless `label=""` marks it decorative) — there is no `icon` prop to swap it for another kind.
   - For a larger square picture of a school or tool or lesson, use `Tile`.
   - For a general-purpose Font Awesome Free glyph, use `Icon`.

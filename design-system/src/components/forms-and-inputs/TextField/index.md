@@ -20,7 +20,7 @@ Also asked as: search box, single-line, text box.
 
 ## Usage
 
-Use `TextField` for single-line text entry: names, emails, search boxes and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
+Use `TextField` for single-line text entry: names, emails and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
 
 ## Motion
 
@@ -134,12 +134,12 @@ The box keeps its height and the elements in its slots keep their places. Focus 
 
 ## Related
 
-- Asking an assistant instead of filling a field? See also [Prompt input](?path=/docs/ai-ui-components-prompt-input--docs).
+- [Prompt input](?path=/docs/ai-ui-components-prompt-input--docs): use when a person asks an assistant instead of filling a field.
 - `TextArea`: use when collecting several lines of plain text.
 - `SearchField`: use when searching a list or table by typing.
 - `Select`: use when choosing a value from a list of options.
 - `DatePicker`: use when selecting a date or date range.
-- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
+- [Label and caption](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TimePicker` · `TreeSelect`
 

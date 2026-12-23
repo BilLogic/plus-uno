@@ -28,14 +28,15 @@ const classes = (...names) => names.filter(Boolean).join(' ');
 /**
  * Single-line text that ends in an ellipsis. The full text rides in a tooltip,
  * and only while it is clipped, so a name that fits never shows one. A clipped
- * cell takes a tab stop, so the tooltip is reachable by keyboard.
+ * cell's text becomes a toggletip in place, so a keyboard reaches the tip and a
+ * mouse press still reaches a row that opens.
  */
 const ClippedText = ({ children, className }) => {
     const readable = typeof children === 'string' || typeof children === 'number';
     return (
-        <ClippedTooltip text={readable ? String(children) : ''}>
-            {({ measureRef, truncated }) => (
-                <span ref={measureRef} className={className} tabIndex={truncated ? 0 : undefined}>
+        <ClippedTooltip text={readable ? String(children) : ''} plainText>
+            {({ measureRef }) => (
+                <span ref={measureRef} className={className}>
                     {children}
                 </span>
             )}
@@ -53,7 +54,7 @@ ClippedText.propTypes = {
  *
  * - `align`: `text` | `number` | `icon`
  * - `emphasis`: `default` | `title`, the one column that names the record
- * - `overflow`: `truncate` (one line, ellipsis, and a tooltip and a tab stop only while clipped) | `wrap`
+ * - `overflow`: `truncate` (one line and an ellipsis; while clipped, the text is a toggletip of its full text) | `wrap`
  * - `secondary`: a muted second line under the text (the `lines=2` cell)
  * - `elemBefore`: a slot before the text, for an avatar, an icon or a Status
  * - `state`: `rest` | `error`; `loading` draws a placeholder bar

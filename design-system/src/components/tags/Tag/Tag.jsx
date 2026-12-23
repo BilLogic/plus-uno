@@ -6,6 +6,7 @@ import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
 import Tooltip from '../../messaging/Tooltip';
 import { useIsTruncated } from '../../../lib/useIsTruncated';
+import { useInPlaceToggletip } from '../../../lib/ClippedTooltip';
 import Icon from '../../images-and-icons/Icon';
 import './Tag.scss';
 
@@ -336,23 +337,24 @@ export const Tag = ({
     /*
      * The tooltip goes on whatever takes focus. A tag that is already a control
      * carries it on the control, so a clipped label adds no second tab stop. On
-     * a span tag the label itself becomes focusable, and only while clipped.
+     * a span tag the clipped label becomes a toggletip in place, a button named
+     * by its own text, and only while clipped.
      * The Tooltip is always mounted and switched on by truncation, so nothing a
      * person is focused on remounts when the page resizes.
      */
     const tooltipText = typeof label === 'string' ? label : '';
+    const isControl = isSelectable || (isLink && !disabled);
+    const toggletip = useInPlaceToggletip(Boolean(!isControl && !disabled && truncated && tooltipText));
     const withTooltip = (element) => (
-        <Tooltip text={tooltipText || ' '} trigger={truncated && tooltipText ? ['hover', 'focus'] : []}>
+        <Tooltip text={tooltipText || ' '} trigger={truncated && tooltipText ? ['hover', 'focus'] : []} {...(isControl ? null : toggletip)}>
             {element}
         </Tooltip>
     );
 
-    const isControl = isSelectable || (isLink && !disabled);
     const labelSpan = (
         <span
             ref={labelRef}
             className="plus-tag__label"
-            tabIndex={!isControl && !disabled && truncated ? 0 : undefined}
         >
             {label}
         </span>

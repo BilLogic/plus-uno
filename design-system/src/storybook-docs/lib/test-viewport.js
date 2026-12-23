@@ -156,3 +156,31 @@ export const pressKey = (key) => runBrowserCommand('pressKey', [key]);
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
 export const pressAt = (x, y) => runBrowserCommand('pressAt', [x, y]);
+
+/**
+ * Taps a point of the story's frame as a finger does.
+ * @param {number} x
+ * @param {number} y
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const tapAt = (x, y) => runBrowserCommand('tapAt', [x, y]);
+
+/**
+ * Drags the mouse, button down, from one point of the story's frame to another.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} toX
+ * @param {number} toY
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const dragTo = (x, y, toX, toY) => runBrowserCommand('dragTo', [x, y, toX, toY]);
+
+/**
+ * Turns a real mouse wheel over a point of the story's frame: whatever the browser finds there scrolls.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} deltaX
+ * @param {number} deltaY
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const wheelAt = (x, y, deltaX, deltaY) => runBrowserCommand('wheelAt', [x, y, deltaX, deltaY]);

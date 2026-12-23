@@ -15,7 +15,7 @@ authored half, counted rather than assumed.
   - For a message scoped to one region of the page that stays until resolved or dismissed, use `SectionMessage`.
   - For a timed confirmation that something already happened, use `Flag`.
   - For a short note tied to one control or field, use `Popup` or `Tooltip`.
-- **[Dialog](Dialog/index.md)** — Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/components`.
+- **[Dialog](Dialog/index.md)** — Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/components`, and never place a bare `Dialog` over the page. It takes the same `width` steps as the Modal.
 - **[EmptyState](EmptyState/index.md)** — Use `EmptyState` when a view, panel, card or table has no content yet, in place of a blank area or a bare "No results". It carries a picture, a header, one line and one primary action.
   - For a rejected form submit at the top of a form, use `SectionMessage`.
   - For a background failure such as a sync or autosave that failed out of sight, use `Flag`.
