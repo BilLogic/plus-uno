@@ -838,7 +838,7 @@ const SortableHeads = () => {
 
 export const SortableHeadCells = {
     render: () => <SortableHeads />,
-    parameters: { docs: { description: { story: 'A sortable column puts `aria-sort` on the header and a real button inside it. A press asks for ascending, then descending, then no sort; the page owns the sort. The unsorted arrow shows on hover and focus and a sorted column keeps its arrow, always 12 tall. Focus is a ring inset in the cell, never a fill.' } } },
+    parameters: { docs: { description: { story: 'A sortable column puts `aria-sort` on the header and a real button inside it. A press asks for ascending, then descending, then no sort; the page owns the sort. The unsorted arrow shows on hover and focus and a sorted column keeps its arrow, centered on the name, always 12 tall. Focus is a ring inset in the cell, never a fill.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const th = canvas.getByRole('columnheader', { name: /Student/ });
@@ -919,6 +919,71 @@ export const SortableNameOnTextEdge = {
                 const button = within(th).getByRole('button').getBoundingClientRect();
                 for (const side of ['left', 'right', 'top', 'bottom']) {
                     await expect(Math.abs(button[side] - cell[side]), `${at}: the sort button reaches the cell's ${side} edge`).toBeLessThanOrEqual(0.5);
+                }
+            }
+        }
+    },
+};
+
+/**
+ * How wide a text's ink is and where its middle sits, from its font's own
+ * measurements: a glyph can leave part of its box empty. `box` is the text's box.
+ */
+const inkOf = (box, text, element, pseudo) => {
+    const { fontWeight, fontSize, fontFamily } = getComputedStyle(element, pseudo);
+    const pen = document.createElement('canvas').getContext('2d');
+    // The browser rounds measurements to whole pixels, so the ink is measured large.
+    const measure = (scale) => {
+        pen.font = `${fontWeight} ${px(fontSize) * scale}px ${fontFamily}`;
+        return pen.measureText(text);
+    };
+    const line = measure(1);
+    const ink = measure(100);
+    const baseline = (box.top + box.bottom + line.fontBoundingBoxAscent - line.fontBoundingBoxDescent) / 2;
+    return {
+        width: (ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight) / 100,
+        middle: baseline + (ink.actualBoundingBoxDescent - ink.actualBoundingBoxAscent) / 200,
+    };
+};
+
+/** Sort arrow: centered on the column's name while the column is sorted, either way, at every size and alignment. It is as wide as the unsorted pair, and the column keeps its width. */
+export const SortArrowCentered = {
+    args: {
+        head: {
+            cells: [
+                ...head.cells,
+                { key: 'missed', content: 'Missed', isSortable: true, align: 'number' },
+                { key: 'flagged', content: 'Flagged', isSortable: true, align: 'icon' },
+            ],
+        },
+        rows: rows.slice(0, 2).map((row) => ({ ...row, cells: [...row.cells, { key: 1, content: '1' }, { key: 0, content: 'No' }] })),
+    },
+    render: SortableNameOnTextEdge.render,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await document.fonts.load('900 1em "Font Awesome 7 Free"');
+        await document.fonts.ready;
+        const arrowInk = (th) => {
+            const icon = th.querySelector('.plus-table-head-cell-sort');
+            const glyph = JSON.parse(getComputedStyle(icon, '::before').content.match(/"[^"]*"/)[0]);
+            return inkOf(icon.getBoundingClientRect(), glyph, icon, '::before');
+        };
+        for (const size of EDGE_SIZES) {
+            const table = canvas.getByRole('table', { name: `Students at ${size}` });
+            for (const th of within(table).getAllByRole('columnheader')) {
+                const label = th.querySelector('.plus-table-head-cell-label');
+                const pair = arrowInk(th);
+                const { width } = th.getBoundingClientRect();
+                for (const sort of ['ascending', 'descending']) {
+                    await userEvent.click(within(th).getByRole('button'));
+                    await expect(th).toHaveAttribute('aria-sort', sort);
+                    const at = `${label.textContent} ${sort} at ${size}`;
+                    const arrow = arrowInk(th);
+                    // The middle of a capital, which is what the eye reads as the middle of the name.
+                    const name = inkOf(textBox(label), label.textContent[0], label);
+                    await expect(Math.abs(arrow.middle - name.middle), `${at}: the arrow is level with the name`).toBeLessThanOrEqual(0.5);
+                    await expect(arrow.width, `${at}: the arrow is as wide as the unsorted pair`).toBeCloseTo(pair.width, 1);
+                    await expect(th.getBoundingClientRect().width, `${at}: the column keeps its width`).toBeCloseTo(width, 1);
                 }
             }
         }

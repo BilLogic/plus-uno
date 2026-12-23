@@ -7353,6 +7353,7 @@
         "StickyHeaderAndFrozenColumn",
         "SortableHeadCells",
         "SortableNameOnTextEdge",
+        "SortArrowCentered",
         "Rest",
         "Hovered",
         "Pressed",
