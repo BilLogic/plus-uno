@@ -85,7 +85,7 @@ Where the buttons sit and in which look is each host's footer, and Common action
 
 | Part | Component | Notes |
 | --- | --- | --- |
-| Fields | `Fieldset` | There is no Form component: a Fieldset groups the fields inside a host. |
+| Fields | `Fieldset` | There is no Form component: a Fieldset groups the fields inside a host. `null` is an empty value in a field, so pass it as it is before the data arrives or after the form is cleared. |
 | Rejection at the top | `SectionMessage` | A danger message, announced when it appears. |
 | Choices | `RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker` | A control that cannot be wrong; pictured tiles for one big question per step. |
 | Settings rows | `SettingRow`, `Switch`, `Select`, `StatusTag`, `Flag` | Divided rows under section headings with no card per row; flipping a switch confirms via Flag. |
@@ -167,12 +167,6 @@ Close, Discard, Cancel (on a page form) and navigating away raise a confirm Moda
 **Checked:** Review
 
 Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `Select`. A date: `DatePicker`. A number: min and max. A radio group starts unanswered and never falls back to its first option. A `Switch` applies at once, so anything that waits for Save is a `Checkbox`.
-
-### Pass `null` for a value that isn't there yet. {#pass-null-for-a-value-that-isn-t-there-yet}
-
-**Checked:** Review
-
-`null` is an empty value in a field: before the data arrives, or after the form is cleared. Pass it as it is. A field left without `value` keeps its own text instead.
 
 ### Give the form a title from its host and a legend for each group. {#give-the-form-a-title-from-its-host-and-a-legend-for-each-group}
 
