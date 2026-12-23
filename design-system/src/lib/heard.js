@@ -10,8 +10,14 @@ export const heard = (priority = 'polite') => document
 /**
  * Collects everything a live region says from now on, in order, so a test can
  * count it: `said` grows as each message arrives. Call `stop` when done.
+ *
+ * A message asked for before this is not collected. The announcer speaks 100ms
+ * after it is asked, so the last press of one story could otherwise be heard in
+ * the next. Its regions go, and a waiting message goes with them; the next
+ * `announce` makes new ones.
  */
 export const listen = () => {
+    document.querySelectorAll('[data-ui-sdk-announcer]').forEach((region) => region.remove());
     const said = [];
     const observer = new MutationObserver((records) => {
         const regions = new Set(records
