@@ -4,8 +4,7 @@ import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectInk } from '@/storybook-docs/lib/navigation-states.js';
 import { MenuGroup, ButtonItem, CustomItem, LinkItem, Section } from '@/lib/menu';
-import { Checkbox } from '@/components';
-import { iconClass } from '../icon';
+import { Checkbox, Icon } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '@/components/_internal/overflowPlays';
 
 export default {
@@ -24,7 +23,7 @@ export const ButtonAndLinkItems = () => (
             <LinkItem href="#" id="menu-item-recent-link">Recent doc</LinkItem>
         </Section>
         <Section title="Actions" hasSeparator>
-            <ButtonItem elemBefore={<i className={iconClass('plus')} aria-hidden="true" />} id="menu-item-create">Create</ButtonItem>
+            <ButtonItem elemBefore={<Icon name="plus" />} id="menu-item-create">Create</ButtonItem>
             <ButtonItem disabled id="menu-item-disabled">Archive (disabled)</ButtonItem>
         </Section>
     </MenuGroup>

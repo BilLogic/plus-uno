@@ -236,6 +236,23 @@ export const CHECKS = [
     guards: 'the committed Free icon lists in design-system/src/lib/ against the generator that writes them; a hand edit shows as drift.',
   },
   {
+    name: 'check:icon-widths',
+    script: 'node scripts/generate-icon-widths.mjs --check',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/generate-icon-widths.mjs',
+    guards: 'the wide icon list in design-system/src/styles/: its generated shape and the pinned Font Awesome version. An Icon story measures it on the font.',
+  },
+  {
+    name: 'check:hand-drawn-icons',
+    script: 'node scripts/check-hand-drawn-icons.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-hand-drawn-icons.mjs',
+    floors: { MIN_FILES: 1000 },
+    guards: 'Font Awesome classes written by hand on an element in design-system/src; use Icon, or say why not in a `hand-drawn-icon:` comment.',
+  },
+  {
     name: 'check:brand-image',
     script: 'node scripts/generate-brand-image.js --check',
     pkg: 'root',
@@ -1372,6 +1389,13 @@ export const GENERATED = [
     inputs: ['scripts/lib/icon-lists.mjs'],
     outputs: ['design-system/src/lib/icon-*.generated.js'],
     keeps: 'it writes only where the Font Awesome metadata is installed.',
+  },
+  {
+    name: 'Wide icon list',
+    generator: 'scripts/generate-icon-widths.mjs',
+    check: 'check:icon-widths',
+    inputs: ['.storybook/preview-head.html', 'scripts/lib/icon-lists.mjs', 'design-system/src/storybook-docs/lib/icon-font.mjs', 'design-system/src/lib/icon-*.generated.js'],
+    outputs: ['design-system/src/styles/_icon-widths.generated.scss'],
   },
   {
     name: 'Storybook brand image',

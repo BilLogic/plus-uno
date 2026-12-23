@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button } from '@/components';
+import { Button, Icon } from '@/components';
 import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
@@ -9,7 +9,6 @@ import Tag, { AVATAR_TAG_TYPES, TAG_COLORS, TagContext } from './Tag';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectFocusRing as expectRing } from '@/storybook-docs/lib/button-states.js';
-import { iconClass } from '../../../lib/icon';
 import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 /**
@@ -109,8 +108,8 @@ export const LeadingSwatchAndIcon = () => (
         <Tag color="blue" data-testid="default">Default</Tag>
         <Tag color="blue" swatchBefore data-testid="swatch">Swatch</Tag>
         <Tag color="blue" swatchBefore="background-accent-orange-bolder" data-testid="token">Token</Tag>
-        <Tag color="blue" elemBefore={<i className={iconClass('star')} />} data-testid="icon">Icon</Tag>
-        <Tag color="blue" swatchBefore elemBefore={<i className={iconClass('star')} />} data-testid="both">Both</Tag>
+        <Tag color="blue" elemBefore={<Icon name="star" />} data-testid="icon">Icon</Tag>
+        <Tag color="blue" swatchBefore elemBefore={<Icon name="star" />} data-testid="both">Both</Tag>
     </div>
 );
 
@@ -545,7 +544,7 @@ export const AvatarEdgeCases = {
                         <Tag type="person" data-testid="eszett">ßen Öztürk</Tag>
                         <Tag type="person" data-testid="node"><em>Rosa Chen</em></Tag>
                         <Tag type="person" avatar={PHOTO} data-testid="node-with-avatar"><em>Kai Brooks</em></Tag>
-                        <Tag type="team" elemBefore={<i className={iconClass('star')} />} data-testid="elem">Math team</Tag>
+                        <Tag type="team" elemBefore={<Icon name="star" />} data-testid="elem">Math team</Tag>
                         <Tag type="team" swatchBefore data-testid="swatch">Science team</Tag>
                         <TagContext.Provider value={{ disabled: true }}>
                             <Tag type="person" isLoading data-testid="disabled-saving">Rosa Chen</Tag>
