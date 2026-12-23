@@ -82,8 +82,8 @@ button.plus-container-card {
 // A clickable sunken or default card lifts to Raised on hover in place;
 // pressed settles to the raised shadow (`styles/_card-lift.scss`).
 @include card-lift(
-    '.plus-container-card--clickable:not(.plus-container-card--dragging):hover, .plus-container-card--clickable:not(.plus-container-card--dragging)[data-hovered]',
-    '.plus-container-card--clickable:not(.plus-container-card--dragging):active, .plus-container-card--clickable:not(.plus-container-card--dragging)[data-pressed]'
+    $hovered-selector: '.plus-container-card--clickable:not(.plus-container-card--dragging):hover, .plus-container-card--clickable:not(.plus-container-card--dragging)[data-hovered]',
+    $pressed-selector: '.plus-container-card--clickable:not(.plus-container-card--dragging):active, .plus-container-card--clickable:not(.plus-container-card--dragging)[data-pressed]'
 );
 
 // A clickable raised card lifts while hovered (raised hovered step under the

@@ -5,7 +5,7 @@
 // card, and Section for the Card around its detail row, so the two always
 // lift alike. The caller says which selector counts as hovered and pressed.
 //
-//     @include card-lift('.plus-x:hover', '.plus-x:active');
+//     @include card-lift($hovered-selector: '.plus-x:hover', $pressed-selector: '.plus-x:active');
 @mixin card-lift($hovered-selector, $pressed-selector) {
     @include plus-state(
         (

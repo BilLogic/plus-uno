@@ -282,8 +282,8 @@
 // row: a detail nested inside it, or anything else in the open detail, does not.
 $-detail-row: '> .plus-container-card-inner > .plus-container-card-content > .plus-container-card-body > .plus-container-section-detail-trigger';
 @include card-lift(
-    '.plus-container-section-detail:has(#{$-detail-row}:hover)',
-    '.plus-container-section-detail:has(#{$-detail-row}:active)'
+    $hovered-selector: '.plus-container-section-detail:has(#{$-detail-row}:hover)',
+    $pressed-selector: '.plus-container-section-detail:has(#{$-detail-row}:active)'
 );
 
 .plus-container-section-detail-heading {
