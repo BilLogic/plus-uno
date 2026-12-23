@@ -86,7 +86,7 @@ export const A11Y_MARKER = 'to have no violations';
 /**
  * The kinds of control (`tabs`, `card`) a story's page listed to an agent with
  * no name, from the `agent-names` report `.storybook/agent-names.js` attaches.
- * Today that is a report: it blocks once no story lists one, not before.
+ * Any story that lists one fails the run; there is no baseline for it.
  */
 const agentKinds = (test) => {
   const unnamed = (test.meta?.reports ?? []).filter((r) => r?.type === AGENT_REPORT).flatMap((r) => r.result?.unnamed ?? []);
@@ -405,7 +405,7 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
       `\n[storybook] ${blocking.length} blocking failure(s) · ` +
       `${violatingStories} stor${violatingStories === 1 ? 'y' : 'ies'} with a11y violations ` +
       `across ${Object.keys(rules).length} rule(s)` +
-      `\n[storybook] rendered agent check (a report until it reaches zero): ${unnamedStories} of ${totals.tests} ` +
+      `\n[storybook] rendered agent check: ${unnamedStories} of ${totals.tests} ` +
       `stor${unnamedStories === 1 ? 'y lists' : 'ies list'} a control an agent can't name` +
       (unnamedStories
         ? ` · by kind: ${Object.entries(ruleCounts(agent)).map(([kind, n]) => `${kind} (${n})`).join(' · ')}`
@@ -473,7 +473,21 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
     }
   }
 
-  // 2. Accessibility. Ratchet against the committed baseline.
+  // 2. Names an agent finds controls by. No baseline, no grace: a new unnamed control fails here.
+  if (unnamedStories) {
+    failed = true;
+    err(
+      `\n${'─'.repeat(72)}\n` +
+        `✗ ${unnamedStories} stor${unnamedStories === 1 ? 'y lists' : 'ies list'} a control an agent can't name:\n`,
+    );
+    for (const [where, kinds] of Object.entries(agent)) err(`  ✗ ${where}: ${kinds.join(', ')}`);
+    err(
+      '\n  -> Give each one the name a person already sees: its label, title or heading.\n' +
+        '     The story\'s `agent-names` report lists each entry as `component ref`.',
+    );
+  }
+
+  // 3. Accessibility. Ratchet against the committed baseline.
   if (baseline.stories.absent) {
     err(
       `\n✗ no a11y baseline at ${BASELINE}.\n` +

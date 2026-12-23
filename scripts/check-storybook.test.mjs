@@ -454,7 +454,7 @@ test('a missing baseline is a failure with the one-off remedy, not a silent pass
 
 const withAgentReport = (test, unnamed) => ({ ...test, meta: { storyId: 'x', reports: [{ type: AGENT_REPORT, version: 1, result: { unnamed }, status: unnamed.length ? 'warning' : 'passed' }] } });
 
-test('an unnamed control an agent lists is reported per story and kind, never blocking and never baselined', () => {
+test('an unnamed control an agent lists fails the run, named by story and kind, and is never baselined', () => {
   const run = report([
     file('a.stories.jsx', [withAgentReport(story('Default', 'passed'), ['tabs c3', 'card c7', 'tabs c9'])]),
     file('b.stories.jsx', [withAgentReport(story('Open', 'passed'), ['tabs c1']), withAgentReport(story('Named', 'passed'), [])]),
@@ -468,8 +468,19 @@ test('an unnamed control an agent lists is reported per story and kind, never bl
     const baseline = openBaseline(dir);
     writeBaseline(baseline, { a11y: {}, totals: { files: 2, tests: 3 } });
     const result = verdict(run, openBaseline(dir), { root: ROOT });
-    assert.equal(result.status, 0);
-    assert.match(result.lines.map((l) => l.text).join('\n'), /rendered agent check \(a report until it reaches zero\): 2 of 3 stories list a control an agent can't name · by kind: tabs \(2\) · card \(1\)/);
+    assert.equal(result.status, 1);
+    const text = result.lines.map((l) => l.text).join('\n');
+    assert.match(text, /rendered agent check: 2 of 3 stories list a control an agent can't name · by kind: tabs \(2\) · card \(1\)/);
+    assert.match(text, /a\.stories\.jsx::Default: card, tabs/);
+    assert.match(text, /b\.stories\.jsx::Open: tabs/);
+    const quiet = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-agent-'));
+    try {
+      const named = report([file('b.stories.jsx', [withAgentReport(story('Named', 'passed'), [])])]);
+      writeBaseline(openBaseline(quiet), { a11y: {}, totals: { files: 1, tests: 1 } });
+      assert.equal(verdict(named, openBaseline(quiet), { root: ROOT }).status, 0, 'quiet when every control has a name');
+    } finally {
+      fs.rmSync(quiet, { recursive: true, force: true });
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -483,7 +494,11 @@ test('the rendered agent check names each unnamed entry and skips what is not a 
     { ref: 'c4', component: 'menu', offPage: true },
     { ref: 'c5', component: 'more' },
     { ref: 'c6', component: 'closed' },
+    // ui-sdk lists an inert scroll area (a closed panel, the page behind full screen) as disabled: out of reach, it needs no name.
+    { ref: 'c7', component: 'scroll-area', disabled: true },
+    { ref: 'c8', component: 'scroll-area', disabled: false },
+    { ref: 'c9', component: 'select', disabled: true },
   ] };
-  assert.deepEqual(unnamedEntries(agent), ['tabs c1', 'card c3']);
+  assert.deepEqual(unnamedEntries(agent), ['tabs c1', 'card c3', 'scroll-area c8', 'select c9']);
   assert.deepEqual(unnamedEntries(undefined), []);
 });
