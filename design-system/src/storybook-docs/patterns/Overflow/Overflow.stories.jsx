@@ -1,10 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { Button, useShowMore } from '@/components';
+import { listen } from '@/lib/heard';
 import { focusByKeyboard } from '@/components/_internal/overflowPlays';
 import { fitsCanvas } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
+import { expectShowMoreHeard } from '@/storybook-docs/lib/show-more-play.js';
+import { pressAt, pressKey } from '@/storybook-docs/lib/test-viewport.js';
+import { ShowMoreWithCount } from './OverflowExamples.jsx';
 import {
     ClippedCell,
     FOLD_STAGE,
@@ -198,5 +203,79 @@ export const PagedInFooter = {
         await expect(within(pager).getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
         await expect(canvas.getByText('Emily Chen')).toBeVisible();
         await expect(canvas.queryByText('Ava Thompson')).toBeNull();
+    },
+};
+
+/* ------------------------------------------------------------- show n more */
+
+/** The page's "Show n more" example says how many students show, once a press, by keyboard, mouse and touch. */
+export const ShowMoreHeard = {
+    name: 'Test: Show n more says the count',
+    render: () => <ShowMoreWithCount />,
+    play: async ({ canvas }) => {
+        await expectShowMoreHeard(canvas.getByRole('button', { name: 'Show 4 more' }), {
+            open: 'Showing 6 of 6 students',
+            close: 'Showing 2 of 6 students',
+        });
+    },
+};
+
+/** A list of subjects with no "Show less": its button goes away with the last press. */
+const OneWayList = ({ label, row }) => {
+    const [all, setAll] = useState(false);
+    const shown = all ? SUBJECTS.length : 2;
+    const { listRef, buttonRef, press } = useShowMore({ shown, total: SUBJECTS.length, noun: 'subjects' });
+    return (
+        <div>
+            <ul ref={listRef} aria-label={label}>
+                {SUBJECTS.slice(0, shown).map((subject) => <li key={subject}>{row(subject)}</li>)}
+            </ul>
+            {all ? null : <Button ref={buttonRef} text={`Show ${SUBJECTS.length - 2} more`} onClick={press(() => setAll(true))} />}
+        </div>
+    );
+};
+
+/** When the button goes away, focus moves to the first new item: its control, or the item itself for as long as focus is there. */
+export const ShowMoreButtonLeaves = {
+    name: 'Test: focus moves to the first new item when the button goes',
+    render: () => (
+        <>
+            <OneWayList label="Subjects as text" row={(subject) => subject} />
+            <OneWayList label="Subjects as links" row={(subject) => <a href="#subject">{subject}</a>} />
+            <OneWayList label="Subjects by mouse" row={(subject) => subject} />
+            <Button text="After the lists" />
+        </>
+    ),
+    play: async ({ canvas }) => {
+        const text = canvas.getByRole('list', { name: 'Subjects as text' });
+        const links = canvas.getByRole('list', { name: 'Subjects as links' });
+        const mouse = canvas.getByRole('list', { name: 'Subjects by mouse' });
+        const buttonOf = (list) => within(list.parentElement).getByRole('button');
+        const words = `Showing ${SUBJECTS.length} of ${SUBJECTS.length} subjects`;
+        const { said, stop } = listen();
+        try {
+            buttonOf(text).focus();
+            if (!await pressKey('Enter')) return;
+            await waitFor(() => expect(said).toEqual([words]));
+            const item = text.children[2];
+            await expect(document.activeElement, 'the first new item').toBe(item);
+
+            await pressKey('Tab');
+            await expect(item, 'the item is no tab stop once focus leaves').not.toHaveAttribute('tabindex');
+            await expect(document.activeElement).toBe(links.querySelector('a'));
+
+            buttonOf(links).focus();
+            await pressKey('Space');
+            await expect(document.activeElement, 'the first new item’s link').toBe(links.children[2].querySelector('a'));
+            await waitFor(() => expect(said).toEqual([words, words]));
+
+            const { left, top, width, height } = buttonOf(mouse).getBoundingClientRect();
+            await pressAt(left + width / 2, top + height / 2);
+            await expect(document.activeElement).toBe(mouse.children[2]);
+            await expect(mouse.children[2].matches(':focus-visible'), 'a mouse press draws no focus ring').toBe(false);
+            await waitFor(() => expect(said).toEqual([words, words, words]));
+        } finally {
+            stop();
+        }
     },
 };

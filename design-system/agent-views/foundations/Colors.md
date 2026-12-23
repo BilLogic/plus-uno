@@ -202,7 +202,9 @@ Don't: The color alone is too close to the body text, so the link is easy to mis
 | --- | --- | --- |
 | Tile | Rest · hovered · selected | `color/background/neutral/subtle` · `…/subtle/hovered` · `color/background/selected` with `color/border/selected` |
 | Input | Field · edge · placeholder · helper | `color/background/input` · `color/border/input` · `color/text/subtlest` · `color/text/subtle` |
-| Progress and meter | Track · fill | `color/background/neutral` · `color/background/brand/bold` (success or warning bold for status) |
+| Progress bar, ring and timed step | Track · fill | `color/background/neutral/hovered` · `color/background/brand/bold` (success bold when done) |
+| Segmented meter | Track · fill | `color/background/neutral` · `color/background/brand/bold` (warning bold for status) |
+| Range | Track · fill | `color/background/neutral` · `color/background/selected/bold` |
 | Empty state | Icon · message | `color/icon/subtlest` · `color/text/subtle` |
 | Skeleton | Blocks | `color/skeleton/default` · `color/skeleton/subtle` |
 | Table | Grid lines · head rule · selected row | `color/border/default` · `color/border/bold` · `color/background/selected` across the whole row |
