@@ -4,10 +4,11 @@ import React, {
 import PropTypes from 'prop-types';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import {
-    ScrollArea, ScrollAreaContent, ScrollAreaViewport, createScrollAreaController,
+    ScrollArea, ScrollAreaContent, ScrollAreaScrollToEnd, ScrollAreaViewport, createScrollAreaController,
 } from '@ui-sdk/react/scroll-area';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { getOverlayPortalRoot, useHeldOpen, useSurfaceLayer } from '@/lib/overlay';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import {
     AiIcon,
     AiMessage,
@@ -81,6 +82,28 @@ const textOf = (m) => (m.sources?.length ? `${m.text}\n${m.sources.map((s) => `$
 const transcriptOf = (messages) => messages
     .map((m) => `${m.role === 'user' ? 'You' : 'AI'}: ${textOf(m)}`)
     .join('\n\n');
+
+/** Moves focus from a control of the chat to its prompt input. */
+const focusPrompt = (from) => from.closest('.plus-ai-chat')?.querySelector('textarea')?.focus({ preventScroll: true });
+
+/** Holding Enter on the arrow moves focus to the prompt input, where its repeats would send the draft. */
+const ignoreHeldEnter = (event) => { if (event.key === 'Enter' && event.repeat && !event.shiftKey) event.preventDefault(); };
+
+/**
+ * The way back to the newest message, over the conversation while the person is
+ * scrolled up from it. ui-sdk shows it, scrolls and makes it inert again. When
+ * it goes while it has focus, pressed or scrolled past, focus goes to the prompt
+ * input, which is next to it. A mouse or a finger leaves focus where it is, so
+ * no on-screen keyboard opens.
+ */
+const ToNewest = () => (
+    <ScrollAreaScrollToEnd
+        render={<IconButton icon="arrow-down" label="Go to newest message" shape="circle" className="plus-ai-chat__to-end" />}
+        onMouseDown={pressKeepsFocus}
+        onClick={({ currentTarget }) => { if (document.activeElement === currentTarget) focusPrompt(currentTarget); }}
+        onBlur={({ currentTarget }) => { if (currentTarget.inert) focusPrompt(currentTarget); }}
+    />
+);
 
 /**
  * One chat surface for every mode: the Panel parts (header, body, footer)
@@ -211,6 +234,7 @@ const ChatSurface = ({ presentation }) => {
                             ) : null}
                         </ScrollAreaContent>
                     </ScrollAreaViewport>
+                    <ToNewest />
                 </ScrollArea>
             </PanelBody>
             <PanelFooter className="plus-ai-chat__footer">
@@ -225,6 +249,7 @@ const ChatSurface = ({ presentation }) => {
                         onSubmit={(text, extra) => { setDraft(''); send(text, extra?.skill); }}
                         isLoading={loading}
                         onStop={stop}
+                        onKeyDown={ignoreHeldEnter}
                         // In the Panel the prompt takes focus when the Panel opens.
                         data-autofocus={inPanel ? '' : undefined}
                     />

@@ -70,6 +70,8 @@ Use the toolbar's **Color mode** switch for these examples.
 
 <ComponentExample of={AiChatStories.PanelMode} title="Panel" description="Only the AI panel docks: the same chat docked beside the Page, or floating over it when there is no room." />
 
+<ComponentExample of={AiChatStories.LongConversation} title="Long conversation" description="The message box floats, and messages run on behind it. Scroll up, and an arrow above the box goes back to the newest message." />
+
 Full screen covers the window and is not shown inline. Below 768, the popup is full screen. Replying runs from sending a prompt until the answer arrives; its indicator uses <a href="?path=/docs/ai-ui-components-ai-message-ai-message--docs">AI message</a>'s `thinking` status. See Best practices for answer identity, sources and feedback.
 
 </div>
@@ -147,10 +149,11 @@ and the component index and names that fallback.
 
 1. **Button.** A primary circle Icon button with the AI icon at 16, at the bottom right of the Page. It is the one way in, and it hides while chat is open in the Panel or full screen.
 2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
-3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs.
+3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs. It runs on behind the message box, and at the newest message nothing is covered.
 4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
-5. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
-6. **Fallibility line.** One line under the prompt input.
+5. **Go to newest message.** A round arrow that floats above the message box while the person is scrolled up.
+6. **Message box.** The prompt input, floating over the end of the conversation. While a reply is coming, its send button becomes Stop.
+7. **Fallibility line.** One line under the message box.
 
 The same surface fills every mode; the mode only changes which header controls show and where the surface sits.
 
@@ -165,6 +168,8 @@ The same surface fills every mode; the mode only changes which header controls s
 <tr><td>Popup</td><td>The popup opens anchored to the button, over the Page. The button stays.</td></tr>
 <tr><td>Panel</td><td>Chat docks in the Frame's Panel (only the AI panel docks), or floats over the Page. The button hides.</td></tr>
 <tr><td>Full screen</td><td>Chat covers the window, in a column capped at the reading width. The button hides.</td></tr>
+<tr><td>Scrolled up</td><td>Messages pass behind the message box, and the arrow shows. A new reply does not move the conversation.</td></tr>
+<tr><td>Long prompt</td><td>The message box grows upward to five lines, and the newest message stays whole above it.</td></tr>
 <tr><td>Replying</td><td>A thinking line stands in for the reply, and the prompt input's send button becomes Stop.</td></tr>
 </tbody>
 </DocsTable>
@@ -185,6 +190,8 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 <tr><td>Header AI icon</td><td><code>--ds-icon</code>, so it reads as an icon, not as the title beside it.</td></tr>
 <tr><td>Conversation</td><td><code>--stack-md</code> between messages, <code>--body-default</code> in <code>--ds-text</code>.</td></tr>
 <tr><td>The person's message</td><td><code>--ds-surface-sunken</code>, <code>--pad-y-sm</code> by <code>--pad-x-md</code>, <code>--radius-md</code>.</td></tr>
+<tr><td>Message box</td><td><code>--ds-shadow-overlay</code>. The conversation runs <code>--stack-2xl</code> behind it, and the newest message rests <code>--panel-pad</code> above it.</td></tr>
+<tr><td>Go to newest message</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--stack-xl</code> above the message box.</td></tr>
 <tr><td>Empty state and fallibility line</td><td><code>--ds-text-subtle</code>; the line at <code>--body-sm</code>.</td></tr>
 <tr><td>Footer</td><td><code>--stack-sm</code> between the starters, the input and the line.</td></tr>
 </tbody>
@@ -261,6 +268,8 @@ Full screen gives long answers room. A docked Panel squeezes them.
 
 - The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
+- "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
+- A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
 - An answer is announced once, when it is finished, in plain words.
 - Escape leaves full screen. On a screen narrower than 768 it closes the chat.
 - Every reply carries one AI icon named "AI", so no answer reads as a person's to a screen reader.

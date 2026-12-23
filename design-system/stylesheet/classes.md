@@ -24,7 +24,7 @@ and markup come from the component's source and docs
 | Component | Root class | Modifiers | Parts |
 |---|---|---|---|
 | `Accordion` | `.plus-accordion` | `--flush` `--grouped` `--separated` | `-body` `-chevron` `-elem` `-header` `-item` `-item--disabled` `-item--has-elem` `-summary` `-text` `-trigger` |
-| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__popup` `__scroll` `__text` `__title-icon` |
+| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__popup` `__scroll` `__text` `__title-icon` `__to-end` |
 | `AiIcon` | `.plus-ai-icon` | `--12` `--16` |  |
 | `AiMessage` | `.plus-ai-message` | `--thinking` | `__body` `__caret` `__icon` `__markdown` `__part` `__text` `__typing` |
 | `AiNoteCleanup` | `.plus-ai-note` |  | `__actions` `__ai` `__change` `__count` `__dot` `__field` `__label` `__legend` `__mark` `__review` `__separator` `__steps` `__sweep` `__text` `__time` `__was` |

@@ -10,7 +10,8 @@ import {
     Modal,
     PANEL_STORAGE_KEY,
 } from '@/components';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { pressKey, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
 import { slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import DocsAiAgent from '@/storybook-docs/chrome/DocsAiAgent';
 import { buildDocsEntries } from '@/storybook-docs/chrome/docsSearch';
@@ -284,6 +285,7 @@ export const ScrollingUpStopsFollowing = {
         // The answer arrives and the view stays where the reader left it.
         await answered();
         await expect(log.scrollTop).toBe(0);
+        await expect(canvas.getByRole('button', { name: 'Go to newest message' }), 'and the arrow offers the way down').toBeVisible();
 
         // Back at the end, the next answer is followed again.
         log.scrollTop = log.scrollHeight;
@@ -291,6 +293,251 @@ export const ScrollingUpStopsFollowing = {
         await ask('Back at the end');
         await waitFor(() => expect(atEnd()).toBe(true));
     },
+};
+
+/* ------------------------------------------------ the floating message box */
+
+const LONG_CHAT_KEY = 'plus-ai-chat-long';
+/** Low enough that the long conversation scrolls in every mode. */
+const LOW = 600;
+const NEWEST = 'Tell me if you want it shorter or more formal.';
+
+const LONG_CHAT = [
+    ['user', 'What happened in Ava’s last session?'],
+    ['ai', 'Ava joined 15 minutes late and worked on equivalent fractions with Maya K. She solved four of six problems without help. Maya noted that she was tired and that she asked for shorter problem sets.\n\nShe did not attend the two sessions after that. No reason was recorded for either day.'],
+    ['user', 'What should I focus on next?'],
+    ['ai', 'Start with a short check on equivalent fractions, since that is where she stopped.\n\nThen try three problems on comparing fractions. Keep each set to four problems, as she asked.\n\nSee [her goals](#goals) before you plan the rest.'],
+    ['user', 'Draft a short message to her teacher.'],
+    ['ai', `Here is a draft you can edit:\n\nHi Ms. Rivera, Ava missed her last two math sessions. She was making good progress with equivalent fractions. Is there a time this week that works better for her? We can move the next session if that helps.\n\n${NEWEST}`],
+].map(([role, text], i) => ({ id: `m${i}`, role, text }));
+
+/** Starts a story with a conversation already kept for the tab, which is how a reload finds it. */
+const keepChat = (messages) => () => {
+    window.sessionStorage.removeItem(LONG_CHAT_KEY);
+    window.sessionStorage.setItem(`${LONG_CHAT_KEY}-messages`, JSON.stringify(messages));
+    return () => {
+        window.sessionStorage.removeItem(LONG_CHAT_KEY);
+        window.sessionStorage.removeItem(`${LONG_CHAT_KEY}-messages`);
+    };
+};
+
+const longChat = {
+    beforeEach: keepChat(LONG_CHAT),
+    args: { defaultMode: 'panel', defaultOpen: true, storageKey: LONG_CHAT_KEY },
+};
+
+/** The parts of the chat that is open, wherever it sits, and where each one is. */
+const boxParts = () => {
+    const chat = document.querySelector('.plus-ai-chat');
+    const log = within(chat).getByRole('log', { name: 'Conversation' });
+    const field = within(chat).getByRole('textbox', { name: 'Message to AI chat' });
+    const box = field.closest('.plus-field');
+    const arrow = () => within(chat).queryByRole('button', { name: 'Go to newest message' });
+    const rect = (node) => node.getBoundingClientRect();
+    return {
+        chat, log, field, box, arrow, rect,
+        newest: () => [...log.querySelectorAll('.plus-ai-chat__message')].at(-1),
+        atEnd: () => log.scrollHeight - log.clientHeight - log.scrollTop < 2,
+        /** What a person sees at a point: null when it is under something else. */
+        onTop: (x, y) => document.elementFromPoint(x, y),
+        shown: () => Boolean(arrow()) && !arrow().closest('[inert]') && getComputedStyle(arrow()).opacity === '1',
+        gone: () => !arrow() || Boolean(arrow().closest('[inert]')),
+        scrollUp: (by = 220) => { log.scrollTop = log.scrollHeight - log.clientHeight - by; },
+    };
+};
+
+/** The newest message rests whole above the box, thumbs included. */
+const expectNothingCovered = async (p) => {
+    await waitFor(() => expect(p.atEnd(), 'at the newest message').toBe(true));
+    await waitFor(() => expect(p.rect(p.newest()).bottom, 'the newest message ends above the box').toBeLessThan(p.rect(p.box).top));
+    await waitFor(() => expect(p.gone(), 'no arrow at the newest message').toBe(true));
+};
+
+/** Scrolled up, messages pass behind the box and none comes out below it, and the arrow floats clear above it. */
+const expectRunsOnBehind = async (p) => {
+    p.scrollUp();
+    await waitFor(() => expect(p.shown(), 'the arrow shows while scrolled up').toBe(true));
+    const box = p.rect(p.box);
+    await expect(p.rect(p.log).bottom, 'the conversation runs on behind the box').toBeGreaterThan(box.top);
+    await expect(p.rect(p.log).bottom, 'and none of it comes out below').toBeLessThan(box.bottom);
+    await expect(p.box.contains(p.onTop(box.left + box.width / 2, box.top + 4)), 'the box is over the conversation').toBe(true);
+    const footer = getComputedStyle(p.box.closest('.plus-panel-footer'));
+    await expect(footer.borderTopWidth, 'no line above the box').toBe('0px');
+    const arrow = p.rect(p.arrow());
+    await expect(arrow.bottom, 'the arrow is clear of the box').toBeLessThan(box.top);
+    await expect(arrow.width, 'round').toBe(arrow.height);
+    await expect(Math.abs((arrow.left + arrow.right) - (box.left + box.right)), 'and centered over it').toBeLessThan(3);
+};
+
+/** The message box floats: messages run on behind it, and at the newest one nothing is covered. An arrow goes back to the newest message. */
+export const LongConversation = {
+    ...longChat,
+    args: { ...longChat.args, height: DOCS_HEIGHT },
+    parameters: { layout: 'padded' },
+    play: async () => withTestViewport(1440, HEIGHT, async () => {
+        const p = boxParts();
+        await expectNothingCovered(p);
+        await expectRunsOnBehind(p);
+        await userEvent.click(p.arrow());
+        await expectNothingCovered(p);
+    }),
+};
+
+/** The same in full screen. */
+export const LongConversationFullscreen = {
+    ...longChat,
+    args: { ...longChat.args, defaultMode: 'fullscreen' },
+    play: async () => withTestViewport(1440, LOW, async () => {
+        const p = boxParts();
+        await expectNothingCovered(p);
+        await expectRunsOnBehind(p);
+    }),
+};
+
+/** The same at 375, where the Panel floats over the Page. */
+export const LongConversationAt375 = {
+    ...longChat,
+    play: async () => withTestViewport(375, 667, async () => {
+        const p = boxParts();
+        await expectNothingCovered(p);
+        await expectRunsOnBehind(p);
+        await expect(p.rect(p.chat).right, 'nothing past the window').toBeLessThanOrEqual(375);
+    }),
+};
+
+/** A conversation that fits rests above the box, does not scroll and has no arrow. */
+export const ShortConversation = {
+    ...longChat,
+    beforeEach: keepChat(LONG_CHAT.slice(0, 2)),
+    play: async () => withTestViewport(1440, HEIGHT, async () => {
+        const p = boxParts();
+        await waitFor(() => expect(p.log.scrollHeight, 'nothing to scroll').toBe(p.log.clientHeight));
+        await expect(p.rect(p.newest()).bottom).toBeLessThan(p.rect(p.box).top);
+        await expect(p.arrow(), 'the arrow is out of reach').toBeNull();
+        await expect(p.chat.querySelector('.plus-ai-chat__to-end'), 'but it is part of the chat').not.toBeNull();
+    }),
+};
+
+const FIVE_LINES = 'One{Shift>}{Enter}{/Shift}two{Shift>}{Enter}{/Shift}three{Shift>}{Enter}{/Shift}four{Shift>}{Enter}{/Shift}five';
+
+/** Types five lines, and checks that the box grew by them and the newest message is still whole above it. */
+const growTheBox = async (p) => {
+    const before = p.rect(p.box).height;
+    await userEvent.type(p.field, FIVE_LINES);
+    await expect(p.rect(p.box).height, 'the box grew').toBeGreaterThan(before + 40);
+    await expectNothingCovered(p);
+};
+
+/** A long prompt grows the box: the newest message stays whole above it, and a reader who has scrolled up stays where they were. */
+export const LongPromptGrowsTheBox = {
+    ...longChat,
+    play: async () => withTestViewport(1440, LOW, async () => {
+        const p = boxParts();
+        await expectNothingCovered(p);
+        await growTheBox(p);
+        await expectRunsOnBehind(p);
+
+        const kept = p.log.scrollTop;
+        await userEvent.clear(p.field);
+        await userEvent.type(p.field, FIVE_LINES);
+        await expect(p.log.scrollTop, 'the reader stays where they were').toBe(kept);
+        await expect(p.shown()).toBe(true);
+    }),
+};
+
+/** A conversation that only just fits starts to scroll as the prompt grows, and the newest message is still whole above the box. */
+export const LongPromptOverAChatThatFits = {
+    ...longChat,
+    play: async () => withTestViewport(1440, HEIGHT, async () => {
+        const p = boxParts();
+        await waitFor(() => expect(p.log.scrollHeight, 'nothing to scroll yet').toBe(p.log.clientHeight));
+        await growTheBox(p);
+        await expect(p.log.scrollHeight, 'now it scrolls').toBeGreaterThan(p.log.clientHeight);
+    }),
+};
+
+/**
+ * The arrow from the keyboard: Tab reaches it between the conversation and the
+ * prompt, and when it goes, focus is in the prompt. Holding Enter on it does
+ * not send what is written there. A mouse press leaves focus where it was.
+ */
+export const ArrowFromTheKeyboard = {
+    ...longChat,
+    args: { ...longChat.args, respond: fn(respond) },
+    beforeEach: () => {
+        const forget = keepChat(LONG_CHAT)();
+        const restore = stubReducedMotionQuery(document);
+        return () => { forget(); restore(); };
+    },
+    play: async ({ args }) => withTestViewport(1440, LOW, async () => {
+        const p = boxParts();
+        await expectNothingCovered(p);
+        await userEvent.type(p.field, 'A draft');
+        p.scrollUp();
+        await waitFor(() => expect(p.shown()).toBe(true));
+        await userEvent.tab({ shift: true });
+        await expect(p.arrow(), 'one step back from the prompt').toHaveFocus();
+        await expect(p.shown(), 'and still there').toBe(true);
+
+        await userEvent.keyboard('{Enter>4/}');
+        await expect(p.field, 'focus goes on to the prompt').toHaveFocus();
+        await expect(p.atEnd(), 'reduced motion: there at once').toBe(true);
+        await expectNothingCovered(p);
+        await expect(p.field, 'the draft is still there').toHaveValue('A draft');
+        await expect(args.respond, 'and was not sent').not.toHaveBeenCalled();
+
+        // It goes because the reader scrolled to the end while it had focus.
+        p.scrollUp();
+        await waitFor(() => expect(p.shown()).toBe(true));
+        p.arrow().focus();
+        const { left, top } = p.rect(p.log);
+        await wheelAt(left + 40, top + 40, 0, 2000);
+        await expectNothingCovered(p);
+        await waitFor(() => expect(p.field, 'focus is not lost with it').toHaveFocus());
+
+        // A mouse press takes no focus, so it opens no on-screen keyboard.
+        p.field.blur();
+        p.scrollUp();
+        await waitFor(() => expect(p.shown()).toBe(true));
+        await userEvent.click(p.arrow());
+        await expectNothingCovered(p);
+        await expect(p.field).not.toHaveFocus();
+    }),
+};
+
+/** Every control in the conversation reached with Tab is in sight: above the box, and not under the arrow. */
+export const KeyboardFocusIsNeverCovered = {
+    ...longChat,
+    play: async () => withTestViewport(1440, LOW, async () => {
+        const p = boxParts();
+        await expectNothingCovered(p);
+        const inSight = async (from) => {
+            const at = document.activeElement;
+            const { left, right, top, bottom } = p.rect(at);
+            await expect(top, `${from}: below the header`).toBeGreaterThanOrEqual(p.rect(p.log).top);
+            await expect(bottom, `${from}: above the box`).toBeLessThanOrEqual(p.rect(p.box).top);
+            await expect(at.contains(p.onTop((left + right) / 2, (top + bottom) / 2)), `${from}: nothing over it`).toBe(true);
+            const arrow = p.gone() ? null : p.rect(p.arrow());
+            if (arrow) await expect(bottom <= arrow.top || right <= arrow.left || left >= arrow.right, `${from}: not under the arrow`).toBe(true);
+        };
+        const walk = async (key, from) => {
+            let steps = 0;
+            await pressKey(key);
+            while (p.log.contains(document.activeElement) && steps < 20) {
+                steps += 1;
+                // The scroll event, and the arrow that follows it, come a frame later.
+                await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+                await inSight(`${from} ${steps}`);
+                await pressKey(key);
+            }
+            return steps;
+        };
+        p.field.focus();
+        await expect(await walk('Shift+Tab', 'back'), 'the thumbs of three replies, one stop each, and a link').toBe(4);
+        // Forward again from the header, over a conversation left at its start.
+        p.log.scrollTop = 0;
+        await expect(await walk('Tab', 'forward')).toBe(4);
+    }),
 };
 
 /** A tab that remembered the Panel opens in it: the mode survives a reload. */
