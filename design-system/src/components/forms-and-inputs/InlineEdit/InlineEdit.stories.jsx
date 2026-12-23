@@ -215,6 +215,51 @@ FailedConfirm.play = async ({ canvasElement }) => {
     await expect(canvas.getByRole('textbox')).toHaveValue('ada@example.comm');
 };
 
+/* ----------------------------------------------------------- during a save */
+
+/** A save that ends when the test says so. */
+const heldSave = (mock) => {
+    const saves = [];
+    mock.mockImplementation(() => new Promise((resolve) => { saves.push(resolve); }));
+    return () => saves.shift()();
+};
+
+/** Typing goes on while a save is on its way. Newer text keeps the edit open, and each edit is sent once. */
+export const TypingDuringASave = (args) => (
+    <div style={column}>
+        <InlineEditableTextfield label="Session title" defaultValue="Ratios" onConfirm={args.onConfirm} onCancel={args.onCancel} />
+    </div>
+);
+TypingDuringASave.args = { onConfirm: fn(), onCancel: fn() };
+
+TypingDuringASave.play = async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const finishSave = heldSave(args.onConfirm);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Session title Ratios' }));
+    const field = canvas.getByRole('textbox');
+    await userEvent.keyboard('Fractions{Enter}{Enter}');
+    await userEvent.type(field, ' and decimals');
+    // The save is on its way, so Escape has nothing to stop, and what was typed stays.
+    await userEvent.keyboard('{Escape}');
+    await expect(field).toHaveValue('Fractions and decimals');
+    finishSave();
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Cancel' })).toBeEnabled());
+    await expect(field, 'the newer text keeps the edit open').toHaveValue('Fractions and decimals');
+    await expect(field).toHaveFocus();
+    await expect(args.onConfirm.mock.calls).toEqual([['Fractions']]);
+    await expect(args.onCancel).not.toHaveBeenCalled();
+
+    // Confirmed again before the save is done, newer text is sent next, as it was then.
+    await userEvent.keyboard('{Enter}');
+    await userEvent.type(field, ', again{Enter}');
+    finishSave();
+    await waitFor(() => expect(args.onConfirm).toHaveBeenCalledTimes(3));
+    finishSave();
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Session title Fractions and decimals, again' })).toHaveFocus());
+    await expect(args.onConfirm.mock.calls).toEqual([['Fractions'], ['Fractions and decimals'], ['Fractions and decimals, again']]);
+};
+
 /* ------------------------------------------------------------ no buttons */
 
 export const WithoutButtons = (args) => (
@@ -379,6 +424,40 @@ WithAnotherEditView.play = async ({ canvasElement }) => {
     await userEvent.click(option);
     await userEvent.click(canvas.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Level Advanced' })).toBeTruthy());
+};
+
+/** One Escape closes the open list, and the next one cancels the edit. */
+export const EscapeWithAListOpen = (args) => (
+    <div style={column}>
+        <InlineEdit
+            label="Subject"
+            defaultValue="Algebra"
+            readView={() => 'Algebra'}
+            onCancel={args.onCancel}
+            editView={({ id, value, onChange }) => (
+                <Select id={id} aria-labelledby={`${id}-label`} value={value} options={['Algebra', 'Biology'].map((name) => ({ label: name, value: name }))} onValueChange={onChange} />
+            )}
+        />
+    </div>
+);
+EscapeWithAListOpen.args = { onCancel: fn() };
+
+EscapeWithAListOpen.play = async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: 'Subject Algebra' }));
+    const select = canvas.getByRole('combobox', { name: 'Subject' });
+    if (select.getAttribute('aria-expanded') !== 'true') await userEvent.click(select);
+    await page.findByRole('option', { name: 'Biology' });
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('option')).toBeNull());
+    await expect(args.onCancel, 'the list closed and nothing else').not.toHaveBeenCalled();
+    await expect(select).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Subject Algebra' })).toHaveFocus());
+    await expect(args.onCancel).toHaveBeenCalledTimes(1);
 };
 
 /* --------------------------------------------------------------- placeholder */

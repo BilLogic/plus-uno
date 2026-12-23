@@ -16,7 +16,13 @@ export const SAVE_FAILED = 'Couldn’t save. Try again.';
  *
  * While `onSave` runs, `saving` is true and the host shows "saving…" in
  * Trailing. If it throws or rejects, the field stays open in `invalid` with
- * the error as its caption, and what was typed is kept.
+ * the error as its caption until someone types, and what was typed is kept.
+ *
+ * The rules during a save are InlineEdit's (`inlineEditBehavior.js`); change both:
+ *   - typing goes on, and newer text keeps the field open when the save is done
+ *   - asking to save the same text again does nothing; asking to save newer
+ *     text sends it once the save in hand is done
+ *   - Escape and Cancel do nothing, because the save is already on its way
  *
  * `enabled` false makes this a pass-through, so a host can call it
  * unconditionally and only a subtle field edits in place.
@@ -40,45 +46,85 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     const [focused, setFocused] = useState(false);
     const canceling = useRef(false);
     const controlRef = useRef(null);
+    const latest = useRef({});
+    latest.current = { saved, onSave };
 
-    const setDraft = useCallback((next) => {
+    // Someone typed text that is not saved yet.
+    const typed = useRef(false);
+    // The text being saved, and newer text someone asked to save meanwhile, each as `{ text }`.
+    const sending = useRef(null);
+    const waiting = useRef(null);
+    // What the last save sent. The page may hand these back one behind the other.
+    const sent = useRef([]);
+    // The saved value this field last followed.
+    const savedShown = useRef(saved);
+
+    const drawDraft = useCallback((next) => {
         draftRef.current = next;
         setDraftState(next);
     }, []);
 
-    // A new saved value from outside replaces the draft, unless someone is
-    // mid-edit or a failed save is holding what they typed.
-    const dirty = draft !== saved;
+    const setDraft = useCallback((next) => {
+        typed.current = next !== (sending.current ? sending.current.text : latest.current.saved);
+        drawDraft(next);
+        setError(null);
+    }, [drawDraft]);
+
+    // A new saved value from outside replaces the draft, unless that would
+    // throw away what someone typed. A field that is not subtle has no draft to keep.
     useEffect(() => {
-        if (!focused && !error && !saving) setDraft(saved);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [saved]);
+        if (!enabled || sending.current) return;
+        const isAnswer = sent.current.includes(saved);
+        sent.current = [];
+        if (draftRef.current === saved) typed.current = false;
+        if (!typed.current && !isAnswer && savedShown.current !== saved) drawDraft(saved);
+        savedShown.current = saved;
+    }, [saved, enabled, saving, drawDraft]);
 
     const save = useCallback(async () => {
-        const next = draftRef.current;
-        if (next === saved) {
+        let text = draftRef.current;
+        if (sending.current) {
+            waiting.current = text === sending.current.text ? null : { text };
+            return;
+        }
+        // A page may take a moment to hand the new value back, so what was just saved is not sent again.
+        if (!typed.current || text === latest.current.saved) {
             setError(null);
             return;
         }
         setSaving(true);
         setError(null);
-        try {
-            if (onSave) await onSave(next);
-            if (!controlled) setSavedInternal(next);
-        } catch (failure) {
-            setError((failure && failure.message) || SAVE_FAILED);
-        } finally {
-            setSaving(false);
+        sent.current = [];
+        let message;
+        for (;;) {
+            sent.current.push(text);
+            sending.current = { text };
+            waiting.current = null;
+            message = null;
+            try {
+                await latest.current.onSave?.(text);
+                if (!controlled) setSavedInternal(text);
+            } catch (failure) {
+                message = (failure && failure.message) || SAVE_FAILED;
+            }
+            if (!waiting.current) break;
+            text = waiting.current.text;
         }
-    }, [controlled, onSave, saved]);
+        sending.current = null;
+        typed.current = Boolean(message) || draftRef.current !== text;
+        setError(message);
+        setSaving(false);
+    }, [controlled]);
 
     const cancel = useCallback(() => {
+        if (sending.current) return;
         canceling.current = true;
-        setDraft(saved);
+        typed.current = false;
+        drawDraft(latest.current.saved);
         setError(null);
         if (controlRef.current) controlRef.current.blur();
         canceling.current = false;
-    }, [saved, setDraft]);
+    }, [drawDraft]);
 
     if (!enabled) {
         return { enabled: false };
@@ -119,7 +165,7 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
         saving,
         error,
         /** The editor is open: being typed in, holding unsaved text, saving or failed. */
-        editing: focused || dirty || saving || Boolean(error),
+        editing: focused || (typed.current && draft !== saved) || saving || Boolean(error),
         save,
         cancel,
         controlRef,

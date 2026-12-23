@@ -20,6 +20,9 @@ import { COLOR_PRESETS, colorName, isSolidColor, needsDarkCheck } from './colorP
 import './ColorPicker.scss';
 
 // The colors the styles paint with: the one picked, and its hue at full strength.
+/** What a picker shows before anyone has picked. */
+const START_COLOR = '#000000';
+
 const paint = (color, hue) => ({ '--picked-color': color, '--picked-hue': hue });
 
 /**
@@ -63,7 +66,7 @@ function ColorPicker({
     const isOpen = open !== undefined ? open : uncontrolledOpen;
 
     const [isCustom, setIsCustom] = useState(false);
-    const [rememberedValue, setRememberedValue] = useState(defaultValue ?? '#000000');
+    const [rememberedValue, setRememberedValue] = useState(defaultValue ?? START_COLOR);
 
     const tone = invalid ? 'invalid' : 'help';
     const message = invalid ? (errorMessage || caption) : caption;
@@ -103,8 +106,12 @@ function ColorPicker({
         node?.focus({ preventScroll: true });
     }, []);
 
-    const shown = value ?? rememberedValue;
-    const resolvedDefaultValue = value === undefined ? (defaultValue ?? '#000000') : undefined;
+    // `null` is an empty value, as it is in every field. A picker is always on some color, so it
+    // shows the one it starts at, and a form gets nothing until a color is picked.
+    const isEmpty = value === null;
+    const heldValue = isEmpty ? START_COLOR : value;
+    const shown = heldValue ?? rememberedValue;
+    const resolvedDefaultValue = value === undefined ? (defaultValue ?? START_COLOR) : undefined;
 
     const picker = useAgentLayer(
         {
@@ -121,8 +128,8 @@ function ColorPicker({
         },
         <Sdk.ColorPicker
             id={`${fieldId}-group`}
-            name={name}
-            value={value}
+            name={isEmpty ? undefined : name}
+            value={heldValue}
             defaultValue={resolvedDefaultValue}
             disabled={isDisabled}
             onValueChange={handleValueChange}

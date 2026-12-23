@@ -73,6 +73,73 @@ describe('useInlineEdit through the field module', () => {
     });
 });
 
+describe('useInlineEdit during and after a save', () => {
+    const start = (props) => {
+        const saves = [];
+        const onSave = vi.fn(() => new Promise((resolve) => { saves.push(resolve); }));
+        const hook = renderHook((next) => useInlineEdit({ enabled: true, multiline: true, onSave, ...props, ...next }));
+        return { hook, onSave, finish: () => act(async () => saves.shift()()), type: (text) => act(() => hook.result.current.setDraft(text)), save: () => act(async () => { hook.result.current.save(); }) };
+    };
+
+    it('sends one save for one edit, and keeps what was typed meanwhile', async () => {
+        const { hook, onSave, finish, type, save } = start({ defaultValue: 'a' });
+        type('ab');
+        await save();
+        await save();
+        type('abc');
+        act(() => hook.result.current.cancel());
+        await finish();
+        expect(onSave.mock.calls).toEqual([['ab']]);
+        expect(hook.result.current).toMatchObject({ draft: 'abc', editing: true, saving: false });
+    });
+
+    it('keeps text typed back to the old value during a save', async () => {
+        const { hook, finish, type, save } = start({ defaultValue: 'a' });
+        type('ab');
+        await save();
+        type('a');
+        await finish();
+        expect(hook.result.current).toMatchObject({ draft: 'a', editing: true });
+    });
+
+    it('follows a page that stores the text its own way, and does not send it again', async () => {
+        const { hook, onSave, finish, type, save } = start({ value: 'a' });
+        type('ab ');
+        await save();
+        hook.rerender({ value: 'ab' });
+        await finish();
+        await save();
+        expect(hook.result.current).toMatchObject({ draft: 'ab', editing: false });
+        expect(onSave).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not send the same text again while the page still has the old value', async () => {
+        const { hook, onSave, finish, type, save } = start({ value: 'a' });
+        type('ab');
+        await save();
+        await finish();
+        await save();
+        expect(onSave).toHaveBeenCalledTimes(1);
+        expect(hook.result.current.draft).toBe('ab');
+    });
+
+    it('a new value from the page never replaces unsaved text', () => {
+        const { hook, type } = start({ value: 'a' });
+        type('ab');
+        hook.rerender({ value: 'z' });
+        expect(hook.result.current.draft).toBe('ab');
+        act(() => hook.result.current.cancel());
+        expect(hook.result.current.draft).toBe('z');
+    });
+
+    it('draws nothing of its own in a field that is not subtle', () => {
+        let draws = 0;
+        const hook = renderHook(({ value }) => { draws += 1; return useInlineEdit({ enabled: false, value }); }, { initialProps: { value: 'a' } });
+        hook.rerender({ value: 'ab' });
+        expect(draws).toBe(2);
+    });
+});
+
 describe('useInlineEdit while an input method is composing', () => {
     it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves Enter and Escape to the word: %s', async (_, nativeEvent) => {
         const onSave = vi.fn();

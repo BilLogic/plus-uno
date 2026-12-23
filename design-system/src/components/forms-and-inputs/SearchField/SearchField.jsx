@@ -107,15 +107,16 @@ const SearchField = ({
 
     const fieldId = useFieldId();
     const controlled = valueProp !== undefined;
-    const [ownValue, setOwnValue] = useState(defaultValue);
+    const [ownValue, setOwnValue] = useState(defaultValue ?? '');
     // What a form reset goes back to. A page that holds the text keeps it.
-    const [startingText] = useState(controlled ? undefined : defaultValue);
-    const value = controlled ? valueProp : ownValue;
+    const [startingText] = useState(controlled ? undefined : defaultValue ?? '');
+    // `null` is an empty value, as it is in every field. No scope is every scope.
+    const value = controlled ? valueProp ?? '' : ownValue;
     const hasText = value !== '';
 
     const scopeControlled = scopeProp !== undefined;
-    const [ownScope, setOwnScope] = useState(defaultScope);
-    const scope = scopeControlled ? scopeProp : ownScope;
+    const [ownScope, setOwnScope] = useState(defaultScope ?? ALL);
+    const scope = scopeControlled ? scopeProp ?? ALL : ownScope;
 
     /* ---------- collapsed or open ---------- */
     const [expanded, setExpanded] = useState(defaultOpen || hasText);

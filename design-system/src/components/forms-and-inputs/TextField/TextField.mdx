@@ -292,7 +292,7 @@ Login email is `email`, the password is `current-password`, and an access code i
 
 ### Use subtle for editing in place.
 
-`appearance="subtle"` is for record and profile pages, never in a form someone fills from top to bottom. Pass `onSave`.
+`appearance="subtle"` is for record and profile pages, never in a form someone fills from top to bottom. Pass `onSave`, and return its promise so the field knows when the save is done. Until then typing goes on, and text typed meanwhile stays. The same text is never sent twice; leaving with newer text sends it when the first save is done. Escape does nothing until then.
 
 ### Pick the spacing by the row it sits in.
 

@@ -37,6 +37,7 @@ const COLOR_NAMES = {
 
 /** The options when none are given: one list for every render, since a new one reads as changed options. */
 const NO_OPTIONS = [];
+const NO_TAGS = [];
 
 /** The option menu's Delete row; no Tag color has this name. */
 const DELETE = '__delete';
@@ -147,10 +148,11 @@ const TagInput = ({
     const options = givenOptions ?? NO_OPTIONS;
     const agentConfirm = agentConfirmProp === false ? undefined : agentConfirmProp;
 
-    const [startingTags] = useState(defaultTags);
-    const [internalTags, setInternalTags] = useState(defaultTags);
-    const isControlled = Array.isArray(tags);
-    const currentTags = isControlled ? tags : internalTags;
+    const [startingTags] = useState(defaultTags ?? NO_TAGS);
+    const [internalTags, setInternalTags] = useState(startingTags);
+    // `null` is an empty value that the page holds, as it is in every field.
+    const isControlled = tags === null || Array.isArray(tags);
+    const currentTags = isControlled ? tags ?? NO_TAGS : internalTags;
     /** The latest list, for a create that settles after a re-render. */
     const latestTags = useRef(currentTags);
     latestTags.current = currentTags;

@@ -24,8 +24,8 @@ const OneTimeCode = ({
     info,
     caption,
     maxLength = 6,
-    value,
-    defaultValue,
+    value: valueProp,
+    defaultValue: defaultValueProp,
     onValueChange,
     onValueCommit,
     required = false,
@@ -41,6 +41,9 @@ const OneTimeCode = ({
     ...props
 }) => {
     const fieldId = useFieldId(id);
+    // `null` is an empty value, as it is in every field.
+    const value = valueProp === null ? '' : valueProp;
+    const defaultValue = defaultValueProp ?? undefined;
 
     const [incomplete, setIncomplete] = useState(false);
     const [uncontrolledLength, setUncontrolledLength] = useState(countDigits(defaultValue, maxLength));

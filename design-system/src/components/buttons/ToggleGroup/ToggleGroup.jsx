@@ -24,8 +24,9 @@ const ToggleGroup = ({
     ...props
 }) => (
     <SdkToggleGroup
-        value={value}
-        defaultValue={defaultValue}
+        // `null` is nothing pressed, as in every field.
+        value={value === null ? [] : value}
+        defaultValue={defaultValue ?? undefined}
         onValueChange={onValueChange}
         multiple={multiple}
         disabled={disabled}

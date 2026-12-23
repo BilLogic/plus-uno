@@ -1,5 +1,6 @@
 import { createInlineEdit, definePrimitive, isComposing } from '@ui-sdk/core';
 import { SAVE_FAILED } from '@/lib/field';
+import { hasPopupOpenInside } from '@/lib/overlay';
 
 /** What the edit view's control is, to put the caret in it when the view opens. */
 const CONTROL = 'input, textarea, select, [contenteditable="true"]';
@@ -35,7 +36,11 @@ const fromOptions = (options) => ({ label: options.label ?? null, value: options
  *   any field, and a Select's input shows a label, not its value.
  * - **Saving can take time.** ui-sdk asks for a yes or no at once, so the edit
  *   answers no, stays open while `validate` and `onConfirm` run, and ends when
- *   they are done.
+ *   they are done. The rules meanwhile are the subtle fields' too
+ *   (`lib/field/useInlineEdit.js`); change both: typing goes on, and newer text
+ *   keeps the edit open when the save is done. Confirming the same text again
+ *   does nothing, and confirming newer text sends it next. Escape and Cancel do
+ *   nothing, because the save is already on its way.
  * - **Tab moves to the confirm and cancel buttons.** ui-sdk saves on Tab, which
  *   would put the two buttons out of a keyboard's reach.
  */
@@ -55,6 +60,9 @@ export const inlineEdit = definePrimitive({
         const { store, options } = context;
         // The save in hand went through, so ui-sdk may end the edit.
         let saved = false;
+        // The draft being saved, and a newer one confirmed meanwhile, as `{ draft, reason }`.
+        let sent;
+        let waiting = null;
         // The edit ended from inside the editor, so the read view takes focus.
         let returnsFocus = false;
 
@@ -83,23 +91,34 @@ export const inlineEdit = definePrimitive({
         );
 
         const save = async (draft, reason) => {
-            if (store.get().saving) return;
             store.set({ saving: true });
-            let error = null;
-            try {
-                error = (await options().validate?.(draft)) || null;
-                if (!error) await options().onConfirm?.(draft);
-            } catch (failure) {
-                error = failure?.message || SAVE_FAILED;
+            let next = { draft, reason };
+            let error;
+            while (next) {
+                sent = next;
+                waiting = null;
+                error = null;
+                try {
+                    error = (await options().validate?.(sent.draft)) || null;
+                    if (!error) await options().onConfirm?.(sent.draft);
+                } catch (failure) {
+                    error = failure?.message || SAVE_FAILED;
+                }
+                next = waiting;
             }
             store.set({ saving: false, error });
-            if (error) return;
+            if (error || !Object.is(store.get().draft, sent.draft)) return;
             saved = true;
-            end(reason);
+            end(sent.reason);
             saved = false;
         };
 
         const end = (reason, event) => {
+            const { saving, draft } = store.get();
+            if (saving) {
+                waiting = Object.is(draft, sent.draft) ? null : { draft, reason };
+                return;
+            }
             returnsFocus = reason !== 'focus-out';
             inline.end(reason, event);
         };
@@ -134,7 +153,7 @@ export const inlineEdit = definePrimitive({
                 if (event.key === 'Enter' || event.key === 'F2') start(() => inline.keydown(event, VALUE));
             },
 
-            editKeydown: (event) => {
+            editKeydown: (event, root) => {
                 const { key, target } = event;
                 if (!store.get().editing || event.defaultPrevented || isComposing(event)) return;
                 if (key !== 'Enter' && key !== 'Escape') return;
@@ -142,9 +161,11 @@ export const inlineEdit = definePrimitive({
                     if (target.closest('button, a')) return;
                     // A text area keeps Enter for a new line; the modifier confirms.
                     if (target.tagName === 'TEXTAREA' && !(event.metaKey || event.ctrlKey)) return;
-                }
+                // One Escape closes one thing: a list open in here goes first.
+                } else if (hasPopupOpenInside(root)) return;
                 if (store.get().saving) {
                     event.preventDefault();
+                    if (key === 'Enter') end('enter-key', event);
                     return;
                 }
                 returnsFocus = true;
@@ -178,7 +199,7 @@ export const inlineEdit = definePrimitive({
         root: slot({
             state: ({ draft, editing, saving, error }) => ({ draft, editing, saving, error }),
             on: {
-                keydown: (event, { api }) => api.editKeydown(event),
+                keydown: (event, { api, el }) => api.editKeydown(event, el),
                 focusout: (event, { api, el }) => api.leave(event, el),
             },
         }),

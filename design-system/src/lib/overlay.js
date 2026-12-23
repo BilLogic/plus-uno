@@ -499,6 +499,18 @@ export function escapeIsTaken(event, surface) {
     return layerTakesEscape(event, surface, null);
 }
 
+/**
+ * True while a list, menu or popup opened from inside `surface` is open, so an
+ * Escape is for that and not for `surface`. For something that is not a layer
+ * itself, such as an inline edit: a Modal or popup around it does not count, and
+ * neither does a Tooltip.
+ *
+ * @param {Element} surface
+ * @returns {boolean}
+ */
+export const hasPopupOpenInside = (surface) => [...openDismissibleLayers].some((entry) => entry.takesFocus && !entry.isHidden?.()
+    && (surface.contains(entry.owner) || surface.contains(entry.surface)));
+
 /** Whether an open layer other than `skip` holds the event's target or was opened from inside `surface`. */
 function layerTakesEscape(event, surface, skip) {
     return [...openDismissibleLayers].some((entry) => entry !== skip && !entry.isHidden?.()

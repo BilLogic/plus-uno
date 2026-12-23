@@ -17,6 +17,8 @@ import Icon from '../../images-and-icons/Icon';
 import FileUploadContext from '../_internal/FileUploadContext';
 import './FileUpload.scss';
 
+const NO_FILES = [];
+
 function collectFileItemStatuses(children, out = []) {
     React.Children.forEach(children, (child) => {
         if (!React.isValidElement(child)) return;
@@ -285,6 +287,8 @@ const FileUpload = ({
                 onReject={handleReject}
                 announcement={(change) => (readOnly || wrongDrop.ignores(change.reason, change.rejected) ? null : announceFiles(change, rules))}
                 {...props}
+                // `null` is an empty value, as it is in every field.
+                {...(props.value === null ? { value: NO_FILES } : null)}
                 className={`plus-file-upload-wrapper ${className}`.trim()}
             >
                 {(label || batchStatus) && (
