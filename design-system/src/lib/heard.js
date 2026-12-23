@@ -6,3 +6,21 @@
  */
 export const heard = (priority = 'polite') => document
     .querySelector(`[data-ui-sdk-announcer][aria-live="${priority}"]`)?.textContent ?? '';
+
+/**
+ * Collects everything a live region says from now on, in order, so a test can
+ * count it: `said` grows as each message arrives. Call `stop` when done.
+ */
+export const listen = () => {
+    const said = [];
+    const observer = new MutationObserver((records) => {
+        const regions = new Set(records
+            .filter((record) => record.addedNodes.length)
+            .map((record) => record.target.closest?.('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]')));
+        regions.forEach((region) => {
+            if (region?.textContent) said.push(region.textContent);
+        });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return { said, stop: () => observer.disconnect() };
+};

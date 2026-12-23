@@ -14,7 +14,7 @@ Pick by what the text is. Wrap when it must be read whole; truncate when the roo
 
 - **Wrap.** Titles, labels, errors and notifications take more lines. They never end in an ellipsis.
 - **Truncate with a Tooltip.** A cell ends in an ellipsis on one line. Its full text opens on hover and focus, only while it is clipped.
-- **Fold a list.** A Tag group keeps one line and folds the rest behind +n. For other lists, "Show n more" and "Show less" are built from a Button; no component carries them.
+- **Fold a list.** A Tag group keeps one line and folds the rest behind +n. For other lists, "Show n more" and "Show less" are built from a Button and `useShowMore`; no component carries them.
 - **Page a table.** A table pages instead of growing. A Dynamic table draws its own pager; a Static table takes a Pagination in its footer.
 
 ## Key cases
@@ -84,6 +84,18 @@ A field answers a value longer than its room with one of four rules, chosen by w
 - A clipped element is a tab stop so a keyboard user can reach the Tooltip; an unclipped one is not.
 - The +n button of a Tag group names how many tags it holds, "+3 more tags", and opens a menu the arrow keys move through.
 - The breadcrumb's "…" button is named "Show hidden levels".
+- "Show n more" and "Show less" announce the new count once a press: "Showing 6 of 6 students", then "Showing 2 of 6 students". With a filter on, the total is the items that match it.
+- Focus stays on that button while it remains. When the last press takes the button away, focus moves to the first new item: the item when it is a control, else its first control, else the item itself, which does not become a tab stop.
+
+`useShowMore`, from `@/components`, does both. The screen keeps the list, the button and its label, and never writes its own announcement or focus move.
+
+| `useShowMore` | What it is |
+| --- | --- |
+| `shown`, `total`, `noun` | Passed in: how many items show, how many the list holds, and what they are, in the plural. |
+| `isExpanded` | Passed in only when a press can open the list without changing how many items show. |
+| `press` | Wraps the handler that changes the list: `onClick={press(() => setExpanded(!expanded))}`. Items that load later are announced once they show. |
+| `buttonRef` | Goes on the Button's `ref`. |
+| `listRef` | Goes on the element whose children are the items. Needed only when the button goes away. |
 
 ## Parts
 
@@ -94,6 +106,7 @@ A field answers a value longer than its room with one of four rules, chosen by w
 | Folded tags | Tag group | `overflow="collapse"` keeps one line and folds the rest into +n. |
 | Cell | Dynamic table | A cell's `overflow` is `truncate` by default; `wrap` takes more lines. |
 | File name | File item | Keeps the start and the extension, and opens the full name in a Tooltip while clipped. |
+| Show n more | Button | `subtle` and `compact`, with `aria-expanded`; `useShowMore` announces the count and keeps focus. |
 | Trail | Breadcrumb | Five or more levels fold the middle into a "…" menu. |
 | Pager | Pagination | Fills a Static table's footer, aligned to the end; a Dynamic table draws its own pager. |
 
@@ -163,7 +176,7 @@ A "…" that stands for hidden items, such as the breadcrumb middle, is a button
 
 **Checked:** Review
 
-"Show n more" carries the count and "Show less" closes; there is no dedicated component, so build both from a Button. A Tag group folds into +n today. A table pages in its footer instead of growing. No gradients, fades or inner scroll.
+"Show n more" carries the count and "Show less" closes; there is no dedicated component, so build both from a Button. `useShowMore` adds what a screen reader hears and where focus goes. A Tag group folds into +n today. A table pages in its footer instead of growing. No gradients, fades or inner scroll.
 
 Do: A button under the list that names how many more it holds, and the list grows in place.
 Don't: A fade over the list, hiding how much is there; the fade is staged here, so this side prints no code.

@@ -18622,6 +18622,7 @@
         "TabsNone",
         "TabsFew",
         "TabsMany",
+        "TabsManyHeard",
         "Overflow",
         "TabRest",
         "TabHover",
