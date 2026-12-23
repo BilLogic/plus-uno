@@ -1575,6 +1575,7 @@
         "DefaultSize",
         "Shapes",
         "Fallbacks",
+        "IconWidths",
         "Colors",
         "Status",
         "Naming",
@@ -3689,7 +3690,9 @@
           "react/label",
           "react/tooltip"
         ],
-        "uses": [],
+        "uses": [
+          "Icon"
+        ],
         "agent": [],
         "states": [
           "checked",
@@ -10049,6 +10052,9 @@
         "Names",
         "Styles",
         "Sizes",
+        "WideIcons",
+        "SweepFindsBrokenIcons",
+        "WidthsMatchTheFont",
         "Colors",
         "Inherited",
         "Labeled",
@@ -15318,7 +15324,9 @@
           "react/radio",
           "react/tooltip"
         ],
-        "uses": [],
+        "uses": [
+          "Icon"
+        ],
         "agent": [],
         "states": [
           "checked",
@@ -22822,6 +22830,7 @@
         "WithBorder",
         "Decorative",
         "Labeled",
+        "IconWidths",
         "Interactive",
         "Rest"
       ],

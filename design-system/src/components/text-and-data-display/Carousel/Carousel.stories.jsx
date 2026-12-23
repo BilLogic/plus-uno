@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { coveredShare } from '@/storybook-docs/lib/style-probes.js';
+import { Icon } from '@/components';
 import Carousel from './Carousel';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -47,7 +48,7 @@ const SlideArt = ({ accent, icon, eyebrow }) => (
         background: `var(--ds-background-accent-${accent}-subtler)`,
         color: `var(--ds-icon-accent-${accent})`,
     }}>
-        <i className={`fa-solid fa-${icon}`} aria-hidden="true" style={{ fontSize: 'var(--image-md)' }} />
+        <Icon name={icon} iconStyle="solid" style={{ fontSize: 'var(--image-md)' }} />
         <span style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text-subtle)' }}>{eyebrow}</span>
     </div>
 );
