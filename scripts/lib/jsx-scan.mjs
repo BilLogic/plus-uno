@@ -1,7 +1,7 @@
 /**
  * A small reader for the parts of a JSX file `check:ds-usage` holds to the
  * design system: import statements, JSX opening tags with their attributes,
- * and `style={{ ... }}` objects.
+ * and the objects a `style` takes, written in it or built beside it.
  *
  * WHY NOT A PARSER. No JavaScript parser is a declared dependency of this repo
  * (TypeScript 7 ships no JS API), and adding one is the user's call. The
@@ -243,24 +243,81 @@ export function topLevelParts(text, base) {
   return parts;
 }
 
+/** The top-level `key: value` pairs of the object literal that opens at `open`, or null where it never closes. */
+function propertiesOf(text, open) {
+  const end = closeOf(text, open);
+  if (end === -1) return null;
+  const properties = [];
+  for (const part of topLevelParts(text.slice(open + 1, end - 1), open + 1)) {
+    const kv = part.text.match(/^(\s*)(?:(['"])([^'"]+)\2|([\w$]+))\s*:\s*([\s\S]*?)\s*$/);
+    if (kv) properties.push({ key: kv[3] ?? kv[4], value: kv[5], index: part.index + kv[1].length });
+  }
+  return properties;
+}
+
 /**
  * Every `style={{ ... }}` object literal and its top-level properties.
  * @returns {{index: number, properties: {key: string, value: string, index: number}[]}[]}
  */
 export function styleObjectsOf(text) {
-  const out = [];
+  return [...text.matchAll(/\bstyle\s*=\s*\{\s*\{/g)].flatMap((m) => {
+    const properties = propertiesOf(text, m.index + m[0].length - 1);
+    return properties ? [{ index: m.index, properties }] : [];
+  });
+}
+
+/** The offset where the expression that starts at `start` ends: its `;`, or the line where every bracket is closed. */
+function endOfExpression(text, start) {
+  for (let i = start; i < text.length; i += 1) {
+    if ('{(['.includes(text[i])) {
+      const end = closeOf(text, i);
+      if (end === -1) return text.length;
+      i = end - 1;
+    } else if (text[i] === ';' || ')}]'.includes(text[i])) return i;
+    else if (text[i] === '\n' && /\S/.test(text.slice(start, i)) && !/(?:=>|[?:&|,=(])\s*$/.test(text.slice(start, i)) && !/^\s*[?:&|.,]/.test(text.slice(i))) return i;
+  }
+  return text.length;
+}
+
+/**
+ * Every object literal a file builds away from the tag and then hands to a
+ * `style`: `style={card}`, `style={markOf(status)}`, `{...bar}` inside a
+ * `style={{ ... }}`, or a name set from one of those. Only names this file
+ * declares are followed.
+ * @returns {{index: number, properties: {key: string, value: string, index: number}[]}[]}
+ */
+export function builtStyleObjectsOf(text) {
+  const names = new Set([...text.matchAll(/\bstyle\s*=\s*\{\s*([A-Za-z_$][\w$]*)/g)].map((m) => m[1]));
   for (const m of text.matchAll(/\bstyle\s*=\s*\{\s*\{/g)) {
     const open = m.index + m[0].length - 1;
     const end = closeOf(text, open);
     if (end === -1) continue;
-    const body = text.slice(open + 1, end - 1);
-    const properties = [];
-    for (const part of topLevelParts(body, open + 1)) {
-      const kv = part.text.match(/^(\s*)(?:(['"])([^'"]+)\2|([\w$]+))\s*:\s*([\s\S]*?)\s*$/);
-      if (!kv) continue;
-      properties.push({ key: kv[3] ?? kv[4], value: kv[5], index: part.index + kv[1].length });
+    for (const part of topLevelParts(text.slice(open + 1, end - 1), 0)) {
+      const spread = part.text.match(/^\s*\.\.\.\s*([A-Za-z_$][\w$]*)/);
+      if (spread) names.add(spread[1]);
     }
-    out.push({ index: m.index, properties });
   }
-  return out;
+  const opens = new Set();
+  // A name added while following another is followed in its turn.
+  for (const name of names) {
+    const word = name.replace(/\$/g, '\\$&');
+    const starts = [];
+    // `style=` is also the attribute itself, so that name counts only where it is declared.
+    const lead = name === 'style' ? '(?<=\\b(?:const|let|var)\\s)' : '(?<![\\w$.])';
+    for (const m of text.matchAll(new RegExp(`${lead}${word}\\s*=(?![=>])\\s*`, 'g'))) starts.push(m.index + m[0].length);
+    for (const m of text.matchAll(new RegExp(`\\bfunction\\s+${word}\\s*(?=\\()`, 'g'))) {
+      const params = closeOf(text, m.index + m[0].length);
+      if (params !== -1) starts.push(text.indexOf('{', params));
+    }
+    for (const start of starts) {
+      const from = text.slice(start).match(/^([A-Za-z_$][\w$]*)\s*[([.;\n]/);
+      if (from) names.add(from[1]);
+      const end = text[start] === '{' ? closeOf(text, start) : endOfExpression(text, start);
+      for (let i = start; i < end; i += 1) if (text[i] === '{') opens.add(i);
+    }
+  }
+  return [...opens].sort((a, b) => a - b).flatMap((open) => {
+    const properties = propertiesOf(text, open);
+    return properties?.length ? [{ index: open, properties }] : [];
+  });
 }

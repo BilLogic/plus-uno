@@ -194,6 +194,25 @@ test('ds/no-raw-literal: JSX style values, SCSS and CSS declarations', () => {
   assert.match(f.fix, /--space-200/);
 });
 
+test('ds/no-raw-literal: a style the file builds beside the tag is held like one written in it', () => {
+  const raw = (text) => escapesIn({ path: 'p/App.jsx', text }, ctx).filter((f) => f.rule === 'ds/no-raw-literal').map((f) => f.message.match(/^`(\w+)/)[1]);
+  const marks = "const markOf = (s) => {\n  switch (s) {\n    case 'missed': return { color: '#fff' };\n    default: return { padding: '4px' };\n  }\n};\n";
+  assert.deepEqual(raw(`${marks}export const A = ({ s }) => <i style={markOf(s)} />;`), ['color', 'padding']);
+  assert.deepEqual(raw(`${marks}export const A = ({ s }) => { const mark = markOf(s); return <i style={{ margin: 0, ...mark }} />; };`), ['color', 'padding']);
+  assert.deepEqual(raw("function markOf() { return { gap: 8 }; }\nexport const A = () => <i style={markOf()} />;"), ['gap']);
+  assert.deepEqual(raw("const card = { gap: 8 };\nexport const A = () => <i style={card} />;"), ['gap']);
+  assert.deepEqual(raw("export const A = ({ on }) => { let bar = { margin: 0 };\n if (on) bar = { ...bar, width: '6px' };\n return <i style={bar} />; };"), ['width']);
+  assert.deepEqual(raw("export const A = () => { const style = { gap: 8 }; return <i style={style} />; };"), ['gap']);
+  assert.deepEqual(raw("export const A = ({ style }) => <i style={{ gap: 8 }}><b style={style} /></i>;"), ['gap'], 'a style in the tag is said once');
+});
+
+test('ds/no-raw-literal: a built style on tokens, and an object no style takes, pass', () => {
+  assert.deepEqual(rulesOf('p/App.jsx', "const card = { gap: 'var(--space-200)', lineHeight: 1.4 };\nexport const A = () => <i style={card} />;"), []);
+  assert.deepEqual(rulesOf('p/App.jsx', "const chart = { gap: 8, color: '#fff' };\nexport const A = () => <i style={{ margin: 0 }} data-options={chart} />;"), []);
+  assert.deepEqual(rulesOf('p/App.jsx', "const card = { margin: 0 }\nconst next = { gap: 8 }\nexport const A = () => <i style={card} />;"), [], 'the next statement is another object');
+  assert.deepEqual(rulesOf('p/App.jsx', "import { card } from './card';\nexport const A = () => <i style={card} />;"), []);
+});
+
 test('ds/no-raw-literal: a var() fallback is not a raw literal', () => {
   assert.deepEqual(rulesOf('p/a.scss', '.a { padding: var(--space-200, 16px); }'), []);
 });

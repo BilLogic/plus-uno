@@ -18,7 +18,7 @@ import { SHARED_UI_ROOTS } from './ds-facts.mjs';
 import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tokens.mjs';
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
 import { handMadeEscapes, twinEscapes } from './ds-twins.mjs';
-import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
+import { blankComments, builtStyleObjectsOf, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
 import { newNameOf } from './renamed-prop-table.mjs';
 
 export const RULES_DOC = 'docs/engineering/ds-usage-rules.md';
@@ -473,7 +473,7 @@ function scriptEscapes(text, ctx, add, fragment, path) {
   twinEscapes(text, path, imports, elements, ctx, add);
   handMadeEscapes(text, path, elements, imports.some(buildsOnUiSdk), add);
 
-  for (const obj of styleObjectsOf(text)) {
+  for (const obj of [...styleObjectsOf(text), ...builtStyleObjectsOf(text)]) {
     for (const { key, value, index } of obj.properties) {
       const reason = rawInJsxStyle(key, value);
       if (reason) add('ds/no-raw-literal', index, `\`${key}: ${value}\` is a raw ${reason}`, rawFix(reason, key, literalOf(value).text, ctx));
