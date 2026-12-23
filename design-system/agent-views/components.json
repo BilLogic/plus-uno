@@ -22244,7 +22244,9 @@
         "FieldReadOnly",
         "GrowsToTenLines",
         "SubtleLongNote",
-        "Overflow"
+        "Overflow",
+        "FastTyping",
+        "FirstLetterAfterRequired"
       ],
       "behavior": {
         "parts": [
@@ -22656,7 +22658,9 @@
         "FieldDisabled",
         "FieldInvalid",
         "FieldReadOnly",
-        "Overflow"
+        "Overflow",
+        "FastTyping",
+        "FirstLetterAfterRequired"
       ],
       "behavior": {
         "parts": [
