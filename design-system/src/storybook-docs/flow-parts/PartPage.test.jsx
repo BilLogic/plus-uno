@@ -382,7 +382,7 @@ describe('PartPage template', () => {
         );
 
         const liveFrameDefault = container.querySelector('[data-part-live]');
-        expect(liveFrameDefault).toHaveStyle({ display: 'flex', justifyContent: 'center' });
+        expect(liveFrameDefault).toHaveStyle({ display: 'flex', justifyContent: 'safe center' });
     });
 
     it('applies docs isolation classes (docs-story not-prose sb-unstyled) to live part, anatomy, and state frames', () => {

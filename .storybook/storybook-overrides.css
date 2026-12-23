@@ -307,6 +307,14 @@ body,
     overflow-x: auto;
 }
 
+/* On a phone a part wider than the page scrolls in its own box, from its start edge. */
+@media (max-width: 767px) {
+    .sbdocs .sb-ds-part-figure {
+        min-inline-size: 0;
+        overflow-x: auto !important;
+    }
+}
+
 /* A token name wraps inside its swatch cell instead of spilling out of it. */
 .sbdocs .sb-docs-scroll span {
     overflow-wrap: anywhere;
