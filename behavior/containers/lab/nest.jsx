@@ -1,9 +1,9 @@
 /* Layers inside layers, the way a screen would hold them. Fictional names only. */
 import React, { useRef, useState } from 'react';
 import {
-    Accordion, Banner, Button, ButtonItem, Card, CommandMenu, DatePicker, DropdownMenu, Flag, FlagGroup, Frame, IconButton, InlineMessage,
-    Modal, NotificationItem, Page, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Popup, Section, SectionMessage,
-    Select, Sidebar, Spotlight, SpotlightAction, Tabs, TextField, Tooltip, usePanelControl,
+    Accordion, Banner, Breadcrumb, Button, ButtonItem, Card, CommandMenu, DatePicker, Dialog, DropdownMenu, EmptyState, Flag, FlagGroup, Frame, IconButton, InlineMessage,
+    Link, Modal, NavigationMenu, NotificationItem, Page, Pagination, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Popup, Section, SectionMessage,
+    Select, Sidebar, Spotlight, SpotlightAction, StaticTable, Tabs, TextField, Tooltip, usePanelControl,
 } from '@/components';
 import { log } from './log';
 
@@ -353,3 +353,56 @@ export const PopupMiddle = () => (
         <button type="button">After</button>
     </main>
 );
+
+/** The navigation and message parts, held in a Modal that is long enough to scroll. */
+export const PartsInModal = () => {
+    const [open, setOpen] = useState(false);
+    const [state, setState] = useState({ banner: false, message: false, notes: 1, title: 'Update', loading: false, header: 'Nothing yet' });
+    const [page, setPage] = useState(1);
+    React.useEffect(() => { window.set = (next) => setState((now) => ({ ...now, ...next })); }, []);
+    return (
+        <main>
+            <h1>Lab</h1>
+            <Button text="Open modal" onClick={() => setOpen(true)} />
+            <Modal open={open} title="Parts" width="10-col" onOpenChange={(next, d) => { log('modal', d.reason); setOpen(next); }}>
+                {state.banner && <Banner>Down at noon</Banner>}
+                {state.message && <SectionMessage title="Late">Body</SectionMessage>}
+                <Breadcrumb items={['Home', 'A', 'B', 'C', 'D'].map((text) => ({ text, href: `#${text}`, onClick: () => log('crumb', text) }))} />
+                <NavigationMenu label="Site" items={[{ value: 'g', label: 'Group', links: [{ label: 'Inner link', href: '#i', onClick: () => log('nav link') }] }, { label: 'Plain', href: '#p' }]} />
+                <Pagination page={page} pageCount={5} onPageChange={(next) => { log('page', next); setPage(next); }} />
+                {Array.from({ length: state.notes }, (_, i) => <NotificationItem key={i} title={`${state.title} ${i}`} unread onMarkRead={() => log('read', i)} />)}
+                <EmptyState header={state.header} description="Add one." primaryAction={<Button text="Add" onClick={() => log('add')} />} />
+                <SpotlightHost />
+                <Dialog title="Drawn dialog" width="4-col" loading={state.loading} onClose={() => log('dialog close')} primaryButton={{ text: 'Go', onClick: () => log('go') }}><Link href="#l" onClick={() => log('link')}>Inside link</Link></Dialog>
+                <Page title="Drawn page"><Button text="On page" onClick={() => log('on page')} /></Page>
+                <InlineMessage label="Why" title="Because"><button type="button">Reason</button></InlineMessage>
+            </Modal>
+        </main>
+    );
+};
+const SpotlightHost = () => {
+    const [open, setOpen] = useState(false);
+    const at = useRef(null);
+    return <><button type="button" ref={at} onClick={() => setOpen(true)}>Teach</button><Spotlight target={at} open={open} headline="Tip" onOpenChange={(next, d) => { log('spot', d.reason); setOpen(next); }} primaryAction={<SpotlightAction onClick={() => { log('ok'); setOpen(false); }}>Got it</SpotlightAction>}>Text</Spotlight></>;
+};
+
+/** A PLUS table cell and an Accordion, on the page and in a Modal, each holding layers. */
+const CellAndAccordion = ({ where }) => (
+    <>
+        <StaticTable label={`Table ${where}`} head={['Tutor', 'Actions']} columns={['Tutor', 'Actions']} rows={[['Ada Park', <React.Fragment key="c"><Menu name={`Cell menu ${where}`} /><Popup trigger={<Button text={`Cell popup ${where}`} />} title="Cell aside" placement="bottom"><Menu name="Cell inner" /></Popup><InlineMessage label={`Cell note ${where}`} title="Note"><button type="button">Noted</button></InlineMessage><Tooltip text="Cell tip"><button type="button">Cell tipped {where}</button></Tooltip></React.Fragment>]]} />
+        <Accordion>
+            <Accordion.Item value="n" header={`Notes ${where}`}><Menu name={`Fold menu ${where}`} /><Popup trigger={<Button text={`Fold popup ${where}`} />} title="Fold aside" placement="bottom"><Menu name="Fold inner" /></Popup></Accordion.Item>
+        </Accordion>
+    </>
+);
+export const CellsAndFolds = () => {
+    const [open, setOpen] = useState(false);
+    return (
+        <main>
+            <h1>Lab</h1>
+            <CellAndAccordion where="page" />
+            <Button text="Open modal" onClick={() => setOpen(true)} />
+            <Modal open={open} title="Holds a table" width="10-col" onOpenChange={(next, d) => { log('modal', d.reason); setOpen(next); }}><CellAndAccordion where="modal" /></Modal>
+        </main>
+    );
+};

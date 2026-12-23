@@ -40,7 +40,7 @@ const listen = () => {
 
 // The cloud container's own Chromium when it is there, else the one Playwright installed.
 const CHROMIUM = '/opt/pw-browsers/chromium';
-export const launch = () => playwright.chromium.launch(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {});
+export const launch = (options = {}) => playwright.chromium.launch({ ...(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}), ...options });
 
 export const openPage = async (browser, name, { width = 1280, height = 800, touch = false, zoom = 1, query = '', reduced = false } = {}) => {
     const context = await browser.newContext({ viewport: { width: Math.round(width / zoom), height: Math.round(height / zoom) }, deviceScaleFactor: zoom, hasTouch: touch, isMobile: touch, reducedMotion: reduced ? 'reduce' : 'no-preference' });

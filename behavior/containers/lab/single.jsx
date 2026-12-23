@@ -1,7 +1,7 @@
 /* One component at a time, with the props a stress test needs to change while it is in use. */
 import React, { useEffect, useState } from 'react';
 import {
-    Banner, Breadcrumb, Button, ButtonItem, Card, CommandMenu, Dialog, DropdownMenu, EmptyState, Flag, FlagGroup, InlineMessage, Link, Modal, NavigationMenu,
+    Banner, Breadcrumb, Button, ButtonItem, Card, CommandMenu, Dialog, DropdownMenu, EmptyState, Flag, FlagGroup, Frame, InlineMessage, Link, Modal, NavigationMenu,
     NotificationItem, Page, Pagination, PanelContainer, PanelHeader, Popup, Section, SectionMessage, Sidebar, Tabs, TextField, Tooltip, useFlagQueue,
 } from '@/components';
 import { log } from './log';
@@ -194,3 +194,14 @@ export const FlagQueue = () => {
     useEffect(() => { window.pushFlag = push; }, [push]);
     return <main><h1>Lab</h1><button type="button">Page</button><FlagGroup flags={visible} onDismiss={(id, d) => { log('dismiss', d.reason); dismiss(id); }} aria-label="Notifications" /></main>;
 };
+
+export const TwoCommands = () => {
+    const [open, setOpen] = useState(null);
+    return <main><h1>Lab</h1><Button text="Open B" onClick={() => setOpen('b')} />{['a', 'b'].map((id) => <CommandMenu key={id} label={id.toUpperCase()} shortcut={id === 'a' ? 'mod+k' : undefined} open={open === id} actions={[{ value: 'x', label: 'Same' }]} onOpenChange={(next) => setOpen(next ? id : null)} onAction={() => log('run', id)} />)}</main>;
+};
+export const TwoFrames = () => (
+    <div><h1>Lab</h1>
+        {[1, 2].map((n) => <div key={n} style={{ height: 380, width: 1200 }}><Frame style={{ height: '100%' }} panelStorageKey={null} sidebar={<Sidebar storageKey={null} label={`S${n}`} groups={[{ id: 'a', items: [{ id: 'x', text: 'A very long name for a row '.repeat(6), icon: 'user' }] }]} />}><p>Frame {n}</p></Frame></div>)}
+        <Frame><p>Bare frame</p></Frame>
+    </div>
+);

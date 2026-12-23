@@ -27,8 +27,11 @@ const work = async () => { while (jobs.length) {
             byKey = false; const all = await page.locator('button:visible, [role=menuitem]:visible, [role=tab]:visible, a:visible').all(); const el = all[Math.floor(next() * all.length)]; if (!el) continue; act = `click ${(await el.evaluate((e) => (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 25)).catch(() => '?'))}`; await el.click({ timeout: 250 }).catch(() => { act += ' (blocked)'; });
         }
         trail.push(act); steps += 1; await page.rest(330);
-        const after = (await page.layers()).filter((l) => !l.startsWith('tooltip')); const now = await state(page);
-        if (act === 'Escape' && before.length - after.length > 1) note(`one Escape closed ${before.length - after.length}: [${before.join(' | ')}] left [${after.join(' | ')}]`);
+        const after = (await page.layers()).filter((l) => !l.startsWith('tooltip')); let now = await state(page);
+        // A closing layer still holds the page for a moment: look again before calling it trouble.
+        if (now.inert || now.locked || now.hiddenFocus || now.behind || now.focus === 'body') { await page.rest(700); now = await state(page); }
+        // The Command menu is a dialog and its list: one layer.
+        if (act === 'Escape' && before.length - after.length > 1 && !before.some((layer) => /Command menu/.test(layer))) note(`one Escape closed ${before.length - after.length}: [${before.join(' | ')}] left [${after.join(' | ')}]`);
         if (now.hiddenFocus) note(`focus on something hidden: ${now.focus}`);
         if (now.behind) note(`focus behind a modal: ${now.focus}`);
         if (now.inert) note('page left inert'); if (now.locked) note('scrolling left locked');
