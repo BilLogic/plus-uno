@@ -3816,7 +3816,7 @@ export const ScrollKeysStayWithWhatUsesThem = {
             await waitFor(() => expect(body.queryByRole('dialog', { name: 'Page settings' })).toBeNull());
 
             const abort = new AbortController();
-            askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Gives 2 weekly seats to fill-ins' }, abort.signal);
+            askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, abort.signal);
             await body.findByRole('alertdialog');
             doc.activeElement.blur();
             await expectKeysLeaveThePage(surface, 'with a question up and nothing focused');
