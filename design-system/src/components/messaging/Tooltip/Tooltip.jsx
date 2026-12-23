@@ -1,10 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Tooltip as SdkTooltip, TooltipContent, TooltipTrigger, createTooltipController } from '@ui-sdk/react/tooltip';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { renderTrigger, reportTooltipEscape, useLayer } from '@/lib/overlay';
 import './Tooltip.scss';
+
+/** What counts as a control around in-place text: it takes focus and presses of its own. */
+const CONTROL = 'a[href], button, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="treeitem"]';
 
 /**
  * One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.
@@ -21,8 +24,9 @@ import './Tooltip.scss';
  * @param {number} [props.delayHide=0] - ms before hide
  * @param {Element} [props.anchor] - where the tip opens, when not over its trigger
  * @param {object} [props.controller] - a controller from ui-sdk's `createTooltipController()`, to open the tip from outside its trigger
- * @param {boolean|'in-place'} [props.toggleable=false] - a toggletip: Tooltip draws a button around `children` that keeps their look, and a press opens and closes the tip. `'in-place'` makes `children` the button itself (for clipped text): a pointer press reaches what is around it, and Enter or Space opens the tip
+ * @param {boolean|'in-place'} [props.toggleable=false] - a toggletip: Tooltip draws a button around `children` that keeps their look, and a press opens and closes the tip. `'in-place'` makes `children` the button itself (for clipped text): a pointer press reaches what is around it, and Enter or Space opens the tip. Inside a control, such as a card that is a button or a listbox option, the text stays plain and the tip shows on hover
  */
+
 const Tooltip = ({
     text,
     placement = 'top',
@@ -40,7 +44,17 @@ const Tooltip = ({
     ...outerTriggerProps
 }) => {
     const reduced = useMotionReduced();
-    const inPlace = toggleable === 'in-place';
+    const [triggerNode, setTriggerNode] = useState(null);
+    const askedInPlace = toggleable === 'in-place';
+    // Inside a control (a card that is a button, a link, a listbox option), the control is the one
+    // tab stop and carries the full text in its name, so the text stays plain and shows its tip on hover.
+    // Read once the trigger is in the page, before paint, and kept while a re-render briefly reports no node.
+    const [inControl, setInControl] = useState(false);
+    useLayoutEffect(() => {
+        if (askedInPlace && triggerNode) setInControl(Boolean(triggerNode.parentElement?.closest(CONTROL)));
+    }, [askedInPlace, triggerNode]);
+    const insideControl = askedInPlace && inControl;
+    const inPlace = askedInPlace && !insideControl;
     // A toggletip's trigger only shows the tip, so Tooltip draws it: a native button around the
     // content, which keeps the content's look, and whose press reaches no row or card around it.
     // In place, the content is the button, so its box and its text never change: a pointer press
@@ -55,17 +69,16 @@ const Tooltip = ({
             else event.stopPropagation();
         },
     };
-    const triggerElement = toggleable && !inPlace
+    const triggerElement = toggleable && !askedInPlace
         ? (
             <button type="button" {...outerTriggerProps} className="plus-tooltip-toggletip" onClick={(event) => event.stopPropagation()}>
                 {children}
             </button>
         )
         : (React.isValidElement(children) ? children : <span>{children}</span>);
-    const triggerProps = toggleable && !inPlace ? {} : { ...outerTriggerProps, ...(inPlace ? inPlaceProps : null) };
+    const triggerProps = toggleable && !askedInPlace ? {} : { ...outerTriggerProps, ...(inPlace ? inPlaceProps : null) };
     const disabled = Array.isArray(trigger) ? trigger.length === 0 : !trigger;
 
-    const [triggerNode, setTriggerNode] = useState(null);
     const [ownController] = useState(() => createTooltipController());
     const controller = controllerProp ?? ownController;
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -120,7 +133,7 @@ const Tooltip = ({
             onOpenChange={layer.onOpenChange}
             onOpenChangeComplete={(next) => { if (!next) setMounted(false); }}
             disabled={disabled}
-            toggleable={Boolean(toggleable)}
+            toggleable={Boolean(toggleable) && !insideControl}
             delay={delayShow}
             closeDelay={delayHide}
             type="description"

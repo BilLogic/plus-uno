@@ -59,7 +59,7 @@ export const CardStillOpensOnAMousePress = {
     },
 };
 
-/** 2. Clipped text already inside a control: a breadcrumb link, a sortable header. */
+/** 2. Clipped text already inside a control: a breadcrumb link, a sortable header, a card that is a button. */
 export const NoButtonInsideAControl = {
     render: () => (
         <div style={{ inlineSize: FRAME }}>
@@ -67,15 +67,22 @@ export const NoButtonInsideAControl = {
             <table>
                 <thead><tr><HeadCell label={LONG} isSortable sort="none" onSort={() => {}} width={COLUMN} /></tr></thead>
             </table>
+            <Card role="button" aria-label={`Open the clip: ${LONG}`} onClick={() => {}}>
+                <StatusTag>{LONG}</StatusTag>
+            </Card>
         </div>
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const link = await canvas.findByRole('link', { name: LONG });
         await expect(link.querySelector('[role="button"], button'), 'no button inside the link').toBeNull();
-        const sort = canvas.getByRole('button', { name: new RegExp(LONG) });
+        const sort = within(canvas.getByRole('columnheader')).getByRole('button');
         await expect(sort.tagName).toBe('BUTTON');
         await expect(sort.querySelector('[role="button"], button'), 'no button inside the sort header').toBeNull();
+        const card = canvas.getByRole('button', { name: /^Open the clip/ });
+        const text = card.querySelector('.plus-status__label');
+        await waitFor(() => expect(text.scrollWidth, 'the text is clipped').toBeGreaterThan(text.clientWidth));
+        await expect(card.querySelector('[role="button"], button, [tabindex]'), 'clipped text inside a card that is a button stays plain, with no tab stop').toBeNull();
     },
 };
 
