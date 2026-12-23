@@ -14,7 +14,8 @@ export default defineConfig({
     plugins: [react()],
     publicDir: false,
     define: { 'process.env.NODE_ENV': '"development"' },
-    resolve: { dedupe: ['react', 'react-dom', 'motion'], alias: { '@': src } },
+    // ui-sdk's own warnings exist only in its development build.
+    resolve: { conditions: ['development', 'module', 'browser'], dedupe: ['react', 'react-dom', 'motion'], alias: { '@': src } },
     css: { preprocessorOptions: { scss: { includePaths: [path.resolve(src, 'components'), path.resolve(root, TOKEN_DIR), path.resolve(src, 'styles')], quietDeps: true, silenceDeprecations: ['import', 'global-builtin', 'if-function'] } } },
     build: { outDir: process.env.BENCH_OUT, emptyOutDir: true, minify: false, chunkSizeWarningLimit: 20000 },
 });

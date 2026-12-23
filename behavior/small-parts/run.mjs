@@ -1,6 +1,7 @@
 /* Runs the probes: node behavior/small-parts/run.mjs [words in a probe's name] [--times=N] [--rebuild] [--jobs=N] [--shard=1/3] [--file=nesting] [--json=file] */
 import { readdirSync, writeFileSync } from 'node:fs';
 import { start } from './lib/harness.mjs';
+import { failureOf } from './lib/known.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, or) => args.find((a) => a.startsWith(`--${name}`))?.split('=')[1] ?? or;
@@ -33,7 +34,7 @@ await stop();
 const byName = Map.groupBy(results, (r) => `${r.parts.join(', ')}: ${r.name}`);
 for (const [name, runs] of byName) {
     const failed = runs.filter((r) => r.error);
-    if (failed.length) console.log(`FAIL ${failed.length}/${runs.length}  [${runs[0].ways}] ${name}\n       ${failed[0].error}`);
+    if (failed.length) console.log(`FAIL ${failed.length}/${runs.length}  ${failureOf(name) ? `#${failureOf(name)}` : 'NEW'}  [${runs[0].ways}] ${name}\n       ${failed[0].error}`);
 }
 console.log(`\n${byName.size} probes, ${[...byName.values()].filter((r) => r.some((x) => x.error)).length} failing`);
 for (const [line, from] of noise) console.log(`NOISE x${from.length} (${from[0]}) ${line.slice(0, 260)}`);
