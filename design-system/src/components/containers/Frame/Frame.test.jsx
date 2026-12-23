@@ -718,8 +718,8 @@ describe('Frame splitter Escape', () => {
                 <div>Page content</div>
             </Frame>,
         ));
-        // The Panel takes focus as it opens; wait, so it does not take it back from the splitter.
-        await waitFor(() => expect(document.querySelector('.plus-frame__panel')).toHaveFocus());
+        // The Panel's first control takes focus as it opens; wait, so it does not take it back from the splitter.
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Inside' })).toHaveFocus());
         const splitter = screen.getByRole('separator', { name: 'Resize panel' });
         act(() => splitter.focus());
         return { onPanelOpenChange, splitter };

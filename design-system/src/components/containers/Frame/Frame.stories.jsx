@@ -1636,7 +1636,11 @@ export const DockedPanelTooltipEscapeAt1440 = {
         const doc = canvasElement.ownerDocument;
         await openPanel(p);
         await expect(getComputedStyle(p.panel()).position, 'docked').not.toBe('absolute');
-        focusByKeyboard(within(p.panel()).getByRole('button', { name: 'New chat' }));
+        const newChat = within(p.panel()).getByRole('button', { name: 'New chat' });
+        await waitFor(() => expect(newChat, 'the Panel opens on its first control').toHaveFocus());
+        // Opened by a press, it shows no Tooltip; arriving by keyboard does.
+        within(p.panel()).getByRole('button', { name: 'Close' }).focus();
+        focusByKeyboard(newChat);
         await waitFor(() => expect(shownTooltip(doc), 'its Tooltip shows').not.toBeNull());
 
         await userEvent.keyboard('{Escape}');
