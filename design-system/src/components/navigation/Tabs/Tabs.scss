@@ -380,6 +380,7 @@
     padding-top: var(--section-stack-sm);
 
     &:focus-visible {
+        @include plus-ring-corner;
         outline: var(--border-width-selected) solid var(--ds-border-focused);
         outline-offset: var(--border-width-default);
     }

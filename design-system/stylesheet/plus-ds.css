@@ -114,6 +114,16 @@
   button:focus:not(:focus-visible) {
     outline: 0;
   }
+  /* Keyboard focus is always the PLUS ring. A component that draws its own wins
+     over this; whatever draws none gets this one, never the browser's black or white ring. */
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  /* A link has no corner of its own for the ring to follow. */
+  a:focus-visible {
+    border-radius: var(--radius-md);
+  }
   input,
   button,
   select,
@@ -6031,6 +6041,7 @@
   .plus-breadcrumb .plus-breadcrumb-item a {
     color: var(--ds-link);
     text-decoration: none;
+    border-radius: var(--radius-md);
   }
   .plus-breadcrumb .plus-breadcrumb-item a:hover, .plus-breadcrumb .plus-breadcrumb-item a[data-hovered] {
     text-decoration: underline;
@@ -6985,6 +6996,7 @@
   .plus-popup-trigger {
     padding: 0;
     border: none;
+    border-radius: var(--radius-md);
     background: none;
     font: inherit;
     color: inherit;
@@ -7247,6 +7259,7 @@
     margin: 0;
     padding: 0;
     border: 0;
+    border-radius: var(--radius-md);
     background: none;
     color: inherit;
     font: inherit;
@@ -7254,8 +7267,19 @@
     text-align: inherit;
     cursor: inherit;
   }
+  .plus-tooltip-toggletip:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-tooltip-toggletip:focus-visible, .plus-tooltip-toggletip[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
   [data-toggletip=in-place] {
     cursor: inherit;
+  }
+  :where([data-toggletip=in-place]) {
+    border-radius: var(--radius-md);
   }
   @keyframes plus-overlay-fade {
     from {
@@ -7499,6 +7523,7 @@
   .plus-flag .plus-flag-action:not(.plus-btn) {
     padding: 0;
     border: 0;
+    border-radius: var(--radius-md);
     background: none;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
@@ -8502,6 +8527,7 @@
     padding-top: var(--section-stack-sm);
   }
   .plus-tabs-panel:focus-visible {
+    border-radius: var(--radius-md);
     outline: var(--border-width-selected) solid var(--ds-border-focused);
     outline-offset: var(--border-width-default);
   }
@@ -8564,6 +8590,7 @@
   .plus-section-message-action {
     padding: 0;
     border: none;
+    border-radius: var(--radius-md);
     background: none;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
@@ -12598,6 +12625,9 @@
     min-width: 0;
     color: var(--ds-text);
   }
+  .plus-container-section:focus-visible {
+    border-radius: var(--radius-md);
+  }
   /* Space between the header, the body and the footer: Section/stack-md is the Figma value. */
   .plus-container-section-spacing-compact {
     gap: var(--section-stack-sm);
@@ -12813,6 +12843,7 @@
     width: 100%;
     padding: 0;
     border: none;
+    border-radius: var(--radius-md);
     background-color: transparent;
     color: var(--ds-text);
     font: var(--body-default);
@@ -14099,6 +14130,9 @@
     background-color: var(--ds-background-neutral);
     cursor: default;
   }
+  .plus-file-upload-container.plus-file-upload-readonly.plus-file-upload-focused:not([data-drag-reject]) {
+    box-shadow: none;
+  }
   .plus-file-upload-label {
     margin-bottom: 0;
     color: var(--ds-text);
@@ -14439,6 +14473,17 @@
    */
   .plus-popup.plus-popup-select {
     padding: var(--dropdown-menu-pad);
+  }
+  .plus-popup.plus-popup-select .plus-popup-select__list {
+    border-radius: calc(var(--popup-radius) - var(--dropdown-menu-pad));
+  }
+  .plus-popup.plus-popup-select .plus-popup-select__list:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-popup.plus-popup-select .plus-popup-select__list:focus-visible, .plus-popup.plus-popup-select .plus-popup-select__list[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
   }
   .plus-popup.plus-popup-select .plus-listbox-header {
     padding-bottom: var(--dropdown-menu-pad);
@@ -17643,6 +17688,11 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--dropdown-menu-pad);
+    --plus-scrollbar-ring-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-command-menu__list:last-child:focus-visible {
+    border-end-start-radius: var(--modal-radius);
+    border-end-end-radius: var(--modal-radius);
   }
   .plus-command-menu__list:empty {
     padding: 0;
@@ -18201,6 +18251,17 @@
     width: 100%;
     border-radius: var(--frame-sidebar-row-radius);
   }
+  .plus-container-sidebar__back:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-container-sidebar__back:focus-visible, .plus-container-sidebar__back[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-container-sidebar__back:focus-visible, .plus-container-sidebar__back[data-focus-visible] {
+    outline-width: var(--focus-ring-width);
+  }
   .plus-container-sidebar__back .plus-btn-visual--before {
     position: absolute;
     inset-inline-start: calc(2 * var(--pad-x-xs) - var(--border-width-default));
@@ -18229,6 +18290,17 @@
     width: 100%;
     justify-content: space-between;
     border-radius: var(--frame-sidebar-row-radius);
+  }
+  .plus-container-sidebar__switcher-trigger:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-container-sidebar__switcher-trigger:focus-visible, .plus-container-sidebar__switcher-trigger[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-container-sidebar__switcher-trigger:focus-visible, .plus-container-sidebar__switcher-trigger[data-focus-visible] {
+    outline-width: var(--focus-ring-width);
   }
   .plus-container-sidebar__row.plus-container-sidebar__row--text {
     padding-inline-start: calc(2 * var(--pad-x-xs));
@@ -20486,10 +20558,10 @@
   .plus-tag--person .plus-tag__remove {
     border-radius: var(--radius-full);
   }
-  /* Focus: a 2px Focus Ring 2px outside the ×, and no fill. */
+  /* Focus: a 2px Focus Ring that hugs the ×, clear of the name beside it, and no fill. */
   .plus-tag__remove:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
+    outline-offset: 0;
   }
   /* ---------------------------------------------------------------- saving */
   .plus-tag--loading,
@@ -20659,16 +20731,6 @@
     outline-offset: var(--focus-ring-width);
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay), var(--ds-shadow-overlay);
   }
-  /*
-   * The × of an elevated link takes the same gap on focus: 2px of the surface
-   * color between the × and its ring, so the ring reads on a dark picture. The
-   * ring is restated for check:focus-ring, as above.
-   */
-  .plus-tag--elevated .plus-tag__remove:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay);
-  }
   /* -------------------------------------------------------- colored material */
   /*
    * Colored material, for a tag over media or a material surface. Read-only only,
@@ -20826,12 +20888,15 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--card-radius);
     tab-size: 4;
+    isolation: isolate;
   }
   .plus-code-block:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
   .plus-code-block code {
+    position: relative;
+    z-index: -1;
     display: block;
     min-width: 100%;
     width: max-content;
@@ -21891,6 +21956,11 @@
   .plus-scrollbar::-webkit-scrollbar-corner {
     background: transparent;
   }
+  .plus-scrollbar:focus-visible {
+    border-radius: var(--radius-md);
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--plus-scrollbar-ring-offset, var(--focus-ring-width));
+  }
   .plus-scrollbar-vertical {
     overflow-y: auto;
     overflow-x: hidden;
@@ -22222,6 +22292,11 @@
   .plus-field-saving {
     color: var(--ds-text-subtle);
     font-style: italic;
+  }
+  .plus-field :is(.plus-field__leading, .plus-field__trailing) .plus-btn:focus-visible,
+  .plus-rich-text-editor-box .plus-rich-text-editor-toolbar .plus-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
   }
   @media (forced-colors: active) {
     .plus-field:focus-within {

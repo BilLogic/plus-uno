@@ -1,5 +1,6 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { decorationUnder, expectInk } from '@/storybook-docs/lib/navigation-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
@@ -173,6 +174,9 @@ export const Focused = {
     play: async ({ canvasElement }) => {
         const { ancestor } = trailOf(canvasElement);
         await expectFocusRing(canvasElement, ancestor, 'ancestor link');
+        ancestor.focus({ focusVisible: true });
+        await expectWholeRing(canvasElement, ancestor, 'an ancestor link', { radius: 4 });
+        ancestor.blur();
     },
 };
 

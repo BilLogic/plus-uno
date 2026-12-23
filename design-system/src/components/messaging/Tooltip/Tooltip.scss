@@ -1,4 +1,5 @@
 @use '../../../styles/overlay-motion' as *;
+@use '../../../styles/state' as *;
 /*
  * Tooltip Component Styles: the Popup family's Tooltip (Figma
  * Pattern/Tooltip). body.small 12/16 on the inverse surface, pad-y
@@ -38,22 +39,30 @@
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
 }
 
-// A toggletip's button keeps the look of the text or tag it holds; focus still draws the ring.
+// A toggletip's button keeps the look of the text or tag it holds; focus draws the ring around it.
 .plus-tooltip-toggletip {
     appearance: none;
     margin: 0;
     padding: 0;
     border: 0;
+    @include plus-ring-corner;
     background: none;
     color: inherit;
     font: inherit;
     letter-spacing: inherit;
     text-align: inherit;
     cursor: inherit;
+
+    @include plus-state(());
 }
 
 // Clipped text toggles its tip from the keyboard only; a pointer press belongs to what is around it,
 // so the text keeps that cursor and stays selectable.
 [data-toggletip="in-place"] {
     cursor: inherit;
+}
+
+// The ring on clipped text has round corners, unless the text's own element has a corner already.
+:where([data-toggletip="in-place"]) {
+    @include plus-ring-corner;
 }

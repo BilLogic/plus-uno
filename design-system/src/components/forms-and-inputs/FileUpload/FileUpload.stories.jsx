@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { relativePath } from '@ui-sdk/react/file-input';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { FileItem, Modal } from '@/components';
 import FileUpload from './FileUpload';
@@ -542,6 +543,10 @@ export const ReadOnly = {
         const canvas = within(canvasElement);
         await expect(canvas.queryAllByRole('button')).toHaveLength(0);
         await expect(container(canvasElement)).toHaveClass('plus-file-upload-readonly');
+        container(canvasElement).focus({ focusVisible: true });
+        await expectWholeRing(canvasElement, container(canvasElement), 'the read-only field', { radius: 16 });
+        await waitFor(() => expect(getComputedStyle(container(canvasElement)).boxShadow, 'one ring, not two').toBe('none'));
+        container(canvasElement).blur();
     },
 };
 

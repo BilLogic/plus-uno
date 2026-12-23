@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 
 import { Breadcrumb, Button, Frame } from '@/components';
 import Sidebar, {
@@ -1110,6 +1111,11 @@ export const InnerSidebar = {
         }
         await expect(rows[0], 'the current stage is selected').toHaveAttribute('aria-current', 'page');
         await expect(selectedRows(canvasElement)).toHaveLength(1);
+        for (const [row, name] of [[back, 'Back'], [switcher, 'the context dropdown']]) {
+            row.focus({ focusVisible: true });
+            await expectWholeRing(canvasElement, row, name, { offset: -2, radius: 8 });
+            row.blur();
+        }
     },
 };
 

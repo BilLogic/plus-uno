@@ -1,6 +1,7 @@
 import React from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { Button, Dialog, DIALOG_WIDTHS, DIALOG_WIDTH_PX, FooterActions, IconButton, TextArea } from '@/components';
 import { Do, Dont, DoDont } from '@/storybook-docs/foundation-blocks.jsx';
 import { FigureScreen } from '@/storybook-docs/ds-docs-layout.jsx';
@@ -653,6 +654,10 @@ export const TestBodyScrollbar = {
         const style = getComputedStyle(body);
         await expect(style.scrollbarWidth).toBe('thin');
         await expect(style.scrollbarColor.endsWith('rgba(0, 0, 0, 0)'), 'the track is clear').toBe(true);
+        await waitFor(() => expect(body.tabIndex, 'text that scrolls is a tab stop').toBe(0));
+        body.focus({ focusVisible: true });
+        await expectWholeRing(canvasElement, body, 'the body', { radius: 4 });
+        body.blur();
     },
 };
 

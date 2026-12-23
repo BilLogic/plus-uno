@@ -4830,8 +4830,10 @@
         "--dropdown-menu-pad",
         "--ds-border",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-2xl",
         "--inline-sm",
+        "--modal-radius",
         "--pad-x-lg",
         "--pad-x-sm",
         "--pad-y-lg",
@@ -13986,7 +13988,8 @@
       ],
       "tokens": [
         "--dropdown-menu-max-height",
-        "--dropdown-menu-pad"
+        "--dropdown-menu-pad",
+        "--popup-radius"
       ],
       "behavior": {
         "parts": [
@@ -16332,6 +16335,9 @@
       "tokens": [
         "--ds-border",
         "--ds-border-bold",
+        "--ds-border-focused",
+        "--focus-ring-width",
+        "--plus-scrollbar-ring-offset",
         "--radius-md",
         "--scroll-bar-size"
       ],
@@ -23619,6 +23625,7 @@
         "MotionReduced",
         "SayWhatControlDoes",
         "Toggletip",
+        "ToggletipFocus",
         "KeepToOneLine",
         "InteractiveContentInPopup"
       ],

@@ -187,6 +187,19 @@
     outline-offset: $ring-offset;
 }
 
+// The corner the ring follows, on an element that has none of its own: text you
+// press, a region that scrolls. Without it the ring is square.
+@mixin plus-ring-corner {
+    border-radius: var(--radius-md);
+}
+
+// The ring on the button's own edge, for a button in a space too small for a
+// ring 2px off it: the × on a tag, a button inside a field. Everywhere else
+// the ring stays 2px away.
+@mixin plus-ring-hug($ring-token: --ds-border-focused) {
+    @include plus-ring($ring-offset: 0, $ring-token: $ring-token, $ring-width: var(--focus-ring-width));
+}
+
 // Resets the browser's own `:focus` outline with no ring of its own — for an
 // element whose ring is drawn elsewhere (Field draws the ring; its nested
 // input only needs the native outline gone) or on a descendant/pseudo-element

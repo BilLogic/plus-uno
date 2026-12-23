@@ -9,6 +9,7 @@
  */
 
 @use 'type' as *;
+@use 'state' as *;
 
 *,
 *::before,
@@ -116,6 +117,17 @@ button {
 
 button:focus:not(:focus-visible) {
     outline: 0;
+}
+
+/* Keyboard focus is always the PLUS ring. A component that draws its own wins
+   over this; whatever draws none gets this one, never the browser's black or white ring. */
+:focus-visible {
+    @include plus-ring;
+}
+
+/* A link has no corner of its own for the ring to follow. */
+a:focus-visible {
+    @include plus-ring-corner;
 }
 
 input,

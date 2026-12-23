@@ -12,6 +12,11 @@
     flex-direction: column;
     min-width: 0;
     color: var(--ds-text);
+
+    // A link to a section moves focus to it; the ring has round corners, as every ring does.
+    &:focus-visible {
+        @include plus-ring-corner;
+    }
 }
 
 /* Space between the header, the body and the footer: Section/stack-md is the Figma value. */
@@ -267,6 +272,7 @@
     width: 100%;
     padding: 0;
     border: none;
+    @include plus-ring-corner;
     background-color: transparent;
     color: var(--ds-text);
     font: var(--body-default);

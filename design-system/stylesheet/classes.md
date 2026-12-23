@@ -93,7 +93,7 @@ and markup come from the component's source and docs
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` `__words` |
 | `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
-| `PopupSelect` | `.plus-popup-select` |  |  |
+| `PopupSelect` | `.plus-popup-select` |  | `__list` |
 | `ProgressBar` | `.plus-progressbar` | `--indeterminate` `--inverse` `--success` | `-fill` |
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |

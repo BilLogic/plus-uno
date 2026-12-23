@@ -57,6 +57,7 @@
         a {
             color: var(--ds-link);
             text-decoration: none;
+            @include plus-ring-corner;
 
             @include plus-state((
                 hovered: (

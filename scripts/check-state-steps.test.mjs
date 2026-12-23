@@ -375,10 +375,13 @@ test("Tag: the accent's hovered, pressed and selected steps; the × on the neutr
 
   expectRule(file, '.plus-tag__remove:hover', { 'background-color': layer('--ds-background-neutral-subtle-hovered') });
   expectRule(file, '.plus-tag__remove:active', { 'background-color': layer('--ds-background-neutral-subtle-pressed') });
-  for (const remove of ['.plus-tag__remove:focus-visible', '.plus-tag--elevated .plus-tag__remove:focus-visible']) {
-    expectRule(file, remove, DS_RING_OUTSIDE);
-    expectNoFill(file, remove);
-  }
+  // The × is 4 from the name, so its ring hugs it, on an elevated tag as on any other.
+  const remove = '.plus-tag__remove:focus-visible';
+  expectRule(file, remove, { ...DS_RING_OUTSIDE, 'outline-offset': '0' });
+  expectNoFill(file, remove);
+  sheet(file).walkRules((rule) => {
+    if (rule.selector !== remove) assert.doesNotMatch(rule.selector, /__remove:focus-visible/, 'one ring rule for every ×');
+  });
 });
 
 /* ─── RichTextEditor toolbar ─────────────────────────────────────────────── */

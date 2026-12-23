@@ -1,7 +1,9 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { DatePicker, TextField, TextArea } from '@/components';
+import { DatePicker, RichTextEditor, SearchField, Section, Tabs, TextField, TextArea } from '@/components';
+import { expectWholeRing, ringBox } from '@/storybook-docs/lib/focus-ring.js';
+import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import Select from './Select';
 import { Listbox } from '@ui-sdk/react/listbox';
 import OptionList, { listboxParts, toListItems } from './_internal/OptionList';
@@ -183,4 +185,80 @@ ForcedColorsKeepFocusAndSelection.play = async ({ canvasElement }) => {
         .getAllByRole('option')
         .map((option) => Boolean(option.querySelector('.plus-option-row-selected-mark')));
     await expect(marks, 'Day: only the selected row is marked').toEqual([false, true]);
+};
+
+/**
+ * A button inside a field: its ring hugs it, so it never lands on the field's
+ * border or on the line under a toolbar. Every other ring stays 2 away.
+ */
+export const ButtonInsideAField = () => (
+    <div style={stack}>
+        {['default', 'compact'].map((spacing) => (
+            <React.Fragment key={spacing}>
+                <SearchField label={`Search, ${spacing}`} spacing={spacing} defaultValue="Maya" />
+                <TextField id={`fv-pass-${spacing}`} type="password" label={`Password, ${spacing}`} spacing={spacing} defaultValue="secret123" autoComplete="off" />
+                <TextField id={`fv-seats-${spacing}`} type="number" label={`Seats, ${spacing}`} spacing={spacing} defaultValue="3" />
+                <DatePicker aria-label={`Day, ${spacing}`} spacing={spacing} defaultValue="2026-03-04" />
+                <Select aria-label={`Site, ${spacing}`} spacing={spacing} isClearable defaultValue="lincoln" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} />
+                <RichTextEditor label={`Notes, ${spacing}`} spacing={spacing} />
+            </React.Fragment>
+        ))}
+    </div>
+);
+
+ButtonInsideAField.play = async ({ canvasElement }) => {
+    const color = tokenColor(canvasElement, '--ds-border-focused');
+    const boxes = canvasElement.querySelectorAll('.plus-field, .plus-rich-text-editor-box');
+    await expect(boxes).toHaveLength(12);
+    for (const box of boxes) {
+        const buttons = [...box.querySelectorAll('.plus-btn:not(:disabled)')].filter((button) => getComputedStyle(button).visibility === 'visible');
+        await expect(buttons.length, `${box.className} has a button`).toBeGreaterThan(0);
+        for (const button of buttons) {
+            button.focus({ focusVisible: true });
+            const style = getComputedStyle(button);
+            const name = `${button.getAttribute('aria-label') || button.textContent} in ${box.className}`;
+            await expect(style.outlineStyle, name).toBe('solid');
+            await expect(style.outlineColor, name).toBe(color);
+            await expect(px(style.outlineWidth), name).toBe(2);
+            const ring = ringBox(button);
+            const outer = box.getBoundingClientRect();
+            const edge = px(getComputedStyle(box).borderTopWidth);
+            // The border is one of the 4 between a button and the box's outer edge, so 2 less the border stays clear.
+            const clear = Math.min(ring.top - outer.top, outer.right - ring.right, ring.left - outer.left) - edge;
+            await expect(clear, `${name}: the ring is clear of the border`).toBeGreaterThanOrEqual(1 - 0.1);
+            const line = button.closest('.plus-rich-text-editor-toolbar');
+            if (line) await expect(line.getBoundingClientRect().bottom - edge - ring.bottom, `${name}: and of the line under the toolbar`).toBeGreaterThanOrEqual(2 - 0.1);
+        }
+        document.activeElement.blur();
+    }
+};
+
+/**
+ * Keyboard focus is the PLUS ring even on an element that draws none: a plain
+ * link, a part that takes focus from script, a tab's content. It is never the
+ * browser's black or white ring.
+ */
+export const NeverTheBrowsersRing = () => (
+    <div style={stack}>
+        <p>See the <a href="#guide">guide</a>.</p>
+        <Section title="Escalation" tabIndex={-1}>Nothing yet.</Section>
+        <Tabs aria-label="Student pages" defaultValue="1">
+            <Tabs.Tab value="1">Overview</Tabs.Tab>
+            <Tabs.Panel value="1">Everything at a glance.</Tabs.Panel>
+        </Tabs>
+    </div>
+);
+
+NeverTheBrowsersRing.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const stops = [
+        [canvas.getByRole('link', { name: 'guide' }), 'a plain link', 2],
+        [canvasElement.querySelector('.plus-container-section'), 'a section moved to', 2],
+        [canvas.getByRole('tabpanel'), 'a tab\'s content', 1],
+    ];
+    for (const [element, name, offset] of stops) {
+        element.focus({ focusVisible: true });
+        await expectWholeRing(canvasElement, element, name, { offset, radius: 4 });
+        element.blur();
+    }
 };

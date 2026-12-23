@@ -108,7 +108,7 @@ Same group: `Separator` · `VisuallyHidden`
 | Rest | A thin thumb in the border color on a transparent track. |
 | Hovered | The thumb takes the bold border color. |
 | Pressed | No pressed layer. |
-| Focused | A region that scrolls and holds no control takes focus from Tab, named by `aria-label`. |
+| Focused | A region that scrolls and holds no control takes focus from Tab, named by `aria-label`, and shows the focus ring around it, clear of its text; see Border. Leave 4 px around it: a parent that clips would cut the ring. |
 | Disabled | A scroll region has no disabled state. |
 
 ### Tokens
@@ -147,7 +147,7 @@ ui-sdk: `react/scroll-area`.
 
 ## Tokens touched
 
-`--ds-border` · `--ds-border-bold` · `--radius-md` · `--scroll-bar-size`
+`--ds-border` · `--ds-border-bold` · `--ds-border-focused` · `--focus-ring-width` · `--plus-scrollbar-ring-offset` · `--radius-md` · `--scroll-bar-size`
 
 From `design-system/src/components/utilities/ScrollBar/ScrollBar.scss`. Override these through the token layer, never with a literal.
 

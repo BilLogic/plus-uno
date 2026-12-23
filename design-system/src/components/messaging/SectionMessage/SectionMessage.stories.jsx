@@ -4,6 +4,7 @@ import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
@@ -497,9 +498,7 @@ export const Focused = {
         await expectFocusRing(canvasElement, dismissOf(canvasElement), 'section message dismiss');
         const action = within(canvasElement).getByRole('button', { name: 'Reschedule' });
         action.focus({ focusVisible: true });
-        const style = getComputedStyle(action);
-        await expect(style.outlineStyle).toBe('solid');
-        await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expectWholeRing(canvasElement, action, 'an action', { radius: 4 });
         action.blur();
     },
 };

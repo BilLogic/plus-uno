@@ -109,7 +109,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | 1px `--ds-border` edge around the drop zone at `--card-radius`. |
 | Drag-over | The resting fill, with the edge and ring in `--ds-border-focused`, while files the field takes are over the drop zone. |
 | Drag-over, wrong type | `--ds-background-disabled` fill, `--ds-border-disabled` edge and `--ds-text-disabled` text, with the buttons in their disabled look, while files the field doesn't take are over it. No focus ring shows meanwhile; focus stays where it was. Dropping them there does nothing and says nothing. |
-| Focused | `--ds-border-focused` edge and a `--focus-ring-width` ring in the same color when a picker button holds focus. |
+| Focused | `--ds-border-focused` edge and a `--focus-ring-width` ring in the same color when a picker button holds focus. A read-only box takes focus itself and shows the ring 2px outside it. |
 | Invalid | `--ds-border-danger` edge and a `--ds-background-danger-subtler` ring; the message takes `--ds-text-danger`, and the button sets `aria-invalid`. |
 | Valid | `--ds-border-success` edge and a `--ds-background-success-subtler` ring; the message takes `--ds-text-success`. |
 | Read-only | `--ds-background-neutral` fill, picker controls omitted, and child `FileItem` rows hide their end actions. |
