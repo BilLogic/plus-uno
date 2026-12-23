@@ -137,8 +137,12 @@ function markOf(icon) {
 /** Whether a wide glyph would shrink here, asked of the stylesheet, so the icon a story happens to show does not matter. */
 const shrinksToFit = (icon) => {
     const style = icon.getAttribute('style');
-    icon.style.setProperty('--plus-icon-fit', '0.5');
-    const fits = drawing(icon).scale === '0.5';
+    const scaleAt = (fit) => {
+        icon.style.setProperty('--plus-icon-fit', fit);
+        return parseFloat(drawing(icon).scale);
+    };
+    // Half as large at half the fit, whatever size the part draws it at.
+    const fits = scaleAt(0.5) === scaleAt(1) / 2;
     if (style === null) icon.removeAttribute('style');
     else icon.setAttribute('style', style);
     return fits;
