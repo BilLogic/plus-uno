@@ -26,8 +26,10 @@ import { isComposing } from '@ui-sdk/core';
  *   (`showModalStep`), so there is only ever one Modal and one Blanket.
  * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes to
  *   `subscribeOverlays` and closes a peeking sidebar when the count leaves zero.
- * - **A Modal never dismisses what raised it.** `isOverlayRaisedOver` keeps a
- *   popup open under a Modal's Blanket when focus moves into the Modal.
+ * - **A Modal never dismisses what raised it.** ui-sdk already keeps a press in
+ *   a Modal from what is behind it. `isOverlayRaisedOver` does the same for
+ *   Escape and for focus moving into the Modal. A popup or a Flag over
+ *   the Modal keeps its Escape while it holds focus.
  * - **Tooltip Escape.** `Tooltip` reports an accepted Escape through
  *   `reportTooltipEscape`; `useTooltipEscapeClaim` lets an enclosing layer
  *   (like a Section's inline detail) claim it before `Frame` closes a raised
@@ -257,8 +259,9 @@ export function useOverlaySlot(active, onRefused) {
 
 /**
  * Whether a Modal is open that the surface owning `ownerNode` sits
- * outside of. While one is, focus moving into the Modal does not dismiss the
- * surface. ui-sdk already gives the Modal, opened last, every Escape and press.
+ * outside of. While one is, the surface is not dismissed by Escape (which
+ * belongs to the Modal, unless focus is in the surface) or by focus moving
+ * into the Modal. ui-sdk already keeps presses in the Modal from it.
  *
  * @param {Element | null | undefined} ownerNode the trigger or root of the surface asking
  * @returns {boolean}
@@ -332,26 +335,6 @@ const letGoEscapes = new WeakSet();
 // and the Sidebar know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
 
-/** Open surfaces in `registry` opened from inside `root`, however deep. */
-function collectChildSurfaces(root, registry) {
-    if (!root || registry.size === 0) return [];
-    const roots = [root];
-    const found = [];
-    let added = true;
-    while (added) {
-        added = false;
-        for (const entry of registry) {
-            if (!entry.surface || found.includes(entry.surface)) continue;
-            if (roots.some((node) => node?.contains?.(entry.owner))) {
-                found.push(entry.surface);
-                roots.push(entry.surface);
-                added = true;
-            }
-        }
-    }
-    return found;
-}
-
 const holds = (entry, target) => Boolean(entry.owner?.contains?.(target) || entry.surface?.contains(target));
 
 /**
@@ -377,6 +360,16 @@ function layerTakesEscape(event, surface, skip) {
         && ((event?.target && holds(entry, event.target))
             || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
 }
+
+/**
+ * Whether a key was pressed in a popup or a Flag that is over the Modal, pinned
+ * or not. Focus is in it, so the Escape is for it or for its Tooltip; what the
+ * Modal covers never holds focus.
+ */
+const isPressOverModal = (event) => {
+    const over = event?.target?.closest?.('[popover], .plus-flag');
+    return Boolean(over) && !over.closest('.plus-modal-blanket');
+};
 
 /** Details for a change that ui-sdk did not report: a Close button, an Escape the layer heard itself, typed text. */
 export const changeDetails = (reason, event) => {
@@ -526,6 +519,10 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, gap, 
     return { side: beside && fit.below ? 'bottom' : side, alignOffset: fit.alignOffset };
 }
 
+/** Whether `node` is in `surface` or in a popup opened from inside it, however deep. */
+const isInPopupsOf = (surface, node) => Boolean(surface) && (surface.contains(node)
+    || [...openDismissibleLayers].some((entry) => entry.surface !== surface && surface.contains(entry.owner) && isInPopupsOf(entry.surface, node)));
+
 /**
  * ui-sdk closes a layer whenever focus lands outside it. Focus that was not in
  * the layer has not left it, so a popup opened by code or beside another one
@@ -534,9 +531,7 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, gap, 
 function focusLeftAnotherLayer(details, surface, owner) {
     if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return false;
     const from = details.event.relatedTarget;
-    return ![surface, owner,
-        ...collectChildSurfaces(surface, openDismissibleLayers),
-    ].some((node) => from && node?.contains?.(from));
+    return !(from && (owner?.contains?.(from) || isInPopupsOf(surface, from)));
 }
 
 /**
@@ -616,8 +611,10 @@ export function useLayer({
                 details?.cancel?.();
                 return;
             }
-            if (details?.reason === 'focus-out' && isOverlayRaisedOver(owner)) {
-                details.cancel?.();
+            if ((details?.reason === 'focus-out' || (details?.reason === 'escape-key' && !isPressOverModal(details.event)))
+                && isOverlayRaisedOver(owner)) {
+                if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);
+                details?.cancel?.();
                 return;
             }
             if (focusLeftAnotherLayer(details, surfaceRef.current, owner)) {
@@ -641,6 +638,7 @@ export function useLayer({
             if (details.canceled) {
                 if (details.event) letGoEscapes.add(details.event);
             } else {
+                // The page's own Escape handler must not close something else on this press.
                 details.event?.stopPropagation?.();
             }
         }

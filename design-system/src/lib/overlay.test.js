@@ -293,6 +293,18 @@ describe('useLayer and escapeIsTaken', () => {
         expect(escapeIsTaken(keyEvent, modalSurface)).toBe(false);
     });
 
+    it.each([
+        ['stops the Escape that closed it, so a page\'s own handler does not close something else', () => {}, 1],
+        ['lets the Escape go on when the caller keeps it open', (_open, details) => details.cancel(), 0],
+    ])('%s', (_, onOpenChange, stops) => {
+        const { result } = renderHook(() => useLayer({ open: true, onOpenChange }));
+        const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        const stop = vi.spyOn(event, 'stopPropagation');
+        const details = { reason: 'escape-key', event, canceled: false, cancel() { details.canceled = true; } };
+        result.current.onOpenChange(false, details);
+        expect(stop).toHaveBeenCalledTimes(stops);
+    });
+
     it('reports escapeIsTaken true when a dismissible layer opened inside surface is still open, and false when pinned', () => {
         const surface = document.createElement('div');
         const trigger = document.createElement('button');
