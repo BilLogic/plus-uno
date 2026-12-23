@@ -18,9 +18,8 @@ const caption = { ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' };
 const code = { font: 'var(--code-default)', color: 'var(--ds-text-subtle)' };
 
 const Glyph = ({ name, family = 'fa-solid', size = '--icon-md', color = '--ds-icon-subtle' }) => (
-    <i
-        className={`${family} fa-${name}`}
-        aria-hidden="true"
+    <Icon
+        name={`${family} fa-${name}`}
         style={{ fontSize: `var(${size})`, width: `var(${size})`, height: `var(${size})`, lineHeight: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: `var(${color})` }}
     />
 );

@@ -24,6 +24,7 @@ The Foundations pages in `design-system/src/styles/*.mdx` are written for design
   The value on the right is always a tier token, chosen by the fallback rule on the Tokens page.
 - Per-breakpoint layout values are generated from the plan into `design-system/src/tokens/_frame_layers.scss`. `Modal.scss` works the width formula out continuously, and the frame and layer token test pins it to `--grid-width-column-screen` at 768, 1024 and 1440.
 - Icon names are checked against the Free set generated into `design-system/src/lib/icon-free.generated.js` and `icon-regular.generated.js` (`npm run generate:icon-lists`).
+- An icon is drawn by `Icon`, in docs and stories too (`npm run check:hand-drawn-icons`). `main.scss` centers every glyph; a part with a colored ground includes `icon-fit` (`design-system/src/styles/_icon-glyph.scss`), which reads the wide glyphs measured from the font (`npm run generate:icon-widths`, run again when the pinned Font Awesome version changes). Every story fails when an icon in it is cut off or off center.
 
 ### Token naming
 

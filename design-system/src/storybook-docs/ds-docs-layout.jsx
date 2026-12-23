@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArgTypes, Canvas, Controls, Source, Stories, Story, useOf } from '@storybook/addon-docs/blocks';
+import { Icon } from '@/components';
 import { typeStyle } from './lib/type-style.js';
 
 /**
@@ -102,7 +103,7 @@ export function ResourcesCard({ href, icon, title }) {
             rel={isExternalLink ? 'noreferrer noopener' : undefined}
             className="sb-ds-resource-card"
         >
-            <i className="fa-solid fa-arrow-up-right-from-square sb-ds-resource-card__external" aria-hidden="true" />
+            <Icon name="arrow-up-right-from-square" className="sb-ds-resource-card__external" />
             <span className="sb-ds-resource-card__icon">{icon}</span>
             <strong className="sb-ds-resource-card__title">{title}</strong>
         </a>
@@ -140,14 +141,14 @@ export function ResourcesBlock({ figmaLink, githubLink }) {
                 {figmaLink && (
                     <ResourcesCard 
                         href={figmaLink}
-                        icon={<i className="fa-brands fa-figma" aria-hidden="true" />}
+                        icon={<Icon name="fa-brands fa-figma" />}
                         title="Figma"
                     />
                 )}
                 {githubLink && (
                     <ResourcesCard 
                         href={githubLink}
-                        icon={<i className="fa-brands fa-github" aria-hidden="true" />}
+                        icon={<Icon name="fa-brands fa-github" />}
                         title="GitHub"
                     />
                 )}
@@ -300,7 +301,7 @@ export function DoDontCaption({ tone, children, style }) {
                     fontSize: 'var(--icon-md)',
                 }}
             >
-                <i className={`fa-solid ${isDo ? 'fa-circle-check' : 'fa-circle-xmark'}`} />
+                <Icon name={isDo ? 'circle-check' : 'circle-xmark'} iconStyle="solid" />
             </span>
             <span
                 className="sb-ds-dodont-caption__body"

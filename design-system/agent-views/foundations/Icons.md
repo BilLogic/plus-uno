@@ -29,7 +29,7 @@ A label states what the icon does and names it for screen readers. Leave an icon
 
 ## Sizes: 12 and 16
 
-A plain icon is 12 or 16, bound to `Size/Icon` tokens. An unsized glyph is 16, and it never scales with the text around it, headings included. `--fa-width: 1em` is set globally so every glyph fills its square box without adding line height. Angles and chevrons are always 12. Add breathing room with spacing tokens, never a larger icon size.
+A plain icon is 12 or 16, bound to `Size/Icon` tokens. An unsized glyph is 16, and it never scales with the text around it, headings included. `--fa-width: 1em` is set globally so every glyph sits centered in its square box without adding line height; a part with a colored ground takes `icon-fit`, which shrinks a wider glyph to that square. Angles and chevrons are always 12. Add breathing room with spacing tokens, never a larger icon size.
 
 The swatches sit in a 48 preview frame for display; the icon's own box is its size, and the hit area comes from the control around it.
 

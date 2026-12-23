@@ -242,6 +242,14 @@ time {
 .far,
 .fab {
     --fa-width: 1em;
+    // Font Awesome draws some glyphs wider than that square. Centered, a wide one
+    // spills evenly to both sides instead of all to the right; its size stays.
+    // A part that sets its icon on a colored ground adds `icon-fit`.
+    --fa-display: inline-flex;
+    justify-content: center;
 }
+
+// The wide glyphs, and the share of its size at which each fits its square.
+@include meta.load-css("icon-widths.generated");
 } // @layer components
 

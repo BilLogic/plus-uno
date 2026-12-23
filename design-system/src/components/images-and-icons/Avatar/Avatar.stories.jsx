@@ -5,6 +5,7 @@ import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import Avatar, { AVATAR_SIZES, AVATAR_STATUSES, initialsOf } from './Avatar';
 
 /**
@@ -152,6 +153,36 @@ Fallbacks.play = async ({ canvasElement }) => {
 
     await expect(canvas.getByTestId('icon').querySelector('i.fa-robot')).not.toBeNull();
     await expect(canvas.getByTestId('bare').querySelector('i.fa-user')).not.toBeNull();
+};
+
+/* ------------------------------------------------------------ icon width */
+
+/** From wide to narrow: how Font Awesome draws each, on a grid 512 high. */
+const ICON_WIDTHS = { robot: 640, 'chalkboard-user': 640, 'user-group': 576, 'circle-check': 512, bolt: 448, info: 192 };
+const GLYPH = { 16: 12, 24: 16, 32: 16, 40: 24, 96: 24, 128: 24 };
+
+export const IconWidths = () => (
+    <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>
+        {Object.keys(ICON_WIDTHS).map((icon) => (
+            <div key={icon} style={row}>
+                {AVATAR_SIZES.map((size) => <Avatar key={size} size={size} icon={icon} color="purple" data-testid={`${icon}-${size}`} />)}
+            </div>
+        ))}
+    </div>
+);
+
+/** An icon wider than it is tall shrinks to the glyph size, whole and centered. One that fits keeps its full size. */
+IconWidths.play = async ({ canvasElement }) => {
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    for (const [icon, units] of Object.entries(ICON_WIDTHS)) {
+        for (const size of AVATAR_SIZES) {
+            const avatar = within(canvasElement).getByTestId(`${icon}-${size}`);
+            const { width, offCenter, cut } = glyphInBox(avatar.querySelector('i'), avatar);
+            await expect(cut, `${icon} at ${size} is whole`).toBeLessThanOrEqual(0.1);
+            await expect(offCenter, `${icon} at ${size} is centered`).toBeLessThanOrEqual(0.1);
+            await expect(width, `${icon} at ${size} is as wide as it should be`).toBeCloseTo(GLYPH[size] * Math.min(units / 512, 1), 0);
+        }
+    }
 };
 
 /* ---------------------------------------------------------------- colors */

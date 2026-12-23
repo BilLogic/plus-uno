@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, within } from 'storybook/test';
 
+import { glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import Tile, { TILE_SIZES, TILE_COLORS } from './Tile';
 
 /**
@@ -311,6 +312,35 @@ Labeled.play = async ({ canvasElement }) => {
     await expect(canvas.getByRole('img', { name: 'Lesson' })).toBeInTheDocument();
     await expect(canvas.getByRole('img', { name: 'Figma' })).toBeInTheDocument();
     await expect(canvas.getByRole('img', { name: 'Lincoln Elementary' })).toBeInTheDocument();
+};
+
+/* ------------------------------------------------------------ icon width */
+
+/** From wide to narrow: how Font Awesome draws each, on a grid 512 high. */
+const ICON_WIDTHS = { robot: 640, 'chalkboard-user': 640, 'user-group': 576, 'circle-check': 512, bolt: 448, info: 192 };
+
+export const IconWidths = () => (
+    <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>
+        {Object.keys(ICON_WIDTHS).map((icon) => (
+            <div key={icon} style={row}>
+                {TILE_SIZES.map((size) => <Tile key={size} size={size} icon={icon} color="blue" data-testid={`${icon}-${size}`} />)}
+            </div>
+        ))}
+    </div>
+);
+
+/** An icon wider than it is tall shrinks to the inner size, whole and centered. One that fits keeps its full size. */
+IconWidths.play = async ({ canvasElement }) => {
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    for (const [icon, units] of Object.entries(ICON_WIDTHS)) {
+        for (const size of TILE_SIZES) {
+            const tile = within(canvasElement).getByTestId(`${icon}-${size}`);
+            const { width, offCenter, cut } = glyphInBox(tile.querySelector('i'), tile);
+            await expect(cut, `${icon} at ${size} is whole`).toBeLessThanOrEqual(0.1);
+            await expect(offCenter, `${icon} at ${size} is centered`).toBeLessThanOrEqual(0.1);
+            await expect(width, `${icon} at ${size} is as wide as it should be`).toBeCloseTo(INNER[size] * Math.min(units / 512, 1), 0);
+        }
+    }
 };
 
 /* -------------------------------------------------------------- playground */
