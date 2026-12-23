@@ -12,6 +12,7 @@ import { JOURNEY_LESSONS, SKILL_GROUPS } from '@/flows/training/lessons/fixtures
 import LessonsFlow from '@/flows/training/lessons/LessonsFlow.jsx';
 import { DRAWN_ANSWER, JOURNEY_LESSON_CONTENT } from '@/flows/training/lessons/lessonFixtures.js';
 import { HELPING_STUDENTS, PROFILE_LIVE } from '@/flows/training/onboarding/moduleFixtures.js';
+import { stepsOf } from '@/flows/training/onboarding/moduleSteps.js';
 import OnboardingModuleView from '@/flows/training/onboarding/OnboardingModuleView.jsx';
 import { inTestRunner, pressAt, pressKey, pressTwice, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 
@@ -250,7 +251,9 @@ export const NextModuleStepByTouch = moduleStep('tap');
 export const NextModuleStepByEnter = moduleStep('key');
 
 const onStartNextModule = fn();
-const finishModule = (how) => story(how, <OnboardingModuleView module={HELPING_STUDENTS} profile={PROFILE_LIVE} initialReflection="I will check on quiet students first." onStartNextModule={onStartNextModule} />, async () => {
+/** Every step was done before, so Reflect is open. */
+const DONE = stepsOf(HELPING_STUDENTS).map(({ id }) => id);
+const finishModule = (how) => story(how, <OnboardingModuleView module={HELPING_STUDENTS} profile={PROFILE_LIVE} doneIds={DONE} initialReflection="I will check on quiet students first." onStartNextModule={onStartNextModule} />, async () => {
     onStartNextModule.mockClear();
     await press(how, await button(/^Reflect/));
     await twice(how, await button('Finish module'));
