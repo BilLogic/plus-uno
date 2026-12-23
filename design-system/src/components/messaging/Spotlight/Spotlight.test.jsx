@@ -142,7 +142,17 @@ describe('Spotlight dismissal, target forms, and agent layer', () => {
     it('exposes name and open to a ui-sdk agent, and calls onOpenChange when closed by setOpen(false)', async () => {
         const agent = createAgent();
         const onDismiss = vi.fn();
-        renderSpotlight({ onOpenChange: onDismiss });
+        // An app's own state, which the close updates.
+        const App = () => {
+            const [open, setOpen] = React.useState(true);
+            return (
+                <SpotlightProvider>
+                    <SpotlightTarget><button type="button">Target</button></SpotlightTarget>
+                    <Spotlight headline="Headline" open={open} onOpenChange={(next, details) => { onDismiss(next, details); setOpen(next); }}>Body text</Spotlight>
+                </SpotlightProvider>
+            );
+        };
+        render(<App />);
         const entry = agent.snapshot().find((item) => item.component === 'popover');
         expect(entry).toBeDefined();
         expect(entry.open).toBe(true);
@@ -150,5 +160,6 @@ describe('Spotlight dismissal, target forms, and agent layer', () => {
 
         await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [false] }] });
         expect(onDismiss).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(screen.queryByText('Headline')).toBeNull());
     });
 });
