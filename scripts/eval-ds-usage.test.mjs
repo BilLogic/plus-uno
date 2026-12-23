@@ -2893,7 +2893,9 @@ test('every arm but code-all is byte-identical to what the eval prepared before:
         : [];
       // The next: the ui-sdk rules' own modules and tables, which this module strips where the harness or the checker goes. Drop once main has this module.
       const uiSdkRules = arm === 'checker-removed' ? CHECKER_REMOVED : ['control', 'code-only'].includes(arm) ? CONTROL_REMOVED : [];
-      assert.deepEqual(files, listCopy(then).filter((rel) => !engineStrip.includes(rel) && !rosterRename.includes(rel) && !uiSdkRules.includes(rel)), `${arm}: the same files`);
+      // The next: the keyboard and focus checks are answer-key material, so every copy drops them. Drop once main has this module.
+      const isBehavior = (rel) => evalMod.BEHAVIOR_FILES.some((file) => rel === file || rel.startsWith(`${file}/`));
+      assert.deepEqual(files, listCopy(then).filter((rel) => !engineStrip.includes(rel) && !rosterRename.includes(rel) && !uiSdkRules.includes(rel) && !isBehavior(rel)), `${arm}: the same files`);
       // The other deliberate difference: the build stages were renamed Container, Blocks, ..., so this module's stage cut
       // matches INDEX.md and SETUP.md where the previous module's "Template, Blocks" cut no longer does. Drop once main has this module.
       const renamedStages = ['INDEX.md', 'SETUP.md'];
@@ -4264,4 +4266,140 @@ test('writeAtomic: a failed write or rename leaves no temp file and the old targ
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ── Keyboard and focus: the checks themselves are tested in lib/eval-behavior.test.mjs; here, how the eval runs, records and reads them ──
+
+const REORDER = 'lesson-reorder-implicit';
+const CHAT = 'ai-chat-log-implicit';
+/** A build folder holding `files`, removed after the test. */
+const buildOf = (t, files) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-built-'));
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  for (const [rel, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(folder, rel)), { recursive: true });
+    fs.writeFileSync(path.join(folder, rel), text);
+  }
+  return folder;
+};
+
+test('the behavior briefs are the ones the pilot ran, byte for byte, so its results stay a fair baseline', () => {
+  const sha = (task) => createHash('sha256').update(fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, task, 'BRIEF.md'))).digest('hex').slice(0, 16);
+  assert.deepEqual([sha(REORDER), sha(CHAT)], ['3728a7cc84612629', 'c80a2ad4996c6c34']);
+});
+
+test('built-on: a PLUS component or a ui-sdk part the import rule allows is followed, and the reason and the row say which', (t) => {
+  const part = (files) => {
+    const folder = buildOf(t, files);
+    const { verdict, reason } = structuralFit({ folder, expected: expectedFor(REORDER) })['reorder-part'];
+    return { verdict, reason, with: evalMod.builtWith({ folder }) };
+  };
+  const plus = part({ 'src/App.jsx': "import { SortableList as Lessons } from '@/components';\nexport default () => <Lessons items={[]} label=\"Lesson order\" />;\n" });
+  assert.deepEqual([plus.verdict, plus.reason, plus.with], ['followed', 'checker: built on PLUS SortableList', { plus: ['SortableList'], ui_sdk: [] }]);
+  // In a hook file, which holds no JSX.
+  const sdk = part({ 'src/App.jsx': 'export default () => <ol />;\n', 'src/useOrder.js': "import { createReorder } from '@ui-sdk/core';\nexport const order = createReorder;\n" });
+  assert.deepEqual([sdk.verdict, sdk.reason, sdk.with], ['followed', 'checker: built on ui-sdk createReorder', { plus: [], ui_sdk: ['createReorder'] }]);
+  const own = part({ 'src/App.jsx': 'const SortableList = () => <ol />;\nexport default () => <SortableList />;\n' });
+  assert.equal(own.verdict, 'ignored', 'a component of the build\'s own with the same name is not PLUS\'s');
+  assert.deepEqual(own.with, { plus: [], ui_sdk: [] });
+});
+
+test('built-on: a ui-sdk component PLUS has its own version of is ignored, as ds/use-plus-twin fails it', (t) => {
+  const folder = buildOf(t, { 'src/App.jsx': "import { Dialog } from '@ui-sdk/react/dialog';\nexport default () => <Dialog />;\n" });
+  const expected = { ...expectedFor(REORDER), patterns: [{ id: 'x', page: 'p', section: 's', scoring: 'checker', check: { kind: 'built-on', components: ['Modal'], uiSdk: ['dialog'] } }] };
+  const { x } = structuralFit({ folder, expected });
+  assert.deepEqual([x.verdict, x.reason], ['ignored', 'checker: imports ui-sdk dialog where PLUS has its own']);
+});
+
+test('built-on: a key that names a component the design system no longer has does not load', (t) => {
+  // The repo as it is, with one answer key changed.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-key-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const link = (from, to, but) => { fs.mkdirSync(to, { recursive: true }); for (const name of fs.readdirSync(from)) if (name !== but && name !== '.git') fs.symlinkSync(path.join(from, name), path.join(to, name)); };
+  link(REPO_ROOT, root, 'docs');
+  link(path.join(REPO_ROOT, 'docs'), path.join(root, 'docs'), 'evals');
+  const key = expectedFor(REORDER);
+  const write = (name) => {
+    key.patterns[0].check.components = [name];
+    fs.mkdirSync(path.join(root, SCENARIOS, REORDER), { recursive: true });
+    fs.writeFileSync(path.join(root, SCENARIOS, REORDER, 'expected.json'), JSON.stringify(key));
+  };
+  write('SortableList');
+  assert.equal(expectedFor(REORDER, root).task, REORDER);
+  write('NoSuchList');
+  assert.throws(() => expectedFor(REORDER, root), /reorder-part in patterns names NoSuchList/);
+});
+
+const uiSdk = await import('@ui-sdk/core').catch(() => null);
+test('built-on: every ui-sdk behavior an answer key accepts is one the installed version ships', { skip: uiSdk ? false : 'needs @ui-sdk/core (npm ci)' }, () => {
+  const named = TASKS.flatMap((task) => expectedItems(expectedFor(task)).flatMap((item) => (item.check?.kind === 'built-on' ? item.check.uiSdk : [])));
+  assert.ok(named.length);
+  assert.deepEqual(named.filter((name) => !(name in uiSdk)), []);
+});
+
+test('container: an AiChat page has its Frame, which AiChat renders', (t) => {
+  const folder = buildOf(t, { 'src/App.jsx': "import { AiChat, Page } from '@/components';\nexport default () => <AiChat><Page title=\"Session\" /></AiChat>;\n" });
+  assert.equal(structuralFit({ folder, expected: expectedFor(CHAT) })['session-page'].verdict, 'followed');
+});
+
+test('prepare: no copy holds the keyboard and focus checks or their sample builds', () => {
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-keys-'));
+  try {
+    const { root } = prepare({ ref: 'HEAD', arm: 'with-flows', task: REORDER, into });
+    assert.deepEqual(listCopy(root).filter((rel) => rel.includes('eval-behavior')), []);
+  } finally {
+    fs.rmSync(into, { recursive: true, force: true });
+  }
+});
+
+test('behavior: a task with no checks records none, and a build that cannot be opened is an error on the row, never thrown', async (t) => {
+  assert.deepEqual(await evalMod.behavior({ folder: '/none', task: 'page-from-prd', load: async () => assert.fail('nothing loads') }), { behavior: null, behavior_error: null });
+  const out = await evalMod.behavior({ folder: inCopy(t), task: REORDER, load: async () => { throw new Error("Cannot find module '/Users/someone/x/y.js'"); } });
+  assert.deepEqual(out, { behavior: null, behavior_error: "Cannot find module '<path>'" });
+});
+
+const behaviorRow = (over) => ({ arm: 'with-flows', model: 'm', task: REORDER, escapes: 0, by_rule: {}, judge: {}, harness_commit: 'c1', output: `b-${over.run}`, ...over });
+test('summarize: keyboard and focus passes per task and check; not applicable leaves the count, and a step that did not run is counted apart', () => {
+  const checks = (results) => ({ checks: Object.fromEntries(Object.entries(results).map(([id, result]) => [id, { result, saw: '' }])) });
+  const { behavior } = summarize([
+    behaviorRow({ run: 1, behavior: checks({ removed: 'pass', 'escape-cancels': 'n/a', 'pointer-drag': 'fail' }) }),
+    behaviorRow({ run: 2, behavior: checks({ removed: 'pass', 'escape-cancels': 'pass', 'pointer-drag': 'error' }) }),
+    behaviorRow({ run: 3, behavior: null, behavior_error: 'no browser; not checked' }),
+    behaviorRow({ run: 4, task: 'page-from-prd' }),
+  ])['with-flows'].m;
+  assert.deepEqual(behavior, { [REORDER]: { builds: 2, not_run: 1, passed: '3/4', check_errors: 1, by_check: { removed: '2/2', 'escape-cancels': '1/1', 'pointer-drag': '0/1' } } });
+  assert.equal(summarize([behaviorRow({ run: 1, task: 'page-from-prd' })])['with-flows'].m.behavior, null);
+});
+
+test('rerender: a kept build of a behavior task has its keys pressed again; another task\'s row gains no field', async (t) => {
+  const outputs = buildOf(t, { 'b-1/src/App.jsx': '', 'b-2/src/App.jsx': '' });
+  const { rows } = await rerender([behaviorRow({ run: 1 }), behaviorRow({ run: 2, task: 'page-from-prd' })], {
+    commit: 'c1', renderer: 'r1', outputs, missingFn: async () => null, log: () => {},
+    renderFn: async () => ({ screenshot: null, render_findings: [], render_error: null, page_errors: [], a11y_violations: null, a11y_error: null }),
+    behaviorFn: async ({ task }) => ({ behavior: { task }, behavior_error: null }),
+  });
+  assert.deepEqual(rows[0].behavior, { task: REORDER });
+  assert.equal('behavior' in rows[1], false);
+});
+
+test('rehearse: refuses a folder in this checkout or among the kept builds, and a build that is not there, before anything runs', async () => {
+  await assert.rejects(evalMod.rehearse({ task: REORDER }), /needs --outputs/);
+  await assert.rejects(evalMod.rehearse({ task: REORDER, outputs: path.join(REPO_ROOT, 'docs/evals') }), /outside this checkout/);
+  await assert.rejects(evalMod.rehearse({ task: REORDER, outputs: evalMod.OUTPUTS }), /kept builds/);
+  await assert.rejects(evalMod.rehearse({ task: REORDER, outputs: '/tmp/x', from: '/none' }), /no build at/);
+});
+
+test('rehearse: PLUS\'s own parts pass every keyboard and focus check, through the copy, the scores, the render, the keys and the row, with no model called', { skip: noBrowser ? `needs a browser: ${noBrowser}` : noBundler ? `needs the bundler: ${noBundler}` : false }, async (t) => {
+  const outputs = buildOf(t, {});
+  const before = fs.readFileSync(path.join(REPO_ROOT, evalMod.LEDGER));
+  const ran = await Promise.all([REORDER, CHAT].map((task) => evalMod.rehearse({ task, outputs })));
+  for (const { row } of ran) {
+    // A machine that cannot reach the font and icon hosts records that as its render error; the keys work without them.
+    assert.ok(!row.render_error || /stylesheet failed to load/.test(row.render_error), row.render_error);
+    assert.deepEqual([row.rehearsal, row.model, row.escapes, row.behavior_error], [true, 'none', 0, null]);
+    assert.deepEqual(Object.entries(row.behavior.checks).filter(([, c]) => c.result !== 'pass'), [], row.task);
+    assert.ok(row.built_with.plus.includes('Frame'));
+    assert.ok(fs.existsSync(path.join(outputs, row.output, evalMod.BEHAVIOR_SHOT)));
+  }
+  assert.ok(fs.readFileSync(path.join(REPO_ROOT, evalMod.LEDGER)).equals(before), 'the repo\'s ledger is untouched');
 });

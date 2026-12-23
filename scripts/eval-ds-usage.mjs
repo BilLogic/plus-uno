@@ -47,6 +47,7 @@
  *   --model gpt-* runs them on the OpenAI CLI (`codex`), over an API key or, with --codex-login and no key set,
  *   the operator's ChatGPT sign-in, which bills the subscription and needs no --allow-metered (lib/codex-agent.mjs).
  *   --judge-model <model> runs the judges on another model; by default they run on the build's.
+ *   node scripts/eval-ds-usage.mjs rehearse --outputs DIR [--tasks a] [--from BUILD] [--ref HEAD]   a dry run: a saved build through every step, no model called, on a ledger of its own
  *   node scripts/eval-ds-usage.mjs summary [--since YYYY-MM-DD] [--commit SHA] [--ledger FILE]   a blind verdict is read here, folded onto its build
  *   node scripts/eval-ds-usage.mjs compare [--baseline current] [--commit SHA] [--ledger FILE]   the keep rule: escapes, tokens and turns, never a verdict
  *   node scripts/eval-ds-usage.mjs rescore [--commit SHA]   re-score kept builds with this checkout's rules, checker-scored fit included
@@ -68,6 +69,7 @@ import { barrelBindings, canonicalTagName, escapesIn, pageRootOf, pagesOf } from
 import { forwardedProps } from './lib/ds-placements.mjs';
 import { blankComments, importsOf, jsxElementsOf } from './lib/jsx-scan.mjs';
 import { isEntry } from './lib/findings.mjs';
+import { BEHAVIOR, probeBehavior, tally } from './lib/eval-behavior.mjs';
 import { estimateGeminiCost, GEMINI_PRICE, geminiAuth, isGemini, redactSecrets, runGemini, vertexBudget, vertexMissing } from './lib/gemini-agent.mjs';
 import { CODEX_PRICE, codexAuth, estimateCodexCost, isCodex, runCodex } from './lib/codex-agent.mjs';
 import { headLinks } from './lib/registry.mjs';
@@ -90,6 +92,9 @@ export const TASKS = [
   'workflow-canvas',
   'session-review-queue',
   'students-roster',
+  // Briefs that ask for behavior and say nothing about keys or focus; `lib/eval-behavior.mjs` presses them.
+  'lesson-reorder-implicit',
+  'ai-chat-log-implicit',
 ];
 /**
  * Tasks whose folder starts with code in it, escapes included: recorded debt
@@ -1226,6 +1231,9 @@ export function keptPath(file, outputs = OUTPUTS) {
   return path.isAbsolute(file) ? file : path.join(outputs, file);
 }
 
+/** The keyboard and focus checks, their test and the working builds beside it: answer-key material, out of every copy. */
+export const BEHAVIOR_FILES = ['scripts/lib/eval-behavior.mjs', 'scripts/lib/eval-behavior.test.mjs', 'scripts/lib/__fixtures__/eval-behavior'];
+
 /** The modules behind the two ui-sdk usage rules, which state both in their messages. */
 const UI_SDK_RULE_MODULES = ['scripts/lib/ds-twins.mjs', 'scripts/lib/ds-twins.test.mjs'];
 
@@ -1436,6 +1444,12 @@ export function expectedFor(task, repoRoot = REPO_ROOT) {
       if (!headingsOf(fs.readFileSync(page, 'utf8')).has(item.section)) {
         throw new Error(`${task}/expected.json: item ${item.id} in ${key} cites "${item.section}", which is not a heading of ${cited}`);
       }
+      // A component this key asks for must still be one, so a rename cannot leave a build nothing to match.
+      if (item.check?.kind === 'built-on') {
+        const known = contextOf(repoRoot).components;
+        const gone = (item.check.components ?? []).filter((name) => !known.has(name));
+        if (gone.length) throw new Error(`${task}/expected.json: item ${item.id} in ${key} names ${gone.join(', ')}, which the design system does not have`);
+      }
     }
   }
   return data;
@@ -1597,7 +1611,7 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
   if (!BARE_ARMS.includes(arm)) stripLayers();
   turnRulesOffInHook(into, arm);
   // Eval implementation and tests are answer-key material in every arm.
-  for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs']) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
+  for (const rel of ['scripts/eval-ds-usage.mjs', 'scripts/eval-ds-usage.test.mjs', 'scripts/lib/gemini-agent.mjs', 'scripts/lib/gemini-agent.test.mjs', 'scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs', ...BEHAVIOR_FILES]) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   // The scenarios are the answer key's neighbors; neither arm sees them.
   fs.rmSync(path.join(into, 'docs/evals'), { recursive: true, force: true });
   const folder = path.join(into, 'prototypes', `eval-${task}`);
@@ -2101,6 +2115,9 @@ export function usageOf(r) {
   return { ...raw, total_input_tokens: totalInput(raw), turns: r?.num_turns ?? null, cost_usd: r?.total_cost_usd ?? null };
 }
 
+/** The page photographed while its keys were being pressed, in the kept folder beside `screenshot.png`. */
+export const BEHAVIOR_SHOT = 'behavior.png';
+
 /** An axe result as ledger fields: affected nodes in all, and by rule id. */
 export function a11ySummary(results) {
   const by_rule = {};
@@ -2400,6 +2417,27 @@ function stageBuild(folder, repoRoot) {
   }
 }
 
+/** `folder` (already in its copy, or staged) served by vite: its server and address. */
+async function serveBuild(target, vite) {
+  const server = await vite.createServer({
+    configFile: path.join(target, 'vite.config.js'),
+    root: target,
+    logLevel: 'silent',
+    server: { port: 0, strictPort: false },
+    // The design system's own Sass deprecations are not the build's; keep them out of the run log.
+    css: { preprocessorOptions: { scss: { logger: { warn() {}, debug() {} } } } },
+  });
+  try {
+    await server.listen();
+    const url = server.resolvedUrls?.local?.[0];
+    if (!url) throw new Error('vite gave no local URL');
+    return { server, url };
+  } catch (error) {
+    await server.close().catch(() => {});
+    throw error;
+  }
+}
+
 /**
  * The render step: the build served by vite, opened in headless Chromium at
  * 1440x960 with fonts loaded, screenshotted to `screenshotPath`, read for
@@ -2429,17 +2467,8 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
     const target = staged?.target ?? folder;
     ensureHeadLinks(target, repoRoot);
     const { chromium, vite, axePath } = await load();
-    server = await vite.createServer({
-      configFile: path.join(target, 'vite.config.js'),
-      root: target,
-      logLevel: 'silent',
-      server: { port: 0, strictPort: false },
-      // The design system's own Sass deprecations are not the build's; keep them out of the run log.
-      css: { preprocessorOptions: { scss: { logger: { warn() {}, debug() {} } } } },
-    });
-    await server.listen();
-    const url = server.resolvedUrls?.local?.[0];
-    if (!url) throw new Error('vite gave no local URL');
+    let url;
+    ({ server, url } = await serveBuild(target, vite));
     browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     const errors = [];
@@ -2495,6 +2524,42 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
 }
 
 /**
+ * The keyboard and focus step: the build served as the render step serves it
+ * and used by keyboard in headless Chromium (`probeBehavior`). Returns
+ * `behavior`, every check with its result and what it saw, or null for a task
+ * that has none, and `behavior_error` when the step could not start.
+ *
+ * Reported, never gated. What a check saw is the build's own text, so it is
+ * cleaned as a page error is before it reaches the public ledger. The page is
+ * photographed mid-use to `shotPath`.
+ */
+export async function behavior({ folder, task, shotPath, repoRoot = REPO_ROOT, load = loadBrowserTools, pace }) {
+  if (!BEHAVIOR[task]) return { behavior: null, behavior_error: null };
+  let staged = null;
+  let server;
+  let browser;
+  try {
+    staged = stageBuild(folder, repoRoot);
+    const target = staged?.target ?? folder;
+    ensureHeadLinks(target, repoRoot);
+    const { chromium, vite } = await load();
+    let url;
+    ({ server, url } = await serveBuild(target, vite));
+    browser = await chromium.launch();
+    const brief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, task, 'BRIEF.md'), 'utf8');
+    const found = await probeBehavior({ browser, url, task, brief, shotPath, ...(pace ? { pace } : {}) });
+    for (const check of Object.values(found.checks)) check.saw = publicErrorLine(check.saw, PAGE_ERROR_LENGTH);
+    return { behavior: found, behavior_error: null };
+  } catch (error) {
+    return { behavior: null, behavior_error: publicErrorLine(error?.message ?? error, 500) };
+  } finally {
+    await browser?.close().catch(() => {});
+    await server?.close().catch(() => {});
+    if (staged) fs.rmSync(staged.stage, { recursive: true, force: true });
+  }
+}
+
+/**
  * Render `folder` at 1440x960 with fonts loaded and write `screenshot.png`
  * (the render step, for its screenshot alone); throws when it cannot render.
  */
@@ -2530,6 +2595,36 @@ const uiSdkNames = (text) => new Set(importsOf(text)
   .filter(Boolean));
 
 /**
+ * What a file takes from ui-sdk that has a job: a component by its part's name
+ * (`dialog`), a behavior by its own (`createReorder`), each with the line it is
+ * imported on. Types, controllers' types and stylesheets are left out.
+ */
+const uiSdkTaken = (text) => importsOf(text)
+  .filter((imp) => /^@ui-sdk\/(?:core|react)(?:\/|$)/.test(imp.source) && !/^import\s+type\b/.test(text.slice(imp.index)))
+  .flatMap((imp) => {
+    const line = text.slice(0, imp.index).split('\n').length;
+    const part = imp.source.match(/^@ui-sdk\/react\/(?!primitive$)([\w-]+)$/)?.[1];
+    return part ? [{ name: part, line }] : imp.named.map(({ imported }) => ({ name: imported, line }));
+  });
+
+/** The PLUS components and the ui-sdk parts a build is made of, by name: what its row records as `built_with`. */
+export function builtWith({ folder, repoRoot = REPO_ROOT }) {
+  const ctx = contextOf(repoRoot);
+  const plus = new Set();
+  const uiSdk = new Set();
+  for (const abs of filesUnder(folder).filter((f) => /\.[jt]sx?$/.test(f))) {
+    const text = fs.readFileSync(abs, 'utf8');
+    const { importedNames, namespaces } = barrelBindings(text, ctx);
+    for (const el of jsxElementsOf(blankComments(text))) {
+      const name = canonicalTagName(el.name, importedNames, namespaces);
+      if (name) plus.add(name.split('.')[0]);
+    }
+    for (const { name } of uiSdkTaken(text)) uiSdk.add(name);
+  }
+  return { plus: [...plus].sort(), ui_sdk: [...uiSdk].sort() };
+}
+
+/**
  * Deterministic structural fit verdicts from the checker and JSX structure for
  * answer-key items with `scoring === 'checker'`.
  */
@@ -2552,7 +2647,8 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
   // A ui-sdk component often shares its PLUS twin's name, and is not it.
   const names = new Set(elements.filter((el) => !el.isUiSdk).map((el) => el.name.split('.')[0]));
   // The Table container renders its own Section and forwards `filters` to it (design-system/src/components/text-and-data-display/Table/Table.jsx).
-  const carries = (c) => names.has(c) || (c === 'Section' && names.has('Table'));
+  // AiChat renders the Frame it sits on and takes its props (design-system/src/components/ai/AiChat/AiChat.jsx).
+  const carries = (c) => names.has(c) || (c === 'Section' && names.has('Table')) || (c === 'Frame' && names.has('AiChat'));
   const hasFiltersViolation = findings.some((f) => f.rule === 'ds/placement' && /filters|view-bar filter/i.test(f.message));
   const hasBannerViolation = findings.some((f) => f.rule === 'ds/placement' && /page header|page message order/i.test(f.message));
   const hasShellViolation = findings.some((f) => f.rule === 'ds/page-starts-from-pattern');
@@ -2675,6 +2771,21 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
       } else {
         verdict = 'ignored';
         reason = `checker: missing ${comps.join(', ')}`;
+      }
+    } else if (check.kind === 'built-on') {
+      // Either side of the import rule will do: a PLUS component, or a ui-sdk part the rule lets a build import.
+      const plus = (check.components ?? []).filter((c) => elements.some((el) => el.canonical === c));
+      const scripts = filesUnder(folder).filter((abs) => /\.[cm]?[jt]sx?$/.test(abs)).map((abs) => ({ path: abs, text: fs.readFileSync(abs, 'utf8') }));
+      const refused = new Set(scripts.flatMap((file) => escapesIn({ ...file, page: false }, ctx)).filter((f) => f.rule === 'ds/use-plus-twin' && f.level === 'fail').map((f) => `${f.file}:${f.line}`));
+      const taken = scripts.flatMap((file) => uiSdkTaken(file.text).filter(({ name }) => (check.uiSdk ?? []).includes(name)).map(({ name, line }) => ({ name, ok: !refused.has(`${file.path}:${line}`) })));
+      const allowed = [...new Set(taken.filter((t) => t.ok).map((t) => t.name))];
+      if (plus.length || allowed.length) {
+        verdict = 'followed';
+        reason = `checker: built on ${[plus.length ? `PLUS ${plus.join(', ')}` : '', allowed.length ? `ui-sdk ${allowed.join(', ')}` : ''].filter(Boolean).join(' and ')}`;
+      } else {
+        reason = taken.length
+          ? `checker: imports ui-sdk ${taken.map((t) => t.name).join(', ')} where PLUS has its own`
+          : `checker: neither PLUS ${(check.components ?? []).join(', ')} nor ui-sdk ${(check.uiSdk ?? []).join(', ')}`;
       }
     } else if (check.kind === 'pages') {
       // A table pages through a Pagination the build places, or through a Dynamic table, which draws its own footer and pager
@@ -2808,8 +2919,8 @@ export function parseJudge(text) {
 }
 
 /** Append one row (`rejudge`). `judge-import` adds rows after the old ones too, but writes the file again through `writeAtomic`: the old bytes first, then the new rows, renamed over the ledger. `rescore`, `rerender` and `public-paths` rewrite every row. */
-export function append(row, repoRoot = REPO_ROOT) {
-  fs.appendFileSync(path.join(repoRoot, LEDGER), `${JSON.stringify(row)}\n`);
+export function append(row, repoRoot = REPO_ROOT, file = path.join(repoRoot, LEDGER)) {
+  fs.appendFileSync(file, `${JSON.stringify(row)}\n`);
 }
 
 export function readLedger(repoRoot = REPO_ROOT, file = path.join(repoRoot, LEDGER)) {
@@ -2882,7 +2993,7 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT, outputs = 
  */
 export async function rerender(
   rows,
-  { commit, renderer, repoRoot = REPO_ROOT, outputs = OUTPUTS, renderFn = render, missingFn = browserMissing, log = (line) => console.error(line) } = {},
+  { commit, renderer, repoRoot = REPO_ROOT, outputs = OUTPUTS, renderFn = render, behaviorFn = behavior, missingFn = browserMissing, log = (line) => console.error(line) } = {},
 ) {
   if (!commit) throw new Error('rerender needs --commit SHA: the run whose kept builds it renders again');
   if (!rows.some((row) => row.harness_commit === commit)) throw new Error(`rerender --commit ${commit}: no ledger row ran at that commit; nothing rewritten`);
@@ -2908,6 +3019,7 @@ export async function rerender(
       out.push(row);
       continue;
     }
+    const pressed = BEHAVIOR[row.task] ? await behaviorFn({ folder, task: row.task, shotPath: path.join(folder, BEHAVIOR_SHOT), repoRoot }) : {};
     if (r.render_error) counts.render_errors += 1;
     else counts.rendered += 1;
     out.push({
@@ -2918,6 +3030,7 @@ export async function rerender(
       render_findings: r.render_findings,
       render_error: r.render_error,
       page_errors: r.page_errors ?? null,
+      ...pressed,
       rendered_at: renderer,
     });
   }
@@ -3437,6 +3550,7 @@ export function summarize(allRows) {
       a11y: { measured: 0, errors: 0, violations: 0, byRule: {} },
       render: { measured: 0, errors: 0, blank: 0, drawn: 0, findings: 0, byKind: {}, flagged: {} },
       unrecorded: { checked: 0, yes: 0 },
+      behavior: {},
     });
     a.runs += 1;
     // Counted on every run, an errored one too: a missing lookup is a reason a build may have failed.
@@ -3532,8 +3646,31 @@ export function summarize(allRows) {
       }
       for (const kind of kinds) a.render.flagged[kind] = (a.render.flagged[kind] ?? 0) + 1;
     } else if (row.render_error) a.render.errors += 1;
+    if (row.behavior || row.behavior_error) {
+      const b = (a.behavior[row.task] ??= { builds: 0, notRun: 0, passed: 0, failed: 0, errors: 0, byCheck: {} });
+      if (!row.behavior) b.notRun += 1;
+      else {
+        const counts = tally(row.behavior.checks);
+        b.builds += 1;
+        b.passed += counts.passed;
+        b.failed += counts.failed;
+        b.errors += counts.errors;
+        for (const [id, { result }] of Object.entries(row.behavior.checks)) {
+          const c = (b.byCheck[id] ??= { pass: 0, fail: 0 });
+          if (result in c) c[result] += 1;
+        }
+      }
+    }
   }
   const per = (n, d) => (d ? Number((n / d).toFixed(2)) : null);
+  /** One task's keyboard and focus checks across builds: each as passed of applicable. A check that broke counts as neither, and is counted. */
+  const behaviorOf = (b) => ({
+    builds: b.builds,
+    not_run: b.notRun,
+    passed: `${b.passed}/${b.passed + b.failed}`,
+    check_errors: b.errors,
+    by_check: Object.fromEntries(Object.entries(b.byCheck).map(([id, c]) => [id, `${c.pass}/${c.pass + c.fail}`])),
+  });
   const report = (a) => ({
     runs: a.runs,
     errors: a.errors,
@@ -3588,6 +3725,7 @@ export function summarize(allRows) {
     mean_input_tokens: a.input.runs ? Math.round(a.input.tokens / a.input.runs) : null,
     mean_turns: per(a.turns, a.completed),
     mean_minutes: per(a.wallMs / 60000, a.completed),
+    behavior: Object.keys(a.behavior).length ? Object.fromEntries(Object.entries(a.behavior).map(([task, b]) => [task, behaviorOf(b)])) : null,
     lookup_unrecorded: a.unrecorded.checked ? `${a.unrecorded.yes}/${a.unrecorded.checked}` : null,
     read_set: a.read.runs
       ? {
@@ -3770,14 +3908,19 @@ export const BUILD_PROMPT = (task) =>
 /** The commit whose rules scored a row (this checkout's HEAD). */
 const scorerCommit = () => execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
 
-async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenarios, buildPrompt, scratch, noBrowser }) {
+/**
+ * One build, scored and appended to the ledger. `runAgent` stands in for the
+ * agent and both judges, and `outputs` and `ledger` for where results go: a
+ * rehearsal passes all three (`rehearse`).
+ */
+async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenarios, buildPrompt, scratch, noBrowser, runAgent = agent, outputs = OUTPUTS, ledger = path.join(REPO_ROOT, LEDGER), more = {} }) {
   const copy = path.join(scratch, id);
   try {
     const { root, folder } = prepare({ ref: opts.ref, arm, task, into: copy });
     // What the folder held before the agent: zero unless the task seeds code.
     const rulesOff = rulesOffFor(arm);
     const seed = score({ folder, label: `eval-${task}`, rulesOff });
-    const build = agent({ cwd: root, prompt: BUILD_PROMPT(task), model: opts.model, deny: armDenies(arm, root), mcp: lookupWiring(arm, root), codexLogin: opts.codexLogin });
+    const build = runAgent({ cwd: root, prompt: BUILD_PROMPT(task), model: opts.model, deny: armDenies(arm, root), mcp: lookupWiring(arm, root), codexLogin: opts.codexLogin });
     const failed = Boolean(build.result.is_error);
     const scored = score({ folder, label: `eval-${task}`, rulesOff });
     // The judge reads a copy of the build alone, so nothing beside it is in reach.
@@ -3788,7 +3931,7 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
     if (!failed) {
       try {
         copyDir(folder, bench);
-        const judging = agent({ cwd: bench, prompt: judge.text, model: opts.judgeModel ?? opts.model, readOnly: true, codexLogin: opts.codexLogin });
+        const judging = runAgent({ cwd: bench, prompt: judge.text, model: opts.judgeModel ?? opts.model, readOnly: true, codexLogin: opts.codexLogin });
         judgeUsage = usageOf(judging.result);
         judgeReached = judging.reached;
         judged = failIfReached(parseJudge(judging.result.result), judgeReached);
@@ -3803,14 +3946,19 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
       : noBrowser
         ? UNRENDERED
         : await render({ folder, screenshotPath: path.join(folder, 'screenshot.png') });
-    const kept = path.join(OUTPUTS, id);
+    const pressed = !BEHAVIOR[task]
+      ? {}
+      : failed || noBrowser
+        ? { behavior: null, behavior_error: failed ? 'build errored; not checked' : 'no browser; not checked' }
+        : await behavior({ folder, task, shotPath: path.join(folder, BEHAVIOR_SHOT) });
+    const kept = path.join(outputs, id);
     fs.rmSync(kept, { recursive: true, force: true });
     copyDir(folder, kept);
     keepRun({ kept, build });
     const unrecorded = lookupUnrecorded(arm, build.read);
-    if (unrecorded) console.warn(`[ds-usage eval] ${id}: a ${arm} run recorded no ds_* call; its lookup calls went unrecorded or never happened (lookup_unrecorded)`);
+    if (unrecorded && !more.rehearsal) console.warn(`[ds-usage eval] ${id}: a ${arm} run recorded no ds_* call; its lookup calls went unrecorded or never happened (lookup_unrecorded)`);
     const expected = expectedFor(task);
-    const { fit, fit_score: fitSummary, usage: fitUsage, reached: fitReached = [] } = !failed && expected ? fitJudge({ folder, expected, model: opts.judgeModel ?? opts.model, codexLogin: opts.codexLogin }) : { fit: null, fit_score: null, usage: null };
+    const { fit, fit_score: fitSummary, usage: fitUsage, reached: fitReached = [] } = !failed && expected ? fitJudge({ folder, expected, model: opts.judgeModel ?? opts.model, codexLogin: opts.codexLogin, runAgent }) : { fit: null, fit_score: null, usage: null };
     const shotPath = path.join(kept, 'screenshot.png');
     const buildUsage = usageOf(build.result);
     append({
@@ -3847,10 +3995,13 @@ async function runOne({ id, arm, task, n, opts, commit, builtAt, judge, scenario
       ...(engineOf(opts.model) === 'codex' ? { read_set_source: 'shell-parse', read_set_unparsed: build.unparsed } : {}),
       ...(unrecorded === undefined ? {} : { lookup_unrecorded: unrecorded }),
       reach: reach(build.read, expected),
-      screenshot: fs.existsSync(shotPath) ? ledgerPath(shotPath, OUTPUTS, kept) : null,
+      built_with: builtWith({ folder }),
+      screenshot: fs.existsSync(shotPath) ? ledgerPath(shotPath, outputs, kept) : null,
       ...checked,
-      output: ledgerPath(kept),
-    });
+      ...pressed,
+      output: ledgerPath(kept, outputs),
+      ...more,
+    }, REPO_ROOT, ledger);
   } finally {
     fs.rmSync(copy, { recursive: true, force: true });
   }
@@ -3890,6 +4041,51 @@ async function runAll(opts) {
   console.log(JSON.stringify(summarize(readLedger().filter((r) => r.harness_commit === commit)), null, 2));
 }
 
+/** The working builds a rehearsal starts from when it is given none, one per task that has keyboard and focus checks. */
+const SAMPLE_BUILDS = 'scripts/lib/__fixtures__/eval-behavior/builds';
+
+/**
+ * A dry run: a saved build goes through everything a paid one does (the copy,
+ * the scoring, the render, the keys, the kept folder, the ledger row and the
+ * summary) with no model called. `from` holds the build (`src/`); by default
+ * it is the sample kept beside the checks. The judges answer `n/a`, so a fit
+ * read from its row is the checker's items alone. The row says `rehearsal`,
+ * and goes to a ledger of its own under `outputs`, never the repo's.
+ */
+export async function rehearse({ task, from = path.join(REPO_ROOT, SAMPLE_BUILDS, task), outputs, ref = 'HEAD', arm = FLOWS_ARM, scratch = os.tmpdir() }) {
+  if (!outputs) throw new Error('rehearse needs --outputs DIR: where the kept build and its ledger go');
+  if (insideDir(outputs, OUTPUTS) || insideDir(outputs, REPO_ROOT)) throw new Error('rehearse: --outputs must be a folder of its own, outside this checkout and the kept builds; nothing run');
+  if (!fs.existsSync(path.join(from, 'src'))) throw new Error(`rehearse: no build at ${from} (it needs a src/ folder); nothing run`);
+  const missing = await browserMissing();
+  if (missing) throw new Error(`rehearse: ${missing}; nothing run`);
+  const commit = execFileSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', ref], { encoding: 'utf8' }).trim();
+  const verdicts = Object.fromEntries(expectedItems(expectedFor(task)).map((item) => [item.id, { verdict: 'n/a', reason: 'rehearsal: no judge ran' }]));
+  const answer = JSON.stringify({ rendered: null, gap_named: null, escalated: null, reason: 'rehearsal: no judge ran', ...verdicts });
+  const standIn = ({ cwd, readOnly = false }) => {
+    if (!readOnly) {
+      const folder = path.join(cwd, 'prototypes', `eval-${task}`);
+      copyDir(path.join(from, 'src'), path.join(folder, 'src'));
+      for (const name of ['NOTES.md', 'index.html']) if (fs.existsSync(path.join(from, name))) fs.copyFileSync(path.join(from, name), path.join(folder, name));
+    }
+    return { result: { is_error: false, result: answer }, reached: [], read: { files: [], lookups: [] }, unparsed: 0, wallMs: 0, cliVersion: null, transcript: null };
+  };
+  fs.mkdirSync(outputs, { recursive: true });
+  const ledger = path.join(outputs, 'ledger.jsonl');
+  const copies = fs.mkdtempSync(path.join(scratch, 'ds-usage-rehearsal-'));
+  try {
+    await runOne({
+      id: `rehearsal-${commit}-${arm}-${task}-${Date.now()}`, arm, task, n: 1, commit, ledger, outputs,
+      opts: { ref: commit, model: 'none', judgeModel: 'none' },
+      builtAt: scorerCommit(), judge: judgePrompt(), scenarios: scenariosSha(), buildPrompt: buildPromptSha(),
+      scratch: copies, noBrowser: null, runAgent: standIn, more: { rehearsal: true },
+    });
+  } finally {
+    fs.rmSync(copies, { recursive: true, force: true });
+  }
+  const row = readLedger(REPO_ROOT, ledger).at(-1);
+  return { row, ledger };
+}
+
 if (isEntry(import.meta.url)) {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -3898,6 +4094,15 @@ if (isEntry(import.meta.url)) {
       const { notes, claudeAuth, claudeCliVersion } = signIn(opts);
       for (const note of notes) console.log(note);
       await runAll({ ...opts, claudeAuth, claudeCliVersion });
+    }
+    else if (command === 'rehearse') {
+      // One saved build stands in for one task's; `--tasks` alone rehearses each task's sample.
+      const tasks = rest.includes('--tasks') ? opts.tasks : Object.keys(BEHAVIOR);
+      if (opts.from && tasks.length > 1) throw new Error('rehearse: --from is one build, so name its one task with --tasks');
+      let ledger;
+      for (const task of tasks) ({ ledger } = await rehearse({ task, ...(opts.from ? { from: opts.from } : {}), outputs: opts.outputs, ref: rest.includes('--ref') ? opts.ref : 'HEAD', scratch: opts.scratch }));
+      console.log(`ledger: ${ledger}`);
+      console.log(JSON.stringify(summarize(readLedger(REPO_ROOT, ledger)), null, 2));
     }
     else if (command === 'rescore') {
       const rows = rescore(readLedger(), { scorer: scorerCommit(), commit: opts.commit });
@@ -3935,7 +4140,7 @@ if (isEntry(import.meta.url)) {
       const arms = rest.includes('--arms') ? opts.arms : KEEP_RULE_ARMS;
       console.log(JSON.stringify(compare(readLedger(REPO_ROOT, opts.ledger), { arms, baseline: opts.baseline, commit: opts.commit }), null, 2));
     } else if (command === 'summary') console.log(JSON.stringify(summarize(summaryRows(readLedger(REPO_ROOT, opts.ledger), { since: opts.since, commit: opts.commit })), null, 2));
-    else throw new Error('usage: node scripts/eval-ds-usage.mjs run|summary|rescore|rerender|rejudge|judge-pack|judge-import|compare|public-paths [options] (docs/evals/ds-usage.md)');
+    else throw new Error('usage: node scripts/eval-ds-usage.mjs run|rehearse|summary|rescore|rerender|rejudge|judge-pack|judge-import|compare|public-paths [options] (docs/evals/ds-usage.md)');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

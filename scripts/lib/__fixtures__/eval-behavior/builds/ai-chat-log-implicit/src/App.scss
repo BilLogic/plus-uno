@@ -1,0 +1,29 @@
+.talk-area {
+    display: flex;
+    min-height: 0;
+}
+
+.talk {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--stack-md);
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.talk__mine {
+    align-self: flex-end;
+    margin: 0;
+    padding: var(--pad-y-sm) var(--pad-x-md);
+    border-radius: var(--radius-md);
+    background: var(--ds-surface-sunken);
+}
+
+.talk__compose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    width: 100%;
+}
