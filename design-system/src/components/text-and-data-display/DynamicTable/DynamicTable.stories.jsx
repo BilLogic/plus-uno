@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import { glyphOf, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkOf } from '@/storybook-docs/lib/drawn-pixels.js';
 import {
     Avatar,
     Button,
@@ -934,33 +935,6 @@ const baselineOf = (element) => {
     const { bottom } = mark.getBoundingClientRect();
     mark.remove();
     return bottom;
-};
-
-const drawnInk = new Map();
-
-/** A text's ink as shares of its font size, read from its pixels drawn large: a browser's text measurements carry padding. `middle` is its height above the baseline. */
-const inkOf = (text, { fontWeight, fontFamily }) => {
-    const key = [text, fontWeight, fontFamily].join();
-    if (!drawnInk.has(key)) {
-        const em = 400;
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = em * 2;
-        const pen = canvas.getContext('2d', { willReadFrequently: true });
-        pen.font = `${fontWeight} ${em}px ${fontFamily}`;
-        pen.fillText(text, em / 2, em * 1.5);
-        const { data } = pen.getImageData(0, 0, em * 2, em * 2);
-        let [left, right, top, bottom] = [em * 2, 0, em * 2, 0];
-        for (let y = 0; y < em * 2; y += 1) {
-            for (let x = 0; x < em * 2; x += 1) {
-                if (data[(y * em * 2 + x) * 4 + 3] > 127) {
-                    [left, right] = [Math.min(left, x), Math.max(right, x + 1)];
-                    [top, bottom] = [Math.min(top, y), Math.max(bottom, y + 1)];
-                }
-            }
-        }
-        drawnInk.set(key, { width: (right - left) / em, middle: (em * 1.5 - (top + bottom) / 2) / em });
-    }
-    return drawnInk.get(key);
 };
 
 /** How wide the sort arrow is drawn and where its middle is. `::before` draws it and has no box to ask for, so a span with the same glyph stands in for one measurement. */

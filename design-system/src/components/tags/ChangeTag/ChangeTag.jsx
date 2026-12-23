@@ -126,7 +126,7 @@ export const ChangeTag = ({
         lastChange.current = change;
         changes.current += 1;
     }
-    const entering = changes.current > 0 ? ' plus-change-tag__value--entering' : '';
+    const entering = changes.current > 0 && 'plus-change-tag__entering';
 
     const classes = [
         'plus-change-tag',
@@ -143,11 +143,11 @@ export const ChangeTag = ({
                     </span>
                 )}
                 {direction === 'flat' ? (
-                    <span key={changes.current} className={`plus-change-tag__visual${entering}`}>
+                    <span key={changes.current} className={['plus-change-tag__visual', entering].filter(Boolean).join(' ')}>
                         <Icon name={CHANGE_TAG_ICONS.flat} />
                     </span>
                 ) : (
-                    <span key={changes.current} className={`plus-change-tag__value${entering}`}>{shown}</span>
+                    <span key={changes.current} className={[direction && 'plus-change-tag__value', entering].filter(Boolean).join(' ') || undefined}>{shown}</span>
                 )}
             </span>
             {comparison !== undefined && comparison !== null && comparison !== '' && (

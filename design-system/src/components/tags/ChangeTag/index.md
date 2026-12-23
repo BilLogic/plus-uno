@@ -89,7 +89,7 @@ Same group: `CompetencyTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` �
 ## Parts
 
 1. **Caret.** Up or down, from the sign of `value`. Zero draws a dash alone. `iconBefore` replaces the caret and brings the plus or minus back.
-2. **Value.** The amount with no sign: "3", "12%", "4.5 pts". "No data", with no box, when there is nothing to compare.
+2. **Value.** The amount with no sign: "3", "12%", "4.5 pts". "No data", with no box, when there is nothing to compare. An amount that rounds to 0 still shows its direction: 0.04 draws "▲ 0" and says "Up 0".
 3. **Box.** A filled ground in the tone, with an inset border so the height stays exact.
 4. **Comparison.** Optional, such as "vs last week", in subtle text after the box.
 
@@ -108,7 +108,7 @@ Same group: `CompetencyTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` �
 | --- | --- |
 | Height | `--label-height-sm` (16). |
 | Padding and gap | `--pad-x-xs` on both sides, `--tag-gap-compact` between caret and value, `--inline-sm` before the comparison. |
-| Caret and dash | `--icon-sm`. The caret sits in a slot `--inline-md` wide; the dash's slot is as wide as its drawing. |
+| Caret and dash | `--icon-sm`. The caret's slot is two thirds of it wide (8); the dash's is as wide as its drawing. |
 | Corner | `--radius-md`. |
 | Neutral | `--ds-background-neutral` fill, `--ds-text` words, `--ds-background-neutral-pressed` edge. |
 | Success | `--ds-background-success` fill, `--ds-text-success` words, `--ds-background-success-pressed` edge. |
@@ -150,7 +150,7 @@ No ui-sdk component of its own. Composes: `Icon`, `VisuallyHidden`.
 
 ## Tokens touched
 
-`--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-pressed` · `--ds-background-neutral` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-pressed` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-text` · `--ds-text-danger` · `--ds-text-subtle` · `--ds-text-success` · `--icon-sm` · `--inline-md` · `--inline-sm` · `--pad-x-xs` · `--plus-change-tag-edge` · `--plus-change-tag-fill` · `--plus-change-tag-height` · `--plus-change-tag-ink` · `--radius-md` · `--tag-gap-compact`
+`--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-pressed` · `--ds-background-neutral` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-pressed` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-text` · `--ds-text-danger` · `--ds-text-subtle` · `--ds-text-success` · `--icon-sm` · `--inline-sm` · `--pad-x-xs` · `--plus-change-tag-edge` · `--plus-change-tag-fill` · `--plus-change-tag-height` · `--plus-change-tag-ink` · `--radius-md` · `--tag-gap-compact`
 
 From `design-system/src/components/tags/ChangeTag/ChangeTag.scss`. Override these through the token layer, never with a literal.
 

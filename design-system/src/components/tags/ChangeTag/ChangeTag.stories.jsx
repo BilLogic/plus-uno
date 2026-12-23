@@ -5,6 +5,7 @@ import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { glyphOf as glyphIn, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
+import { inkOf } from '@/storybook-docs/lib/drawn-pixels.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 
 import ChangeTag, {
@@ -19,8 +20,9 @@ import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/lab
  * THE TEST SEAM IS THIS FILE: story `play:` functions run by `check:storybook`
  * in a real browser. Every assertion is something a person could observe —
  * the shown text, what a screen reader hears, the caret, where the drawing sits,
- * focus, computed size, color and animation — and never a class name. Colors are compared against
- * the token they should resolve to, read through a probe element.
+ * focus, computed size, color and animation — and never a class name. Colors
+ * are compared against the token they should resolve to, read through a probe
+ * element.
  *
  * Contrast is not re-asserted: the a11y ratchet tracks `color-contrast` over
  * every story rendered.
@@ -88,36 +90,11 @@ const iconIn = (el) => el.querySelector('i');
 /** The amount: the only part of the tag with a digit in it. */
 const amountIn = (el) => within(tagOf(el)).getByText(/\d/);
 
-/** How wide one character is drawn, in px, read from pixels: a font's own numbers are whole pixels on some systems. */
-const drawnWidth = (character, { fontFamily, fontSize, fontWeight }) => {
-    const TIMES = 16;
-    const size = parseFloat(fontSize) * 2;
-    const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    pen.canvas.width = size * TIMES;
-    pen.canvas.height = size * TIMES;
-    pen.scale(TIMES, TIMES);
-    pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
-    pen.fillText(character, size / 2, size / 2);
-    const { data, width } = pen.getImageData(0, 0, size * TIMES, size * TIMES);
-    let first = width;
-    let last = -1;
-    for (let k = 3; k < data.length; k += 4) {
-        if (data[k] > 127) {
-            const column = ((k - 3) / 4) % width;
-            first = Math.min(first, column);
-            last = Math.max(last, column);
-        }
-    }
-    return (last + 1 - first) / TIMES;
-};
-
 /** Where the drawing of an icon starts and ends across a box, in px from its left, and how far its middle is below the box's. */
 const iconDrawing = (icon, box) => {
     const look = getComputedStyle(icon, '::before');
     const { x, y } = inkInBox(icon, box);
-    const half = (drawnWidth(glyphIn(icon), look) * (parseFloat(look.scale) || 1)) / 2;
+    const half = (inkOf(glyphIn(icon), look).width * px(look.fontSize) * (parseFloat(look.scale) || 1)) / 2;
     const middle = box.getBoundingClientRect().width / 2 + x;
     return { start: middle - half, end: middle + half, y };
 };
@@ -126,13 +103,14 @@ const iconDrawing = (icon, box) => {
 const numberDrawing = (el, box) => {
     const look = getComputedStyle(el);
     const text = el.firstChild;
+    const size = px(look.fontSize);
     const edge = (at, side) => {
         const range = document.createRange();
         range.setStart(text, at);
         range.setEnd(text, at + 1);
         const room = range.getBoundingClientRect();
         const middle = (room.left + room.right - (parseFloat(look.letterSpacing) || 0)) / 2 - box.getBoundingClientRect().left;
-        return middle + (side * drawnWidth(text.data[at], look)) / 2;
+        return middle + (side * inkOf(text.data[at], look, size).width * size) / 2;
     };
     return { start: edge(0, -1), end: edge(text.length - 1, 1), y: inkInBox(el, box).y, digitRoom: el.getBoundingClientRect().width / text.length };
 };
@@ -140,8 +118,9 @@ const numberDrawing = (el, box) => {
 /* ----------------------------------------------------------------- stories */
 
 /**
- * The three tones, no change and no data. Up is good for sessions held, so +3 is success; down is
- * good for no-shows, so +2 is danger; hours tutored has no good direction.
+ * The three tones, no change and no data. Up is good for sessions held, so up
+ * 3 is success; down is good for no-shows, so up 2 is danger; hours tutored has
+ * no good direction.
  */
 export const Overview = () => (
     <div style={row}>
@@ -287,6 +266,7 @@ NoChangeAndNoData.play = async ({ canvasElement }) => {
     const box = tagOf(canvas.getByTestId('flat'));
     const dash = iconDrawing(iconIn(box), box);
     await expect(Math.abs(dash.start - (box.getBoundingClientRect().width - dash.end)), 'the dash has the same space on both sides').toBeLessThanOrEqual(0.5);
+    await expect(Math.abs(dash.start - px(getComputedStyle(box).paddingLeft)), 'and that space is the padding, no more').toBeLessThanOrEqual(0.5);
     await expect(Math.abs(dash.y), 'the dash is in the middle of the box').toBeLessThanOrEqual(0.25);
 
     await inEveryColorModeOf(canvasElement, async (mode, themed) => {
@@ -304,7 +284,10 @@ NoChangeAndNoData.play = async ({ canvasElement }) => {
     await expect(alone.getBoundingClientRect().height, 'as tall as a tag with a box').toBe(16);
 };
 
-/** The caret is about as wide as a digit and level with it, with even space around both. */
+/**
+ * The caret is about as wide as a digit and level with it, with about the same
+ * space at both ends. A number with no % has a little more after it.
+ */
 export const CaretAndNumber = () => (
     <div style={row}>
         <ChangeTag value={3} goodDirection="up" data-testid="up" />
@@ -346,6 +329,7 @@ export const ValueChange = () => {
         <div style={row}>
             <Button onClick={() => setValue(5)}>Next week</Button>
             <Button onClick={() => setValue((n) => -n)}>Turn around</Button>
+            <Button onClick={() => setValue(0)}>No change</Button>
             <Button onClick={() => setTick((n) => n + 1)}>Re-render</Button>
             <ChangeTag value={value} goodDirection="up" comparison="vs last week" data-testid="change" />
         </div>
@@ -375,7 +359,12 @@ ValueChange.play = async ({ canvasElement }) => {
     // The words are the same both ways, so only the caret and the fade say it changed.
     await userEvent.click(canvas.getByRole('button', { name: 'Turn around' }));
     await expect(heard(el)).toBe('Down 5 vs last week');
-    await expect(valueEl(), 'the same amount the other way fades in too').not.toBe(entering);
+    await expect(valueEl(), 'the same amount the other way is a new element').not.toBe(entering);
+    await expect(getComputedStyle(valueEl()).animationName, 'and it fades in too').not.toBe('none');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'No change' }));
+    await expect(heard(el)).toBe('No change vs last week');
+    await expect(getComputedStyle(iconIn(el).parentElement).animationName, 'the dash fades in').not.toBe('none');
 };
 
 /**

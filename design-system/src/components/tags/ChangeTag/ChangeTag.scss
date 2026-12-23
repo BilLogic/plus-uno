@@ -65,10 +65,11 @@
 
     // Font Awesome draws a caret five eighths of its size wide and a minus seven
     // eighths, so a full square would leave more space inside the tag than around
-    // it. The caret's slot is the nearest space token; the dash hugs its drawing.
+    // it. The caret's slot is two thirds, a hair wider than its drawing; the dash's
+    // is exactly as wide.
     > .fa-caret-up,
     > .fa-caret-down {
-        width: var(--inline-md);
+        width: calc(var(--icon-sm) * 2 / 3);
     }
 
     > .fa-minus {
@@ -92,11 +93,12 @@
     font-variant-numeric: tabular-nums;
 }
 
-.plus-change-tag__value--entering {
-    animation: plus-change-tag-value-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+/* The value, its dash or "No data", when it has just changed. */
+.plus-change-tag__entering {
+    animation: plus-change-tag-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
 }
 
-@keyframes plus-change-tag-value-in {
+@keyframes plus-change-tag-in {
     from { opacity: 0; }
     to { opacity: 1; }
 }
