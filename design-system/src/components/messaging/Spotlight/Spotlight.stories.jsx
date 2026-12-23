@@ -145,6 +145,45 @@ export function Dismissible() {
     );
 }
 
+/** With no step count and no action there is no footer: the text ends at the pad. */
+Dismissible.play = async () => {
+    const popup = await popupFor('Warm-up notes added');
+    await settleAnimations(document.body);
+    const bottom = (el) => el.getBoundingClientRect().bottom;
+    await expect(bottom(popup) - bottom(popup.querySelector('.plus-spotlight-body')), 'the text ends 24 above the edge').toBe(24);
+};
+
+const FOOTERS = {
+    'Count only': { stepCount: '1 of 3' },
+    'Action only': { primaryAction: <SpotlightAction>Next</SpotlightAction> },
+    'Secondary only': { secondaryAction: <SpotlightAction appearance="secondary">Skip</SpotlightAction> },
+    'Count and action': { stepCount: '1 of 3', primaryAction: <SpotlightAction>Next</SpotlightAction> },
+};
+
+/** A step count or an action alone still draws the footer, the same distance under the body. */
+export const FooterParts = {
+    parameters: { docs: { disable: true } },
+    render: () => Object.entries(FOOTERS).map(([headline, parts]) => (
+        <SpotlightProvider key={headline}>
+            <div style={calloutCanvas}>
+                <SpotlightTarget><Button text={headline} /></SpotlightTarget>
+                <Spotlight headline={headline} {...parts}>Start a new board from here.</Spotlight>
+            </div>
+        </SpotlightProvider>
+    )),
+    play: async () => {
+        for (const headline of Object.keys(FOOTERS)) {
+            const popup = await popupFor(headline);
+            await settleAnimations(document.body);
+            const rect = (part) => popup.querySelector(part).getBoundingClientRect();
+            const inFooter = popup.querySelector('.plus-spotlight-step-count, .plus-spotlight-action');
+            await expect(inFooter, `${headline}: its footer shows`).toBeVisible();
+            await expect(rect('.plus-spotlight-footer').top - rect('.plus-spotlight-body').bottom, `${headline}: 24 under the body`).toBe(24);
+            await expect(popup.getBoundingClientRect().bottom - rect('.plus-spotlight-footer').bottom, `${headline}: ends 24 above the edge`).toBe(24);
+        }
+    },
+};
+
 /* ----------------------------------------------------- one action per story */
 
 /** A SpotlightAction on the callout's brand bold ground, without opening a popup. */

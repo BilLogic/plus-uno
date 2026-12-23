@@ -179,8 +179,7 @@ export const MultipleTogglesWithoutClosing = () => {
     const [subjects, setSubjects] = useState([]);
     return (
         <div style={stack}>
-            <label htmlFor="mkn-multi">Sites</label>
-            <TreeSelect id="mkn-multi" multiple options={SITES} value={subjects} onValueChange={setSubjects} />
+            <TreeSelect id="mkn-multi" label="Sites" multiple options={SITES} value={subjects} onValueChange={setSubjects} />
             <p data-testid="mkn-multi-value">{subjects.join(',') || 'none'}</p>
         </div>
     );

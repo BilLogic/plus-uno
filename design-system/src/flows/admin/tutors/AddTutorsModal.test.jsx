@@ -84,7 +84,7 @@ describe('AddTutorsModal', () => {
             expect(supervisorField).toHaveValue('');
         });
 
-        it('shows empty field error messages when submitting without required fields', () => {
+        it('marks every empty field on submit and reads the first one: focus is on it, and no message is announced as well', () => {
             render(<AddTutorsModal show onClose={vi.fn()} />);
 
             const addButton = screen.getByRole('button', { name: 'Add tutor' });
@@ -92,18 +92,18 @@ describe('AddTutorsModal', () => {
 
             const firstNameErr = screen.getByText('Enter a first name');
             expect(firstNameErr).toBeInTheDocument();
-            expect(firstNameErr.closest('[role="alert"]')).toBeInTheDocument();
 
             const lastNameErr = screen.getByText('Enter a last name');
             expect(lastNameErr).toBeInTheDocument();
-            expect(lastNameErr.closest('[role="alert"]')).toBeInTheDocument();
 
             const emailErr = screen.getByText('Enter an email');
             expect(emailErr).toBeInTheDocument();
-            expect(emailErr.closest('[role="alert"]')).toBeInTheDocument();
 
             const firstNameInput = screen.getByRole('textbox', { name: 'First name' });
             expect(firstNameInput).toHaveAttribute('aria-invalid', 'true');
+            expect(firstNameInput).toHaveFocus();
+            expect(firstNameInput).toHaveAccessibleDescription('Enter a first name');
+            expect(screen.queryByRole('alert')).toBeNull();
         });
 
         it('shows duplicate email error replacing caption with link to profile and calls onOpenTutor on click', () => {
