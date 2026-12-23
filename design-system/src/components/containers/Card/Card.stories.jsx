@@ -3,7 +3,7 @@ import { expect, within, waitFor, userEvent } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { Button, IconButton, Image, LinkButton, Skeleton, StatusTag } from '@/components';
+import { Avatar, Button, IconButton, Image, LinkButton, Skeleton, StatusTag, Tile } from '@/components';
 import Card from './';
 import { CardJobs } from './CardCases.jsx';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
@@ -788,6 +788,9 @@ export const TestActionsOnFirstLine = {
                     <Card data-kind={kind} data-lines="long" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} actions={actions} />
                 </React.Fragment>
             ))}
+            {[<Tile key="tile" size={48} icon="book" label="Lesson" />, <Avatar key="photo" src={sessionSummaryLight} name="Ana Ruiz" size={40} />].map((picture) => (
+                <Card key={picture.key} data-kind="default" data-lines="picture" title={<span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>{picture}<span>Start next<br />Reacting to Errors</span></span>} actions={headerActionKinds.default[0]} />
+            ))}
             <div style={{ width: 'var(--card-min-width-lg)' }}>
                 <Card data-kind="compact" data-lines="half" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} image={imagePlaceholder('16:9')} imagePlacement="start" imageSplit="1/2" actions={headerActionKinds.compact[0]} />
             </div>
@@ -799,6 +802,11 @@ export const TestActionsOnFirstLine = {
             const header = card.querySelector('.plus-container-card-header').getBoundingClientRect();
             const heading = card.querySelector('.plus-container-card-heading');
             const control = card.querySelector('.plus-container-card-actions').firstElementChild;
+            if (lines === 'picture') {
+                const [picture, button] = [heading.querySelector('.plus-tile, .plus-avatar'), control].map((el) => el.getBoundingClientRect());
+                await expect(Math.abs(picture.top + picture.height / 2 - button.top - button.height / 2), 'the actions center on a picture that leads the title').toBeLessThanOrEqual(0.5);
+                continue;
+            }
             await expectOnFirstLine(control, heading, `${kind}, ${lines}`);
             if (lines !== 'one') continue;
             const height = headerActionKinds[kind][1];

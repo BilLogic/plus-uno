@@ -269,6 +269,11 @@ $-dragging: (
     color: var(--card-text);
 }
 
+// A picture that leads the title holds its line too, so the actions center on the picture.
+.plus-container-card-title :is(.plus-avatar, .plus-tile) {
+    @include first-line-control(var(--heading-xs));
+}
+
 .plus-container-card-description {
     margin: 0;
     font: var(--card-description-font);
