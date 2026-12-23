@@ -55,6 +55,8 @@ export const OnFocus = {
         await expect(within(canvasElement).getByRole('img', { name: 'Bram Lindqvist, 3 of 3 sessions' })).toHaveFocus();
         const tip = await within(document.body).findByRole('tooltip');
         await waitFor(() => expect(tip).toHaveTextContent('3 of 3 sessionsEveryone else: on track or ahead.'));
+        // The other charts' tooltip surface, not the Tooltip component's own.
+        await expect(tip).toHaveClass('plus-chart-tooltip');
     },
 };
 

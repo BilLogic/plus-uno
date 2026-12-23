@@ -60,12 +60,6 @@
     background-color: var(--chart-warning);
 }
 
-// In the tooltip, set apart under the count.
-.plus-dot-rows__note {
-    display: block;
-    margin-block-start: var(--stack-md);
-}
-
 @media (forced-colors: active) {
     .plus-dot-rows__dot--on {
         forced-color-adjust: none;

@@ -19,6 +19,9 @@ export const CHART_VALUE_CLASS = 'plus-chart-value';
  */
 export const CHART_LEGEND_ROW_CLASS = 'plus-chart-legend-row';
 
+/** CSS class that gives the Tooltip component the chart tooltip's surface, for a chart drawn without Highcharts (`chartTheme.css`). */
+export const CHART_TOOLTIP_CLASS = 'plus-chart-tooltip';
+
 /** CSS class for a chart's note at the end of its tooltip (`chartTheme.css`). */
 export const CHART_NOTE_CLASS = 'plus-chart-note';
 

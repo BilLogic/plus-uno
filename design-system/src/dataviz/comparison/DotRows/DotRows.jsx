@@ -2,6 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import Tooltip from '@/components/messaging/Tooltip';
 import VisuallyHidden from '@/components/utilities/VisuallyHidden';
+import { CHART_NOTE_CLASS, CHART_TOOLTIP_CLASS, CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
+import '@/dataviz/chartTheme.css';
 import './DotRows.scss';
 
 const countOf = (marks) => `${marks.filter(Boolean).length} of ${marks.length} ${marks.length === 1 ? 'session' : 'sessions'}`;
@@ -22,7 +24,15 @@ const DotRows = ({ rows, note }) => (
                 const count = countOf(marks);
                 return (
                     <li key={index}>
-                        <Tooltip text={note ? <>{count}<span className="plus-dot-rows__note">{note}</span></> : count}>
+                        <Tooltip
+                            className={CHART_TOOLTIP_CLASS}
+                            text={(
+                                <>
+                                    <span className={CHART_VALUE_CLASS}>{count}</span>
+                                    {note && <span className={CHART_NOTE_CLASS}>{note}</span>}
+                                </>
+                            )}
+                        >
                             <div className="plus-dot-rows__row" role="img" tabIndex={0} aria-label={`${name}, ${count}`}>
                                 <span className="plus-dot-rows__name">{name}</span>
                                 <span className="plus-dot-rows__dots">
