@@ -9111,7 +9111,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Controlled hex color value.",
+					"description": "Controlled hex color value. `null` shows black and submits nothing.",
 					"deprecated": null
 				},
 				{
@@ -9369,7 +9369,7 @@
 					"| `disabled` | bool | — | Disables the field and stops the popup from opening. |\n",
 					"| `id` | string | — | Id of the field button, which the label points at. A generated id is used when omitted. |\n",
 					"| `name` | string | — | Form key used when submitting the selected hex color. |\n",
-					"| `value` | string | — | Controlled hex color value. |\n",
+					"| `value` | string | — | Controlled hex color value. `null` shows black and submits nothing. |\n",
 					"| `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. |\n",
 					"| `onValueChange` | func | — | Called with `(value, details)` on every step of a drag, key press, or preset pick. |\n",
 					"| `onValueCommit` | func | — | Called with `(value, details)` once a drag, key press, or typed color finishes. |\n",
@@ -21324,7 +21324,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.stories.jsx` — Textfield, LeavingConfirms, KeepOpenOnBlur, Validation, FailedConfirm, TypingDuringASave, WithoutButtons, StartsOpen, SameHeight, SpacingDefault, SpacingCompact, ButtonsDoNotMoveThePage, WithAnotherEditView, EscapeWithAListOpen, Placeholder, Interactive, Overflow, OverflowEditing\n",
+					"**Stories:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.stories.jsx` — Textfield, LeavingConfirms, KeepOpenOnBlur, Validation, FailedConfirm, TypingDuringASave, WithoutButtons, StartsOpen, SameHeight, SpacingDefault, SpacingCompact, ButtonsDoNotMoveThePage, WithAnotherEditView, EscapeWithAListOpen, EscapeWithATypedListOpen, Placeholder, Interactive, Overflow, OverflowEditing\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.mdx`\n",
 					"\n",

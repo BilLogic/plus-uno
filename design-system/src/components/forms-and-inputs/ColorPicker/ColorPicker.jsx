@@ -19,10 +19,10 @@ import { useAgentLayer } from '../../../lib/agentLayer';
 import { COLOR_PRESETS, colorName, isSolidColor, needsDarkCheck } from './colorPresets';
 import './ColorPicker.scss';
 
-// The colors the styles paint with: the one picked, and its hue at full strength.
 /** What a picker shows before anyone has picked. */
 const START_COLOR = '#000000';
 
+// The colors the styles paint with: the one picked, and its hue at full strength.
 const paint = (color, hue) => ({ '--picked-color': color, '--picked-hue': hue });
 
 /**
@@ -343,7 +343,7 @@ ColorPicker.propTypes = {
     id: PropTypes.string,
     /** Form key used when submitting the selected hex color. */
     name: PropTypes.string,
-    /** Controlled hex color value. */
+    /** Controlled hex color value. `null` shows black and submits nothing. */
     value: PropTypes.string,
     /** Starting hex color for an uncontrolled picker; defaults to `#000000`. */
     defaultValue: PropTypes.string,

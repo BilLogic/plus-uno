@@ -10,7 +10,7 @@ InlineEdit — one line of text that reads as text and becomes a field when it i
 
 **Source:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.stories.jsx` — Textfield, LeavingConfirms, KeepOpenOnBlur, Validation, FailedConfirm, TypingDuringASave, WithoutButtons, StartsOpen, SameHeight, SpacingDefault, SpacingCompact, ButtonsDoNotMoveThePage, WithAnotherEditView, EscapeWithAListOpen, Placeholder, Interactive, Overflow, OverflowEditing
+**Stories:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.stories.jsx` — Textfield, LeavingConfirms, KeepOpenOnBlur, Validation, FailedConfirm, TypingDuringASave, WithoutButtons, StartsOpen, SameHeight, SpacingDefault, SpacingCompact, ButtonsDoNotMoveThePage, WithAnotherEditView, EscapeWithAListOpen, EscapeWithATypedListOpen, Placeholder, Interactive, Overflow, OverflowEditing
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.mdx`
 

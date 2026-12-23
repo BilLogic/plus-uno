@@ -1,8 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { isComposing } from '@ui-sdk/core';
-
-/** What a failed save says when the error carries no message of its own. */
-export const SAVE_FAILED = 'Couldn’t save. Try again.';
+import { createSaveQueue } from './saveQueue';
 
 /**
  * Editing in place, for a subtle field.
@@ -18,11 +16,9 @@ export const SAVE_FAILED = 'Couldn’t save. Try again.';
  * Trailing. If it throws or rejects, the field stays open in `invalid` with
  * the error as its caption until someone types, and what was typed is kept.
  *
- * The rules during a save are InlineEdit's (`inlineEditBehavior.js`); change both:
- *   - typing goes on, and newer text keeps the field open when the save is done
- *   - asking to save the same text again does nothing; asking to save newer
- *     text sends it once the save in hand is done
- *   - Escape and Cancel do nothing, because the save is already on its way
+ * During a save, typing goes on, and newer text keeps the field open when the
+ * save is done. What is sent, and when, is `createSaveQueue`'s, which InlineEdit
+ * shares. Escape and Cancel do nothing, because the save is already on its way.
  *
  * `enabled` false makes this a pass-through, so a host can call it
  * unconditionally and only a subtle field edits in place.
@@ -47,13 +43,10 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     const canceling = useRef(false);
     const controlRef = useRef(null);
     const latest = useRef({});
-    latest.current = { saved, onSave };
+    latest.current = { saved, controlled, onSave };
 
     // Someone typed text that is not saved yet.
     const typed = useRef(false);
-    // The text being saved, and newer text someone asked to save meanwhile, each as `{ text }`.
-    const sending = useRef(null);
-    const waiting = useRef(null);
     // What the last save sent. The page may hand these back one behind the other.
     const sent = useRef([]);
     // The saved value this field last followed.
@@ -64,68 +57,58 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
         setDraftState(next);
     }, []);
 
+    const [queue] = useState(() => createSaveQueue({
+        send: async (text) => {
+            sent.current.push(text);
+            await latest.current.onSave?.(text);
+            if (!latest.current.controlled) setSavedInternal(text);
+        },
+        done: ({ value: text, error: message }) => {
+            typed.current = Boolean(message) || draftRef.current !== text;
+            setError(message);
+            setSaving(false);
+        },
+    }));
+
     const setDraft = useCallback((next) => {
-        typed.current = next !== (sending.current ? sending.current.text : latest.current.saved);
+        typed.current = next !== (queue.sending ? queue.sending.value : latest.current.saved);
         drawDraft(next);
         setError(null);
-    }, [drawDraft]);
+    }, [drawDraft, queue]);
 
     // A new saved value from outside replaces the draft, unless that would
     // throw away what someone typed. A field that is not enabled draws no draft, so
     // it follows once it is, before anyone sees the old one.
     useLayoutEffect(() => {
-        if (!enabled || sending.current) return;
+        if (!enabled || queue.sending) return;
         const isAnswer = sent.current.includes(saved);
         sent.current = [];
         if (draftRef.current === saved) typed.current = false;
         if (!typed.current && !isAnswer && savedShown.current !== saved) drawDraft(saved);
         savedShown.current = saved;
-    }, [saved, enabled, saving, drawDraft]);
+    }, [saved, enabled, saving, drawDraft, queue]);
 
-    const save = useCallback(async () => {
-        let text = draftRef.current;
-        if (sending.current) {
-            waiting.current = text === sending.current.text ? null : { text };
-            return;
-        }
-        // A page may take a moment to hand the new value back, so what was just saved is not sent again.
-        if (!typed.current || text === latest.current.saved) {
+    const save = useCallback(() => {
+        const text = draftRef.current;
+        if (!queue.sending) {
             setError(null);
-            return;
+            // A page may take a moment to hand the new value back, so what was just saved is not sent again.
+            if (!typed.current || text === latest.current.saved) return;
+            sent.current = [];
+            setSaving(true);
         }
-        setSaving(true);
-        setError(null);
-        sent.current = [];
-        let message;
-        for (;;) {
-            sent.current.push(text);
-            sending.current = { text };
-            waiting.current = null;
-            message = null;
-            try {
-                await latest.current.onSave?.(text);
-                if (!controlled) setSavedInternal(text);
-            } catch (failure) {
-                message = (failure && failure.message) || SAVE_FAILED;
-            }
-            if (!waiting.current) break;
-            text = waiting.current.text;
-        }
-        sending.current = null;
-        typed.current = Boolean(message) || draftRef.current !== text;
-        setError(message);
-        setSaving(false);
-    }, [controlled]);
+        queue.save(text);
+    }, [queue]);
 
     const cancel = useCallback(() => {
-        if (sending.current) return;
+        if (queue.sending) return;
         canceling.current = true;
         typed.current = false;
         drawDraft(latest.current.saved);
         setError(null);
         if (controlRef.current) controlRef.current.blur();
         canceling.current = false;
-    }, [drawDraft]);
+    }, [drawDraft, queue]);
 
     if (!enabled) {
         return { enabled: false };

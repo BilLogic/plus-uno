@@ -4525,7 +4525,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled hex color value.",
+          "description": "Controlled hex color value. `null` shows black and submits nothing.",
           "deprecated": null
         },
         {
@@ -10970,6 +10970,7 @@
         "ButtonsDoNotMoveThePage",
         "WithAnotherEditView",
         "EscapeWithAListOpen",
+        "EscapeWithATypedListOpen",
         "Placeholder",
         "Interactive",
         "Overflow",

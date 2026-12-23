@@ -332,9 +332,9 @@ export const TwoEditors = {
         await expect(second.innerHTML).toMatch(/^<p>Room is locked\.<b>.Ask the office\.<\/b><\/p>$/);
 
         // It remembers its own selection while the other one has focus.
+        const selected = new Promise((resolve) => { document.addEventListener('selectionchange', resolve, { once: true }); });
         selectAllOf(second);
-        await waitFor(() => expect(document.getSelection().toString()).toContain('Room'));
-        await new Promise((resolve) => requestAnimationFrame(resolve));
+        await selected;
         selectAllOf(first);
         await press('Bullet List', 1);
         await expect(within(second).getAllByRole('listitem')).toHaveLength(1);

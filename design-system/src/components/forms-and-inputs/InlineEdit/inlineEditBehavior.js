@@ -1,5 +1,5 @@
 import { createInlineEdit, definePrimitive, isComposing } from '@ui-sdk/core';
-import { SAVE_FAILED } from '@/lib/field';
+import { createSaveQueue } from '@/lib/field';
 import { hasPopupOpenInside } from '@/lib/overlay';
 
 /** What the edit view's control is, to put the caret in it when the view opens. */
@@ -36,11 +36,9 @@ const fromOptions = (options) => ({ label: options.label ?? null, value: options
  *   any field, and a Select's input shows a label, not its value.
  * - **Saving can take time.** ui-sdk asks for a yes or no at once, so the edit
  *   answers no, stays open while `validate` and `onConfirm` run, and ends when
- *   they are done. The rules meanwhile are the subtle fields' too
- *   (`lib/field/useInlineEdit.js`); change both: typing goes on, and newer text
- *   keeps the edit open when the save is done. Confirming the same text again
- *   does nothing, and confirming newer text sends it next. Escape and Cancel do
- *   nothing, because the save is already on its way.
+ *   they are done. Meanwhile typing goes on, and newer text keeps the edit open.
+ *   What is sent, and when, is `createSaveQueue`'s, which the subtle fields
+ *   share. Escape and Cancel do nothing, because the save is already on its way.
  * - **Tab moves to the confirm and cancel buttons.** ui-sdk saves on Tab, which
  *   would put the two buttons out of a keyboard's reach.
  */
@@ -60,9 +58,6 @@ export const inlineEdit = definePrimitive({
         const { store, options } = context;
         // The save in hand went through, so ui-sdk may end the edit.
         let saved = false;
-        // The draft being saved, and a newer one confirmed meanwhile, as `{ draft, reason }`.
-        let sent;
-        let waiting = null;
         // The edit ended from inside the editor, so the read view takes focus.
         let returnsFocus = false;
 
@@ -90,33 +85,30 @@ export const inlineEdit = definePrimitive({
             },
         );
 
-        const save = async (draft, reason) => {
+        const queue = createSaveQueue({
+            send: async (draft) => {
+                const refusal = await options().validate?.(draft);
+                if (!refusal) await options().onConfirm?.(draft);
+                return refusal;
+            },
+            done: ({ value, reason, error }) => {
+                store.set({ saving: false, error });
+                if (error || !Object.is(store.get().draft, value)) return;
+                saved = true;
+                end(reason);
+                saved = false;
+            },
+        });
+
+        const save = (draft, reason) => {
             store.set({ saving: true });
-            let next = { draft, reason };
-            let error;
-            while (next) {
-                sent = next;
-                waiting = null;
-                error = null;
-                try {
-                    error = (await options().validate?.(sent.draft)) || null;
-                    if (!error) await options().onConfirm?.(sent.draft);
-                } catch (failure) {
-                    error = failure?.message || SAVE_FAILED;
-                }
-                next = waiting;
-            }
-            store.set({ saving: false, error });
-            if (error || !Object.is(store.get().draft, sent.draft)) return;
-            saved = true;
-            end(sent.reason);
-            saved = false;
+            queue.save(draft, reason);
         };
 
         const end = (reason, event) => {
             const { saving, draft } = store.get();
             if (saving) {
-                waiting = Object.is(draft, sent.draft) ? null : { draft, reason };
+                queue.save(draft, reason);
                 return;
             }
             returnsFocus = reason !== 'focus-out';

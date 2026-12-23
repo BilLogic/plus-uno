@@ -3,7 +3,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px } from '@/storybook-docs/lib/style-probes.js';
-import { Button, InlineEditableTextfield, Select } from '@/components';
+import { Button, InlineEditableTextfield, PromptInput, Select } from '@/components';
+import { keys, type } from '@/lib/trustedInput';
 import InlineEdit from './InlineEdit';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 /**
@@ -457,6 +458,39 @@ EscapeWithAListOpen.play = async ({ canvasElement, args }) => {
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Subject Algebra' })).toHaveFocus());
+    await expect(args.onCancel).toHaveBeenCalledTimes(1);
+};
+
+/** A list that opens while the caret stays in the text closes first too. */
+export const EscapeWithATypedListOpen = (args) => (
+    <div style={{ ...column, paddingBlockStart: '200px' /* room for the list above */ }}>
+        <InlineEdit
+            label="Prompt"
+            defaultValue=""
+            readView={() => 'Add a prompt'}
+            onCancel={args.onCancel}
+            editView={({ value, onChange }) => <PromptInput label="Prompt" value={value} onValueChange={onChange} skills={[{ value: 'plan', label: 'Plan a session' }]} />}
+        />
+    </div>
+);
+EscapeWithATypedListOpen.args = { onCancel: fn() };
+
+EscapeWithATypedListOpen.play = async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: 'Prompt Add a prompt' }));
+    const field = canvas.getByRole('textbox', { name: 'Prompt' });
+    await expect(field).toHaveFocus();
+    await type('/');
+    await page.findByRole('option', { name: /Plan a session/ });
+
+    await keys('Escape');
+    await waitFor(() => expect(page.queryByRole('option')).toBeNull());
+    await expect(args.onCancel, 'the list closed and nothing else').not.toHaveBeenCalled();
+    await expect(field).toHaveFocus();
+
+    await keys('Escape');
+    await waitFor(() => expect(canvas.queryByRole('textbox')).toBeNull());
     await expect(args.onCancel).toHaveBeenCalledTimes(1);
 };
 

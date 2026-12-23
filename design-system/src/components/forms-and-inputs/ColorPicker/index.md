@@ -138,7 +138,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `disabled` | bool | — | Disables the field and stops the popup from opening. |
 | `id` | string | — | Id of the field button, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key used when submitting the selected hex color. |
-| `value` | string | — | Controlled hex color value. |
+| `value` | string | — | Controlled hex color value. `null` shows black and submits nothing. |
 | `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. |
 | `onValueChange` | func | — | Called with `(value, details)` on every step of a drag, key press, or preset pick. |
 | `onValueCommit` | func | — | Called with `(value, details)` once a drag, key press, or typed color finishes. |
