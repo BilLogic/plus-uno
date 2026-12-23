@@ -598,6 +598,8 @@ const TodayCard = ({
                                     ) : (
                                         <Tooltip text={`${displayPlace}: ${displayTime}`}>
                                             <div
+                                                role="img"
+                                                aria-label={`${displayPlace}: ${displayTime}`}
                                                 data-testid="session-bar"
                                                 style={{
                                                     position: 'absolute',
@@ -799,12 +801,14 @@ export const Next5DaysCard = ({
                         const isFree = tile.isFree;
                         const hasFilledTile = !isCanceled && !isFree && tile.time !== '—' && tile.time !== 'Break';
 
+                        const tileText = `${tile.day}: ${tile.time}${tile.status ? ` · ${tile.status}` : ''}`;
+
                         return (
-                            <Tooltip
-                                key={tile.day}
-                                text={`${tile.day}: ${tile.time}${tile.status ? ` · ${tile.status}` : ''}`}
-                            >
+                            <Tooltip key={tile.day} text={tileText}>
+                                {/* The tip repeats what the tile shows, so it names the tile too. */}
                                 <div
+                                    role="group"
+                                    aria-label={tileText}
                                     data-testid={isToday ? 'day-tile-today' : `day-tile-${tile.day.toLowerCase().replace(/\s+/g, '-')}`}
                                     data-today={isToday ? 'true' : undefined}
                                     style={{

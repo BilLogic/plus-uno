@@ -7,7 +7,7 @@ import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { expectNoSilentClip } from '../../_internal/overflowPlays';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { Tooltip, Button, Popup, Link } from '@/components';
+import { Tooltip, Button, Popup, Link, StatusTag } from '@/components';
 import { Do, Dont, DoDont } from '@/storybook-docs/foundation-blocks.jsx';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
@@ -330,6 +330,33 @@ export const SayWhatControlDoes = {
         const doc = canvasElement.ownerDocument;
         await waitFor(() => expect(doc.querySelectorAll('[role="tooltip"]')).toHaveLength(2));
         await expect(canvas.getAllByRole('button', { name: 'Notes' })).toHaveLength(2);
+    },
+};
+
+/**
+ * Text or a tag that says more is a toggletip: `toggleable` draws a button
+ * around it that keeps its look, so it takes focus with a role and a name.
+ * Hover, focus or a press shows the tip, a tablet included, and the press
+ * does nothing else: it reaches no row or card around it.
+ */
+export const Toggletip = {
+    render: () => (
+        <DocsOverlayBoundary fit={false} containHeight>
+            <FigureRow>
+                <Tooltip text="No need to call off. It does not count against you." placement="bottom" toggleable>
+                    <StatusTag>Canceled by the school</StatusTag>
+                </Tooltip>
+            </FigureRow>
+        </DocsOverlayBoundary>
+    ),
+    play: async ({ canvasElement }) => {
+        const doc = canvasElement.ownerDocument;
+        const tag = within(canvasElement).getByRole('button', { name: 'Canceled by the school' });
+        await expect(tag.textContent).toBe('Canceled by the school');
+        await userEvent.click(tag);
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"]')).toHaveTextContent('No need to call off.'));
+        await userEvent.click(tag);
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"]')).toBeNull());
     },
 };
 

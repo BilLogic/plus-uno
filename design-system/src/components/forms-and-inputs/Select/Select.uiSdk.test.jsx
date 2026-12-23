@@ -500,3 +500,53 @@ describe('Select, its label', () => {
         expect(field()).toHaveAttribute('aria-expanded', 'false');
     });
 });
+
+describe('Select picked from, its trigger', () => {
+    const uiSdkWarnings = (spy) => spy.mock.calls.map(([first]) => String(first)).filter((text) => text.startsWith('[ui-sdk]'));
+
+    it('is named by its label for a screen reader, and a label press only moves to it, as for a native select', async () => {
+        const user = userEvent.setup();
+        render(<Select label="Site" options={[{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }]} isSearchable={false} />);
+        const trigger = screen.getByRole('combobox', { name: 'Site' });
+        expect(trigger.tagName).toBe('BUTTON');
+        const label = screen.getByText('Site', { selector: 'label' });
+
+        await user.click(label);
+        expect(trigger).toHaveFocus();
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(trigger);
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
+        await user.click(label);
+        await waitFor(() => expect(trigger, 'a label press with the menu open closes it').toHaveAttribute('aria-expanded', 'false'));
+        expect(trigger).toHaveFocus();
+    });
+
+    it('is the control it acts as: ui-sdk finds nothing to warn about, and keyboard, focus and name hold', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            const user = userEvent.setup();
+            render(<Select label="School" isSearchable={false} options={SCHOOLS} />);
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+            const trigger = field();
+            expect(uiSdkWarnings(warn)).toEqual([]);
+            await user.tab();
+            expect(trigger).toHaveFocus();
+            await user.keyboard('{ArrowDown}');
+            expect(options().length).toBe(SCHOOLS.length);
+            await user.keyboard('{Escape}');
+            expect(trigger).toHaveFocus();
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
+    it('never submits the form it sits in', async () => {
+        const user = userEvent.setup();
+        const onSubmit = vi.fn((event) => event.preventDefault());
+        render(<form onSubmit={onSubmit}><Select label="School" isSearchable={false} options={SCHOOLS} /></form>);
+        await user.click(field());
+        await user.keyboard('{Escape}');
+        expect(onSubmit).not.toHaveBeenCalled();
+    });
+});

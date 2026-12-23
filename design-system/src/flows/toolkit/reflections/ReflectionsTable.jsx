@@ -7,13 +7,13 @@ import {
     EmptyState,
     StatusTag,
     Tabs,
-    Tooltip,
     Table,
 } from '@/components';
 
 import { formatRowTime } from '../../shared/sessionTimes.js';
 import { OWED_KINDS } from '../fixtures.js';
 
+import { TipTag } from '@/flows/shared/describedControls.jsx';
 // The pills over the table, and which rows each keeps.
 export const VIEWS = [
     { key: 'all', label: 'All', keep: () => true },
@@ -75,14 +75,7 @@ const tableRow = (row, onOpen) => {
                             <StatusTag appearance="success">Submitted</StatusTag>
                         )}
                         {row.escalation ? (
-                            <>
-                                <Tooltip text={row.escalation}>
-                                    <span tabIndex={0} aria-describedby={`${row.id}-escalation`}>
-                                        <StatusTag>Escalation · Closed</StatusTag>
-                                    </span>
-                                </Tooltip>
-                                <span id={`${row.id}-escalation`} className="visually-hidden">{row.escalation}</span>
-                            </>
+                            <TipTag id={`${row.id}-escalation`} tip={row.escalation}>Escalation · Closed</TipTag>
                         ) : null}
                     </span>
                 ),

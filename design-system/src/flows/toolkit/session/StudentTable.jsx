@@ -16,7 +16,7 @@ import {
 } from '@/components';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
-import { TipTag } from '../sessions/describedControls.jsx';
+import { TipTag } from '@/flows/shared/describedControls.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Loading', 'Errors'];

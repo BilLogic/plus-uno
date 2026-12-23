@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays } from '../fixtures.js';
 import Page, { SessionsPageBody as PageBody } from './SessionsPage.jsx';
 import CallOffModal from './CallOffModal.jsx';
+import { actionsIn } from '@/flows/shared/describedControls.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import useSessionsSession, { sessionsOfSlot } from './useSessionsSession.js';
 
@@ -121,7 +122,7 @@ describe('SessionsPageBody', () => {
             expect(canceled).toHaveTextContent('Westview K-8');
             const tag = within(canceled).getByText('Canceled by the school').closest('[tabindex="0"]');
             expect(tag).toHaveAccessibleDescription('No need to call off. It does not count against you.');
-            expect(within(canceled).queryAllByRole('button')).toHaveLength(0);
+            expect(actionsIn(canceled), 'a canceled session offers no action to press; its tip is allowed').toHaveLength(0);
             expect(screen.getByText('1–4 of 4')).toBeInTheDocument();
         });
 
@@ -237,7 +238,7 @@ describe('SessionsPageBody', () => {
             expect(closed).toHaveTextContent('Thanksgiving');
             expect(within(closed).getByText('Canceled by the school').closest('[tabindex="0"]'))
                 .toHaveAccessibleDescription('Every session these two days is canceled. No need to call off.');
-            expect(within(closed).queryAllByRole('button')).toHaveLength(0);
+            expect(actionsIn(closed), 'closed schools offer no action to press; the tip is allowed').toHaveLength(0);
             expect(screen.getByText('3 sessions')).toBeInTheDocument();
         });
 
@@ -1429,7 +1430,7 @@ describe('Call off a session', () => {
         rerender(<SessionsPageBody now={NOW} range="next" />);
         expect(within(monRow()).getByRole('button', { name: MORE_MON })).toBeInTheDocument();
         expect(within(rowFor(schedule(), 'Tue, Nov 24')).getByRole('button', { name: 'More actions, Lincoln Middle, Tue, Nov 24' })).toBeInTheDocument();
-        expect(within(rowFor(schedule(), 'Nov 26 and 27')).queryAllByRole('button')).toHaveLength(0);
+        expect(actionsIn(rowFor(schedule(), 'Nov 26 and 27')), 'closed schools offer no action to press').toHaveLength(0);
 
         await user.click(screen.getByRole('button', { name: MORE_MON }));
         expect(await menuTexts()).toEqual(['Call off this session', 'Ask for a swap']);

@@ -135,7 +135,7 @@ and markup come from the component's source and docs
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | no class of its own: built from other components | | |
 | `ToggleGroup` | `.plus-toggle-group` |  |  |
-| `Tooltip` | `.plus-tooltip` |  |  |
+| `Tooltip` | `.plus-tooltip` |  | `-toggletip` |
 | `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |
