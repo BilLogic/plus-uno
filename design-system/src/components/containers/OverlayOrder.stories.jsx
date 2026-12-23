@@ -8,13 +8,14 @@ import { inTestRunner, pressAt, pressKey } from '@/storybook-docs/lib/test-viewp
  *
  * `opens` lists what is opened, in order; each opens from the one before it
  * where that one can hold it. `closes` lists what each press takes away, one
- * press per item. Everything else must stay. The keys and presses are real
- * ones (`pressKey`, `pressAt`), so what has focus and what is on top decide.
+ * press per item. Everything else must stay. Those presses are a real key and
+ * a real mouse button (`pressKey`, `pressAt`), so what has focus and what is on
+ * top decide. The clicks and hovers that open each one are synthetic.
  *
  * One popup in a Modal is `EveryPopupOpensAboveIt` in the Modal's stories.
  */
 
-/** Escape closes one thing at a time, the innermost first. A Flag never hears it. */
+/** Escape closes one thing at a time, the innermost first. A Flag hears it only while focus is in the Flag. */
 const ESCAPE = [
     { opens: ['Modal', 'popup', 'menu'], closes: ['menu', 'popup', 'Modal'] },
     { opens: ['Panel', 'menu'], closes: ['menu', 'Panel'] },
@@ -22,6 +23,8 @@ const ESCAPE = [
     { opens: ['popup', 'Modal'], closes: ['Modal', 'popup'] },
     { opens: ['menu', 'tooltip'], closes: ['tooltip', 'menu'] },
     { opens: ['Flag', 'Modal'], closes: ['Modal'] },
+    { opens: ['Modal', 'Flag', 'tooltip'], closes: ['Flag+tooltip', 'Modal'] },
+    { opens: ['Modal', 'bold Flag', 'tooltip'], closes: ['tooltip', 'Modal'] },
 ];
 
 /** A Spotlight and a Modal, whichever came first. */
@@ -29,6 +32,7 @@ const SPOTLIGHT = [
     { opens: ['Spotlight', 'Modal'], closes: ['Modal', 'Spotlight'] },
     { opens: ['Modal', 'Spotlight'], closes: ['Spotlight', 'Modal'] },
     { opens: ['Modal', 'Spotlight', 'tooltip'], closes: ['tooltip', 'Spotlight', 'Modal'] },
+    { opens: ['Modal', 'pinned Spotlight', 'tooltip'], closes: ['tooltip', 'Modal'] },
     { name: 'the question takes focus from the Spotlight', opens: ['Modal', 'Spotlight', 'question'], closes: ['question'] },
     { name: 'the Spotlight opens over the question', opens: ['Modal', 'question', 'Spotlight'], closes: ['Spotlight', 'question', 'Modal'] },
     { name: 'one Modal closes and another opens', opens: ['Modal', 'Spotlight', 'no Modal', 'Modal'], closes: ['Modal', 'Spotlight'] },
@@ -46,6 +50,9 @@ const PRESS_OUTSIDE = [
     { opens: ['Panel', 'menu'], closes: ['Panel+menu'] },
     { opens: ['Panel', 'Modal'], closes: ['Modal', 'Panel'] },
     { opens: ['popup', 'Modal'], closes: ['Modal', 'popup'] },
+    { opens: ['Spotlight'], closes: ['Spotlight'] },
+    { opens: ['Modal', 'Spotlight'], closes: ['Modal+Spotlight'] },
+    { name: 'a press inside the Modal', opens: ['Modal', 'Spotlight'], at: 'Modal', closes: ['Spotlight'] },
 ];
 
 const SITES = [{ value: 'south', label: 'South High' }, { value: 'north', label: 'North High' }];
@@ -64,6 +71,8 @@ const Controls = () => (
         </Popup>
     </div>
 );
+
+const tippedButton = <Tooltip text="Hides this" delayShow={0}><Button>Got it</Button></Tooltip>;
 
 let set;
 
@@ -89,11 +98,17 @@ const Screen = () => {
                 onOpenChange={change('Spotlight')}
                 target={target}
                 headline="Your sessions"
-                primaryAction={<Tooltip text="Ends the tour" delayShow={0}><Button>Got it</Button></Tooltip>}
+                primaryAction={tippedButton}
             >
                 They are listed here.
             </Spotlight>
-            <FlagGroup>{open.Flag && <Flag title="Notes saved" autohide={false}>Saved a moment ago.</Flag>}</FlagGroup>
+            <Spotlight open={Boolean(open['pinned Spotlight'])} dismissible={false} target={target} headline="Start here" className="overlay-order-pinned" primaryAction={tippedButton}>
+                Pick a session.
+            </Spotlight>
+            <FlagGroup>
+                {open.Flag && <Flag title="Notes saved" autohide={false} onOpenChange={change('Flag')}>{tippedButton}</Flag>}
+                {open['bold Flag'] && <Flag title="You are offline" appearance="warning" defaultExpanded className="overlay-order-bold">{tippedButton}</Flag>}
+            </FlagGroup>
         </div>
     );
 };
@@ -107,8 +122,10 @@ const SURFACES = {
     list: '[role="listbox"]',
     calendar: '[role="grid"]',
     tooltip: '.plus-tooltip',
-    Spotlight: '.plus-spotlight',
-    Flag: '.plus-flag',
+    Spotlight: '.plus-spotlight:not(.overlay-order-pinned)',
+    'pinned Spotlight': '.overlay-order-pinned',
+    Flag: '.plus-flag:not(.overlay-order-bold)',
+    'bold Flag': '.overlay-order-bold',
     question: '[role="alertdialog"]',
 };
 /** One on its way out counts as closed. */
@@ -123,9 +140,12 @@ const OPENERS = {
     list: (page) => userEvent.click(holder(page).getByRole('combobox', { name: 'Site' })),
     calendar: (page) => userEvent.click(holder(page).getByRole('combobox', { name: 'Session date' })),
     popup: (page) => userEvent.click(holder(page).getByRole('button', { name: 'Details' })),
-    tooltip: (page, next, last) => userEvent.hover(last === 'Spotlight'
-        ? within(surfaceOf('Spotlight')).getByRole('button', { name: 'Got it' })
-        : within(surfaceOf('menu')).getByRole('menuitem', { name: 'Notes' })),
+    tooltip: async (page, next, last) => {
+        const inside = within(surfaceOf(last));
+        const control = last === 'menu' ? inside.getByRole('menuitem', { name: 'Notes' }) : inside.getByRole('button', { name: 'Got it' });
+        control.focus();
+        await userEvent.hover(control);
+    },
     question: () => {
         askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS' }, new AbortController().signal)
             .then((isAllowed) => answers.push(isAllowed));
@@ -150,14 +170,14 @@ const run = async (row, press, page) => {
     let open = [...new Set(left)];
     await expectOpen(open, `${label}: all open`);
     for (const item of closes) {
-        await press();
+        await press(row.at);
         const gone = item.split('+');
         open = open.filter((name) => !gone.includes(name));
         await expectOpen(open, `${label}: after ${item} closes`);
         await twoFrames();
     }
     if (closes.includes('question')) await waitFor(() => expect(answers, `${label}: the answer is no`).toEqual([false]));
-    ['Modal', 'Panel', 'Spotlight', 'Flag'].forEach((name) => set(name, false));
+    ['Modal', 'Panel', 'Spotlight', 'pinned Spotlight', 'Flag', 'bold Flag'].forEach((name) => set(name, false));
     if (surfaceOf('menu') || surfaceOf('list') || surfaceOf('popup')) await pressKey('Escape');
     await waitFor(() => expect(Object.values(SURFACES).some((selector) => document.querySelector(selector)), `${label}: cleared`).toBe(false));
 };
@@ -171,10 +191,11 @@ const table = (rows, press) => ({
 });
 
 const escape = () => pressKey('Escape');
-/** The page's bottom corner. ui-sdk ignores a press on a Blanket that is still fading, so that goes first. */
-const pressOutside = async () => {
+/** The page's bottom corner, or the title of the Modal it names. ui-sdk ignores a press on a Blanket that is still fading, so that goes first. */
+const pressOutside = async (at) => {
     await waitFor(() => expect(document.querySelector('.plus-modal-blanket[data-ending-style]')).toBeNull());
-    await pressAt(4, window.innerHeight - 4);
+    const title = at && within(surfaceOf(at)).getByRole('heading').getBoundingClientRect();
+    await (title ? pressAt(title.left + 4, title.top + 4) : pressAt(4, window.innerHeight - 4));
 };
 
 export default {

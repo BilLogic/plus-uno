@@ -258,7 +258,13 @@ export default defineConfig({
                 await context.page.keyboard.press(key);
               },
               pressAt: async (context, x, y) => {
-                await context.iframe.locator('html').click({ position: { x, y }, force: true });
+                // From the frame's own box, so a scrolled page or a scaled frame does not move the point.
+                const frame = await context.frame();
+                const box = await (await frame.frameElement()).boundingBox();
+                const scale = box.width / await frame.evaluate(() => window.innerWidth);
+                await context.page.mouse.click(box.x + x * scale, box.y + y * scale);
+                // Off the frame, so the mouse hovers nothing in the next story.
+                await context.page.mouse.move(0, 0);
               }
             }
           },

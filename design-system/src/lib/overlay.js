@@ -31,8 +31,8 @@ import { isComposing } from '@ui-sdk/core';
  *   `subscribeOverlays` and closes a peeking sidebar when the count leaves zero.
  * - **A Modal never dismisses what raised it.** ui-sdk already keeps a press in
  *   a Modal from what is behind it. `isOverlayRaisedOver` does the same for
- *   Escape and for focus moving into the Modal. A popup that opened over a
- *   Modal, such as a Spotlight, holds focus and keeps its own Escape.
+ *   Escape and for focus moving into the Modal. A popup or a Flag over
+ *   the Modal keeps its Escape while it holds focus.
  * - **Tooltip Escape.** `Tooltip` reports an accepted Escape through
  *   `reportTooltipEscape`; `useTooltipEscapeClaim` lets an enclosing layer
  *   (like a Section's inline detail) claim it before `Frame` closes a raised
@@ -371,11 +371,14 @@ function layerTakesEscape(event, surface, skip) {
 }
 
 /**
- * Whether focus is in an open popup. A popup that opened over a Modal (a
- * Spotlight) holds focus, so its Escape is its own; one the Modal covers never can.
+ * Whether a key was pressed in a popup or a Flag that is over the Modal, pinned
+ * or not. Focus is in it, so the Escape is for it or for its Tooltip; what the
+ * Modal covers never holds focus.
  */
-const isPressInPopup = (event) => [...openDismissibleLayers]
-    .some((entry) => !entry.isHost && event?.target && entry.surface?.contains(event.target));
+const isPressOverModal = (event) => {
+    const over = event?.target?.closest?.('[popover], .plus-flag');
+    return Boolean(over) && !over.closest('.plus-modal-blanket');
+};
 
 /** Details for a change that ui-sdk did not report: a Close button, an Escape the layer heard itself, typed text. */
 export const changeDetails = (reason, event) => {
@@ -534,6 +537,10 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, gap, 
     return { side: beside && fit.below ? 'bottom' : side, alignOffset: fit.alignOffset };
 }
 
+/** Whether `node` is in `surface` or in a popup opened from inside it, however deep. */
+const isInPopupsOf = (surface, node) => Boolean(surface) && (surface.contains(node)
+    || [...openDismissibleLayers].some((entry) => entry.surface !== surface && surface.contains(entry.owner) && isInPopupsOf(entry.surface, node)));
+
 /**
  * ui-sdk closes a layer whenever focus lands outside it. Focus that was not in
  * the layer has not left it, so a popup opened by code or beside another one
@@ -542,7 +549,7 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, gap, 
 function focusLeftAnotherLayer(details, surface, owner) {
     if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return false;
     const from = details.event.relatedTarget;
-    return !(from && (surface?.contains(from) || owner?.contains?.(from)));
+    return !(from && (owner?.contains?.(from) || isInPopupsOf(surface, from)));
 }
 
 /**
@@ -622,7 +629,7 @@ export function useLayer({
                 details?.cancel?.();
                 return;
             }
-            if ((details?.reason === 'focus-out' || (details?.reason === 'escape-key' && !isPressInPopup(details.event)))
+            if ((details?.reason === 'focus-out' || (details?.reason === 'escape-key' && !isPressOverModal(details.event)))
                 && isOverlayRaisedOver(owner)) {
                 if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);
                 details?.cancel?.();
