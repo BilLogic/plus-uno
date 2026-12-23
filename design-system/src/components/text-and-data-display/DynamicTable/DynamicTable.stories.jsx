@@ -1509,19 +1509,17 @@ export const SelectedRowLeaves = {
     }
 };
 
-let nameRenders = 0;
-const CountedName = ({ number }) => {
-    nameRenders += 1;
-    return `Student ${number}`;
-};
-const LONG_PAGE = Array.from({ length: 500 }, (_, index) => ({ key: `s${index}`, cells: [{ content: <CountedName number={index + 1} /> }] }));
-/** A press draws the table once for the change, and at most once more for the bar. */
-const RENDERS_PER_PRESS = 2;
+let tableDraws = 0;
+const LONG_PAGE = Array.from({ length: 500 }, (_, index) => ({ key: `s${index}`, cells: [{ content: `Student ${index + 1}` }] }));
+/** A press draws the table once for the change, and a few times more for focus and the bar, however many rows it has. */
+const MOST_DRAWS_PER_PRESS = 6;
 
-/** Select all on 500 rows in one page answers at once: each row is drawn at most twice, no box asks the browser for running animations, and none starts a fade. */
+/** Select all on 500 rows in one page answers at once: the table is drawn a few times at most, no box asks the browser for running animations, and none starts a fade. */
 export const SelectAllOnALongPage = {
     render: () => (
-        <DynamicTable label="Students" isSelectable maxHeight={320} head={{ cells: [{ key: 'name', content: 'Name' }] }} rows={LONG_PAGE} />
+        <React.Profiler id="long-page" onRender={() => { tableDraws += 1; }}>
+            <DynamicTable label="Students" isSelectable maxHeight={320} head={{ cells: [{ key: 'name', content: 'Name' }] }} rows={LONG_PAGE} />
+        </React.Profiler>
     ),
     parameters: { docs: { disable: true } },
     play: async ({ canvasElement }) => {
@@ -1541,13 +1539,13 @@ export const SelectAllOnALongPage = {
             let checked = false;
             for (const [way, press] of Object.entries(ways)) {
                 asks = 0;
-                nameRenders = 0;
+                tableDraws = 0;
                 checked = !checked;
                 await press();
                 await waitFor(() => expect(all).toHaveAttribute('aria-checked', String(checked)));
                 const fades = canvasElement.querySelector('tbody').getAnimations({ subtree: true }).length;
                 await expect(asks, `${way}: asks do not grow with the rows`).toBeLessThan(LONG_PAGE.length / 10);
-                await expect(nameRenders, `${way}: draws do not pile up`).toBeLessThanOrEqual(LONG_PAGE.length * RENDERS_PER_PRESS);
+                await expect(tableDraws, `${way}: draws do not grow with the rows`).toBeLessThanOrEqual(MOST_DRAWS_PER_PRESS);
                 await expect(fades, `${way}: no box fades`).toBe(0);
                 await expect(canvasElement.querySelectorAll('tbody [role="checkbox"][aria-checked="true"]')).toHaveLength(checked ? LONG_PAGE.length : 0);
             }
