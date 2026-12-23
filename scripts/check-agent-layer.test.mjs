@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { findingsOf, untestedOf } from './check-agent-layer.mjs';
+import { findingsOf, quietActionsIn, untestedOf } from './check-agent-layer.mjs';
 
 const makeFixture = (files) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-layer-'));
@@ -161,4 +161,47 @@ test('an untested exception passes while needed and fails as stale once the comp
   fs.writeFileSync(path.join(root, 'design-system/src/components/inputs/Widget/Widget.agent.test.jsx'), agentTest('render(<Widget />);'));
   const [stale] = untestedOf(widgetFacts, untested, root);
   assert.match(stale.message, /stale exception: Widget/);
+});
+
+/** The lines at which an action of a layer with this `actions` body returns quietly. */
+const quiet = (actions, { state = '{ open }', before = '' } = {}) => {
+  const root = makeFixture({
+    'design-system/src/components/inputs/Widget/Widget.jsx': `import { useAgentLayer } from '@/lib/agentLayer';\nexport const Widget = ({ open, setOpen, bold, disabled, items }) => {\n  ${before}\n  return useAgentLayer({ name: 'widget', state: ${state}, actions: { ${actions} } }, <div />);\n};\n`,
+  });
+  return quietActionsIn(root).map(({ message }) => message.match(/`(\w+)`/)[1]);
+};
+
+test('an agent action that returns bare, or ends on an if with no else, fails', () => {
+  assert.deepEqual(quiet('pick(name) { const item = items.find((i) => i.name === name); if (!item) return; item.press(); }'), ['pick']);
+  assert.deepEqual(quiet('dismiss: () => { if (bold) { return; } setOpen(false); }'), ['dismiss']);
+  assert.deepEqual(quiet('expand: () => { if (bold) setOpen(true); }'), ['expand']);
+  assert.deepEqual(quiet('go: (x) => { if (x.press) { x.press(); } else if (x.href) { follow(x.href); } }'), ['go']);
+});
+
+test('a quiet action is followed to a function of the same file, and said once when two layers share it', () => {
+  const before = 'const close = () => { if (bold) return; setOpen(false); };';
+  assert.deepEqual(quiet('close', { before }), ['close']);
+  assert.deepEqual(quiet('close: () => close(), shut: () => close()', { before }), ['close']);
+  const root = makeFixture({
+    'design-system/src/components/inputs/Widget/Widget.jsx': "import { useAgentLayer } from '@/lib/agentLayer';\nconst Agent = ({ state, actions, children }) => useAgentLayer({ name: 'w', state, actions }, children);\nexport const Widget = ({ last, go }) => <Agent state={{ last }} actions={{ go: (n) => { if (n < last) go(n); } }}><i /></Agent>;\n",
+  });
+  assert.equal(quietActionsIn(root).length, 1);
+});
+
+test('an action that throws, answers, did its work first, or was asked for what is already so passes', () => {
+  assert.deepEqual(quiet("pick(name) { if (!items.includes(name)) throw new Error(`No ${name}: choose ${items}`); press(name); }"), []);
+  assert.deepEqual(quiet('pick(name) { if (!items.includes(name)) return false; press(name); }'), []);
+  assert.deepEqual(quiet('format(name) { if (blocks.has(name)) { setBlock(name); return; } setMark(name); }'), []);
+  assert.deepEqual(quiet('set(next) { if (next !== open) setOpen(next); }'), []);
+  assert.deepEqual(quiet('set(next) { if (next > 3) setOpen(next); }'), ['set'], 'only a comparison with what is so');
+  assert.deepEqual(quiet('set(next) { items.forEach((i) => { if (!i) return; i.set(next); }); }'), [], 'a return inside a callback is not the action returning');
+});
+
+test('a guard the state already answers passes, and the same guard without that state fails', () => {
+  const action = 'set(next) { if (disabled || !ref.current) return; setOpen(next); }';
+  assert.deepEqual(quiet(action, { state: '{ open, disabled }' }), []);
+  assert.deepEqual(quiet(action, { state: '{ open, disabled: Boolean(disabled) }' }), []);
+  assert.deepEqual(quiet(action, { state: 'agentState', before: 'const agentState = useMemo(() => ({ open, readOnly: disabled }), [open]);' }), []);
+  assert.deepEqual(quiet(action), ['set']);
+  assert.deepEqual(quiet('set(next) { if (disabled || !next) return; setOpen(next); }', { state: '{ disabled }' }), ['set'], 'half of the guard can still be met');
 });

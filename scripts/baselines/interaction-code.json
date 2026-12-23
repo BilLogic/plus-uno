@@ -1,0 +1,66 @@
+{
+  "why": "Faults check:interaction-code found on the day it landed, as `<rule> <path>` -> count, each with the ticket that fixes it. A count may fall and never rise, and a file not here starts at zero. `npm run regenerate` takes a fixed one off; only a person adds one, with its ticket.",
+  "sets": {
+    "main": {
+      "reasons": "required",
+      "entries": {
+        "dead-class design-system/src/components/containers/Modal/Modal.jsx": {
+          "count": 2,
+          "reason": "#4298: a Modal opened from the floating Sidebar's menu hands focus back."
+        },
+        "half-word design-system/src/flows/admin/tutors/AddTutorsModal.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the Enter that finishes a word in the email fix submits it."
+        },
+        "half-word design-system/src/flows/toolkit/session/RosterChangesSection.jsx": {
+          "count": 1,
+          "reason": "#4288: the Enter that finishes a word no longer saves half a name."
+        },
+        "held-click design-system/src/components/navigation/Breadcrumb/Breadcrumb.jsx": {
+          "count": 2,
+          "reason": "#4291: held keys follow the browser, in the row and in the menu."
+        },
+        "held-click design-system/src/flows/admin/sessions/ApprovalsTable.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the link to a tutor's page opens no new tab on a Ctrl or Cmd click."
+        },
+        "held-click design-system/src/flows/admin/tutors/AddTutorsModal.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the link to the tutor who has this email opens no new tab on a Ctrl or Cmd click."
+        },
+        "held-click design-system/src/flows/home/InboxPanel.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: an update opens no new tab on a Ctrl or Cmd click."
+        },
+        "held-click design-system/src/flows/shared/SaveAndExit.jsx": {
+          "count": 1,
+          "reason": "#4313: Save and exit becomes a Button."
+        },
+        "held-click design-system/src/storybook-docs/lib/inbox-demo.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the docs copy of the Inbox does what InboxPanel does."
+        },
+        "held-click design-system/src/storybook-docs/lib/multi-step-task.jsx": {
+          "count": 1,
+          "reason": "#4313: the docs copy of Save and exit becomes a Button with it."
+        },
+        "refilled-form design-system/src/flows/admin/tutors/TutorRecordPage.jsx": {
+          "count": 1,
+          "reason": "#4309: the form fills once per tutor."
+        },
+        "silent-failure design-system/src/components/ai/AiChat/AiChat.jsx": {
+          "count": 1,
+          "reason": "#4279: a failed reply says so where the reply would be."
+        },
+        "silent-failure design-system/src/flows/home/CertificateModal.jsx": {
+          "count": 1,
+          "reason": "#4312 rewrites what this copy says and announces; a copy that fails has to say so too."
+        },
+        "silent-failure design-system/src/flows/toolkit/session/StudentModal.jsx": {
+          "count": 1,
+          "reason": "#4287: a note sent as the pop-up closes says when it didn't save."
+        }
+      }
+    }
+  }
+}
