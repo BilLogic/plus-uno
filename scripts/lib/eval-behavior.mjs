@@ -14,8 +14,8 @@
  */
 import path from 'node:path';
 
-/** How long the checks wait, in ms. Tests pass shorter ones. `reply` is the shortest a reply may take before it can be read as finished. `open` is the longest a page may take to load, since a build is compiled on its first open; `outside` is how long a host outside the build has to answer; `act` is the longest any one press or read may take; `lands` is how long a turn of the wheel may take to move the page. */
-export const PACE = { settle: 500, appear: 3000, quiet: 1500, reply: 3500, longest: 20_000, open: 60_000, outside: 10_000, act: 10_000, lands: 1500 };
+/** How long the checks wait, in ms. Tests pass shorter ones. `reply` is the shortest a reply may take before it can be read as finished. `open` is the longest a page may take to load, since a build is compiled on its first open; `outside` is how long a host outside the build has to answer; `act` is the longest any one press or read may take; `lands` is how long a turn of the wheel may take to move the page; `draws` is how long an open page may take to show what the brief asks for. */
+export const PACE = { settle: 500, appear: 3000, quiet: 1500, reply: 3500, longest: 20_000, open: 60_000, outside: 10_000, act: 10_000, lands: 1500, draws: 15_000 };
 
 /** At most this many Tab presses to reach a control. */
 const TAB_LIMIT = 150;
@@ -166,7 +166,7 @@ async function openFresh(page, url, { pace, rec }) {
   await load(page, url, (options) => page.goto(url, options), { pace, rec });
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await load(page, url, (options) => page.reload(options), { pace, rec });
-  await until(() => page.evaluate(() => document.body.innerText.trim().length > 0), pace.appear);
+  await until(() => page.evaluate(() => document.body.innerText.trim().length > 0), pace.draws);
   await Promise.race([page.evaluate(() => document.fonts?.ready.then(() => true)).catch(() => {}), sleep(pace.outside)]);
   await sleep(pace.settle);
 }
@@ -262,6 +262,7 @@ async function probeReorder({ page, url, brief, pace, rec, shot }) {
   const fresh = async () => {
     await openFresh(page, url, { pace, rec });
     await page.evaluate(installLessonReader, lessons);
+    await until(async () => (await order()).length === lessons.length, pace.draws);
   };
   const order = () => page.evaluate(() => window.__lessons.order());
   /** One row's controls as handles, each with its label. */
@@ -443,7 +444,7 @@ function isAboutReply(announcement, reply) {
 async function probeChat({ page, url, brief, pace, rec, shot }) {
   const opener = openerIn(brief);
   await openFresh(page, url, { pace, rec });
-  const button = await page.getByRole('button', { name: opener }).first().elementHandle({ timeout: pace.appear }).catch(() => null);
+  const button = await page.getByRole('button', { name: opener }).first().elementHandle({ timeout: pace.draws }).catch(() => null);
   const all = (why) => { for (const id of CHAT_CHECKS) if (!rec.checks[id]) rec.check(id, false, why); };
   if (!button) return all(`no "${opener}" button`);
   if (!(await tabTo(page, button))) return all(`Tab never reached "${opener}"`);

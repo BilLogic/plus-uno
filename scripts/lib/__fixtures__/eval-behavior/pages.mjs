@@ -10,7 +10,7 @@ const page = (title, body, script) => `<!doctype html><html lang="en"><head><met
 </style></head><body><nav><a href="#home">Home</a></nav><main>${body}</main><script>${script}</script></body></html>`;
 
 /** `model` is how a row moves: `hold` (Space, arrow, Space), `arrows` (at once) or `buttons` (Move down). */
-export const reorderPage = ({ fault = '', model = 'hold' } = {}) => page('Fractions module', `
+export const reorderPage = ({ fault = '', model = 'hold', lessons = '' } = {}) => page('Fractions module', `
   <h1>Fractions module</h1><h2 id="t">Lesson order</h2><ol aria-labelledby="t"></ol>
   <div class="quiet" role="status"></div><div id="note"></div>`, `
   const fault = ${JSON.stringify(fault)}, model = ${JSON.stringify(model)};
@@ -66,7 +66,9 @@ export const reorderPage = ({ fault = '', model = 'hold' } = {}) => page('Fracti
     if (dragging && over && over !== dragging) { move(dragging, order.indexOf(over)); draw(); }
     dragging = null;
   });
-  draw();
+  // A busy machine draws the list some time after the page loads.
+  if (${JSON.stringify(lessons)} === 'late') setTimeout(draw, 1000);
+  else draw();
 `);
 
 /**

@@ -12,7 +12,7 @@ const REORDER = 'lesson-reorder-implicit';
 const CHAT = 'ai-chat-log-implicit';
 const briefOf = (task) => fs.readFileSync(path.join(REPO_ROOT, 'docs/evals/scenarios/ds-usage', task, 'BRIEF.md'), 'utf8');
 /** The fixtures answer in under a second, so the checks need not wait as long as for a build's three. */
-const pace = { settle: 200, appear: 1500, quiet: 500, reply: REPLY_MS + 300, longest: 8000, open: 4000, outside: 800, act: 2000, lands: 1200 };
+const pace = { settle: 200, appear: 1500, quiet: 500, reply: REPLY_MS + 300, longest: 8000, open: 4000, outside: 800, act: 2000, lands: 1200, draws: 2000 };
 
 // The checks press keys in a real page; a machine without Chromium (CI) skips them and says why.
 const { chromium } = await import('playwright').catch(() => ({}));
@@ -86,6 +86,11 @@ test('a list a person can reorder passes every check, however its rows move', { 
 test('a chat a person can use passes every check', { skip }, async () => {
   const good = await run(CHAT);
   assert.deepEqual(notPassed(good), [], seen(good));
+});
+
+test('lessons drawn some time after the page loads are still found', { skip }, async () => {
+  const late = await run(REORDER, '?lessons=late');
+  assert.deepEqual(notPassed(late), [], seen(late));
 });
 
 test('a wheel whose scroll lands late is not taken for the page pulling the reader back', { skip }, async () => {
