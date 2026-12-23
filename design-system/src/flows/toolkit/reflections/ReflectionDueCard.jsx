@@ -27,7 +27,8 @@ const OnTimeMeter = ({ written, of }) => (
             type="measurement"
             value={written}
             min={0}
-            max={of}
+            // With no sessions yet the range would be empty, and an empty range draws full.
+            max={of || 1}
             ariaLabel="Written within 24 hours"
             getValueLabel={(val) => `${val ?? 0} of ${of}`}
         />

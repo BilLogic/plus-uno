@@ -74,8 +74,9 @@ describe('Flows › Toolkit › Parts', () => {
         const meter = screen.getByRole('meter', { name: 'Written within 24 hours' });
         expect(meter).toHaveClass('plus-progressbar');
         expect(meter).toHaveAttribute('aria-valuenow', '0');
-        expect(meter).toHaveAttribute('aria-valuemax', '0');
+        expect(meter).toHaveAttribute('aria-valuemax', '1');
         expect(meter).toHaveAttribute('aria-valuetext', '0 of 0');
+        expect(meter.querySelector('.plus-progressbar-fill').style.width).toBe('0%');
     });
 
     it('renders Charts Part page and all anatomy selectors resolve', () => {

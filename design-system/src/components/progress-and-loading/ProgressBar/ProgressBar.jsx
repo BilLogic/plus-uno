@@ -64,7 +64,7 @@ const ProgressBar = ({
         return Array.from({ length: segments }, (_, index) => (
             <span
                 key={index}
-                className={`plus-progressbar-segment ${index < filledSegments ? 'plus-progressbar-segment--filled' : ''}`}
+                className={index < filledSegments ? 'plus-progressbar-segment plus-progressbar-segment--filled' : 'plus-progressbar-segment'}
                 aria-hidden="true"
             />
         ));

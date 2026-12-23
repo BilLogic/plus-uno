@@ -14125,6 +14125,15 @@
           "deprecated": null
         },
         {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Countable equal pieces (2 or more)",
+          "deprecated": null
+        },
+        {
           "name": "getValueLabel",
           "type": "func",
           "required": false,
@@ -14171,6 +14180,7 @@
         "Indeterminate",
         "JustStarted",
         "Measurement",
+        "Segments",
         "Interactive",
         "Rest",
         "Hovered",
@@ -14187,7 +14197,9 @@
         "--ds-motion-loop",
         "--ds-motion-loop-duration",
         "--ds-motion-spatial-fast-duration",
+        "--inline-sm",
         "--plus-progressbar-fill-color",
+        "--plus-progressbar-track-color",
         "--progress-bar-height",
         "--radius-full"
       ],

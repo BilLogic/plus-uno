@@ -878,7 +878,7 @@ describe('HomePageBody', () => {
             expect(screen.getByText('9 left before you can sign up for sessions')).toBeInTheDocument();
             expect(screen.getByText('Onboarding modules')).toBeInTheDocument();
             expect(screen.getByText('4 of 10 done')).toBeInTheDocument();
-            const moduleBar = screen.getByRole('progressbar', { name: 'Onboarding modules: 4 of 10 done' });
+            const moduleBar = screen.getByRole('progressbar', { name: 'Onboarding modules' });
             expect(moduleBar).toHaveClass('plus-progressbar');
             expect(moduleBar).toHaveAttribute('aria-valuenow', '4');
             expect(moduleBar).toHaveAttribute('aria-valuemax', '10');
@@ -889,7 +889,7 @@ describe('HomePageBody', () => {
             expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument();
             expect(screen.getByText('Assigned lessons')).toBeInTheDocument();
             expect(screen.getByText('2 of 5 done')).toBeInTheDocument();
-            const lessonBar = screen.getByRole('progressbar', { name: 'Assigned lessons: 2 of 5 done' });
+            const lessonBar = screen.getByRole('progressbar', { name: 'Assigned lessons' });
             expect(lessonBar).toHaveClass('plus-progressbar');
             expect(lessonBar).toHaveAttribute('aria-valuenow', '2');
             expect(lessonBar).toHaveAttribute('aria-valuemax', '5');

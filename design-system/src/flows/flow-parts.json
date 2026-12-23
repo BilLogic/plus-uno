@@ -885,7 +885,8 @@
       "storyFile": "design-system/src/screens/toolkit/reflections/ReflectionDueCard.stories.jsx",
       "builtFrom": {
         "components": [
-          "Button"
+          "Button",
+          "ProgressBar"
         ],
         "containers": [
           "Card"

@@ -344,7 +344,7 @@ export const HomePageBody = ({
                                         value={newTodo.modules.completed}
                                         max={newTodo.modules.total}
                                         segments={newTodo.modules.total > 1 ? newTodo.modules.total : undefined}
-                                        ariaLabel={`${newTodo.modules.title}: ${newTodo.modules.completed} of ${newTodo.modules.total} done`}
+                                        ariaLabel={newTodo.modules.title}
                                         getValueLabel={(value, details) => `${value} of ${details.max} done`}
                                     />
                                     <Card surface="sunken" gap="md">
@@ -373,7 +373,7 @@ export const HomePageBody = ({
                                         value={newTodo.lessons.completed}
                                         max={newTodo.lessons.total}
                                         segments={newTodo.lessons.total > 1 ? newTodo.lessons.total : undefined}
-                                        ariaLabel={`${newTodo.lessons.title}: ${newTodo.lessons.completed} of ${newTodo.lessons.total} done`}
+                                        ariaLabel={newTodo.lessons.title}
                                         getValueLabel={(value, details) => `${value} of ${details.max} done`}
                                     />
                                     <Card surface="sunken" gap="md">
