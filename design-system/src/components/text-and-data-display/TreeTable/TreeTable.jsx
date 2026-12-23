@@ -159,7 +159,9 @@ const TreeTable = ({
     const onRowClick = (row) => (event) => {
         api.roving.remember(String(row.item.id));
         if (!shouldExpandOnClick || !row.isParent) return;
-        if (event.target.closest(CONTROL)) return;
+        // Clipped text is a button for the keyboard only: a pointer press on it still expands the row.
+        const control = event.target.closest(CONTROL);
+        if (control && !control.matches('[data-toggletip="in-place"]')) return;
         api.toggle(String(row.item.id), event.nativeEvent);
     };
 

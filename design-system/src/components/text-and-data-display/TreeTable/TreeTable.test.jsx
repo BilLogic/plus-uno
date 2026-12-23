@@ -121,6 +121,13 @@ describe('TreeTable', () => {
         expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'true');
     });
 
+    it('expands on a press on clipped text, which is a button for the keyboard only', () => {
+        const clipped = [{ ...items[0], cells: [items[0].cells[0], { content: <span role="button" tabIndex={0} data-toggletip="in-place">School</span> }, items[0].cells[2]] }, items[1]];
+        render(<TreeTable head={head} items={clipped} shouldExpandOnClick />);
+        fireEvent.click(screen.getByRole('button', { name: 'School' }), { detail: 1 });
+        expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'true');
+    });
+
     it('reports expansion and can be controlled', () => {
         const onExpandedChange = vi.fn();
         render(<TreeTable head={head} items={items} expanded={[]} onExpandedChange={onExpandedChange} />);

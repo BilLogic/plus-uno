@@ -101,18 +101,14 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
                     // A level lists a parent, so it is a link. One given no href is plain text, never marked as the current page.
                     const isPlain = !item.href;
                     return isPlain ? (
-                        <ClippedTooltip key={index} text={item.text}>
-                            {({ measureRef, truncated }) => (
-                                <li
-                                    ref={measureRef}
-                                    tabIndex={truncated ? 0 : undefined}
-                                    id={isLast && id ? id : undefined}
-                                    className="plus-breadcrumb-item plus-breadcrumb-plain"
-                                >
-                                    {item.text}
-                                </li>
-                            )}
-                        </ClippedTooltip>
+                        // The text, not the list item, takes the tip, so the list keeps its items.
+                        <li key={index} id={isLast && id ? id : undefined} className="plus-breadcrumb-item plus-breadcrumb-plain">
+                            <ClippedTooltip text={item.text} plainText>
+                                {({ measureRef }) => (
+                                    <span ref={measureRef} className="plus-breadcrumb-text">{item.text}</span>
+                                )}
+                            </ClippedTooltip>
+                        </li>
                     ) : (
                         <li key={index} id={isLast && id ? id : undefined} className="plus-breadcrumb-item plus-breadcrumb-link">
                             <ClippedTooltip text={item.text}>
