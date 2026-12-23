@@ -879,7 +879,7 @@ export const CallOffSent = {
         await callOffMonday(canvasElement);
         await expect(args.onCallOff).toHaveBeenLastCalledWith(
             expect.objectContaining({ school: 'Westview K-8', date: 'Mon, Nov 23' }),
-            { mode: 'calloff', reason: 'illness', late: false },
+            { mode: 'calloff', reason: 'illness', late: false, sentAt: new Date('2026-11-19T13:48:00') },
         );
         await expect(await flagOf(canvas, 'Call-off approved')).toHaveTextContent('Sam R. is told.');
         const monday = rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
@@ -1467,13 +1467,13 @@ const drawnText = (tag) => [...tag.querySelector('.plus-status__label').childNod
  * with its hour, and names the status in full. `drawn` is the words each
  * status shows.
  */
-const expectStatusesWhole = async (canvasElement, drawn) => {
+const expectStatusesWhole = async (canvasElement, drawn, supervisor = 'Sam R.') => {
     await expectBlocksWhole(canvasElement, 23);
     // An hour's block that is not called off, for the height to match.
     const { height } = canvasElement.querySelector('[data-block-kind="mine"]').getBoundingClientRect();
     const tags = [...canvasElement.querySelectorAll('[data-block-kind] .plus-status')];
     await expect(tags.map((tag) => tag.textContent).sort()).toEqual([
-        'Called off · Auto', 'Called off · Excused', 'Called off · Unexcused', 'Called off · Unexcused', 'Pending · Sam R.',
+        'Called off · Auto', 'Called off · Excused', 'Called off · Unexcused', 'Called off · Unexcused', `Pending · ${supervisor}`,
     ]);
     await waitFor(() => expect(tags.map(drawnText).sort()).toEqual(drawn));
     tags.forEach((tag) => {
@@ -1487,6 +1487,31 @@ const expectStatusesWhole = async (canvasElement, drawn) => {
         const label = tag.querySelector('.plus-status__label');
         expect(label.scrollWidth, `${tag.textContent}: whole`).toBeLessThanOrEqual(label.clientWidth);
     });
+};
+
+/** The tag whose full status is `text`, by the element that holds its tip. */
+const calledOffTag = (canvasElement, text) => [...canvasElement.querySelectorAll('[data-block-kind] .plus-status')]
+    .find((tag) => tag.textContent === text).closest('[tabindex="0"]');
+
+/** The tip a tag shows on hover and on focus, and what a screen reader hears after its name: `heard`, with the status said once. */
+const expectTip = async (canvasElement, text, { shown, heard }) => {
+    const tag = calledOffTag(canvasElement, text);
+    const tips = () => [...canvasElement.ownerDocument.querySelectorAll('[role="tooltip"]')].map((tip) => tip.textContent);
+    tag.scrollIntoView({ block: 'center' });
+    await expect(tag).toHaveAccessibleDescription(heard);
+    // By mouse, then by Tab from the school's name before it.
+    const tabTo = async () => {
+        tag.closest('[data-block-kind]').querySelector('.plus-week-block__school').focus();
+        await userEvent.tab();
+        await expect(tag).toHaveFocus();
+    };
+    for (const [open, close] of [[() => userEvent.hover(tag), () => userEvent.unhover(tag)], [tabTo, () => tag.blur()]]) {
+        await open();
+        await waitFor(() => expect(tips()).toEqual([shown]));
+        await expect(tag).not.toHaveAccessibleDescription(expect.stringContaining(text));
+        await close();
+        await waitFor(() => expect(tips()).toEqual([]));
+    }
 };
 
 const SHORT_STATUSES = ['Called off · Auto', 'Excused', 'Pending · Sam R.', 'Unexcused', 'Unexcused'];
@@ -1509,7 +1534,26 @@ export const TestCalledOffFitsAt1024 = {
     ...AT_1024,
     name: 'Test: called-off blocks read whole at 1024',
     args: CALLED_OFF_WEEK,
-    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement, SHORT_STATUSES),
+    play: async ({ canvasElement }) => {
+        await expectStatusesWhole(canvasElement, SHORT_STATUSES);
+        const excused = 'Sam R. recorded it as Excused Mon Dec 14, 7:00 AM.';
+        await expectTip(canvasElement, 'Called off · Excused', { shown: `Called off · Excused. ${excused}`, heard: excused });
+        // Whole, the tag says it all, so its tip starts with what more there is.
+        const auto = 'Sent Thu Dec 10, 8:00 AM. More than 12 hours out, so it is approved automatically. Sam R. is told.';
+        await expectTip(canvasElement, 'Called off · Auto', { shown: auto, heard: auto });
+    },
+};
+
+/** A supervisor's longer name doesn't fit beside Pending: the tag says Pending, and its name and tip say whose. */
+export const TestLongSupervisorNameFits = {
+    ...AT_1024,
+    name: 'Test: Pending with a long supervisor name fits at 1024',
+    args: { ...CALLED_OFF_WEEK, supervisor: 'Alexandra M.' },
+    play: async ({ canvasElement }) => {
+        await expectStatusesWhole(canvasElement, ['Called off · Auto', 'Excused', 'Pending', 'Unexcused', 'Unexcused'], 'Alexandra M.');
+        const heard = 'Sent Mon Dec 14, 6:00 AM. Under 12 hours: Alexandra M. records Excused or Unexcused. It stays open, with reminders to Alexandra M., until then.';
+        await expectTip(canvasElement, 'Pending · Alexandra M.', { shown: `Pending · Alexandra M. ${heard}`, heard });
+    },
 };
 
 /** The same on a 768 screen, under a time that wraps. */
@@ -1637,6 +1681,7 @@ export const TestCalendarSyncCloses = {
 const WESTVIEW_TUESDAYS = 'westview-k-8-adeyemi-tuesdays';
 const LINCOLN_FRI_20 = 'lincoln-middle-park-nov-20';
 const OKAFOR_MON_23 = 'westview-k-8-okafor-nov-23';
+const HADDAD_WED_25 = 'roosevelt-middle-haddad-nov-25';
 
 /** Sessions as a host holds it: `host.refresh` hands over new lists and `host.hold` new call-offs, as when someone else changes them. */
 const LivePage = ({ host, state, callOffs: firstCallOffs, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, ...args }) => {
@@ -1985,7 +2030,30 @@ export const TestNewTagTip = calendarStory({
         const box = tag.getBoundingClientRect();
         const under = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
         await expect(tag.contains(under), 'the pointer meets the tag, not the block').toBe(true);
+        await userEvent.hover(under);
+        await waitFor(() => expect(canvasElement.ownerDocument.querySelector('[role="tooltip"]')).toHaveTextContent('You signed up for Tuesdays'));
         await userEvent.click(under);
         await expect(args.onOpenSession).not.toHaveBeenCalled();
+    },
+});
+
+/** A withdrawn call-off the host still holds stays gone when the tutor sends a new one: the row reads the new one. */
+export const TestNewCallOffOverWithdrawn = liveStory({
+    name: 'Test: a new call-off shows over one withdrawn and not yet cleared',
+    args: { now: '2026-11-24T22:30:00', range: 'next', callOffs: { [HADDAD_WED_25]: callOffAt('2026-11-20T09:00:00') } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const more = 'More actions, Roosevelt Middle, Wed, Nov 25';
+        const wednesday = () => rowFor(canvas, 'Your sessions', 'Wed, Nov 25');
+        await userEvent.click(await canvas.findByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
+        await pickFromMenu(canvasElement, 'Withdraw call-off', more);
+        await waitFor(() => expect(wednesday()).toHaveTextContent('Fill-in'));
+        await pickFromMenu(canvasElement, 'Ask for a swap', more);
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await chooseIllness(canvasElement, dialog);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Ask for a swap' }));
+        await noModal(canvasElement);
+        await canvas.findByRole('table', { name: 'Your sessions' });
+        await expect(wednesday()).toHaveTextContent('Pending · Sam R.');
     },
 });

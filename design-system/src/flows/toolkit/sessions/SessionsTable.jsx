@@ -501,7 +501,8 @@ const NO_EARLIER = { label: '', rows: [] };
  * earlier sessions under an Earlier band row. The Calendar shows one week,
  * Monday to Friday, with Today, Previous week and Next week. A called-off
  * session shows the same status in both, and its block goes quiet with its
- * time struck out.
+ * time struck out; a narrow column shows only the last word of a decision, or
+ * Pending.
  */
 const SessionsTable = ({
     open = [],

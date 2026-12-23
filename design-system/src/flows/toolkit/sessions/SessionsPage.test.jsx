@@ -1504,7 +1504,7 @@ describe('Call off a session', () => {
 
         expect(onCallOff).toHaveBeenCalledWith(
             expect.objectContaining({ school: 'Westview K-8', date: 'Mon, Nov 23' }),
-            { mode: 'calloff', reason: 'illness', late: false },
+            { mode: 'calloff', reason: 'illness', late: false, sentAt: new Date(NOW) },
         );
         const flag = flagOf('Call-off approved');
         expect(flag).toHaveTextContent('Sam R. is told.');
@@ -1526,7 +1526,7 @@ describe('Call off a session', () => {
         const onCallOff = vi.fn();
         render(<SessionsPageBody now={NOW} range="next" onCallOff={onCallOff} />);
         await callOffMonday(user, 'Ask for a swap');
-        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }), { mode: 'swap', reason: 'illness', late: false });
+        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }), { mode: 'swap', reason: 'illness', late: false, sentAt: new Date(NOW) });
         expect(flagOf('Call-off approved')).toBeInTheDocument();
         expect(within(monRow()).getByText('Called off · Auto')).toBeInTheDocument();
     });
@@ -1630,7 +1630,7 @@ describe('Call off a session', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Ask for a swap' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { mode: 'swap', reason: 'illness', late: true });
+        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { mode: 'swap', reason: 'illness', late: true, sentAt: new Date('2026-11-24T22:30:00') });
         expect(flagOf('Call-off sent to Sam R.')).toHaveTextContent('You hear back in Slack.');
         const row = rowFor(schedule(), 'Wed, Nov 25');
         expect(tagOf(row, 'Pending · Sam R.')).toHaveClass('plus-status--warning');
@@ -2062,6 +2062,28 @@ describe('useSessionsSession, when the lists refresh', () => {
 
     it('takes a call-off the host cleared to null as none', () => {
         const hook = open(start, { [fillIn.id]: null });
+        expect(hook.result.current.callOffs).toEqual({});
+    });
+    it('knows a late record as the withdrawn one, by the time the host was given', () => {
+        const onCallOff = vi.fn();
+        const hook = open(start, {}, { onCallOff });
+        const row = start.mine.next[0].rows[0];
+        act(() => { hook.result.current.callOff(row, { mode: 'calloff', reason: 'illness', at: '2026-11-19T13:48:00' }); });
+        const { mode, reason, sentAt } = onCallOff.mock.calls[0][1];
+        act(() => { hook.result.current.withdraw(row); });
+        // Saved as JSON, as a host would, and heard back late.
+        hook.rerender({ data: start, callOffs: { [row.id]: JSON.parse(JSON.stringify({ mode, reason, sentAt })) } });
+        expect(hook.result.current.callOffs).toEqual({});
+    });
+
+    it('keeps each withdrawn record hidden while the host still holds it', () => {
+        const row = start.mine.next[0].rows[0];
+        const first = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T09:00:00' };
+        const hook = open(start, { [row.id]: first });
+        act(() => { hook.result.current.withdraw(row); });
+        act(() => { hook.result.current.callOff(row, { mode: 'swap', reason: 'illness', at: '2026-11-23T08:00:00' }); });
+        expect(hook.result.current.callOffs[row.id]).toMatchObject({ mode: 'swap' });
+        act(() => { hook.result.current.withdraw(row); });
         expect(hook.result.current.callOffs).toEqual({});
     });
 });

@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, IconButton, StatusTag, Tooltip } from '@/components';
@@ -79,18 +79,26 @@ const BlockButton = ({ id, action, ...buttonProps }) => {
 };
 
 /**
- * A called-off block's status, on one line. A decision that doesn't fit shows
- * as its last word, "Excused" or "Unexcused"; the words before it stay for a
- * screen reader. Measured, since the room depends on the page around it.
+ * A called-off block's status, on one line. One that doesn't fit shows as its
+ * one word (`short`: Excused, Unexcused or Pending). The other words stay for
+ * a screen reader, and the tip then starts with the whole status. Measured,
+ * since the room depends on the page around it.
  */
 const CallOffStatus = ({ id, status: { text, short, tip, appearance } }) => {
     const box = useRef(null);
-    const before = useRef(null);
+    const [isShort, setIsShort] = useState(false);
     useLayoutEffect(() => {
-        if (!short) return undefined;
+        if (!short) {
+            setIsShort(false);
+            return undefined;
+        }
         const measure = () => {
-            before.current.classList.remove('visually-hidden');
-            before.current.classList.toggle('visually-hidden', box.current.scrollWidth > box.current.clientWidth);
+            const rest = [...box.current.querySelectorAll('[data-rest]')];
+            // Measured with every word showing, then set back before anything paints.
+            rest.forEach((words) => words.classList.remove('visually-hidden'));
+            const overflows = box.current.scrollWidth > box.current.clientWidth;
+            rest.forEach((words) => words.classList.toggle('visually-hidden', overflows));
+            setIsShort(overflows);
         };
         measure();
         // The block, not the tag: the tag's own width changes with its words.
@@ -102,10 +110,17 @@ const CallOffStatus = ({ id, status: { text, short, tip, appearance } }) => {
             document.fonts?.removeEventListener('loadingdone', measure);
         };
     }, [short, text]);
+    const [before, after] = short ? text.split(short).map((words) => words.trim()) : [];
     return (
         <span ref={box} className="plus-week-block__tag">
-            <TipTag id={id} tip={tip} appearance={appearance}>
-                {short ? <><span ref={before}>{text.slice(0, -short.length).trim()}</span>{` ${short}`}</> : text}
+            <TipTag id={id} tip={tip} status={isShort ? text : undefined} appearance={appearance}>
+                {short ? (
+                    <>
+                        {before ? <><span data-rest>{before}</span>{' '}</> : null}
+                        {short}
+                        {after ? <>{' '}<span data-rest>{after}</span></> : null}
+                    </>
+                ) : text}
             </TipTag>
         </span>
     );

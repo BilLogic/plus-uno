@@ -307,7 +307,7 @@ const SessionsPageContent = ({
         focusAfterRender.current = () => {
             const schedule = byTestId(TABLE_OF.all);
             const first = [...(schedule?.querySelectorAll('[data-block-kind="new"]') ?? [])]
-                .find((block) => block.dataset.rowId.startsWith(flag.session.id));
+                .find((block) => block.dataset.rowId === flag.session.id || block.dataset.rowId.startsWith(`${flag.session.id}-`));
             return focusFirst(first?.querySelector('button'), openTitle());
         };
     };
@@ -506,7 +506,7 @@ SessionsPageBody.propTypes = {
     onSlotFilled: PropTypes.func,
     /** Add to calendar on a taken or signed-up Flag: called with the fill-in or slot. The page opens Calendar sync itself, and the Flag stays. */
     onAddToCalendar: PropTypes.func,
-    /** A call-off sent from its Modal: called with the session and `{ mode, reason, late }`, where `mode` is `calloff` or `swap` and `late` says it is under 12 hours before the session. The page shows the result itself. */
+    /** A call-off sent from its Modal: called with the session and `{ mode, reason, late, sentAt }`, where `mode` is `calloff` or `swap`, `late` says it is under 12 hours before the session and `sentAt`, a Date, is when it was sent. Save it under that `sentAt` in `callOffs`: after a Withdraw, a late record with the same time is known as the one taken back. The page shows the result itself. */
     onCallOff: PropTypes.func,
     /** Withdraw call-off in a row's More actions: called with the session. The page restores the row itself. */
     onWithdrawCallOff: PropTypes.func,

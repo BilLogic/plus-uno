@@ -114,8 +114,9 @@ const neighborOf = (rows, row) => {
  *   `mode`) for one of the tutor's sessions at `at`, the page's "now". Under
  *   12 hours before the session it is late and goes to the supervisor;
  *   otherwise it is approved at once. Its own Flag goes on top of the stack,
- *   and `onCallOff` hears it with `{ mode, reason, late }`. Returns the Flag's
- *   id and whether it was late.
+ *   and `onCallOff` hears it with `{ mode, reason, late, sentAt }`, `sentAt` a
+ *   Date the host keeps on its record. Returns the Flag's id and whether it
+ *   was late.
  * - `withdraw(row)`: takes a call-off back, and its Flag with it; the row
  *   reads as before. `onWithdrawCallOff` hears it.
  * - `earlier` is the Earlier group with each session reflected this visit
@@ -143,7 +144,7 @@ export const useSessionsSession = (data, {
     // The rows taken and signed up for, as they were when pressed: a refreshed list may no longer hold them.
     const [takenRows, setTakenRows] = useState([]);
     // This visit's call-offs, kept apart from the host's so its later records still show: sent, by session id, and
-    // withdrawn, the record taken back (`undone` when its take was undone).
+    // withdrawn, the records taken back (`undone` when its take was undone).
     const [sent, setSent] = useState({});
     const [withdrawn, setWithdrawn] = useState({});
     // The Flag each call-off sent this visit left, by session id, so Withdraw or Undo takes it away.
@@ -187,10 +188,8 @@ export const useSessionsSession = (data, {
         ...data.earlier,
         rows: data.earlier.rows.map((row) => (reflected.includes(row.id) ? { ...row, reflection: 'reflected' } : row)),
     };
-    const isWithdrawn = (id, record) => {
-        const was = withdrawn[id];
-        return Boolean(was) && sameMoment(record.sentAt, was.sentAt) && (was.undone || !record.decision || sameDecision(record.decision, was.decision));
-    };
+    const isWithdrawn = (id, record) => (withdrawn[id] ?? []).some((was) => sameMoment(record.sentAt, was.sentAt)
+        && (was.undone || !record.decision || sameDecision(record.decision, was.decision)));
     // A host may clear a call-off to null.
     const callOffs = {
         ...sent,
@@ -204,7 +203,7 @@ export const useSessionsSession = (data, {
         const flagId = callOffFlags.current[id];
         delete callOffFlags.current[id];
         setSent((all) => Object.fromEntries(Object.entries(all).filter(([other]) => other !== id)));
-        if (callOffs[id]) setWithdrawn((was) => ({ ...was, [id]: { ...callOffs[id], undone } }));
+        if (callOffs[id]) setWithdrawn((was) => ({ ...was, [id]: [...(was[id] ?? []), { ...callOffs[id], undone }] }));
         if (flagId) queue.dismiss(flagId);
     };
 
@@ -266,12 +265,14 @@ export const useSessionsSession = (data, {
 
     const callOff = (row, { mode, reason, at }) => {
         const late = isLate(row, at);
-        onCallOff?.(row, { mode, reason, late });
+        const sentAt = toDate(at);
+        onCallOff?.(row, { mode, reason, late, sentAt });
         seq.current += 1;
         const id = `call-off-${row.id}-${seq.current}`;
         callOffFlags.current[row.id] = id;
-        setSent((all) => ({ ...all, [row.id]: { mode, reason, sentAt: toDate(at) } }));
-        setWithdrawn((was) => Object.fromEntries(Object.entries(was).filter(([id]) => id !== row.id)));
+        setSent((all) => ({ ...all, [row.id]: { mode, reason, sentAt } }));
+        // Only a record of this very moment is this new one; the others stay taken back while the host still holds them.
+        setWithdrawn((was) => ({ ...was, [row.id]: (was[row.id] ?? []).filter((record) => !sameMoment(record.sentAt, sentAt)) }));
         queue.push({ id, result: late ? 'calledOffLate' : 'calledOff', session: row, supervisor });
         return { id, late };
     };
