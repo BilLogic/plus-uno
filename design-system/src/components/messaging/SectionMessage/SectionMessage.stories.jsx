@@ -327,12 +327,19 @@ LeadingIcon.play = async ({ canvasElement }) => {
         await expect(px(getComputedStyle(icon).fontSize), `${id} icon size`).toBe(16);
         const box = icon.getBoundingClientRect();
         await expect(Math.round(box.width), `${id} icon box is 16 wide, the column's width`).toBe(16);
+        await expect(getComputedStyle(icon).fontWeight, `${id} icon is a filled shape`).toBe('900');
         await expect(Math.round(box.width), `${id} icon fills its column exactly`)
             .toBe(Math.round(icon.parentElement.getBoundingClientRect().width));
         await expect(icon.closest('[aria-hidden="true"]'), `${id} icon is decorative`).not.toBeNull();
 
         // The icon comes before the message, the × after it.
         const title = within(message).getByText('Session update');
+        for (const dir of ['ltr', 'rtl']) {
+            message.dir = dir;
+            const [start, end] = [icon, title].map((el) => el.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+            await expect(Math.round(end.left - start.right), `${id}: icon is 8 from the text, ${dir}`).toBe(8);
+        }
+        message.removeAttribute('dir');
         await expect(icon.getBoundingClientRect().right, `${id}: icon leads the text`).toBeLessThanOrEqual(title.getBoundingClientRect().left);
         await expectOnFirstLine(id, icon, title);
     }

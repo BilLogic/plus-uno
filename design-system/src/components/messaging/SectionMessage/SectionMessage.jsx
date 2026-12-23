@@ -5,7 +5,7 @@ import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import CloseButton from '@/components/buttons/CloseButton';
 import { headingTag } from '@/lib/headingLevel';
-import { messageIcon } from '../messageAppearance';
+import { MESSAGE_ICON_STYLE, messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';
 import './SectionMessage.scss';
 
@@ -115,7 +115,7 @@ const SectionMessage = ({
                 <div className="plus-section-message-leading" aria-hidden="true">
                     {strut}
                     {typeof visual === 'string'
-                        ? <Icon name={visual} className="plus-section-message-leading-icon" />
+                        ? <Icon name={visual} iconStyle={icon === true ? MESSAGE_ICON_STYLE : undefined} className="plus-section-message-leading-icon" />
                         : <span className="plus-section-message-leading-icon">{visual}</span>}
                 </div>
             )}
