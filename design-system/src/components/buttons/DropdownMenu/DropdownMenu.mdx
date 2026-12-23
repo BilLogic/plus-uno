@@ -179,7 +179,7 @@ Use `DropdownMenu` for a trigger that opens a menu of actions or navigation link
 
 ### Menu items
 
-Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open="true"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `Section` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `Section` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between enabled rows and wrap at the ends, and typing the start of a label jumps to that row. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40). A `MenuGroup` is one tab stop: Tab lands on the row focused last, and Up, Down, Home and End move between enabled rows. A `CustomItem` that holds one control, such as a checkbox, gives that control the focus.
+Dropdown menu exports six row parts: `DropdownMenuSection` (called a section below), `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open="true"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `DropdownMenuSection` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `DropdownMenuSection` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between rows and wrap at the ends, and typing the start of a label jumps to that row. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40). A `MenuGroup` is one tab stop: Tab lands on the row focused last, and Up, Down, Home and End move between enabled rows. A `CustomItem` that holds one control, such as a checkbox, gives that control the focus.
 
 <ComponentExample of={MenuItemStories.ButtonAndLinkItems} title="Sections, buttons and links" description={<>A group of button and link items, with a titled section and a separator.</>} />
 
@@ -187,13 +187,9 @@ Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `Custo
 
 ### Menubar
 
-`Menubar` puts several dropdown menus in one row with a single tab stop. Left and Right move between the triggers, Down opens a menu, and Right while one is open opens the next. It needs a `label`, such as "Session menus".
+`Menubar` puts several menus in one row with a single tab stop. Left and Right move between the triggers, Down opens a menu, and Right while one is open opens the next. It needs a `label`, such as "Session menus".
 
 <ComponentExample of={DropdownMenuStories.Menubar} title="Menubar" description={<>Three menus in one bar.</>} />
-
-### Agents
-
-An agent can read the menu's name and whether it is open, open it, and read which rows are ticked or selected, and choose a row.
 
 ### States
 
@@ -208,7 +204,7 @@ An agent can read the menu's name and whether it is open, open it, and read whic
 <tr><td>Focused trigger</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
 <tr><td>Disabled row</td><td>Text takes <code>--ds-text-disabled</code>; the row cannot be picked. Its description keeps <code>--ds-text-subtle</code>, so the reason stays readable.</td></tr>
 <tr><td>Loading</td><td>One "Loading options" row with a 16 spinner replaces the rows, in <code>--ds-text-subtle</code>.</td></tr>
-<tr><td>Load failed</td><td>A "Couldn't load options" row with a Section message icon, then a Retry row.</td></tr>
+<tr><td>Load failed</td><td>A "Couldn't load options" row with a danger icon, then a Retry row.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -284,7 +280,7 @@ Verb-first labels read as actions. All caps and noun-only labels slow scanning.
 
 ### Keep item labels short and distinct.
 
-One or two words each. Long, near-identical labels make the choice harder and wrap.
+One or two words each. Long, near-identical labels make the choice harder and end in an ellipsis.
 
 <DoDontPair
     doExample={<ShortLabelsDo />}
@@ -328,7 +324,7 @@ The Tooltip is on only while the label is clipped, and the item keeps its row he
 
 - **The trigger announces the menu.** Its trigger carries `aria-haspopup="menu"` and an `aria-expanded` that tracks the open state.
 - **Arrow keys move between rows**, Enter and Space pick the row at the cursor, and Escape closes the menu and returns focus to the trigger.
-- **Disabled rows.** Arrow keys skip disabled rows (`aria-disabled`), which cannot be picked and carry no tooltip; put the reason in `description`. Menu rows are not tab stops. Disable a row only for something the person can fix on the same screen: leave an action enabled and explain on press when it is merely not ready, and leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+- **Disabled rows.** Arrow keys still reach a disabled row, so a screen reader reads it and its reason. Enter does nothing on it, and it carries no tooltip; put the reason in `description`. A `MenuGroup` outside a menu skips its disabled rows. Menu rows are not tab stops. Disable a row only for something the person can fix on the same screen: leave an action enabled and explain on press when it is merely not ready, and leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 </div>
 

@@ -33,7 +33,7 @@ the first and last page, with an ellipsis for each gap. The row keeps its length
 on every page, so Previous and Next hold their places and people can press
 either one repeatedly.
 
-Below 768 the row shows Previous, "Page 1 of 10" and Next instead of the numbers, so it fits a phone.
+Below 768 the row shows Previous, "Page 1 of 10" and Next instead of the numbers, so it fits a phone. Both `navigator` values show the words there.
 
 ## Motion
 
@@ -109,6 +109,8 @@ Don't: Only some of the numbers, with no total.
   Space press it, and none follows a link.
 - **Focus stays put.** A pressed page, Previous or Next keeps focus while the
   numbers move around it.
+- **Below 768 the new page is announced.** Pressing Previous or Next says "Page 2
+  of 10", since no numbered button is there to read.
 - **A disabled Navigator stays reachable.** At the first or last page the
   Previous or Next control keeps its tab stop and carries `aria-disabled="true"`;
   activating it does nothing. It is announced as unavailable rather than
@@ -119,7 +121,6 @@ Don't: Only some of the numbers, with no total.
   shareable, render your own anchors with real URLs.
 - **Focus is a ring inside the segment** (`--focus-ring-width`), and the current page keeps an
   outline in forced-colors mode.
-- **Agents.** Reads `page` and moves with `setPage`, `next`, `previous`, `first` and `last`.
 
 ## Related
 
@@ -130,7 +131,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Side
 
 ## Parts
 
-1. **Navigator.** Previous and Next, as a caret alone (named by its label) or as the label text.
+1. **Navigator.** Previous and Next, as a caret alone (named by its label) or as the label text. Below 768 it is always the label text.
 2. **Page.** A numbered button; the current one is selected.
 3. **Gap.** An ellipsis where the row skips pages; hidden from assistive technology.
 4. **Pill.** One bordered, fully rounded row holding every segment, divided by a hairline.

@@ -49,9 +49,9 @@ A rich text editor lets a person write text with formatting such as emphasis, li
 
 <ComponentExample of={RichTextEditorStories.Empty} title="Default" description="The default toolbar over an empty writing area with a placeholder." />
 
-<ComponentExample of={RichTextEditorStories.FullToolbar} title="Full" description="`toolbarPreset` set to `full` shows every formatting button, in the same flat toolbar as the compact preset." />
+<ComponentExample of={RichTextEditorStories.FullToolbar} title="Full" description={<><code>toolbarPreset</code> set to <code>full</code> shows every formatting button, in the same flat toolbar as the compact preset.</>} />
 
-<ComponentExample of={RichTextEditorStories.Compact} title="Compact spacing" description="`spacing` set to `compact` tightens the writing area's padding and minimum height." />
+<ComponentExample of={RichTextEditorStories.Compact} title="Compact spacing" description={<><code>spacing</code> set to <code>compact</code> tightens the writing area's padding.</>} />
 
 </div>
 
@@ -122,7 +122,7 @@ Use `RichTextEditor` when formatting such as emphasis, lists or links is part of
 
 1. **Label.** Text above the box that names it.
 2. **Box.** One edge around the toolbar and the writing area together.
-3. **Toolbar.** Flat formatting buttons along the top of the box: block style, bold, italic, underline, lists, link and more. A keyline separates it from the writing area.
+3. **Toolbar.** Flat formatting buttons along the top of the box. `compact` has a block style menu, bold, italic, underline, link and a bulleted list; `full` has a heading button in place of the menu and adds strikethrough, numbered lists, images, code, quotes, alignment and undo. A keyline separates it from the writing area.
 4. **Writing area.** The editable region, with a placeholder at the start of its first line while it is empty.
 
 ### States
@@ -154,7 +154,7 @@ Use `RichTextEditor` when formatting such as emphasis, lists or links is part of
 <tr><td>Toolbar</td><td>Subtle icon buttons; gap <code>--stack-lg</code> between clusters, <code>--stack-sm</code> inside one; padding <code>--pad-x-xs</code>; keyline <code>--ds-border</code>.</td></tr>
 <tr><td>Writing area</td><td>Body default in <code>--ds-text</code>; padding <code>--pad-y-lg</code> and <code>--pad-x-md</code>; minimum height <code>--field-min-height-lg</code> (120).</td></tr>
 <tr><td>Placeholder</td><td><code>--ds-text-subtlest</code>.</td></tr>
-<tr><td>Maximum width</td><td><code>--rich-text-editor-max-width</code> unless <code>fullWidth</code> is set.</td></tr>
+<tr><td>Maximum width</td><td><code>--rich-text-editor-max-width</code>; none with the full toolbar.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px.</td></tr>
 </tbody>
 </DocsTable>
@@ -189,7 +189,7 @@ Long-form writing needs the full set of tools.
 
 ### Use read-only for content people read.
 
-Set `readOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `disabled` for an editor that is unavailable; it steps down and leaves the tab order.
+Set `readOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `disabled` for an editor that is unavailable; it takes the disabled colors and leaves the tab order.
 
 ### Use the placeholder for a hint.
 
@@ -259,11 +259,10 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 ## Accessibility
 
 - **The editable region announces itself as a multi-line textbox.** `role="textbox"` with `aria-multiline`, and `aria-readonly` while it is read-only and `aria-disabled` while it is disabled.
-- **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` the region is a named role with no name, which a screen-reader user hears as nothing.
+- **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` a screen reader says only that there is a text box, not what it is for.
 - **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
 - **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
 - **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
-- **Agents.** The text area tells an agent its `value`, `block`, `formats`, `disabled` and `readOnly`. `setText` replaces the content with plain text, and `format` applies a button or block style to the selected text, or to all of it when none is selected.
 
 </div>
 
