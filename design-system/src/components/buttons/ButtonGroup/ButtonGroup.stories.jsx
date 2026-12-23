@@ -271,7 +271,7 @@ export const BesideLongText = {
     },
 };
 
-/** In a table beside a long cell, the Actions column is as wide as its buttons; the long cell gives way. */
+/** In a table beside a long cell, a column of buttons is as wide as its buttons, never narrower. */
 export const InATable = {
     parameters: { docs: { disable: true } },
     render: () => (
