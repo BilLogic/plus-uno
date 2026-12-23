@@ -45,7 +45,7 @@ A button that stays pressed until it is pressed again.
 
 ## State
 
-<ComponentExample of={ToggleStories.Disabled} title="Disabled" description="It keeps the state it had, pressed or not, and leaves the tab order." />
+<ComponentExample of={ToggleStories.Disabled} title="Disabled" description="It keeps the state it had, pressed or not, and leaves the tab order. A pressed one keeps an edge: Pinned note and Italic are on." />
 
 </div>
 
@@ -126,6 +126,7 @@ Use `Toggle` for something a person turns on in place and can turn off with the 
 <tr><td>Hovered, held</td><td>The next step of the fill it has, pressed or not.</td></tr>
 <tr><td>Focused</td><td>A 2px ring outside the container, for keyboard focus only.</td></tr>
 <tr><td>Disabled</td><td>The disabled fill and ink. The button leaves the tab order.</td></tr>
+<tr><td>Pressed and disabled</td><td>The disabled fill and ink, with a 1px <code>--ds-border-bold</code> edge. Default and subtle look the same.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -196,7 +197,7 @@ Pass `aria-label` with what it turns on, and `title` with the same words.
 
 - **A pressed button.** The element is a `button` with `aria-pressed`, so a screen reader says the name and whether it is pressed.
 - **Keyboard.** Enter or Space presses it.
-- **Not by color alone.** The pressed state adds an edge to the fill and sets `aria-pressed`.
+- **Not by color alone.** The pressed state adds an edge to the fill and sets `aria-pressed`. The edge stays while the toggle is disabled.
 
 </div>
 

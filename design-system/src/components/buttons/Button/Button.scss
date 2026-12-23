@@ -253,6 +253,14 @@ $btn-link-pressed: (
         &.plus-btn--danger-link {
             text-decoration: none;
         }
+
+        // Selected still shows: the disabled fill, subtle included, inside the
+        // edge a disabled selected Tag keeps. An unselected one has no edge.
+        &.plus-btn--selected.plus-btn--default,
+        &.plus-btn--selected.plus-btn--subtle {
+            background-color: var(--ds-background-disabled);
+            border-color: var(--ds-border-bold);
+        }
     }
 
     // --- LOADING ---

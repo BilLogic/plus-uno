@@ -38,6 +38,7 @@ Take both width and color from this table.
 | `Border/width-default` | `color/border/input` | A field’s outline. |
 | `Border/width-default` | `color/border/danger` | An invalid field. |
 | `Border/width-default` | `color/border/disabled` | A disabled control. |
+| `Border/width-default` | `color/border/bold` | A tag or button that is selected and disabled. |
 | `Border/width-selected` | `color/border/selected` | The selected option in a group. |
 | `Border/width-focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface. |
 

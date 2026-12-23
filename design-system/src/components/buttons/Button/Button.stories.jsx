@@ -6,6 +6,7 @@ import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { expectNoEdge, expectSelectedDisabled } from '@/storybook-docs/lib/button-states.js';
 import Button, { BUTTON_APPEARANCES, BUTTON_SPACINGS } from './Button';
 import { CountTag, FooterActions, Icon, SectionMessage } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept } from '../../_internal/overflowPlays';
@@ -417,6 +418,26 @@ export const Selected = { render: () => <Button text="Selected" isSelected /> };
 
 /** Disabled is a change of color, not of opacity. */
 export const Disabled = { render: () => <Button appearance="primary" text="Disabled" disabled /> };
+
+/** Selected and disabled keeps an edge, so it still shows which one is on. */
+export const SelectedDisabled = {
+    render: () => (
+        <div style={row}>
+            <Button text="Week" isSelected={false} disabled />
+            <Button text="Month" isSelected disabled />
+            <Button text="Notes" appearance="subtle" isSelected={false} disabled />
+            <Button text="Goals" appearance="subtle" isSelected disabled />
+        </div>
+    ),
+    play: async ({ canvas, canvasElement }) => {
+        for (const name of ['Week', 'Notes']) await expectNoEdge(canvas.getByRole('button', { name }), name);
+        for (const name of ['Month', 'Goals']) {
+            const button = canvas.getByRole('button', { name });
+            await expect(button).toHaveAttribute('aria-pressed', 'true');
+            await expectSelectedDisabled(canvasElement, button, name);
+        }
+    },
+};
 
 /** Loading swaps the label for a 16 Spinner, across all spacings, and blocks interaction. */
 export const Loading = {
