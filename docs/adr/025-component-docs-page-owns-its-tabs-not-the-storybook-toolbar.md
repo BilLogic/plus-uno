@@ -36,6 +36,8 @@ so Code and Usage could only ever be routers — links out to GitHub. Inside the
 preview that constraint lifts, which is why Code becomes a real props table
 (`ArgTypes`, derived from story meta) rather than a link.
 
+> **Update 2026-12-23:** the Code tab's table is read from the component's generated file, the one the Harness tab shows (`design-system/src/storybook-docs/generated-props.jsx`). Storybook 11 no longer reads propTypes, so `ArgTypes` stands in only on a page with no generated file of its own.
+
 This also matches Atlassian, which the four tabs were copied from in #168.
 Measured on atlassian.design: tabs appear only under `/components/**` — Button,
 Avatar (which has five, including a Migration guide), the Box primitive, and

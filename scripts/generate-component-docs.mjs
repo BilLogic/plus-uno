@@ -268,17 +268,21 @@ function parseDefaults(source, name) {
   return out;
 }
 
-/** `description:` strings from the stories file's argTypes — authored, and already maintained. */
+/**
+ * `description:` strings from the stories file's argTypes — authored, and already maintained.
+ * Only the default export's: one story's own argTypes are the controls of its stage, so its
+ * `width` can be a page's width and not the component's.
+ */
 function parseArgTypeDescriptions(storiesSource) {
   const out = {};
-  if (!storiesSource) return out;
-  const at = storiesSource.indexOf('argTypes:');
+  const meta = storyMeta(storiesSource ?? '');
+  const at = meta.search(/\bargTypes:/);
   if (at === -1) return out;
 
-  const blockOpen = storiesSource.indexOf('{', at);
-  const blockEnd = matchBrace(storiesSource, blockOpen);
+  const blockOpen = meta.indexOf('{', at);
+  const blockEnd = matchBrace(meta, blockOpen);
   if (blockEnd === -1) return out;
-  const body = storiesSource.slice(blockOpen + 1, blockEnd);
+  const body = meta.slice(blockOpen + 1, blockEnd);
 
   // walk entries at depth 0 of the argTypes object: `name: { ... }`
   const entry = /([A-Za-z_$][\w$]*)\s*:\s*\{/g;
@@ -290,10 +294,21 @@ function parseArgTypeDescriptions(storiesSource) {
     const inner = body.slice(open + 1, end);
     // only the description of THIS prop, not one nested inside table:{}
     const desc = inner.match(/description:\s*'((?:[^'\\]|\\.)*)'|description:\s*"((?:[^"\\]|\\.)*)"/);
-    if (desc) out[m[1]] = (desc[1] || desc[2]).trim();
+    if (desc) out[m[1]] = (desc[1] || desc[2]).replace(/\\(['"])/g, '$1').trim();
     entry.lastIndex = end + 1;
   }
   return out;
+}
+
+/** The object a stories file exports by default, written in place or named first; '' when there is none. */
+function storyMeta(source) {
+  const at = source.match(/^export default\s*(?:\{|(\w+))/m);
+  if (!at) return '';
+  const from = at[1] ? source.search(new RegExp(`^(?:const|let)\\s+${at[1]}\\s*=\\s*\\{`, 'm')) : at.index;
+  if (from === -1) return '';
+  const open = source.indexOf('{', from);
+  const end = matchBrace(source, open);
+  return end === -1 ? '' : source.slice(open, end + 1);
 }
 
 /** Index of the `}` matching the `{` at `open`, or -1. */
