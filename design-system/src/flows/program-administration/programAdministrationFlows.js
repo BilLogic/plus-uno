@@ -173,7 +173,7 @@ export const REMIND_TUTORS_WHO_OWE_WORK = {
         },
         {
             number: 2,
-            text: 'Click Remind on one row, or select multiple rows and click Remind in the bulk bar. It counts and messages only the selected tutors who owe work, and is not there when none does. A search, a filter or another page leaves only the tutors on show selected.',
+            text: 'Click Remind on one row, or select multiple rows and click Remind in the bulk bar. It counts and messages only the selected tutors who owe work, and is not there when none does.',
             screen: 'Admin/Tutors/Overview',
             state: 'BulkSelection',
             parts: [],
