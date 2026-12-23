@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
@@ -56,6 +56,36 @@ describe('DateTimePicker, the hints', () => {
         expect(time).not.toHaveAttribute('aria-invalid', 'true');
         expect(time).toHaveValue('10:45 AM');
         expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ time: '10:45 AM' }));
+    });
+});
+
+describe('DateTimePicker, the reported date', () => {
+    it('reports the date as the field shows it, and keeps its century when passed back', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const Saved = () => {
+            const [date, setDate] = useState('');
+            return (
+                <DateTimePicker
+                    label="Start"
+                    dateValue={date}
+                    onValueChange={(change) => {
+                        onValueChange(change);
+                        setDate(change.date);
+                    }}
+                />
+            );
+        };
+        render(<Saved />);
+        const date = screen.getByRole('combobox', { name: /Date/ });
+        await user.type(date, '10/21/1999{Enter}');
+        expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ date: '10/21/1999' }));
+        expect(date).toHaveValue('10/21/1999');
+    });
+
+    it('still reads a saved two-digit year as 20XX', () => {
+        render(<DateTimePicker label="Start" dateValue="03/14/26" />);
+        expect(screen.getByRole('combobox', { name: /Date/ })).toHaveValue('03/14/2026');
     });
 });
 

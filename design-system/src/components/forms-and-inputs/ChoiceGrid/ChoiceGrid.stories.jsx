@@ -491,3 +491,34 @@ export const ShortLabelsStayWhole = {
         }
     },
 };
+
+/** Columns past the edge: the end fades while more of them lie past it, as a scrolling Tabs strip does, and is clear at the last one. */
+export const EndFadesWhileMoreLiesPast = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', width: '343px' /* demo frame */ }}>
+            <ChoiceGrid id="cg-fade-scrolls" type="radio" rows={singleRow} columns={columns} value={{}} onValueChange={() => {}} />
+            <ChoiceGrid id="cg-fade-fits" type="radio" rows={singleRow} columns={overviewColumns} value={{}} onValueChange={() => {}} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [scrolls, fits] = canvasElement.querySelectorAll('.plus-choice-grid-wrapper');
+        const mask = (el) => getComputedStyle(el).maskImage;
+        await waitFor(() => expect(mask(scrolls), 'the end fades').toContain('linear-gradient'));
+        await expect(mask(fits), 'a grid that fits has no fade').toBe('none');
+
+        // The keyboard reaches the last choice, clear of the edge and the fade.
+        const radios = within(scrolls).getAllByRole('radio');
+        radios[0].focus();
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+        const last = radios[radios.length - 1];
+        await expect(last).toHaveFocus();
+        await waitFor(() => expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(scrolls.getBoundingClientRect().right));
+        scrolls.scrollLeft = scrolls.scrollWidth;
+        await waitFor(() => expect(mask(scrolls), 'at the end, no fade').toBe('none'));
+
+        // A narrower grid measures again.
+        fits.parentElement.style.width = '280px';
+        await waitFor(() => expect(mask(fits), 'now its columns run past the edge').toContain('linear-gradient'));
+    },
+};

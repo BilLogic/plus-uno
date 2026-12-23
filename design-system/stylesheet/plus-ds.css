@@ -12566,9 +12566,14 @@
    * The table around the real Checkbox and Radio. Figma: Choice Grid (13541:9229).
    */
   .plus-choice-grid-wrapper {
+    --_choice-grid-edge-fade: var(--inline-3xl);
     display: block;
     width: 100%;
     overflow-x: auto;
+    scroll-padding-inline-end: var(--_choice-grid-edge-fade);
+  }
+  .plus-choice-grid-wrapper[data-overflow-end] {
+    mask-image: linear-gradient(to right, black calc(100% - var(--_choice-grid-edge-fade)), transparent);
   }
   .plus-choice-grid-wrapper[data-size="12"] {
     --_choice-grid-label-font: var(--body-sm);

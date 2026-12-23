@@ -3858,7 +3858,8 @@
         "Focused",
         "Disabled",
         "Overflow",
-        "ShortLabelsStayWhole"
+        "ShortLabelsStayWhole",
+        "EndFadesWhileMoreLiesPast"
       ],
       "tokens": [
         "--body-default",
@@ -3873,6 +3874,7 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--inline-3xl",
         "--pad-x-md",
         "--pad-y-md",
         "--table-fill-cell-min-width",
@@ -5896,7 +5898,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ date, time, utc })` when either half changes.",
+          "description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store.",
           "deprecated": null
         },
         {

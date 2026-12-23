@@ -5,7 +5,7 @@ import DatePicker from '../DatePicker/DatePicker';
 import TimePicker from '../TimePicker/TimePicker';
 import useFieldId from '../useFieldId';
 import { FieldCaption, LabelMarker } from '@/lib/field';
-import { formatIso, parseDate } from '../_internal/dates';
+import { formatDisplay, formatIso, parseDate } from '../_internal/dates';
 import { knownZone, localTimeZone, timeZoneCaption, wallTimeToUtc } from '../_internal/timeZones';
 import './DateTimePicker.scss';
 
@@ -28,15 +28,6 @@ const parseLegacyDate = (input) => {
         return Number.isNaN(date.getTime()) ? null : date;
     }
     return parseDate(input);
-};
-
-/** @param {Date|null} date @returns {string} `MM/DD/YY` */
-const formatDateForInput = (date) => {
-    if (!date) return '';
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const year = String(date.getFullYear()).slice(-2);
-    return `${month}/${day}/${year}`;
 };
 
 /** A 12-hour string ("02:30 PM") into 24-hour parts, or null until both halves are set. */
@@ -162,10 +153,9 @@ onBlur,
      */
     const report = (iso, text) => {
         if (!onValueChange) return;
-        const date = parseDate(iso);
         const time = parseTimeText(text);
         const change = {
-            date: date ? formatDateForInput(date) : null,
+            date: formatDisplay(iso) || null,
             time: text || null,
             utc: (iso && time) ? wallTimeToUtc({ date: iso, hours: time.hours, minutes: time.minutes, timeZone: zone }) : null,
         };
@@ -321,7 +311,7 @@ DateTimePicker.propTypes = {
     otherPerson: PropTypes.string,
     className: PropTypes.string,
     style: PropTypes.object,
-    /** `({ date, time, utc })` when either half changes. */
+    /** `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store. */
     onValueChange: PropTypes.func,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func
