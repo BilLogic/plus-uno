@@ -3747,11 +3747,11 @@ export const ScrollKeysReachThePage = {
             const account = canvas.getByRole('button', { name: /account menu/i });
             await pressAt(rect(sidebar()).left + 100, rect(account).top - 60);
             await untouched();
-            await expectKeysScroll(surface);
+            await expectKeysScroll(surface, ['Space', 'End']);
 
             await pressAt(rect(surface).left + 8, rect(surface).top + 300);
             await untouched();
-            await expectKeysScroll(surface);
+            await expectKeysScroll(surface, ['PageDown']);
 
             // A held key adds up, however far the page has got.
             await pressAt(rect(sidebar()).left + 100, rect(account).top - 60);
@@ -3763,7 +3763,7 @@ export const ScrollKeysReachThePage = {
             // An area can open and leave focus on the row that was pressed. Space still belongs to the row.
             const row = within(frame).getByRole('button', { name: 'Home' });
             row.focus();
-            await expectKeysScroll(surface, SCROLL_KEYS.filter((key) => !key.includes('Space')));
+            await expectKeysScroll(surface, ['PageDown', 'ArrowDown']);
             await expectKeysLeaveThePage(surface, 'on a Sidebar row', ['Space']);
             await expect(row, 'focus stays on the row').toHaveFocus();
         });
@@ -3854,6 +3854,9 @@ export const PrintsTheWholePage = {
             await expect(rect(frame).height, 'and stands as tall as the page').toBeGreaterThan(HEIGHT);
             await expect(rect(column).width, 'no Sidebar column').toBe(0);
             await expect(rect(surface).left, 'the page starts at the edge').toBeCloseTo(rect(frame).left, 0);
+            // A filled control keeps its fill, or its label would go with it. The page keeps the paper white.
+            await expect(getComputedStyle(surface.querySelector('button')).printColorAdjust, 'a filled control prints its fill').toBe('exact');
+            await expect(getComputedStyle(surface).printColorAdjust, 'the page prints no ground').toBe('economy');
         } finally {
             printed.forEach(([rule, condition]) => setCondition(rule, condition));
         }

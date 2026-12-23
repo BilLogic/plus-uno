@@ -136,6 +136,7 @@ $tag-colors: (
 );
 
 .plus-tag {
+    print-color-adjust: exact;
     --plus-tag-height: #{label.$tag-height};
 
     position: relative;
