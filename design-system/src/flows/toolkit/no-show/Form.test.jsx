@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import * as stories from '@/screens/toolkit/no-show/NoShow.stories.jsx';
+import NoShowModal from './NoShowModal';
 
 /**
  * Flows › Toolkit › No-show › Form on jsdom: the screen opens on its own, and
@@ -32,4 +33,16 @@ describe('Flows › Toolkit › No-show › Form', () => {
     for (const [key, Story] of Object.entries(composed)) {
         if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
     }
+
+    it('names each field in its own copy when the modal is on the page twice, as on its docs page', () => {
+        const answers = { reason: 'Other', other: '', notes: '' };
+        render(
+            <>
+                <NoShowModal answers={answers} showHeader={false} />
+                <NoShowModal answers={answers} showHeader={false} />
+            </>,
+        );
+        expect(screen.getAllByRole('textbox', { name: 'What happened?' })).toHaveLength(2);
+        expect(screen.getAllByRole('textbox', { name: /Anything to add/ })).toHaveLength(2);
+    });
 });

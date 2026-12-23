@@ -35,6 +35,9 @@ const COLOR_NAMES = {
     brown: 'Brown',
 };
 
+/** The options when none are given: one list for every render, since a new one reads as changed options. */
+const NO_OPTIONS = [];
+
 /** The option menu's Delete row; no Tag color has this name. */
 const DELETE = '__delete';
 
@@ -118,7 +121,7 @@ const TagInput = ({
     info,
     caption,
     placeholder = 'Select or create a tag',
-    options = [],
+    options: givenOptions,
     value: tags,
     defaultValue: defaultTags = [],
     spacing = 'default',
@@ -141,6 +144,7 @@ const TagInput = ({
     'data-agent-confirm': agentConfirmProp,
     ...props
 }) => {
+    const options = givenOptions ?? NO_OPTIONS;
     const agentConfirm = agentConfirmProp === false ? undefined : agentConfirmProp;
 
     const [startingTags] = useState(defaultTags);
@@ -1096,7 +1100,7 @@ TagInput.propTypes = {
     placeholder: PropTypes.string,
     /**
      * The options the list offers: strings, or objects with `value`, `label`
-     * (or `text`) and a Tag `color`. Required; the caller owns the list and
+     * (or `text`) and a Tag `color`. With none, a person can still type new tags. The caller owns the list and
      * adds what `onCreate` reports to it.
      */
     options: PropTypes.arrayOf(PropTypes.oneOfType([
@@ -1107,7 +1111,7 @@ TagInput.propTypes = {
             text: PropTypes.string,
             color: PropTypes.oneOf(ACCEPTED_COLORS),
         }),
-    ])).isRequired,
+    ])),
     /** The picked tags, controlled. Pass `onValueChange` with it. */
     value: PropTypes.arrayOf(tagShape),
     /** The picked tags at first, uncontrolled. */
