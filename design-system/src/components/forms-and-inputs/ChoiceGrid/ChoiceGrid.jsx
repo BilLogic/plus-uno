@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
+import { markOverflowEnd } from '@/lib/endFade';
 import Checkbox from '../Checkbox';
 import Radio from '../Radio';
 import useFieldId from '../useFieldId';
@@ -79,11 +80,28 @@ const ChoiceGrid = ({
      */
     const fieldId = useFieldId(id);
     const baseId = id || name || fieldId;
+    // The end fades while more columns lie past it, as a scrolling Tabs strip does.
+    const tableRef = useRef(null);
+    useLayoutEffect(() => {
+        const table = tableRef.current;
+        const wrapper = table.parentElement;
+        const update = () => markOverflowEnd(wrapper);
+        update();
+        wrapper.addEventListener('scroll', update, { passive: true });
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+        observer?.observe(wrapper);
+        observer?.observe(table);
+        return () => {
+            wrapper.removeEventListener('scroll', update);
+            observer?.disconnect();
+        };
+    }, []);
+
     const rowHeaderId = `${baseId}-row-header`;
 
     return (
         <div className={wrapperClasses} style={style} data-size={size} {...props}>
-            <table className="plus-choice-grid-table">
+            <table ref={tableRef} className="plus-choice-grid-table">
                 <thead>
                     <tr>
                         <th className="plus-choice-grid-row-header">
@@ -136,7 +154,7 @@ const ChoiceGrid = ({
 
                         const rowLabelCell = (
                             <td id={rowLabelId} className="plus-choice-grid-row-label">
-                                {row.label}
+                                <span className="plus-choice-grid-row-text">{row.label}</span>
                             </td>
                         );
 

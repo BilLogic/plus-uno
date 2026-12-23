@@ -6202,12 +6202,12 @@
   }
   .plus-dialog-body {
     flex: 1 1 auto;
-    min-height: var(--modal-body-min-height);
     overflow-y: auto;
     overflow-x: hidden;
     --modal-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
     margin: calc(-1 * var(--modal-body-ring-room));
     padding: var(--modal-body-ring-room);
+    min-height: calc(var(--modal-body-min-height) + 2 * var(--modal-body-ring-room));
   }
   .plus-dialog.plus-dialog-body-only .plus-dialog-body {
     margin: 0;
@@ -8725,7 +8725,7 @@
    * - Expanded ([data-open] on the trigger): selected bg in grouped; separated stays plain
    * - Focus: 2px ring via the state mixin
    * - Pressed: neutral-subtle-pressed bg
-   * - Disabled: 38% opacity (78% for flush)
+   * - Disabled: the header's text and icons take the disabled colors; an open body keeps its own
    */
   .plus-accordion {
     width: 100%;
@@ -8898,8 +8898,18 @@
   .plus-accordion--flush .plus-accordion-item .plus-accordion-body {
     border-radius: 0;
   }
-  .plus-accordion .plus-accordion-item--disabled {
-    opacity: var(--ds-opacity-disabled);
+  .plus-accordion .plus-accordion-item--disabled .plus-accordion-trigger {
+    color: var(--ds-text-disabled);
+  }
+  .plus-accordion .plus-accordion-item--disabled .plus-accordion-trigger .plus-accordion-summary {
+    color: var(--ds-text-disabled);
+  }
+  .plus-accordion .plus-accordion-item--disabled .plus-accordion-trigger .plus-accordion-elem,
+  .plus-accordion .plus-accordion-item--disabled .plus-accordion-trigger .plus-accordion-chevron {
+    color: var(--ds-icon-disabled);
+  }
+  .plus-accordion:not(.plus-accordion--separated) .plus-accordion-item--disabled .plus-accordion-trigger[data-open] {
+    background-color: var(--ds-background-disabled);
   }
   /**
    * Logo: the mark's grounds, glows and wordmark take fixed `--ds-logo-*` brand
@@ -12577,9 +12587,14 @@
    * The table around the real Checkbox and Radio. Figma: Choice Grid (13541:9229).
    */
   .plus-choice-grid-wrapper {
+    --_choice-grid-edge-fade: var(--inline-3xl);
     display: block;
     width: 100%;
     overflow-x: auto;
+    scroll-padding-inline-end: var(--_choice-grid-edge-fade);
+  }
+  .plus-choice-grid-wrapper[data-overflow-end] {
+    mask-image: linear-gradient(to right, black calc(100% - var(--_choice-grid-edge-fade)), transparent);
   }
   .plus-choice-grid-wrapper[data-size="12"] {
     --_choice-grid-label-font: var(--body-sm);
@@ -12635,6 +12650,12 @@
     letter-spacing: var(--_choice-grid-label-tracking, var(--body-default-tracking));
     background-color: var(--ds-surface-sunken);
     overflow-wrap: anywhere;
+  }
+  .plus-choice-grid-row-text {
+    --_choice-grid-row-text-min: calc(var(--table-fill-cell-min-width) - 2 * var(--pad-x-md));
+    display: block;
+    min-width: var(--_choice-grid-row-text-min);
+    min-width: calc-size(max-content, min(size, var(--_choice-grid-row-text-min)));
   }
   .plus-choice-grid-cell {
     padding: var(--pad-y-md) var(--pad-x-md);
@@ -12923,6 +12944,7 @@
     cursor: pointer;
   }
   .plus-field--disabled .plus-date-picker__icon {
+    color: var(--ds-icon-disabled);
     cursor: default;
   }
   .plus-popup.plus-date-range-popup,
@@ -14308,9 +14330,6 @@
   .plus-rich-text-editor-disabled .plus-rich-text-editor-toolbar {
     pointer-events: none;
   }
-  .plus-rich-text-editor-readonly .plus-rich-text-editor-toolbar {
-    opacity: var(--ds-opacity-disabled);
-  }
   /* ========== Writing area ========== */
   .plus-rich-text-editor-content {
     flex: 1 1 auto;
@@ -14752,6 +14771,10 @@
     color: var(--ds-icon-subtle);
     font-size: var(--icon-sm);
     cursor: pointer;
+  }
+  .plus-field--disabled .plus-select-caret {
+    color: var(--ds-icon-disabled);
+    cursor: not-allowed;
   }
   .plus-select-all {
     position: sticky;
@@ -16763,8 +16786,7 @@
   .plus-modal.plus-command-menu .plus-dialog-body {
     display: flex;
     flex-direction: column;
-    margin: 0;
-    padding: 0;
+    --modal-body-ring-room: 0px;
     overflow: hidden;
   }
   .plus-modal-blanket > .plus-modal.plus-command-menu {
@@ -20345,7 +20367,9 @@
     width: var(--plus-table-row-height);
     min-width: var(--plus-table-row-height);
     padding: 0;
-    text-align: center;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table :is(.plus-dynamic-table-select, .plus-dynamic-table-col--select) .plus-form-checkbox-row {
+    justify-content: center;
   }
   /*
    * The bulk bar. While rows are selected the head row holds the count and the

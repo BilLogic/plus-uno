@@ -36,7 +36,7 @@ import type { ReferenceMap } from "./read-reference";
 const TOKEN_LIMIT = 60;
 
 const LOOKUP_NOTE =
-  "From the design system's facts, as the IDE reads them. `exists` is importable with `import`; `not-here` is a name this system does not have — write `use`'s name and its import instead; `unknown` means it does not exist here — say so, and offer `near` if there is one. A prop's description and a component's full doc are read by path.";
+  "From the design system's facts, as the IDE reads them. `exists` is importable with `import`; `not-here` is a name this system does not have — write `use`'s name and its import instead; `unknown` means it does not exist here — say so, and offer `near` if there is one. A prop with `from` comes from that component, which this one passes it on to: say so, as in \"comes from Frame\". A prop's description and a component's full doc are read by path.";
 
 const HOSTED_NOTE =
   "From the released design system, the one the production Storybook shows. Ground the answer in this text and name components as it does; a not-here name in it comes with what to use instead.";

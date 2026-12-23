@@ -4,6 +4,7 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import {
     FoundationSection,
     FoundationSubsection,
+    FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
 import * as ElevationStories from './Elevation.stories.jsx';
 
@@ -105,5 +106,17 @@ Elevation changes on a spring and never jumps. A clip never cuts a shadow: a scr
 <Canvas of={ElevationStories.InMotion} />
 
 </FoundationSubsection>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+<FoundationRelated
+    items={[
+        { title: 'Layer system', description: 'The five layers and the three page surfaces.', href: '?path=/docs/foundations-visual-elevation-layer-system--docs' },
+        { title: 'Accessibility', description: 'Edges at 3:1, forced colors and solid fallbacks.', href: '?path=/docs/foundations-visual-elevation-accessibility--docs' },
+        { title: 'Card', description: 'The three card surfaces in use.', href: '?path=/docs/components-containers-card--docs' },
+    ]}
+/>
 
 </FoundationSection>

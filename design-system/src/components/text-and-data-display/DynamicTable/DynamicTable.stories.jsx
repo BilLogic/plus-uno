@@ -687,6 +687,10 @@ export const Selection = {
         const restHeight = headRow().getBoundingClientRect().height;
         const all = canvas.getByRole('checkbox', { name: 'Select all rows' });
         await expect(all).toHaveAttribute('aria-checked', 'false');
+        const middle = (el) => { const { left, width } = el.getBoundingClientRect(); return left + width / 2; };
+        for (const box of canvas.getAllByRole('checkbox')) {
+            await expect(middle(box), `${box.getAttribute('aria-label')}: centered in its column`).toBeCloseTo(middle(box.closest('.plus-dynamic-table-select')), 0);
+        }
         await userEvent.click(canvas.getByRole('checkbox', { name: 'Select row 2' }));
         await expect(all).toHaveAttribute('aria-checked', 'mixed');
         const bar = headRow().querySelector('.plus-dynamic-table-bulk');
