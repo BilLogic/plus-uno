@@ -1355,6 +1355,58 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
         expect(screen.getAllByText(/^Could not save. Try again/)).toHaveLength(2);
     });
 
+    const reviewState = (agent) => agent.snapshot().find((each) => each.component === 'agent-review');
+    const ALL_STALE = { ana: 'Late', ben: 'Present', cleo: 'Absent', dev: 'Late' };
+
+    it('a waiting plan goes once nothing in it can be decided, and the agent can hand over the next one', async () => {
+        const { agent } = await ask();
+        await says('Review 4 changes');
+        expect(reviewState(agent)).toMatchObject({ isWaiting: true, noLongerApplies: false });
+        act(() => Object.entries(ALL_STALE).forEach(([id, value]) => page.put(id, { attendance: value })));
+        await waitFor(() => expect(go()).toBeNull());
+        await hears('The changes from the AI assistant no longer apply. Nothing was saved.');
+        expect(reviewState(agent)).toMatchObject({ isWaiting: false, noLongerApplies: true });
+        expect(chat()).not.toBeNull();
+        let handed;
+        await act(async () => { handed = await propose(agent, [{ ...CHANGES[1], to: 'Absent' }, { ...CHANGES[2], to: 'Late' }]); });
+        expect(handed.ok, JSON.stringify(handed)).toBe(true);
+        await says('Review 2 changes');
+        expect(reviewState(agent)).toMatchObject({ isWaiting: true, noLongerApplies: false });
+    }, 20000);
+
+    it('a waiting plan behind a save that hangs is kept, says why, and comes back when that save fails', async () => {
+        const wait = window.setTimeout;
+        const limits = [];
+        vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => {
+            if (ms === 30000) limits.push(run);
+            return wait(ms === 30000 ? () => {} : run, ms, ...args);
+        });
+        const fails = {};
+        const { agent, user } = await ask({ server: (id) => new Promise((_, reject) => { fails[id] = () => reject(new Error('offline')); }) });
+        await user.click(go());
+        await user.click(await screen.findByRole('button', { name: 'Keep 2 Present' }));
+        await user.click(button('Undo the other 2'));
+        await user.click(await screen.findByRole('button', { name: view === 'table' ? 'Dismiss message' : 'Close' }));
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        const again = ['ana', 'dev'].map((record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' }));
+        await act(async () => { expect((await propose(agent, again)).ok).toBe(true); });
+        await act(async () => { limits.forEach((run) => run()); });
+        await waitFor(() => expect(go()).toBeNull());
+        const refused = await propose(agent, [CHANGES[1], CHANGES[2]]);
+        expect(refused.ok).toBe(false);
+        expect(JSON.stringify(refused)).toContain('an earlier save for Ana Reyes, Dev Patel has not finished');
+        expect(reviewState(agent)).toMatchObject({ isWaiting: true, noLongerApplies: false });
+
+        await act(async () => { fails.ana(); });
+        await waitFor(() => expect(document.querySelector('.plus-flag--error')).toHaveTextContent('Could not save Ana Reyes'));
+        await says('Review 1 change');
+        await act(async () => { fails.dev(); });
+        await user.click(go());
+        await waitFor(() => expect(button('Keep Late for Ana Reyes')).toBeInTheDocument());
+    }, 20000);
+
     it('counts what is left as the page changes, and goes when nothing is', async () => {
         await ask();
         await says('Review 4 changes');

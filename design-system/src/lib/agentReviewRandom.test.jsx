@@ -278,7 +278,9 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
             planNumber += 1;
             proposedAt[`plan ${planNumber}`] = clock;
             const plan = Object.entries(changes).map(([record, to]) => ({ record, field: 'mark', to, why: `plan ${planNumber}` }));
-            try { hook.propose(plan); } catch { /* Refused: nothing may have changed, which the checks see. */ }
+            const hangs = calls.some(({ sentTime }) => Date.now() - sentTime >= 30000);
+            // Refused, nothing may have changed, which the checks see.
+            try { hook.propose(plan); } catch ({ message }) { if (/already waiting/.test(message)) expect(Boolean(hook.notice) || hangs, 'refused for a plan with nothing left to decide').toBe(true); }
         }),
         keep: (id) => {
             const change = id ? hook.left.find(({ record }) => record === id) : any(hook.left);
@@ -308,9 +310,9 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
             hook.dismissLost();
             hook.dismissUnsure();
         }),
-        edit: (id = any(page.ids), mark = any([...VALUES, null].filter((value) => value !== shown(id)))) => {
-            return step(`edit ${id} to ${mark}`, true, () => {
-                leaveMenuAndChat();
+        edit: (id = any(page.ids), mark = any([...VALUES, null].filter((value) => value !== shown(id))), isTheirs = true) => {
+            return step(`${isTheirs ? 'edit' : 'someone else edits'} ${id} to ${mark}`, isTheirs, () => {
+                if (isTheirs) leaveMenuAndChat();
                 touchedAt[id] = clock;
                 // A value on its way to the page is as good as one on its way to the server.
                 const pending = calls.find((call) => call.id === id) ?? unshown.find((each) => each.id === id);
@@ -329,6 +331,7 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
                 show(id, mark);
             });
         },
+        'someone else edits': (id, mark) => does.edit(id, mark, false),
         leaves: (who) => page.ids.length > 2 && step('a record leaves', false, () => {
             const id = who ?? any(page.ids);
             ['save', 'undo'].forEach((verb) => { if (owed.delete(`${verb} ${id}`)) may.set(`${verb} ${id}`, true); });
@@ -355,7 +358,7 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
         'reviews changes': () => {
             if (!page.isChatOpen || !hook.notice) return null;
             const isThere = hook.left.length > 0 && !hook.isWaiting;
-            return step('reviews changes', true, () => { page.setIsChatOpen(false); document.activeElement.blur(); hook.notice.onClick(); })
+            return step('reviews changes', true, () => { leaveMenuAndChat(); document.activeElement.blur(); hook.notice.onClick(); })
                 .then(() => { wentFor = isThere && hook.left.length > 0 ? 0 : -1; });
         },
         'opens a menu': () => step('opens a menu', true, () => page.setIsMenuOpen(true)),
@@ -455,6 +458,13 @@ it.each([
     ['a review waits behind the chat for as long as it is open, and Review changes leads to it', [
         ['propose', { ana: 'A', ben: 'B' }], ['opens the chat'], ['time', 21000], ['reviews changes'], ['time', 2000],
     ]],
+    ['a plan that waits behind the chat goes once nothing in it can be decided, and the next one is taken', [
+        ['opens the chat'], ['propose', { ana: 'A', ben: 'B' }], ['someone else edits', 'ana', 'C'], ['leaves', 'ben'], ['propose', { cleo: 'A', dev: 'A' }], ['reviews changes'], ['time', 1000], ['keep', 'cleo'],
+    ]],
+    ['a plan behind a save that hangs comes back to decide when that save fails', [
+        ['propose', { ana: 'A', ben: 'A' }], ['keep routine'], ['close'], ['opens the chat'], ['propose', { ana: 'B', ben: 'B' }],
+        ['half a minute'], ['propose', { cleo: 'A', dev: 'A' }], ['fails', 'ana'], ['reviews changes'], ['time', 1000], ['keep', 'ana'],
+    ], false],
     ['a press on Review changes takes focus from no field the person has gone to since', [
         ['propose', { ana: 'A', ben: 'B' }], ['opens the chat'], ['reviews changes'], ['type'], ['time', 3000],
     ]],
