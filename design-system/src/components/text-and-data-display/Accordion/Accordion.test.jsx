@@ -211,3 +211,41 @@ describe('Accordion — agent layer', () => {
         expect(screen.queryByText('Locked body')).toBeNull();
     });
 });
+
+describe('Accordion name', () => {
+    const items = [
+        { value: 'a', header: 'Goals', body: 'Goal text' },
+        { value: 'b', header: 'Notes', body: 'Note text' },
+    ];
+    const entry = (agent) => agent.snapshot().find((item) => item.component === 'accordion');
+
+    it('is a named group, to a person and an agent, when a label is passed', () => {
+        const agent = createAgent();
+        render(<Accordion items={items} label="Session sections" />);
+        expect(screen.getByRole('group', { name: 'Session sections' })).toBeInTheDocument();
+        expect(entry(agent).label).toBe('Session sections');
+    });
+
+    it('is a named group with an aria-label too', () => {
+        render(<Accordion items={items} aria-label="Session sections" />);
+        expect(screen.getByRole('group', { name: 'Session sections' })).toBeInTheDocument();
+    });
+
+    it('takes the name of the heading above it', () => {
+        const agent = createAgent();
+        render(
+            <>
+                <h2 id="plan-heading">Session plan</h2>
+                <Accordion items={items} aria-labelledby="plan-heading" />
+            </>,
+        );
+        expect(screen.getByRole('group', { name: 'Session plan' })).toBeInTheDocument();
+        expect(entry(agent).label).toBe('Session plan');
+    });
+
+    it('stays a plain box without one', () => {
+        const { container } = render(<Accordion items={items} />);
+        expect(screen.queryByRole('group')).toBeNull();
+        expect(container.querySelector('.plus-accordion')).not.toHaveAttribute('aria-label');
+    });
+});

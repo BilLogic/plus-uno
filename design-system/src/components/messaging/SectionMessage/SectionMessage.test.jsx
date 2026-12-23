@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import SectionMessage from './SectionMessage';
+import { createAgent } from '@ui-sdk/react/agent';
 
 // Mock FontAwesome since we don't load the CSS in tests
 vi.mock('@fortawesome/fontawesome-free', () => ({}));
@@ -54,5 +55,22 @@ describe('SectionMessage Component', () => {
         const slot = container.querySelector('[data-presence-slot]');
         expect(slot).toHaveClass('custom-placement');
         expect(slot).toHaveStyle({ marginTop: '16px' });
+    });
+});
+
+describe('SectionMessage agent layer', () => {
+    const entry = (agent) => agent.snapshot().find((item) => item.component === 'section-message');
+
+    it('is listed by its title', () => {
+        const agent = createAgent();
+        render(<SectionMessage title="Session saved">Your notes are in.</SectionMessage>);
+        expect(entry(agent)?.label).toBe('Session saved');
+    });
+
+    it('is listed by its message when it has no title', () => {
+        const agent = createAgent();
+        render(<SectionMessage appearance="warning">That email and password do not match.</SectionMessage>);
+        expect(entry(agent)?.label).toBe('That email and password do not match.');
+        expect(screen.getByRole('alert')).toHaveTextContent('That email and password do not match.');
     });
 });
