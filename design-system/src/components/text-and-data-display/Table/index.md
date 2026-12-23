@@ -271,6 +271,7 @@ Don't: A link in the row, where a press means two things.
 - **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.
+- **A failed load is announced.** The announcer says "Couldn't load Roosevelt K-8. Press Right Arrow to try again.", and the parent is described by "Couldn’t load." while it stays open. Try again is a pointer and touch target; Right on the parent is its keyboard route.
 
 ## Related
 
@@ -397,7 +398,7 @@ Row states are layered over each cell's fill, never swapped for it.
 2. **Chevron.** `12` tall in a `24` hit area, leading a parent's title cell; a spinner while children load.
 3. **Indent.** One `--table-indent` step per level, up to three levels.
 4. **Count.** An optional count beside a parent's name.
-5. **Message row.** Under an open parent that is loading or has nothing in it.
+5. **Message row.** Under an open parent that is loading, did not load or has nothing in it. One that did not load offers Try again.
 
 #### States
 

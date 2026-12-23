@@ -67,6 +67,8 @@ Rate one item as Helpful, Not helpful or Inaccurate, with an optional follow-up 
 
 <ComponentExample of={FeedbackRatingStories.Inaccurate} title="Inaccurate" description={<>Opens "What is inaccurate?". Send works with the field left empty.</>} />
 
+<ComponentExample of={FeedbackRatingStories.ChangingTheRating} title="Changing the rating" description={<>The comment stays and focus moves to the new question. It goes once it is sent.</>} />
+
 <ComponentExample of={FeedbackRatingStories.Controlled} title="Controlled" description={<>Pass <code>value</code> and the page owns the rating.</>} />
 
 </div>
@@ -152,6 +154,7 @@ Use `FeedbackRating` on an item the reader may want to correct: a Feedback item 
 <tr><td>Unrated</td><td>Three toggles, none pressed.</td></tr>
 <tr><td>Helpful</td><td>One toggle pressed. No follow-up.</td></tr>
 <tr><td>Not helpful, Inaccurate</td><td>One toggle pressed, and the follow-up open with focus in it.</td></tr>
+<tr><td>Rating changed before Send</td><td>The question changes, the comment stays and focus is in the field.</td></tr>
 <tr><td>Sent</td><td>The follow-up closes and focus returns to the chosen toggle.</td></tr>
 </tbody>
 </DocsTable>
@@ -208,7 +211,7 @@ A rating is complete without words. Send works with the field empty.
 ## Accessibility
 
 - **A named group of toggles.** Each reports `aria-pressed`, true on the chosen one. Tab reaches the group once, and arrow keys move between the toggles without choosing.
-- **Focus follows the follow-up.** It moves into the field when it opens and back to the chosen button after Send.
+- **Focus follows a press.** It moves into the field when a press opens it or changes its question, never when a saved rating arrives, and back to the chosen button after Send.
 - **The rating is announced.** ui-sdk's announcer says, politely, "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
 - **The follow-up is optional** and labeled by its question, so it needs no placeholder.
 

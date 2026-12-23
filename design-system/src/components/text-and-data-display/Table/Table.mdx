@@ -352,6 +352,10 @@ Use a Dynamic table when people act on the rows.
 
 <ComponentExample of={DynamicTableStories.Selection} title="Selection" description={<>A checkbox column as wide as the row is tall, with select-all in the head. While rows are selected, the head row becomes the bulk bar: select-all, mixed while only some rows are selected, then the count and up to three <code>bulkActions</code> at the start, with an overflow menu for the rest. There is no Clear; the checkboxes clear the selection and the head row comes back. The Section header stays put.</>} />
 
+A selected row that leaves the table, removed or hidden by a search or a filter, stops counting. `onSelectionChange` hears the keys that are left, the bulk bar closes when there are none, and a row that comes back is not selected. The selection waits while rows load. With `totalRows` the table holds one page and can't tell which rows are gone, so the screen drops those keys itself.
+
+With more than 100 rows on one page the checkboxes change without their fade, so Select all answers at once.
+
 ### Dynamic table sticky header and frozen column
 
 <ComponentExample of={DynamicTableStories.StickyHeaderAndFrozenColumn} description={<>The head row stays pinned inside the table's own scroll region. The frozen column sits on an opaque surface and draws a stronger divider while the table scrolls sideways.</>} />
@@ -410,7 +414,11 @@ Use a Tree table when rows nest under a parent.
 
 ### Tree table loading children
 
-<ComponentExample of={TreeTableStories.LoadingChildren} description={<>A parent with <code>hasChildren</code> and no <code>children</code> loads them through <code>loadChildren</code> the first time it opens, with a spinner and a loading message row until they arrive.</>} />
+<ComponentExample of={TreeTableStories.LoadingChildren} description={<>A parent with <code>hasChildren</code> and no <code>children</code> loads them through <code>loadChildren</code> the first time it opens, whoever opens it, with a spinner and a loading message row until they arrive.</>} />
+
+### Tree table children that did not load
+
+<ComponentExample of={TreeTableStories.LoadFails} description={<>When <code>loadChildren</code> fails, the row under the parent says "Couldn’t load." with Try again. Right on the parent asks again too, and so does closing and opening it.</>} />
 
 ### Tree table keyboard
 
@@ -700,7 +708,7 @@ Row states are layered over each cell's fill, never swapped for it.
 2. **Chevron.** `12` tall in a `24` hit area, leading a parent's title cell; a spinner while children load.
 3. **Indent.** One `--table-indent` step per level, up to three levels.
 4. **Count.** An optional count beside a parent's name.
-5. **Message row.** Under an open parent that is loading or has nothing in it.
+5. **Message row.** Under an open parent that is loading, did not load or has nothing in it. One that did not load offers Try again.
 
 #### States
 
@@ -959,6 +967,7 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 - **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.
+- **A failed load is announced.** The announcer says "Couldn't load Roosevelt K-8. Press Right Arrow to try again.", and the parent is described by "Couldn’t load." while it stays open. Try again is a pointer and touch target; Right on the parent is its keyboard route.
 
 </div>
 

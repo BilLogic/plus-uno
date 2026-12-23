@@ -1,4 +1,4 @@
-import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
+import { HeightPanel } from '@/lib/heightMotion';
 import React from 'react';
 import PropTypes from 'prop-types';
 import Icon from '../../images-and-icons/Icon';
@@ -20,7 +20,7 @@ const toValueArray = (key) => {
     return Array.isArray(key) ? key.map(String) : [String(key)];
 };
 
-/** Accordion: stacked headings that each open to show their content. */
+/** Accordion: stacked headings that each open to show their content. Closing a section keeps what was typed or picked in it. */
 const Accordion = ({
     // Content
     items = [],
@@ -153,13 +153,9 @@ const AccordionItem = ({
             </SdkAccordionHeader>
             <SdkAccordionPanel keepMounted render={(panelProps, state) => (
                 <div {...panelProps} hidden={undefined} className="plus-accordion-region" aria-hidden={!state.open ? true : undefined} inert={!state.open ? true : undefined}>
-                    <AnimatePresence initial={false}>
-                        {state.open && (
-                            <HeightSurface key="body" className="plus-accordion-panel">
-                                <div className="plus-accordion-body">{children}</div>
-                            </HeightSurface>
-                        )}
-                    </AnimatePresence>
+                    <HeightPanel open={state.open} className="plus-accordion-panel">
+                        <div className="plus-accordion-body">{children}</div>
+                    </HeightPanel>
                 </div>
             )} />
         </SdkAccordionItem>

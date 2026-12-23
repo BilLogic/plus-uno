@@ -140,6 +140,8 @@ export const dynamicTable = definePrimitive({
                 else selection.toggle(key, { reason: 'item-press', event });
             },
             toggleAll,
+            /** Some selected rows are no longer in the table: asks for the selection without them. */
+            rowsLeft: (keys) => change('selected', keys, { reason: 'item-removed' }),
 
             rowKeydown(event, el) {
                 if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'a') {

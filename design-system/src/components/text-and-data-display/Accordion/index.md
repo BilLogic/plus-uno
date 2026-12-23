@@ -2,7 +2,7 @@
 
 # Accordion
 
-Accordion: stacked headings that each open to show their content.
+Accordion: stacked headings that each open to show their content. Closing a section keeps what was typed or picked in it.
 
 Also asked as: collapsible, expand collapse, disclosure, expandable sections, faq, expand.
 
@@ -12,7 +12,7 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 
 **Source:** `design-system/src/components/text-and-data-display/Accordion/Accordion.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, WithSummary, OpenCloseByClickAndKeyboard, Overflow
+**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, KeepsTypedWords, WithSummary, OpenCloseByClickAndKeyboard, Overflow
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Accordion/Accordion.mdx`
 
@@ -23,7 +23,8 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 Use `Accordion` when a page carries several long, independent sections and only
 one of them matters at a time — a settings page or an FAQ. Fields inside can be optional, never required.
 Each item is collapsed until asked for, so the page keeps its
-shape and the headers stay a readable index of what is there.
+shape and the headers stay a readable index of what is there. Closing a section
+keeps what someone typed or picked in it, so the words are there when it opens again.
 
 It is uncontrolled by default: give it `defaultValue` and it tracks the open
 item itself. Pass `value` and `onValueChange` together to control it. `multiple`
@@ -125,6 +126,8 @@ as a card. On the bare page, keep the default separated look.
 - **Name an accordion for assistive technology.** Pass `aria-label` or
   `aria-labelledby` on `Accordion` when a section heading does not already
   name it.
+- **A closed body is out of reach.** It is hidden, skipped by Tab and not read,
+  though what was typed in it is kept.
 - **Focus stays on the header after a toggle.** Opening an item does not move
   focus into the body and does not scroll it into view, so the user keeps their
   place.

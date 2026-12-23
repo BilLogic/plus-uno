@@ -707,6 +707,60 @@ describe('DynamicTable keyboard and selection', () => {
         expect(onSelectionChange).toHaveBeenLastCalledWith(expect.arrayContaining(['Lena Park', 'Marcus Lee', 'Ava Thompson']), expect.anything());
     });
 
+    describe('when a selected row leaves', () => {
+        const without = (...names) => rows.filter((item) => !names.includes(item.key));
+        const count = () => document.querySelector('.plus-table-bulk-actions__count')?.textContent;
+        const table = (props) => <DynamicTable head={head} rows={rows} isSelectable bulkActions={[{ label: 'Message' }]} {...props} />;
+
+        it('counts it no more, brings the head row back and tells the page', () => {
+            const onSelectionChange = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park', 'Ava Thompson'], onSelectionChange };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, rows: without('Ava Thompson') }));
+            expect(count()).toBe('1 selected');
+            expect(onSelectionChange).toHaveBeenCalledTimes(1);
+            expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park'], expect.objectContaining({ reason: 'item-removed' }));
+            rerender(table({ ...props, rows: without('Ava Thompson', 'Lena Park') }));
+            expect(count()).toBeUndefined();
+            expect(screen.getByRole('button', { name: /Sessions/ })).toBeInTheDocument();
+            // A row that comes back does not come back selected.
+            rerender(table(props));
+            expect(count()).toBeUndefined();
+        });
+
+        it('asks a page that owns the selection, once', () => {
+            const onSelectionChange = vi.fn();
+            const props = { selectedRowKeys: ['Lena Park'], onSelectionChange };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, rows: without('Lena Park') }));
+            rerender(table({ ...props, rows: without('Lena Park') }));
+            expect(count()).toBeUndefined();
+            expect(onSelectionChange).toHaveBeenCalledTimes(1);
+            expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.anything());
+        });
+
+        it('keeps the selection while rows load, and drops only what did not come back', () => {
+            const onSelectionChange = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park', 'Ava Thompson'], onSelectionChange };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, rows: [], isLoading: true }));
+            rerender(table({ ...props, rows: [], state: 'error' }));
+            expect(onSelectionChange).not.toHaveBeenCalled();
+            rerender(table({ ...props, rows: without('Ava Thompson') }));
+            expect(count()).toBe('1 selected');
+            expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park'], expect.anything());
+        });
+
+        it('leaves the other pages of a server-paged table alone', () => {
+            const onSelectionChange = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park'], onSelectionChange, rowsPerPage: 2, totalRows: 5 };
+            const { rerender } = render(table({ ...props, rows: rows.slice(3) }));
+            rerender(table({ ...props, rows: rows.slice(0, 2) }));
+            expect(count()).toBe('1 selected');
+            expect(onSelectionChange).not.toHaveBeenCalled();
+        });
+    });
+
     it('stops a change when the page cancels it', async () => {
         const user = userEvent.setup();
         render(<DynamicTable head={head} rows={rows} isSelectable onSelectionChange={(keys, details) => details.cancel()} />);

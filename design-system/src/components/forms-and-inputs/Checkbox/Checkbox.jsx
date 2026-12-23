@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { Checkbox as SdkCheckbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import { Checkbox as SdkCheckbox } from '@ui-sdk/react/checkbox';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
 import { useOptionTooltip } from '../optionTooltip';
@@ -128,7 +128,8 @@ const Checkbox = ({
                     {...control}
                     {...inputRest}
                 >
-                    <CheckboxIndicator keepMounted className="plus-form-checkbox-indicator" />
+                    {/* A plain span: the box's own `data-checked` draws the mark. ui-sdk's CheckboxIndicator asks the browser for running animations once per box, which froze a long table on Select all. */}
+                    <span className="plus-form-checkbox-indicator" />
                 </SdkCheckbox>,
                 )}
                 <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} required={required} name={name} className="plus-form-checkbox-label">

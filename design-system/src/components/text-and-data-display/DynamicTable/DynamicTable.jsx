@@ -17,6 +17,13 @@ import '../Table/DynamicTreeTable.scss';
 
 const classes = (...names) => names.filter(Boolean).join(' ');
 
+/**
+ * More rows than this on one page and the checkboxes change without their
+ * fade: the browser has to start several transitions for every box, and Select
+ * all then takes longer than a person waits.
+ */
+const MAX_FADING_CHECKBOXES = 100;
+
 const STATES = ['default', 'empty', 'no results', 'loading', 'refreshing', 'error'];
 
 const DEFAULT_MESSAGES = {
@@ -131,7 +138,10 @@ const deriveState = (state, isLoading, rowCount) => {
  *   is checked when every row on the page is selected and mixed when only
  *   some are. A selected row carries `aria-selected` and the selected fill.
  *   The keys come back through `onSelectionChange`; pass `selectedRowKeys`
- *   to own them.
+ *   to own them. A selected row that leaves `rows`, removed or filtered out,
+ *   stops counting and `onSelectionChange` hears the keys that are left, so an
+ *   action never reaches a row nobody can see. It holds while rows load, and
+ *   with `totalRows`, where `rows` is one page and the rest are out of sight.
  * - **Bulk bar.** While rows are selected, the head row becomes the bulk bar:
  *   select-all stays in its cell, and one cell across the columns says
  *   "N selected" and holds `bulkActions` at the start. The labels cross-fade
@@ -223,8 +233,12 @@ const DynamicTable = ({
     const rowKey = (row, index) => (row.key !== undefined ? row.key : index);
     const selectionControlled = selectedProp !== undefined;
     const [ownSelection, setOwnSelection] = useState(defaultSelectedRowKeys);
-    const selected = selectionControlled ? selectedProp : ownSelection;
-    const isSelected = (key) => selected.includes(key);
+    const askedSelection = selectionControlled ? selectedProp : ownSelection;
+    // A key counts only while its row is in the table. One page of a server's rows can't say what left.
+    const presentKeys = serverPaged ? null : new Set(sorted.map(rowKey));
+    const selected = presentKeys ? askedSelection.filter((key) => presentKeys.has(key)) : askedSelection;
+    const selectedSet = new Set(selected);
+    const isSelected = (key) => selectedSet.has(key);
     const visibleKeys = visible.map((row, index) => rowKey(row, start + index));
     const selectedOnPage = visibleKeys.filter(isSelected).length;
     const allOnPage = visibleKeys.length > 0 && selectedOnPage === visibleKeys.length;
@@ -234,7 +248,7 @@ const DynamicTable = ({
     const columnWidths = widthsControlled ? widthsProp : ownWidths;
 
     // The behavior works in string keys; the page gets its own keys back.
-    const keyMap = new Map([...visibleKeys, ...selected].map((key) => [String(key), key]));
+    const keyMap = new Map([...visibleKeys, ...askedSelection].map((key) => [String(key), key]));
     const originalKey = (key) => keyMap.get(key) ?? key;
     const columns = head.cells.map((cell, index) => ({
         key: columnKey(cell, index),
@@ -278,7 +292,7 @@ const DynamicTable = ({
     const handle = usePrimitive(dynamicTable, {
         selectable: isSelectable,
         rowKeys: visibleKeys.map(String),
-        selected: selected.map(String),
+        selected: askedSelection.map(String),
         onSelectedChange,
         sort: { key: sortKey === undefined || sortKey === null ? null : String(sortKey), order: sortOrder },
         onSortChange,
@@ -292,6 +306,18 @@ const DynamicTable = ({
         bodyState,
     });
     const { api } = handle;
+
+    // Rows that are loading or failed to load have not left, so the keys wait for them.
+    const awaitsRows = isLoading || ['loading', 'refreshing', 'error'].includes(bodyState);
+    const lastPresentKeys = useRef(presentKeys);
+    useEffect(() => {
+        if (awaitsRows) return;
+        const before = lastPresentKeys.current;
+        lastPresentKeys.current = presentKeys;
+        if (!isSelectable || !before || !presentKeys) return;
+        const hasLeft = (key) => before.has(key) && !presentKeys.has(key);
+        if (askedSelection.some(hasLeft)) api.rowsLeft(askedSelection.filter((key) => !hasLeft(key)).map(String));
+    });
 
     // A resizable column shows its width from the start, so measure once it is drawn.
     const anyResizable = columns.slice(0, -1).some((column) => column.resizable);
@@ -573,6 +599,7 @@ const DynamicTable = ({
                 'plus-dynamic-table',
                 wrap && 'plus-dynamic-table--wrap',
                 isFrozen && isSelectable && 'plus-dynamic-table--frozen-pair',
+                isSelectable && visible.length > MAX_FADING_CHECKBOXES && 'plus-dynamic-table--long',
                 className
             )}
             data-state={bodyState}

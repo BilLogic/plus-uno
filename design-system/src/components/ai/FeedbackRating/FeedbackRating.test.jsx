@@ -97,6 +97,20 @@ describe('FeedbackRating', () => {
         expect(screen.queryByRole('textbox')).toBeNull();
     });
 
+    it('keeps the comment through a change of rating, with focus in the new question, until it is sent', () => {
+        render(<FeedbackRating onFeedback={() => {}} />);
+        fireEvent.click(button('Not helpful'));
+        fireEvent.change(screen.getByRole('textbox'), { target: { value: 'She was absent.' } });
+        button('Inaccurate').focus();
+        fireEvent.click(button('Inaccurate'));
+        const field = screen.getByRole('textbox', { name: /What is inaccurate/ });
+        expect(field).toHaveValue('She was absent.');
+        expect(field).toHaveFocus();
+        fireEvent.click(button('Send'));
+        fireEvent.click(button('Not helpful'));
+        expect(screen.getByRole('textbox')).toHaveValue('');
+    });
+
     it('can be controlled by the page', () => {
         const { rerender } = render(<FeedbackRating value="helpful" onFeedback={() => {}} />);
         expect(button('Helpful')).toHaveAttribute('aria-pressed', 'true');

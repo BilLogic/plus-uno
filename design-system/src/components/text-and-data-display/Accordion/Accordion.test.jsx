@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { HeadingLevelContext } from '@/lib/headingLevel';
+import TextField from '../../forms-and-inputs/TextField';
 import Accordion from './Accordion';
 
 const items = [
@@ -32,7 +33,7 @@ describe('Accordion — interaction and disclosure', () => {
 
         await user.click(trigger);
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
-        await waitFor(() => expect(screen.queryByText('Notes from the session.')).toBeNull());
+        await waitFor(() => expect(screen.getByText('Notes from the session.')).not.toBeVisible());
 
         trigger.focus();
         await user.keyboard('{Enter}');
@@ -82,7 +83,7 @@ describe('Accordion — interaction and disclosure', () => {
 
         await user.click(screen.getByRole('button', { name: 'Session notes' }));
         expect(onValueChange).toHaveBeenLastCalledWith(null, expect.objectContaining({ reason: 'trigger-press' }));
-        await waitFor(() => expect(screen.queryByText('Notes from the session.')).toBeNull());
+        await waitFor(() => expect(screen.getByText('Notes from the session.')).not.toBeVisible());
     });
 
     it('keeps disabled triggers aria-disabled in the tab order and never opens them', async () => {
@@ -127,7 +128,7 @@ describe('Accordion — interaction and disclosure', () => {
         expect(screen.getByText('Second body')).toBeInTheDocument();
     });
 
-    it('keeps closed panels inert, aria-hidden, without hidden, and unmounts body content after closing', async () => {
+    it('keeps closed panels inert, aria-hidden, without hidden, and hides the body after closing', async () => {
         const user = userEvent.setup();
         const { container } = renderAccordion({ defaultValue: 'one' });
         const regions = container.querySelectorAll('.plus-accordion-region');
@@ -142,7 +143,25 @@ describe('Accordion — interaction and disclosure', () => {
         expect(regions[0]).toHaveAttribute('inert');
         expect(regions[0]).toHaveAttribute('aria-hidden', 'true');
         expect(regions[0]).not.toHaveAttribute('hidden');
-        await waitFor(() => expect(screen.queryByText('Notes from the session.')).toBeNull());
+        await waitFor(() => expect(screen.getByText('Notes from the session.')).not.toBeVisible());
+    });
+
+    it('keeps what was typed in a section after it closes, and mounts nothing before it first opens', async () => {
+        const user = userEvent.setup();
+        render(
+            <MotionPreferenceContext.Provider value>
+                <Accordion items={[{ value: 'a', header: 'Notes', body: <TextField label="Anything else?" /> }]} />
+            </MotionPreferenceContext.Provider>,
+        );
+        const header = screen.getByRole('button', { name: 'Notes' });
+        expect(screen.queryByLabelText('Anything else?')).toBeNull();
+        await user.click(header);
+        await user.type(screen.getByLabelText('Anything else?'), 'More practice');
+        await user.click(header);
+        await waitFor(() => expect(screen.getByLabelText('Anything else?')).not.toBeVisible());
+        await user.click(header);
+        await waitFor(() => expect(screen.getByLabelText('Anything else?')).toBeVisible());
+        expect(screen.getByLabelText('Anything else?')).toHaveValue('More practice');
     });
 
     it('moves focus to the header when a panel that holds focus closes', async () => {

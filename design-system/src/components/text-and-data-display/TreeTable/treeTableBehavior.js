@@ -5,7 +5,8 @@ import { definePrimitive, createChange, createRovingFocus } from '@ui-sdk/core';
  * keys, and which parents are open. React draws the rows and the page owns
  * `expanded`, so a person and an agent open a row the same way.
  *
- * `rows` is every row on screen, in order: `{ id, parentId, isParent, expanded }`, the ids as strings.
+ * `rows` is every row on screen, in order: `{ id, parentId, isParent, expanded, failed }`, the ids as strings.
+ * `failed` marks an open row whose children did not load; opening it again calls `onRetry` with its id.
  */
 export const treeTable = definePrimitive({
     name: 'TreeTable',
@@ -18,6 +19,10 @@ export const treeTable = definePrimitive({
 
         const setOpen = (id, open, details) => {
             const row = rowOf(id);
+            if (open && row?.failed) {
+                context.options().onRetry?.(id);
+                return true;
+            }
             if (!row?.isParent || row.expanded === open) return false;
             const { expanded } = context.store.get();
             const next = open ? [...expanded, id] : expanded.filter((item) => item !== id);
@@ -55,6 +60,11 @@ export const treeTable = definePrimitive({
             rowKeydown(event, el, id) {
                 if (event.target !== el || event.ctrlKey || event.metaKey || event.altKey) return;
                 const row = rowOf(id);
+                if (event.key === 'ArrowRight' && row?.failed) {
+                    event.preventDefault();
+                    setOpen(id, true, { reason: 'item-press', event });
+                    return;
+                }
                 const toggles = (event.key === 'ArrowRight' && row?.isParent && !row.expanded)
                     || (event.key === 'ArrowLeft' && row?.expanded)
                     || (event.key === 'Enter' && row?.isParent);

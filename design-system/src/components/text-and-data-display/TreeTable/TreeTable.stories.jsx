@@ -3,6 +3,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button, Modal, Popup, TreeTable } from '@/components';
 import { RowIconButton, expectNameUnseen, nameCellOf, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
+import { heard } from '@/lib/heard';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 
 /**
@@ -115,6 +116,84 @@ export const LoadingChildren = {
         await expect(school).toHaveAttribute('aria-busy', 'true');
         await waitFor(() => expect(row(canvas, 'Grade 5 · Math')).toHaveAttribute('aria-level', '2'), { timeout: 3000 });
         await expect(school).not.toHaveAttribute('aria-busy');
+    }
+};
+
+/** A row the page opens loads its children too, whether it starts open or the page opens it later. */
+export const OpenedByThePage = {
+    args: { head, items, label: 'Schools', loadChildren },
+    render: function OpenedByThePage(args) {
+        const [expanded, setExpanded] = React.useState([]);
+        return (
+            <>
+                <Button text="Show Roosevelt" onClick={() => setExpanded(['roosevelt'])} />
+                <TreeTable {...args} expanded={expanded} onExpandedChange={setExpanded} />
+                <TreeTable {...args} label="Schools, one open" defaultExpanded={['roosevelt']} />
+            </>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const table = (name) => within(canvas.getByRole('treegrid', { name }));
+        await waitFor(() => expect(row(table('Schools, one open'), 'Grade 5 · Math')).toBeVisible(), { timeout: 3000 });
+        await userEvent.click(canvas.getByRole('button', { name: 'Show Roosevelt' }));
+        await waitFor(() => expect(row(table('Schools'), 'Grade 5 · Math')).toBeVisible(), { timeout: 3000 });
+        await expect(canvas.queryByText('Loading')).toBeNull();
+    }
+};
+
+/** Fails twice, then loads. */
+const failsTwice = () => {
+    let calls = 0;
+    return (item) => {
+        calls += 1;
+        return calls > 2
+            ? loadChildren(item)
+            : new Promise((resolve, reject) => { setTimeout(() => reject(new Error('offline')), 200); });
+    };
+};
+
+export const LoadFails = {
+    args: { head, items, label: 'Schools' },
+    render: function LoadFails(args) {
+        const [load] = React.useState(failsTwice);
+        return <TreeTable {...args} loadChildren={load} />;
+    },
+    parameters: { docs: { description: { story: 'When the children do not load, the row under the parent says so and offers Try again. Right on the parent asks again too, and so does closing and opening it.' } } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const school = row(canvas, 'Roosevelt K-8');
+        const retry = () => canvas.findByRole('button', { name: 'Try again' });
+        school.focus();
+        await userEvent.keyboard('{ArrowRight}');
+        await expect(await retry()).toBeVisible();
+        await expect(canvas.getByText('Couldn’t load.')).toBeVisible();
+        await expect(canvas.queryByText('Nothing in here yet'), 'a failure is not an empty answer').toBeNull();
+        await expect(school).toHaveAccessibleDescription('Couldn’t load.');
+        await waitFor(() => expect(heard()).toBe("Couldn't load Roosevelt K-8. Press Right Arrow to try again."));
+        await userEvent.keyboard('{ArrowRight}');
+        await expect(school, 'Right asks again').toHaveAttribute('aria-busy', 'true');
+        await userEvent.click(await retry());
+        await expect(school, 'focus is on the row, not on a button that went').toHaveFocus();
+        await waitFor(() => expect(row(canvas, 'Grade 5 · Math')).toHaveAttribute('aria-level', '2'), { timeout: 3000 });
+        await expect(canvas.queryByRole('button', { name: 'Try again' })).toBeNull();
+    }
+};
+
+/** The same, by touch, and by closing and opening the row. */
+export const LoadFailsByTouch = {
+    ...LoadFails,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const tap = (target) => userEvent.pointer({ keys: '[TouchA]', target });
+        const toggle = () => row(canvas, 'Roosevelt K-8').querySelector('.plus-tree-table-toggle');
+        await tap(toggle());
+        await canvas.findByRole('button', { name: 'Try again' });
+        await tap(toggle());
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Try again' })).toBeNull());
+        await tap(toggle());
+        await tap(await canvas.findByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(row(canvas, 'Grade 5 · Math')).toHaveAttribute('aria-level', '2'), { timeout: 3000 });
     }
 };
 

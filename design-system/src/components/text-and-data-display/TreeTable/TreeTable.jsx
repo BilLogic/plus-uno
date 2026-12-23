@@ -1,8 +1,11 @@
 import { AnimatePresence, HeightRow } from '@/lib/heightMotion';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import Button from '@/components/buttons/Button';
 import Spinner from '@/components/progress-and-loading/Spinner';
+import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import HeadCell from '../Table/HeadCell';
 import { treeTable } from './treeTableBehavior';
 import { TableCell, TableRow, TableMessageRow, TableShell } from '../Table/TableParts';
@@ -12,6 +15,8 @@ import '../Table/DynamicTreeTable.scss';
 import './TreeTable.scss';
 
 const classes = (...names) => names.filter(Boolean).join(' ');
+
+const without = (set, id) => new Set([...set].filter((item) => item !== id));
 
 /** A press on one of these inside a row is the control's own, never the row's. */
 const CONTROL = 'a, button, input, select, textarea, [role="button"], [role="checkbox"], [role="switch"], [role="menuitem"]';
@@ -31,21 +36,25 @@ TreeRow.propTypes = {
 /**
  * The rows on screen, in order: each item with its level, its parent and its
  * place among its siblings, and a message row under any expanded parent that
- * is still loading or turned out to have nothing in it.
+ * is still loading, did not load or turned out to have nothing in it.
  */
-const flatten = (items, { isExpanded, childrenOf, loading }, level = 0, parentId = null) => items.flatMap((item, index) => {
+const flatten = (items, { isExpanded, childrenOf, loading, failed }, level = 0, parentId = null) => items.flatMap((item, index) => {
     const known = childrenOf(item);
     const isParent = Boolean(item.hasChildren) || (known !== undefined && (known.length > 0 || item.children !== undefined));
     const expanded = isParent && isExpanded(item.id);
-    const own = { type: 'row', item, level, parentId, posinset: index + 1, setsize: items.length, isParent, expanded };
+    const didFail = expanded && known === undefined && failed.has(item.id);
+    const own = { type: 'row', item, level, parentId, posinset: index + 1, setsize: items.length, isParent, expanded, failed: didFail };
     if (!expanded) return [own];
+    if (didFail) {
+        return [own, { type: 'message', id: `${item.id}:error`, level: level + 1, kind: 'error', item }];
+    }
     if (loading.has(item.id) || known === undefined) {
         return [own, { type: 'message', id: `${item.id}:loading`, level: level + 1, kind: 'loading' }];
     }
     if (known.length === 0) {
         return [own, { type: 'message', id: `${item.id}:empty`, level: level + 1, kind: 'empty' }];
     }
-    return [own, ...flatten(known, { isExpanded, childrenOf, loading }, level + 1, item.id)];
+    return [own, ...flatten(known, { isExpanded, childrenOf, loading, failed }, level + 1, item.id)];
 });
 
 /**
@@ -59,7 +68,8 @@ const flatten = (items, { isExpanded, childrenOf, loading }, level = 0, parentId
  *   same shape. A row with `hasChildren` and no `children` gets them from
  *   `loadChildren(item)`, which returns them or a promise of them; until they
  *   arrive a loading message row sits under it, and an empty answer leaves an
- *   empty message row.
+ *   empty message row. When the load fails the row under it says so with a Try
+ *   again button; Right on the parent, or closing and opening it, asks again too.
  * - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24
  *   hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle
  *   it too, but never a press on a control inside the row, so use it only on
@@ -93,6 +103,9 @@ const TreeTable = ({
     const expanded = controlled ? expandedProp : ownExpanded;
     const [loaded, setLoaded] = useState({});
     const [loading, setLoading] = useState(() => new Set());
+    const [failed, setFailed] = useState(() => new Set());
+    const inFlight = useRef(new Set());
+    const messageId = useId();
 
     const childrenOf = useCallback(
         (item) => (item.children !== undefined ? item.children : loaded[item.id]),
@@ -100,9 +113,11 @@ const TreeTable = ({
     );
 
     const load = (item) => {
-        if (item.children !== undefined || loaded[item.id] || loading.has(item.id)) return;
-        // With nothing to load from, or a load that fails, the row opens onto its empty message.
+        if (inFlight.current.has(item.id)) return;
+        inFlight.current.add(item.id);
+        // With nothing to load from, the row opens onto its empty message.
         if (!loadChildren) {
+            inFlight.current.delete(item.id);
             setLoaded((prev) => ({ ...prev, [item.id]: [] }));
             return;
         }
@@ -116,32 +131,38 @@ const TreeTable = ({
         pending.then((children) => {
             setLoaded((prev) => ({ ...prev, [item.id]: children || [] }));
         }, () => {
-            setLoaded((prev) => ({ ...prev, [item.id]: [] }));
+            setFailed((prev) => new Set(prev).add(item.id));
+            const name = item.cells[0]?.content;
+            announce(`Couldn't load${typeof name === 'string' ? ` ${name}` : ''}. Press Right Arrow to try again.`);
         }).finally(() => {
-            setLoading((prev) => {
-                const next = new Set(prev);
-                next.delete(item.id);
-                return next;
-            });
+            inFlight.current.delete(item.id);
+            setLoading((prev) => without(prev, item.id));
         });
     };
 
-    const rows = flatten(items, { isExpanded: (id) => expanded.includes(id), childrenOf, loading });
+    const rows = flatten(items, { isExpanded: (id) => expanded.includes(id), childrenOf, loading, failed });
     const treeRows = rows.filter((row) => row.type === 'row');
+
+    // An open row with no children yet loads them, whoever opened it: a person, an agent or the page.
+    // One that failed waits until it is asked again.
+    useEffect(() => {
+        treeRows
+            .filter((row) => row.expanded && !row.failed && childrenOf(row.item) === undefined)
+            .forEach((row) => load(row.item));
+    });
+    const askAgain = (...ids) => setFailed((prev) => ids.reduce(without, prev));
 
     // The behavior works in string ids; the page gets its own ids back.
     const idMap = new Map([...treeRows.map((row) => row.item.id), ...expanded].map((id) => [String(id), id]));
 
     // The page hears the request first; the table keeps its own state unless the page cancels it.
-    // A row that opens starts loading its children, whoever opened it.
+    // A row that failed to load asks again when it opens again.
     const onExpandedRequest = (ids, details) => {
         const next = ids.map((id) => idMap.get(id) ?? id);
         if (onExpandedChange) onExpandedChange(next, details);
         if (details.canceled) return;
         if (!controlled) setOwnExpanded(next);
-        treeRows
-            .filter((row) => next.includes(row.item.id) && !expanded.includes(row.item.id))
-            .forEach((row) => load(row.item));
+        askAgain(...next.filter((id) => !expanded.includes(id)));
     };
 
     const handle = usePrimitive(treeTable, {
@@ -152,7 +173,9 @@ const TreeTable = ({
             parentId: row.parentId === null ? null : String(row.parentId),
             isParent: row.isParent,
             expanded: Boolean(row.expanded),
+            failed: row.failed,
         })),
+        onRetry: (id) => askAgain(idMap.get(id)),
     });
     const { api } = handle;
 
@@ -199,7 +222,7 @@ const TreeTable = ({
                 </thead>
                 <tbody>
                     <AnimatePresence initial={false}>
-                    {rows.map((row) => {
+                    {rows.map((row, rowIndex) => {
                         if (row.type === 'message') {
                             return (
                                 <TableMessageRow
@@ -212,9 +235,26 @@ const TreeTable = ({
                                         className="plus-tree-table-message"
                                         style={{ '--plus-tree-table-level': row.level }}
                                     >
-                                        {row.kind === 'loading'
-                                            ? <><span aria-hidden="true"><Spinner size={16} /></span><span>Loading</span></>
-                                            : emptyMessage}
+                                        {row.kind === 'loading' && <><span aria-hidden="true"><Spinner size={16} /></span><span>Loading</span></>}
+                                        {row.kind === 'empty' && emptyMessage}
+                                        {row.kind === 'error' && (
+                                            <>
+                                                <span id={`${messageId}-${rowIndex}`}>Couldn’t load.</span>
+                                                {/* The table is one tab stop: from the keyboard, Right on the row above does this. */}
+                                                <Button
+                                                    appearance="subtle"
+                                                    spacing="compact"
+                                                    tabIndex={-1}
+                                                    onMouseDown={pressKeepsFocus}
+                                                    onClick={() => {
+                                                        api.roving.focus(String(row.item.id));
+                                                        askAgain(row.item.id);
+                                                    }}
+                                                >
+                                                    Try again
+                                                </Button>
+                                            </>
+                                        )}
                                     </span>
                                 </TableMessageRow>
                             );
@@ -231,6 +271,7 @@ const TreeTable = ({
                                 aria-setsize={row.setsize}
                                 aria-expanded={row.isParent ? String(row.expanded) : undefined}
                                 aria-busy={isLoading ? 'true' : undefined}
+                                aria-describedby={row.failed ? `${messageId}-${rowIndex + 1}` : undefined}
                                 onClick={onRowClick(row)}
                             >
                                 {item.cells.map((cell, cellIndex) => {
@@ -324,7 +365,7 @@ TreeTable.propTypes = {
     items: PropTypes.arrayOf(PropTypes.shape(itemShape)),
     /** The treegrid's accessible name. */
     label: PropTypes.string,
-    /** Returns a row's children, or a promise of them, the first time it opens. */
+    /** Returns a row's children, or a promise of them, the first time it opens. If it throws or rejects, the row says the load failed and asks again on Try again. */
     loadChildren: PropTypes.func,
     /** A press anywhere on a parent row toggles it; never a press on a control in the row. */
     shouldExpandOnClick: PropTypes.bool,

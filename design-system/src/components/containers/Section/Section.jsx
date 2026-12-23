@@ -8,7 +8,7 @@ import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../buttons/IconButton';
 import Skeleton from '../../progress-and-loading/Skeleton';
 import { HeadingLevelContext, headingTag, useHeadingLevel } from '@/lib/headingLevel';
-import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
+import { HeightPanel } from '@/lib/heightMotion';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { escapeIsTaken, useTooltipEscapeClaim } from '@/lib/overlay';
@@ -520,18 +520,14 @@ const Section = ({
                             className="plus-container-section-detail-region"
                             onKeyDown={handleDetailPanelKeyDown}
                         >
-                            <AnimatePresence initial={false}>
-                                {state.open && (
-                                    <HeightSurface key="detail" className="plus-container-section-detail-panel">
-                                        <div ref={detailBodyRef} className="plus-container-section-detail-body">
-                                            <div className="plus-container-section-detail-content">{detail}</div>
-                                            {detailFooter && (
-                                                <div className="plus-container-section-detail-footer">{detailFooter}</div>
-                                            )}
-                                        </div>
-                                    </HeightSurface>
-                                )}
-                            </AnimatePresence>
+                            <HeightPanel open={state.open} className="plus-container-section-detail-panel">
+                                <div ref={detailBodyRef} className="plus-container-section-detail-body">
+                                    <div className="plus-container-section-detail-content">{detail}</div>
+                                    {detailFooter && (
+                                        <div className="plus-container-section-detail-footer">{detailFooter}</div>
+                                    )}
+                                </div>
+                            </HeightPanel>
                         </div>
                     )}
                 />
