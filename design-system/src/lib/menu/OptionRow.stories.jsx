@@ -3,10 +3,9 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { CountTag } from '@/components';
+import { CountTag, Icon } from '@/components';
 import { MenuGroup, ButtonItem } from '.';
 import OptionRow from './OptionRow';
-import { iconClass } from '@/lib/icon';
 
 /**
  * The internal option row (Figma `Dropdown list Item`). Every option list
@@ -105,10 +104,10 @@ export const LeadingAndTrailing = () => (
         <OptionRow label="Tuesday" elemBefore={<OptionRow.Radio checked={false} />} />
         <OptionRow
             label="Decision recall"
-            elemBefore={<i className={iconClass('grip-vertical')} aria-hidden="true" />}
-            elemAfter={<i className={iconClass('ellipsis')} aria-hidden="true" />}
+            elemBefore={<Icon name="grip-vertical" />}
+            elemAfter={<Icon name="ellipsis" />}
         />
-        <OptionRow label="Unread" elemBefore={<i className={iconClass('inbox')} aria-hidden="true" />} elemAfter={<CountTag value={12} />} />
+        <OptionRow label="Unread" elemBefore={<Icon name="inbox" />} elemAfter={<CountTag value={12} />} />
         <OptionRow label="Pennsylvania" elemAfter={<OptionRow.Chevron />} />
         <OptionRow label="Maria Lopez" description="Grade 7 · Brookfield Middle School" />
     </div>
@@ -239,8 +238,8 @@ export const RowSpecParity = () => (
         {['default', 'compact'].map((spacing) => (
             <div key={spacing} style={{ display: 'flex', gap: 'var(--inline-lg)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
                 <MenuGroup spacing={spacing} id={`parity-menu-${spacing}`}>
-                    <ButtonItem elemBefore={<i className={iconClass('plus')} aria-hidden="true" />}>Create</ButtonItem>
-                    <ButtonItem elemBefore={<i className={iconClass('pen')} aria-hidden="true" />}>Rename</ButtonItem>
+                    <ButtonItem elemBefore={<Icon name="plus" />}>Create</ButtonItem>
+                    <ButtonItem elemBefore={<Icon name="pen" />}>Rename</ButtonItem>
                 </MenuGroup>
                 <div
                     role="listbox"
@@ -253,8 +252,8 @@ export const RowSpecParity = () => (
                         padding: 'var(--dropdown-menu-pad)',
                     }}
                 >
-                    <OptionRow spacing={spacing} label="Create" elemBefore={<i className={iconClass('plus')} aria-hidden="true" />} />
-                    <OptionRow spacing={spacing} label="Rename" elemBefore={<i className={iconClass('pen')} aria-hidden="true" />} />
+                    <OptionRow spacing={spacing} label="Create" elemBefore={<Icon name="plus" />} />
+                    <OptionRow spacing={spacing} label="Rename" elemBefore={<Icon name="pen" />} />
                 </div>
             </div>
         ))}
