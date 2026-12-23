@@ -55709,7 +55709,6 @@
 				"EmptyState",
 				"FileUpload",
 				"FilterButton",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -55893,7 +55892,6 @@
 				"EmptyState",
 				"FileUpload",
 				"FilterButton",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -69715,7 +69713,6 @@
 				"EmptyState",
 				"FileUpload",
 				"FilterButton",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -69899,7 +69896,6 @@
 				"EmptyState",
 				"FileUpload",
 				"FilterButton",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -71382,7 +71378,6 @@
 				"EmptyState",
 				"FileUpload",
 				"FilterButton",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Heading",
@@ -71506,7 +71501,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `Modal`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},
