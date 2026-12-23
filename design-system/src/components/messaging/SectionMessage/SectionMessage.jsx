@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { AgentControl, useAgentLayer } from '@/lib/agentLayer';
+import { AgentControl, AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import CloseButton from '@/components/buttons/CloseButton';
@@ -93,7 +93,6 @@ const SectionMessage = ({
         {
             name: 'section-message',
             state: {
-                label: typeof title === 'string' ? title : null,
                 appearance: sectionMessageAppearance,
                 choices: (actions ?? []).map((a) => a.text),
                 dismissible,
@@ -121,8 +120,11 @@ const SectionMessage = ({
             )}
 
             <div className="plus-section-message-content">
-                {title && <HeadingTag className="plus-section-message-title">{title}</HeadingTag>}
-                <div className="plus-section-message-text">{children}</div>
+                {/* An agent lists the message by its title, or by its text when it has none. */}
+                {title && <AgentLabel render={<HeadingTag className="plus-section-message-title">{title}</HeadingTag>} />}
+                {title
+                    ? <div className="plus-section-message-text">{children}</div>
+                    : <AgentLabel render={<div className="plus-section-message-text">{children}</div>} />}
                 {actions && actions.length > 0 && (
                     <div className="plus-section-message-actions" ref={actionsRef}>
                         {actions.map((action, index) => {
