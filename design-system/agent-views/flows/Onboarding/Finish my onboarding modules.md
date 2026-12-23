@@ -37,7 +37,7 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
    - **State:** `QuizDone`
    - **Parts:** none
 
-6. Reflect asks today's reflection question as a plain written answer your supervisor can read. Choose Finish module once it is written; there is no AI feedback.
+6. Reflect asks today's reflection question as a plain written answer your supervisor can read. Choose Finish module once it is written; there is no AI feedback. A double press on Next or Finish module moves one step.
    - **Screen:** Training/Onboarding/Detail
    - **State:** `Reflect`
    - **Parts:** none

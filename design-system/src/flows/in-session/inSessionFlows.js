@@ -31,7 +31,7 @@ export const GET_READY_FOR_A_SESSION = {
         },
         {
             number: 3,
-            text: 'Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students.',
+            text: 'Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students. A double press moves one stage.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'WorkWithStudents',
             parts: ['Student table'],
@@ -61,7 +61,7 @@ export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
         },
         {
             number: 2,
-            text: 'Select another session to open it where you left it (such as Get ready).',
+            text: 'Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GetReady',
             parts: ['Checklist row'],
@@ -246,7 +246,7 @@ export const RUN_A_GOAL_CHECK_IN = {
         },
         {
             number: 2,
-            text: 'In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.',
+            text: 'In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next. A double press moves one step.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],

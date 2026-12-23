@@ -374,7 +374,7 @@ export const FINISH_MY_ONBOARDING_MODULES = {
         },
         {
             number: 6,
-            text: 'Reflect asks today\'s reflection question as a plain written answer your supervisor can read. Choose Finish module once it is written; there is no AI feedback.',
+            text: 'Reflect asks today\'s reflection question as a plain written answer your supervisor can read. Choose Finish module once it is written; there is no AI feedback. A double press on Next or Finish module moves one step.',
             screen: 'Training/Onboarding/Detail',
             state: 'Reflect',
             parts: [],

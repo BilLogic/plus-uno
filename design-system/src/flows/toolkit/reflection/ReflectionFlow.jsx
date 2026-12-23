@@ -108,7 +108,11 @@ export const ReflectionFlowBody = ({
             if (isLast) {
                 setSubmitted(true);
                 onSubmit?.(answers);
-            } else setAt(at + 1);
+            } else {
+                // The next step's button is a new one, so it takes the focus this one holds.
+                if (submitButton.current?.matches(':focus')) setFocusTarget({ kind: 'submit' });
+                setAt(at + 1);
+            }
             return;
         }
         // Submit found a gap: from here on, steps may list their gaps in the summary.
@@ -222,8 +226,9 @@ export const ReflectionFlowBody = ({
                 at > 0 ? (
                     <Button key="back" text="Back" spacing="default" disabled={submitted} onClick={() => setAt(at - 1)} />
                 ) : null,
+                // A key for each step's action, so the rest of a double press on Next never submits (`@/lib/onePress`).
                 <Button
-                    key="next"
+                    key={`next-${step.id}`}
                     ref={submitButton}
                     text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
                     appearance="primary"

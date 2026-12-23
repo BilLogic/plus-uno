@@ -323,9 +323,10 @@ export const LessonViewBody = ({
                     onExit={onSaveAndExit}
                 />
             )}
+            // A key for each section's action, so the rest of a double press never lands on the next section's.
             actions={[
                 <Button
-                    key="back"
+                    key={`back-${activeSectionId}`}
                     appearance="default"
                     spacing="default"
                     text="Back"
@@ -333,7 +334,7 @@ export const LessonViewBody = ({
                 />,
                 <Button
                     ref={nextButtonRef}
-                    key="next"
+                    key={`next-${activeSectionId}`}
                     appearance="primary"
                     spacing="default"
                     text={nextButtonText}

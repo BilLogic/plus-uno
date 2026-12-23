@@ -782,12 +782,14 @@ const StudentModal = ({
     ] : undefined;
 
     // The read views end on the check-in's way in: Edit goals once the student is checked. The check-in has its own Back and Next.
+    // Each action has its own key, so the rest of a double press never lands on the next one (`@/lib/onePress`).
     let footer;
     if (inReport) {
         footer = (
             <FooterActions>
-                <Button text="Not now" onClick={notNow} />
+                <Button key="not-now" text="Not now" onClick={notNow} />
                 <Button
+                    key="send"
                     text={reportFailed ? 'Try again' : `Send to ${supervisor}`}
                     appearance="primary"
                     onClick={send}
@@ -799,8 +801,9 @@ const StudentModal = ({
     } else if (inCheckin) {
         footer = (
             <FooterActions>
-                <Button text={checkin.secondaryButton.text} onClick={checkin.secondaryButton.onClick} />
+                <Button key={checkin.secondaryButton.key} text={checkin.secondaryButton.text} onClick={checkin.secondaryButton.onClick} />
                 <Button
+                    key={checkin.primaryButton.key}
                     text={checkin.primaryButton.text}
                     appearance="primary"
                     onClick={checkin.primaryButton.onClick}
@@ -814,6 +817,7 @@ const StudentModal = ({
         footer = (
             <FooterActions>
                 <Button
+                    key="goals"
                     ref={goalButton}
                     text={checked ? 'Edit goals' : 'Start goal check-in'}
                     appearance={checked ? 'default' : 'primary'}

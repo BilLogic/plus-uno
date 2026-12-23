@@ -453,6 +453,7 @@ export const OnboardingModuleViewBody = ({
                     onExit={onSaveAndExit}
                 />
             )}
+            // A key for each step's action, so the rest of a double press never lands on the next step's.
             actions={isDone ? [
                 <Button
                     key="back-to-onboarding"
@@ -473,7 +474,7 @@ export const OnboardingModuleViewBody = ({
             ] : [
                 previous ? (
                     <Button
-                        key="back"
+                        key={`back-${activeId}`}
                         appearance="default"
                         spacing="default"
                         text="Back"
@@ -492,7 +493,7 @@ export const OnboardingModuleViewBody = ({
                     />
                 ) : (
                     <Button
-                        key="next"
+                        key={`next-${activeId}`}
                         appearance="primary"
                         spacing="default"
                         text={isCover ? 'Start module' : 'Next'}

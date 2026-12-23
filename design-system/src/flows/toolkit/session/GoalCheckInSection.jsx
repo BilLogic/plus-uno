@@ -231,10 +231,11 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
             onStepChange: (key) => goTo(steps.indexOf(key)),
             onDraftChange: changeDraft,
         },
-        secondaryButton: { text: 'Back', onClick: back },
+        // A key for each step's action, so the rest of a double press never lands on the next step's.
+        secondaryButton: { key: `back-${step}`, text: 'Back', onClick: back },
         primaryButton: isLast
-            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName}\nSets ${kept.progress} ${kept.progress === 1 ? 'skill' : 'skills'} and ${kept.effort} minutes a week` }
-            : { text: 'Next', onClick: () => goTo(at + 1) },
+            ? { key: 'finish', text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName}\nSets ${kept.progress} ${kept.progress === 1 ? 'skill' : 'skills'} and ${kept.effort} minutes a week` }
+            : { key: `next-${step}`, text: 'Next', onClick: () => goTo(at + 1) },
     };
 };
 

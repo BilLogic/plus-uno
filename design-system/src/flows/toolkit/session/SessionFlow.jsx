@@ -567,16 +567,17 @@ export const SessionFlowBody = ({
             )}
             actionsLabel="Session stages"
             leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
+            // A key for each stage's action, so the rest of a double press never lands on the next stage's.
             actions={[
                 <Button
-                    key="back"
+                    key={`back-${stage.id}`}
                     text={prev ? `Back: ${prev.text}` : 'Back'}
                     spacing="default"
                     disabled={!prev}
                     onClick={() => go(prev.id)}
                 />,
                 <Button
-                    key="next"
+                    key={`next-${stage.id}`}
                     text={`Next: ${next.text}`}
                     appearance="primary"
                     spacing="default"

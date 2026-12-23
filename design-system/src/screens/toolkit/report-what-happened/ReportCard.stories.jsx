@@ -19,7 +19,7 @@ export const RULES = [
     'This form lives only in Reflections: it opens from Session information when no attendance was recorded, and from a "Report what happened" row in the Reflections table. It has its own page title and no step tracker, and never appears alongside student reflections.',
     '"What happened?" is required for every reason and "Anything to add?" is marked "(optional)", marking only the minority case.',
     '"Is there a recording?" is asked for every reason.',
-    'After Submit the same confirmation Modal as Reflection opens.',
+    'After Submit the same confirmation Modal as Reflection opens. A double press on Submit does not close it.',
     'Canceled or called-off sessions appear as read-only rows on the schedule and do not owe a reflection or use this form.',
     'The footer holds Save and exit and Submit only. There is no Back: the Sidebar back arrow returns to Reflections.',
 ];

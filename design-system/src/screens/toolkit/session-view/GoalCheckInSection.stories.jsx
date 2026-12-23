@@ -54,6 +54,7 @@ export const RULES = [
     'Strategy asks "How will you reach your goals?" with "If I…" and "Then I will…". Other opens Write your own. Once both are chosen the plan reads back as one sentence.',
     '"Pick one for each to finish" sits under the choices; Finish with one missing marks each empty field and turns the caption into the error.',
     'Going back keeps every step reached: the tracker opens them again. An emptied number keeps the last goal, and leaving the field puts it back.',
+    'A double press moves one step: on Next it never finishes the check-in, and on Back it never leaves it.',
     'Edit goals, once the student is Checked, runs an update for every student, a check cycle’s included.',
 ];
 

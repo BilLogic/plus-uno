@@ -18,6 +18,7 @@ export const RULES = [
     "The tutor's supervisor reviews the submission and decides whether it is Excused or Unexcused.",
     'Only the optional field is marked "(optional)"; required fields carry no asterisks.',
     'Submitting with a required field blank keeps the tutor on the form and marks each blank field in place.',
+    'A double press on Submit sends once, and the confirmation stays until the tutor answers it.',
 ];
 
 const renderPage = () => (
