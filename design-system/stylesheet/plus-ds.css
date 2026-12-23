@@ -5423,6 +5423,7 @@
     --inbox-width: calc(var(--width-2000) + var(--space-250)); /* 360px */
     /* Containers / Card */
     --card-pad: var(--space-100);
+    --card-heading-min-width: var(--width-1000);
     --card-radius: var(--radius-xxl);
     --card-border-width: var(--border-width-default);
     --card-title-font-lg: var(--heading-md);
@@ -11794,7 +11795,7 @@
     }
     .plus-container-card-header--default > .plus-container-card-heading {
       flex-basis: 0;
-      min-width: min(100%, var(--width-1000));
+      min-width: min(100%, var(--card-heading-min-width));
     }
     .plus-container-card-actions {
       max-width: 100%;

@@ -137,6 +137,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Containers | Card | `--card-min-width-sm` (declared elsewhere) |  |
 | Containers | Card | `--card-min-width-md` (declared elsewhere) |  |
 | Containers | Card | `--card-min-width-lg` (declared elsewhere) |  |
+| Containers | Card | `--card-heading-min-width` |  |
 | Containers | Card | `--card-radius` |  |
 | Containers | Card | `--card-surface-sunken` |  |
 | Containers | Card | `--card-surface-default` |  |

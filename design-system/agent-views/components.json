@@ -2790,6 +2790,7 @@
         "--card-border-default",
         "--card-border-width",
         "--card-description-font",
+        "--card-heading-min-width",
         "--card-inline-md",
         "--card-pad",
         "--card-radius",
@@ -2811,8 +2812,7 @@
         "--ds-motion-appearance-fast-duration",
         "--ds-utility-elevation-surface-current",
         "--focus-ring-width",
-        "--heading-md-tracking",
-        "--width-1000"
+        "--heading-md-tracking"
       ],
       "behavior": {
         "parts": [],

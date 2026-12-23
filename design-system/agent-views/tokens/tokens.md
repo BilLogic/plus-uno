@@ -92,6 +92,7 @@ Tokens one component (including containers) owns, named for it.
 --card-border-default  /* Border color of a default Card. */
 --card-border-width  /* Border width on every Card (transparent on sunken and raised so forced colors draw an edge). */
 --card-description-font  /* Description font of a Card. */
+--card-heading-min-width  /* Least room a Card's title keeps beside its actions on a screen under 768; with less, the actions drop under it. */
 --card-pad  /* Padding inside a Card at every size. */
 --card-radius  /* Corner rounding of a Card. */
 --card-shadow-overlay  /* Shadow of a dragged Card, and of a clickable raised card on hover. */

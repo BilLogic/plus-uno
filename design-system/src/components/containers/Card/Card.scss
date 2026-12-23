@@ -289,7 +289,7 @@ $-dragging: (
 
     .plus-container-card-header--default > .plus-container-card-heading {
         flex-basis: 0;
-        min-width: min(100%, var(--width-1000));
+        min-width: min(100%, var(--card-heading-min-width));
     }
 
     .plus-container-card-actions {
