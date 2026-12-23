@@ -565,7 +565,7 @@ const AppFlow = ({
 
     return (
         <div ref={(el) => { rootRef.current = el; setHost(el); }} style={{ blockSize: '100%', position: 'relative' }}>
-            <AreaStage areaKey={signedIn ? 'signed-in' : 'signed-out'}>
+            <AreaStage areaKey={signedIn ? 'signed-in' : 'signed-out'} style={{ blockSize: '100%' }}>
                 {signedIn ? (
                     <>
                         {/* The certificate Modal, and an area's own (sign up, call off, add tutors, remove a tutor), draw after the Frame and cover all of it. */}
