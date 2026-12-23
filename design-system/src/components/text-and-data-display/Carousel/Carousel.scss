@@ -229,8 +229,8 @@
 }
 
 @keyframes plus-carousel-bar {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
+    from { transform: translateX(var(--progress-indicator-fill-empty)); }
+    to { transform: translateX(0); }
 }
 
 .plus-carousel-ring-progress {
