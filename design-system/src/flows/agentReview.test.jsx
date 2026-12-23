@@ -1563,7 +1563,7 @@ describe('a review asked from the chat popup, then covered with the full-screen 
             for (const { ref, component, label, actions = [] } of agent.snapshot().filter((each) => !isTable(each))) {
                 for (const action of actions) {
                     for (const args of [[!isOpen], [], [isOpen], ['popup'], ['fullscreen']]) {
-                        await act(async () => { await agent.act({ steps: [{ ref, action, args }] }); });
+                        await getConfig().asyncWrapper(() => agent.act({ steps: [{ ref, action, args }] }));
                         expect(isChatOpen(), `${component} "${label}" ${action}(${JSON.stringify(args)}) ${isOpen ? 'closed' : 'opened'} the chat`).toBe(isOpen);
                     }
                 }
