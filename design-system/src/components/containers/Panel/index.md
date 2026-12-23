@@ -4,7 +4,7 @@
 
 PanelContainer: the panel's own surface, at a fixed or the provider's width.
 
-A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region.
+A full-height layer with no Blanket. Two types: Details, a record on the right of the Page, and Notifications, the Inbox beside the Sidebar.
 
 Import the Panel and its parts from `@/components`. This page documents the parts and its layout within the Frame.
 
@@ -28,9 +28,23 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 ## Usage
 
-Use a Panel when content is read beside the page and outlives a click: a quick look at a row, a short edit with the table in view, the Inbox. It never has a Blanket, so the page behind stays usable. Details sits on the right and floats over the Page at every width while the Page and Sidebar keep their full width. The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wide, over the page. One floating Panel is open at a time; opening another replaces it.
+Use a Panel when content is read beside the page and outlives a click: a quick look at a row, a short edit with the table in view, the Inbox. It never has a Blanket. From 768 up the page behind Details stays usable; under 768 Details covers it.
 
-Only the AI panel docks: it is a region of the Frame that sits beside the Page where there is room and persists across pages.
+While an agent's question is up, a Panel that code opens waits until the person answers: Modal.
+
+### What docks and what floats
+
+Only the AI panel docks. Details floats over the right of the Page at every width, and the Page and the Sidebar keep their full width under it. The Frame decides from its own width, not the window's, so the content beside a docked panel never drops under 720.
+
+| The Frame has room for | AI panel (`panelKind="ai"`) | Details (`panelKind="details"`, the default) |
+| --- | --- | --- |
+| The Sidebar, the panel and the content | Docks beside the Page, with the Sidebar docked too | Floats |
+| The panel and the content only | Docks. A Sidebar that is open by default closes, and comes back when the panel closes. If the person opened the Sidebar, it stays and the panel floats | Floats |
+| Less than that | Floats | Floats |
+
+With the panel at its default 400, the first row starts at 1408 and the second at 1168; a wider panel needs that much more. Both kinds open at 400 from 1024 up, are 320 from 768 to 1023, and take the full width under 768. The AI panel is a region of the Frame, so it stays put as a person moves between pages.
+
+The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wide, over the page.
 
 ## Motion
 
@@ -58,16 +72,16 @@ Panel reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-The page keeps scrolling and stays clickable. A press on the page outside the Panel, or Escape, closes it. With a menu open in it, the first press closes only the menu. Narrow, it is capped and then full width, still with no Blanket. A confirm Modal over a Panel brings its own Blanket.
+Until the Panel takes the full width, the page keeps scrolling and stays clickable. A press on the page outside the Panel, or Escape, closes it. With a menu open in it, the first press closes only the menu, and the next closes the Panel. A confirm Modal over a Panel brings its own Blanket.
 
 Do: The Panel floats on its shadow and the page beside it stays undimmed.
 Don't: The same details in a Modal: a Blanket dims the whole page.
 
 ### Open one floating Panel at a time. {#open-one-floating-panel-at-a-time}
 
-**Checked:** Automatic
+**Checked:** Review
 
-Another row swaps the content; opening the Inbox replaces Details, and opening Details replaces the Inbox. The overlay module keeps a second overlay closed.
+Another row swaps the content. Opening the Inbox closes Details, and opening Details closes the Inbox, by pointer or keyboard.
 
 Do: One Panel; another row swaps what it shows.
 Don't: Two Panels open at once, the second covering the first.
@@ -86,17 +100,6 @@ Discard (Default) and Save (Primary), full bleed; Close in the header dismisses,
 
 Do: Reading: a header and a body, nothing to save.
 Don't: A footer of buttons on a Panel that is only read.
-
-### Leave the AI panel uncovered. {#leave-the-ai-panel-uncovered}
-
-**Checked:** Review
-
-A floating Panel and the docked AI panel sit side by side. The AI panel is never covered. This pair is Planned.
-
-The docked AI panel here is a second Panel in the docked slot; its own placement beside a floating Panel is not built yet. This pair is a composition, so it prints no code.
-
-Do: The floating Panel beside the docked AI panel, both fully visible.
-Don't: The floating Panel drawn over the AI panel, hiding part of it.
 
 ### Move a Panel that needs full attention into a Modal. {#move-a-panel-that-needs-full-attention-into-a-modal}
 
@@ -160,9 +163,12 @@ For the step up when the quick look is not enough.
 
 ## Accessibility
 
-- Floating over the Page, Details is a dialog (`role="dialog"`) named by its title: focus moves inside it, Tab stays inside it, and Escape, a press outside or Close closes it and returns focus to what opened it.
-- The start-side Inbox (`PanelOverlay`) is a complementary landmark named by its title beside the Sidebar; Escape, a press outside or Close closes it. Escape and Close return focus to the bell; a press outside leaves it where it landed. The page stays usable while it is open.
-- The Frame closes the Panel on Escape unless an inner control handles it, such as an open menu or a resize under way. An overlay Panel closes on one press even while a Tooltip in it shows.
+- **Details from 768 up** is a complementary landmark named by `panelLabel`. Focus moves to its first control when it opens. Tab goes on from its last stop, the resize handle from 1024 up, to what follows on the page, and Shift+Tab goes back to the page's last control. The page and the Sidebar stay usable.
+- **Details under 768** covers the page, so it is a dialog. Tab stays inside it, and the page behind can't be reached.
+- **The AI panel** is a dialog that keeps Tab inside it wherever it floats, at any width. Docked, it is a complementary landmark, and Tab moves on to the page.
+- **The Inbox** (`PanelOverlay`) is a complementary landmark named by its `label`. The page stays usable while it is open.
+- **Closing.** Escape or Close closes the Panel and returns focus to what opened it. If focus is already on the page, Escape still closes a floating Panel and focus stays where it is; a docked AI panel closes on Escape only from inside. After a press outside, focus stays where the press landed, except after a floating AI panel, which returns it to what opened it.
+- The Frame closes the Panel on Escape unless an inner control handles it, such as an open menu or a resize under way. A Tooltip showing in the Panel doesn't use up the press.
 - Up and Down are named "Previous" and "Next" and announce the record that opens.
 - An unread dot is paired with the text "unread" for a screen reader.
 
@@ -178,9 +184,9 @@ Same group: `Card` · `Frame` · `Modal` · `Page` · `Popup` · `Section`
 
 ## Types
 
-Neither has a Blanket. Details floats over the right of the Page at every width, so the Page and Sidebar keep their full width (only the AI panel docks). Notifications opens at the start, beside the Sidebar.
+Neither has a Blanket. Details opens on the right of the Page. Notifications opens at the start, beside the Sidebar.
 
-- **Details.** A quick look at a row, floating over the right of the Page at every width. The picked row stays highlighted.
+- **Details.** A quick look at a row, over the right of the Page. The picked row stays highlighted.
 - **Notifications.** The Inbox, opened from the bell beside your name. It opens beside the Sidebar, 360 wide, and stays open as you pick one.
 
 ## Anatomy
@@ -207,7 +213,7 @@ The bell at the end of the main Sidebar's account row, with its unread count, op
 
 ## Width behavior
 
-Drag the Frame's width. Details floats over the right of the Page at every width on the overlay material and shadow, with no Blanket: 400 by default from 1024 up, capped at 320 under 1024, and full width under 768. The Page and Sidebar stay at full width under it; only the AI panel docks.
+Drag the Frame's width to see Details at each size. The widths: What docks and what floats.
 
 ## Composition
 
@@ -221,11 +227,7 @@ The parts on their own, outside a Frame, at the width they are given.
 
 - **Record gone.** When the row no longer exists the body shows its empty state with a way back: Empty.
 
-- **Under 1024.** Under 1024, Details still floats on the overlay material and shadow, capped at 320 (full width under 768), with no Blanket.
-
-### Beside the AI panel
-
-A floating Panel and the docked AI panel sit side by side, and the AI panel is never covered. The Frame has one Panel area today, so this pair is Planned.
+- **Under 1024.** Details is narrower here, still over the Page with no Blanket.
 
 ## Parts
 
@@ -234,7 +236,7 @@ A floating Panel and the docked AI panel sit side by side, and the AI panel is n
 3. **Subheader** (`PanelSubheader`). An optional row of secondary content under the header: tabs, a filter summary.
 4. **Body** (`PanelBody`). The main content, which scrolls.
 5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them.
-6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape or a press outside. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
+6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape, a press outside or another floating Panel opening. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside or another floating Panel opening, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
 
 ### States
 
@@ -263,7 +265,7 @@ A floating Panel and the docked AI panel sit side by side, and the AI panel is n
 import { Frame, PanelContainer, PanelHeader, PanelBody, PanelFooter, PanelOverlay } from '@/components';
 ```
 
-The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one (`panelKind="details"`, the default, for Details; `'ai'` for the dockable AI panel), and closes it on Escape. The Panel is its filled layout, one per type. The AI panel is the Frame's `panel` region.
+The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one in its `panel` slot: `panelKind="details"`, the default, for Details, or `"ai"` for the AI panel. The Panel is its filled layout, one per type.
 
 | Slot | Details | Notifications |
 | --- | --- | --- |
@@ -272,9 +274,8 @@ The Panel components are the parts: header with its fixed actions, subheader, bo
 | `backAction` · `titleIcon` | Optional, in the header before the title: a back action (`PanelBackAction`) and an icon. Pick the one the task needs. | None |
 | `subheader` (`PanelSubheader`) | The record's StatusTag under the title | None: the Unread and All tabs sit under the header |
 | `body` | Sections of the record; the form while editing | Items grouped by day, in Unread and All tabs |
-| `footer` · `disclaimer` (`PanelFooter`, `PanelDisclaimer`) | Only while editing: Discard and Save, full bleed; Close in the header dismisses, so no Cancel. The page composes it from Button. Planned as a prop. A `PanelDisclaimer` carries small print beside the actions. | None |
-| Placement | Right. Floats over the Page at every width with no Blanket (`Frame` defaults to `panelKind="details"`): 400 from 1024 up, capped at 320 under 1024, full width under 768. Only the AI panel docks. | Start, beside the Sidebar, 360 wide (`--inbox-width`), over the page with no Blanket. `PanelOverlay` with `placement="start"`, opened from the Sidebar's bell rather than the Frame's Panel area. |
-| Beside the AI panel | Planned. The Frame has one Panel area. | Planned. |
+| `footer` · `disclaimer` (`PanelFooter`, `PanelDisclaimer`) | Only while editing: Discard and Save, full bleed; Close in the header dismisses, so no Cancel. The page composes it from Button. A `PanelDisclaimer` carries small print beside the actions. | None |
+| Placement | Right, in the Frame's `panel` slot. | Start, beside the Sidebar, 360 wide (`--inbox-width`), over the page with no Blanket. `PanelOverlay` with `placement="start"`, opened from the Sidebar's bell rather than the Frame's Panel area. |
 
 ## Sizes
 
@@ -282,11 +283,11 @@ The Panel components are the parts: header with its fixed actions, subheader, bo
 | --- | --- | --- |
 | `--panel-width-default` | 400 | The width a Panel opens at. |
 | `--inbox-width` | 360 | The width the Inbox opens at, beside the Sidebar. |
-| `--panel-min-width` | 320 | The narrowest, and the cap under 1024. |
+| `--panel-min-width` | 320 | The narrowest. |
 | `--ds-surface-material-overlay`, `--ds-border-material`, `--ds-shadow-overlay` | pair | The floating Panel's fill, edge and elevation. The fill is translucent with no blur, and turns solid under reduced transparency and increased contrast. Standalone parts outside a Frame use `--ds-surface` and an edge line. |
 | `--ds-border`, `--border-width-default` | color, 1 | The edge line on a standalone Panel (and a docked AI panel inside Frame): the color and its width. |
 
-Details resizes from 320 to 640 by drag or keys at 1024 and above, with Escape canceling a resize, is capped at 320 under 1024, and is full width under 768.
+From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a resize.
 
 ## Content guidelines
 

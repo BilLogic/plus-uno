@@ -56,9 +56,11 @@ describe('Frame Show code', () => {
         for (const file of ['Frame.mdx', 'FrameCases.jsx', 'FrameExamples.jsx']) {
             expect(here(file), `${file} names the old 1200 dock`).not.toMatch(/(under|or more|from|at) 1200\b(?! with)/);
         }
-        expect(frameMdx).toContain(String(both));
-        expect(frameMdx).toContain(String(panelAlone));
-        expect(frameMdx).not.toMatch(/docked wherever it shows/);
+        // Panel owns the docking rule; Frame links to it.
+        const panelMdx = here('../Panel/Panel.mdx');
+        expect(panelMdx).toContain(`With the panel at its default ${FRAME_LAYOUT.panelDefault}, the first row starts at ${both} and the second at ${panelAlone}`);
+        expect(frameMdx).toMatch(/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</);
+        for (const page of [frameMdx, panelMdx]) expect(page).not.toMatch(/docked wherever it shows/);
     });
 });
 
@@ -716,8 +718,8 @@ describe('Frame splitter Escape', () => {
                 <div>Page content</div>
             </Frame>,
         ));
-        // The Panel takes focus as it opens; wait, so it does not take it back from the splitter.
-        await waitFor(() => expect(document.querySelector('.plus-frame__panel')).toHaveFocus());
+        // The Panel's first control takes focus as it opens; wait, so it does not take it back from the splitter.
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Inside' })).toHaveFocus());
         const splitter = screen.getByRole('separator', { name: 'Resize panel' });
         act(() => splitter.focus());
         return { onPanelOpenChange, splitter };
