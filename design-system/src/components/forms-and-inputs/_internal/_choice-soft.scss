@@ -40,6 +40,8 @@
     }
 
     .plus-choice-soft-check {
+        // The space before it is added to the icon's square, not taken out of it.
+        box-sizing: content-box;
         margin-inline-start: auto;
         padding-inline-start: var(--inline-md);
         flex-shrink: 0;

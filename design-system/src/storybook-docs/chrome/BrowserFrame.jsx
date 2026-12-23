@@ -1,5 +1,6 @@
 import React, { createContext, useContext } from 'react';
 import PropTypes from 'prop-types';
+import Icon from '@/components/images-and-icons/Icon';
 import { PageViewBar, PageViewLayer, PageViewProvider, PageViewWell, usePageView } from './PageView';
 import { pageFor } from './pageFor';
 import './BrowserFrame.scss';
@@ -27,7 +28,7 @@ const pageShape = PropTypes.shape({ title: PropTypes.string, path: PropTypes.str
 const tabTitle = ({ title }) => (title ? `${title} · PLUS` : 'PLUS');
 
 const Glyph = ({ name, regular = false }) => (
-    <i className={`${regular ? 'fa-regular' : 'fa-solid'} fa-${name}`} aria-hidden="true" />
+    <Icon name={name} iconStyle={regular ? 'regular' : 'solid'} />
 );
 Glyph.propTypes = { name: PropTypes.string.isRequired, regular: PropTypes.bool };
 
