@@ -189,6 +189,9 @@
         padding: var(--pad-y-sm) var(--pad-x-md);
         border-radius: var(--radius-md);
         background-color: var(--ds-surface-sunken);
+
+        // Focus lands on the question that Try again asks.
+        &:focus-visible { @include plus-ring; }
     }
 }
 

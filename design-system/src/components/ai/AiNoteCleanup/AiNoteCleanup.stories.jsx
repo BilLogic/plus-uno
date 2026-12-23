@@ -171,3 +171,69 @@ export const NumberedChanges = {
         await expect(console.error.mock.calls.filter(([message]) => String(message).includes('same key'))).toEqual([]);
     },
 };
+
+const reviewButton = (canvas, name) => canvas.getByRole('button', { name });
+
+/** A second review of the same words starts with nothing decided, though the page hands over the same list. */
+export const SecondReviewSameList = {
+    render: function Render() {
+        const [status, setStatus] = useState('review');
+        return (
+            <div style={frame}>
+                <AiNoteCleanup status={status} segments={SEGMENTS} onTidy={() => setStatus('review')} onResolve={(note) => { onSave(note); setStatus('idle'); }} />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        onSave.mockClear();
+        const canvas = within(canvasElement);
+        await userEvent.click(reviewButton(canvas, 'Keep all'));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Tidy up' }));
+        await waitFor(() => expect(canvas.getByText('4 changes')).toBeVisible());
+        await userEvent.click(reviewButton(canvas, 'Undo all'));
+        await expect(onSave).toHaveBeenCalledTimes(2);
+    },
+};
+
+/** `onResolve` returns the save. While it runs the buttons do nothing, and when it fails every change can be decided again. */
+export const FailedSaveCanBeKeptAgain = {
+    render: () => <SavingNote segments={SEGMENTS} onResolve={onSave} />,
+    play: async ({ canvasElement }) => {
+        let fail;
+        onSave.mockReset();
+        onSave.mockImplementationOnce(() => new Promise((_, reject) => { fail = () => reject(new Error('offline')); }));
+        const canvas = within(canvasElement);
+        await userEvent.click(reviewButton(canvas, 'Keep all'));
+        await userEvent.click(reviewButton(canvas, 'Keep all'));
+        await expect(onSave).toHaveBeenCalledTimes(1);
+        fail();
+        await waitFor(() => expect(canvas.getByText('4 changes')).toBeVisible());
+        await expect(canvas.getByRole('status')).toHaveTextContent('4 changes to review');
+        await userEvent.click(reviewButton(canvas, 'Keep all'));
+        await expect(onSave).toHaveBeenCalledTimes(2);
+        await userEvent.click(reviewButton(canvas, 'Undo all'));
+        await expect(onSave, 'the one that worked is the last').toHaveBeenCalledTimes(2);
+    },
+};
+
+/** A page that draws again while it saves, and writes its list where it uses it, saves once too. */
+export const ListWrittenInPlace = {
+    render: function Render() {
+        const [saves, setSaves] = useState(0);
+        return (
+            <SavingNote
+                segments={[{ id: 'name', from: 'maya', to: 'Maya' }, ' was ', { id: 'mood', from: 'quit', to: 'quiet' }, '.']}
+                label={`Session note ${saves}`}
+                onResolve={(note) => { onSave(note); setSaves(saves + 1); }}
+            />
+        );
+    },
+    play: async ({ canvasElement }) => {
+        onSave.mockReset();
+        const canvas = within(canvasElement);
+        await userEvent.dblClick(reviewButton(canvas, 'Keep all'));
+        await userEvent.click(reviewButton(canvas, 'Undo all'));
+        await expect(onSave).toHaveBeenCalledTimes(1);
+        await expect(onSave).toHaveBeenCalledWith('Maya was quiet.');
+    },
+};

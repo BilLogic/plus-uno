@@ -606,7 +606,8 @@ export const FailedReplyTriedAgain = {
 
         p.again().focus();
         await (inTestRunner() ? pressKey('Enter') : userEvent.keyboard('{Enter}'));
-        await expect(p.field, 'the button has gone, so focus is in the message box').toHaveFocus();
+        await expect(document.activeElement, 'the button has gone, so focus is on its question').toHaveTextContent(QUESTION);
+        await expect(p.field).not.toHaveFocus();
         await expect(p.shown(), 'no failure while it is asked again').toBeNull();
         await p.answer('Leo and Ava.');
         await expect(args.respond).toHaveBeenCalledTimes(3);
@@ -700,6 +701,80 @@ export const TryAgainPressedTwice = {
             await userEvent.clear(p.field);
         }
         await expect(p.asked()).toBe(1);
+    },
+};
+
+/** Fails at once, as a refused connection does. */
+const refused = async () => {
+    await new Promise((resolve) => { setTimeout(resolve, 30); });
+    throw new Error('refused');
+};
+
+const twiceNeverSends = (how) => ({
+    ...failingChat(fn(refused)),
+    play: async ({ args }) => {
+        if (!inTestRunner()) return;
+        const p = failedParts();
+        await askAndFail(p);
+        await userEvent.type(p.field, 'Half a thou');
+        const button = p.again();
+        button.focus();
+        const box = button.getBoundingClientRect();
+        await pressTwice(how, 150, box.x + box.width / 2, box.y + box.height / 2);
+        await new Promise((resolve) => { setTimeout(resolve, 200); });
+        await expect(p.field, 'the draft is as it was').toHaveValue('Half a thou');
+        await expect(args.respond, 'asked again once').toHaveBeenCalledTimes(2);
+        await expect(p.asked('Half a thou'), 'and the draft was not sent').toBe(0);
+
+        // From its question, the button is one step away, and the message box the next.
+        await expect(document.activeElement).toHaveTextContent(QUESTION);
+        await pressKey('Tab');
+        await expect(p.again()).toHaveFocus();
+        await pressKey('Tab');
+        await expect(p.field).toHaveFocus();
+    },
+});
+
+/** Two quick presses of Enter on Try again, when it fails at once between them, never send what is half written. */
+export const DoubleEnterKeepsTheDraft = twiceNeverSends('key');
+/** The same with Space. */
+export const DoubleSpaceKeepsTheDraft = twiceNeverSends('space');
+
+const RELOADED_KEY = 'plus-ai-chat-reloaded';
+/** A page that can be loaded again: a new chat reads what the tab kept. */
+const Reloading = ({ respond: respondWith }) => {
+    const [load, setLoad] = React.useState(0);
+    return (
+        <>
+            <Button text="Reload" onClick={() => setLoad(load + 1)} />
+            <ChatPage key={load} defaultMode="panel" defaultOpen storageKey={RELOADED_KEY} height={DOCS_HEIGHT} respond={respondWith} />
+        </>
+    );
+};
+
+/** A reload before the reply came: the question says it wasn't answered, and can be asked again. */
+export const ReloadedBeforeTheReply = {
+    args: { respond: fn() },
+    render: ({ respond: respondWith }) => <Reloading respond={respondWith} />,
+    beforeEach: ({ args }) => {
+        args.respond.mockReset().mockImplementationOnce(() => new Promise(() => {})).mockImplementation(async () => 'Leo and Ava.');
+        const forget = () => [RELOADED_KEY, `${RELOADED_KEY}-messages`].forEach((key) => window.sessionStorage.removeItem(key));
+        forget();
+        return forget;
+    },
+    play: async ({ canvasElement }) => {
+        await userEvent.type(failedParts().field, `${QUESTION}{Enter}`);
+        await expect(failedParts().shown(), 'still being asked').toBeNull();
+        await press(within(canvasElement), 'Reload');
+        await waitFor(() => expect(failedParts().shown()).toBeVisible());
+        await userEvent.click(failedParts().again());
+        await failedParts().answer('Leo and Ava.');
+        await expect(failedParts().asked()).toBe(1);
+
+        // Stop leaves nothing to say, and so does a reload after it.
+        await press(within(canvasElement), 'Reload');
+        await waitFor(() => expect(failedParts().asked()).toBe(1));
+        await expect(failedParts().shown()).toBeNull();
     },
 };
 

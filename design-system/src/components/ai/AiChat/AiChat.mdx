@@ -128,7 +128,7 @@ Let `respond` throw or reject when it fails. The chat then says "Couldn't answer
 Your question is still here." where the reply would be, with Try again, which
 calls `respond` with the same question, skill and history. A reply with no text
 counts as failed. A new question leaves the words in place and takes Try again
-away. Stop is not a failure.
+away. A reload before the reply comes counts as failed too. Stop does not.
 
 When something on the page waits for the person, such as a review of an agent's
 changes, pass it as `pageNotice`. The popup and full screen end the
@@ -285,7 +285,7 @@ Full screen gives long answers room. A docked Panel squeezes them.
 - "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
 - A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
 - An answer is announced once, when it is finished, in plain words. A failed reply is announced each time it fails.
-- Pressing Try again takes the button away, so focus on it moves to the prompt input.
+- Pressing Try again takes the button away, so focus on it moves to the question it asks again, where a second Enter does nothing. The next Tab reaches Try again or the reply, then the prompt input.
 - Escape leaves full screen. On a screen narrower than 768 it closes the chat.
 - Every reply carries one AI icon named "AI", so no answer reads as a person's to a screen reader.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.

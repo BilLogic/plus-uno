@@ -28,7 +28,7 @@ const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(
  * placed on its own.
  */
 const TriggerList = ({
-    editor, controller, anchor, skills, mentions, open, trigger, onOpenChange, onSkill,
+    editor, controller, anchor, skills, mentions, open, trigger, isShut, onOpenChange, onSkill,
 }) => {
     const layer = useLayer({
         placement: 'top-start',
@@ -38,8 +38,8 @@ const TriggerList = ({
         onOpenChange,
     });
 
-    // The rows are the items, and ui-sdk hides those that don't match. Given `items` here instead, it reads them only
-    // when the person types, so Enter could pick one that has left the list.
+    // The rows are the items, and ui-sdk hides those that don't match. Given `items` here instead, it reads them once,
+    // when a "/" or "@" starts, so Enter could pick one that has left the list.
     const hasSkills = skills.length > 0;
     const hasMentions = mentions.length > 0;
     const triggers = useMemo(() => [
@@ -54,13 +54,13 @@ const TriggerList = ({
     // ui-sdk counts the rows once they are drawn, so it would open an empty list for a moment.
     const handleOpenChange = (next, details) => {
         const match = next && controller.getMatch?.();
-        if (match && !anyMatches(match)) details.cancel();
+        if (match && (!anyMatches(match) || isShut(details))) details.cancel();
         else layer.onOpenChange(next, details);
     };
     // Items that come while the text still asks for them open the list. After Escape it no longer does.
     useEffect(() => {
         const match = open ? null : controller.getMatch?.();
-        if (match && anyMatches(match)) controller.setOpen(true);
+        if (match && anyMatches(match)) controller.setOpen(true, { reason: 'input-change' });
         // Only when the lists change: closing is no reason to open again.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [controller, skills, mentions]);
@@ -118,6 +118,8 @@ TriggerList.propTypes = {
     mentions: PropTypes.arrayOf(itemShape).isRequired,
     open: PropTypes.bool.isRequired,
     trigger: PropTypes.string,
+    /** Whether the person shut the list for this "/" or "@". */
+    isShut: PropTypes.func.isRequired,
     onOpenChange: PropTypes.func.isRequired,
     onSkill: PropTypes.func.isRequired,
 };

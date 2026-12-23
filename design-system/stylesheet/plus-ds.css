@@ -10155,6 +10155,10 @@
     border-radius: var(--radius-md);
     background-color: var(--ds-surface-sunken);
   }
+  .plus-ai-chat__message--user:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
   .plus-ai-chat__failed {
     display: flex;
     flex-direction: column;

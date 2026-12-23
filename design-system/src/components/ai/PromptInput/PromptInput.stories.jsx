@@ -593,6 +593,53 @@ NewListsEveryRender.play = async ({ canvasElement }) => {
     await expect(onSlashSend).toHaveBeenCalledWith('/zzz', expect.anything());
 };
 
+const pause = () => new Promise((resolve) => { setTimeout(resolve, 100); });
+
+/** Escape shuts the list for that "@", whatever its people do after. The next "@" opens it. */
+export const EscapeKeepsItShut = () => {
+    const [people, setPeople] = useState(PEOPLE);
+    lateSkills.people = setPeople;
+    return (
+        <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+            <PromptInput label="Message to AI chat" mentions={people} onSubmit={onSlashSend} />
+        </div>
+    );
+};
+EscapeKeepsItShut.play = async ({ canvasElement }) => {
+    onSlashSend.mockClear();
+    const p = changingParts(canvasElement);
+    p.field.focus();
+    await type('Hi @');
+    await waitFor(() => expect(p.listed()).toHaveLength(PEOPLE.length));
+    await keys('Escape');
+    await waitFor(() => expect(p.listed()).toHaveLength(0));
+    const refill = async () => {
+        lateSkills.people([]);
+        await pause();
+        lateSkills.people([{ value: 'ann', label: 'Ann Lee' }]);
+        await pause();
+    };
+    await refill();
+    await expect(p.listed(), 'after it empties and refills').toHaveLength(0);
+    await type('a');
+    await pause();
+    await expect(p.listed(), 'after the next letter').toHaveLength(0);
+    await refill();
+    await expect(p.listed(), 'and again').toHaveLength(0);
+    await keys('Enter');
+    await expect(onSlashSend, 'so Enter sends').toHaveBeenCalledWith('Hi @a', expect.anything());
+
+    await type('@');
+    await waitFor(() => expect(p.listed(), 'a new one opens').toHaveLength(1));
+    await keys('Escape');
+    await waitFor(() => expect(p.listed()).toHaveLength(0));
+    await refill();
+    await userEvent.keyboard('{Backspace}');
+    await expect(p.field).toHaveValue('');
+    await type('@');
+    await waitFor(() => expect(p.listed(), 'and so does one typed again in its place').toHaveLength(1));
+};
+
 /* ------------------------------------------------ undo of an agent's words */
 
 const DRAFT = 'Maya did well on slope today';

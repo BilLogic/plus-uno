@@ -140,7 +140,9 @@ const ToNewest = () => (
 
 /**
  * In place of a reply that failed: what happened, and Try again on the newest
- * one. A press takes the button away, so focus on it goes to the prompt input.
+ * one. A press takes the button away, so focus on it goes to the question it
+ * asks again: a second Enter does nothing there, and in the prompt input it
+ * would send the draft. The next Tab reaches Try again, or the reply.
  */
 const FailedReply = ({ onRetry }) => (
     <div className="plus-ai-chat__failed">
@@ -149,7 +151,10 @@ const FailedReply = ({ onRetry }) => (
             <Button
                 text="Try again"
                 onMouseDown={pressKeepsFocus}
-                onClick={({ currentTarget }) => { if (document.activeElement === currentTarget) focusPrompt(currentTarget); onRetry(); }}
+                onClick={({ currentTarget }) => {
+                    if (document.activeElement === currentTarget) currentTarget.closest('.plus-ai-chat__failed').previousElementSibling.focus({ preventScroll: true });
+                    onRetry();
+                }}
                 data-agent-confirm={'Sends the question again\nAsks for an answer from the AI'}
             />
         ) : null}
@@ -265,7 +270,7 @@ const ChatSurface = ({ presentation }) => {
                                 </div>
                             ) : messages.map((m) => (
                                 <React.Fragment key={m.id}>
-                                    <div className={`plus-ai-chat__message plus-ai-chat__message--${m.role}`}>
+                                    <div className={`plus-ai-chat__message plus-ai-chat__message--${m.role}`} tabIndex={m.role === 'user' ? -1 : undefined}>
                                         {m.role === 'ai'
                                             ? (
                                                 <AiMessage
@@ -511,6 +516,7 @@ const AiChat = ({
     const stop = useCallback(() => {
         pending.current += 1;
         setLoading(false);
+        setMessages((prev) => prev.map((m) => (m.asking ? { ...m, asking: undefined } : m)));
     }, []);
 
     // Asks for the reply to one question. A reply that fails, or has nothing in it, is kept on the question it was to.
@@ -533,17 +539,17 @@ const AiChat = ({
         const { text, sources } = typeof reply === 'string' ? { text: reply } : (reply ?? {});
         const answered = typeof text === 'string' && text.trim() !== '';
         setMessages((prev) => {
-            const next = prev.map((m) => (m.id === question.id ? { ...m, failed: answered ? undefined : (m.failed ?? 0) + 1 } : m));
+            const next = prev.map((m) => (m.id === question.id ? { ...m, asking: undefined, failed: answered ? undefined : (m.failed ?? 0) + 1 } : m));
             return answered ? [...next, { id: `a${prev.length}-${Date.now().toString(36)}`, role: 'ai', text, sources }] : next;
         });
     }, [respond]);
 
     const send = useCallback((text, skill) => {
         const before = messagesRef.current;
-        const question = { id: `u${before.length}-${Date.now().toString(36)}`, role: 'user', text, ...(skill ? { skill } : {}) };
+        const question = { id: `u${before.length}-${Date.now().toString(36)}`, role: 'user', text, ...(skill ? { skill } : {}), ...(respond ? { asking: true } : {}) };
         setMessages((prev) => [...prev, question]);
         ask(question, before);
-    }, [ask]);
+    }, [ask, respond]);
 
     // The same question, with what came before it.
     const retry = useCallback((question) => {

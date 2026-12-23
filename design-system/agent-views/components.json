@@ -652,6 +652,9 @@
         "FailedReplyThenAnotherQuestion",
         "FailedReplyStoppedAndMoved",
         "TryAgainPressedTwice",
+        "DoubleEnterKeepsTheDraft",
+        "DoubleSpaceKeepsTheDraft",
+        "ReloadedBeforeTheReply",
         "StoppedIsNoFailure",
         "FailsWhileClosedOrMoving",
         "SkillFollowsTheMode",
@@ -1005,7 +1008,7 @@
       "import": "import { AiNoteCleanup } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.jsx",
-      "summary": "`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with \"Tidy up\" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, \"Reading your note\" then \"Fixing wording only\". - **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers \"Undo all\" and \"Keep all\". `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.",
+      "summary": "`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with \"Tidy up\" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, \"Reading your note\" then \"Fixing wording only\". - **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers \"Undo all\" and \"Keep all\". `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. When it returns a promise that rejects, every change can be decided again. Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.",
       "props": [
         {
           "name": "label",
@@ -1107,7 +1110,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the final note once every change is decided.",
+          "description": "Called with the final note, once, when every change is decided. Return a promise of the save: if it rejects, every change can be decided again, and the page says what failed.",
           "deprecated": null
         },
         {
@@ -1139,7 +1142,10 @@
         "SavesOnceByTouch",
         "SavesOnceByEnter",
         "SavesOnceBySpace",
-        "NumberedChanges"
+        "NumberedChanges",
+        "SecondReviewSameList",
+        "FailedSaveCanBeKeptAgain",
+        "ListWrittenInPlace"
       ],
       "tokens": [
         "--ai-note-cleanup-dot-size",
@@ -14869,6 +14875,7 @@
         "ListShrinksThenPressed",
         "SkillsArriveLate",
         "NewListsEveryRender",
+        "EscapeKeepsItShut",
         "UndoBringsTheDraftBack",
         "UndoAfterComingBack",
         "AgentTextOpensNoList",
