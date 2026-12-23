@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Frame, Modal, PanelBody, PanelContainer, PanelOverlay, Popup, Spotlight, TextField, Tooltip } from '@/components';
+import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Frame, Modal, PanelBody, PanelContainer, PanelOverlay, Popup, Sidebar, Spotlight, TextField, Tooltip } from '@/components';
 import { createAgent } from '@ui-sdk/react/agent';
 import { inTestRunner, pressAt, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
@@ -259,7 +259,7 @@ const PanelScreen = ({ kind }) => {
     useEffect(() => { openPanel = setOpen; }, []);
     return (
         <div style={{ height: '100vh' }}>
-            <Frame panelKind={kind} panel={<PanelContainer><PanelBody><Button>In the Panel</Button></PanelBody></PanelContainer>} panelOpen={open} onPanelOpenChange={setOpen}>
+            <Frame sidebar={<Sidebar user="tutor" activeId="home" />} panelKind={kind} panel={<PanelContainer><PanelBody><Button>In the Panel</Button></PanelBody></PanelContainer>} panelOpen={open} onPanelOpenChange={setOpen}>
                 <TextField label="Notes" />
             </Frame>
         </div>
