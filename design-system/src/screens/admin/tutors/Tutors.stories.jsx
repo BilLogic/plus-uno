@@ -578,6 +578,42 @@ export const TestDownloadFlagStacks = {
     },
 };
 
+/** A Flag already up stays as it is while Add tutors opens and closes: the same Flag, in the same place, sliding in only once. */
+export const TestFlagStaysPutOverAddTutors = {
+    name: 'Test: a Flag stays put as Add tutors opens and closes',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: TestDownloadFlagStacks.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = '21 tutors added, 3 rows skipped';
+        const flag = (await canvas.findByText(title)).closest('.plus-flag');
+        const addTutors = canvas.getByRole('button', { name: 'Add tutors' });
+        const isDrawn = !navigator.userAgent.includes('jsdom');
+        if (isDrawn) await Promise.all(flag.getAnimations().map((animation) => animation.finished));
+
+        // A Flag slides in from the side. Its height follows how far this test page is scrolled, so only the side counts.
+        const places = new Set();
+        let watching = isDrawn;
+        const watch = () => {
+            if (!watching) return;
+            places.add(Math.round(canvas.getByText(title).closest('.plus-flag').getBoundingClientRect().left));
+            requestAnimationFrame(watch);
+        };
+        watch();
+        await userEvent.click(addTutors);
+        const dialog = await canvas.findByRole('dialog', { name: 'Add a new tutor' });
+        await waitFor(() => expect(dialog.contains(canvas.getByText(title)), 'the Flag is in the pop-up').toBe(true));
+        await expect(canvas.getByText(title).closest('.plus-flag')).toBe(flag);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Not now' }));
+        await waitFor(() => expect(addTutors).toHaveFocus());
+        await expect(canvas.getByText(title).closest('.plus-flag')).toBe(flag);
+        if (isDrawn) await new Promise((resolve) => { setTimeout(resolve, 400); });
+        watching = false;
+        await expect(places.size, `the Flag’s left edge was at ${[...places].join(', ')}`).toBeLessThanOrEqual(1);
+    },
+};
+
 /** Test: opening export modal from header menu, verifying count follows filters, and exporting. */
 export const TestModalCountAndExport = {
     name: 'Test: modal count and export',

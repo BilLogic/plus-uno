@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
 import {
@@ -31,6 +32,7 @@ import {
 } from '@/components';
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
+import { useFlagHome } from './useFlagHome.js';
 
 import {
     ALL_FILTERS,
@@ -241,8 +243,6 @@ export const TutorsPageBody = ({
         remindResult?.status && remindResult,
         removeResult,
     ].filter(Boolean));
-    // Add tutors draws these again over itself, and the page again as it closes. They are heard once.
-    const [heard, setHeard] = useState([]);
     const flagFor = (result) => {
         if (result === removeResult) {
             return {
@@ -280,15 +280,21 @@ export const TutorsPageBody = ({
             },
         };
     };
-    const pageFlags = results.map((result) => ({ ...flagFor(result), sound: heard.includes(result) ? false : undefined }));
+    // What Add tutors raises while it is open. Newer than the page's own, and gone when it closes.
+    const [addTutorsFlags, setAddTutorsFlags] = useState([]);
+    const handleAddTutorsFlag = (flag) => setAddTutorsFlags((prev) => [
+        { ...flag, onDismiss: (id) => setAddTutorsFlags((now) => now.filter((other) => other.id !== id)) },
+        ...prev,
+    ]);
+    const { home: flagHome, isInPopUp: areFlagsInPopUp, pageSlot, popUpSlot } = useFlagHome();
 
     const handleOpenAddTutors = () => {
         onAddTutors?.();
-        setHeard(results);
         setAddTutorsModal((prev) => ({ ...prev, open: true }));
     };
 
     const handleCloseAddTutors = () => {
+        setAddTutorsFlags([]);
         setAddTutorsModal((prev) => ({ ...prev, open: false }));
     };
 
@@ -942,11 +948,15 @@ export const TutorsPageBody = ({
                         </Section>
                     </Page>
             </div>
-            {/* While Add tutors is open its own group shows these, so there is one stack and Tab reaches all of it. */}
-            {!isAddTutorsOpen && (
-                <OverFrame>
-                    <FlagGroup position="top-end" containerPosition="absolute" flags={pageFlags} />
-                </OverFrame>
+            {/* One stack, in the page's corner, or in Add tutors while it is open: held to the screen there, so the pop-up doesn't cut it off. */}
+            <OverFrame><div ref={pageSlot} /></OverFrame>
+            {createPortal(
+                <FlagGroup
+                    position="top-end"
+                    containerPosition={areFlagsInPopUp ? 'fixed' : 'absolute'}
+                    flags={[...addTutorsFlags, ...results.map(flagFor)]}
+                />,
+                flagHome,
             )}
             {isExportModalOpen && (
                 <OverFrame>
@@ -987,7 +997,8 @@ export const TutorsPageBody = ({
                         onImport={handleImportTutorsSuccess}
                         onOpenTutor={onOpenTutor}
                         onDownloadTemplate={onDownloadTemplate}
-                        pageFlags={pageFlags}
+                        onFlag={handleAddTutorsFlag}
+                        flagSlot={popUpSlot}
                     />
                 </OverFrame>
             )}

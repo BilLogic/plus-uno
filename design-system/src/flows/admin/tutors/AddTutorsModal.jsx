@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 import {
     Button,
     FileUpload,
-    FlagGroup,
     FooterActions,
     Heading,
     Icon,
@@ -62,7 +61,8 @@ export default function AddTutorsModal({
     onImport,
     onOpenTutor,
     onDownloadTemplate,
-    pageFlags = [],
+    onFlag,
+    flagSlot,
 }) {
     const id = useId();
 
@@ -94,9 +94,6 @@ export default function AddTutorsModal({
         }
         return initial;
     });
-
-    // In-modal flags stack (e.g. for downloading template or bad rows)
-    const [flags, setFlags] = useState([]);
 
     // Simulated parsing timer: only active when transitioned during interaction
     useEffect(() => {
@@ -133,25 +130,19 @@ export default function AddTutorsModal({
 
     const handleDownloadTemplateClick = () => {
         onDownloadTemplate?.();
-        setFlags((prev) => [
-            {
-                id: `template-${Date.now()}`,
-                title: 'Downloaded CSV template',
-                description: 'plus-tutors-template.csv',
-            },
-            ...prev,
-        ]);
+        onFlag?.({
+            id: `template-${Date.now()}`,
+            title: 'Downloaded CSV template',
+            description: 'plus-tutors-template.csv',
+        });
     };
 
     const handleDownloadAttentionRows = () => {
-        setFlags((prev) => [
-            {
-                id: `errors-${Date.now()}`,
-                title: `Downloaded ${attentionRows.length} ${attentionRows.length === 1 ? 'row that needs' : 'rows that need'} attention`,
-                description: 'fall-2026-tutors-errors.csv',
-            },
-            ...prev,
-        ]);
+        onFlag?.({
+            id: `errors-${Date.now()}`,
+            title: `Downloaded ${attentionRows.length} ${attentionRows.length === 1 ? 'row that needs' : 'rows that need'} attention`,
+            description: 'fall-2026-tutors-errors.csv',
+        });
     };
 
     const handleSkipRow = (rowId) => {
@@ -583,11 +574,8 @@ export default function AddTutorsModal({
                     {renderMultipleTab()}
                 </Tabs.Panel>
             </Tabs>
-            {/* In the pop-up, so Tab reaches the Flags and focus comes back here; held to the screen, so it never cuts them off. */}
-            <FlagGroup
-                flags={[...flags, ...pageFlags]}
-                onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-            />
+            {/* The page's Flags move here while the pop-up is open, so Tab reaches them and focus comes back here. */}
+            <div ref={flagSlot} />
         </Modal>
     );
 }
@@ -614,6 +602,8 @@ AddTutorsModal.propTypes = {
     onImport: PropTypes.func,
     onOpenTutor: PropTypes.func,
     onDownloadTemplate: PropTypes.func,
-    /** The page's own Flags, newest first, which the pop-up shows under its own while it is open. */
-    pageFlags: PropTypes.arrayOf(PropTypes.object),
+    /** Called with a Flag to show, `{ id, title, description }`, when a download starts. */
+    onFlag: PropTypes.func,
+    /** The ref of the element the page's Flags move into while the pop-up is open. */
+    flagSlot: PropTypes.func,
 };
