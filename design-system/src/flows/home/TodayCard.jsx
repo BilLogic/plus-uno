@@ -552,6 +552,7 @@ const TodayCard = ({
                                         blockSize: 'var(--control-sm)',
                                         borderRadius: 'var(--radius-full)',
                                         backgroundColor: 'var(--ds-surface-sunken)',
+                                        printColorAdjust: 'exact',
                                     }}
                                 >
                                     {/* Session bar or multi-session pills */}
