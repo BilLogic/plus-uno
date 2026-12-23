@@ -95,6 +95,28 @@ const TagRow = () => {
     return <div style={{ ...PAD, display: 'flex' }}>{topics.map((topic) => <Tag key={topic} label="Area" removeButtonLabel={`Remove ${topic}`} isRemovable onAfterRemoveAction={() => remove(topic)} />)}</div>;
 };
 export const TagByMouse = twice(() => <TagRow />, 'Remove Area', 'mouse', ['Area']);
+/** The page is too busy to answer until after both halves: when a press was made counts, not when it was heard. */
+const BusyTags = () => {
+    const [topics, remove] = useTopics();
+    return (
+        <div style={{ ...PAD, display: 'flex' }}>
+            {topics.map((topic) => (
+                <Tag
+                    key={topic}
+                    label="Area"
+                    removeButtonLabel={`Remove ${topic}`}
+                    isRemovable
+                    onAfterRemoveAction={() => {
+                        const until = performance.now() + 800;
+                        while (performance.now() < until);
+                        remove(topic);
+                    }}
+                />
+            ))}
+        </div>
+    );
+};
+export const TagOnABusyPage = twice(() => <BusyTags />, 'Remove Area', 'mouse', ['Area']);
 export const TagByTouch = twice(() => <TagRow />, 'Remove Area', 'tap', ['Area']);
 export const TagByEnter = twice(() => <TagRow />, 'Remove Area', 'key', ['Area']);
 
