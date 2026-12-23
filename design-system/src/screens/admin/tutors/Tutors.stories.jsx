@@ -489,6 +489,56 @@ export const TestBulkRemind = {
     },
 };
 
+/** Picks a row's checkbox by the tutor's name. */
+const pickTutor = async (canvas, name) => {
+    await userEvent.click(within((await canvas.findByRole('button', { name })).closest('tr')).getByRole('checkbox'));
+};
+
+/** Test: a search or another page cuts the selection to the rows on show, so Remind never messages someone out of sight. */
+export const TestRemindOnlyWhoIsOnShow = {
+    name: 'Test: remind only tutors on show',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const search = await canvas.findByPlaceholderText('Search tutor name');
+        for (const name of ['Dev Kapoor', 'Marcus Chen', 'Evan Brooks']) await pickTutor(canvas, name);
+        await expect(canvas.getByRole('button', { name: 'Remind, 3' })).toBeInTheDocument();
+
+        await userEvent.type(search, 'Dev');
+        const bar = await canvas.findByRole('columnheader', { name: /1 selected/ });
+        await userEvent.click(within(bar).getByRole('button', { name: 'Remind, 1' }));
+        await expect(args.onRemindSelected).toHaveBeenLastCalledWith(['dev-kapoor']);
+        await userEvent.clear(search);
+        await expect(await canvas.findByRole('columnheader', { name: /1 selected/ }), 'a hidden tutor doesn’t come back selected').toBeInTheDocument();
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Page 2' }));
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Dev Kapoor' })).toBeNull());
+        await expect(canvas.queryByRole('columnheader', { name: /selected/ })).toBeNull();
+        await expect(args.onSelectionChange).toHaveBeenLastCalledWith([]);
+    },
+};
+
+/** Test: the rows on show follow the table's own order, so a tutor picked on a sorted page stays picked. */
+export const TestSelectOnASortedPage = {
+    name: 'Test: select on a sorted page',
+    tags: TEST,
+    args: { tutors: ALL_TUTORS, defaultView: 'all-tutors' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const pickLast = async () => {
+            await canvas.findByRole('button', { name: 'Page 2' });
+            const last = [...canvasElement.querySelectorAll('[data-drill-row]')].at(-1);
+            await userEvent.click(within(last.closest('tr')).getByRole('checkbox'));
+            await expect(await canvas.findByRole('columnheader', { name: /1 selected/ })).toBeInTheDocument();
+            await expect(args.onSelectionChange).toHaveBeenLastCalledWith([last.dataset.drillRow]);
+            await userEvent.click(within(last.closest('tr')).getByRole('checkbox'));
+        };
+        await pickLast();
+        await userEvent.click(within(canvas.getByRole('table', { name: 'Tutor list' })).getByRole('button', { name: /^Next session/ }));
+        await pickLast();
+    },
+};
+
 /** On a phone, where the page is wider than the screen, a reminder's Flag is whole in the window. */
 export const TestFlagOnAPhone = {
     name: 'Test: the Flag is in the window on a phone',

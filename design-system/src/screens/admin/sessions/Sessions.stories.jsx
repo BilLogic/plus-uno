@@ -8,6 +8,7 @@ import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import { DECISION_FLAGS } from '@/flows/admin/sessions/ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
+import { listen } from '@/lib/heard.js';
 
 const TEST = ['!dev'];
 
@@ -24,7 +25,9 @@ const panelOf = (canvasElement) => within(canvasElement.ownerDocument.body)
  * lands as its own Flag with a countdown and Undo, and is reported once: when
  * the Flag's time ends, it is dismissed or the page is left. Selected rows are decided
  * together from the bulk bar, Unexcused after one confirming Modal, and the
- * View select switches to this week's Decided and Automated call-offs. The
+ * View select switches to this week's Decided and Automated call-offs. A
+ * call-off another supervisor decides first is never decided again: the Panel
+ * or the Modal it was open in says so. The
  * page's other tabs
  * (Schedule, Escalations, Reflections) join a tab strip once they are built.
  *
@@ -305,6 +308,149 @@ export const TestEveryDecisionSaysSo = {
         }
         await expect(args.onUndo).toHaveBeenCalledTimes(3);
         await expect(args.onDecide).not.toHaveBeenCalled();
+    },
+};
+
+/** Takes a request out of the queue from outside, as another supervisor deciding it does. */
+let decideElsewhere;
+const LiveQueue = ({ callOffs, ...args }) => {
+    const [waiting, setWaiting] = useState(callOffs);
+    useEffect(() => {
+        decideElsewhere = (...ids) => setWaiting((prev) => prev.filter((c) => !ids.includes(c.id)));
+    }, []);
+    return <SessionsPage {...args} callOffs={waiting} />;
+};
+
+const GONE = 'This call-off no longer needs a decision';
+
+/** Another supervisor decides the open call-off: the Panel stays and says why, once, and its way back lands on the next one. */
+export const TestDecidedElsewhereWhileOpen = {
+    name: 'Test: the open call-off is decided by someone else',
+    tags: TEST,
+    render: (args) => <LiveQueue {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Decide Amelia Blue' }));
+        const panel = await panelOf(canvasElement);
+        await waitFor(() => expect(panel).toContainElement(document.activeElement));
+        const heard = listen();
+        decideElsewhere('amelia-blue');
+
+        await expect(await within(panel).findByRole('heading', { name: GONE })).toBeInTheDocument();
+        await expect(within(panel).getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
+        await expect(within(panel).getByText('Another supervisor decided it, or the tutor withdrew it.')).toBeInTheDocument();
+        await expect(within(panel).queryByRole('button', { name: /Excuse|Unexcused/ })).toBeNull();
+        await waitFor(() => expect(panel, 'focus stays in the Panel, not on the page').toHaveFocus());
+        const said = () => heard.said.filter((text) => text.includes('no longer needs a decision'));
+        await waitFor(() => expect(said()).toEqual(['Amelia Blue’s call-off no longer needs a decision. Another supervisor decided it, or the tutor withdrew it.']));
+        await expect(namesIn(canvas)).toEqual(['Nina Becker', 'Diego Alvarez']);
+        await expect(within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: /^Sessions\s*,\s*3 sessions$/ }), 'the Sidebar counts what is left').toBeInTheDocument();
+
+        await userEvent.click(within(panel).getByRole('button', { name: 'Back to call-offs' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Decide Nina Becker' })).toHaveFocus());
+        await waitFor(() => expect(canvas.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull());
+        await expect(said(), 'it is said once').toHaveLength(1);
+        heard.stop();
+        await expect(args.onDecide).not.toHaveBeenCalled();
+    },
+};
+
+/** The last request goes while it is open: Escape closes the Panel onto the section title. */
+export const TestLastOneDecidedElsewhere = {
+    name: 'Test: the last call-off is decided by someone else',
+    tags: TEST,
+    args: { callOffs: CALL_OFFS.filter((c) => c.id === 'diego-alvarez'), defaultSelectedId: 'diego-alvarez' },
+    render: (args) => <LiveQueue {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const panel = await panelOf(canvasElement);
+        await within(panel).findByRole('heading', { name: 'Diego Alvarez · weekly change' });
+        decideElsewhere('diego-alvarez');
+        await within(panel).findByRole('heading', { name: 'This weekly change no longer needs a decision' });
+        await waitFor(() => expect(panel).toHaveFocus());
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(canvasElement.querySelector('.plus-container-section-title')).toHaveFocus());
+        await expect(canvas.getByRole('heading', { name: 'Nothing to decide' })).toBeInTheDocument();
+    },
+};
+
+/** A call-off a search has already hidden goes quietly: the Panel was closed, and stays closed. */
+export const TestDecidedElsewhereWhileHidden = {
+    name: 'Test: a hidden call-off is decided by someone else',
+    tags: TEST,
+    render: (args) => <LiveQueue {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Decide Amelia Blue' }));
+        await panelOf(canvasElement);
+        await userEvent.type(canvas.getByRole('searchbox', { name: 'Search requests' }), 'nina');
+        await waitFor(() => expect(namesIn(canvas)).toEqual(['Nina Becker']));
+        await waitFor(() => expect(canvas.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull());
+        decideElsewhere('amelia-blue');
+        await userEvent.clear(canvas.getByRole('searchbox', { name: 'Search requests' }));
+        await waitFor(() => expect(namesIn(canvas)).toEqual(['Nina Becker', 'Diego Alvarez']));
+        await expect(canvas.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull();
+    },
+};
+
+const askUnexcusedForTwo = async (canvasElement) => {
+    const canvas = within(canvasElement);
+    const table = within(await canvas.findByRole('table', { name: 'Call-offs to decide' }));
+    await userEvent.click(table.getByRole('button', { name: 'Unexcused, 2' }));
+    const dialog = await canvas.findByRole('alertdialog', { name: 'Mark 2 call-offs Unexcused?' });
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Not now' })).toHaveFocus());
+    return dialog;
+};
+
+/** One of two is decided while the question is open: the question drops it and says so, and only the other is recorded. */
+export const TestUnexcusedNeverOverrules = {
+    name: 'Test: Unexcused leaves a call-off someone else decided',
+    tags: TEST,
+    args: { defaultSelectedIds: ['amelia-blue', 'nina-becker'] },
+    render: (args) => <LiveQueue {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const dialog = await askUnexcusedForTwo(canvasElement);
+        decideElsewhere('amelia-blue');
+
+        await waitFor(() => expect(dialog).toHaveAccessibleName('Mark 1 call-off Unexcused?'));
+        const message = within(dialog).getByRole('alert');
+        await expect(message).toHaveTextContent('Amelia Blue’s call-off no longer needs a decision');
+        await expect(message).toHaveTextContent('Another supervisor decided it, or the tutor withdrew it. It stays as it is.');
+        await expect(within(dialog).getAllByRole('listitem').map((item) => item.textContent)).toEqual([expect.stringContaining('Nina Becker')]);
+        await expect(within(dialog).getByRole('button', { name: 'Not now' }), 'focus stays put').toHaveFocus();
+
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Unexcused, 1' }));
+        await waitFor(() => expect(canvas.queryByRole('alertdialog')).toBeNull());
+        await expect(args.onDecide.mock.calls.map(([request, outcome]) => `${request.id} ${outcome}`)).toEqual(['nina-becker unexcused']);
+        await expect(await canvas.findByText('Unexcused Nina Becker')).toBeInTheDocument();
+        await expect(canvas.queryByText('Unexcused Amelia Blue')).toBeNull();
+        await expect(namesIn(canvas)).toEqual(['Diego Alvarez']);
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
+    },
+};
+
+/** Both go while focus is on the decision: nothing is left to record, and the one button leads back to the list. */
+export const TestUnexcusedWithNoneLeft = {
+    name: 'Test: Unexcused with every call-off decided by someone else',
+    tags: TEST,
+    args: { defaultSelectedIds: ['amelia-blue', 'nina-becker'] },
+    render: (args) => <LiveQueue {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const dialog = await askUnexcusedForTwo(canvasElement);
+        within(dialog).getByRole('button', { name: 'Unexcused, 2' }).focus();
+        decideElsewhere('amelia-blue', 'nina-becker');
+
+        await expect(await within(dialog).findByRole('alert')).toHaveTextContent('2 call-offs no longer need a decision');
+        await expect(within(dialog).getByRole('alert')).toHaveTextContent('Another supervisor decided them, or the tutors withdrew them. They stay as they are.');
+        await expect(within(dialog).queryByRole('button', { name: /Unexcused|Not now/ })).toBeNull();
+        const back = within(dialog).getByRole('button', { name: 'Back to call-offs' });
+        await waitFor(() => expect(back).toHaveFocus());
+        await userEvent.click(back);
+        await waitFor(() => expect(canvas.queryByRole('alertdialog')).toBeNull());
+        await expect(args.onDecide).not.toHaveBeenCalled();
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
     },
 };
 

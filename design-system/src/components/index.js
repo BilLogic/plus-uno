@@ -119,7 +119,7 @@ export { default as Accordion } from '@/components/text-and-data-display/Accordi
 export { default as Carousel } from '@/components/text-and-data-display/Carousel';
 export { default as Code } from '@/components/text-and-data-display/Code';
 export { default as CodeBlock, parseHighlight } from '@/components/text-and-data-display/CodeBlock';
-export { default as DynamicTable } from '@/components/text-and-data-display/DynamicTable';
+export { default as DynamicTable, sortRows } from '@/components/text-and-data-display/DynamicTable';
 export { default as Facts } from '@/components/text-and-data-display/Facts';
 export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvider, useHeadingLevel } from '@/components/text-and-data-display/Heading';
 export { default as SortableList } from '@/components/text-and-data-display/SortableList';

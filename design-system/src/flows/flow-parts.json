@@ -58,9 +58,12 @@
         "DecisionPanelNoLead",
         "DecisionPanelFilled",
         "WeeklyChangeRequest",
+        "NoLongerNeedsADecision",
         "NothingToDecide",
         "RowsSelected",
         "CountSeveralAsUnexcused",
+        "OneWentWhileAsking",
+        "NoneLeftToDecide",
         "Decided",
         "Automated"
       ]

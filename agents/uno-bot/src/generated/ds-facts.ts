@@ -502,6 +502,7 @@ export const DS_FACTS: BakedDsFacts = {
 "resolveTagKind",
 "scrollToSpot",
 "setSoundEnabled",
+"sortRows",
 "soundStartFor",
 "springT90",
 "trainingCount",

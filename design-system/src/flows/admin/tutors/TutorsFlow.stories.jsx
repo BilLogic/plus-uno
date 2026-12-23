@@ -321,6 +321,32 @@ export const TestRemindTutors = {
     },
 };
 
+/** Two tutors are picked and one of them is removed from PLUS: back on the list, only the other is still selected. */
+export const TestRemovedTutorIsNotSelected = {
+    name: 'Test: a removed tutor is no longer selected',
+    tags: TEST,
+    args: { onRemindSelected: fn(), onRemoveTutor: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        for (const name of ['Dev Kapoor', 'Marcus Chen']) {
+            await userEvent.click(within((await canvas.findByRole('button', { name })).closest('tr')).getByRole('checkbox'));
+        }
+        await userEvent.click(canvas.getByRole('button', { name: 'Dev Kapoor' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
+        await userEvent.click(await canvas.findByRole('button', { name: /More actions/i }));
+        await clickWhenPointable(await body.findByRole('menuitem', { name: 'Remove from PLUS' }));
+        const dialog = await body.findByRole('alertdialog', { name: 'Remove Dev Kapoor from PLUS?' });
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Remove tutor' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+
+        const bar = await canvas.findByRole('columnheader', { name: /selected/ });
+        await expect(within(bar).getByText('1 selected')).toBeInTheDocument();
+        await userEvent.click(within(bar).getByRole('button', { name: 'Remind, 1' }));
+        await expect(args.onRemindSelected.mock.calls).toEqual([[['marcus-chen']]]);
+    },
+};
+
 /**
  * 3. Tutor record — edit profile through failure to Saved; switch tabs; remove tutor
  * through failure to success with focus returning to list h1.

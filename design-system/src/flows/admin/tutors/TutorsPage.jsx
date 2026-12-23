@@ -27,6 +27,7 @@ import {
     Modal,
     Page,
     Section,
+    sortRows,
     Table,
 } from '@/components';
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
@@ -48,6 +49,12 @@ import {
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
+
+/** Rows on one page of the table. */
+const ROWS_PER_PAGE = 25;
+
+/** The sort a view starts with, until a column head is pressed. The others keep the roster's own order. */
+const VIEW_SORT = { 'all-tutors': { key: 'name', order: 'ascending' } };
 
 const statusTagAppearance = (status) => {
     switch (status) {
@@ -363,7 +370,7 @@ export const TutorsPageBody = ({
     // Selection state
     const isSelectionControlled = selectedRowKeysProp !== undefined;
     const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
-    const selectedRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
+    const heldRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
     const handleSelectionChange = (nextKeys) => {
         if (!isSelectionControlled) {
@@ -424,22 +431,6 @@ export const TutorsPageBody = ({
             }
         }
     }, [isExportModalOpen, exportModalMode]);
-
-    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
-    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
-    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
-
-    const bulkActions = [
-        ...(remindIds.length > 0 ? [{
-            label: `Remind, ${remindIds.length}`,
-            onClick: () => onRemindSelected?.(remindIds),
-            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
-        }] : []),
-        {
-            label: 'Export',
-            onClick: handleBulkExport,
-        },
-    ];
 
     const isSelectedMode = exportModalMode === 'selected';
 
@@ -684,6 +675,36 @@ export const TutorsPageBody = ({
         });
     }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind]);
 
+    // Only rows on show count as selected: a search, a filter, a sort or another page never reminds a tutor out of sight.
+    // The order is the table's own: the sort held here, or the one its view starts with.
+    const sorted = sortRows(head, rows, currentSortKey ?? VIEW_SORT[currentView]?.key, currentSortOrder ?? VIEW_SORT[currentView]?.order);
+    const pageOnShow = Math.min(Math.max(1, currentPage ?? 1), Math.max(1, Math.ceil(sorted.length / ROWS_PER_PAGE)));
+    const inViewKeys = sorted.slice((pageOnShow - 1) * ROWS_PER_PAGE, pageOnShow * ROWS_PER_PAGE).map((row) => row.key);
+    const selectedRowKeys = heldRowKeys.filter((id) => inViewKeys.includes(id));
+
+    // Whenever those rows change, the selection is cut to them, so a hidden or removed tutor never comes back selected.
+    const inViewKey = inViewKeys.join(' ');
+    useEffect(() => {
+        if (status === 'ready' && selectedRowKeys.length < heldRowKeys.length) handleSelectionChange(selectedRowKeys);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only the rows on show changing cuts it
+    }, [inViewKey, status]);
+
+    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
+    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
+    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
+
+    const bulkActions = [
+        ...(remindIds.length > 0 ? [{
+            label: `Remind, ${remindIds.length}`,
+            onClick: () => onRemindSelected?.(remindIds),
+            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
+        }] : []),
+        {
+            label: 'Export',
+            onClick: handleBulkExport,
+        },
+    ];
+
     // Filter controls in Row 3
     const sectionFilters = [
         {
@@ -915,13 +936,13 @@ export const TutorsPageBody = ({
                                         selectedRowKeys={selectedRowKeys}
                                         onSelectionChange={handleSelectionChange}
                                         bulkActions={bulkActions}
-                                        rowsPerPage={status === 'loading' ? undefined : 25}
+                                        rowsPerPage={status === 'loading' ? undefined : ROWS_PER_PAGE}
                                         page={currentPage}
                                         onPageChange={handlePageChange}
                                         sortKey={currentSortKey}
                                         sortOrder={currentSortOrder}
-                                        defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}
-                                        defaultSortOrder={currentView === 'all-tutors' ? 'ascending' : undefined}
+                                        defaultSortKey={VIEW_SORT[currentView]?.key}
+                                        defaultSortOrder={VIEW_SORT[currentView]?.order}
                                         onSort={handleSort}
                                         state={
                                             status === 'error'

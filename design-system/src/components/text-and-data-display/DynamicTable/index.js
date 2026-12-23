@@ -1,1 +1,1 @@
-export { default } from './DynamicTable';
+export { default, sortRows } from './DynamicTable';

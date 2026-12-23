@@ -8,6 +8,7 @@ import SessionsPage from './SessionsPage.jsx';
 import { DECISION_FLAGS, coverageOf } from './ApprovalsTable.jsx';
 import { CALL_OFFS } from './fixtures.js';
 import { ALL_TUTORS } from '../tutors/fixtures.js';
+import { listen } from '@/lib/heard.js';
 
 afterEach(() => {
     cleanup();
@@ -762,6 +763,24 @@ describe('Flows › Admin › Sessions page', () => {
             await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(within(flags()).getByRole('button', { name: 'Undo' }).closest('[inert]')).toBeNull();
             expect(panel().closest('[inert]')).toBeNull();
+        });
+
+        it('leaves the news to the question’s alert when the Panel under it shows the same call-off', async () => {
+            const user = userEvent.setup();
+            const { rerender } = render(<SessionsPage defaultSelectedIds={['nina-becker']} />);
+            await openRequest(user, 'Nina Becker');
+            fireEvent.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }), { detail: 1 });
+            const modal = await screen.findByRole('alertdialog', { name: 'Mark 1 call-off Unexcused?' });
+            const heard = listen();
+            rerender(<SessionsPage defaultSelectedIds={['nina-becker']} callOffs={CALL_OFFS.filter((c) => c.id !== 'nina-becker')} />);
+            expect(within(modal).getByRole('alert')).toHaveTextContent('Nina Becker’s call-off no longer needs a decision');
+            await act(() => new Promise((resolve) => { setTimeout(resolve, 300); }));
+            await user.click(within(modal).getByRole('button', { name: 'Back to call-offs' }));
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+            expect(within(panel()).getByRole('heading', { name: 'This call-off no longer needs a decision' })).toBeInTheDocument();
+            await act(() => new Promise((resolve) => { setTimeout(resolve, 300); }));
+            heard.stop();
+            expect(heard.said.filter((text) => text.includes('no longer needs a decision')), 'the Panel adds nothing to the alert').toEqual([]);
         });
 
         it.each([
