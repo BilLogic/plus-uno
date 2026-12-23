@@ -311,13 +311,13 @@ const pressOn = async (el) => {
 };
 /** Turns the wheel over `over` until `target` is in view, as a person keeps scrolling. */
 const wheelTo = async (over, by, target, what) => {
-    const box = over.getBoundingClientRect();
-    for (let turn = 0; turn < 20; turn += 1) {
+    for (let turn = 0; turn < 10; turn += 1) {
         const { height, shown } = shownPart(target);
         if (shown >= height - 1) break;
+        // Measured every turn: a popup that has just opened can still move to its place.
+        const box = over.getBoundingClientRect();
         await wheelAt(box.left + box.width / 2, box.top + box.height / 2, 0, by);
-        // A menu that is still opening takes no wheel yet.
-        await new Promise((resolve) => { setTimeout(resolve, 150); });
+        await settled();
     }
     await expectInView(target, what);
 };
