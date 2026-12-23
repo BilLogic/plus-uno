@@ -112,6 +112,15 @@ describe('DatePicker, typing', () => {
         expect(field()).not.toHaveAttribute('aria-invalid');
     });
 
+    it.each([['a date', false, '10/21/2026'], ['a range', true, ['10/21/2026', '10/21/2026'].join(' – ')]])('takes %s typed the way its hint shows', async (_, range, shown) => {
+        const user = userEvent.setup();
+        render(<Dated text="Session date" range={range} />);
+        const typed = field().placeholder.replaceAll('MM', '10').replaceAll('DD', '21').replaceAll('YYYY', '2026');
+        await user.type(field(), `${typed}{Enter}`);
+        expect(field()).not.toHaveAttribute('aria-invalid', 'true');
+        expect(field()).toHaveValue(shown);
+    });
+
     it('accepts one-digit months and days', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();

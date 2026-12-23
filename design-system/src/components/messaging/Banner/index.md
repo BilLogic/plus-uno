@@ -78,8 +78,8 @@ Don't: A paragraph in the banner.
   technology reports its content without interrupting the current task.
 - **Severity needs more than color.** `warning` and `danger` pair their fill
   with a leading icon, but the icon is decorative, so say the severity in the
-  words of the message. Only `announcement` relies on fill alone, which suits
-  a notice with no severity.
+  words of the message. `announcement` has no icon, which suits a notice with
+  no severity; `icon={false}` takes the icon off the other two as well.
 - **No focus trap.** A banner never captures focus or keyboard navigation; it
   sits in the page's reading order like any other content.
 - **A banner link takes focus like any link.** It shows the focus ring and
@@ -88,7 +88,7 @@ Don't: A paragraph in the banner.
 ## Related
 
 - `Link`: use when embedding an inline action or destination inside the banner message.
-- Frame: use when placing a site-wide banner above the application layout.
+- Page: use when placing a banner over a page, in its `banner` slot.
 
 Same group: `Dialog` · `EmptyState` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight` · `Tooltip`
 

@@ -26,14 +26,14 @@ authored half, counted rather than assumed.
   - For a chat with the AI, use `AiChat`.
   - For a proposed value in a field, use `Suggestion`.
 - **[AiSourceTrail](AiSourceTrail/index.md)** — Use `AiSourceTrail` while the AI reads records before it writes, so a person can see what it is reading. It only draws: the page that owns it moves `read` as the work finishes. `AiQuestionBlock` already includes it.
-  - For the records a finished reply read, use `AiSources`.
+  - For the records a finished reply read, use `AiMessage`, which lists its `sources`.
   - For the lines a suggestion rests on, use `EvidenceBlock`.
   - For a wait with nothing to show, use `Spinner`.
 - **[EvidenceBlock](EvidenceBlock/index.md)** — Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim without opening another page: the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
-  - For a reply's sources in a chat, use `AiSources`.
-  - For a quote that is not evidence for a proposal, use a plain `Card`.
+  - For a reply's sources in a chat, use `AiMessage`, which lists its `sources`.
+  - For a quote that is not evidence for a proposal, use `Card`.
 - **[FeedbackRating](FeedbackRating/index.md)** — Use `FeedbackRating` on an item the reader may want to correct: a Feedback item from the AI or from a supervisor, a suggestion or a lesson recommendation. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error. For a thumbs-up or thumbs-down on a chat answer, use `AiFeedback`.
-  - For thumbs on an AI chat answer, use `AiFeedback`.
+  - For thumbs on an AI chat answer, use `AiMessage`, which draws them when you pass `onFeedback`.
   - For a star rating of something, use `Rating`.
   - For a free-text reply with no rating, use `TextArea`.
 - **[GenerativeBorder](GenerativeBorder/index.md)** — Use `GenerativeBorder` only while the AI is generating into a piece of content, one ring per piece. It is never decoration, and two must not nest. For other waits, use `Spinner` or `Skeleton`.
@@ -49,7 +49,7 @@ authored half, counted rather than assumed.
   - For the field a selected starter fills, use `PromptInput`.
 - **[ProvenanceIndicator](ProvenanceIndicator/index.md)** — Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust: an AI flag, a Highlights candidate, a Feedback item or a lesson suggested by a review. It says who suggested the item and, once a supervisor has decided, what they did with it. The mark stays after the decision, so an edit never erases where an item came from.
   - For a category the item belongs to, use `Tag`.
-  - For the condition an item is in, such as a decision on its own, use `StatusTag`.
+  - For the condition an item is in, use `StatusTag`.
   - For a value the system proposes into a field, use `Suggestion`.
 - **[Suggestion](Suggestion/index.md)** — Use `Suggestion` when the system proposes a value and a person decides whether to take it: an AI-suggested focus area beside the ones already chosen, or a suggested question beside a chat box. Put it in the row where the accepted value will land, after the tags already there.
   - For a value already in the field, use `Tag`.

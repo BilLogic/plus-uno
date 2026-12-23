@@ -52,7 +52,12 @@ Focus is shown by the focus ring, never by a fill: the control's fill and opacit
 
 <FoundationSubsection title="Focus in overlays">
 
-Opening a `Modal` or a floating `Panel` moves focus inside it and keeps Tab there; closing it returns focus to the control that opened it. Both do this themselves, and a new overlay gets the same behavior by building on ui-sdk.
+Opening a `Modal` or a floating `Panel` moves focus inside it, and closing it returns focus to the control that opened it. Whether Tab can leave depends on whether the page behind still works:
+
+- **Tab stays inside** a `Modal`, a floating AI panel, and a Details Panel under 768, where it fills the page. The page behind cannot be used until it closes.
+- **Tab moves on to the page** from a floating Details Panel at 768 and up, which leaves the Page and Sidebar usable.
+
+These components do this themselves, and a new overlay gets the same behavior by building on ui-sdk.
 
 </FoundationSubsection>
 
@@ -80,8 +85,9 @@ Every interactive element can be reached and operated from the keyboard.
 
 A disabled component keeps its label so people can tell what is unavailable. [Color](?path=/docs/foundations-visual-color--docs) owns how disabled looks, and [Disabled](?path=/docs/patterns-states-disabled--docs) owns when to use it.
 
-- Disabled elements are not focus targets, and none uses `aria-disabled` to stay focusable.
-- State the reason a field or option is disabled in visible text beside it at full contrast, never in a tooltip on the disabled control.
+- A disabled button, field or choice leaves the tab order.
+- A disabled item in a set stays reachable, so people can hear that it exists, and carries `aria-disabled`: Previous and Next in Pagination, an Accordion header, a tab, a Toggle group, a Progress tracker step and a Tree row. Pressing it does nothing.
+- State the reason a field or option is disabled in visible text beside it at full contrast, never in a tooltip on a control that cannot take focus. A tooltip may give the reason only where the locked item still takes focus, as a locked Sidebar row or task step does.
 - Keep submit actions enabled and explain what is missing when pressed; disable a button only while it is sending.
 
 </FoundationSection>
@@ -90,7 +96,7 @@ A disabled component keeps its label so people can tell what is unavailable. [Co
 
 [Forms](?path=/docs/patterns-forms--docs) and [Errors](?path=/docs/patterns-states-errors--docs) own form layout and validation.
 
-- Every field has a visible label tied to its control: a field that renders its own label wires `htmlFor` to the control's `id` itself, and `Select` and `DatePicker` render none, so the form supplies it.
+- Every field has a visible label tied to its control: a field given a `label`, `Select` included, ties it to the control itself. A plain `DatePicker` draws no label, because its `label` is the text of the filter button, so the form supplies one with `htmlFor` or names the field with `aria-label`.
 - An error states what went wrong and how to fix it on the field through `errorMessage`.
 - A required field sets `aria-required` (or native `required`) regardless of visual markers; the form marks only the minority case in plain text on the label — "(optional)" when most fields are required, "(required)" when most are optional.
 - Related fields sit in a `Fieldset`, which renders a `fieldset` and its `legend`.

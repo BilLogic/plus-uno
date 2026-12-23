@@ -72,7 +72,7 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 <ComponentExample of={SidebarStories.Overflow} title="Overflow" description="Truncate: an open tab whose label is longer than the row ends in an ellipsis, and its full text opens in a Tooltip on hover and focus, only while it is clipped." />
 
-<ComponentExample of={SidebarStories.InnerSidebar} title="Inner sidebar" description="A record with stages (a session) or a multi-step task swaps the Sidebar's content: one full-width Back button with the area name centered, an optional context dropdown, then text-only rows." />
+<ComponentExample of={SidebarStories.InnerSidebar} title="Inner sidebar" description="A record with stages (a session) or a multi-step task swaps the Sidebar's content: one full-width Back button with the area name centered, an optional context menu, then text-only rows." />
 
 <ComponentExample of={SidebarStories.InnerTaskOpenRow} title="Open row" description="Back shows the main Sidebar. What you left sits as one open row under its area, a task under Home with its progress. The page stays put." />
 
@@ -94,7 +94,7 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 <ComponentExample of={SidebarStories.TabsCollapsedWithSelection} title="Collapsed with a selected tab" description="The row takes the fill and shows its tab count." />
 
-<ComponentExample of={SidebarStories.OnboardingInProgress} title="Locked" description="Mid-onboarding, the Toolkit is locked, not hidden: its rows are dimmed, with no tabs." />
+<ComponentExample of={SidebarStories.OnboardingInProgress} title="Locked" description="Mid-onboarding, the Toolkit is locked, not hidden: its rows take the subtlest text, with no tabs." />
 
 <ComponentExample of={SidebarStories.OnboardingDone} title="Unlocked" description="Onboarding done: the lock becomes the caret and the Toolkit collapses like the other groups." />
 
@@ -293,13 +293,12 @@ Past three open tabs the rest go behind Show n more. The Sidebar does this for y
 - The Sidebar is a `nav` named by `label`, Main by default. A titled group is a `group` named by its title.
 - The selected row or tab carries `aria-current="page"`, so selection never rests on the fill alone.
 - A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does "Show n more"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.
-- A locked group's lock is focusable and named "Locked. Complete your assigned training to unlock the Toolkit".
+- A locked group's lock is focusable and named "Locked. Complete your assigned training to unlock the Toolkit". Its rows take focus too, and their Tooltip gives the same reason.
 - Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row. A key held down closes one tab.
 - The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
 - The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
 - A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
-- An agent finds each row and open tab by its label, without the count, and reads whether it is current, where it goes and whether it is locked. The Logo's link repeats Home, so it is not listed.
-- In the inner sidebar, focus lands on Back when it opens and returns to the open row when Back closes it. Back, then the context Select, then each row are reached with Tab; Enter picks a row.
+- In the inner sidebar, focus lands on Back when it opens and returns to the open row when Back closes it. Back, then the context menu, then each row are reached with Tab; Enter picks a row.
 - The swap slides 12 and fades. With reduced motion it only fades.
 - Chevrons turn with their section. With reduced motion they fade at the new angle.
 

@@ -96,7 +96,7 @@ type. A short list, such as a filter menu's, turns typing off with
 
 ## Behavior
 
-<ComponentExample of={SelectStories.Multi} title="Multi" description="`multiple` shows picks as Tags. A few short tags sit on one row, at the same height as a single select." />
+<ComponentExample of={SelectStories.Multi} title="Multi" description={<><code>multiple</code> shows picks as Tags. A few short tags sit on one row, at the same height as a single select.</>} />
 
 <ComponentExample of={SelectStories.OverflowWrap} title="Multi: wrap" description="The default. Every tag shows and the field grows by whole tag rows. Pick it when the picks should be readable at a glance." />
 
@@ -259,7 +259,7 @@ Use `Select` for a form field with six or more options, where typing to filter h
 <tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
 <tr><td>Caret and clear</td><td>Caret <code>--ds-icon-subtle</code> at <code>--icon-sm</code>; field clear icon <code>--icon-sm</code> on a subtle <code>IconButton</code>; footer Clear compact subtle <code>Button</code> in <code>--dropdown-menu-pad</code> under a <code>--ds-border</code> top edge.</td></tr>
 <tr><td>Label and caption</td><td><code>--body-sm</code>; label <code>--ds-text</code>, caption <code>--ds-text-subtle</code>, error <code>--ds-text-danger</code>.</td></tr>
-<tr><td>List</td><td><code>--ds-surface-overlay</code> with a <code>--ds-border</code> edge, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>.</td></tr>
+<tr><td>List</td><td><code>--ds-surface-overlay</code>, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>. No visible edge.</td></tr>
 <tr><td>Option</td><td><code>--pad-y-md</code> <code>--pad-x-md</code>, <code>--body-default</code>; hovered <code>--ds-background-neutral-subtle-hovered</code>, picked <code>--ds-background-selected</code>.</td></tr>
 <tr><td>Select all mark</td><td><code>--ds-background-input</code> with a <code>--ds-border-input</code> edge and <code>--radius-md</code>; checked <code>--ds-background-selected-bold</code>, <code>--ds-border-selected</code>, <code>--ds-icon-inverse</code>.</td></tr>
 <tr><td>Search hint</td><td>"Type to search" above a long list: <code>--body-sm</code> in <code>--ds-text-subtle</code>, <code>--pad-x-xs</code> top and bottom, <code>--pad-x-md</code> either side.</td></tr>
@@ -307,7 +307,7 @@ Mark the field with `invalid` so the message reads as an error; the same words a
 
 ### Pick the mode by the answer.
 
-`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on with `multiple` and off for a required single select.
+`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on, except for a required single select.
 
 ### Mark a single pick with a check or a radio.
 
@@ -395,7 +395,6 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 
 ## Accessibility
 
-- **An agent can use it.** It can read the field and its value, open the list and set the value; ui-sdk provides these on the field itself.
 - **A real combobox.** The field is `role="combobox"` with
   `aria-expanded`/`aria-controls`/`aria-activedescendant` tracking the open
   list and its highlighted row.

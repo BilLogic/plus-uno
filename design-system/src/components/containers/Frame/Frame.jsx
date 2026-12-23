@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import PropTypes from 'prop-types';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
-import { openOverlayCount, useHeldOpen, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
+import { openOverlayCount, useHeldOpen, isPressSpent, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
@@ -440,8 +440,8 @@ const Frame = ({
     /**
      * A raised Sidebar is a non-modal ui-sdk `Dialog`, and the Frame keeps the
      * rules: it closes on a press outside it or on Escape. A press on the
-     * Page's toggle (which toggles it itself) or under an open modal leaves it
-     * open, and so does an Escape that belongs to what was opened from inside
+     * Page's toggle (which toggles it itself), under an open modal, or that
+     * closed a menu open over it leaves it open, and so does an Escape that belongs to what was opened from inside
      * it (the Inbox). An Escape that only closed a Tooltip in the Frame closes
      * it too (see the `tooltip-escape` overlay event above). Focus leaving it
      * does not close it. Focus is the Frame's: it goes to a toggle, never by the dialog.
@@ -449,7 +449,7 @@ const Frame = ({
     const handleSidebarOpenChange = (next, details) => {
         if (next) return;
         if (details?.reason === 'outside-press') {
-            if (toggleRef.current?.contains(details.event?.target)) {
+            if (toggleRef.current?.contains(details.event?.target) || isPressSpent(details.event)) {
                 details.cancel();
                 return;
             }
@@ -522,7 +522,7 @@ const Frame = ({
     /**
      * ui-sdk reports each attempt to dismiss the Panel's dialog; the Frame
      * keeps the rules. A press outside closes an overlay or a peek, but not
-     * under an open modal, outside the Frame (a popup drawn elsewhere), or on a
+     * under an open modal, when it closed a menu, outside the Frame (a popup drawn elsewhere), or on a
      * trigger that controls the Panel (which toggles or swaps it itself).
      * Escape closes it from inside, docked or floating, unless what was opened
      * from inside it (a menu, the Inbox) takes it first.
@@ -532,7 +532,8 @@ const Frame = ({
         if (details?.source === 'agent') refuseAgentClose();
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
-            if (!frameRef.current?.contains(target)
+            if (isPressSpent(details.event)
+                || !frameRef.current?.contains(target)
                 || target.closest?.(`[aria-controls="${panelId}"]`)) {
                 details.cancel();
                 return;

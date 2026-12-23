@@ -61,7 +61,7 @@ Don't: Danger for a neutral note.
 
 ### Keep an InlineMessage to one short line. {#keep-an-inlinemessage-to-one-short-line}
 
-It sits beside a field; long copy pushes the form around.
+It opens in a small popup over the page, to be read at a glance. Longer help belongs in the page.
 
 Do: One short sentence.
 Don't: A paragraph beside a field.
@@ -129,7 +129,7 @@ The popup surface is Popup's; see `Popup`.
 | Warning: say what happens if they proceed and offer an alternative. | Alarm without a next step. |
 | Error: explain the problem and give a next step. | Use technical detail or blame the person. |
 | Confirmation: confirm the outcome and get out of the way. | Add detail the person did not ask for. |
-| Keep the title concise, in sentence case. | Let the message run past five lines. |
+| Keep the title concise, in sentence case. | Let the message grow into a paragraph. |
 
 ## Props
 

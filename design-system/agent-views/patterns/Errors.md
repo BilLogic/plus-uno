@@ -21,9 +21,9 @@ Give each failure one home near its cause. Key cases shows the two submit failur
 
 ## Key cases
 
-- **Blocked submit.** Missing fields keep the Modal open and focus the first error. Fill Student and Site, then click Save session to clear them. A single shake is Planned .
+- **Blocked submit.** Missing fields keep the Modal open and focus the first error. Fill Student and Site, then click Save session to clear them.
 
-- **Rejected submit.** A server refusal sits in a danger SectionMessage above the fields. Edit and click Save session to retry. Scrolling it into view is Planned .
+- **Rejected submit.** A server refusal sits in a danger SectionMessage above the fields. Edit and click Save session to retry.
 
 - **A Section that could not load.** Click Try again or switch view tabs; the rest of the page stays live.
 
@@ -114,13 +114,13 @@ Don't: A red border alone, with its words in a tooltip.
 
 **Checked:** Automatic
 
-Mark the field and move focus to it; never a second dialog for the error. A single shake is Planned . Forms holds the whole rule.
+Mark the field and move focus to it; never a second dialog for the error. Forms holds the whole rule.
 
 ### Show a rejected submit as a danger SectionMessage at the top of the form. {#show-a-rejected-submit-as-a-danger-sectionmessage-at-the-top-of-the-form}
 
 **Checked:** Automatic
 
-It says what happened and what to do, and the field errors it names sit on their fields. It is announced when it appears. Scrolling it into view is Planned .
+It says what happened and what to do, and the field errors it names sit on their fields. It is announced when it appears.
 
 ### Put a load failure in the empty-state slot with Try again. {#put-a-load-failure-in-the-empty-state-slot-with-try-again}
 

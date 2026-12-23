@@ -126,6 +126,45 @@ the rating internally, starting from `defaultValue`, or pass `value` to control 
 
 <div className="sb-ds-doc-section">
 
+## Parts
+
+1. **Thumbs.** A Toggle group of two compact subtle toggles, "Good answer" and "Bad answer". The chosen one fills in.
+2. **Thanks.** A quiet line beside the thumbs, once there is a rating.
+3. **Comment popup.** Opens from Bad answer: the title "What went wrong?", a text area, then Skip and Send.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Unrated</td><td>Two outlined thumbs, neither pressed, and no thanks.</td></tr>
+<tr><td>Rated up</td><td>Good answer is pressed, with "Thanks. Marked as a good answer." beside it.</td></tr>
+<tr><td>Rated down</td><td>Bad answer is pressed, with "Thanks. Marked as a bad answer." beside it, and the comment popup opens.</td></tr>
+<tr><td>Sent or skipped</td><td>The popup closes and the rating stays. Send with nothing written reports nothing more.</td></tr>
+</tbody>
+</DocsTable>
+
+Hover, pressed and focus belong to the toggles: <a href="?path=/docs/components-buttons-toggle--docs">Toggle</a>.
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Thumbs, field and buttons</td><td>The Toggle's, the TextArea's and the Button's own.</td></tr>
+<tr><td>Thanks</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--inline-sm</code> between the thumbs, <code>--inline-md</code> before the thanks and between Skip and Send, <code>--stack-sm</code> above the thumbs and between the field and its buttons.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Best practices
 
 ### Show AiFeedback only under a finished answer.
@@ -137,6 +176,23 @@ settled, never one still streaming.
 
 Thumbs down offers a comment and lets the person skip it. Never require the
 comment before the rating counts.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Let the thumbs speak for themselves.</td><td>Add a line beside them, such as "Was this helpful?".</td></tr>
+<tr><td>Let the thanks line confirm the rating.</td><td>Confirm it again in a Flag.</td></tr>
+<tr><td>Ask for a reason only after Bad answer.</td><td>Ask why an answer was good.</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

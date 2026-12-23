@@ -144,7 +144,7 @@ keep it open.
 </thead>
 <tbody>
 <tr><td>Hidden</td><td>Only the trigger shows.</td></tr>
-<tr><td>Shown</td><td>After <code>delayShow</code> of hover or focus; hides after <code>delayHide</code> once both leave.</td></tr>
+<tr><td>Shown</td><td>After <code>delayShow</code> of hover, or at once on keyboard focus; hides after <code>delayHide</code> once both leave.</td></tr>
 <tr><td>Hovered, pressed</td><td>The tooltip does not react.</td></tr>
 <tr><td>Focused</td><td>The trigger shows the focus ring; the tooltip is never a focus stop.</td></tr>
 <tr><td>Disabled</td><td>An empty <code>trigger</code> list turns it off, for a trigger that only needs one when its text is truncated.</td></tr>
@@ -198,9 +198,9 @@ The text wraps and stays whole; a Tooltip never truncates. Keep it short. See [O
 
 <DoDontStory of={TooltipStories.KeepToOneLine} doCaption="One line, sentence case, no closing period." dontCaption="Two sentences that wrap, with a closing period." />
 
-### Never put a tooltip on a disabled control.
+### Never put a tooltip on a control that can't take focus.
 
-A disabled control takes no hover and no focus, so a tooltip on it never opens, and touch has no hover at all. Explain why in text on the page; see <a href="?path=/docs/patterns-states-disabled--docs">Disabled</a>.
+A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked row in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: <a href="?path=/docs/patterns-states-disabled--docs">Disabled</a>.
 
 ```jsx
 // Incorrect: the disabled button cannot show the tooltip.
@@ -255,7 +255,8 @@ A disabled control takes no hover and no focus, so a tooltip on it never opens, 
   plain `<span>` or `<div>` is never named by the text inside it, so a screen
   reader is told of no tip. Put the tooltip on the control, or on the `Icon`
   with its `label`, not on a wrapper around them.
-- **No Escape or focus stop.** There is no way to move focus into the tooltip,
+- **Escape closes it, and focus never enters it.** Escape hides the tooltip and
+  leaves focus on the trigger. There is no way to move focus into the tooltip,
   so its content must stay non-interactive.
 
 ### A tooltip describes; it does not name.

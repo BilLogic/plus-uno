@@ -53,8 +53,8 @@ authored half, counted rather than assumed.
   - For a single trigger that opens a menu of actions without a separate primary button, use `DropdownMenu`.
   - For a single action with no menu, use `Button`.
 - **[Toggle](Toggle/index.md)** — Use `Toggle` for something a person turns on in place and can turn off with the same button, such as Bold in an editor or Pin on a note. The page keeps showing that it is on.
-  - For a setting that is on or off, such as email reminders, use `Switch`.
-  - For a set of toggles that belong together, put them in a `ToggleGroup`.
+  - For a setting such as email reminders, use `Switch`.
+  - For toggles that belong together, use `ToggleGroup`.
   - For changing how the same content is shown, use `SegmentedControl`.
   - For an action that does not stay on, use `Button`.
 - **[ToggleGroup](ToggleGroup/index.md)** — Use `ToggleGroup` when several `Toggle` buttons answer one question or format one thing, and leaving all of them unpressed is a valid answer.

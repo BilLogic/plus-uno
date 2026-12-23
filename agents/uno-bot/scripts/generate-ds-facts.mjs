@@ -11,7 +11,7 @@
 //
 // WHAT IS KEPT. Only what the bot answers with: each component's and container's
 // kind, import (where the barrels do not already say it), group, summary, source, generated doc and props (name, type,
-// values, default, whether required, a deprecation); each token's tier, group,
+// values, default, whether required, a deprecation, and the component it is passed on to); each token's tier, group,
 // value and intent; the names each public barrel exports; and the names that
 // are not here, with what to use instead. Prop descriptions stay in the
 // generated docs `github_read` reads by path. Every answer is the facts
@@ -91,7 +91,7 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
       summary: a.summary,
       aliasOf: a.aliasOf,
       props: (a.props ?? []).map((p) =>
-        compact({ name: p.name, type: p.type, values: p.values, default: p.default, required: p.required === true, deprecated: p.deprecated }),
+        compact({ name: p.name, type: p.type, values: p.values, default: p.default, required: p.required === true, deprecated: p.deprecated, from: p.from }),
       ),
     });
   });

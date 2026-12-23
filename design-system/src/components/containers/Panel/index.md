@@ -16,7 +16,7 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Search (`ds guide search`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/containers/Panel/Panel.jsx`
 
@@ -58,7 +58,7 @@ Panel reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-The page keeps scrolling and stays clickable. A press on the page outside the Panel, or Escape, closes it. Narrow, it is capped and then full width, still with no Blanket. A confirm Modal over a Panel brings its own Blanket.
+The page keeps scrolling and stays clickable. A press on the page outside the Panel, or Escape, closes it. With a menu open in it, the first press closes only the menu. Narrow, it is capped and then full width, still with no Blanket. A confirm Modal over a Panel brings its own Blanket.
 
 Do: The Panel floats on its shadow and the page beside it stays undimmed.
 Don't: The same details in a Modal: a Blanket dims the whole page.
