@@ -1,9 +1,10 @@
-import { isAnythingOpen } from './overlay';
+import { isAnythingOpen, isPageCovered } from './overlay';
 
 /** Inputs nobody types in. */
 const NOT_TYPED_IN = 'button, checkbox, color, file, hidden, image, radio, range, reset, submit'.split(', ');
 
-const isTypedIn = (el) => {
+/** Whether an element is one a person types in. */
+export const isTypedIn = (el) => {
     if (!el) return false;
     if (el.localName === 'input') return !NOT_TYPED_IN.includes(el.type);
     return el.localName === 'textarea' || Boolean(el.closest('[contenteditable]:not([contenteditable="false"])'));
@@ -73,10 +74,14 @@ export const isPersonBusy = ({ removes = never, covers = never, except } = {}) =
     || document.documentElement.matches(':active')
 );
 
+/** Whether the person can't get to the page: a Modal or an AI chat is over it, or its tab is not on screen. */
+export const isPageOutOfSight = () => document.visibilityState === 'hidden' || isPageCovered();
+
 /** Whether focus is on nothing, so moving it takes it from nobody. */
 export const isFocusNowhere = () => !document.activeElement || document.activeElement === document.body;
 
-const LOOK_EVERY = 200;
+/** How often a wait looks whether the person is free, in ms. */
+export const LOOK_EVERY = 200;
 
 /**
  * Calls `run` once the person has been free for two looks in a row: a press

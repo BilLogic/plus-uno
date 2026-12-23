@@ -392,6 +392,15 @@
           "deprecated": null
         },
         {
+          "name": "pageNotice",
+          "type": "shape",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out each time the button comes, such as when chat opens, but not when its number changes. Until it is null an agent can't open, move or close chat.",
+          "deprecated": null
+        },
+        {
           "name": "children",
           "type": "node",
           "required": false,
@@ -499,7 +508,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state whenever the Panel opens or closes.",
+          "description": "Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words.",
           "deprecated": null,
           "from": "Frame"
         },
@@ -656,6 +665,8 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--icon-md",
+        "--inline-md",
         "--layer-navigation",
         "--pad-x-md",
         "--pad-y-sm",
@@ -675,6 +686,7 @@
         "uses": [
           "AiIcon",
           "AiMessage",
+          "Button",
           "DropdownMenu",
           "Frame",
           "IconButton",
@@ -9451,7 +9463,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state whenever the Panel opens or closes.",
+          "description": "Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words.",
           "deprecated": null
         },
         {
