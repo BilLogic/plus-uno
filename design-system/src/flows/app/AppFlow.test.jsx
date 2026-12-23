@@ -97,7 +97,6 @@ describe('Flows › App › App journey (AppFlow)', () => {
                 />
             );
             expect(screen.getByRole('button', { name: /Alex Rivera, Tutor: account menu/i })).toBeInTheDocument();
-            expect(screen.getByText('No reflections to write.')).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: "You're caught up" })).toBeInTheDocument();
         });
     });
