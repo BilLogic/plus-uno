@@ -12,7 +12,7 @@ Also asked as: matrix question.
 
 **Source:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.stories.jsx` — Overview, Variants, Layout, Size, InteractionStates, TwoGridsWithoutIds, ReadOnly, Interactive, Keyboard, Unselected, Selected, Hovered, Focused, Disabled, Overflow, ShortLabelsStayWhole, EndFadesWhileMoreLiesPast
+**Stories:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.stories.jsx` — Overview, Variants, Layout, Size, InteractionStates, TwoGridsWithoutIds, ReadOnly, Interactive, Keyboard, Unselected, Selected, Hovered, Focused, Disabled, Overflow, ShortLabelsStayWhole, EndFadesWhileMoreLiesPast, DisabledScrolls
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.mdx`
 
@@ -97,9 +97,9 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 - **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Agree" rather than as an unnamed radio in a table.
 - **Every cell is the real control.** Cells render Checkbox and Radio, so focus, states and read-only behave as they do anywhere else.
 - **Radio rows are grouped per row.** Each row's inputs share a `name` built from the grid's id and the row's id, which makes one answer per row and arrow-key movement along it. With no `id` or `name` the grid generates its own base, so two grids on a page never share ids or radio groups.
-- **The grid itself has no name.** There is no caption and no `aria-label` on the table. Put the question above it as a heading, and describe the scale in the column headers.
+- **The grid has no name unless you give it one.** There is no caption. Pass `aria-label`, or `aria-labelledby` with the question's id; while the grid scrolls, a screen reader hears that name, or "Choice grid" without one. Put the question above it as a heading, and describe the scale in the column headers.
 - **The row-header column is empty on purpose.** It carries a visually hidden "Row" so the header row is not a blank cell.
-- **On a narrow screen this is a wide table.** Put it in a horizontal scroll area rather than letting the columns crush.
+- **On a narrow screen the grid scrolls sideways inside itself.** Tab goes to the choices, which scroll into view. Disabled choices take no focus, so the grid is one tab stop while it scrolls, and the arrow keys, a wheel or a finger scroll it.
 
 ## Related
 
@@ -175,13 +175,13 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/radio`. Composes: `Checkbox`, `Radio`.
+ui-sdk: `react/radio`, `react/scroll-area`. Composes: `Checkbox`, `Radio`.
 States: `disabled`, `readOnly`.
 Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--checkbox-control-size` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--inline-3xl` · `--pad-x-md` · `--pad-y-md` · `--table-fill-cell-min-width` · `--table-radius`
+`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--checkbox-control-size` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-3xl` · `--pad-x-md` · `--pad-y-md` · `--table-fill-cell-min-width` · `--table-radius`
 
 From `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.scss`. Override these through the token layer, never with a literal.
 

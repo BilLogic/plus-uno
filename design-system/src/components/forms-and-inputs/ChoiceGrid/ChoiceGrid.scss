@@ -1,4 +1,5 @@
 @use '../../../styles/end-fade' as *;
+@use '../../../styles/state' as *;
 
 /**
  * ChoiceGrid Component Styles
@@ -19,6 +20,13 @@
 
     &[data-overflow-end] {
         @include end-fade(var(--_choice-grid-edge-fade));
+    }
+
+    // The tab stop while disabled choices run past the edge. The ring sits inside,
+    // as a Table's does, and the fade would cut its end.
+    &:focus-visible {
+        @include plus-ring(calc(-1 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
+        mask-image: none;
     }
 
     // `size`: option-label font and the control width that goes with it.
@@ -135,10 +143,14 @@
 // Disabled grid wrapper
 // Uses a solid muted token for text instead of low opacity, so header and
 // row-label text keep sufficient color contrast (WCAG AA). Inputs already
-// carry their own solid `:disabled` colors.
+// carry their own solid `:disabled` colors. Only the choices ignore the pointer,
+// so a wheel or a finger still scrolls the grid.
 .plus-choice-grid-disabled {
-    pointer-events: none;
-    cursor: not-allowed;
+    cursor: default;
+
+    .plus-choice-grid-control {
+        pointer-events: none;
+    }
 
     .plus-choice-grid-column-header,
     .plus-choice-grid-row-label {

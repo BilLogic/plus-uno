@@ -12579,6 +12579,11 @@
   .plus-choice-grid-wrapper[data-overflow-end] {
     mask-image: linear-gradient(to right, black calc(100% - var(--_choice-grid-edge-fade)), transparent);
   }
+  .plus-choice-grid-wrapper:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+    mask-image: none;
+  }
   .plus-choice-grid-wrapper[data-size="12"] {
     --_choice-grid-label-font: var(--body-sm);
     --_choice-grid-label-tracking: var(--body-sm-tracking);
@@ -12661,8 +12666,10 @@
     min-height: var(--_choice-grid-control-size, var(--checkbox-control-size));
   }
   .plus-choice-grid-disabled {
+    cursor: default;
+  }
+  .plus-choice-grid-disabled .plus-choice-grid-control {
     pointer-events: none;
-    cursor: not-allowed;
   }
   .plus-choice-grid-disabled .plus-choice-grid-column-header,
   .plus-choice-grid-disabled .plus-choice-grid-row-label {

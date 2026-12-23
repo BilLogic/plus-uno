@@ -156,3 +156,13 @@ export const pressKey = (key) => runBrowserCommand('pressKey', [key]);
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
 export const pressAt = (x, y) => runBrowserCommand('pressAt', [x, y]);
+
+/**
+ * Turns a real mouse wheel over a point of the story's frame: whatever the browser finds there scrolls.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} deltaX
+ * @param {number} deltaY
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const wheelAt = (x, y, deltaX, deltaY) => runBrowserCommand('wheelAt', [x, y, deltaX, deltaY]);
