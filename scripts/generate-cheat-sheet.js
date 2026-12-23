@@ -148,7 +148,7 @@ function renderTokensDoc() {
     tokensDoc += "```css\n" + ladderComponents + "\n```\n\n";
 
     tokensDoc += `## Layers\n`;
-    tokensDoc += `Stacking order: \`z-index: var(--layer-modal)\`.\n\n`;
+    tokensDoc += `Stacking order inside the page: \`z-index: var(--layer-navigation)\`. Popups, Modals and Flags open in the browser's top layer and take none.\n\n`;
     tokensDoc += "```css\n" + layerTokens + "\n```\n\n";
 
     tokensDoc += `## Motion Springs (\`--ds-motion-\`)\n`;

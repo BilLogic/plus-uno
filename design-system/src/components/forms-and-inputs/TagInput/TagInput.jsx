@@ -601,7 +601,6 @@ const TagInput = ({
     const layer = useLayer({
         placement: 'bottom-start',
         anchor: anchorEl,
-        layer: '--layer-popup',
         open: listOpen,
         onOpenChange: (next, details) => {
             if (!editable) return;

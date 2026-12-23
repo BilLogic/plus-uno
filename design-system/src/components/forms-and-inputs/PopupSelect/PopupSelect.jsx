@@ -97,7 +97,6 @@ const PopupSelect = ({
         placement,
         container,
         anchor: triggerEl,
-        layer: '--layer-popup',
         open: isOpen,
         onOpenChange: (next, details) => setOpen(next, details),
     });

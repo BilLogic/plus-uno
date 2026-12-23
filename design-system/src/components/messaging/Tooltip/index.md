@@ -208,7 +208,7 @@ States: `open`.
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-neutral-bold` · `--ds-text-inverse` · `--layer-tooltip` · `--pad-x-sm` · `--plus-overlay-origin` · `--radius-control-sm` · `--tooltip-max-width` · `--tooltip-pad-y` · `--transform-origin`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-neutral-bold` · `--ds-text-inverse` · `--pad-x-sm` · `--plus-overlay-origin` · `--radius-control-sm` · `--tooltip-max-width` · `--tooltip-pad-y` · `--transform-origin`
 
 From `design-system/src/components/messaging/Tooltip/Tooltip.scss`. Override these through the token layer, never with a literal.
 

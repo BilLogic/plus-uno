@@ -13,9 +13,7 @@ const LAYERS = [
   { step: 'dialog', token: '--layer-dialog', value: 300, carriers: LAYER_LADDER[1].carriers, accepts: [] },
   { step: 'menu', token: '--layer-popup', value: 400, carriers: LAYER_LADDER[2].carriers, accepts: [] },
   { step: 'Blanket', token: '--layer-blanket', value: 500, carriers: LAYER_LADDER[3].carriers, accepts: [] },
-  { step: 'Modal', token: '--layer-modal', value: 510, carriers: LAYER_LADDER[4].carriers, accepts: [] },
-  { step: 'Flag', token: '--layer-flag', value: 600, carriers: LAYER_LADDER[5].carriers, accepts: [] },
-  { step: 'Tooltip', token: '--layer-tooltip', value: 800, carriers: LAYER_LADDER[6].carriers, accepts: [] },
+  { step: 'Flag', token: '--layer-flag', value: 600, carriers: LAYER_LADDER[4].carriers, accepts: [] },
 ];
 const POPUP = { offset: 4, screenGap: 8, minWidth: 160, maxWidth: 320 };
 const MODAL = { padX: 16, padY: 64, shortPadY: 24, shortBelow: 640, bodyMin: 80 };
@@ -423,7 +421,6 @@ test('one-selected: edge: selected items outside any navigation group are not ju
 // z-order
 
 test('z-order: every carrier exactly on its own step passes', () => {
-  const blanket = part('blanket', { zIndex: 500, position: 'fixed' });
   assert.deepEqual(
     run(
       [
@@ -431,15 +428,18 @@ test('z-order: every carrier exactly on its own step passes', () => {
         part('panelOverlay', { zIndex: 200 }),
         part('popup', { zIndex: 400 }),
         part('listbox', { zIndex: 400 }),
-        blanket,
-        part('modal', { parent: blanket.id, zIndex: 510 }),
+        part('blanket', { zIndex: 500, position: 'absolute' }),
         part('flagContainer', { zIndex: 600 }),
-        part('tooltip', { zIndex: 800 }),
+        part('tooltip', { zIndex: 400 }),
       ],
       'z-order',
     ),
     [],
   );
+});
+
+test('z-order: a part in the top layer has no z-index and is not judged', () => {
+  assert.deepEqual(run(['popup', 'blanket', 'modal', 'flagContainer', 'tooltip'].map((name) => part(name, { zIndex: null })), 'z-order'), []);
 });
 
 test('z-order: the dialog step is real: a Panel at 300 passes', () => {
@@ -473,8 +473,8 @@ test("z-order: a carrier on another step's value is named with the step it took"
   assert.equal(findings.length, 2);
   assert.match(findings[0].expected, /z-index 400 \(--layer-popup\), the menu step; on the Blanket step instead/);
   assert.equal(findings[0].offset, 100);
-  assert.match(findings[1].expected, /the Tooltip step; on the Flag step instead/);
-  assert.equal(findings[1].offset, -200);
+  assert.match(findings[1].expected, /the menu step; on the Flag step instead/);
+  assert.equal(findings[1].offset, 200);
 });
 
 test('z-order: edge: one off its step is named; a value between two steps names the nearer; equidistant names the lower', () => {
@@ -483,7 +483,7 @@ test('z-order: edge: one off its step is named; a value between two steps names 
   assert.match(run([part('popup', { zIndex: 499 })], 'z-order')[0].expected, /nearest step is Blanket at 500/);
   });
 
-test('z-order: a Modal is a carrier only on a real Blanket, and the stand-in Blanket is not a layer', () => {
+test('z-order: a Modal takes no step of its own, and the stand-in Blanket is not a layer', () => {
   const inline = part('blanket', { classes: [PART_CLASSES.blanketInline], zIndex: 1 });
   assert.deepEqual(run([inline, part('modal', { parent: inline.id, zIndex: 1 }), part('modal', { zIndex: 1 })], 'z-order'), []);
 });

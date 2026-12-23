@@ -114,7 +114,6 @@ export default function AnchoredListboxSurface({
     const layer = useLayer({
         placement: PLACEMENTS[align] ?? 'bottom-start',
         anchor: anchorRef ? anchor : undefined,
-        layer: '--layer-popup',
         open: Boolean(open && anchorRef),
         onOpenChange: (next, details) => {
             if (next) return;

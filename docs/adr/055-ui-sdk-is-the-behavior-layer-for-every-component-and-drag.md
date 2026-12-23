@@ -2,7 +2,7 @@
 embodiment: ide
 summary: ui-sdk (@ui-sdk/core and @ui-sdk/react) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; supersedes ADR-037 and ADR-046 (2026-12-19)
 status: active
-verified: 2026-12-21
+verified: 2026-12-22
 ---
 
 # ADR-055: ui-sdk is the behavior layer for every interactive component and for drag (2026-12-19)
@@ -24,5 +24,7 @@ verified: 2026-12-21
 **Amendment (2026-12-22): the same order at every level.** Everything is PLUS-branded, with ui-sdk as the foundation underneath wherever it applies: components, patterns, Screens, Flows and prototypes. In order: the PLUS component, a PLUS-styled piece on a ui-sdk part where PLUS has none, a primitive from `@ui-sdk/core` where neither has it. This replaces the rule that product code never imports ui-sdk. A piece built this way joins the design system on its second use, with Bill's approval. During the migration, where ui-sdk's version is worse than PLUS's (a person loses something they can do today, or meets a bug with no workaround), PLUS's stays, the PR records why and the work carries on; that replaces "stop and ask" above. The cost accepted is that a one-off piece can be copied before its second use is noticed.
 
 **Amendment (2026-12-22): everyone building here uses ui-sdk, and PLUS wins on conflict.** One rule covers the design system, Parts, Screens, Flows and prototypes, for people and agents: use the PLUS component if one exists; otherwise use ui-sdk directly, styled as PLUS. ui-sdk's own skill is the method for everyone, and where it and PLUS disagree, PLUS wins. The rule is stated in full in `docs/engineering/ui-sdk.md` § Pick the path, and other docs point there, because they had come to disagree. Newer versions of ui-sdk are accepted: each arrives as its own pull request, is verified, and then merges. That replaces keeping one exact version between migration stages, in the Decision and the Trade-off above. The cost accepted is reviewing ui-sdk's changes more often.
+
+**Amendment (2026-12-22): overlays open in the browser's top layer.** Popups, menus, Modals, the full-screen AI chat, Spotlights, Tooltips and Flags use ui-sdk's layering, so the last one opened is on top and no card clips it. This ends the exception above that kept them out. PLUS keeps three rules on top: one Modal at a time, a Modal leaves open what raised it, and what belongs to part of the page (a floating Panel, a Modal in place, a popup given a `container`) stays there. The cost accepted is a changed order in two rare overlaps: a Spotlight already open is dimmed by a Modal that opens later, and a Flag covers a Spotlight or Tooltip it meets. Both used to sit above.
 
 — Bill, Dec 2026, approving ui-sdk after the Calendar gate.

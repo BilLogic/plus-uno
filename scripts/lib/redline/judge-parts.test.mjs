@@ -20,16 +20,13 @@ test('shadow-floats: the Range thumb, the current Carousel slide and a Dialog su
 const LAYERS = [
   { step: 'menu', token: '--layer-popup', value: 400, carriers: ['popup', 'menu', 'listbox'] },
   { step: 'Blanket', token: '--layer-blanket', value: 500, carriers: ['blanket'] },
-  { step: 'Modal', token: '--layer-modal', value: 510, carriers: ['modal'] },
 ];
 
-test('z-order: a Popup inside a Modal rides the Modal step; one outside any Modal stays on the menu step', () => {
+test('z-order: a Popup held in a container stays on the menu step, inside a Modal too', () => {
   const blanket = el({ id: 'b', classes: [PART_CLASSES.blanket], zIndex: 500 });
-  const inModal = el({ parent: 'b', classes: [PART_CLASSES.popup], zIndex: 510 });
+  const inModal = el({ parent: 'b', classes: [PART_CLASSES.popup], zIndex: 400 });
   assert.deepEqual(run([blanket, inModal], 'z-order', { layers: LAYERS }), []);
-  const outside = el({ classes: [PART_CLASSES.popup], zIndex: 510 });
-  assert.equal(run([outside], 'z-order', { layers: LAYERS }).length, 1);
-  const wrong = el({ parent: 'b', classes: [PART_CLASSES.popup], zIndex: 450 });
+  const wrong = el({ parent: 'b', classes: [PART_CLASSES.popup], zIndex: 510 });
   assert.equal(run([blanket, wrong], 'z-order', { layers: LAYERS }).length, 1);
 });
 

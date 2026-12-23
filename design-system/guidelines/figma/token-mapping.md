@@ -133,7 +133,7 @@ The `spacing / primitives`, `spacing / semantics` and `spacing / components` col
 |----------------|----------------|-------|
 | `Listbox/min-height` | `var(--listbox-min-height)` | 140 at every breakpoint. Code does not apply it: a list is as tall as its rows, so a short list has no empty band |
 | `Listbox/max-height` | `var(--listbox-max-height)` | 300 at every breakpoint, about eight rows; the body scrolls past it |
-| `Layer/*` | `var(--layer-card)` … `var(--layer-tooltip)` | PLUS layers: card 100, navigation 200, dialog 300, popup 400, blanket 500, modal 510, flag 600, spotlight 700, tooltip 800. A popup opened from a field inside a modal mounts in the modal's overlay and takes its layer. Figma has no z-index, so the `layers` collection only records the numbers |
+| `Layer/*` | `var(--layer-card)` … `var(--layer-flag)` | What stays in the page: card 100, navigation 200, dialog 300, popup 400, blanket 500, flag 600. Popups, Modals, Flags and Tooltips open in the browser's top layer and take none. Figma has no z-index, so the `layers` collection only records the numbers |
 | `Listbox/max-width` | `var(--listbox-max-width)` | 320, the widest a popup from a field or button grows. A popup with columns (Cascader, the calendar) is exempt |
 | `Checkbox/control-size` · `Radio/control-size` | `var(--checkbox-control-size)` · `var(--radio-control-size)` | 16 and 16, the checkbox box and the radio; a description or reveal under the label indents by one plus the label gap |
 | `Calendar/day-{sm\|md\|lg}` | `var(--calendar-day-sm)` · `var(--calendar-day-md)` · `var(--calendar-day-lg)` | 24 / 32 / 40 calendar days by size |

@@ -56,12 +56,10 @@
     box-shadow: var(--ds-shadow-overlay);
 }
 
-// Full screen: the whole window, above the Frame and below a Modal.
+// Full screen: the whole window, in the browser's top layer.
 .plus-ai-chat__fullscreen {
     position: fixed;
     inset: 0;
-    z-index: var(--layer-dialog);
-    // Set here because this stays out of the browser's top layer, which would otherwise own `display`.
     display: flex;
     background-color: var(--ds-surface);
 }

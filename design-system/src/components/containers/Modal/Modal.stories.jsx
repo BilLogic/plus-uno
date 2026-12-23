@@ -593,10 +593,8 @@ SelectKeepsOverlayShadow.play = async ({ canvasElement }) => {
     const option = within(listbox).getByRole('option', { name: 'South High' });
     const overlay = doc.getByText('Assign site').closest('.plus-modal-blanket');
     await expect(listbox.closest('.plus-modal-blanket')).toBe(overlay);
-    const z = (token) => probe(canvasElement, 'zIndex', `var(${token})`, { position: 'relative' });
-    await expect(getComputedStyle(overlay).zIndex, 'blanket layer').toBe(z('--layer-blanket'));
-    await expect(getComputedStyle(dialog).zIndex, 'dialog layer').toBe(z('--layer-modal'));
-    await expect(getComputedStyle(listbox.closest('.plus-listbox')).zIndex).toBe('510');
+    await expect(dialog.contains(listbox), 'beside the dialog, not in its scroll').toBe(false);
+    for (const layer of [overlay, listbox.closest('.plus-listbox')]) await expect(layer.matches(':popover-open'), 'in the top layer').toBe(true);
     await settleAnimations(canvasElement.ownerDocument.body);
     const box = option.getBoundingClientRect();
     const hit = canvasElement.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
@@ -1443,11 +1441,8 @@ export const BlanketLayers = {
     play: async ({ canvasElement }) => {
         await settleAnimations(canvasElement.ownerDocument.body);
         const overlay = canvasElement.ownerDocument.querySelector('.plus-modal-blanket');
-        const modal = documentOf(canvasElement).getByRole('dialog');
-        const z = (token) => probe(canvasElement, 'zIndex', `var(${token})`, { position: 'relative' });
         await expect(getComputedStyle(overlay).position).toBe('fixed');
-        await expect(getComputedStyle(overlay).zIndex, 'blanket layer').toBe(z('--layer-blanket'));
-        await expect(getComputedStyle(modal).zIndex, 'modal layer').toBe(z('--layer-modal'));
+        await expect(overlay.matches(':popover-open'), 'in the top layer').toBe(true);
     },
 };
 

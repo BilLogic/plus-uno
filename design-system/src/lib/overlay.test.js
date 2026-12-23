@@ -14,11 +14,9 @@ import {
     useLayer,
     escapeIsTaken,
     giveEscapeToInner,
-    pageLayerProps,
     useSurfaceLayer,
     useOverlaySlot,
     useTooltipEscapeClaim,
-    isPressInRaisedOverlay,
     isOverlayRaisedOver,
 } from './overlay';
 
@@ -176,6 +174,14 @@ describe('overlayMountOf', () => {
     });
 });
 
+describe('overlayMountOf from a Flag', () => {
+    it('mounts in the Flag group, which ui-sdk keeps above everything open', () => {
+        document.body.innerHTML = '<section class="plus-flag-container"><button></button></section>';
+        expect(overlayMountOf(document.querySelector('button'))).toBe(document.querySelector('section'));
+        document.body.innerHTML = '';
+    });
+});
+
 describe('useOverlaySlot', () => {
     it('takes a slot once active, and releases it on unmount', () => {
         const { result, unmount } = renderHook(({ active }) => useOverlaySlot(active), {
@@ -211,44 +217,6 @@ describe('useOverlaySlot', () => {
         act(() => rerender({ active: false }));
         expect(result.current[0]).toBe(false);
         expect(openOverlayCount()).toBe(0);
-    });
-});
-
-describe('isPressInRaisedOverlay', () => {
-    const build = () => {
-        document.body.innerHTML = `
-            <button id="chat"></button>
-            <div id="popup"><span id="popup-text"></span></div>
-            <div class="plus-modal-blanket" id="blanket">
-                <div role="dialog"><p id="modal-text"></p><button id="inner"></button></div>
-            </div>
-            <main id="page"></main>`;
-        const el = (id) => document.getElementById(id);
-        return el;
-    };
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    it('is true for a press in a Modal the owner sits outside of', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('modal-text'), el('chat'))).toBe(true);
-        expect(isPressInRaisedOverlay(el('blanket'), el('popup'))).toBe(true);
-    });
-
-    it('is false for a press on the page or in the popup itself', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('page'), el('chat'))).toBe(false);
-        expect(isPressInRaisedOverlay(el('popup-text'), el('chat'))).toBe(false);
-    });
-
-    it('is false when the owner sits inside that same Modal', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('modal-text'), el('inner'))).toBe(false);
-    });
-
-    it('is false without a target, and true in a Modal when there is no owner', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(null, el('chat'))).toBe(false);
-        expect(isPressInRaisedOverlay(el('modal-text'), null)).toBe(true);
     });
 });
 
@@ -386,9 +354,18 @@ describe('useLayer and escapeIsTaken', () => {
     });
 });
 
-describe('pageLayerProps', () => {
-    it('prevents the top layer on an opening beforetoggle of the element itself', () => {
-        const props = pageLayerProps('--layer-blanket');
+describe('useLayer and the top layer', () => {
+    const given = (value) => ({ container: value });
+
+    it('leaves a surface to ui-sdk, which opens it in the top layer', () => {
+        const { result } = renderHook(() => useLayer());
+        expect(result.current.contentProps.onBeforeToggleCapture).toBeUndefined();
+        expect(result.current.contentProps.style).toBeUndefined();
+    });
+
+    it('keeps a surface in the container it was given, above what is there', () => {
+        const props = renderHook(() => useLayer(given(document.createElement('div')))).result.current.contentProps;
+        expect(props.style.zIndex).toBe('var(--layer-popup)');
         const el = document.createElement('div');
         const open = new Event('beforetoggle', { cancelable: true });
         open.newState = 'open';
