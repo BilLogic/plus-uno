@@ -14,10 +14,11 @@ export const FLOW_PATTERNS = ['Common actions', 'Navigation'];
  * The Onboarding journey: the page and a module wired together with in-memory
  * state.
  *
- * - A module row's title or its Continue module opens the module on Before you
+ * - The top card's Continue or a module row's title opens the module on Before you
  *   start, or where the tutor left off. A module with no content yet does not
  *   open and calls `onModuleUnavailable`.
- * - Start module, Next and Back move through the steps; the Sidebar ticks each
+ * - Start module, Next and Back move through the steps, and Next stays on a quiz
+ *   question until its answer is right; the Sidebar ticks each
  *   one passed. Steps past the tutor's answers are off; one done before stays
  *   open.
  * - Reflect is a written answer; Finish module completes the module. Onboarding

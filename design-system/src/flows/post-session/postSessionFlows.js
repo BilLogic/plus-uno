@@ -668,7 +668,7 @@ export const TAKE_A_LESSON = {
         },
         {
             number: 2,
-            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.',
+            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). Next, chosen before there is an answer, goes to the answer and says there what is missing. In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.',
             screen: 'Training/Lessons/Detail',
             state: 'Lesson',
             parts: [],
@@ -682,14 +682,14 @@ export const TAKE_A_LESSON = {
         },
         {
             number: 4,
-            text: 'When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.',
+            text: 'When AI feedback arrives (What you did well, Try next time, and For example), pick a rating. Next, chosen before that, goes to the rating and asks for it there.',
             screen: 'Training/Lessons/Detail',
             state: 'FeedbackToRate',
             parts: [],
         },
         {
             number: 5,
-            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.',
+            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on.',
             screen: 'Training/Lessons/Detail',
             state: 'RatingSubmitted',
             parts: [],
