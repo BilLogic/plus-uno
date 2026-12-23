@@ -444,7 +444,7 @@ export const WhatStaysAbove = story(async () => {
 /** Whatever opens, closes or asks in the same tick, the question shows and its answer arrives. `then` runs right after the question, `left` stays open. */
 const SAME_TICK = [
     ...['Modal', 'Modal in place', 'Spotlight'].map((name) => ({ name: `${name}, then question`, first: () => set(name, true), left: name })),
-    ...['Modal', 'Modal in place', 'Spotlight'].map((name) => ({ name: `question, then ${name}`, then: () => set(name, true) })),
+    ...['Modal', 'Modal in place', 'Spotlight'].map((name) => ({ name: `question, then ${name}`, then: () => set(name, true), left: name })),
     { name: 'a Modal that opens and closes, then question', first: () => { set('Modal', true); set('Modal', false); } },
     { name: 'a Modal that opens, question, and it closes', first: () => set('Modal', true), then: () => set('Modal', false) },
     { name: 'a Modal that closes a moment after it opens', first: () => set('Modal', true), then: () => queueMicrotask(() => queueMicrotask(() => set('Modal', false))) },
