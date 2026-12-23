@@ -18457,6 +18457,9 @@
   .plus-container-sidebar__row--locked .plus-container-sidebar__slot {
     color: var(--ds-icon-subtlest);
   }
+  .plus-container-sidebar__row--locked.plus-container-sidebar__row--text {
+    color: var(--ds-text-disabled);
+  }
   /* ------------------------------------------------------------- rows with tabs */
   .plus-container-sidebar__parent {
     position: relative;
