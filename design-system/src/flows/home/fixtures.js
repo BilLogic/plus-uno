@@ -103,6 +103,7 @@ export const INBOX_ITEMS_TUTOR = [
         day: 'Earlier this week',
         kind: 'person',
         name: 'Sam R.',
+        personId: 'sam-rivera',
         initials: 'SR',
         title: 'Sam R. assigned a lesson: Asking Questions to Guide Thinking',
         meta: 'Lessons · Tue Nov 17',

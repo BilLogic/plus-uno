@@ -277,18 +277,18 @@ describe('escalationsOf', () => {
         expect(escalationsOf(flow, undefined)).toEqual([]);
     });
 
-    it('draws a student in the one color every person has in Session information and Students', async () => {
+    it('draws a student in one color in Session information and Students', async () => {
         render(<composed.SessionInformation />);
         await screen.findByRole('heading', { level: 1, name: 'Session information' });
         const infoRow = (name) => screen.getAllByTestId('session-info-student').find((el) => el.textContent.includes(name));
         expect(infoRow('Mateo Brandt').querySelector('.plus-avatar')).toHaveClass('plus-avatar--blue');
-        expect(infoRow('Tobias Kerr').querySelector('.plus-avatar')).toHaveClass('plus-avatar--blue');
+        expect(infoRow('Tobias Kerr').querySelector('.plus-avatar')).toHaveClass('plus-avatar--magenta');
 
         cleanup();
         render(<composed.Students />);
         await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
         const stepHeader = (name) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
         expect(stepHeader('Mateo Brandt').querySelector('.plus-avatar')).toHaveClass('plus-avatar--blue');
-        expect(stepHeader('Tobias Kerr').querySelector('.plus-avatar')).toHaveClass('plus-avatar--blue');
+        expect(stepHeader('Tobias Kerr').querySelector('.plus-avatar')).toHaveClass('plus-avatar--magenta');
     });
 });

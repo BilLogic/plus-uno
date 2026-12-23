@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
-import { AVATAR_TYPE_LOOKS, AVATAR_TYPES } from '../../../lib/avatarTypes';
+import { avatarLookOf, AVATAR_TYPES } from '../../../lib/avatarTypes';
 import Icon from '../Icon';
 import './Avatar.scss';
 
@@ -10,9 +10,9 @@ import './Avatar.scss';
  *
  * One frame for every kind of face, so a list of people lines up whether or not
  * each has a photo. The picture shows once it loads; until then, or when it is
- * missing or fails, the initials stand in, then the icon. `type` sets the shape and
- * color together: a person is round and blue, an agent square and purple with a robot
- * in place of initials, a team square and teal.
+ * missing or fails, the initials stand in, then the icon. `type` sets the look:
+ * a person is round, in a color of their own; an agent is square and purple with a robot
+ * in place of initials; a team is square and teal.
  */
 
 export { AVATAR_TYPES };
@@ -44,7 +44,7 @@ const renderIcon = (icon) => {
     return <Icon name={icon} />;
 };
 
-/** The profile picture of a person, an agent or a team, or their initials or an icon, in the one shape and color their type has. The picture shows once it loads; until then the initials do, then the icon. */
+/** The profile picture of a person, an agent or a team, or their initials or an icon, round for a person in a color of their own, square and purple for an agent, square and teal for a team. The picture shows once it loads; until then the initials do, then the icon. */
 export const Avatar = ({
     src,
     name,
@@ -54,12 +54,13 @@ export const Avatar = ({
     size = 32,
     shape,
     color,
+    colorFrom,
     status,
     label,
     className = '',
     ...rest
 }) => {
-    const look = AVATAR_TYPE_LOOKS[type] ?? AVATAR_TYPE_LOOKS.person;
+    const look = avatarLookOf(type, colorFrom || name);
     // An agent is a robot, not letters. Too small to read two letters: the 16 avatar keeps one.
     const letters = initials ?? (type === 'agent' ? '' : initialsOf(name, size <= 20 ? 1 : 2));
 
@@ -100,13 +101,15 @@ Avatar.propTypes = {
     initials: PropTypes.string,
     /** The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to the type's own: `user`, `robot` or `user-group`. */
     icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
-    /** Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal. */
+    /** Who it stands for. Sets the shape and color together: a `person` is round, in a color worked out from who they are; an `agent` is square and purple; a `team` is square and teal. */
     type: PropTypes.oneOf(AVATAR_TYPES),
     /** 16 to 40 follow the Media sizes; 96 and 128 are for profiles. */
     size: PropTypes.oneOf(AVATAR_SIZES),
     /** Overrides the type's shape. Leave it out for a person, an agent or a team. */
     shape: PropTypes.oneOf(AVATAR_SHAPES),
-    /** Overrides the type's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team. */
+    /** Who a person's color is worked out from, when `name` is missing or not enough: a stable id, else their full name. Give the same one on every screen. Defaults to `name`. Never shown or read aloud. */
+    colorFrom: PropTypes.string,
+    /** Overrides the type's or the person's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team. */
     color: PropTypes.oneOf(AVATAR_COLORS),
     /** A presence dot at the bottom right. It is said in the accessible name. */
     status: PropTypes.oneOf(AVATAR_STATUSES),

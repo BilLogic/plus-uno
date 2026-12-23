@@ -3,7 +3,7 @@ import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import FeedbackItem from '@/flows/toolkit/feedback/FeedbackItem.jsx';
-import { FEEDBACK_ITEMS } from '@/flows/toolkit/feedback/fixtures.js';
+import { FEEDBACK_ITEMS, SUPERVISOR_ID } from '@/flows/toolkit/feedback/fixtures.js';
 import * as stories from './FeedbackItem.stories.jsx';
 
 const ITEM = '[data-testid="feedback-item"]';
@@ -107,7 +107,7 @@ export const TryNextClosed = {
 export const SupervisorClosed = {
     tags: ['!dev'],
     name: 'Supervisor item, closed',
-    args: { item: FEEDBACK_ITEMS.firstStep, defaultOpen: false },
+    args: { supervisorId: SUPERVISOR_ID, item: FEEDBACK_ITEMS.firstStep, defaultOpen: false },
     render: (args) => <FeedbackItem {...args} />,
 };
 
@@ -127,7 +127,7 @@ export const DoingWellOpen = {
 export const SupervisorOpen = {
     tags: ['!dev'],
     name: 'Supervisor item, open',
-    args: { item: FEEDBACK_ITEMS.firstStep },
+    args: { supervisorId: SUPERVISOR_ID, item: FEEDBACK_ITEMS.firstStep },
     render: (args) => <FeedbackItem {...args} />,
 };
 

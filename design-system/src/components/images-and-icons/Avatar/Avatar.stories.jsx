@@ -124,13 +124,13 @@ export const Types = () => (
 );
 
 /**
- * One shape and one color per type: a person is round and blue, an agent square
- * and purple, a team square and teal. An agent with no picture is a robot, in the
+ * One shape per type, and one color for an agent and a team: a person is round, in a
+ * color of their own; an agent is square and purple, a team square and teal. An agent with no picture is a robot, in the
  * middle of its square at every size; a person or a team keeps its letters.
  */
 Types.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const looks = { person: ['circle', 'blue'], agent: ['square', 'purple'], team: ['square', 'teal'] };
+    const looks = { person: ['circle', 'yellow'], agent: ['square', 'purple'], team: ['square', 'teal'] };
     await inEveryColorMode(async (mode) => {
         for (const [type, [, color]] of Object.entries(looks)) {
             const { backgroundColor, color: ink } = getComputedStyle(canvas.getByTestId(`${type}-32`));
@@ -158,6 +158,45 @@ Types.play = async ({ canvasElement }) => {
         await expect(canvas.getByTestId(`${type}-bare`).querySelector(`.fa-${icon}`), `a ${type} with no name`).not.toBeNull();
         await waitFor(() => expect(canvas.getByTestId(`${type}-photo`).querySelector('img'), `a ${type}'s picture`).toBeVisible());
     }
+};
+
+/** Four people, one in each color people have, then nobody in particular. */
+const PEOPLE = { blue: 'Ana Silva', green: 'Rosa Chen', yellow: 'Jane Park', magenta: 'Ava Reyes' };
+
+export const People = () => (
+    <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>
+        {[16, 32].map((size) => (
+            <div key={size} style={row}>
+                {Object.entries(PEOPLE).map(([color, name]) => <Avatar key={name} size={size} name={name} data-testid={`${color}-${size}`} />)}
+                <Avatar size={size} data-testid={`nobody-${size}`} />
+            </div>
+        ))}
+        <div style={row}>
+            <Avatar name="Sam R." colorFrom="rosa-chen" data-testid="by-id" />
+            <Avatar initials="RC" colorFrom="Rosa Chen" data-testid="by-name" />
+            <Avatar name="Rosa Chen" src={PHOTO} data-testid="person-photo" />
+        </div>
+    </div>
+);
+
+/** A person's color comes from who they are, so it is theirs at every size and wherever they are named, and it reads in every mode. */
+People.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const ground = (id) => getComputedStyle(canvas.getByTestId(id)).backgroundColor;
+    await inEveryColorMode(async (mode) => {
+        for (const color of Object.keys(PEOPLE)) {
+            for (const size of [16, 32]) {
+                await expect(ground(`${color}-${size}`), `${mode} ${color} at ${size}`).toBe(tokenColor(canvasElement, `--ds-background-accent-${color}-subtler`));
+                await expect(contrastRatio(getComputedStyle(canvas.getByTestId(`${color}-${size}`)).color, ground(`${color}-${size}`)), `${mode} ${color} at ${size} reads`).toBeGreaterThanOrEqual(4.5);
+            }
+        }
+        await expect(ground('nobody-32'), `${mode} nobody is blue`).toBe(ground('blue-32'));
+        for (const id of ['by-id', 'by-name']) await expect(ground(id), `${mode} ${id}`).toBe(ground('green-32'));
+    });
+    const photo = canvas.getByTestId('person-photo');
+    await waitFor(() => expect(photo.querySelector('img'), 'a picture covers the color').toBeVisible());
+    await expect(photo).toHaveClass('plus-avatar--photo');
+    await expect(canvas.getByTestId('by-name'), 'the name behind the color is not read aloud').toHaveAttribute('aria-hidden', 'true');
 };
 
 /** A shape, a color, letters or an icon set by hand wins over the type's own. */
@@ -354,7 +393,7 @@ export const Rest = {
     render: () => <Avatar name="Jane Park" data-testid="avatar-rest" />,
     play: async ({ canvasElement }) => {
         const el = within(canvasElement).getByRole('img', { name: 'Jane Park' });
-        await expect(getComputedStyle(el).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-accent-blue-subtler'));
+        await expect(getComputedStyle(el).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-accent-yellow-subtler'));
         await expect(el).not.toHaveAttribute('tabindex');
     },
 };
@@ -365,7 +404,7 @@ export const Hovered = {
         const el = within(canvasElement).getByRole('img', { name: 'Jane Park' });
         el.style.transition = 'none';
         const fill = withForcedPseudo(el, ':hover', () => getComputedStyle(el).backgroundColor);
-        await expect(fill, 'no hover state of its own').toBe(tokenColor(canvasElement, '--ds-background-accent-blue-subtler'));
+        await expect(fill, 'no hover state of its own').toBe(tokenColor(canvasElement, '--ds-background-accent-yellow-subtler'));
     },
 };
 
@@ -374,7 +413,7 @@ export const Pressed = {
     play: async ({ canvasElement }) => {
         const el = within(canvasElement).getByRole('img', { name: 'Jane Park' });
         const fill = withForcedPseudo(el, ':active', () => getComputedStyle(el).backgroundColor);
-        await expect(fill, 'no pressed state of its own').toBe(tokenColor(canvasElement, '--ds-background-accent-blue-subtler'));
+        await expect(fill, 'no pressed state of its own').toBe(tokenColor(canvasElement, '--ds-background-accent-yellow-subtler'));
     },
 };
 

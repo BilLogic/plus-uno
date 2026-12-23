@@ -10,6 +10,9 @@
 /** The supervisor who checks this tutor's feedback. */
 export const SUPERVISOR = 'Sam R.';
 
+/** Who that is, so they keep one color where their name is written in full. */
+export const SUPERVISOR_ID = 'sam-rivera';
+
 /** The two-week periods the Period select offers, newest first. */
 export const FEEDBACK_PERIODS = [
     { value: 'nov-2', label: 'Nov 2 to 13' },

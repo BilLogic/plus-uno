@@ -2,7 +2,7 @@ import React, { createContext, useContext, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
-import { AVATAR_TYPE_LOOKS } from '../../../lib/avatarTypes';
+import { avatarLookOf, AVATAR_TYPE_LOOKS } from '../../../lib/avatarTypes';
 import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
 import Tooltip from '../../messaging/Tooltip';
@@ -31,8 +31,8 @@ import './Tag.scss';
  *
  * FOUR TYPES. A plain tag is the default. A person, an agent or a team leads
  * with a 16 avatar in the shape and color `Avatar` gives that type
- * (`lib/avatarTypes.js`): a person is round and blue (and so round is the whole
- * tag, and its ×), an agent is a purple square with a robot, a team a teal square.
+ * (`lib/avatarTypes.js`): a person is round (and so round is the whole
+ * tag, and its ×), in the same color their Avatar has everywhere, an agent is a purple square with a robot, a team a teal square.
  * The tag stays 20 tall, with an even 1 between its border and the avatar.
  *
  * ON AN IMAGE. `isElevated` lifts a read-only or link tag onto a photo or a
@@ -192,6 +192,7 @@ export const Tag = ({
     text,
     children,
     color,
+    colorFrom,
     type = 'plain',
     avatar,
     trailingMetric,
@@ -225,8 +226,8 @@ export const Tag = ({
 
     const resolved = resolveTagKind({ href, isSelected, isRemovable });
     const hasAvatar = AVATAR_TAG_TYPES.includes(type);
-    const look = AVATAR_TYPE_LOOKS[type];
-    // With no color set, an avatar takes its type's and a plain tag is gray.
+    const look = hasAvatar ? avatarLookOf(type, colorFrom || (typeof label === 'string' ? label : undefined)) : undefined;
+    // With no color set, an avatar takes its type's or its person's and a plain tag is gray.
     const resolvedColor = TAG_COLORS.includes(color) ? color : look?.color ?? 'gray';
     if (!hasAvatar && avatar) {
         warn('`avatar` is only shown on type="person", "agent" or "team"; a plain tag has no avatar.');
@@ -534,9 +535,11 @@ Tag.propTypes = {
     text: PropTypes.string,
     /** The label (takes precedence over `text`). */
     children: PropTypes.node,
-    /** A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team. */
+    /** A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, a person's comes from who they are, an agent's is purple and a team's is teal. */
     color: PropTypes.oneOf(TAG_COLORS),
-    /** What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. */
+    /** Person tags only: who the color is worked out from, when the label is not enough: a stable id, else their full name. Give the same one to their `Avatar`. Defaults to the label. */
+    colorFrom: PropTypes.string,
+    /** What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round, in a color of their own), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. */
     type: PropTypes.oneOf(TAG_TYPES),
     /** The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to one letter, or to an agent's robot. Decorative. */
     avatar: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
