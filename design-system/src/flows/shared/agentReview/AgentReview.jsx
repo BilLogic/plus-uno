@@ -61,7 +61,7 @@ export const AgentReviewStatus = ({ review }) => {
                 {lost && (
                     <FlagGroup aria-label="Changes that failed">
                         <Flag appearance="error" title={lost} defaultExpanded actions={[{ text: 'Got it', onClick: review.dismissLost }]} onOpenChange={(open) => !open && review.dismissLost()}>
-                            The page shows what is saved. Make the change there.
+                            {review.isUnsure ? 'Reload the page to see what is saved.' : 'The page shows what is saved. Make the change there.'}
                         </Flag>
                     </FlagGroup>
                 )}

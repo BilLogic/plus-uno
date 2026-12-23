@@ -1022,6 +1022,25 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await act(async () => { expect((await propose(agent, NEXT)).ok).toBe(true); });
     });
 
+    it('a save with no answer after 30 seconds is said to be unsure, until it answers', async () => {
+        // 30 seconds pass in one, and every other wait keeps its length.
+        const wait = window.setTimeout;
+        const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => wait(run, ms === 30000 ? 1000 : ms, ...args));
+        const answers = [];
+        const { agent, user } = await open({ view, server: () => new Promise((done) => { answers.push(done); }) });
+        await user.click(button('Keep Absent for Ben Okafor'));
+        expect(screen.queryByText(/may not have saved/)).toBeNull();
+        expect(await screen.findByText('Changes for Ben Okafor may not have saved', {}, { timeout: 3000 })).toBeInTheDocument();
+        expect(screen.getByText('Reload the page to see what is saved.')).toBeInTheDocument();
+        await user.click(button('Undo the other 3'));
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        const refused = await propose(agent, NEXT);
+        expect(JSON.stringify(refused)).toMatch(/has not finished for Ben Okafor/);
+        await act(async () => { answers[0](); });
+        await waitFor(() => expect(screen.queryByText(/may not have saved/)).toBeNull());
+        timer.mockRestore();
+    });
+
     it('a save that fails once it is closed is still shown, and an agent cannot clear that', async () => {
         const fails = [];
         const { agent, user } = await keepSome({ server: () => new Promise((_, reject) => { fails.push(reject); }) });

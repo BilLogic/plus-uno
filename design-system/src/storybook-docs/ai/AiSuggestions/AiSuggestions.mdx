@@ -176,7 +176,7 @@ An agent sometimes wants to change many records, such as attendance for a whole 
 - **One button keeps the routine changes**, and says how many and what: “Keep 6 Present”. There is no “Keep all”.
 - **PLUS decides what is routine**, never the agent. For attendance, that is Present for a student nobody has marked yet. Any other value, or a change to one already set, needs a look.
 - **“Undo all” shows only before the first decision.** After that it says how many it reaches: “Undo the other 3”. The last change has only its own Undo.
-- **A change that could not be saved comes back to decide**, and says so. If the review has closed by then, a Flag says it.
+- **A change that could not be saved comes back to decide**, and says so. If the review has closed by then, a Flag says it. A save with no answer after 30 seconds gets a Flag that it may not have saved.
 - **An edit on the page wins.** When a value changes during the review, the agent's change is marked out of date.
 - **Closing the review, or 5 minutes without a decision, saves nothing more.** What was already kept stays.
 - **One Undo afterward** puts back every value the review saved, except any changed since. A value still being saved is put back once that save is done. The result stays until the person closes it, or for 5 minutes.

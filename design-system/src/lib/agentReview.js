@@ -28,6 +28,9 @@ const FOCUS_SETTLES = 250;
 /** How long a review waits for the next decision, and its result for an Undo. The same 5 minutes as a single question. */
 const TIMEOUT = 5 * 60 * 1000;
 
+/** How long a save may take before the person hears it may not have saved, and the next plan no longer waits for it. */
+const SAVE_LIMIT = 30 * 1000;
+
 const pick = (record, keys) => Object.fromEntries(keys.map((key) => [key, valueIn(record, key)]));
 const same = (a, b) => Object.keys(a).every((key) => a[key] === b[key]);
 const watched = (change, fields) => fields[change.field].watches ?? [change.field];
@@ -85,7 +88,7 @@ const canUndo = (plan) => Boolean(plan) && !plan.isUndone && !plan.changes.some(
  *   What a review may hold. `isRoutine` is the design system's rule, and a field without one always needs a look. `apply` returns the record with the new value, and `watches` names every key it may touch.
  * @param {{ id: string, name: string, where?: string }[]} options.subjects each record's name, in the page's order; `where` says which page or table, when there are several
  * @param {Record<string, object>} options.records the values now, by record id
- * @param {(id: string, record: object) => void | Promise<unknown>} options.onSave a promise that rejects, or a throw, puts the change back to decide; the page puts its own value back. An Undo of the same record waits for the promise, and so does the next plan, so it has to settle
+ * @param {(id: string, record: object) => void | Promise<unknown>} options.onSave a promise that rejects, or a throw, puts the change back to decide; the page puts its own value back. An Undo of the same record waits for the promise. The next plan does too, for 30 seconds; then the person hears it may not have saved
  * @param {string[]} [options.tableIds] the records in the one table on screen
  * @param {{ record: string, field: string, to: string, why: string }[]} [options.initialChanges] a plan to open on, for a story
  * @param {string} [options.assistant]
@@ -102,6 +105,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     const sending = useRef(new Map());
     // Saves that failed with no review left to put them back in.
     const [lost, setLost] = useState([]);
+    const isHanging = (change) => [...sending.current.values()].some((each) => each.late && each.change.record === change.record);
     // The Frame's Panel around the list, which `AgentReviewStatus` fills in; null outside a Frame.
     const panelRef = useRef(null);
     useEffect(watchTyping, []);
@@ -147,7 +151,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     const waiting = useRef(null);
     const [isWaiting, setIsWaiting] = useState(false);
     const catching = useRef(null);
-    useEffect(() => () => { clearTimeout(settling.current); waiting.current?.stop(); catching.current?.(); }, []);
+    useEffect(() => () => { clearTimeout(settling.current); waiting.current?.stop(); catching.current?.(); sending.current.forEach(({ timer }) => clearTimeout(timer)); }, []);
 
     /**
      * Draws where the plan stands, and says `say`, what is new and how many are left.
@@ -186,7 +190,8 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
 
     /** Opens a plan, checked against the page as it is now. */
     const show = useCallback((next) => {
-        const changes = compare(next.changes, latest.current);
+        // A second save of a record whose first one hangs could overtake it.
+        const changes = compare(next.changes, latest.current).filter((change) => !isHanging(change));
         waiting.current = null;
         setIsWaiting(false);
         if (!changes.some(isOpen)) {
@@ -213,23 +218,31 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         /** Hands one record to the page, and takes back what came of it. */
         const send = (verb, change, value) => {
             const { id, record, name } = change;
-            const landed = () => {
-                const { isUndoWaiting, change: current } = sending.current.get(id);
+            const settled = () => {
+                const entry = sending.current.get(id);
                 sending.current.delete(id);
+                clearTimeout(entry.timer);
+                if (entry.late) setLost((all) => all.filter((each) => each !== entry.late));
+                return entry;
+            };
+            const landed = () => {
+                const { isUndoWaiting, change: current } = settled();
                 if (isUndoWaiting) undoOne(current);
             };
             const failed = () => {
-                const { isUndoWaiting, change: current } = sending.current.get(id);
-                sending.current.delete(id);
+                const { isUndoWaiting, change: current } = settled();
                 // It was undone before it was saved, so nothing is left to undo.
                 if (isUndoWaiting) return;
                 // Someone has set another value since, which is what the page keeps.
                 const { isReplaced = false } = compare([current], now())[0];
-                if (!truth.current) { if (!isReplaced) setLost((all) => [...all, { verb, name }]); }
+                if (!truth.current?.changes.some((each) => each.id === id)) { if (!isReplaced) setLost((all) => [...all, { verb, name }]); }
                 else if (verb === 'save') settle(id, isReplaced ? { state: 'outdated' } : { state: 'open', hasFailed: true, isEdited: false, isRollingBack: true });
                 else settle(id, { state: 'kept', hasUndoFailed: !isReplaced, isEdited: isReplaced, isReplaced, hasLanded: false });
             };
-            sending.current.set(id, { change, isUndoWaiting: false });
+            const entry = { change, isUndoWaiting: false };
+            sending.current.set(id, entry);
+            // It stays in `sending`, so an Undo still goes after it, however late that is.
+            entry.timer = setTimeout(() => { entry.late = { verb: 'late', name }; setLost((all) => [...all, entry.late]); }, SAVE_LIMIT);
             try {
                 const answer = now().onSave(record, value);
                 if (typeof answer?.then === 'function') answer.then(landed, failed);
@@ -322,8 +335,10 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                     throw new Error(`The person can still undo what the last review saved. Hand this plan over again once they close that, or after ${Math.ceil(timeout / 60000)} minutes, when it closes by itself.`);
                 }
                 const next = readPlan(given, now());
+                const hanging = next.changes.filter(isHanging);
+                if (hanging.length) throw new Error(`An earlier save has not finished for ${hanging.map(({ name }) => name).join(', ')}. Leave them out.`);
                 // An Undo that fails in the meantime is theirs to try again first.
-                const isBusy = () => canUndo(truth.current) || canUndo(drawn.current) || sending.current.size > 0 || isBusyFor(viewNow((waiting.current ?? next).changes));
+                const isBusy = () => canUndo(truth.current) || canUndo(drawn.current) || [...sending.current.values()].some(({ late }) => !late) || isBusyFor(viewNow((waiting.current ?? next).changes));
                 if (isBusy()) {
                     waiting.current = { changes: next.changes, stop: oncePersonIsFree(() => show(waiting.current), isBusy) };
                     setIsWaiting(true);
@@ -386,9 +401,11 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         canUndo: canUndo(plan),
         /** Why an agent may not close the view: the person is not done with it. Null when they are. */
         heldBecause: isReviewing ? 'A person is reviewing changes here.' : (canUndo(plan) ? 'A person can still undo changes here.' : null),
-        /** "Could not save Ana Reyes", for saves that failed after their review had closed. */
-        lost: ['save', 'undo'].map((verb) => [verb, lost.filter((each) => each.verb === verb).map(({ name }) => name).join(', ')])
-            .filter(([, who]) => who).map(([verb, who]) => `Could not ${verb} ${who}`).join('. '),
+        /** "Could not save Ana Reyes", for saves that failed after their review had closed, and "Changes for Ana Reyes may not have saved" while one hangs. */
+        lost: ['save', 'undo', 'late'].map((verb) => [verb, lost.filter((each) => each.verb === verb).map(({ name }) => name).join(', ')])
+            .filter(([, who]) => who).map(([verb, who]) => (verb === 'late' ? `Changes for ${who} may not have saved` : `Could not ${verb} ${who}`)).join('. '),
+        /** Some of `lost` is still unknown, so the page may show a value that was not saved. */
+        isUnsure: lost.some(({ verb }) => verb === 'late'),
         title: titleOf({ changes, left, routine, assistant }),
         toCheck,
         /** For every change still open: gone once one is left, which has its own Undo. */
