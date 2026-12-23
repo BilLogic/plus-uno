@@ -7,6 +7,7 @@ import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep, useHeldOpen, useQuestion, isPressSpent } from '@/lib/overlay';
+import { isPressHeld, useReadFirst } from '@/lib/readFirst';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -63,29 +64,42 @@ const movedOutOf = (panel) => {
  * Answering brings the content back first, then focus, then reports the
  * answer, so an allowed action finds its control on screen.
  */
-const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) => {
+const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion, isOpen }) => {
     const [step, setStep] = useState(null);
     const asked = useRef(null);
     const answered = useRef(null);
     const cameFrom = useRef(null);
+    // The question that is on screen. One taken back before that never renders, so nothing after a render can answer it.
+    const seen = useRef(null);
+    const isUp = useRef(canHost);
+    isUp.current = canHost;
     const answer = useCallback((isAllowed) => {
-        if (!asked.current) return;
-        answered.current = { step: asked.current, isAllowed };
+        const last = asked.current;
+        if (!last) return;
         asked.current = null;
         setStep(null);
+        if (seen.current === last) answered.current = { step: last, isAllowed };
+        else last.onAnswer(isAllowed);
     }, []);
 
     // A Modal of its own asks until it has left the page, so what waited does not open before focus is back.
     // Before focus moves, so what the question hides does not take that as its cue to close.
-    useQuestion(isQuestion || (canHost && Boolean(step)), panel, openedAt, inPlace);
+    const isStep = canHost && Boolean(step);
+    useQuestion(isQuestion || isStep, panel, openedAt, inPlace);
+    // Only until the answer: the page is in reach again while a Modal of its own fades.
+    useReadFirst((isQuestion && isOpen) || isStep, panel, step);
     useLayoutEffect(() => {
+        const last = answered.current;
+        answered.current = null;
         if (step) {
+            // The next question came before the last one's answer was drawn.
+            last?.step.onAnswer(last.isAllowed);
+            if (!isUp.current) return;
+            seen.current = step.source;
             announce(`${step.title}. ${step.text}`);
             panelRef.current?.querySelector('.plus-dialog-step-refuse')?.focus({ preventScroll: true });
             return;
         }
-        const last = answered.current;
-        answered.current = null;
         if (!last) return;
         // A person who went to a Flag meanwhile stays there.
         const at = document.activeElement;
@@ -101,21 +115,24 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
     useEffect(() => {
         if (!canHost) return undefined;
         const withdraw = hostModalStep((next) => {
-            const wasAsking = Boolean(asked.current);
-            answer(false);
+            // One at a time: the next waits until this one is answered.
+            if (asked.current) return null;
             asked.current = next;
-            if (!wasAsking) cameFrom.current = panelRef.current?.contains(document.activeElement) ? document.activeElement : null;
-            setStep({ ...next, onAnswer: answer });
+            if (!answered.current) cameFrom.current = panelRef.current?.contains(document.activeElement) ? document.activeElement : null;
+            setStep({ ...next, source: next, onAnswer: answer });
             return () => { if (asked.current === next) answer(false); };
         });
         return () => {
             withdraw();
-            // The Modal closed or left the page with the question open.
-            const left = asked.current ?? answered.current?.step;
+            // The Modal closed or left the page with the question open, or before it showed.
+            const left = asked.current;
+            const last = answered.current;
             asked.current = null;
             answered.current = null;
             setStep(null);
-            left?.onAnswer(false);
+            last?.step.onAnswer(false);
+            if (left && seen.current === left) left.onAnswer(false);
+            else left?.onUnseen();
         };
     }, [canHost, answer, panelRef]);
 
@@ -205,7 +222,9 @@ const Modal = ({
     const blanketRef = useRef(null);
     useLayoutEffect(() => (inPlace && visible && blanketRef.current ? inertBehind(blanketRef.current) : undefined), [inPlace, visible]);
 
-    const [step, answerStep] = useStep(visible && !isPicture, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && Boolean(dialogProps['data-agent-question']) });
+    // A question of its own shows no other: the next waits its turn.
+    const isQuestion = Boolean(dialogProps['data-agent-question']);
+    const [step, answerStep] = useStep(visible && !isPicture && !isQuestion, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && isQuestion, isOpen: visible });
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
     // In place, the Blanket hears the click, which also ends a drag that began in the panel or a popup.
     const isFromInside = useRef(false);
@@ -255,10 +274,12 @@ const Modal = ({
 
     const handleOpenChange = (nextOpen, details) => {
         if (nextOpen) return;
-        if (details?.reason === 'outside-press' && isPressSpent(details.event)) {
+        if (details?.reason === 'outside-press' && (isPressSpent(details.event) || isPressHeld(details.event))) {
             details.cancel?.();
             return;
         }
+        // Closing answers the question in it, and an agent may not answer for the person, not even with a no.
+        if (details?.source === 'agent' && step) throw new Error('Only the person can answer this question. Wait for their answer.');
         if (step) {
             details?.cancel?.();
             answerStep(false);

@@ -1537,7 +1537,7 @@
     "scssTokenCount": 1274,
     "unknownTokens": [],
     "figmaVariableCoverage": {
-      "total": 1409,
+      "total": 1406,
       "resolved": 1324,
       "percent": 94,
       "skippedCollections": [],
@@ -1619,30 +1619,6 @@
           "figmaVariable": "Dialog/stack-sm",
           "tried": [
             "--dialog-stack-sm"
-          ],
-          "reason": "code syntax names a token the code does not have"
-        },
-        {
-          "collection": "layers",
-          "figmaVariable": "Layer/modal",
-          "tried": [
-            "--layer-modal"
-          ],
-          "reason": "code syntax names a token the code does not have"
-        },
-        {
-          "collection": "layers",
-          "figmaVariable": "Layer/spotlight",
-          "tried": [
-            "--layer-spotlight"
-          ],
-          "reason": "code syntax names a token the code does not have"
-        },
-        {
-          "collection": "layers",
-          "figmaVariable": "Layer/tooltip",
-          "tried": [
-            "--layer-tooltip"
           ],
           "reason": "code syntax names a token the code does not have"
         }

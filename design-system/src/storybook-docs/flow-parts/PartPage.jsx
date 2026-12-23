@@ -281,14 +281,14 @@ export const PartPage = ({
                 </div>
                 <div
                     data-part-live
-                    className="docs-story not-prose sb-unstyled"
+                    className="docs-story not-prose sb-unstyled sb-ds-part-figure"
                     style={{
                         padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                         backgroundColor: 'var(--ds-surface-sunken)',
                         border: 'var(--border-width-default) solid var(--ds-border)',
                         borderRadius: 'var(--card-radius, var(--radius-md))',
                         display: isFill ? 'block' : 'flex',
-                        justifyContent: isFill ? undefined : 'center',
+                        justifyContent: isFill ? undefined : 'safe center',
                         overflow: 'hidden',
                     }}
                 >
@@ -302,14 +302,14 @@ export const PartPage = ({
                 {hasAnatomy ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                         <div
-                            className="docs-story not-prose sb-unstyled"
+                            className="docs-story not-prose sb-unstyled sb-ds-part-figure"
                             style={{
                                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                 backgroundColor: 'var(--ds-surface-sunken)',
                                 border: 'var(--border-width-default) solid var(--ds-border)',
                                 borderRadius: 'var(--card-radius, var(--radius-md))',
                                 display: isFill ? 'block' : 'flex',
-                                justifyContent: isFill ? undefined : 'center',
+                                justifyContent: isFill ? undefined : 'safe center',
                                 overflow: 'visible',
                             }}
                         >
@@ -319,7 +319,7 @@ export const PartPage = ({
                                 title={`A ${name} with its parts numbered`}
                                 parts={anatomyParts}
                             >
-                                <div style={{ display: isFill ? 'block' : 'flex', justifyContent: isFill ? undefined : 'center', width: (isFill || resolvedAnatomyWidth) ? '100%' : undefined }}>
+                                <div style={{ display: isFill ? 'block' : 'flex', justifyContent: isFill ? undefined : 'safe center', width: (isFill || resolvedAnatomyWidth) ? '100%' : undefined }}>
                                     {isFill ? <div style={{ width: '100%' }}>{defaultElement}</div> : defaultElement}
                                 </div>
                             </LiveAnatomy>
@@ -499,14 +499,14 @@ export const PartPage = ({
                                 return (
                                     <div
                                         key={activeKey}
-                                        className="docs-story not-prose sb-unstyled"
+                                        className="docs-story not-prose sb-unstyled sb-ds-part-figure"
                                         style={{
                                             padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                             backgroundColor: 'var(--ds-surface-sunken)',
                                             border: 'var(--border-width-default) solid var(--ds-border)',
                                             borderRadius: 'var(--card-radius, var(--radius-md))',
                                             display: isFill ? 'block' : 'flex',
-                                            justifyContent: isFill ? undefined : 'center',
+                                            justifyContent: isFill ? undefined : 'safe center',
                                         }}
                                     >
                                         {isFill ? <div style={{ width: '100%' }}>{renderEl}</div> : renderEl}
@@ -542,14 +542,14 @@ export const PartPage = ({
                                         {stateName}
                                     </div>
                                     <div
-                                        className="docs-story not-prose sb-unstyled"
+                                        className="docs-story not-prose sb-unstyled sb-ds-part-figure"
                                         style={{
                                             padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                                             backgroundColor: 'var(--ds-surface-sunken)',
                                             border: 'var(--border-width-default) solid var(--ds-border)',
                                             borderRadius: 'var(--card-radius, var(--radius-md))',
                                             display: isFill ? 'block' : 'flex',
-                                            justifyContent: isFill ? undefined : 'center',
+                                            justifyContent: isFill ? undefined : 'safe center',
                                         }}
                                     >
                                         {isFill ? <div style={{ width: '100%' }}>{renderEl}</div> : renderEl}

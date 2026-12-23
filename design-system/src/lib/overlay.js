@@ -60,7 +60,8 @@ const emit = (type, extra) => {
  */
 export function openOverlay({ keepsSidebar = false } = {}) {
     if (count > 0) {
-        if (process.env.NODE_ENV !== 'production') {
+        // An agent's question, which keeps the Sidebar, asks again in the Modal that is open.
+        if (process.env.NODE_ENV !== 'production' && !keepsSidebar) {
             // eslint-disable-next-line no-console
             console.warn('[overlay] A Modal never opens on another Modal: confirm inside the open one with a warning SectionMessage and the danger button. This one did not open.');
         }
@@ -180,14 +181,16 @@ export function useQuestion(isAsking, panel, openedAt, inPlace) {
 }
 
 let stepHost = null;
+const stepHostListeners = new Set();
 
 /**
  * The open Modal offers to show a step in place of its content.
- * @param {(step: object) => (() => void)} show shows the step and returns what takes it away
+ * @param {(step: object) => (() => void) | null} show shows the step and returns what takes it away; null while it shows another
  * @returns {() => void} withdraws the offer
  */
 export function hostModalStep(show) {
     stepHost = show;
+    stepHostListeners.forEach((listener) => listener());
     return () => {
         if (stepHost === show) stepHost = null;
     };
@@ -196,10 +199,30 @@ export function hostModalStep(show) {
 /**
  * Asks inside the open Modal: its content gives way to the question and comes
  * back, with what was typed in it, once `onAnswer` is called.
- * @param {{ title: string, text: string, tone: 'primary' | 'danger', returnFocus?: Element | null, onAnswer: (isAllowed: boolean) => void }} step
- * @returns {(() => void) | null} takes the question away as a no; null when no Modal is open
+ * Exactly one of `onAnswer` and `onUnseen` is called, once: `onUnseen` when the Modal closed before the question showed.
+ * @param {{ title: string, text: string, tone: 'primary' | 'danger', returnFocus?: Element | null, onAnswer: (isAllowed: boolean) => void, onUnseen: () => void }} step
+ * @returns {(() => void) | null} takes the question away as a no; null when no Modal is open, or it is asking another
  */
 export const showModalStep = (step) => stepHost?.(step) ?? null;
+
+/**
+ * Waits until a question can be asked: the open Modal can show it as a step, or no Modal is open. Or until `signal` aborts.
+ * @param {AbortSignal} signal
+ * @returns {Promise<void>}
+ */
+export const untilAskable = (signal) => new Promise((resolve) => {
+    const check = () => {
+        if (!signal.aborted && !stepHost && count > 0) return;
+        listeners.delete(check);
+        stepHostListeners.delete(check);
+        signal.removeEventListener('abort', check);
+        resolve();
+    };
+    listeners.add(check);
+    stepHostListeners.add(check);
+    signal.addEventListener('abort', check);
+    check();
+});
 
 /**
  * A closed overlay could not hand focus back, because its trigger left the
