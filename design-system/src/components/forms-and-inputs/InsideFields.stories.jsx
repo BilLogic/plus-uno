@@ -363,9 +363,9 @@ export const DragHandle = {
             await near(off.y, 0, `${what}, the drawn handle to the tag, down`, 0.5);
             await near(middle(tag), middle(row), `${what}, tag in its row`);
             await expect(px(getComputedStyle(icon).fontSize), `${what}, handle size`).toBe(tokenLength(canvasElement, '--icon-sm'));
-            // 12 before the handle, 8 for it and 8 after it.
+            // 12 before the handle, 8 for it and 8 after it. Some systems round the drawing's 7.5 up to 8, which moves its middle.
             await near(rect(tag).left - rect(row).left, 28, `${what}, where the tag starts`);
-            await near(off.x + (rect(tag).left + rect(tag).right) / 2 - rect(row).left, 16, `${what}, the middle of the handle`);
+            await near(off.x + (rect(tag).left + rect(tag).right) / 2 - rect(row).left, 16, `${what}, the middle of the handle`, 0.5);
         };
 
         await inEveryColorMode(async (mode) => {
