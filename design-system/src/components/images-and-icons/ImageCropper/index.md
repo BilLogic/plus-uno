@@ -50,9 +50,9 @@ ImageCropper reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- `FileUpload`: use to let people choose the image file from their device first.
-- `Image`: use to show a picture when no cropping is needed.
-- `Avatar`: use to show the cropped profile photo once saved.
+- For choosing the image file from a device first, use `FileUpload`.
+- For a picture that needs no cropping, use `Image`.
+- For a profile photo that is already cropped, use `Avatar`.
 
 ## Best practices
 
@@ -80,13 +80,12 @@ Update local preview state in `onCropChange` if needed, and wait for `onCropComm
 - **Spoken size and place.** Every step is read out as the width, height, position, and rotation in whole picture pixels.
 - **Pinch and wheel.** A pinch gesture or the mouse wheel zooms in frame mode.
 - **Canceling a drag.** Pressing Escape during a drag puts the crop back where it started.
-- **Agent readable and controllable.** Agents read its label, its crop and whether it is disabled, and can set the crop, zoom, rotate or flip.
 
 ## Related
 
-- `FileUpload`: chooses a picture file before cropping.
-- `Image`: displays a finished or static picture.
-- `Avatar`: displays a cropped profile photo in user interfaces.
+- `FileUpload`: use when people choose the picture file before cropping it.
+- `Image`: use when showing a finished picture.
+- `Avatar`: use when showing the cropped profile photo.
 
 Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · `Object` · `Tile`
 

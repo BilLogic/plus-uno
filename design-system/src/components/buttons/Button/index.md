@@ -10,7 +10,7 @@ Also asked as: cta, submit.
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +3 more
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); +4 more
 
 **Source:** `design-system/src/components/buttons/Button/Button.jsx`
 
@@ -80,7 +80,7 @@ Don't: A disabled submit button gives no direction and leaves the tab order.
 
 ### Align the primary button with its group. {#align-the-primary-button-with-its-group}
 
-In Modal and Panel footers, `FooterActions` places the primary action in the rightmost track. On single-page forms and full-page tasks, left-align buttons with the primary first.
+In Modal and Panel footers, `FooterActions` places the primary action last: on the right, or at the bottom when two buttons stack. On single-page forms and full-page tasks, left-align buttons with the primary first.
 
 ### Let a `Button` label longer than its room end in an ellipsis. {#let-a-button-label-longer-than-its-room-end-in-an-ellipsis}
 
@@ -96,7 +96,7 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 
 ## Related
 
-- An action the AI runs, such as generate or summarize? See also [AI Button](?path=/docs/ai-ui-components-button--docs).
+- [AI Button](?path=/docs/ai-ui-components-button--docs): use when the AI runs the action, such as generate or summarize.
 - `FooterActions`: use when placing spacious buttons across the four-track footer slot of a Modal or Panel.
 - `IconButton`: use when space allows only an icon with a tooltip label.
 - `LinkButton`: use when the control navigates to another page or URL.

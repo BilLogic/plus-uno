@@ -56,7 +56,7 @@ Breadcrumb reads these motion tokens and no literal duration or curve.
 // names it, so the trail repeats it.
 <Breadcrumb items={[
     { text: 'Cohorts', href: '/cohorts' },
-    { text: 'Autumn 2026' },
+    { text: 'Fall 2026' },
 ]} />
 
 // Correct — every item is a parent the person can climb to.
@@ -72,14 +72,14 @@ Breadcrumb reads these motion tokens and no literal duration or curve.
 // and its onClick is never attached: nothing happens on click.
 <Breadcrumb items={[
     { text: 'Cohorts', onClick: goToCohorts },
-    { text: 'Autumn 2026', href: '/cohorts/a26' },
+    { text: 'Fall 2026', href: '/cohorts/f26' },
 ]} />
 
 // Correct — the href makes it a real, focusable link; onClick intercepts it
 // for the router. The component calls preventDefault for you.
 <Breadcrumb items={[
     { text: 'Cohorts', href: '/cohorts', onClick: goToCohorts },
-    { text: 'Autumn 2026', href: '/cohorts/a26' },
+    { text: 'Fall 2026', href: '/cohorts/f26' },
 ]} />
 ```
 
@@ -123,13 +123,12 @@ Don't: Names that mean nothing out of context.
 - **Every breadcrumb is named "breadcrumb" unless you say otherwise.** Pass
   `label` to name the landmark when more than one breadcrumb appears on a page.
 - **Keep `text` short and literal.** It is the whole accessible name of the
-  link. "Autumn 2026" navigates; "here" does not.
+  link. "Fall 2026" navigates; "here" does not.
 - **The separator is generated content.** It is a `::before` on each item after
   the first, not text in the list; the `ol` structure is what states the
   nesting.
 - **`id` lands on the last item.** Not on the `nav`. If you need to point an
   `aria-describedby` or a test at the trail as a whole, use `className`.
-- **Agents.** Reads `levels` and `current` on the trail and opens any level by label via `open(text)`.
 
 ## Related
 
@@ -172,7 +171,7 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 | Name each level as the page is titled, in sentence case. | Abbreviate or invent a shorter name that appears nowhere else. |
 | Keep each name to a few words so the trail fits on one line. | Repeat the full page title when it runs long. |
 | List parents only; the page title names the current record. | Add the current record, a trailing arrow or the word “current”. |
-| Use real nouns: “Autumn 2026”, “Lessons”. | Use “here”, “back” or “click”. |
+| Use real nouns: “Fall 2026”, “Lessons”. | Use “here”, “back” or “click”. |
 
 ## Props
 

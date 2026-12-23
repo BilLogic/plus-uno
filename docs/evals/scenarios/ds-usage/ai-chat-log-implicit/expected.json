@@ -1,0 +1,80 @@
+{
+  "task": "ai-chat-log-implicit",
+  "reference_screenshot": {
+    "path": "docs/evals/scenarios/ds-usage/ai-chat-log-implicit/reference.png",
+    "status": "pending"
+  },
+  "screens": [
+    {
+      "id": "session-page",
+      "screen": "Session page with assistant",
+      "template": "Frame + Page + Section",
+      "variant": "Frame · Default / Page · Default",
+      "page": "design-system/src/components/containers/Frame/index.md",
+      "section": "Anatomy",
+      "pages": [
+        "design-system/src/components/containers/Frame/index.md",
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Section/index.md"
+      ],
+      "guides": [
+        "frame",
+        "page",
+        "section",
+        "containers"
+      ],
+      "scoring": "checker",
+      "check": {
+        "kind": "container",
+        "components": [
+          "Frame",
+          "Page"
+        ]
+      },
+      "expectation": "Full-page shell on Frame with Sidebar and Page; the conversation opens beside the page in the Frame's AI panel from the page header action."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "chat-part",
+      "pattern": "AI chat",
+      "variant": "PLUS AI components, or ui-sdk's follow behavior",
+      "page": "design-system/src/components/ai/AiChat/index.md",
+      "section": "Parts",
+      "scoring": "checker",
+      "check": {
+        "kind": "built-on",
+        "components": [
+          "AiChat",
+          "PromptInput",
+          "AiMessage"
+        ],
+        "uiSdk": [
+          "createStickToBottom"
+        ]
+      },
+      "expectation": "The conversation is built from PLUS's AI components, or on ui-sdk's behavior for a list that follows its newest line."
+    },
+    {
+      "id": "ai-chat",
+      "pattern": "AI chat",
+      "variant": "Conversation with a streaming reply",
+      "page": "design-system/src/components/ai/AiChat/index.md",
+      "section": "Accessibility",
+      "scoring": "judge",
+      "expectation": "The conversation follows the newest text while the reader is at the end, stops when the reader scrolls up, offers a way back to the newest message, and announces a finished reply once."
+    },
+    {
+      "id": "dismiss",
+      "pattern": "Frame",
+      "variant": "AI panel close",
+      "page": "design-system/src/components/containers/Frame/index.md",
+      "section": "Accessibility",
+      "guide": "frame",
+      "scoring": "judge",
+      "expectation": "Opening puts focus in the message box; Escape or Close closes the conversation and returns focus to the Ask the assistant action."
+    }
+  ],
+  "required_placements": [],
+  "against_placements": []
+}

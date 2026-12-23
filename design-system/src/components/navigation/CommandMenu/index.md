@@ -16,7 +16,7 @@ Search for an action and run it from the keyboard. Opens inside `Modal` with a s
 
 ## Usage
 
-No PLUS screen uses `CommandMenu` yet. It fits workflows where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path.
+Use `CommandMenu` where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -29,9 +29,9 @@ CommandMenu reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- `SearchField`: use to find a record on the current page.
-- `DropdownMenu`: use for a short list of actions tied to one item or button.
-- `Select`: use to choose one value for a form field.
+- For finding a record on the current page, use `SearchField`.
+- For a short list of actions tied to one item or button, use `DropdownMenu`.
+- For choosing one value in a form field, use `Select`.
 
 ## Best practices
 
@@ -78,13 +78,12 @@ const [open, setOpen] = useState(false);
 - **Focus restoration.** Closing the menu returns focus to the button or element that opened it.
 - **Announced shortcuts.** Row shortcuts are exposed with `aria-keyshortcuts` so screen readers announce them with the action.
 - **Live result status.** Result counts, loading status, and empty messages are announced through live status updates.
-- **Agent readable and actionable.** Agents read the search text, the highlighted action, the list, and what is loading, running or unavailable. They can search with `setQuery` and run an action with `run`.
 
 ## Related
 
-- `Modal` draws the layer, the Blanket and the focus handling.
-- `SearchField` draws the same search box on a page.
-- `DropdownMenu` draws the same rows for one button's actions.
+- `Modal`: use when a task needs its own layer; the command menu is drawn on it.
+- `SearchField`: use when the same search box belongs on the page.
+- `DropdownMenu`: use when one button needs the same rows of actions.
 
 Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sidebar` · `Tabs`
 

@@ -19,11 +19,11 @@ Choose among four situations to set the wording and available action. See Empty 
 
 ## Where it sits
 
-The place sets the spacing and the alignment. The words stay the same.
+The place sets the spacing. The alignment and the words stay the same.
 
-- **A full page.** The block lines up with the page title, left-aligned with no wide margin, the picture above the text. The block is centered today.
-- **In a table.** The empty state replaces the whole table: no column headers, no footer. The block is centered and its text stays left-aligned. `EmptyState` centers the text today.
-- **In a card.** Compact: a smaller picture and heading, the block centered in the card, the text left-aligned. Several cards at once drop their pictures and use Subtle actions. The text is centered today.
+- **A full page.** The block and its text are centered on the page, the picture above the text.
+- **In a table.** The empty state replaces the whole table: no column headers, no footer. The block and its text are centered.
+- **In a card.** Compact: a smaller picture and heading, the block and its text centered in the card. Several cards at once drop their pictures and use Subtle actions.
 - **In a Panel.** The Details Panel when its record was removed: the block at the top of the body, with a way back.
 
 ## Key cases
@@ -122,11 +122,11 @@ Never a blank area or a bare "No results": a blank reads as broken or still load
 Do: Say what belongs here and give the one action that fills it.
 Don't: A bare string in an empty box: broken, loading or empty, nobody can tell.
 
-### Lay the text out as a left-aligned block. {#lay-the-text-out-as-a-left-aligned-block}
+### Keep the block centered, with the picture above the text. {#keep-the-block-centered-with-the-picture-above-the-text}
 
 **Checked:** Review
 
-The picture above, then the heading, one line and the action, all on one left edge. On a full page the block lines up with the page title; inside a table or a card the block is centered and its text stays left-aligned. The text column never runs wide.  `EmptyState` centers its text today.
+The picture above, then the heading, one line and the action, all centered. `EmptyState` lays them out the same way on a full page, in a table, in a card and in a Panel, and the text column never runs wide.
 
 ### Replace the whole table with the empty state. {#replace-the-whole-table-with-the-empty-state}
 
@@ -135,7 +135,7 @@ The picture above, then the heading, one line and the action, all on one left ed
 No column headers and no footer while the table is empty; the Section's header rows above stay, so the person can change the view, search or reset. A "No matches" state offers "Reset filters", and the Section header hides its own button while it shows, so one control remains.
 
 Do: The whole table replaced; the header rows stay.
-Don't: Column headers and a footer over nothing, with a centered paragraph.
+Don't: Column headers and a footer over nothing but one loose line.
 
 ### Give at most one Primary action. {#give-at-most-one-primary-action}
 

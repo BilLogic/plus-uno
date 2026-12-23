@@ -42,7 +42,7 @@ Don't: Long-form writing limited to the compact toolbar.
 
 ### Use read-only for content people read. {#use-read-only-for-content-people-read}
 
-Set `readOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `disabled` for an editor that is unavailable; it steps down and leaves the tab order.
+Set `readOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `disabled` for an editor that is unavailable; it takes the disabled colors and leaves the tab order.
 
 ### Use the placeholder for a hint. {#use-the-placeholder-for-a-hint}
 
@@ -82,11 +82,10 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 ## Accessibility
 
 - **The editable region announces itself as a multi-line textbox.** `role="textbox"` with `aria-multiline`, and `aria-readonly` while it is read-only and `aria-disabled` while it is disabled.
-- **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` the region is a named role with no name, which a screen-reader user hears as nothing.
+- **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` a screen reader says only that there is a text box, not what it is for.
 - **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
 - **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
 - **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
-- **Agents.** The text area tells an agent its `value`, `block`, `formats`, `disabled` and `readOnly`. `setText` replaces the content with plain text, and `format` applies a button or block style to the selected text, or to all of it when none is selected.
 
 ## Related
 
@@ -100,7 +99,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Label.** Text above the box that names it.
 2. **Box.** One edge around the toolbar and the writing area together.
-3. **Toolbar.** Flat formatting buttons along the top of the box: block style, bold, italic, underline, lists, link and more. A keyline separates it from the writing area.
+3. **Toolbar.** Flat formatting buttons along the top of the box. `compact` has a block style menu, bold, italic, underline, link and a bulleted list; `full` has a heading button in place of the menu and adds strikethrough, numbered lists, images, code, quotes, alignment and undo. A keyline separates it from the writing area.
 4. **Writing area.** The editable region, with a placeholder at the start of its first line while it is empty.
 
 ### States
@@ -124,7 +123,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Toolbar | Subtle icon buttons; gap `--stack-lg` between clusters, `--stack-sm` inside one; padding `--pad-x-xs`; keyline `--ds-border`. |
 | Writing area | Body default in `--ds-text`; padding `--pad-y-lg` and `--pad-x-md`; minimum height `--field-min-height-lg` (120). |
 | Placeholder | `--ds-text-subtlest`. |
-| Maximum width | `--rich-text-editor-max-width` unless `fullWidth` is set. |
+| Maximum width | `--rich-text-editor-max-width`; none with the full toolbar. |
 | Focus ring | `--ds-border-focused`, 2px. |
 
 ## Content guidelines
