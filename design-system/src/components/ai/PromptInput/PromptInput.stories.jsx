@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expect, fireEvent, fn, spyOn, userEvent, within, waitFor } from 'storybook/test';
-import { Icon } from '@/components';
+import { Button, Icon } from '@/components';
 import PromptInput from './PromptInput';
 import { heard } from '@/lib/heard';
 import { keys, type } from '@/lib/trustedInput';
@@ -603,7 +603,7 @@ const Drafting = () => {
     return (
         <div style={wrap}>
             <PromptInput label="Message to AI chat" value={text} onValueChange={setText} />
-            <button type="button">Elsewhere</button>
+            <Button text="Elsewhere" />
         </div>
     );
 };
