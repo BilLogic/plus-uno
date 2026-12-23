@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Button, ButtonItem, Calendar, DateTag, DropdownMenu, Modal, Popup, Spotlight, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components';
+import { Button, ButtonItem, Calendar, DateTag, DropdownMenu, Modal, Popup, PromptInput, SearchField, Spotlight, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inTestRunner, pressAt, pressKey, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
@@ -16,7 +16,9 @@ import TreeSelect from './TreeSelect';
  * The popup placement rule, held across every field-anchored popup that
  * shares it: `Select` and `TagInput` (the shared `Listbox`), `TreeSelect` and
  * `Cascader`. The `Dropdown` menu has its own placement stories beside it.
- * The height rule holds for every popup, so its stories cover the rest too.
+ * The short-screen stories at the end also cover `DatePicker`, `DateTag`,
+ * `PopupSelect`, `FilterMenu`, `SearchField`, `DropdownMenu`, `Popup`,
+ * `Spotlight` and `PromptInput`'s lists.
  *
  * - **Offset:** `--popup-offset` between the field and the popup, below
  *   it or, with no room below, above it.
@@ -256,17 +258,18 @@ CascaderClosesOnAnOutsidePress.play = async ({ canvasElement }) => expectOutside
 
 /* ---------------------------------------------------------- short screens */
 
-/** 1280 by 720 at 200% zoom, and a phone on its side. */
+/** 1280 by 720 at 200% zoom, 1280 by 900 at 400%, and a phone on its side. */
 const ZOOMED = [640, 360];
+const ZOOMED_FOUR_TIMES = [320, 225];
 const PHONE_ON_ITS_SIDE = [740, 375];
 
 const MANY = Array.from({ length: 30 }, (_, index) => ({ value: `s${index + 1}`, label: `Student ${index + 1}` }));
 
-const POPUP = '.plus-listbox--floating, .plus-popup, .plus-dropdown-menu, .plus-spotlight';
+const POPUP = '.plus-listbox--floating, .plus-popup, .plus-dropdown-menu, .plus-spotlight, .plus-prompt-skills';
 const openPopups = () => [...document.querySelectorAll(POPUP)].filter((el) => el.checkVisibility() && !el.inert);
 const settled = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
 
-/** The part of `el` a person can see: its box, cut by everything around it that clips. */
+/** How much of `el`'s height a person can see: its box, cut by everything around it that clips. */
 const shownPart = (el) => {
     const box = el.getBoundingClientRect();
     let { top, bottom } = box;
@@ -446,6 +449,84 @@ FilterMenuFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas, canvasE
     await wheelTo(page.getByRole('checkbox', { name: 'Student 1' }), 1000, page.getByRole('checkbox', { name: 'Student 30' }), 'the last filter');
     await expectInView(page.getByRole('button', { name: 'Apply' }), 'Apply, after the filters scrolled');
 });
+
+/** Several categories side by side stay inside a narrow screen, and Apply can be reached. */
+export const FilterMenuFitsANarrowScreen = () => (
+    <InTheMiddle>
+        <FilterMenu
+            label="Filters"
+            value={{}}
+            categories={['Subject', 'Grade level', 'School building'].map((label) => ({ id: label, label, options: ['first', 'second', 'third'].map((which) => `${label} ${which}`) }))}
+        />
+    </InTheMiddle>
+);
+FilterMenuFitsANarrowScreen.play = onShortScreen(ZOOMED_FOUR_TIMES, async ({ canvas, canvasElement }) => {
+    await pressOn(canvas.getByRole('button', { name: /Filters/ }));
+    const menu = await expectOnScreen();
+    const apply = within(canvasElement.ownerDocument.body).getByRole('button', { name: 'Apply' });
+    await wheelTo(menu, 1000, apply, 'Apply');
+    const [button, edge] = [apply.getBoundingClientRect(), menu.getBoundingClientRect()];
+    await expect(button.right, 'Apply is not cut off at the side').toBeLessThanOrEqual(edge.right);
+});
+
+/** A cascader's columns scroll sideways when they are wider than the screen. */
+export const CascaderFitsANarrowScreen = () => (
+    <InTheMiddle><Cascader aria-label="Room" options={CASCADE} defaultValue={['middle-schools', 'lincoln-middle']} /></InTheMiddle>
+);
+CascaderFitsANarrowScreen.play = onShortScreen(ZOOMED_FOUR_TIMES, async ({ canvas }) => {
+    await pressOn(canvas.getByRole('combobox'));
+    const menu = await expectOnScreen();
+    const box = menu.getBoundingClientRect();
+    const last = [...menu.querySelectorAll('.plus-cascader-column')].at(-1);
+    for (let turn = 0; turn < 10 && last.getBoundingClientRect().right > box.right + 1; turn += 1) {
+        await wheelAt(box.left + box.width / 2, box.top + box.height / 2, 400, 0);
+        await settled();
+    }
+    await expect(last.getBoundingClientRect().right, 'the end of the last column is reached by wheel').toBeLessThanOrEqual(box.right + 1);
+});
+
+/** The suggestion the arrow keys reach is on screen. */
+export const SearchFieldFitsAShortScreen = () => (
+    <InTheMiddle><SearchField placeholder="Search students" suggestions={MANY.map(({ label }) => label)} /></InTheMiddle>
+);
+SearchFieldFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvas }) => {
+    await pressOn(canvas.getByRole('combobox'));
+    await pressKey('s');
+    const panel = await expectOnScreen();
+    const rows = within(panel).getAllByRole('option');
+    await wheelTo(panel, 1000, rows.at(-1), 'the last suggestion, by wheel');
+    await pressKey('ArrowUp');
+    await waitFor(() => expect(highlighted()).toHaveAttribute('role', 'option'));
+    await expectInView(highlighted(), 'the suggestion ArrowUp reached');
+});
+
+// The text area keeps focus and points at the highlighted row, so the keys reach every row of a
+// list that takes no focus itself. axe exempts such a list only when a combobox owns it.
+const LIST_KEPT_FROM_FOCUS = { a11y: { config: { rules: [{ id: 'scrollable-region-focusable', enabled: false }] } } };
+
+const expectPromptListFits = (typed) => onShortScreen(ZOOMED, async ({ canvas }) => {
+    await pressOn(canvas.getByRole('textbox'));
+    await pressKey(typed);
+    const list = await expectOnScreen();
+    const rows = within(list).getAllByRole('option');
+    await wheelTo(list, 1000, rows.at(-1), 'the last row, by wheel');
+    for (let row = 1; row < rows.length; row += 1) await pressKey('ArrowUp');
+    await expectInView(list.querySelector('[role="option"][aria-selected="true"]'), 'the row the arrows reached');
+});
+
+/** The skills list over the composer fits, and every row can be reached. */
+export const PromptSkillsFitAShortScreen = () => (
+    <InTheMiddle><PromptInput label="Message" skills={MANY.slice(0, 12)} onSubmit={() => {}} /></InTheMiddle>
+);
+PromptSkillsFitAShortScreen.parameters = LIST_KEPT_FROM_FOCUS;
+PromptSkillsFitAShortScreen.play = expectPromptListFits('/');
+
+/** The mentions list fits the same way. */
+export const PromptMentionsFitAShortScreen = () => (
+    <InTheMiddle><PromptInput label="Message" mentions={MANY.slice(0, 12)} onSubmit={() => {}} /></InTheMiddle>
+);
+PromptMentionsFitAShortScreen.parameters = LIST_KEPT_FROM_FOCUS;
+PromptMentionsFitAShortScreen.play = expectPromptListFits('@');
 
 /** A list opened from inside a scrolling popup is not cut off by it. */
 export const PopupInsideAPopupFitsAShortScreen = () => (

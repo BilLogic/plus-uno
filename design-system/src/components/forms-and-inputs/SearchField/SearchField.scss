@@ -116,7 +116,7 @@
 .plus-search-field__panel {
     display: flex;
     flex-direction: column;
-    max-height: min(var(--dropdown-menu-max-height), calc(var(--plus-popup-room) - 2 * (var(--dropdown-menu-pad) + var(--border-width-default))));
+    max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
     overscroll-behavior: contain;
 }

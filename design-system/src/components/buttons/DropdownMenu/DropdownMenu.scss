@@ -21,7 +21,7 @@
     padding: 0;
     box-sizing: border-box;
     // The room inside the border. The rows scroll in it.
-    --plus-dropdown-menu-room: calc(var(--plus-popup-room) - 2 * var(--border-width-default));
+    --plus-dropdown-menu-room: calc(var(--available-height) - 2 * var(--border-width-default));
 
     @include popup-fit(var(--dropdown-menu-max-height));
 

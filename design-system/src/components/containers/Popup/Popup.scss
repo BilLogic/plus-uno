@@ -73,7 +73,7 @@
     &.plus-popup--4-col {
         @include screen-grid-width(var(--popup-pad));
         min-width: 0;
-        max-width: none;
+        max-width: $popup-fit-width;
     }
 
     &.plus-popup--3-col {

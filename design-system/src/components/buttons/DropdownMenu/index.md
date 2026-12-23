@@ -198,7 +198,7 @@ Events: `onOpenChange`, `onRetry`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--plus-dropdown-menu-room` · `--plus-popup-room` · `--popup-radius` · `--stack-md`
+`--available-height` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--plus-dropdown-menu-room` · `--popup-radius` · `--stack-md`
 
 From `design-system/src/components/buttons/DropdownMenu/DropdownMenu.scss`. Override these through the token layer, never with a literal.
 

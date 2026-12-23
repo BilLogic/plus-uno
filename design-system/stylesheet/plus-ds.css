@@ -6907,8 +6907,7 @@
     box-sizing: border-box;
     overflow: auto;
     --available-height: 100vh;
-    --plus-popup-room: var(--available-height);
-    max-height: var(--plus-popup-room);
+    max-height: var(--available-height);
     background-color: var(--ds-surface-overlay);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
@@ -6931,7 +6930,7 @@
     flex-shrink: 0;
     box-sizing: border-box;
     min-width: 0;
-    max-width: none;
+    max-width: calc(100vw - 2 * var(--popup-gap-screen));
   }
   .plus-popup.plus-popup--3-col {
     --plus-overlay-span: 3;
@@ -11165,10 +11164,10 @@
     border: 0;
     box-sizing: border-box;
     width: var(--anchor-width, auto);
-    display: block;
+    display: flex;
+    flex-direction: column;
     --available-height: 100vh;
-    --plus-popup-room: var(--available-height);
-    max-height: var(--plus-popup-room);
+    max-height: var(--available-height);
     border-radius: var(--radius-control-lg);
     background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
@@ -11176,7 +11175,7 @@
   }
   .plus-prompt-skills__list {
     position: relative;
-    max-height: min(var(--control-md) * 8, var(--plus-popup-room));
+    max-height: calc(var(--control-md) * 8);
     overflow-y: auto;
   }
   .plus-prompt-skills__list:not(:empty) {
@@ -11394,10 +11393,9 @@
     display: block;
     padding: 0;
     box-sizing: border-box;
-    --plus-dropdown-menu-room: calc(var(--plus-popup-room) - 2 * var(--border-width-default));
+    --plus-dropdown-menu-room: calc(var(--available-height) - 2 * var(--border-width-default));
     --available-height: 100vh;
-    --plus-popup-room: var(--available-height);
-    max-height: min(var(--dropdown-menu-max-height), var(--plus-popup-room));
+    max-height: min(var(--dropdown-menu-max-height), var(--available-height));
     max-width: min(var(--dropdown-menu-max-width), calc(100vw - 2 * var(--popup-gap-screen)));
     overflow: hidden;
     background-color: var(--ds-surface-overlay);
@@ -12987,7 +12985,7 @@
     display: flex;
     flex-direction: row;
     align-items: stretch;
-    overflow: hidden;
+    overflow: auto hidden;
   }
   .plus-listbox-options.plus-cascader-column {
     flex: 1 0 auto;
@@ -14235,7 +14233,7 @@
   }
   .plus-popup.plus-popup--3-col.plus-filter-menu--side-by-side {
     min-width: calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--popup-pad));
-    max-width: calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad));
+    max-width: min(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad), calc(100vw - 2 * var(--popup-gap-screen)));
     width: max-content;
   }
   .plus-filter-menu--side-by-side .plus-filter-menu__categories {
@@ -15298,7 +15296,7 @@
   .plus-search-field__panel {
     display: flex;
     flex-direction: column;
-    max-height: min(var(--dropdown-menu-max-height), var(--plus-popup-room) - 2 * (var(--dropdown-menu-pad) + var(--border-width-default)));
+    max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -16081,8 +16079,7 @@
   .plus-date-popup.plus-listbox {
     overflow: auto;
     --available-height: 100vh;
-    --plus-popup-room: var(--available-height);
-    max-height: var(--plus-popup-room);
+    max-height: var(--available-height);
   }
   .plus-calendar {
     --plus-calendar-day: var(--calendar-day-md);
@@ -16302,8 +16299,7 @@
     width: 100%;
     overflow: hidden auto;
     --available-height: 100vh;
-    --plus-popup-room: var(--available-height);
-    max-height: min(var(--plus-listbox-max-height), var(--plus-popup-room));
+    max-height: min(var(--plus-listbox-max-height), var(--available-height));
     background-color: var(--ds-surface-overlay);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
@@ -17546,8 +17542,7 @@
     max-width: calc(100vw - var(--spotlight-screen-pad) * 2);
     overflow: auto;
     --available-height: 100vh;
-    --plus-popup-room: var(--available-height);
-    max-height: var(--plus-popup-room);
+    max-height: var(--available-height);
     background: var(--ds-background-brand-bold);
     color: var(--ds-text-inverse);
     border-radius: var(--popup-radius);

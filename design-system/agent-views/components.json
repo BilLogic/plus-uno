@@ -6917,6 +6917,7 @@
         "Menubar"
       ],
       "tokens": [
+        "--available-height",
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
@@ -6929,7 +6930,6 @@
         "--pad-x-md",
         "--pad-y-md",
         "--plus-dropdown-menu-room",
-        "--plus-popup-room",
         "--popup-radius",
         "--stack-md"
       ],
@@ -16734,7 +16734,6 @@
         "--inline-sm",
         "--pad-x-md",
         "--pad-y-md",
-        "--plus-popup-room",
         "--radius-control-md"
       ],
       "behavior": {

@@ -42,7 +42,7 @@ $least-categories: calc(2 * var(--control-md));
 // Past 6 columns of the screen grid, the columns share it and labels wrap.
 .plus-popup.plus-popup--3-col.plus-filter-menu--side-by-side {
     min-width: calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--popup-pad));
-    max-width: calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad));
+    max-width: min(calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad)), #{$popup-fit-width});
     width: max-content;
 }
 
