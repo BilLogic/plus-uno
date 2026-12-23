@@ -51,10 +51,19 @@ const inkOf = (doc, font, size, text) => {
 const fontOf = ({ fontFamily, fontSize, fontStyle, fontWeight }) => `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
 
 /**
- * Loads the font `el` sets its letters in. `document.fonts.ready` is not enough: it
- * can have settled for an earlier story, before this weight was asked for.
+ * Loads the font `el` sets its letters in; false when it cannot load. It comes from
+ * another site, so a network fault leaves the stand-in font, whose letters say nothing
+ * about ours: skip the measurement then. `document.fonts.ready` is not enough: it can
+ * have settled for an earlier story, before this weight was asked for.
  */
-export const letterFont = (el) => el.ownerDocument.fonts.load(fontOf(el.ownerDocument.defaultView.getComputedStyle(el)), el.textContent);
+export const letterFont = async (el) => {
+    const { fonts, defaultView } = el.ownerDocument;
+    const faces = await fonts.load(fontOf(defaultView.getComputedStyle(el)), el.textContent).catch(() => []);
+    // The stand-in is a font too, and always loads.
+    const loaded = faces.some(({ family }) => !family.includes('Fallback'));
+    if (!loaded) console.warn(`The letters' font did not load, so where "${el.textContent}" is drawn was not measured.`);
+    return loaded;
+};
 
 /** `x` and `y`, in px: positive is right of, or below, the middle of `box`. */
 export const inkInBox = (el, box) => {

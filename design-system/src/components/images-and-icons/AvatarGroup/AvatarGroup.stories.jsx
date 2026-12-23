@@ -132,9 +132,9 @@ CoveredInitials.play = async ({ canvasElement }) => {
         const group = within(canvasElement).getByRole('group', { name: `Covered at ${size}` });
         const [jane, wei] = within(group).getAllByRole('img');
         const more = within(group).getByRole('button');
-        for (const letters of [wei, more]) await letterFont(letters.firstElementChild);
         const left = (el) => el.getBoundingClientRect().left;
         await expect(jane.getBoundingClientRect().right - left(wei), `overlap at ${size}`).toBeCloseTo(size / 8, 1);
+        if (!(await letterFont(wei.firstElementChild)) || !(await letterFont(more.firstElementChild))) continue;
         const letters = document.createRange();
         letters.selectNodeContents(wei.firstElementChild);
         // The next avatar's ring is 2 wide, and the letters' box holds a little air at each side. At 24 the widest pair loses the tips of its C, under a pixel.

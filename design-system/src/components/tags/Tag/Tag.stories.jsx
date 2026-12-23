@@ -464,7 +464,7 @@ TypesMatchAvatar.play = async ({ canvasElement }) => {
             const box = avatarOf(tag);
             await expect(px(getComputedStyle(tag).height), `${type} ${id} is 20 tall`).toBe(20);
             await expect(gapsOf(tag), `${type} ${id}: an even 1`).toEqual({ left: 1, top: 1, bottom: 1 });
-            if (!box.querySelector('i')) await letterFont(box.firstElementChild);
+            if (!box.querySelector('i') && !(await letterFont(box.firstElementChild))) continue;
             const mark = inkInBox(box.querySelector('i') ?? box.firstElementChild, box);
             await expect(Math.abs(mark.x), `${type} ${id} is centered across`).toBeLessThanOrEqual(0.25);
             await expect(Math.abs(mark.y), `${type} ${id} is centered down`).toBeLessThanOrEqual(type === 'agent' ? 0.1 : 0.25);

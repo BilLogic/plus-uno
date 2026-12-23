@@ -163,7 +163,7 @@ Types.play = async ({ canvasElement }) => {
         }
         for (const type of ['person', 'team']) {
             const avatar = canvas.getByTestId(`${type}-${size}`);
-            await letterFont(avatar.firstElementChild);
+            if (!(await letterFont(avatar.firstElementChild))) continue;
             await expect(Math.abs(inkInBox(avatar.firstElementChild, avatar).y), `${type} letters are centered down at ${size}`).toBeLessThanOrEqual(0.25);
         }
         await expect(canvas.getByTestId(`person-${size}`).textContent).toBe(size === 16 ? 'J' : 'JP');
