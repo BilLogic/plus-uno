@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { cannotHover } from '@/storybook-docs/lib/no-hover.js';
 import { probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { centerOf, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { centerOf, hoverAt, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 import { Avatar, Tile } from '@/components';
 import NotificationItem from './NotificationItem';
 
@@ -389,29 +389,54 @@ export const TouchScreen = {
     },
 };
 
-/** With both a mouse and a touch screen, the button waits for the mouse or the keyboard, and a tap where it would be opens the update. */
+/** With both a mouse and a touch screen, the button waits for the mouse or the keyboard. A tap where it would be opens the update; a tap on it while it shows marks the update. */
 export const MouseAndTouch = {
     render: () => <PressedRows />,
     play: async ({ canvasElement }) => {
         if (!inTestRunner()) return;
         const { first, second, did } = pressedRows(canvasElement);
+        const ran = [];
+        const then = (what) => { ran.push(what); return did(...ran); };
+        const tap = (el) => tapAt(...centerOf(el), { withMouse: true });
+
         await expectButton(first, false, 'at rest');
-        await tapAt(...centerOf(first.button), { withMouse: true });
-        await did('opened Ana Ruiz');
+        await tap(first.button);
+        await then('opened Ana Ruiz');
         await expectButton(first, false, 'after a tap');
-        await tapAt(...centerOf(first.button), { withMouse: true });
-        await did('opened Ana Ruiz', 'opened Ana Ruiz');
+        await tap(first.button);
+        await then('opened Ana Ruiz');
 
         await pressAt(...centerOf(second.button));
-        await did('opened Ana Ruiz', 'opened Ana Ruiz', 'marked Ben Okafor');
+        await then('marked Ben Okafor');
 
-        // Back from the pressed button: the second link, the first button, the first link.
-        for (let i = 0; i < 3; i += 1) await pressKey('Shift+Tab');
+        try {
+            await hoverAt(...centerOf(first.link));
+            await expectButton(first, true, 'under a resting mouse');
+            await tap(first.button);
+            await then('marked Ana Ruiz');
+            await tap(first.link);
+            await then('opened Ana Ruiz');
+            // The mouse moves on without leaving the row, then clicks the button.
+            const [x, y] = centerOf(first.link);
+            await hoverAt(x + 20, y);
+            await expectButton(first, true, 'once the mouse moves again');
+            await pressAt(...centerOf(first.button));
+            await then('marked Ana Ruiz');
+        } finally {
+            await hoverAt(-1, -1);
+        }
+        await expectButton(first, true, 'while the pressed button has focus');
+
+        await pressKey('Shift+Tab');
         await waitFor(() => expect(first.link).toHaveFocus());
         await expectButton(first, true, 'with keyboard focus');
+        await tap(first.button);
+        await then('marked Ana Ruiz');
+        await pressKey('Shift+Tab');
+        await waitFor(() => expect(first.link).toHaveFocus());
         await pressKey('Tab');
         await expect(first.button).toHaveFocus();
         await pressKey('Enter');
-        await did('opened Ana Ruiz', 'opened Ana Ruiz', 'marked Ben Okafor', 'marked Ana Ruiz');
+        await then('marked Ana Ruiz');
     },
 };

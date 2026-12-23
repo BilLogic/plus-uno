@@ -1,9 +1,9 @@
 /**
- * Whether a click on a link is the app's to handle. Held with Cmd, Ctrl, Shift
+ * Whether a click on a link, or Enter on it, is the app's to handle. Held with Cmd, Ctrl, Shift
  * or Alt it is the browser's: a new tab, a new window or a download. A middle
  * click never arrives as a click.
  *
- * @param {MouseEvent | React.MouseEvent} event
+ * @param {MouseEvent | React.MouseEvent | React.KeyboardEvent} event
  * @returns {boolean}
  */
 export const isPlainClick = (event) => !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);

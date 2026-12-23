@@ -163,10 +163,19 @@ export const centerOf = (el) => {
  * Presses a real mouse at a point of the story's frame: it lands on whatever is on top there.
  * @param {number} x
  * @param {number} y
- * @param {{ button?: 'left' | 'middle', held?: 'Control' | 'Meta' | 'Shift' }} [how] the button, and a key held during the press
+ * @param {{ button?: 'left' | 'middle', held?: 'Control' | 'Meta' | 'Shift' | 'Alt' }} [how] the button, and a key held during the press
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
 export const pressAt = (x, y, how) => runBrowserCommand('pressAt', [x, y, how]);
+
+/**
+ * Moves a real mouse to a point of the story's frame and leaves it there. End with
+ * `hoverAt(-1, -1)`, so it hovers nothing in the next story.
+ * @param {number} x
+ * @param {number} y
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const hoverAt = (x, y) => runBrowserCommand('hoverAt', [x, y]);
 
 /**
  * Taps a point of the story's frame as a finger does. During the tap the page is a

@@ -100,7 +100,7 @@ const Rating = ({
     ].filter(Boolean).join(' ');
 
     return (
-        <div className={wrapperClasses} style={style} {...props}>
+        <div data-slot="rating-field" className={wrapperClasses} style={style} {...props}>
             {hasLabel && (
                 <Label id={labelId} htmlFor={fieldId} className="plus-rating-label">
                     {label}<LabelMarker marker={labelMarker} required={required} />

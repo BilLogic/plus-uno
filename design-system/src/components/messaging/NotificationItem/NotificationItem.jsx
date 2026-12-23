@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { flushSync } from 'react-dom';
 import { clsx } from 'clsx';
 import { useAgentLayer } from '@/lib/agentLayer';
 import IconButton from '@/components/buttons/IconButton';
@@ -39,9 +40,17 @@ const NotificationItem = ({
     ...rest
 }) => {
     const [hovered, setHovered] = useState(false);
-    // The last press on the row was a finger's. The browser then reports hover and focus on its way to the
-    // click, which would put Mark as read under the finger, so the styles leave both out until a mouse is back.
-    const [touched, setTouched] = useState(false);
+    // Whether Mark as read can be pressed is settled as a press begins, and holds until its click. On the way there a
+    // finger gives the row hover and takes keyboard focus off it, which would bring the button up or take it away
+    // under the press. So a touched row leaves both out of its styles until a mouse moves on it, and a button that
+    // was showing as the finger landed stays `shown` for that press.
+    const [touched, setTouched] = useState(null);
+    const actionsRef = useRef(null);
+    // At once: the mouse's click may come before React would next draw.
+    const mouseIsBack = (event) => {
+        if (touched !== null && event.pointerType !== 'touch') flushSync(() => setTouched(null));
+    };
+    const pressEnds = () => { if (touched === 'shown') setTouched('hidden'); };
     const actionable = Boolean(unread && onMarkRead);
     const resolvedHovered = dataHovered !== undefined ? dataHovered : (hovered ? '' : undefined);
 
@@ -97,20 +106,26 @@ const NotificationItem = ({
 
     return (
         <div
+            data-slot="notification-item-row"
             id={id}
             data-testid={testId}
             data-hovered={resolvedHovered}
-            data-touched={touched ? '' : undefined}
-            onPointerDownCapture={(event) => setTouched(event.pointerType === 'touch')}
+            data-touched={touched ?? undefined}
+            onPointerDownCapture={(event) => {
+                if (event.pointerType !== 'touch' || !actionsRef.current) return;
+                setTouched(getComputedStyle(actionsRef.current).pointerEvents === 'none' ? 'hidden' : 'shown');
+            }}
+            onPointerMoveCapture={mouseIsBack}
+            onPointerCancelCapture={pressEnds}
+            onClickCapture={pressEnds}
             onPointerEnter={(event) => {
-                if (event.pointerType !== 'touch') {
-                    setHovered(true);
-                    setTouched(false);
-                }
+                mouseIsBack(event);
+                if (event.pointerType !== 'touch') setHovered(true);
                 onPointerEnter?.(event);
             }}
             onPointerLeave={(event) => {
-                setHovered(false);
+                // A finger lifting is not the mouse going.
+                if (event.pointerType !== 'touch') setHovered(false);
                 onPointerLeave?.(event);
             }}
             className={clsx(
@@ -125,7 +140,7 @@ const NotificationItem = ({
             {rowLink}
 
             {actionable && (
-                <div className="plus-notification-item__actions">
+                <div ref={actionsRef} className="plus-notification-item__actions">
                     <IconButton
                         icon="check"
                         label="Mark as read"

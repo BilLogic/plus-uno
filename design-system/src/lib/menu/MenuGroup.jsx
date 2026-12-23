@@ -12,6 +12,7 @@ import {
 import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import ClippedTooltip from '../ClippedTooltip';
 import { useAgentLayer } from '../agentLayer';
+import { isPlainClick } from '../plainClick';
 import { menuGroup } from './menuGroupBehavior';
 import './MenuGroup.scss';
 
@@ -352,6 +353,11 @@ const rowPropTypes = {
 
 ButtonItem.propTypes = rowPropTypes;
 
+/** ui-sdk presses a row for Enter without the keys held with it. With one held it is left out, so the browser follows the link as it would anywhere. */
+const leaveHeldEnter = (event) => {
+    if (event.key === 'Enter' && !isPlainClick(event)) event.stopPropagation();
+};
+
 /** LinkItem: a menu row that navigates. */
 export const LinkItem = (props) => {
     const inMenu = useContext(MenuRowsContext);
@@ -377,6 +383,7 @@ export const LinkItem = (props) => {
                 agentState={selectedState(isSelected, disabled)}
                 render={(sdkProps) => <a {...sdkProps} href={disabled ? undefined : href} />}
                 partProps={partPropsOf(row, {
+                    onKeyDownCapture: disabled ? undefined : leaveHeldEnter,
                     'aria-current': isSelected || undefined,
                     'data-testid': testId,
                     className: classes,

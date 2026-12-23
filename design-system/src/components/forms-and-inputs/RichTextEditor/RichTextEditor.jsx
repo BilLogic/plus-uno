@@ -350,7 +350,7 @@ const RichTextEditor = ({
     );
 
     return (
-        <div id={fieldId} ref={containerRef} className={containerClasses} style={style} {...props}>
+        <div data-slot="rich-text-editor-field" id={fieldId} ref={containerRef} className={containerClasses} style={style} {...props}>
             {/*
               * A browser's own label can't reach a `contentEditable` region.
               * ui-sdk's can, so a press on it puts the caret in the editor.

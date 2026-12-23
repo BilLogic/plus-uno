@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
-import { isOwnPress } from '@/lib/pressTarget';
+import { useOwnPress } from '@/lib/pressTarget';
 import './Card.scss';
 
 /* A component of its own, because only a card that can be pressed has an agent layer. */
@@ -38,8 +38,9 @@ const CardAgent = ({ actions, children, ...props }) => useAgentLayer({ name: 'ca
  *   native button, so it takes focus and answers Enter and Space by itself. It
  *   holds no other control.
  * - **A larger press area**: `onClick` with no role, around a Button or link of
- *   the card's own. A press on a control inside the card, or in a menu, Popup or
- *   Modal opened from it, runs that control and never the card's `onClick`.
+ *   the card's own. A press on a control inside the card, or on any part of the
+ *   component around it, or in a menu, Popup or Modal opened from it, never runs
+ *   the card's `onClick`. Neither does one on a pressable card inside it.
  * - The card hugs its content; in a row it stretches to the tallest card.
  * - **Elevation**: a clickable `sunken` or `default` card lifts to Raised on
  *   hover in place and settles to the raised shadow while pressed; a clickable
@@ -93,6 +94,7 @@ const Card = ({
     // A button inside a form submits it unless it says otherwise. The native element carries the role.
     const isButton = props.role === 'button' && Boolean(props.onClick);
     const Root = isButton ? 'button' : 'div';
+    const ownPress = useOwnPress(props.onClick, props.onPointerDownCapture);
 
     const cardEl = (
         <Root
@@ -100,7 +102,7 @@ const Card = ({
             className={classes}
             style={cardStyle}
             {...props}
-            {...(props.onClick ? { onClick: (event) => { if (isOwnPress(event)) props.onClick(event); } } : {})}
+            {...ownPress}
             {...(isButton ? { type: 'button', role: undefined } : {})}
         >
             {image && <div className="plus-container-card-image">{image}</div>}
@@ -180,8 +182,9 @@ Card.propTypes = {
     /** Minimum width constraint (number of px or any CSS length) */
     minWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /**
-     * Runs on a press on the card itself, never on one on a control inside it
-     * or in a layer opened from it. Its presence adds the clickable class: a
+     * Runs on a press on the card itself, never on one on a component inside it
+     * that holds a control, on a pressable card inside it, or in a layer opened
+     * from it. Its presence adds the clickable class: a
      * pointer cursor and the hover lift. On its own it adds no way in by
      * keyboard; pass `role="button"` for a card pressed as a whole.
      */

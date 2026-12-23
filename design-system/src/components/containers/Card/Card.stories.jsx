@@ -3,8 +3,8 @@ import { expect, within, waitFor, userEvent } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { Button, ButtonItem, Checkbox, DropdownMenu, IconButton, Image, LinkButton, Modal, Popup, Skeleton } from '@/components';
-import { centerOf, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { Avatar, Button, ButtonItem, Calendar, Checkbox, DatePicker, DropdownMenu, IconButton, Image, LinkButton, Modal, Popup, Range, SearchField, Select, Skeleton, Switch, TagInput, TextField } from '@/components';
+import { centerOf, dragTo, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 import Card from './';
 import { CardJobs } from './CardCases.jsx';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
@@ -847,3 +847,91 @@ const byKey = async (el) => {
 export const PressInsideByMouse = pressesInside(byMouse);
 export const PressInsideByTouch = pressesInside(byTouch);
 export const PressInsideByKeyboard = pressesInside(byKey);
+
+const SITES = [{ value: 'south', label: 'South High' }, { value: 'north', label: 'North High' }];
+/** The parts of a control that are not the control's own element, a control that is off, and a card in a card. */
+const CardWithParts = () => {
+    const [log, setLog] = React.useState([]);
+    const [asking, setAsking] = React.useState(false);
+    const did = (what) => () => setLog((all) => [...all, what]);
+    return (
+        <>
+            <div style={{ position: 'relative' }}>
+                <Card title="Session with Ana" description="Lincoln Middle · Thu 4:00 PM" onClick={did('card')}>
+                    <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
+                        <Avatar name="Ana Ruiz" size={32} />
+                        <Range label="Confidence" defaultValue={20} />
+                        <Switch label="Prepared" />
+                        <TextField label="Topic" />
+                        <SearchField label="Student" />
+                        <Select label="Site" options={SITES} />
+                        <TagInput label="Skills" options={SITES} />
+                        <DatePicker aria-label="Session date" placeholder="MM/DD/YYYY" />
+                        <Calendar />
+                        <Button text="Join" disabled />
+                        <Card title="Practice set 4" onClick={did('inner card')}>Two-step equations</Card>
+                        <Button text="Reschedule" onClick={() => setAsking(true)} />
+                    </div>
+                    <Modal inline open={asking} onOpenChange={setAsking} width="4-col" title="Reschedule?">Ana will be told.</Modal>
+                </Card>
+            </div>
+            <output>{log.join(', ')}</output>
+        </>
+    );
+};
+
+/** A point near the end edge of an element: a field's padding, past its text. */
+const endOf = (el) => {
+    const { right, top, height } = el.getBoundingClientRect();
+    return [right - 3, top + height / 2];
+};
+
+const pressesOnParts = (pressPoint) => ({
+    render: () => <CardWithParts />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const canvas = within(canvasElement);
+        const log = canvasElement.querySelector('output');
+        const part = (selector, at = 0) => canvasElement.querySelectorAll(selector)[at];
+        const boxes = [...canvasElement.querySelectorAll('.plus-field')];
+        const quiet = async (name, point) => {
+            await pressPoint(...point);
+            // Whatever it opened goes before the next press.
+            await pressKey('Escape');
+            await new Promise((resolve) => { setTimeout(resolve, 50); });
+            await expect(log.textContent, name).toBe('');
+        };
+        await quiet('the track of a Range', endOf(part('.plus-form-range-control')));
+        await quiet('beside a Switch and its label', endOf(part('.plus-switch-wrapper')));
+        await expect(boxes.length, 'a text, search, select, tag and date field').toBe(5);
+        for (const box of boxes) await quiet(`the box of ${box.querySelector('input').getAttribute('aria-label') ?? box.closest('[data-slot="field"]')?.textContent}`, endOf(box));
+        await quiet('a day in a Calendar', centerOf(canvas.getAllByRole('gridcell').find((cell) => cell.textContent.trim() === '15')));
+        await quiet('a disabled Button', centerOf(canvas.getByRole('button', { name: 'Join' })));
+
+        if (pressPoint === pressAt) {
+            await dragTo(...centerOf(boxes[0]), ...centerOf(canvas.getByText('Lincoln Middle · Thu 4:00 PM')));
+            await expect(log.textContent, 'a selection dragged out of a field').toBe('');
+        }
+
+        canvas.getByRole('button', { name: 'Reschedule' }).focus();
+        await pressKey('Enter');
+        const words = await canvas.findByText('Ana will be told.');
+        await waitFor(() => expect(words).toBeVisible());
+        await pressPoint(...centerOf(words));
+        await expect(log.textContent, 'the words of a Modal in place').toBe('');
+        // Beside the dialog, where the Blanket shows.
+        const { left } = words.closest('[role="dialog"]').getBoundingClientRect();
+        await pressPoint((words.closest('.plus-modal-blanket').getBoundingClientRect().left + left) / 2, centerOf(words)[1]);
+        await waitFor(() => expect(canvas.queryByText('Ana will be told.'), 'a press on its Blanket closes it').toBeNull());
+        await expect(log.textContent, 'the Blanket of a Modal in place').toBe('');
+
+        await pressPoint(...centerOf(canvas.getByText('Two-step equations')));
+        await waitFor(() => expect(log.textContent, 'a card in the card').toBe('inner card'));
+        await pressPoint(...centerOf(part('.plus-avatar')));
+        await waitFor(() => expect(log.textContent, 'an Avatar only displays, so the card runs').toBe('inner card, card'));
+    },
+});
+
+/** A press on any part of a component that holds a control, on a control that is off, or on a card in the card never runs the card. One on something that only displays does. */
+export const PressOnPartsByMouse = pressesOnParts(pressAt);
+export const PressOnPartsByTouch = pressesOnParts(tapAt);

@@ -218,10 +218,18 @@ export default defineConfig({
                 const at = await pointInFrame(context, x, y);
                 const { keyboard, mouse } = context.page;
                 if (held) await keyboard.down(held);
-                await mouse.click(at.x, at.y, { button });
-                if (held) await keyboard.up(held);
+                try {
+                  await mouse.click(at.x, at.y, { button });
+                } finally {
+                  if (held) await keyboard.up(held);
+                }
                 // Off the frame, so the mouse hovers nothing in the next story.
                 await context.page.mouse.move(-1, -1);
+              },
+              // Rests the mouse at a point and leaves it there, for a press that comes while something is hovered.
+              hoverAt: async (context, x, y) => {
+                const at = await pointInFrame(context, x, y);
+                await context.page.mouse.move(at.x, at.y, { steps: 3 });
               },
               dragTo: async (context, x, y, toX, toY) => {
                 const from = await pointInFrame(context, x, y);

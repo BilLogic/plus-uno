@@ -284,7 +284,7 @@ const RoutedTrail = () => {
     );
 };
 
-/** A level with an `onClick` still belongs to the browser when Cmd, Ctrl or Shift is held, or on a middle click: in the row and in the "…" menu. */
+/** A level with an `onClick` still belongs to the browser when Cmd, Ctrl, Shift or Alt is held, with a click or Enter, or on a middle click: in the row and in the "…" menu. */
 export const HeldClicksFollowTheBrowser = {
     render: () => <RoutedTrail />,
     play: async ({ canvasElement }) => {
@@ -299,7 +299,7 @@ export const HeldClicksFollowTheBrowser = {
         const listen = (event) => { heard.push({ link: event.target.closest('a')?.getAttribute('href'), taken: event.defaultPrevented }); event.preventDefault(); };
         win.addEventListener('click', listen);
         win.addEventListener('auxclick', listen);
-        const HELD = [{ held: 'Meta' }, { held: 'Control' }, { held: 'Shift' }, { button: 'middle' }];
+        const HELD = [{ held: 'Meta' }, { held: 'Control' }, { held: 'Shift' }, { held: 'Alt' }, { button: 'middle' }];
         const left = async (link, how) => {
             heard.length = 0;
             await pressAt(...centerOf(link), how);
@@ -321,6 +321,26 @@ export const HeldClicksFollowTheBrowser = {
                 // A left click closes the menu, as choosing any row does; a middle click leaves it open.
                 if (how.held) await waitFor(() => expect(body.queryByRole('menu')).toBeNull());
             }
+
+            for (const held of ['Control', 'Shift']) {
+                const leftToEnter = async (link) => {
+                    await waitFor(() => expect(link).toHaveFocus());
+                    heard.length = 0;
+                    await pressKey(`${held}+Enter`);
+                    await waitFor(() => expect(heard, `${held}+Enter on ${link.textContent}`).toEqual([{ link: link.getAttribute('href'), taken: false }]));
+                    await expect(opened, 'this page stays').toBeEmptyDOMElement();
+                };
+                const row = canvas.getByRole('link', { name: 'Cohorts' });
+                row.focus();
+                await leftToEnter(row);
+                if (body.queryByRole('menu')) await pressKey('Escape');
+                await waitFor(() => expect(body.queryByRole('menu')).toBeNull());
+                fold.focus();
+                await pressKey('Enter');
+                await leftToEnter(await level('Fall 2026'));
+                await waitFor(() => expect(body.queryByRole('menu')).toBeNull());
+            }
+            await userEvent.click(fold);
 
             // A plain press, a tap and Enter stay in the app.
             await pressAt(...centerOf(await level('Grade 7 math')));

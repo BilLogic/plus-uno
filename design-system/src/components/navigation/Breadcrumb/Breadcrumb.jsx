@@ -133,7 +133,7 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
 };
 
 Breadcrumb.propTypes = {
-    /** The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click with Cmd, Ctrl or Shift held, or the middle button, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". */
+    /** The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click or Enter with Cmd, Ctrl, Shift or Alt held, or a middle click, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". */
     items: PropTypes.arrayOf(
         PropTypes.shape({
             text: PropTypes.string.isRequired,
