@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button, CountTag, Tabs, TextField, Card } from '@/components';
+import { Button, CountTag, Tabs, TextField, Card, Icon } from '@/components';
 
 /**
  * Known-bad screens for the redline check (`npm run redline`). Each story
@@ -193,7 +193,7 @@ export const AxisBreaks = () => (
             {TODO_ROWS.map((row) => (
                 <div key={row.id} role="listitem" className="redline-fixture-todo-row">
                     <span className={`redline-fixture-todo-lead${row.wide ? ' redline-fixture-todo-lead--wide' : ''}`}>
-                        <i className="fa-solid fa-circle-check" aria-hidden="true" />
+                        <Icon name="circle-check" iconStyle="solid" />
                     </span>
                     <span className={`redline-fixture-todo-title${row.wide ? ' redline-fixture-todo-title--regular' : ''}`}>{row.title}</span>
                     <Button text="Open" />

@@ -1,27 +1,28 @@
-/**
- * What an icon GLYPH is, defined once: the element that draws a Font Awesome
- * icon, in any of its styles, or an inline svg.
- *
- *     .plus-x__icon {
- *         @include icon-glyph {
- *             // @contrast: non-text
- *             color: var(--ds-icon-brand);
- *         }
- *     }
- *
- * `check:text-contrast` reads the selector list below
- * (`scripts/lib/declared-grounds.mjs`): `@contrast: non-text` is valid only on
- * a selector whose subject is one of these, and an `@include icon-glyph` block
- * is measured as the rule it compiles to. So a style lists no glyph selectors
- * by hand, and the check and the stylesheet cannot mean different things by
- * "icon".
- *
- * Every Font Awesome glyph carries one of these classes, because the class is
- * what sets its font. The list is the classes, not every `fa-*` name: an icon
- * name alone (`.fa-check`) does not render, and `.fa-layers-text` and
- * `.fa-layers-counter` hold text. An `__icon` element class is not on the list
- * either: it names a slot, and a slot can hold text.
- */
+// The classes PLUS draws an icon with. `ICON_SELECTOR` in `lib/icon.js` is the same list, and `icon.test.js` holds the two together.
+$icon-classes: '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';
+
+// What an icon GLYPH is, defined once: the element that draws a Font Awesome
+// icon, in any of its styles, or an inline svg.
+//
+//     .plus-x__icon {
+//         @include icon-glyph {
+//             // @contrast: non-text
+//             color: var(--ds-icon-brand);
+//         }
+//     }
+//
+// `check:text-contrast` reads the selector list below
+// (`scripts/lib/declared-grounds.mjs`): `@contrast: non-text` is valid only on
+// a selector whose subject is one of these, and an `@include icon-glyph` block
+// is measured as the rule it compiles to. So a style lists no glyph selectors
+// by hand, and the check and the stylesheet cannot mean different things by
+// "icon".
+//
+// Every Font Awesome glyph carries one of these classes, because the class is
+// what sets its font. The list is the classes, not every `fa-*` name: an icon
+// name alone (`.fa-check`) does not render, and `.fa-layers-text` and
+// `.fa-layers-counter` hold text. An `__icon` element class is not on the list
+// either: it names a slot, and a slot can hold text.
 @mixin icon-glyph {
     .fa,
     .fas,
@@ -39,5 +40,21 @@
     .fa-sharp,
     svg {
         @content;
+    }
+}
+
+// An icon on a colored ground: a glyph wider than its square shrinks to fit it,
+// so the ground shows evenly on every side. The square keeps its size, and so
+// does a glyph that already fits. `main.scss` centers every glyph; which ones
+// are wide comes from the font (`_icon-widths.generated.scss`).
+//
+//     .plus-x__icon {
+//         @include icon-fit;
+//     }
+@mixin icon-fit {
+    :is(#{$icon-classes})::before {
+        scale: var(--plus-icon-fit, none);
+        // The part's tracking would sit after the glyph and push it off the middle.
+        letter-spacing: 0;
     }
 }

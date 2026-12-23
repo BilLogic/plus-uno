@@ -158,7 +158,7 @@ writing it.
 
 Its content adapts the matching atlassian.design page, read silently, without
 citing it; the benchmark rule and the Figma-then-Storybook order are
-`documentation-ia.md` § The benchmark.
+[`documentation-ia.md`](../documentation-ia.md) § The benchmark.
 
 Name it `Docs / <Component>`, using the Storybook display name, and name its
 Section `<Component>`. One per family.
