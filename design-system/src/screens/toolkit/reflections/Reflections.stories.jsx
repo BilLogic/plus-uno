@@ -22,8 +22,7 @@ import ReflectionsPage, { NeedsSupportBars } from '@/flows/toolkit/reflections/R
  * and resets on reload.
  *
  * One story per drawn board (1.1 owed, 1.2 submitted), each ending on its
- * board, then a new tutor's page, loading and the load that failed, which
- * follow Feedback's; walks beyond a board are `Test: …` stories, kept out of the sidebar.
+ * board, then a new tutor's page, loading and the load that failed; walks beyond a board are `Test: …` stories, kept out of the sidebar.
  * Whole flow is the journey: the list opens each row's form (Write, Explain
  * absence, Report what happened, View) and every way out comes back to it,
  * all in memory (`ReflectionsJourney.jsx`). A `Test: …` journey story walks
@@ -367,24 +366,23 @@ export const Submitted = {
 };
 
 /**
- * A new tutor, before the first session: the page says when the first
- * reflection is due and shows the top card as an example, tagged Example,
- * with nothing to press. There are no charts and no list until there is a
- * reflection, and Feedback has nothing to rate yet either.
+ * A new tutor, before the first session: the empty state says when the first
+ * reflection is due and links to the Help Center. There is no card, no chart
+ * and no list until there is a reflection, and Feedback has nothing to rate
+ * yet either.
  */
 export const NewTutor = {
-    name: 'New tutor, example',
+    name: 'New tutor',
     args: { state: 'new' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await canvas.findByRole('heading', { level: 2, name: 'Your first reflection is due 24 hours after your first session ends' })).toBeInTheDocument();
-        await expect(canvas.getByText('Here is an example of what it will look like.')).toBeInTheDocument();
-        const example = within(canvas.getByTestId('due-banner'));
-        await expect(example.getByRole('heading', { name: '1 reflection to write' })).toBeInTheDocument();
-        await expect(example.getByText('Next is Wed, Nov 18, due in 5 h.')).toBeInTheDocument();
-        await expect(example.getByText('Example')).toBeInTheDocument();
-        await expect(example.queryByRole('button')).toBeNull();
-        await expect(example.queryByRole('meter')).toBeNull();
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'No reflections yet' })).toBeInTheDocument();
+        await expect(canvas.getByText('Your first one is due 24 hours after your first session ends.')).toBeInTheDocument();
+        const help = canvas.getByRole('link', { name: /^How reflections work ?\(opens in a new tab\)$/ });
+        await expect(help).toHaveAttribute('href', 'https://plus-tutors.notion.site/Complete-and-Manage-Session-Reflections-392b7cca4982804cb6bdf4a0c7f9c435');
+        await expect(help).toHaveAttribute('target', '_blank');
+        await expect(help).toHaveAttribute('rel', 'noopener noreferrer');
+        await expect(canvas.queryByTestId('due-banner')).toBeNull();
         await expect(canvas.queryByRole('heading', { name: 'Past week' })).toBeNull();
         await expect(canvas.queryByRole('table')).toBeNull();
     },
@@ -419,14 +417,13 @@ export const LoadError = {
     },
 };
 
-/** Holds the page's state as a host does, from `state`: Try again loads, and the list comes after `wait` ms. */
-const LoadingHost = ({ state: initial, wait = 1000, ...args }) => {
+/** Moves the mounted `LoadingHost` to a state, as a load that ends does. */
+let showState;
+
+/** Holds the page's state as a host does, from `state`: Try again loads, and a play ends the load with `showState`. */
+const LoadingHost = ({ state: initial, ...args }) => {
     const [state, setState] = useState(initial);
-    useEffect(() => {
-        if (state !== 'loading') return undefined;
-        const timer = setTimeout(() => setState('owed'), wait);
-        return () => clearTimeout(timer);
-    }, [state, wait]);
+    useEffect(() => { showState = setState; }, []);
     return (
         <div style={{ blockSize: '100vh' }}>
             <ReflectionsPage {...args} state={state} onRetry={() => setState('loading')} />
@@ -450,7 +447,8 @@ export const RetryKeepsFocus = {
         const title = canvas.getByRole('heading', { level: 1, name: 'Reflections' });
         await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Loading reflections…'));
         await expect(title).toHaveFocus();
-        await expect(await canvas.findByRole('table', { name: 'Reflections, owed first' }, { timeout: 5000 })).toBeInTheDocument();
+        showState('owed');
+        await expect(await canvas.findByRole('table', { name: 'Reflections, owed first' })).toBeInTheDocument();
         await expect(title).toHaveFocus();
         await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('Reflections loaded'));
     },
@@ -466,14 +464,18 @@ export const LoadingHoldsTheShape = {
     name: 'Test: nothing moves when the list loads',
     tags: TEST,
     args: { state: 'loading' },
-    render: (args) => <LoadingHost {...args} wait={4000} />,
+    render: (args) => <LoadingHost {...args} />,
     play: async ({ canvasElement }) => {
         // Boxes are only real in a browser.
         if (navigator.userAgent.includes('jsdom')) return;
         const loading = {};
         const widths = [1440, 1280, 1024, 768];
-        for (const width of widths) await withTestViewport(width, 900, async () => { loading[width] = blockTops(canvasElement); });
-        await within(canvasElement).findByRole('table', { name: 'Reflections, owed first' }, { timeout: 10000 });
+        for (const width of widths) await withTestViewport(width, 900, async () => {
+            await expect(canvasElement.querySelector('main [aria-busy="true"]'), `still loading at ${width}`).toBeInTheDocument();
+            loading[width] = blockTops(canvasElement);
+        });
+        showState('owed');
+        await within(canvasElement).findByRole('table', { name: 'Reflections, owed first' });
         for (const width of widths) {
             await withTestViewport(width, 900, async () => {
                 await waitFor(() => expect(blockTops(canvasElement), `the blocks at ${width}`).toEqual(loading[width]));

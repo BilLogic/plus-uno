@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Card, Tag } from '@/components';
+import { Button, Card } from '@/components';
 
 export const BANNER = 'banner';
 
@@ -73,14 +73,14 @@ const owedLine = (nextOwed, oldestOwed) => {
  * The card at the top of Reflections: how many reflections are owed, the
  * next one to write and the oldest, the on-time meter and one primary action.
  */
-const ReflectionDueCard = ({ owedCount, nextOwed, oldestOwed, onTime, isExample = false, onWriteReflection }) => (
+const ReflectionDueCard = ({ owedCount, nextOwed, oldestOwed, onTime, onWriteReflection }) => (
     <Card
         data-testid="due-banner"
         data-drill-row={BANNER}
         surface="raised"
         title={owedCount ? `${owedCount} reflection${owedCount === 1 ? '' : 's'} to write` : "You're caught up"}
         description={owedLine(nextOwed, oldestOwed)}
-        actions={isExample ? <Tag>Example</Tag> : (
+        actions={(
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
                 <OnTimeMeter written={onTime.written} of={onTime.of} />
                 {owedCount ? <Button data-testid="due-banner-write-button" text="Write reflection" appearance="primary" onClick={() => onWriteReflection?.()} /> : null}
@@ -96,10 +96,8 @@ ReflectionDueCard.propTypes = {
     nextOwed: PropTypes.shape({ date: PropTypes.string.isRequired, due: PropTypes.string.isRequired }),
     /** The oldest owed reflection's session date, named only when it is not the next one. Null or omitted when caught up. */
     oldestOwed: PropTypes.shape({ date: PropTypes.string }),
-    /** Reflections written within 24 hours of session end, and total count. Left out of an example, which has no meter. */
-    onTime: PropTypes.shape({ written: PropTypes.number, of: PropTypes.number }),
-    /** A new tutor's example: an Example tag in place of the meter and the button. */
-    isExample: PropTypes.bool,
+    /** Reflections written within 24 hours of session end, and total count. */
+    onTime: PropTypes.shape({ written: PropTypes.number, of: PropTypes.number }).isRequired,
     /** Handler called when the "Write reflection" button is clicked. */
     onWriteReflection: PropTypes.func,
 };

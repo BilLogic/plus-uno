@@ -25,7 +25,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button.',
+            text: 'Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button. Before a first session there is no card: the page says "No reflections yet", when the first one is due, and links to the Help Center.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflection due card'],

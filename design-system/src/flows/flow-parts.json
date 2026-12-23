@@ -886,8 +886,7 @@
       "storyFile": "design-system/src/screens/toolkit/reflections/ReflectionDueCard.stories.jsx",
       "builtFrom": {
         "components": [
-          "Button",
-          "Tag"
+          "Button"
         ],
         "containers": [
           "Card"
@@ -901,8 +900,7 @@
         "Owed",
         "CaughtUp",
         "OneToWrite",
-        "NextIsOverdue",
-        "Example"
+        "NextIsOverdue"
       ]
     },
     "ReflectionsTable": {

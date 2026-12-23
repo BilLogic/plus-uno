@@ -329,8 +329,7 @@ const CAUGHT_UP_REFLECTIONS = [
  *   (each student's sessions answered "Needs support", of their sessions).
  * - `reflections`: the rows, owed first, then submitted newest first.
  *
- * `new` holds the example the top card draws, and `loading` and `error` only
- * their `status`.
+ * `new` holds only `isNew`, and `loading` and `error` only their `status`.
  */
 export const REFLECTIONS_PAGE = {
     owed: {
@@ -376,7 +375,7 @@ export const REFLECTIONS_PAGE = {
         },
         reflections: CAUGHT_UP_REFLECTIONS,
     },
-    new: { example: { owedCount: 1, nextOwed: { date: 'Wed, Nov 18', due: 'Due in 5 h' } } },
+    new: { isNew: true },
     loading: { status: 'loading' },
     error: { status: 'error' },
 };

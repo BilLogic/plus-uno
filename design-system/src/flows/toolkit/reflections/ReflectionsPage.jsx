@@ -7,8 +7,8 @@ import {
     DynamicTable,
     EmptyState,
     Frame,
-    Heading,
     Illustration,
+    Link,
     Page,
     PageHeader,
     Section,
@@ -19,6 +19,7 @@ import {
     VisuallyHidden,
 } from '@/components';
 
+import { HELP_CENTER } from '../../shared/helpCenter.js';
 import { REFLECTIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
 import ReflectionDueCard, { BANNER } from './ReflectionDueCard.jsx';
 import ReflectionChartsCard, { cardRow, NeedsSupportBars } from './ReflectionChartsCard.jsx';
@@ -189,20 +190,15 @@ LoadError.propTypes = {
     onRetry: PropTypes.func.isRequired,
 };
 
-/** A new tutor, before the first session: when the first reflection is due, and the top card as an example of it. */
-const NewTutor = ({ example }) => (
-    <>
-        <div style={column('--stack-sm')}>
-            <Heading size="lg" as="h2">Your first reflection is due 24 hours after your first session ends</Heading>
-            <p className="body-default" style={{ margin: 0 }}>Here is an example of what it will look like.</p>
-        </div>
-        <ReflectionDueCard {...example} isExample />
-    </>
+/** A new tutor, before the first session: when the first reflection is due, and the Help Center article on writing one. */
+const NewTutor = () => (
+    <EmptyState
+        image={<Illustration scene="first-sign-in" size={240} />}
+        header="No reflections yet"
+        description="Your first one is due 24 hours after your first session ends."
+        primaryAction={<Link href={HELP_CENTER.reflections} isOpenInNewWindow>How reflections work</Link>}
+    />
 );
-
-NewTutor.propTypes = {
-    example: PropTypes.object.isRequired,
-};
 
 /** The load's hidden status, mounted in every state: "Loading reflections…", then "Reflections loaded". A page that opens loaded says nothing. */
 const LoadStatus = ({ status }) => {
@@ -223,7 +219,7 @@ LoadStatus.propTypes = {
 /**
  * The body of the Reflections page (everything inside the Frame):
  * the Due banner, the Past week charts, and All reflections; or, in their
- * place, a new tutor's example, the loading shapes, or the load that failed.
+ * place, a new tutor's empty state, the loading shapes, or the load that failed.
  */
 export const ReflectionsPageBody = ({
     state = 'owed',
@@ -269,7 +265,7 @@ export const ReflectionsPageBody = ({
             <LoadStatus status={data.status} />
             {data.status === 'loading' ? <Loading /> : null}
             {data.status === 'error' ? <LoadError onRetry={retry} /> : null}
-            {data.example ? <NewTutor example={data.example} /> : null}
+            {data.isNew ? <NewTutor /> : null}
             {data.reflections ? (
                 <>
                     <ReflectionDueCard
@@ -294,7 +290,7 @@ export const ReflectionsPageBody = ({
 };
 
 ReflectionsPageBody.propTypes = {
-    /** Which state the page opens in: `owed` (board 1.1), `caughtUp` (board 1.2), `new` (a new tutor's example), `loading` or `error`. */
+    /** Which state the page opens in: `owed` (board 1.1), `caughtUp` (board 1.2), `new` (a new tutor, nothing to write yet), `loading` or `error`. */
     state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
     /**
      * The Button that takes focus when the page opens, as it does back from

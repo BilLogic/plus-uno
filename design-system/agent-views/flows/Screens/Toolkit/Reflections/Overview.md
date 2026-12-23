@@ -6,7 +6,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 ## Purpose
 
-Toolkit › Reflections: the tutor's own reflections on one page. Before the first session it says when the first one is due and shows an example.
+Toolkit › Reflections: the tutor's own reflections on one page. Before the first session it says when the first one is due and links to the Help Center.
 
 **Summary:** main container `Frame`; 6 states; 3 parts.
 
@@ -37,4 +37,4 @@ Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `Heading`, `Illustration`, `LineChart`, `PageHeader`, `Sidebar`, `Skeleton`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tag`, `Tooltip`, `VisuallyHidden`
+- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `Illustration`, `LineChart`, `Link`, `PageHeader`, `Sidebar`, `Skeleton`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`, `VisuallyHidden`

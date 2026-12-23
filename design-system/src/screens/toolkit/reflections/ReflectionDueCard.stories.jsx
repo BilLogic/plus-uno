@@ -19,7 +19,6 @@ export const RULES = [
     'The meter counts reflections written within 24 hours of the session ending.',
     '90% is the target; below 90% the meter stays neutral, never red.',
     'On Caught up the primary button is removed so the card has no action, and the title stands alone.',
-    'A new tutor sees the card as an example: one reflection, tagged Example, with no meter and no button.',
 ];
 
 const renderPage = () => (
@@ -136,24 +135,5 @@ export const NextIsOverdue = {
     render: (args) => <ReflectionDueCard {...args} />,
     play: async ({ canvas }) => {
         await expect(canvas.getByText('Next is Tue, Nov 3, overdue.')).toBeInTheDocument();
-    },
-};
-
-/** A new tutor's example: tagged, with nothing to press and nothing measured. */
-export const Example = {
-    tags: ['!dev'],
-    name: 'Example, for a new tutor',
-    args: {
-        owedCount: 1,
-        nextOwed: { date: 'Wed, Nov 18', due: 'Due in 5 h' },
-        oldestOwed: null,
-        onTime: undefined,
-        isExample: true,
-    },
-    render: (args) => <ReflectionDueCard {...args} />,
-    play: async ({ canvas }) => {
-        await expect(canvas.getByText('Example')).toBeInTheDocument();
-        await expect(canvas.queryByRole('button')).toBeNull();
-        await expect(canvas.queryByRole('meter')).toBeNull();
     },
 };

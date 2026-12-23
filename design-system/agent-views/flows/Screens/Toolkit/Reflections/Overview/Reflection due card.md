@@ -11,7 +11,7 @@ The card at the top of Reflections: how many reflections are owed, the next one 
 ## Built from
 
 - **Containers:** `Card`
-- **Components:** `Button`, `Tag`
+- **Components:** `Button`
 - **Patterns:** none
 
 ## Where used
@@ -20,4 +20,4 @@ Reflections
 
 ## States
 
-Owed, CaughtUp, OneToWrite, NextIsOverdue, Example
+Owed, CaughtUp, OneToWrite, NextIsOverdue
