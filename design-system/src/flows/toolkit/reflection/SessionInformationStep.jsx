@@ -21,11 +21,15 @@ import SessionInfoCard, {
  * added), `uploading`, `failed` (one file stopped), `uploaded` or
  * `not-recorded` (the tutor said there is no recording); `percent` is the
  * overall upload percent. Uploading, uploaded and not recorded let the tutor
- * go on: uploads finish while they answer the rest.
+ * go on: uploads finish while they answer the rest. While it is not recorded,
+ * `kept` holds the upload it hides, which comes back if the tutor changes
+ * their mind.
  */
 
 /** The recording states that let the tutor go on. */
 const RECORDING_RESOLVED = ['uploading', 'uploaded', 'not-recorded'];
+
+const NOT_RECORDED = { state: 'not-recorded', percent: 0 };
 
 /** The DOM id of the recording's file field, where its gap's link moves focus. */
 const RECORDING_FIELD_ID = 'session-information-recording';
@@ -62,7 +66,7 @@ SectionHead.propTypes = {
  */
 const RecordingSection = ({ session, recording, onChange, showErrors }) => {
     const { state } = recording;
-    const notRecorded = state === 'not-recorded';
+    const notRecorded = state === NOT_RECORDED.state;
     const invalid = showErrors && !RECORDING_RESOLVED.includes(state);
 
     return (
@@ -91,7 +95,7 @@ const RecordingSection = ({ session, recording, onChange, showErrors }) => {
                     <Switch
                         label="I did not record this session"
                         checked={notRecorded}
-                        onCheckedChange={(checked) => onChange(checked ? { state: 'not-recorded', percent: 0 } : { state: 'none', percent: 0 })}
+                        onCheckedChange={(checked) => onChange(checked ? { ...NOT_RECORDED, kept: recording } : recording.kept ?? { state: 'none', percent: 0 })}
                     />
                 </RecordingUploadSection>
             </Fieldset>
@@ -146,6 +150,8 @@ const SessionInformationStep = {
         recording: { state: session.recording.state, percent: 0 },
     }),
     Screen: SessionInformationScreen,
+    /** "I did not record this session" hides the files, so they are not sent. */
+    sent: (answers) => (answers.recording?.state === NOT_RECORDED.state ? { ...answers, recording: NOT_RECORDED } : answers),
     /** Blank attendance or engagement, then a recording that is neither added nor declined. */
     validate: (answers = {}, { session, submitTried } = {}) => {
         const gaps = [];

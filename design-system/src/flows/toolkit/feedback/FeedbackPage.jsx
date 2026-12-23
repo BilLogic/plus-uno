@@ -19,7 +19,7 @@ import {
 
 import { TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../reflections/ReflectionsPage.jsx';
-import FeedbackItem from './FeedbackItem.jsx';
+import FeedbackItem, { UNANSWERED } from './FeedbackItem.jsx';
 import FeedbackStreak from './FeedbackStreak.jsx';
 import { FEEDBACK_BY_PERIOD, FEEDBACK_PAGE, FEEDBACK_PERIODS, SUPERVISOR } from './fixtures.js';
 
@@ -138,7 +138,7 @@ LoadError.propTypes = {
 };
 
 /** One list, Doing well or Try next, its items closed but for the one the page has open. */
-const ItemList = ({ title, items, openId, onOpen, itemProps }) => (
+const ItemList = ({ title, items, openId, onOpen, works, onWorkChange, itemProps }) => (
     <Section title={title} named>
         <div style={column('--stack-md')}>
             {items.map((item) => (
@@ -147,6 +147,8 @@ const ItemList = ({ title, items, openId, onOpen, itemProps }) => (
                     item={item}
                     open={openId === item.id}
                     onOpenChange={(open) => onOpen(open ? item.id : null)}
+                    work={works[item.id] ?? UNANSWERED}
+                    onWorkChange={(change) => onWorkChange(item.id, change)}
                     {...itemProps}
                 />
             ))}
@@ -159,11 +161,13 @@ ItemList.propTypes = {
     items: PropTypes.arrayOf(PropTypes.object).isRequired,
     openId: PropTypes.string,
     onOpen: PropTypes.func.isRequired,
+    works: PropTypes.object.isRequired,
+    onWorkChange: PropTypes.func.isRequired,
     itemProps: PropTypes.object.isRequired,
 };
 
 /** The period's feedback: the streak, or for a new tutor what is coming, then Doing well and Try next. */
-const Wrap = ({ data, itemProps }) => {
+const Wrap = ({ data, ...listProps }) => {
     const [openId, setOpenId] = useState(data.defaultOpenId ?? null);
     return (
         <>
@@ -175,21 +179,22 @@ const Wrap = ({ data, itemProps }) => {
             ) : (
                 <FeedbackStreak {...data.streak} />
             )}
-            <ItemList title="Doing well" items={data.doingWell} openId={openId} onOpen={setOpenId} itemProps={itemProps} />
-            <ItemList title="Try next" items={data.tryNext} openId={openId} onOpen={setOpenId} itemProps={itemProps} />
+            <ItemList title="Doing well" items={data.doingWell} openId={openId} onOpen={setOpenId} {...listProps} />
+            <ItemList title="Try next" items={data.tryNext} openId={openId} onOpen={setOpenId} {...listProps} />
         </>
     );
 };
 
 Wrap.propTypes = {
     data: PropTypes.object.isRequired,
-    itemProps: PropTypes.object.isRequired,
 };
 
 /**
  * The body of the Feedback page (everything inside the Frame): the page
  * header with the Period select, then the period's feedback, or the loading
- * or error state in its place.
+ * or error state in its place. What the tutor did in each item (replies,
+ * drafts, ratings) is held here by item, so it stays when an item folds and
+ * when another period shows.
  */
 export const FeedbackPageBody = ({
     state = 'current',
@@ -201,6 +206,8 @@ export const FeedbackPageBody = ({
 }) => {
     const drawn = FEEDBACK_PAGE[state];
     const [period, setPeriod] = useState(drawn.period);
+    const [works, setWorks] = useState({});
+    const changeWork = (id, change) => setWorks((all) => ({ ...all, [id]: { ...UNANSWERED, ...all[id], ...change } }));
     const data = period === drawn.period ? drawn : FEEDBACK_BY_PERIOD[period];
     const itemProps = { supervisor: SUPERVISOR, tutorName: TUTOR.name, onRate, onReply, onLearnMore };
 
@@ -220,8 +227,8 @@ export const FeedbackPageBody = ({
         <Page header={header}>
             {data.status === 'loading' && <Loading />}
             {data.status === 'error' && <LoadError onRetry={onRetry} />}
-            {/* A period starts its items closed, so the list remounts with it. */}
-            {!data.status && <Wrap key={period ?? 'new'} data={data} itemProps={itemProps} />}
+            {/* A period starts its items closed, so the list remounts with it; what was done in them is held above. */}
+            {!data.status && <Wrap key={period ?? 'new'} data={data} works={works} onWorkChange={changeWork} itemProps={itemProps} />}
         </Page>
     );
 };

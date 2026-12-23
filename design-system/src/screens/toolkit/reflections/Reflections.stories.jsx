@@ -867,3 +867,213 @@ export const JourneyView = {
         await expectBackOn(canvas, name);
     },
 };
+
+/** What opens a row's form: its Button. */
+const openerOf = (canvasElement, rowId) => canvasElement.querySelector(`[data-drill-row="${rowId}"]`).querySelector('a[href], button');
+const openRow = async (canvasElement, rowId, title) => {
+    await userEvent.click(openerOf(canvasElement, rowId));
+    await expectFormOpen(within(canvasElement), title);
+};
+
+/** Save and exit, then the list with focus on the row that opened the form. */
+const saveAndExit = async (canvasElement, rowId) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+    await expectOnList(canvas);
+    await waitFor(() => expect(openerOf(canvasElement, rowId)).toHaveFocus());
+};
+
+const NOV_18 = 'lincoln-middle-2026-11-18';
+const NOV_3 = 'lincoln-middle-2026-11-03';
+const NOV_5 = 'lincoln-middle-2026-11-05';
+const NOV_9 = 'westview-k-8-2026-11-09';
+const NOV_17 = 'lincoln-middle-2026-11-17';
+
+const sessionNote = async (canvas) => {
+    const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
+    return iris.getByRole('textbox', { name: /^Session note/ });
+};
+const rewrite = async (field, text) => {
+    await userEvent.clear(field);
+    await userEvent.type(field, text);
+};
+
+/**
+ * Save and exit keeps a reflection: opened again, it is on the step the tutor
+ * had reached with what they wrote, however often they leave. Two sessions
+ * keep their own, and neither shows in the other.
+ */
+export const KeepsReflections = {
+    name: 'Test: save and exit keeps a reflection',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const writeNote = async (rowId, text) => {
+            await openRow(canvasElement, rowId, 'Session information');
+            await userEvent.click(canvas.getByRole('switch', { name: 'I did not record this session' }));
+            await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+            await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+            await rewrite(await sessionNote(canvas), text);
+            await expect(canvas.getByText('Saved')).toBeInTheDocument();
+            await saveAndExit(canvasElement, rowId);
+        };
+        await writeNote(NOV_18, 'Iris asked for more time.');
+        await writeNote(NOV_3, 'Iris led the warm-up.');
+
+        await openRow(canvasElement, NOV_18, 'How did each student do?');
+        await expect(await sessionNote(canvas)).toHaveValue('Iris asked for more time.');
+        await rewrite(await sessionNote(canvas), 'Iris asked for more time twice.');
+        await saveAndExit(canvasElement, NOV_18);
+
+        await openRow(canvasElement, NOV_3, 'How did each student do?');
+        await expect(await sessionNote(canvas)).toHaveValue('Iris led the warm-up.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, NOV_18, 'How did each student do?');
+        await expect(await sessionNote(canvas)).toHaveValue('Iris asked for more time twice.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await expect(canvas.getByRole('switch', { name: 'I did not record this session' })).toBeChecked();
+    },
+};
+
+/** Save and exit keeps a report. Once it is sent, the row opens a blank one. */
+export const KeepsAReport = {
+    name: 'Test: save and exit keeps a report',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'Report what happened';
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await openRow(canvasElement, NOV_9, title);
+        await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'Zoom failed to connect.', recording: 'No' });
+        await expect(canvas.getByText('Saved')).toBeInTheDocument();
+        await saveAndExit(canvasElement, NOV_9);
+
+        await openRow(canvasElement, NOV_9, title);
+        await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveValue('Zoom failed to connect.');
+        await expect(canvas.getByRole('checkbox', { name: 'Technical difficulties' })).toBeChecked();
+        await expect(canvas.getByRole('radio', { name: 'No' })).toBeChecked();
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        const sent = within(await canvas.findByRole('dialog', { name: 'Report sent' }));
+        await userEvent.click(sent.getByRole('button', { name: 'Back to reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, NOV_9, title);
+        await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveValue('');
+        await expect(canvas.queryByText('Saved')).toBeNull();
+    },
+};
+
+/** Save and exit keeps a missed session's explanation. Once it is sent, the row opens a blank one. */
+export const KeepsAnExplanation = {
+    name: 'Test: save and exit keeps an explanation',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'Missed session';
+        const notes = () => canvas.getByRole('textbox', { name: /^Anything to add/ });
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await openRow(canvasElement, NOV_5, title);
+        await chooseReason(canvasElement, 'Other');
+        await userEvent.type(canvas.getByRole('textbox', { name: /^What happened/ }), 'My bus broke down.');
+        await userEvent.type(notes(), 'I called the school.');
+        await saveAndExit(canvasElement, NOV_5);
+
+        await openRow(canvasElement, NOV_5, title);
+        await expect(canvas.getByRole('textbox', { name: /^What happened/ })).toHaveValue('My bus broke down.');
+        await expect(notes()).toHaveValue('I called the school.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        await userEvent.click(within(await canvas.findByRole('dialog')).getByRole('button', { name: 'Back to reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, NOV_5, title);
+        await expect(notes()).toHaveValue('');
+        await expect(canvas.queryByRole('textbox', { name: /^What happened/ })).toBeNull();
+    },
+};
+
+/**
+ * Edits to a submitted reflection are kept the same way: left before Submit,
+ * the row opens on them, still being edited. Once sent, the row reads the new
+ * answers. Another submitted reflection has neither.
+ */
+export const KeepsEditsOfASubmittedReflection = {
+    name: 'Test: save and exit keeps the edits of a submitted reflection',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'How did each student do?';
+        const iris = () => canvas.findByRole('region', { name: /^Iris Calloway/ });
+        const consistent = async () => within(await iris()).getByRole('radio', { name: 'Consistent' });
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await openRow(canvasElement, NOV_17, title);
+        await userEvent.click(canvas.getByRole('button', { name: 'Edit reflection' }));
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Edit reflection' })).toBeNull());
+        await userEvent.click(await consistent());
+        await saveAndExit(canvasElement, NOV_17);
+
+        await openRow(canvasElement, NOV_17, title);
+        await expect(await consistent()).toBeChecked();
+        await expect(canvas.queryByText(/· due /), 'still a submitted reflection').toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Wrap-up' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        const sent = within(await canvas.findByRole('dialog', { name: 'Reflection submitted' }));
+        await userEvent.click(sent.getByRole('button', { name: 'Back to reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, NOV_17, title);
+        await expect(canvas.getByRole('button', { name: 'Edit reflection' })).toBeInTheDocument();
+        await expect(await iris()).toHaveTextContent('Consistent');
+        await expect(await iris()).not.toHaveTextContent('Gave up quickly');
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, 'westview-k-8-2026-11-16', title);
+        await expect(await iris()).toHaveTextContent('Gave up quickly');
+    },
+};
+
+/** Fills the list to 60 rows for one story, and takes them out again. */
+const withSixtyRows = () => {
+    const rows = REFLECTIONS_PAGE.owed.reflections;
+    const { length } = rows;
+    const last = rows.at(-1);
+    while (rows.length < 60) rows.push({ ...last, id: `more-${rows.length}`, date: `Mon, Oct ${(rows.length % 28) + 1}`, sortDate: `2026-10-${String((rows.length % 28) + 1).padStart(2, '0')}` });
+    return () => { rows.length = length; };
+};
+
+/** Back from a form the list is as the tutor left it: the same view, sort and page, with focus on the row that opened the form. */
+export const KeepsTheList = {
+    name: 'Test: the list keeps its view, sort and page',
+    tags: TEST,
+    beforeEach: withSixtyRows,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'How did each student do?';
+        const header = (name) => within(table(canvas)).getByRole('columnheader', { name });
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await userEvent.click(pill(canvas, 'Submitted'));
+        await userEvent.click(within(header(/^Date/)).getByRole('button'));
+        await waitFor(() => expect(header(/^Date/)).toHaveAttribute('aria-sort', 'ascending'));
+        await userEvent.click(canvas.getByRole('button', { name: /page 2/i }));
+        await waitFor(() => expect(canvas.getByText('26–50 of 56')).toBeInTheDocument());
+
+        const rowId = bodyRows(canvas)[5].dataset.drillRow;
+        await openRow(canvasElement, rowId, title);
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await expectOnList(canvas);
+        await expect(pill(canvas, 'Submitted')).toHaveAttribute('aria-selected', 'true');
+        await expect(header(/^Date/)).toHaveAttribute('aria-sort', 'ascending');
+        await expect(canvas.getByText('26–50 of 56')).toBeInTheDocument();
+        await waitFor(() => expect(openerOf(canvasElement, rowId)).toHaveFocus());
+    },
+};
