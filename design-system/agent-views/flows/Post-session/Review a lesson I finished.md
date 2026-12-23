@@ -16,7 +16,7 @@ As a tutor, I want to review a lesson I finished so that I can revisit its secti
    - **State:** `EveryLessonDone`
    - **Parts:** none
 
-2. Read sections, scenario, locked answer as text, and AI feedback with its submitted rating in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).
+2. Read sections, scenario, your own answer as text, and the AI feedback you got on that answer, with its rating if you sent one, in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).
    - **Screen:** Training/Lessons/Detail
    - **State:** `DoneLessonReopened`
    - **Parts:** none
