@@ -120,7 +120,7 @@ Charts use `--chart-*` tokens (`chartPalette` from `@/components`). Never reach 
 | --- | --- | --- |
 | One series | Single measure | `--chart-brand`; reference line takes `--chart-neutral` |
 | Categorical | Distinct series | `--chart-categorical-1` to `-8`, in order |
-| Sequential | Magnitude | One hue from `subtler` to `bold`, `bolder`, `boldest` (darkest = largest) |
+| Sequential | Magnitude | One hue from `subtler` to `bold`, `bolder`, `boldest` (darkest = largest); bars toned by rank start at `subtle` |
 | Diverging | Direction from a baseline | Two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green) |
 | Status | On track, at risk, off track | `--chart-success`, `-warning`, `-danger`, `-information`, `-discovery` (plus `-bold` for the more extreme level) |
 | SMART subject | SMART area | `--chart-smart-&lt;subject&gt;` |
@@ -154,7 +154,7 @@ Three rules govern this sequence:
 ### Separators, ramps, SMART subjects and hover
 
 - **Separators:** keep a gap or `--ds-border-inverse` line where marks touch (stacked bars, histogram bins, waterfall steps). Lightness alternation identifies the series; the separator marks the boundary.
-- **Sequential and diverging ramps:** sequential runs `--ds-background-accent-<hue>-subtler` through `--chart-<hue>-bold`, `-bolder` and `-boldest` (strongest tone = largest value). Diverging runs two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green).
+- **Sequential and diverging ramps:** sequential runs `--ds-background-accent-<hue>-subtler` through `--chart-<hue>-bold`, `-bolder` and `-boldest` (strongest tone = largest value). Bars toned by rank start at `-subtle` instead of `-subtler`, which is easier to see on a card except in dark with increased contrast. Diverging runs two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green).
 - **SMART subjects:** each subject uses the emphasis that keeps S-M-A-R-T neighbors apart: social-emotional orange (`bold`), mastering content teal (`boldest`), advocacy lime (`bold`), relationship magenta (`boldest`), technology tools brown (`bold`). Label directly or keep the legend beside the chart.
 - **Labels and hover:** place labels beside marks; when a label must sit on a fill (heatmap cell, stacked segment), use `--ds-text` or `--ds-text-inverse`. Hovered marks take their `-hovered` token, and unselected series fade with `--ds-opacity-disabled`.
 

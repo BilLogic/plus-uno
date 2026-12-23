@@ -80,6 +80,20 @@ test('chart ramps: a sequential step that does not move away from the surface fa
   assert.ok(failing(set(sem, 'color.chart.teal.bolder', 'dark', bold)).includes('chart ramps'));
 });
 
+test('chart ramps: a palest bar that paints a cell ground, or passes the next bar, fails', () => {
+  const sem = fresh();
+  const row = (name) => sem.rows.find((r) => r.name === name).light;
+  const [ground, bolder] = [row('color.background.accent.teal.subtler'), row('color.chart.teal.bolder')];
+  assert.ok(failing(set(sem, 'color.background.accent.teal.subtle', 'light', ground)).includes('chart ramps'));
+  assert.ok(failing(set(fresh(), 'color.background.accent.teal.subtle', 'light', bolder)).includes('chart ramps'));
+});
+
+test('chart ramps: a palest bar that paints a cell ground in light increased contrast fails', () => {
+  const sem = fresh();
+  const ground = sem.rows.find((r) => r.name === 'color.background.accent.teal.subtler').light_ic;
+  assert.ok(failing(set(sem, 'color.background.accent.teal.subtle', 'light_ic', ground)).includes('chart ramps'));
+});
+
 test('chart ramps: a diverging midpoint further from the surface than an arm fails', () => {
   assert.ok(failing(set(fresh(), 'color.background.accent.gray.subtler', 'light', '#333333')).includes('chart ramps'));
 });
