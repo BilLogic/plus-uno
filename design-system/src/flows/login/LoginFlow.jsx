@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import useToldAgain from '../shared/useToldAgain.js';
+import { useToldAgain } from '../shared/useToldAgain.js';
 import BeforeYouStartPage from './BeforeYouStartPage.jsx';
 import DemoPage from './DemoPage.jsx';
 import LoginView from './LoginView.jsx';

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import useToldAgain from '../../shared/useToldAgain.js';
+import { useToldAgain } from '../../shared/useToldAgain.js';
 import OnboardingModuleView from './OnboardingModuleView.jsx';
 import OnboardingPage from './OnboardingPage.jsx';
 import { MODULES_DONE } from './fixtures.js';

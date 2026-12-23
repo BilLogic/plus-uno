@@ -1073,7 +1073,7 @@ Sidebar.propTypes = {
             done: PropTypes.bool,
             /** The tick's accessible name; defaults to "Done" */
             doneLabel: PropTypes.string,
-            /** A step the person has not reached: dimmed and not pressable */
+            /** A step the person has not reached: in the disabled color and not pressable */
             disabled: PropTypes.bool,
             /** Why a disabled step waits, shown in a tooltip */
             disabledText: PropTypes.string,

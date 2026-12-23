@@ -12,5 +12,3 @@ export const useToldAgain = (times) => {
     useEffect(() => { setTold(times); }, [times]);
     return told === times;
 };
-
-export default useToldAgain;

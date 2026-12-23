@@ -690,7 +690,7 @@ export const TestStepsPastAnswersAreOff = {
         row(/^Reflect/).focus();
         await userEvent.keyboard('{Enter}');
         await expect(canvas.getByRole('heading', { level: 2, name: 'Before you start' })).toBeInTheDocument();
-        await expect(await within(document.body).findByText('Answer the steps before it first.')).toBeInTheDocument();
+        await expect(await within(document.body).findByText('Finish the earlier steps first.')).toBeInTheDocument();
 
         // Next opens one step at a time, and going back closes none that was done
         await userEvent.click(canvas.getByRole('button', { name: 'Start module' }));

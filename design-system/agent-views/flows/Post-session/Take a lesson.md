@@ -21,7 +21,7 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
    - **State:** `Lesson`
    - **Parts:** none
 
-3. While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled. You can leave the question: the feedback is there when you come back.
+3. While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled. You can go to another section: the feedback is there when you come back. If you leave the lesson and open it again before the feedback comes, your answer is ready to edit and nothing was used.
    - **Screen:** Training/Lessons/Detail
    - **State:** `ReadingTheAnswer`
    - **Parts:** none

@@ -27,7 +27,8 @@ export const FLOW_PATTERNS = ['Common actions', 'Navigation'];
  *   through sections, and finishing on the last section. Sections past the
  *   tutor's answers are off in the Sidebar; one finished before stays open.
  * - Leaving a question while AI reads the answer keeps waiting: the reply lands
- *   on that question, wherever the tutor is by then.
+ *   on that question, wherever the tutor is by then. Opening the lesson again
+ *   before it lands ends the wait, with the answer ready to edit and nothing used.
  * - Finishing marks the lesson done, increments the completed count, shows the
  *   "Lesson complete" Flag, and sets the next assigned lesson as "Start next".
  * - A failed save (`saveOutcome="failure"`) keeps the tutor on the lesson with a
@@ -202,7 +203,7 @@ LessonsFlow.propTypes = {
     })),
     /** Initial draft answer string. */
     defaultAnswer: PropTypes.string,
-    /** Async function returning AI feedback. It must resolve or reject: the question reads until it does. */
+    /** Async function returning AI feedback. The question reads until it resolves or rejects, or until the lesson opens again. */
     getFeedback: PropTypes.func,
     /** Save outcome: 'success' or 'failure'. */
     saveOutcome: PropTypes.oneOf(['success', 'failure']),

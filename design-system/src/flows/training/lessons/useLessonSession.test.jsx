@@ -86,15 +86,51 @@ describe('useLessonSession: replies from AI', () => {
         expect(shown(now())).toEqual(['three', 'sample words', 'shown', 'for three', 1]);
     });
 
-    it('still reads when the tutor is back before the reply, then shows it', async () => {
+    it('keeps waiting when the tutor moves between questions and back before the reply', async () => {
+        const { now, run, reply } = setUp();
+        await run('openLesson', 'partway');
+        await run('handleGetFeedback', 'sample words');
+        await run('handleBack');
+        await run('handleOpenSection', 'three');
+        expect(now().currentFeedbackStatus).toBe('reading');
+        await reply(0, 'for three');
+        expect(now().currentFeedbackStatus).toBe('shown');
+    });
+
+    it('ends the wait when the lesson opens again: the answer is ready to edit, and the old reply or failure changes nothing', async () => {
+        const { now, run, reply, fail, onFeedbackError } = setUp();
+        await run('openLesson', 'partway');
+        await run('handleGetFeedback', 'sample words');
+        await run('handleBack');
+        await run('handleGetFeedback', 'about two');
+        await run('handleSaveAndExit');
+        await run('openLesson', 'partway');
+        // Every question of the lesson is free, not only the one in view
+        expect(shown(now())).toEqual(['two', '', 'idle', null, 0]);
+        await run('handleOpenSection', 'three');
+        expect(shown(now())).toEqual(['three', 'sample words', 'idle', null, 0]);
+
+        await run('handleAnswerChange', 'edited');
+        await reply(0, 'very late');
+        await fail(1);
+        expect(shown(now())).toEqual(['three', 'edited', 'idle', null, 0]);
+        expect(onFeedbackError).not.toHaveBeenCalled();
+
+        // Asking again works, and only the new reply counts
+        await run('handleGetFeedback', 'edited');
+        await reply(2, 'for edited');
+        expect(shown(now())).toEqual(['three', 'edited', 'shown', 'for edited', 1]);
+    });
+
+    it('keeps waiting in one lesson while another opens', async () => {
         const { now, run, reply } = setUp();
         await run('openLesson', 'partway');
         await run('handleGetFeedback', 'sample words');
         await run('handleExitToLessons');
-        await run('openLesson', 'partway');
-        expect(now().currentFeedbackStatus).toBe('reading');
+        await run('openLesson', 'fresh');
         await reply(0, 'for three');
-        expect(now().currentFeedbackStatus).toBe('shown');
+        await run('openLesson', 'partway');
+        expect(shown(now())).toEqual(['three', 'sample words', 'shown', 'for three', 1]);
     });
 
     it('leaves the answer ready to edit, with nothing used, when the reply fails while the tutor is away', async () => {
@@ -162,6 +198,25 @@ describe('useLessonSession: work kept by lesson', () => {
         expect(shown(now())).toEqual(['four', 'about four', 'idle', null, 0]);
     });
 
+    it('shows feedback in a finished lesson only on the answer it was about', async () => {
+        const finish = async (revised) => {
+            const { now, run, reply } = setUp();
+            await run('openLesson', 'partway');
+            await run('handleGetFeedback', 'sample words');
+            await reply(0, 'for three');
+            await run('handleSubmitRating', { rating: 'helpful' });
+            await run('handleRevise');
+            await run('handleAnswerChange', revised);
+            await run('handleNext');
+            await run('handleNext');
+            await run('handleNext');
+            await run('openLesson', 'partway');
+            return shown(now()).slice(1, 4);
+        };
+        expect(await finish('other words')).toEqual(['other words', 'idle', null]);
+        expect(await finish('sample words')).toEqual(['sample words', 'idle', 'for three']);
+    });
+
     it('shows its content’s sample answer and feedback for a lesson finished before this visit', async () => {
         const { now, run } = setUp({ lessons: [{ id: 'partway', status: 'done' }] });
         await run('openLesson', 'partway');
@@ -204,7 +259,7 @@ describe('useLessonSession: sections past the tutor’s answers', () => {
         await run('openLesson', 'partway');
         const off = () => now().sectionsList.filter((s) => s.disabled).map((s) => s.id);
         expect(off()).toEqual(['four', 'five']);
-        expect(now().sectionsList[3].disabledText).toBe('Answer the steps before it first.');
+        expect(now().sectionsList[3].disabledText).toBe('Finish the earlier steps first.');
         await run('handleOpenSection', 'five');
         expect(now().activeSectionId).toBe('three');
         await run('handleNext');
@@ -221,6 +276,17 @@ describe('useLessonSession: sections past the tutor’s answers', () => {
 });
 
 describe('useLessonSession: a save that fails', () => {
+    it('is forgotten once the lesson is finished', async () => {
+        const { now, run } = setUp({ saveOutcome: 'failure' });
+        await run('openLesson', 'partway');
+        await run('handleSaveAndExit');
+        expect(now().saved).toBe(false);
+        await run('handleNext');
+        await run('handleNext');
+        await run('handleNext');
+        expect([now().saved, now().saveFailed]).toEqual([true, false]);
+    });
+
     it('is told again each time, and Saved comes back only once a save works', async () => {
         const seen = [];
         const { result, rerender } = renderHook(({ saveOutcome }) => {

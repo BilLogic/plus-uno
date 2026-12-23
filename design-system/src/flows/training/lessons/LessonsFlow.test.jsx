@@ -28,6 +28,8 @@ import lessonsMeta, {
     TestLeaveWhileAiReads,
     TestSectionsPastAnswersAreOff,
     TestSaveFailsTwice,
+    TestResumeEndsTheWait,
+    TestRevisedAnswerDropsOldFeedback,
 } from '@/screens/training/lessons/Lessons.stories.jsx';
 
 const composed = composeStories({
@@ -43,6 +45,8 @@ const composed = composeStories({
     TestLeaveWhileAiReads,
     TestSectionsPastAnswersAreOff,
     TestSaveFailsTwice,
+    TestResumeEndsTheWait,
+    TestRevisedAnswerDropsOldFeedback,
 });
 
 afterEach(() => {

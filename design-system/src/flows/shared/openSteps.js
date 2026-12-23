@@ -1,5 +1,5 @@
 /** Why a step past the person's answers is off: the words the Frame's multi-step task shows. */
-export const STEP_OFF_TEXT = 'Answer the steps before it first.';
+export const STEP_OFF_TEXT = 'Finish the earlier steps first.';
 
 /**
  * Which steps of a multi-step task are open, by id: every step up to the one

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { STEP_OFF_TEXT, openStepIds } from '../../shared/openSteps.js';
-import useToldAgain from '../../shared/useToldAgain.js';
+import { useToldAgain } from '../../shared/useToldAgain.js';
 
-/** A question nobody has answered yet. */
-const UNANSWERED = { answer: '', feedbackStatus: 'idle', feedback: null, feedbackUsed: 0, rating: null };
+/** A question nobody has answered yet. `feedbackOn` is the answer its feedback was about. */
+const UNANSWERED = { answer: '', feedbackStatus: 'idle', feedback: null, feedbackOn: null, feedbackUsed: 0, rating: null };
 
 /** A lesson's sections with the ones past the tutor's answers off, each saying why; `placeId` is the section they are on. */
 export const sectionsWithOff = (sections, placeId) => {
@@ -29,12 +29,18 @@ const finishedBefore = (content, sampleAnswer) => {
         answer: sampleAnswer,
         feedbackStatus: 'rated',
         feedback: content.doneFeedback || null,
+        feedbackOn: sampleAnswer,
         rating: content.doneRating || null,
         feedbackUsed: 1,
     };
     const sections = content.lesson.sections || [];
     return { ...newWork(content, sampleAnswer), questions: Object.fromEntries(sections.map(({ id }) => [id, sample])) };
 };
+
+/** A lesson's questions with no request to AI left waiting: the answer is the tutor's to edit again. */
+const withoutWaits = (questions) => Object.fromEntries(Object.entries(questions).map(([id, question]) => (
+    [id, question.feedbackStatus === 'reading' ? { ...question, feedbackStatus: 'idle' } : question]
+)));
 
 /** A lesson as the lists show it once some of its sections are done: the percent, and the time left from its length. */
 const withProgress = (lesson, sections, source) => {
@@ -57,7 +63,9 @@ const withProgress = (lesson, sections, source) => {
  * is kept by lesson for as long as the hook is mounted, or until
  * `resetSession`: leaving a lesson keeps it and opening it again brings it
  * back. A reply from `getFeedback` lands on the question it was asked for,
- * wherever the tutor is by then.
+ * wherever the tutor is by then. Opening the lesson again ends any wait still
+ * going, with nothing used, so a reply that never comes locks nothing; one that
+ * comes after that is dropped.
  */
 export function useLessonSession({
     lessons = [],
@@ -105,8 +113,8 @@ export function useLessonSession({
     // Each lesson's work, by lesson id.
     const [works, setWorks] = useState({});
 
-    // The latest request of each question, so an older reply, or one from before a reset, changes nothing.
-    const requestsRef = useRef(new Map());
+    // The latest request of each question, by lesson then question, so an older reply, or one no longer waited for, changes nothing.
+    const requestsRef = useRef({});
 
     const content = lessonContent?.[activeLessonId];
     const work = works[activeLessonId] ?? (content?.lesson ? newWork(content, defaultAnswer || '') : null);
@@ -136,9 +144,10 @@ export function useLessonSession({
         setIsReadOnly(readOnly);
         setActiveLessonId(lessonId);
         setJustCompleted(false);
+        requestsRef.current[lessonId] = {};
         setWorks((all) => {
-            const kept = all[lessonId];
-            if (!readOnly) return kept ? all : { ...all, [lessonId]: newWork(opened, defaultAnswer || '') };
+            const kept = all[lessonId] && { ...all[lessonId], questions: withoutWaits(all[lessonId].questions) };
+            if (!readOnly) return { ...all, [lessonId]: kept ?? newWork(opened, defaultAnswer || '') };
             const finished = kept ?? finishedBefore(opened, defaultAnswer || '');
             return {
                 ...all,
@@ -165,10 +174,9 @@ export function useLessonSession({
             return;
         }
 
-        const question = `${lessonId}/${sectionId}`;
-        const request = Symbol(question);
-        requestsRef.current.set(question, request);
-        const isLatest = () => requestsRef.current.get(question) === request;
+        const request = Symbol(sectionId);
+        requestsRef.current[lessonId] = { ...requestsRef.current[lessonId], [sectionId]: request };
+        const isLatest = () => requestsRef.current[lessonId]?.[sectionId] === request;
 
         changeQuestion(lessonId, sectionId, () => ({ feedbackStatus: 'reading' }));
 
@@ -177,6 +185,7 @@ export function useLessonSession({
             if (!isLatest()) return;
             changeQuestion(lessonId, sectionId, ({ feedbackUsed }) => ({
                 feedback: result,
+                feedbackOn: currentAns,
                 feedbackStatus: 'shown',
                 feedbackUsed: feedbackUsed + 1,
             }));
@@ -211,6 +220,7 @@ export function useLessonSession({
                     : l
             )));
             setAssignedList((prev) => prev.filter((a) => a.id !== activeLessonId));
+            changeWork(activeLessonId, () => ({ failedSaves: 0 }));
             setJustCompleted(true);
             onDone?.(activeLessonId);
             return;
@@ -262,11 +272,11 @@ export function useLessonSession({
     const currentQuestion = content?.questions?.[activeSectionId] ?? null;
 
     const current = work?.questions[activeSectionId] ?? UNANSWERED;
-    // A finished lesson has no feedback to wait for or ask again, so a question that got none shows only its answer.
-    const hasNoFeedback = isReadOnly && !current.feedback && current.feedbackStatus !== 'reading';
+    // A finished lesson shows feedback only on the answer it was about; without any, a question shows only its answer.
+    const feedback = isReadOnly && current.feedbackOn !== current.answer ? null : current.feedback;
 
     const resetSession = () => {
-        requestsRef.current.clear();
+        requestsRef.current = {};
         setLessonsList(lessons);
         setAssignedList(assigned);
         setActiveLessonId(initialActiveLessonId);
@@ -290,8 +300,8 @@ export function useLessonSession({
         currentLesson,
         currentQuestion,
         currentAnswer: current.answer,
-        currentFeedbackStatus: hasNoFeedback ? 'idle' : current.feedbackStatus,
-        currentFeedback: current.feedback,
+        currentFeedbackStatus: isReadOnly && !feedback ? 'idle' : current.feedbackStatus,
+        currentFeedback: feedback,
         currentFeedbackUsed: current.feedbackUsed,
         currentRating: current.rating,
         openLesson,

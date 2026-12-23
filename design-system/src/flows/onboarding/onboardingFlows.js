@@ -353,7 +353,7 @@ export const FINISH_MY_ONBOARDING_MODULES = {
         },
         {
             number: 3,
-            text: 'Read each section and choose Next; the Sidebar ticks each one passed and keeps it open to go back to; steps past your answers are off. Content that depends on the tutor\'s profile shows only the version that fits.',
+            text: 'Read each section and choose Next; the Sidebar ticks each one passed and keeps it open to go back to; steps past your answers are off. If Save and exit fails, a warning says so and you stay on the module; if it fails again, the message is announced again. Content that depends on the tutor\'s profile shows only the version that fits.',
             screen: 'Training/Onboarding/Detail',
             state: 'BeforeStudentsJoin',
             parts: [],

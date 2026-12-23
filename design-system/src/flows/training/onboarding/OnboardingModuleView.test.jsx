@@ -47,7 +47,7 @@ describe('Training › module steps', () => {
         expect(off(ids, 'before-you-start')).toEqual(['later']);
         const text = (id) => rows(steps, [], 'before-you-start').find((row) => row.id === id).disabledText;
         expect(text('before-you-start')).toBeUndefined();
-        expect(text('reflect')).toBe('Answer the steps before it first.');
+        expect(text('reflect')).toBe('Finish the earlier steps first.');
         expect(text('later')).toBe('Opens after the reading');
     });
 

@@ -89,6 +89,9 @@ const AiFeedbackCard = ({
 
     const ratingValue = (typeof rating === 'object' ? rating?.rating : rating) || undefined;
 
+    // A finished lesson whose feedback was never rated ends with the feedback.
+    const showsRating = !readOnly || Boolean(ratingValue);
+
     const handleFeedback = ({ rating: nextRating, comment }) => {
         if (!nextRating) {
             return;
@@ -226,15 +229,15 @@ const AiFeedbackCard = ({
                 </div>
             )}
 
-            {readOnly && !ratingValue ? null : (
+            {showsRating ? (
                 <div
                     style={{
                         borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
                     }}
                 />
-            )}
+            ) : null}
 
-            {readOnly && !ratingValue ? null : readOnly ? (
+            {showsRating && readOnly ? (
                 <div
                     style={{
                         display: 'flex',
@@ -248,13 +251,15 @@ const AiFeedbackCard = ({
                     <Icon name="check" size={16} color="success" />
                     <span>{`Rating submitted: ${RATING_LABELS[ratingValue] || ratingValue}`}</span>
                 </div>
-            ) : (
+            ) : null}
+
+            {!readOnly ? (
                 <FeedbackRating
                     label="Rate this feedback"
                     value={ratingValue}
                     onFeedback={handleFeedback}
                 />
-            )}
+            ) : null}
         </article>
     );
 };

@@ -675,7 +675,7 @@ export const TAKE_A_LESSON = {
         },
         {
             number: 3,
-            text: 'While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled. You can leave the question: the feedback is there when you come back.',
+            text: 'While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled. You can go to another section: the feedback is there when you come back. If you leave the lesson and open it again before the feedback comes, your answer is ready to edit and nothing was used.',
             screen: 'Training/Lessons/Detail',
             state: 'ReadingTheAnswer',
             parts: [],
@@ -786,7 +786,7 @@ export const REVIEW_A_LESSON_I_FINISHED = {
         },
         {
             number: 2,
-            text: 'Read sections, scenario, your own answer as text, and any AI feedback you got with its submitted rating in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).',
+            text: 'Read sections, scenario, your own answer as text, and the AI feedback you got on that answer, with its rating if you sent one, in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).',
             screen: 'Training/Lessons/Detail',
             state: 'DoneLessonReopened',
             parts: [],

@@ -18677,6 +18677,7 @@
         "--ds-motion-spatial-fast",
         "--ds-motion-spatial-fast-duration",
         "--ds-text",
+        "--ds-text-disabled",
         "--ds-text-selected",
         "--ds-text-subtle",
         "--ds-text-subtlest",

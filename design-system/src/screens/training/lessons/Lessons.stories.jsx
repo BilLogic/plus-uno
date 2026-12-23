@@ -30,6 +30,7 @@ import {
 import {
     DRAWN_ANSWER,
     DRAWN_FEEDBACK_1,
+    DRAWN_QUESTION,
     JOURNEY_LESSON_CONTENT,
 } from '@/flows/training/lessons/lessonFixtures.js';
 
@@ -754,8 +755,31 @@ const TRY_IT = 'Try it: “Why do we even need this?”';
 /** A `getFeedback` whose replies wait until the test sends them, so they can come late and out of order. */
 const heldFeedback = () => {
     const asked = [];
-    const getFeedback = fn((answer) => new Promise((resolve, reject) => { asked.push({ answer, resolve, reject }); }));
+    const getFeedback = fn((answer) => {
+        const request = { answer };
+        request.reply = new Promise((resolve, reject) => { Object.assign(request, { resolve, reject }); });
+        asked.push(request);
+        return request.reply;
+    });
     return { asked, getFeedback };
+};
+
+/** Waits until a reply has arrived and the page has drawn what it changes, so a test can say nothing showed. */
+const settled = async (reply) => {
+    await reply.catch(() => {});
+    await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+};
+
+/** The journey's lesson with a question on the section before the drawn one too, so a reply on the wrong question would show. */
+const TWO_QUESTIONS = {
+    ...JOURNEY_LESSON_CONTENT,
+    'using-motivational-strategies': {
+        ...JOURNEY_LESSON_CONTENT['using-motivational-strategies'],
+        questions: {
+            ...JOURNEY_LESSON_CONTENT['using-motivational-strategies'].questions,
+            'value-and-expectancy': { ...DRAWN_QUESTION, id: 'question-0', sectionMeta: 'Section 2 of 5', sectionTitle: 'Value and expectancy' },
+        },
+    },
 };
 
 const openFromTopCard = async (canvas) => {
@@ -837,7 +861,7 @@ export const TestLeaveWhileAiReads = {
     name: 'Test: leaving while AI reads ends in the feedback',
     tags: TEST,
     parameters: JOURNEY_PARAMETERS,
-    args: { ...JOURNEY_DEFAULT_ARGS, getFeedback: leaveReading.getFeedback },
+    args: { ...JOURNEY_DEFAULT_ARGS, lessonContent: TWO_QUESTIONS, getFeedback: leaveReading.getFeedback },
     render: (args) => <LessonsFlow {...args} />,
     play: async ({ canvasElement }) => {
         const { asked } = leaveReading;
@@ -851,7 +875,9 @@ export const TestLeaveWhileAiReads = {
         await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
         await canvas.findByRole('heading', { level: 2, name: 'Value and expectancy' });
         asked[0].resolve(DRAWN_FEEDBACK_1);
-        await waitFor(() => expect(canvas.queryByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeNull());
+        await settled(asked[0].reply);
+        await expect(canvas.queryByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeNull();
+        await expect(canvas.getByRole('textbox')).toHaveValue('');
         await userEvent.click(canvas.getByRole('button', { name: new RegExp('Why do we even need') }));
         await canvas.findByRole('heading', { level: 2, name: TRY_IT });
         await expect(await canvas.findByText('Feedback 1 of 3')).toBeInTheDocument();
@@ -865,10 +891,73 @@ export const TestLeaveWhileAiReads = {
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
         asked[1].reject(new Error('Service unavailable'));
+        await settled(asked[1].reply);
         await openFromTopCard(canvas);
         await expect(await canvas.findByText('Feedback didn’t come through.')).toBeInTheDocument();
         await expect(canvas.getByRole('textbox')).toHaveValue(MY_ANSWER);
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+    },
+};
+
+const neverAnswers = heldFeedback();
+
+/** A reply that never comes does not lock the question: Resume opens the tutor's answer ready to edit, and a very late reply changes nothing. */
+export const TestResumeEndsTheWait = {
+    name: 'Test: Resume ends a wait for AI, and a late reply does not touch the answer',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS, getFeedback: neverAnswers.getFeedback },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const { asked } = neverAnswers;
+        asked.length = 0;
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await canvas.findByText('Reading your answer…');
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+
+        await openFromTopCard(canvas);
+        await expect(canvas.queryByText('Reading your answer…')).toBeNull();
+        await expect(canvas.getByRole('textbox')).toHaveValue(DRAWN_ANSWER);
+        await expect(canvas.getByText('3 of 3 feedback left')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+
+        await writeAnswer(canvas, MY_ANSWER);
+        asked[0].resolve(DRAWN_FEEDBACK_1);
+        await settled(asked[0].reply);
+        await expect(canvas.queryByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeNull();
+        await expect(canvas.getByRole('textbox')).toHaveValue(MY_ANSWER);
+        await expect(canvas.getByText('3 of 3 feedback left')).toBeInTheDocument();
+    },
+};
+
+/** An answer revised after its feedback, and finished without asking again, reopens without feedback that was about other words. */
+export const TestRevisedAnswerDropsOldFeedback = {
+    name: 'Test: a finished lesson shows feedback only on the answer it was about',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Helpful' }));
+        await userEvent.click(await canvas.findByRole('button', { name: /Revise/ }));
+        await writeAnswer(canvas, MY_ANSWER);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Wrap-up' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+
+        await userEvent.click(canvas.getByRole('button', { name: /Using Motivational Strategies/ }));
+        await canvas.findByRole('heading', { level: 1, name: LESSON });
+        await expect(canvas.getByText(MY_ANSWER)).toBeInTheDocument();
+        await expect(canvas.queryByRole('article', { name: 'AI feedback' })).toBeNull();
+        await expect(canvas.queryByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeNull();
     },
 };
 
