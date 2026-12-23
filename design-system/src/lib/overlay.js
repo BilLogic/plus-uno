@@ -1,6 +1,7 @@
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { isComposing } from '@ui-sdk/core';
+import { useOpenUnlessDisabled } from './disabled';
 
 /**
  * The shared overlay module: owns the portal container, the document-wide
@@ -16,6 +17,8 @@ import { isComposing } from '@ui-sdk/core';
  *   `DropdownMenu` use `useLayer` for placement, bounded docs previews,
  *   Escape coordination (`escapeIsTaken`), and keeping open while a child
  *   listbox is open.
+ * - **A disabled trigger closes what it opened.** `useLayer({ disabled })` closes the layer, keeps
+ *   focus near the trigger if it was there, and leaves it closed when the trigger is enabled again.
  * - **Order is ui-sdk's.** Popups, Modals, the full-screen AI chat and Flags open in the browser's
  *   top layer: the last one opened is on top, and Flags stay above them all. A floating Panel, a
  *   raised Sidebar and an in-place Modal are ui-sdk's `inline`: parts of the page on the
@@ -709,6 +712,8 @@ export function useResolvedElement(value) {
  * movers. Returns `open` for the ui-sdk root (false while it waits for an agent's question), `container`, `contentProps` for the ui-sdk content part, a
  * guarded `onOpenChange`, and `onDismissAttempt` for a root that can be pinned.
  * `takesFocus={false}` is for a layer focus never enters, such as a Tooltip.
+ * `disabled` is the trigger's or the field's own answer from `useDisabled`: it closes an open layer
+ * through `onOpenChange` with the reason `disabled`, so the layer does not come back by itself.
  */
 export function useLayer({
     placement,
@@ -719,13 +724,21 @@ export function useLayer({
     dismissible = true,
     takesFocus = true,
     flip = true,
+    disabled = false,
     open: asksToOpen = false,
     onOpenChange,
 } = {}) {
     const anchorElement = useResolvedElement(anchor);
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const [surfaceNode, setSurfaceNode] = useState(null);
-    const [open, , isHidden] = useHeldOpen(asksToOpen, { owner: fromNode, surface: surfaceNode });
+    const isWanted = useOpenUnlessDisabled({
+        disabled,
+        open: asksToOpen,
+        onClose: () => onOpenChange?.(false, changeDetails('disabled')),
+        control: () => fromNode,
+        holdsFocus: (focused) => isInPopupsOf(surfaceNode, focused),
+    });
+    const [open, , isHidden] = useHeldOpen(isWanted, { owner: fromNode, surface: surfaceNode });
     const gap = useMemo(() => (open ? readScreenGap() : SCREEN_GAP), [open]);
     const ownOffset = useMemo(() => (open ? readPopupOffset() : POPUP_OFFSET), [open]);
     const sideOffset = askedOffset ?? ownOffset;

@@ -14,6 +14,7 @@ import {
     visibleWaterfallRows,
 } from '@ui-sdk/react/waterfall';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { unlessDisabled, useDisabled } from '@/lib/disabled';
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import OptionRow from '@/lib/menu/OptionRow';
@@ -306,6 +307,7 @@ const Waterfall = ({
     ref,
     ...props
 }) => {
+    const [disabled, groupRef] = useDisabled();
     const steps = useMemo(() => toSteps(items, latestEnd(items)), [items]);
     const [uncontrolledExpanded, setUncontrolledExpanded] = useState(defaultExpanded);
     const isExpandedControlled = expanded !== undefined;
@@ -323,16 +325,16 @@ const Waterfall = ({
     // On the outer element, so an agent also reads a trace that is loading or empty.
     return useAgentLayer(
         { name: 'waterfall-steps', state: { trace: label, steps: agentSteps, isLoading } },
-        <div className={clsx('plus-waterfall', className)}>
+        <div ref={groupRef} className={clsx('plus-waterfall', className)}>
             {steps.length > 0 ? (
                 <WaterfallTrace
                     steps={steps}
                     label={label}
                     value={value}
                     defaultValue={defaultValue}
-                    onValueChange={onValueChange}
+                    onValueChange={unlessDisabled(disabled, onValueChange)}
                     expanded={currentExpanded}
-                    onExpandedChange={handleExpandedChange}
+                    onExpandedChange={unlessDisabled(disabled, handleExpandedChange)}
                     isLoading={isLoading}
                     controller={controller}
                     ref={ref}

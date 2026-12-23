@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { Label } from '@ui-sdk/react/label';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
 import DropdownMenu from '@/components/buttons/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
@@ -95,7 +96,7 @@ const RichTextEditor = ({
     defaultValue = '',
     spacing = 'default',
     readOnly = false,
-    disabled = false,
+    disabled: disabledProp = false,
     minHeight,
     toolbarButtons,
     toolbarPreset = 'compact',
@@ -106,11 +107,16 @@ const RichTextEditor = ({
     onBlur,
     ...props
 }) => {
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const fieldId = useFieldId(id);
     const editorId = `${fieldId}-editor`;
     const labelId = label ? `${fieldId}-label` : undefined;
     const editorRef = useRef(null);
     const containerRef = useRef(null);
+    const setContainer = useCallback((node) => {
+        containerRef.current = node;
+        groupRef(node);
+    }, [groupRef]);
     const [toolbarState, setToolbarState] = useState({});
     const [blockFormat, setBlockFormat] = useState('p');
     const [html, setHtml] = useState(() => String((value !== undefined ? value : defaultValue) ?? ''));
@@ -350,7 +356,7 @@ const RichTextEditor = ({
     );
 
     return (
-        <div id={fieldId} ref={containerRef} className={containerClasses} style={style} {...props}>
+        <div id={fieldId} ref={setContainer} className={containerClasses} style={style} {...props}>
             {/*
               * A browser's own label can't reach a `contentEditable` region.
               * ui-sdk's can, so a press on it puts the caret in the editor.

@@ -19,6 +19,7 @@ import {
 } from '@ui-sdk/react/tabs';
 import { animate } from 'motion/react';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
+import { unlessDisabled, useDisabled } from '@/lib/disabled';
 import { markOverflowEnd } from '@/lib/endFade';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
@@ -268,6 +269,11 @@ const Tabs = ({
      * so a bare `plus-tabs--default` can never be read as anything else.
      */
     const rootRef = useRef(null);
+    const [disabled, groupRef] = useDisabled();
+    const setRoot = useCallback((node) => {
+        rootRef.current = node;
+        groupRef(node);
+    }, [groupRef]);
     const listRef = useRef(null);
     const indicatorRef = useRef(null);
     const mountedRef = useRef(false);
@@ -617,13 +623,13 @@ const Tabs = ({
 
     return (
         <SdkTabs
-            ref={rootRef}
+            ref={setRoot}
             id={id}
             value={selectedKey !== undefined && selectedKey !== null ? String(selectedKey) : null}
-            onValueChange={(nextStr, details) => {
+            onValueChange={unlessDisabled(disabled, (nextStr, details) => {
                 const originalKey = nextStr !== null && keyMap.has(nextStr) ? keyMap.get(nextStr) : nextStr;
                 select(originalKey, details);
-            }}
+            })}
             className={rootClasses}
             aria-labelledby={isMenu ? stripLabelledBy : undefined}
             {...rootProps}

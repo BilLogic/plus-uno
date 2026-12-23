@@ -66,6 +66,8 @@ const revealInside = (surface, node) => {
  * press on the field, do not close it. Any other close calls
  * `onClose(reason, event)` with `'escape'` or `'outside'`.
  *
+ * `disabled` is the field's own answer: it closes the popup, and focus stays beside the field.
+ *
  * Pass `controlRef`, the field's own control, and the popup handles focus by
  * ui-sdk's rules, so the field never moves it:
  * - Opening by an agent leaves focus on another control the person is using.
@@ -87,6 +89,7 @@ export default function AnchoredListboxSurface({
     align = 'left',
     onClose,
     controlRef,
+    disabled = false,
     initialFocus,
     surfaceRef,
     preserveFieldFocus = false,
@@ -114,6 +117,7 @@ export default function AnchoredListboxSurface({
     const layer = useLayer({
         placement: PLACEMENTS[align] ?? 'bottom-start',
         anchor: anchorRef ? anchor : undefined,
+        disabled,
         open: Boolean(open && anchorRef),
         onOpenChange: (next, details) => {
             if (next) return;

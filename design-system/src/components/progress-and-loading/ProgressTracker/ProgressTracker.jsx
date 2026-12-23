@@ -6,6 +6,7 @@ import {
     StepperList,
     StepperTrigger,
 } from '@ui-sdk/react/stepper';
+import { unlessDisabled, useDisabled } from '@/lib/disabled';
 import Icon from '../../images-and-icons/Icon';
 import './ProgressTracker.scss';
 
@@ -61,6 +62,7 @@ const ProgressTracker = ({
 }) => {
     const linkRefs = useRef(new Map());
     const followingLink = useRef(false);
+    const [disabled, groupRef] = useDisabled();
 
     const currentId = items.find(isCurrentStep)?.id ?? null;
 
@@ -105,10 +107,11 @@ const ProgressTracker = ({
 
     return (
         <Stepper
+            ref={groupRef}
             linear={false}
             orientation={orientation}
             value={currentId}
-            onValueChange={handleValueChange}
+            onValueChange={unlessDisabled(disabled, handleValueChange)}
             aria-label={label}
             className={[
                 'plus-progress-tracker',

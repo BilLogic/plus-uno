@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu';
+import { useTriggerDisabled } from '@/lib/disabled';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
@@ -15,7 +16,9 @@ import './DropdownMenu.scss';
 /**
  * DropdownMenu: a trigger that opens a list of menu items in a floating
  * popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing
- * to jump to a row, and dismissal (outside press, Escape). The rows are
+ * to jump to a row, and dismissal (outside press, Escape). A trigger that is
+ * disabled or saving, or in a disabled group, does not open it, and closes it
+ * when it is open. The rows are
  * `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and
  * `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.
  */
@@ -44,6 +47,9 @@ const DropdownMenu = ({
     const open = openProp !== undefined ? Boolean(openProp) : uncontrolledOpen;
     const keyboardOpen = useKeyboardOpen(open);
     const [triggerNode, setTriggerNode] = useState(null);
+    // ui-sdk opens on pointer down, which Chrome sends even to a disabled button, so it is told
+    // here whether the trigger can be pressed. How the trigger looks stays its own.
+    const [cannotOpen, setTrigger] = useTriggerDisabled(trigger, setTriggerNode);
 
     const handleOpenChange = (next, details) => {
         onOpenChange?.(next, details);
@@ -58,6 +64,7 @@ const DropdownMenu = ({
         triggerNode,
         flip: shouldFlip,
         open,
+        disabled: cannotOpen,
         onOpenChange: handleOpenChange,
     });
 
@@ -69,17 +76,14 @@ const DropdownMenu = ({
     // the selected fill by class; the trigger reports aria-expanded alone.
     const isComponent = typeof trigger.type !== 'string';
     const fillsByClass = trigger.type === Button;
-    // ui-sdk opens on pointer down, before a disabled or loading button refuses
-    // the click, so it is told here. How the trigger looks stays its own.
-    const { disabled, isLoading: triggerLoading } = trigger.props;
-    const cannotOpen = Boolean(disabled) || (isComponent && Boolean(triggerLoading));
     const drawTrigger = renderTrigger(trigger, {
-        ref: setTriggerNode,
-        disabled,
+        ref: setTrigger,
+        disabled: trigger.props.disabled,
+        'aria-disabled': trigger.props['aria-disabled'],
         // An open menu keeps its trigger drawn as pressed (`plus-state`). A Button has its own open fill.
-        'data-pressed': open && !fillsByClass ? '' : undefined,
-        ...(isComponent && !fillsByClass ? { isSelected: open } : {}),
-        ...(fillsByClass ? { className: clsx(trigger.props.className, open && 'plus-btn--selected') } : {}),
+        'data-pressed': layer.open && !fillsByClass ? '' : undefined,
+        ...(isComponent && !fillsByClass ? { isSelected: layer.open } : {}),
+        ...(fillsByClass ? { className: clsx(trigger.props.className, layer.open && 'plus-btn--selected') } : {}),
     });
 
     return (

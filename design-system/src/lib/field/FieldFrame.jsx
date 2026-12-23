@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Field } from '@ui-sdk/react/field';
 import { Label } from '@ui-sdk/react/label';
+import { FieldsetDisabledProvider, useDisabled } from '@/lib/disabled';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
 // Folder paths, not the `@/components` barrel: the barrel loads TextField, PromptInput and the rest,
@@ -229,16 +230,12 @@ FieldCaption.propTypes = {
     maxLength: PropTypes.number,
 };
 
-// Whether a Fieldset around this field is disabled, so the field can draw its
-// label in the disabled color. The controls themselves hear it from ui-sdk.
-const FieldsetDisabledContext = createContext(false);
-export const FieldsetDisabledProvider = FieldsetDisabledContext.Provider;
-export const useFieldsetDisabled = () => useContext(FieldsetDisabledContext);
-
 /**
  * FieldFrame — label, field and caption stacked. Disabled is a change of
  * color, not a fade: the box takes its own disabled colors, and the stack turns
- * the label around it `text.disabled`; the caption keeps full contrast.
+ * the label around it `text.disabled`; the caption keeps full contrast. It is
+ * disabled by its own prop or by the group around it, and tells what is inside
+ * it, a tag or a popup's content, through the same answer (`useDisabled`).
  *
  * The non-chrome half of the field split (A7): it wraps ui-sdk's `Field`
  * for `data-invalid`/`data-disabled` and control wiring (`useFieldControl`).
@@ -253,10 +250,14 @@ export const FieldFrame = ({
     onClick,
     className = '',
     style,
+    ref,
     children,
 }) => {
-    const fieldsetDisabled = useFieldsetDisabled();
-    const isDisabled = disabled || fieldsetDisabled;
+    const [isDisabled, groupRef] = useDisabled(disabled);
+    const setRoot = useCallback((node) => {
+        groupRef(node);
+        ref?.(node);
+    }, [groupRef, ref]);
 
     return (
         <Field
@@ -264,6 +265,7 @@ export const FieldFrame = ({
             invalid={invalid}
             render={(
                 <div
+                    ref={setRoot}
                     className={`plus-field-stack${isDisabled ? ' plus-field-stack--disabled' : ''} ${className}`.trim()}
                     style={style}
                     onClick={onClick}
@@ -272,7 +274,7 @@ export const FieldFrame = ({
                 />
             )}
         >
-            {children}
+            <FieldsetDisabledProvider value={isDisabled}>{children}</FieldsetDisabledProvider>
         </Field>
     );
 };
@@ -288,6 +290,8 @@ FieldFrame.propTypes = {
     onClick: PropTypes.func,
     className: PropTypes.string,
     style: PropTypes.object,
+    /** A host that reads `useDisabled` itself passes the ref it returns. */
+    ref: PropTypes.func,
     children: PropTypes.node,
 };
 

@@ -6,6 +6,7 @@ import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
+import { useDisabled } from '@/lib/disabled';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
@@ -275,7 +276,9 @@ const DynamicTable = ({
 
     const bodyState = deriveState(state, isLoading, rows.length);
 
+    const [disabled, groupRef] = useDisabled();
     const handle = usePrimitive(dynamicTable, {
+        disabled,
         selectable: isSelectable,
         rowKeys: visibleKeys.map(String),
         selected: selected.map(String),
@@ -565,7 +568,7 @@ const DynamicTable = ({
         );
     };
 
-    const table = usePart(handle, 'root', {}, { render: renderTable });
+    const table = usePart(handle, 'root', {}, { render: renderTable, ref: groupRef });
 
     return (
         <div

@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, useRef, useState } from 'react';
 import { definePrimitive } from '@ui-sdk/core';
-import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import { useDisabled } from './disabled';
 
 /** The layer around an AgentControl. */
 const LayerContext = createContext(null);
@@ -14,7 +15,10 @@ const LayerContext = createContext(null);
  * - `name`, the state keys and the action names stay the same for the
  *   component's life. Values, and what an action does, may change on any
  *   render: pass `null` for a state with no value, never leave its key out.
- * - `state.disabled` or `state.readOnly` takes the actions away.
+ * - `state.disabled` or `state.readOnly` takes the actions away, and so does a
+ *   disabled group around the component (`useDisabled`): the snapshot then says
+ *   `disabled: true`, and a step is refused with that reason. A component passes
+ *   its own `disabled` and never asks about the group for this.
  * - An agent finds the component by its accessible name. An element with no name
  *   of its own, such as a span, or whose name also holds a count, puts the words
  *   an agent asks for in an `AgentLabel`.
@@ -36,6 +40,7 @@ const LayerContext = createContext(null);
  * @returns {import('react').ReactElement}
  */
 export const useAgentLayer = ({ name, state = {}, actions = {} }, element, props = {}) => {
+    const [disabled, groupRef] = useDisabled(state.disabled);
     const latest = useRef(actions);
     latest.current = actions;
 
@@ -45,7 +50,7 @@ export const useAgentLayer = ({ name, state = {}, actions = {} }, element, props
             name,
             state: (options) => ({ ...options.state }),
             sync: (options) => options.state,
-            controlled: Object.keys(state),
+            controlled: [...new Set([...Object.keys(state), 'disabled'])],
             api: () => Object.fromEntries(names.map((key) => [key, (...args) => latest.current[key]?.(...args)])),
             slots: (slot) => ({
                 root: slot({}),
@@ -56,8 +61,8 @@ export const useAgentLayer = ({ name, state = {}, actions = {} }, element, props
         });
     });
 
-    const handle = usePrimitive(primitive, { state });
-    const root = usePart(handle, 'root', {}, { ...props, render: element });
+    const handle = usePrimitive(primitive, { state: { ...state, disabled } });
+    const root = usePart(handle, 'root', {}, { ...mergeProps(props, { ref: groupRef }), render: element });
     return createElement(LayerContext.Provider, { value: handle }, root);
 };
 

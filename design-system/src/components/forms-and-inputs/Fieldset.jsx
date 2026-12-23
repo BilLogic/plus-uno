@@ -2,7 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { FieldSet, FieldLegend } from '@ui-sdk/react/field';
 import useFieldId from './useFieldId';
-import { LabelMarker, FieldsetDisabledProvider, useFieldsetDisabled } from '@/lib/field';
+import { LabelMarker } from '@/lib/field';
+import { FieldsetDisabledProvider, useDisabled } from '@/lib/disabled';
 import './Fieldset.scss';
 
 /**
@@ -27,8 +28,7 @@ const Fieldset = ({
     ...props
 }) => {
 
-    const fieldsetDisabled = useFieldsetDisabled();
-    const isDisabled = disabled || fieldsetDisabled;
+    const [isDisabled] = useDisabled(disabled);
     const fieldId = useFieldId(id);
     const errorId = error ? `${fieldId}-error` : undefined;
 

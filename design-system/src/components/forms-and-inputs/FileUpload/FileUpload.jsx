@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
+import { mergeProps } from '@ui-sdk/react/primitive';
 import {
     createFileInputController,
     FileInput,
@@ -45,7 +47,7 @@ const FileUpload = ({
     maxFiles,
     maxSize,
     minSize,
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     validation = 'none',
     validationMessage,
@@ -62,6 +64,7 @@ const FileUpload = ({
     'aria-describedby': describedBy,
     ...props
 }) => {
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const [isFocused, setIsFocused] = useState(false);
     const [refusal, setRefusal] = useState(null);
     const wrongDrop = useWrongFileDrop();
@@ -284,7 +287,7 @@ const FileUpload = ({
                 onValueChange={handleValueChange}
                 onReject={handleReject}
                 announcement={(change) => (readOnly || wrongDrop.ignores(change.reason, change.rejected) ? null : announceFiles(change, rules))}
-                {...props}
+                {...mergeProps(props, { ref: groupRef })}
                 className={`plus-file-upload-wrapper ${className}`.trim()}
             >
                 {(label || batchStatus) && (

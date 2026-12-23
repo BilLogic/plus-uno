@@ -41,7 +41,7 @@ const sameControl = (item, path) => {
 };
 
 /** Lets a box that is no tab stop take focus once, until focus leaves it. */
-const borrowFocus = (el) => {
+export const borrowFocus = (el) => {
     if (!el || canFocus(el)) return el;
     el.setAttribute('tabindex', '-1');
     const onBlur = () => {

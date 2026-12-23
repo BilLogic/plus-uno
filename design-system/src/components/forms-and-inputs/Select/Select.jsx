@@ -4,6 +4,7 @@ import { announce, isComposing } from '@ui-sdk/core';
 import { Combobox, ComboboxClear, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Select as SdkSelect, SelectClear, SelectTrigger } from '@ui-sdk/react/select';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
+import { useDisabled } from '@/lib/disabled';
 import { useLayer } from '@/lib/overlay';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
@@ -111,7 +112,7 @@ const Select = ({
 
     /* ---------- dependent field ---------- */
     const waiting = Boolean(dependsOn) && isEmpty(dependsOn.value);
-    const disabled = disabledProp || waiting;
+    const [disabled, groupRef] = useDisabled(disabledProp || waiting);
     const live = !disabled && !readOnly;
 
     /* ---------- value, staged for `commitOnClose` ---------- */
@@ -197,7 +198,8 @@ const Select = ({
     const layer = useLayer({
         placement: 'bottom-start',
         anchor: fieldEl,
-        open: shown,
+        disabled: !live,
+        open: isOpen,
         onOpenChange: setOpen,
     });
     const handleOpenChange = (next, details) => {
@@ -640,7 +642,7 @@ const Select = ({
 
     // A field waiting on its parent fades only its box: the caption saying why stays readable.
     return (
-        <FieldFrame disabled={disabledProp} invalid={tone === 'invalid'} className={wrapperClasses} style={style}>
+        <FieldFrame ref={groupRef} disabled={disabledProp} invalid={tone === 'invalid'} className={wrapperClasses} style={style}>
             {label && (
                 <FieldLabel id={labelId} htmlFor={labelTarget ?? fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}

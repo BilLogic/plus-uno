@@ -2,6 +2,7 @@ import { AnimatePresence, HeightRow } from '@/lib/heightMotion';
 import React, { useCallback, useState } from 'react';
 import PropTypes from 'prop-types';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import { useDisabled } from '@/lib/disabled';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import HeadCell from '../Table/HeadCell';
 import { treeTable } from './treeTableBehavior';
@@ -144,7 +145,9 @@ const TreeTable = ({
             .forEach((row) => load(row.item));
     };
 
+    const [disabled, groupRef] = useDisabled();
     const handle = usePrimitive(treeTable, {
+        disabled,
         expanded: expanded.map(String),
         onExpandedChange: onExpandedRequest,
         rows: treeRows.map((row) => ({
@@ -293,7 +296,7 @@ const TreeTable = ({
         );
     };
 
-    const table = usePart(handle, 'root', {}, { render: renderTable });
+    const table = usePart(handle, 'root', {}, { render: renderTable, ref: groupRef });
 
     return (
         <div className={classes('plus-tree-table', className)} data-testid={testId} {...props}>
