@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
-import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
+import { coveredShare, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 
 import ProgressIndicator, {
     PROGRESS_INDICATOR_APPEARANCES,
@@ -158,32 +160,66 @@ SizeTokens.play = async ({ canvasElement }) => {
 
 /* ------------------------------------------------------------------ timed */
 
-const fillScale = (dot) => {
-    const fill = dot.querySelector('.plus-progress-indicator__fill');
-    return fill ? new DOMMatrixReadOnly(getComputedStyle(fill).transform).a : 0;
-};
+const fillOf = (dot) => dot.querySelector('.plus-progress-indicator__fill');
+const filled = (dot) => coveredShare(dot, fillOf(dot));
 
-/** With `progress`, the current pill draws a bar filled to that fraction; the other dots stay dots. */
-export const Timed = () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+const TimedBars = ({ dir }) => (
+    <div dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
         <ProgressIndicator values={VALUES} selectedIndex={1} progress={0} label="Start" />
         <ProgressIndicator values={VALUES} selectedIndex={1} progress={0.5} label="Half" />
         <ProgressIndicator values={VALUES} selectedIndex={1} progress={1} label="Full" />
     </div>
 );
+const timedPill = (canvasElement, name) => canvasElement.querySelector(`[aria-label="${name}"] .plus-progress-indicator__dot--selected`);
+
+// Part way through, the fill is as long as the bar and moved along it. Stretched instead, its round end would flatten.
+const expectRoundEnd = async (pill) => {
+    await expect(fillOf(pill).getBoundingClientRect().width, 'the fill keeps its shape').toBeCloseTo(pill.getBoundingClientRect().width, 1);
+};
+
+/** With `progress`, the current pill draws a bar filled to that fraction; the other dots stay dots. */
+export const Timed = () => <TimedBars />;
 Timed.play = async ({ canvasElement }) => {
-    const current = (name) => canvasElement.querySelector(`[aria-label="${name}"] .plus-progress-indicator__dot--selected`);
+    const current = (name) => timedPill(canvasElement, name);
     const other = canvasElement.querySelector('[aria-label="Half"] .plus-progress-indicator__dot');
     // Probes are read outside waitFor: a probe adds an element, which would wake waitFor again.
     const bar = tokenLength(canvasElement, '--control-md');
     await waitFor(() => expect(current('Half').getBoundingClientRect().width).toBe(bar));
     await expect(other.getBoundingClientRect().width).toBe(tokenLength(canvasElement, '--progress-indicator-dot-size-8'));
-    await expect(getComputedStyle(current('Half')).backgroundColor, 'track').toBe(tokenColor(canvasElement, '--ds-border-bold'));
-    const fill = current('Half').querySelector('.plus-progress-indicator__fill');
-    await expect(getComputedStyle(fill).backgroundColor, 'fill').toBe(tokenColor(canvasElement, '--ds-background-brand-bold'));
-    await expect(fillScale(current('Start'))).toBe(0);
-    await expect(fillScale(current('Half'))).toBeCloseTo(0.5);
-    await expect(fillScale(current('Full'))).toBe(1);
+    await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        await expect(getComputedStyle(current('Half')).backgroundColor, `track, ${mode}`).toBe(token('--ds-background-neutral-hovered'));
+        await expect(getComputedStyle(fillOf(current('Half'))).backgroundColor, `fill, ${mode}`).toBe(token('--ds-background-brand-bold'));
+    });
+    await expect(filled(current('Start'))).toBe(0);
+    await expect(filled(current('Half'))).toBeCloseTo(0.5);
+    await expect(filled(current('Full'))).toBe(1);
+    await expectRoundEnd(current('Half'));
+};
+
+/** Right to left, the fill slides in from the right. */
+export const TimedRightToLeft = () => <TimedBars dir="rtl" />;
+TimedRightToLeft.play = async ({ canvasElement }) => {
+    const half = timedPill(canvasElement, 'Half');
+    await waitFor(() => expect(half.getBoundingClientRect().width).toBe(tokenLength(canvasElement, '--control-md')));
+    await expect(filled(timedPill(canvasElement, 'Start'))).toBe(0);
+    await expect(filled(half)).toBeCloseTo(0.5);
+    await expect(filled(timedPill(canvasElement, 'Full'))).toBe(1);
+    await expect(fillOf(half).getBoundingClientRect().left, 'the left half is still track').toBeGreaterThan(half.getBoundingClientRect().left);
+    await expectRoundEnd(half);
+};
+
+/** Under reduced motion the bar never moves: it shows full, in either direction. */
+export const TimedReducedMotion = () => (
+    <>
+        <TimedBars />
+        <TimedBars dir="rtl" />
+    </>
+);
+TimedReducedMotion.beforeEach = ({ canvasElement }) => () => restoreMotionRules(canvasElement.ownerDocument);
+TimedReducedMotion.play = async ({ canvasElement }) => {
+    const pills = [...canvasElement.querySelectorAll('.plus-progress-indicator__dot--selected')];
+    await reduceMotionFor(fillOf(pills[0]));
+    for (const pill of pills) await expect(filled(pill)).toBe(1);
 };
 
 /** A clock drives `progress`: the bar fills over the step's time, then the next dot takes it. Here each step lasts two seconds, once through. */
@@ -209,7 +245,7 @@ export const Clock = () => {
 };
 Clock.play = async ({ canvasElement }) => {
     const current = () => canvasElement.querySelector('.plus-progress-indicator__dot--selected');
-    await waitFor(() => expect(fillScale(current())).toBeGreaterThan(0.1), { timeout: 3000 });
+    await waitFor(() => expect(filled(current())).toBeGreaterThan(0.1), { timeout: 3000 });
 };
 
 /** Interactive and timed together, as in a carousel: every dot is a button with a target of at least 24. */

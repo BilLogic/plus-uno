@@ -4,6 +4,9 @@ import { expect, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import ProgressBar, { PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from './ProgressBar';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
+import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
+import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 
 export default {
     title: 'Components/Progress and loading/Progress bar',
@@ -54,6 +57,12 @@ export const Appearances = () => (
 
 /** One story per `appearance` value. */
 export const Default = () => <ProgressBar value={60} appearance="default" />;
+Default.play = async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole('progressbar');
+    await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        await expect(getComputedStyle(bar).backgroundColor, `track, ${mode}`).toBe(token('--ds-background-neutral-hovered'));
+    });
+};
 
 export const Success = () => <ProgressBar value={100} appearance="success" />;
 
@@ -62,6 +71,14 @@ export const Inverse = () => (
         <ProgressBar value={60} appearance="inverse" />
     </Ground>
 );
+Inverse.play = async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole('progressbar');
+    const fill = bar.querySelector('.plus-progressbar-fill');
+    await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        const track = paintedOver(getComputedStyle(bar).backgroundColor, token('--ds-background-brand-bold'));
+        await expect(contrastRatio(getComputedStyle(fill).backgroundColor, track), `fill against track, ${mode}`).toBeGreaterThanOrEqual(3);
+    });
+};
 
 /** For a visible percent or description, put the text beside the bar — the bar's own 8px height has no room for it. */
 export const WithACaption = () => (
@@ -78,6 +95,23 @@ Indeterminate.play = async ({ canvasElement }) => {
     await expect(bar.getAttribute('aria-valuenow')).toBeNull();
     await expect(bar.getAttribute('aria-valuemin')).toBe('0');
     await expect(bar.getAttribute('aria-valuemax')).toBe('100');
+};
+
+/** Just started: any value above 0 shows at least a full round end; at 0 the bar is empty. */
+export const JustStarted = () => (
+    <div style={{ ...col, width: '240px' /* demo frame */ }}>
+        {[0, 1, 2, 8].map((value) => <ProgressBar key={value} value={value} ariaLabel={`${value}% uploaded`} />)}
+    </div>
+);
+JustStarted.play = async ({ canvasElement }) => {
+    const height = tokenLength(canvasElement, '--progress-bar-height');
+    const widthAt = (value) => within(canvasElement).getByRole('progressbar', { name: `${value}% uploaded` })
+        .querySelector('.plus-progressbar-fill').getBoundingClientRect().width;
+    await expect(widthAt(0), 'empty at 0').toBe(0);
+    await expect(widthAt(1), 'a full round end at 1%').toBe(height);
+    await expect(widthAt(2), 'a full round end at 2%').toBe(height);
+    await expect(widthAt(8), 'to scale at 8%').toBeCloseTo(240 * 0.08, 1);
+    await expect(within(canvasElement).getByRole('progressbar', { name: '1% uploaded' })).toHaveAttribute('aria-valuenow', '1');
 };
 
 /** Measurement: a reading in a known range, such as minutes tutored out of 60. */

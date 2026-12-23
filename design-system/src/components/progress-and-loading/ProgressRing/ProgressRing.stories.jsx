@@ -57,7 +57,7 @@ export const Default = {
         const fill = ring.querySelector('.plus-progress-ring__fill');
 
         await expect(getComputedStyle(svg).transform).toBe(probe(canvasElement, 'transform', 'rotate(-90deg)'));
-        await expect(getComputedStyle(track).stroke).toBe(probe(canvasElement, 'stroke', 'var(--ds-background-neutral)'));
+        await expect(getComputedStyle(track).stroke).toBe(probe(canvasElement, 'stroke', 'var(--ds-background-neutral-hovered)'));
         await expect(getComputedStyle(fill).stroke).toBe(probe(canvasElement, 'stroke', 'var(--ds-background-brand-bold)'));
         await expect(px(getComputedStyle(fill).strokeWidth)).toBe(tokenLength(canvasElement, '--progress-ring-stroke'));
         await expect(px(getComputedStyle(fill).strokeWidth)).toBe(2);

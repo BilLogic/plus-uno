@@ -162,7 +162,7 @@ current marker shows how much of its time is left.
 1. **Step marker.** One circle per step (`8` or `12` across), on the bold border ground.
 2. **Current marker.** A pill `--control-md` long, on the brand ground (discovery for help, inverse icon for inverted), with `aria-current="step"`. Its shape marks the step, so it does not rely on color alone.
 3. **Group.** The row, named by `label`.
-4. **Bar.** With `progress`, the current pill draws a bar: the bold border ground is the track, and the fill grows from the start edge. Under reduced motion it shows full.
+4. **Bar.** With `progress`, the current pill draws a bar: its ground is the same neutral track as `ProgressBar`, and the fill slides in from the start edge with its end round all the way. Under reduced motion it shows full.
 5. **Target.** A marker that is a button keeps a `--control-sm` target, so the gap between buttons widens to fit it.
 
 ### States
@@ -191,7 +191,7 @@ current marker shows how much of its time is left.
 <tr><td>Current marker</td><td><code>--control-md</code> long; <code>--ds-background-brand-bold</code>, <code>--ds-background-discovery-bold</code>, <code>--ds-icon-inverse</code></td></tr>
 <tr><td>Inverted marker</td><td><code>--ds-background-inverse-subtle</code> and its states</td></tr>
 <tr><td>Size</td><td><code>--progress-indicator-dot-size-8</code>, <code>--progress-indicator-dot-size-12</code></td></tr>
-<tr><td>Bar</td><td>The current pill; track <code>--ds-border-bold</code>, fill the current marker's color</td></tr>
+<tr><td>Bar</td><td>The current pill; track <code>--ds-background-neutral-hovered</code>, <code>--ds-background-inverse-subtle</code> for inverted, fill the current marker's color</td></tr>
 <tr><td>Gap</td><td><code>--inline-md</code>, <code>--inline-sm</code>, <code>--stack-sm</code>; between buttons at least <code>--control-sm</code> less the marker</td></tr>
 <tr><td>Ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td></tr>
 </tbody>

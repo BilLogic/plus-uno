@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
+import { coveredShare } from '@/storybook-docs/lib/style-probes.js';
 import Carousel from './Carousel';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -231,7 +232,7 @@ export const ReducedMotion = {
         await expect(canvas.getByRole('button', { name: 'Previous slide' })).toBeVisible();
         await expect(canvas.getByRole('button', { name: 'Next slide' })).toBeVisible();
         await expect(canvasElement.querySelector('.plus-carousel-ring')).toBeNull();
-        await waitFor(() => expect(fillScale(currentDot(canvasElement))).toBe(1));
+        await waitFor(() => expect(filled(currentDot(canvasElement))).toBe(1));
 
         // Nothing moves on its own, even past several intervals.
         await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -442,11 +443,8 @@ export const ThreeSlidesWrap = {
 
 const dotsOf = (canvasElement) => [...canvasElement.querySelectorAll('.plus-progress-indicator__dot')];
 const currentDot = (canvasElement) => canvasElement.querySelector('.plus-progress-indicator__dot--selected');
-// The fill's horizontal scale, or 0 for a dot with no bar.
-const fillScale = (dot) => {
-    const fill = dot.querySelector('.plus-progress-indicator__fill');
-    return fill ? new DOMMatrixReadOnly(getComputedStyle(fill).transform).a : 0;
-};
+const fillOf = (dot) => dot.querySelector('.plus-progress-indicator__fill');
+const filled = (dot) => coveredShare(dot, fillOf(dot));
 
 /** The current slide's dot is a 32px bar whose fill grows on the ring's clock; the others are 8px dots. */
 export const DotFills = {
@@ -461,10 +459,28 @@ export const DotFills = {
         await expect(dots[1].getBoundingClientRect().width).toBe(8);
 
         await clockPasses(canvasElement, 0.1);
-        await waitFor(() => expect(fillScale(dots[0])).toBeGreaterThan(0.05));
+        await waitFor(() => expect(filled(dots[0])).toBeGreaterThan(0.05));
         // The bar and the ring read the same clock.
-        await expect(Math.abs(fillScale(dots[0]) - ringProgressOf(canvasElement))).toBeLessThan(0.15);
-        await expect(fillScale(dots[1])).toBe(0);
+        await expect(Math.abs(filled(dots[0]) - ringProgressOf(canvasElement))).toBeLessThan(0.15);
+        await expect(filled(dots[1])).toBe(0);
+        // The fill slides along the bar at its own length, so its end stays round.
+        await expect(fillOf(dots[0]).getBoundingClientRect().width).toBeCloseTo(32, 1);
+    },
+};
+
+/** Right to left, the bar fills from the right on the same clock. */
+export const DotFillsRightToLeft = {
+    render: () => <div dir="rtl"><CarouselFrame interval={3000} /></div>,
+    beforeEach: clockReady,
+    play: async ({ canvasElement }) => {
+        const dot = dotsOf(canvasElement)[0];
+        await waitFor(() => expect(dot.getBoundingClientRect().width).toBe(32));
+        await clockPasses(canvasElement, 0.1);
+        const share = filled(dot);
+        await expect(share).toBeGreaterThan(0.05);
+        await expect(share).toBeLessThan(1);
+        await expect(fillOf(dot).getBoundingClientRect().left, 'the left end is still track').toBeGreaterThan(dot.getBoundingClientRect().left);
+        await expect(fillOf(dot).getBoundingClientRect().width).toBeCloseTo(32, 1);
     },
 };
 
@@ -472,7 +488,7 @@ export const DotFills = {
 export const StaticBarFull = {
     render: () => <CarouselFrame autoplay={false} />,
     play: async ({ canvasElement }) => {
-        await waitFor(() => expect(fillScale(currentDot(canvasElement))).toBe(1));
+        await waitFor(() => expect(filled(currentDot(canvasElement))).toBe(1));
     },
 };
 

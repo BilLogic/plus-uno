@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
-import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 
 import ProgressTracker, {
     PROGRESS_TRACKER_ORIENTATIONS,
@@ -69,9 +69,38 @@ Interactive.play = async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.plus-progress-tracker__item--current')).toHaveTextContent('Session reflection');
 };
 
+// Where a box starts, measured from the side reading starts on.
+const startOf = (el) => {
+    const box = el.getBoundingClientRect();
+    return getComputedStyle(el).direction === 'rtl' ? -box.right : box.left;
+};
+
+const expectLabelsInLine = async (canvasElement) => {
+    const labels = [...canvasElement.querySelectorAll('.plus-progress-tracker__label')];
+    for (const label of labels) {
+        await expect(startOf(label), `"${label.textContent}" starts under the first label`).toBeCloseTo(startOf(labels[0]), 1);
+    }
+};
+
 export const Vertical = () => <ProgressTracker items={ITEMS} orientation="vertical" />;
 Vertical.play = async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.plus-progress-tracker--vertical')).toBeInTheDocument();
+    await expectLabelsInLine(canvasElement);
+};
+
+// The clear space on each side of the line after a step, up to the next step.
+const spaceRoundLine = (wrap) => {
+    const line = getComputedStyle(wrap, '::after');
+    const between = startOf(wrap.nextElementSibling) - startOf(wrap) - wrap.getBoundingClientRect().width;
+    return { before: px(line.marginInlineStart), after: px(line.marginInlineEnd) + between };
+};
+const expectEvenLines = async (tracker, space) => {
+    const wraps = [...tracker.querySelectorAll('.plus-progress-tracker__item-wrap')];
+    for (const wrap of wraps.slice(0, -1)) {
+        const { before, after } = spaceRoundLine(wrap);
+        await expect(before, `before the line after "${wrap.textContent.trim()}"`).toBeCloseTo(space, 1);
+        await expect(after, `after the line after "${wrap.textContent.trim()}"`).toBeCloseTo(space, 1);
+    }
 };
 
 export const Spacing = () => (
@@ -81,6 +110,24 @@ export const Spacing = () => (
         <ProgressTracker items={ITEMS} spacing="compact" label="Progress tracker, compact" />
     </div>
 );
+Spacing.play = async ({ canvasElement }) => {
+    const spaces = { spacious: '--stack-lg', default: '--stack-md', compact: '--stack-sm' };
+    for (const [spacing, gap] of Object.entries(spaces)) {
+        await expectEvenLines(canvasElement.querySelector(`.plus-progress-tracker--${spacing}`), tokenLength(canvasElement, gap));
+    }
+};
+
+/** Right to left: the lines sit midway between steps, and the labels line up on the right. */
+export const RightToLeft = () => (
+    <div dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)' }}>
+        <ProgressTracker items={ITEMS} label="Progress tracker, across" />
+        <ProgressTracker items={ITEMS} orientation="vertical" label="Progress tracker, down" />
+    </div>
+);
+RightToLeft.play = async ({ canvasElement }) => {
+    await expectEvenLines(canvasElement.querySelector('.plus-progress-tracker--horizontal'), tokenLength(canvasElement, '--stack-md'));
+    await expectLabelsInLine(canvasElement.querySelector('.plus-progress-tracker--vertical'));
+};
 
 export const Clickable = {
     args: {

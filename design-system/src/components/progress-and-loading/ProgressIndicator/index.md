@@ -10,7 +10,7 @@ Also asked as: dots, carousel dots, step dots, slide marker.
 
 **Source:** `design-system/src/components/progress-and-loading/ProgressIndicator/ProgressIndicator.jsx`
 
-**Stories:** `design-system/src/components/progress-and-loading/ProgressIndicator/ProgressIndicator.stories.jsx` — Default, Interactive, Appearances, Sizes, Spacing, Rest, Hovered, Pressed, Focused, Decorative, SizeTokens, Timed, Clock, TimedInteractive
+**Stories:** `design-system/src/components/progress-and-loading/ProgressIndicator/ProgressIndicator.stories.jsx` — Default, Interactive, Appearances, Sizes, Spacing, Rest, Hovered, Pressed, Focused, Decorative, SizeTokens, Timed, TimedRightToLeft, TimedReducedMotion, Clock, TimedInteractive
 
 **Storybook page:** `design-system/src/components/progress-and-loading/ProgressIndicator/ProgressIndicator.mdx`
 
@@ -97,7 +97,7 @@ Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` �
 1. **Step marker.** One circle per step (`8` or `12` across), on the bold border ground.
 2. **Current marker.** A pill `--control-md` long, on the brand ground (discovery for help, inverse icon for inverted), with `aria-current="step"`. Its shape marks the step, so it does not rely on color alone.
 3. **Group.** The row, named by `label`.
-4. **Bar.** With `progress`, the current pill draws a bar: the bold border ground is the track, and the fill grows from the start edge. Under reduced motion it shows full.
+4. **Bar.** With `progress`, the current pill draws a bar: its ground is the same neutral track as `ProgressBar`, and the fill slides in from the start edge with its end round all the way. Under reduced motion it shows full.
 5. **Target.** A marker that is a button keeps a `--control-sm` target, so the gap between buttons widens to fit it.
 
 ### States
@@ -118,7 +118,7 @@ Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` �
 | Current marker | `--control-md` long; `--ds-background-brand-bold`, `--ds-background-discovery-bold`, `--ds-icon-inverse` |
 | Inverted marker | `--ds-background-inverse-subtle` and its states |
 | Size | `--progress-indicator-dot-size-8`, `--progress-indicator-dot-size-12` |
-| Bar | The current pill; track `--ds-border-bold`, fill the current marker's color |
+| Bar | The current pill; track `--ds-background-neutral-hovered`, `--ds-background-inverse-subtle` for inverted, fill the current marker's color |
 | Gap | `--inline-md`, `--inline-sm`, `--stack-sm`; between buttons at least `--control-sm` less the marker |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
 
@@ -162,7 +162,7 @@ Events: `onSelect`.
 
 ## Tokens touched
 
-`--control-md` · `--control-sm` · `--ds-background-brand-bold` · `--ds-background-discovery-bold` · `--ds-background-inverse-subtle` · `--ds-background-inverse-subtle-hovered` · `--ds-background-inverse-subtle-pressed` · `--ds-border-bold` · `--ds-border-focused` · `--ds-icon` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--focus-ring-width` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--progress-indicator-dot` · `--progress-indicator-dot-size-12` · `--progress-indicator-dot-size-8` · `--progress-indicator-fill` · `--progress-indicator-gap` · `--progress-indicator-progress` · `--progress-indicator-spacing` · `--radius-full`
+`--control-md` · `--control-sm` · `--ds-background-brand-bold` · `--ds-background-discovery-bold` · `--ds-background-inverse-subtle` · `--ds-background-inverse-subtle-hovered` · `--ds-background-inverse-subtle-pressed` · `--ds-background-neutral-hovered` · `--ds-border-bold` · `--ds-border-focused` · `--ds-icon` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--focus-ring-width` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--progress-indicator-dot` · `--progress-indicator-dot-size-12` · `--progress-indicator-dot-size-8` · `--progress-indicator-fill` · `--progress-indicator-fill-empty` · `--progress-indicator-gap` · `--progress-indicator-progress` · `--progress-indicator-spacing` · `--radius-full`
 
 From `design-system/src/components/progress-and-loading/ProgressIndicator/ProgressIndicator.scss`. Override these through the token layer, never with a literal.
 

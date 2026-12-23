@@ -12,8 +12,9 @@
  * lighter than an icon and still 3:1 against the surface.
  *
  * With `progress` the pill draws a bar: its ground turns to the track and the
- * fill grows from the start edge to `--progress-indicator-progress`, which the
- * component writes on the fill. Timed or not, the pill is the same length.
+ * fill slides in from the start edge to `--progress-indicator-progress`, which
+ * the component writes on the fill. It slides at its full length, never
+ * stretched, so its end stays round. Timed or not, the pill is the same length.
  */
 @use '../../../styles/state' as *;
 
@@ -114,10 +115,10 @@ button.plus-progress-indicator__dot--selected {
 }
 
 // --- TIMED ---
-// The current pill draws a bar. Its ground turns to the track (the color of
-// the other dots) and the fill carries the selected color.
+// The current pill draws a bar. Its ground turns to the track (the color of a
+// ProgressBar's track) and the fill carries the selected color.
 .plus-progress-indicator--timed .plus-progress-indicator__dot--selected {
-    background-color: var(--ds-border-bold);
+    background-color: var(--ds-background-neutral-hovered);
     --progress-indicator-fill: var(--ds-background-brand-bold);
 }
 
@@ -142,13 +143,14 @@ button.plus-progress-indicator__dot--selected {
     inset: 0;
     border-radius: inherit;
     background-color: var(--progress-indicator-fill);
-    transform: scaleX(var(--progress-indicator-progress, 1));
-    transform-origin: left center;
+    // Where an empty fill sits: its own length before the start edge. Carousel's clock starts here too.
+    --progress-indicator-fill-empty: -100%;
+    transform: translateX(calc(var(--progress-indicator-fill-empty) * (1 - var(--progress-indicator-progress, 1))));
 }
 
-// Right to left, the fill grows from the right.
+// Right to left, the fill slides in from the right.
 [dir='rtl'] .plus-progress-indicator__fill {
-    transform-origin: right center;
+    --progress-indicator-fill-empty: 100%;
 }
 
 // Under reduced motion the bar never moves: it shows full.
