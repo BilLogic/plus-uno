@@ -3964,6 +3964,13 @@ const keepsThePage = async ({ canvasElement }) => {
         await pressKey('Control+BracketLeft');
         await waitFor(() => expect(p.sidebar(), 'Ctrl+[ closes it').toBeNull());
         await kept('Ctrl+[ to float and close the Sidebar');
+
+        // Widened while it floats, the Sidebar docks and focus goes back to the page.
+        await pressKey('Control+BracketLeft');
+        await waitFor(() => expect(p.toggle, 'focus is in the floating Sidebar').toHaveFocus());
+        await setTestViewport(1440, HEIGHT);
+        await waitFor(() => expect(getComputedStyle(p.sidebar()).position, 'wide, the Sidebar docks').not.toBe('absolute'));
+        await kept('widened with the Sidebar floating');
     });
 };
 

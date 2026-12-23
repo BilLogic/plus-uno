@@ -392,7 +392,12 @@ const Frame = ({
     useEffect(() => {
         const back = layout.sidebar === 'overlay' ? null : pressedFrom.current;
         if (layout.sidebar !== 'overlay') pressedFrom.current = null;
-        if (!refocusToggle.current) return;
+        if (!refocusToggle.current) {
+            // Docking takes a floating Sidebar away with any focus in it.
+            const at = document.activeElement;
+            if (layout.sidebar === 'docked' && canFocus(back) && (at === document.body || raisedRef.current?.contains(at))) back.focus({ preventScroll: true });
+            return;
+        }
         const visible = [back, closeRef.current, toggleRef.current].find(canFocus);
         if (!visible && layout.sidebar === 'overlay') return;
         refocusToggle.current = false;
