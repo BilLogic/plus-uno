@@ -211,17 +211,16 @@ const RichTextEditor = ({
      */
     const takeSelection = () => {
         const editor = editorRef.current;
-        let range = null;
-        if (!ownRange()) {
-            range = lastRange.current;
-            if (!range) {
-                range = document.createRange();
-                range.selectNodeContents(editor);
-                range.collapse(false);
-            }
+        let range = (ownRange() ?? lastRange.current)?.cloneRange();
+        if (!range) {
+            range = document.createRange();
+            range.selectNodeContents(editor);
+            range.collapse(false);
         }
         editor.focus({ preventScroll: true });
-        if (!range) return;
+        // Focus can move the caret. A selection that stayed is left alone, so it keeps its direction.
+        const now = ownRange();
+        if (now && now.compareBoundaryPoints(Range.START_TO_START, range) === 0 && now.compareBoundaryPoints(Range.END_TO_END, range) === 0) return;
         const selection = document.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
