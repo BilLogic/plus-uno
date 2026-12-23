@@ -21,7 +21,7 @@ import './Tooltip.scss';
  * @param {number} [props.delayHide=0] - ms before hide
  * @param {Element} [props.anchor] - where the tip opens, when not over its trigger
  * @param {object} [props.controller] - a controller from ui-sdk's `createTooltipController()`, to open the tip from outside its trigger
- * @param {boolean} [props.toggleable=false] - a toggletip: Tooltip draws a button around `children` that keeps their look, and a press opens and closes the tip
+ * @param {boolean|'in-place'} [props.toggleable=false] - a toggletip: Tooltip draws a button around `children` that keeps their look, and a press opens and closes the tip. `'in-place'` makes `children` the button itself (for clipped text): a pointer press reaches what is around it, and Enter or Space opens the tip
  */
 const Tooltip = ({
     text,
@@ -40,16 +40,29 @@ const Tooltip = ({
     ...outerTriggerProps
 }) => {
     const reduced = useMotionReduced();
+    const inPlace = toggleable === 'in-place';
     // A toggletip's trigger only shows the tip, so Tooltip draws it: a native button around the
     // content, which keeps the content's look, and whose press reaches no row or card around it.
-    const triggerElement = toggleable
+    // In place, the content is the button, so its box and its text never change: a pointer press
+    // goes on to the row or card around it, and only Enter or Space (a click with no `detail`) toggles.
+    const inPlaceProps = {
+        role: 'button',
+        tabIndex: 0,
+        // A row that ignores presses on its controls still opens on this one (TreeTable).
+        'data-toggletip': 'in-place',
+        onClick: (event) => {
+            if (event.detail > 0) event.preventDefault();
+            else event.stopPropagation();
+        },
+    };
+    const triggerElement = toggleable && !inPlace
         ? (
             <button type="button" {...outerTriggerProps} className="plus-tooltip-toggletip" onClick={(event) => event.stopPropagation()}>
                 {children}
             </button>
         )
         : (React.isValidElement(children) ? children : <span>{children}</span>);
-    const triggerProps = toggleable ? {} : outerTriggerProps;
+    const triggerProps = toggleable && !inPlace ? {} : { ...outerTriggerProps, ...(inPlace ? inPlaceProps : null) };
     const disabled = Array.isArray(trigger) ? trigger.length === 0 : !trigger;
 
     const [triggerNode, setTriggerNode] = useState(null);
@@ -107,7 +120,7 @@ const Tooltip = ({
             onOpenChange={layer.onOpenChange}
             onOpenChangeComplete={(next) => { if (!next) setMounted(false); }}
             disabled={disabled}
-            toggleable={toggleable}
+            toggleable={Boolean(toggleable)}
             delay={delayShow}
             closeDelay={delayHide}
             type="description"
@@ -160,8 +173,8 @@ Tooltip.propTypes = {
     delayShow: PropTypes.number,
     /** Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. */
     delayHide: PropTypes.number,
-    /** A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. */
-    toggleable: PropTypes.bool,
+    /** A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. `'in-place'`, which ClippedTooltip uses for clipped text, makes `children` the button itself, so its box never changes: a pointer press reaches the row or card around it, and Enter or Space opens the tip. */
+    toggleable: PropTypes.oneOfType([PropTypes.bool, PropTypes.oneOf(['in-place'])]),
     /** Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`. */
     anchor: PropTypes.object,
     /** A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`. */
