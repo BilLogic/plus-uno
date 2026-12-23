@@ -5,6 +5,7 @@
  * no role names yet, so they sit here, built from the spacing primitives. A
  * circle rounds fully; a square takes a quarter of its size, like Tile.
  */
+@use '../../../styles/icon-glyph' as *;
 @use '../../../styles/state' as *;
 
 $avatar-sizes: (
@@ -77,9 +78,17 @@ $avatar-colors: (
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    user-select: none;
+}
+
+// Long initials are cut at the edge; an icon never is.
+.plus-avatar__initials {
     max-inline-size: 100%;
     overflow: hidden;
-    user-select: none;
+}
+
+.plus-avatar__icon {
+    @include icon-fit;
 }
 
 .plus-avatar .plus-avatar__icon > * {

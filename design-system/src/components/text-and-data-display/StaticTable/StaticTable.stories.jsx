@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
-import { StaticTable, HeadCell } from '@/components';
+import { StaticTable, HeadCell, Icon } from '@/components';
 import { iconClass } from '../../../lib/icon';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable, focusByKeyboard } from '../../_internal/overflowPlays';
 
@@ -169,10 +169,10 @@ export const Cells = {
             ]}
             rows={[
                 [
-                    { content: 'Ava Thompson', emphasis: 'title', secondary: 'Grade 7 · Lincoln Middle', elemBefore: <i className="fa-regular fa-circle-user" aria-hidden="true" /> },
+                    { content: 'Ava Thompson', emphasis: 'title', secondary: 'Grade 7 · Lincoln Middle', elemBefore: <Icon name="circle-user" /> },
                     { content: 'Rescheduled from Oct 22 because of a school assembly', overflow: 'wrap' },
                     { content: '1,240', align: 'number' },
-                    { content: <i className={iconClass('flag')} role="img" aria-label="Flagged" />, align: 'icon' }
+                    { content: <Icon name="flag" label="Flagged" />, align: 'icon' }
                 ],
                 [
                     { content: 'Marcus Lee', emphasis: 'title' },

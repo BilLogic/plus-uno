@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
-import { Button } from '@/components';
+import { Button, Icon } from '@/components';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid, expectReadOnly } from '../_internal/fieldStatePlays';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import TextField from './TextField';
-import { iconClass } from '../../../lib/icon';
 import { LONG_TUTOR, expectNoSilentClip, expectInsideWell, expectReachableByFocus } from '../../_internal/overflowPlays';
 
 export default {
@@ -60,7 +59,7 @@ export default {
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-2xl) var(--inline-2xl)', alignItems: 'flex-start' };
 const px = (value) => Math.round(parseFloat(value));
-const icon = (name) => <i className={iconClass(name)} aria-hidden="true" />;
+const icon = (name) => <Icon name={name} />;
 const fieldWrap = { maxWidth: '400px' /* demo frame */ };
 
 /** Overview: a labeled field with a placeholder and an element after the control. */
@@ -622,7 +621,7 @@ export const FieldReadOnly = {
 export const Overflow = {
     render: () => (
         <div style={{ width: '280px' /* demo frame */ }}>
-            <TextField id="text-field-overflow" label="Tutor name" defaultValue={LONG_TUTOR} elemAfterInput={<i className="fa-solid fa-circle-check" aria-hidden="true" />} />
+            <TextField id="text-field-overflow" label="Tutor name" defaultValue={LONG_TUTOR} elemAfterInput={<Icon name="circle-check" iconStyle="solid" />} />
         </div>
     ),
     play: async ({ canvasElement }) => {

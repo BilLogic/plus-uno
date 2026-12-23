@@ -2,9 +2,8 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 
 import RadioGroup from './RadioGroup';
-import { DatePicker, TextField, RichTextEditor } from '@/components';
+import { DatePicker, TextField, RichTextEditor, Icon } from '@/components';
 import Select from './Select';
-import { iconClass } from '../../lib/icon';
 
 /**
  * Three fields that could not be named.
@@ -93,7 +92,7 @@ EveryFieldCanBeNamed.play = async ({ canvasElement }) => {
  */
 export const HidingTheLabelKeepsTheName = () => (
     <div style={stack}>
-        <TextField id="nf-hidden" label="Search" isLabelHidden elemAfterInput={<i className={iconClass('plus')} aria-hidden="true" />} />
+        <TextField id="nf-hidden" label="Search" isLabelHidden elemAfterInput={<Icon name="plus" />} />
         <RadioGroup name="unlabeled" aria-label="Pick one" options={['One', 'Two']} />
     </div>
 );
