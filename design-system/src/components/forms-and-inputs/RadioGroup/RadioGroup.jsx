@@ -20,9 +20,9 @@ const normalize = (option) => (
  * `RadioGroup`, which carries the `role="radiogroup"`, the keyboard roving
  * tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset
  * only draws the legend and the error, which name and describe the group: it
- * is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends
- * either side (`leadingText`, `trailingText` — see the "Linear scale"
- * story), and shows one error for the group. `disabled` on the group
+ * is no group itself, so neither is read twice. Lays them out stacked or
+ * inline, can put scale ends either side (`leadingText`, `trailingText`: see
+ * the "Linear scale" story), and shows one error for the group. `disabled` on the group
  * overrides every `Radio`'s own.
  *
  * The value is the chosen option's value, or `null`/`undefined` while

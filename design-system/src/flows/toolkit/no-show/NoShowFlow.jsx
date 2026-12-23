@@ -131,9 +131,6 @@ export const NoShowFlowBody = ({
                 onAnswersChange={set}
                 gaps={gaps}
                 showHeader={false}
-                // Focus follows Submit to the first blank field, once it is marked.
-                focus={focusId}
-                onFocused={() => setFocusId(null)}
             />
         </FlowShell>
     );

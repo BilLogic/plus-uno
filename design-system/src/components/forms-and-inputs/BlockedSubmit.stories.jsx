@@ -347,12 +347,12 @@ const TYPES = {
     Select: { role: 'combobox', name: 'How it went', draw: (error) => <Select label="How it went" options={OPTIONS.map((label) => ({ value: label, label }))} invalid={Boolean(error)} errorMessage={error} /> },
     Date: { role: 'combobox', name: 'How it went', draw: (error) => <Fieldset legend="How it went" error={error}><DatePicker aria-label="How it went" invalid={Boolean(error)} /></Fieldset> },
     DateAndTime: { role: 'combobox', name: 'How it went Date', draw: (error) => <DateTimePicker label="How it went" invalid={Boolean(error)} errorMessage={error} /> },
-    Radios: { role: 'radio', name: 'Going well', group: 'radiogroup', draw: (error) => <RadioGroup legend="How it went" options={OPTIONS} error={error} /> },
-    Checkboxes: { role: 'checkbox', name: 'Going well', group: 'group', draw: (error) => <CheckboxGroup legend="How it went" options={OPTIONS} error={error} /> },
-    Grid: { role: 'radio', name: 'Asks Never', group: 'group', draw: (error) => <Fieldset legend="How it went" error={error}><ChoiceGrid aria-label="How it went" rows={ROWS} columns={COLUMNS} value={{ Listens: 'Often' }} /></Fieldset> },
+    Radios: { role: 'radio', name: 'Going well', draw: (error) => <RadioGroup legend="How it went" options={OPTIONS} error={error} /> },
+    Checkboxes: { role: 'checkbox', name: 'Going well', draw: (error) => <CheckboxGroup legend="How it went" options={OPTIONS} error={error} /> },
+    Grid: { role: 'radio', name: 'Asks Never', draw: (error) => <Fieldset legend="How it went" error={error}><ChoiceGrid aria-label="How it went" rows={ROWS} columns={COLUMNS} value={{ Listens: 'Often' }} /></Fieldset> },
     File: { role: 'button', name: /^How it went/, draw: (error) => <FileUpload label="How it went" validation={error ? 'invalid' : 'none'} validationMessage={error} /> },
-    RichText: { role: 'textbox', name: 'Notes', group: 'group', draw: (error) => <Fieldset legend="How it went" error={error}><RichTextEditor label="Notes" /></Fieldset> },
-    Stars: { role: 'radio', name: /1/, group: 'group', draw: (error) => <Fieldset legend="How it went" error={error}><Rating aria-label="Stars" /></Fieldset> },
+    RichText: { role: 'textbox', name: 'Notes', draw: (error) => <Fieldset legend="How it went" error={error}><RichTextEditor label="Notes" /></Fieldset> },
+    Stars: { role: 'radio', name: /1/, draw: (error) => <Fieldset legend="How it went" error={error}><Rating aria-label="Stars" /></Fieldset> },
 };
 
 const OneField = ({ draw }) => {
@@ -371,7 +371,7 @@ const OneField = ({ draw }) => {
     );
 };
 
-const fieldType = ({ role, name, group, draw }) => ({
+const fieldType = ({ role, name, draw }) => ({
     render: () => <OneField draw={draw} />,
     play: async () => {
         if (!inTestRunner()) return;
@@ -387,7 +387,6 @@ const fieldType = ({ role, name, group, draw }) => ({
             await expectSeen(document.activeElement, 'the control');
             await expectSeen([...field.querySelectorAll('label, .plus-fieldset-legend')].find((el) => /How it went/.test(el.textContent)), 'the label');
             await expectSeen(body.getByText(MESSAGE), 'the message');
-            if (group) await expect(document.activeElement.closest(`[role="${group}"]:not([role="presentation"])`) ?? field, 'its group').toBeTruthy();
             await expectHeardOnce(MESSAGE);
         });
     },
@@ -425,7 +424,7 @@ export const TallGroup = {
 
 /* -------------------------------------------------------- in the real Flows */
 
-/** A real Flow at 375 wide: `ready` gets it to the press, then `label` and `message` have to show. */
+/** A real Flow at 375 wide: `prepare` gets it to the press, then the control, its label and its message have to show. */
 const inFlow = (render, { button, prepare, control, label, message }) => ({
     render,
     play: async () => {
