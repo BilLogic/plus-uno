@@ -218,7 +218,12 @@ describe('PanelOverlay', () => {
     it('exposes the dialog to a ui-sdk agent, and setOpen(false) calls onOpenChange', async () => {
         const agent = createAgent();
         const onOpenChange = vi.fn();
-        render(<PanelOverlay open label="Details" onOpenChange={onOpenChange}>x</PanelOverlay>);
+        // An app's own state, which the close updates.
+        const App = () => {
+            const [open, setOpen] = useState(true);
+            return <PanelOverlay open={open} label="Details" onOpenChange={(next, details) => { onOpenChange(next, details); setOpen(next); }}>x</PanelOverlay>;
+        };
+        render(<App />);
         await screen.findByRole('complementary', { name: 'Details' });
         const entry = agent.snapshot().find((item) => item.component === 'dialog');
         expect(entry).toBeDefined();
@@ -226,5 +231,6 @@ describe('PanelOverlay', () => {
         expect(entry.open).toBe(true);
         await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [false] }] });
         expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+        await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Details' })).toBeNull());
     });
 });
