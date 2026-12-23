@@ -58,3 +58,34 @@ $icon-classes: '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';
         letter-spacing: 0;
     }
 }
+
+// An icon on an avatar: it fits as above, and its drawing sits in the middle of
+// the avatar both ways. A browser rounds away half a pixel in two places, so:
+//   - across, the glyph starts at the middle and moves back by half its width;
+//   - down, it is set at twice its size and drawn at half, since at 12 the
+//     font's baseline falls between two pixels and at 24 it does not.
+// Font Awesome draws the robot, an agent's icon, a sixteenth of its size high.
+// `$size` is the icon's own size.
+//
+//     .plus-x__icon {
+//         @include avatar-glyph(var(--icon-sm));
+//     }
+@mixin avatar-glyph($size) {
+    @include icon-fit;
+
+    :is(#{$icon-classes}) {
+        justify-content: flex-start;
+
+        &::before {
+            position: relative;
+            left: 50%;
+            font-size: calc(#{$size} * 2);
+            scale: calc(var(--plus-icon-fit, 1) / 2);
+            translate: -50%;
+        }
+
+        &.fa-robot::before {
+            translate: -50% calc(1em / 32 * var(--plus-icon-fit, 1));
+        }
+    }
+}

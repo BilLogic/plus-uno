@@ -1,5 +1,6 @@
 /*
- * Avatar and AvatarGroup: a person or an agent as a picture, initials or icon.
+ * Avatar and AvatarGroup: a person, an agent or a team as a picture, initials or icon.
+ * `lib/avatarTypes.js` says which shape and color each type has.
  *
  * 16 to 40 are the Media sizes (--image-*). 96 and 128 are profile sizes
  * no role names yet, so they sit here, built from the spacing primitives. A
@@ -88,7 +89,7 @@ $avatar-colors: (
 }
 
 .plus-avatar__icon {
-    @include icon-fit;
+    @include avatar-glyph(var(--avatar-glyph));
 }
 
 .plus-avatar .plus-avatar__icon > * {

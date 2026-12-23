@@ -8,9 +8,6 @@
  * number that sorts.
  */
 
-/** The Avatar grounds the list cycles through, one per student in order. */
-const TINTS = ['purple', 'teal', 'yellow', 'blue', 'green', 'magenta'];
-
 /** "Tue, Nov 17" as 20261117, so a sort is by date and not by the words. */
 const MONTHS = { Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
 const sortableDate = (text) => {
@@ -20,11 +17,10 @@ const sortableDate = (text) => {
 
 const initialsOf = (name) => name.split(' ').map((word) => word[0]).join('');
 
-const student = ([id, name, status, last], index) => ({
+const student = ([id, name, status, last]) => ({
     id,
     name,
     initials: initialsOf(name),
-    color: TINTS[index % TINTS.length],
     status,
     last,
     lastSort: sortableDate(last),
