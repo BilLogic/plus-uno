@@ -64,11 +64,11 @@ const randomFrom = (seed) => {
     };
 };
 
-const run = async (seed, steps) => {
-    const random = randomFrom(seed);
+/** One page and one person, either in the random order of `random` or through a fixed `script`. */
+const run = async ({ random, script }, steps) => {
     const any = (list) => list[Math.floor(random() * list.length)];
     // Some pages show a value before it is saved, and some after.
-    const showsAtOnce = random() < 0.5;
+    const showsAtOnce = script ? true : random() < 0.5;
     let clock = 0;
     let planNumber = 0;
     const proposedAt = {};
@@ -174,19 +174,18 @@ const run = async (seed, steps) => {
     const keeping = (list) => list.map((change) => ({ id: change.record, mark: change.to, verb: 'save', from: change.from, since: proposedAt[change.why] }));
 
     const does = {
-        propose: () => step('propose', false, () => {
-            const ids = IDS.filter(() => random() < 0.7);
+        propose: (changes = Object.fromEntries(IDS.filter(() => random() < 0.7).map((id) => [id, any(VALUES)]))) => step('propose', false, () => {
             planNumber += 1;
             proposedAt[`plan ${planNumber}`] = clock;
-            const plan = ids.map((record) => ({ record, field: 'mark', to: any(VALUES), why: `plan ${planNumber}` }));
+            const plan = Object.entries(changes).map(([record, to]) => ({ record, field: 'mark', to, why: `plan ${planNumber}` }));
             try { hook.propose(plan); } catch { /* Refused: nothing may have changed, which the checks see. */ }
         }),
-        keep: () => {
-            const change = any(hook.left);
+        keep: (id) => {
+            const change = id ? hook.left.find(({ record }) => record === id) : any(hook.left);
             return change && press(`keep ${change.record}`, change.id, keeping([change]), () => { decided([change]); keptAt[change.record] = clock; hook.keep(change); });
         },
-        undo: () => {
-            const change = any(hook.left);
+        undo: (id) => {
+            const change = id ? hook.left.find(({ record }) => record === id) : any(hook.left);
             return change && press(`undo ${change.record}`, change.id, [], () => { decided([change]); hook.undo(change); });
         },
         'keep routine': () => {
@@ -203,9 +202,7 @@ const run = async (seed, steps) => {
             return press('undo saved', 'result', undos, () => { decided(kept); hook.undoSaved(); });
         },
         'got it': () => hook.lost && press('got it', 'note', [], () => { may.clear(); hook.dismissLost(); }),
-        edit: () => {
-            const id = any(page.ids);
-            const mark = any([...VALUES, null].filter((value) => value !== shown(id)));
+        edit: (id = any(page.ids), mark = any([...VALUES, null].filter((value) => value !== shown(id)))) => {
             return step(`edit ${id} to ${mark}`, true, () => {
                 page.setIsMenuOpen(false);
                 const pending = calls.find((call) => call.id === id);
@@ -222,14 +219,14 @@ const run = async (seed, steps) => {
                 show(id, mark);
             });
         },
-        leaves: () => page.ids.length > 2 && step('a record leaves', false, () => {
-            const id = any(page.ids);
+        leaves: (who) => page.ids.length > 2 && step('a record leaves', false, () => {
+            const id = who ?? any(page.ids);
             ['save', 'undo'].forEach((verb) => { if (owed.delete(`${verb} ${id}`)) may.set(`${verb} ${id}`, true); });
             page.setIds((all) => all.filter((each) => each !== id));
         }),
         table: () => step('the table changes', false, () => page.setHasTable((has) => !has)),
-        lands: () => calls.length > 0 && answer(any(calls), false),
-        fails: () => calls.length > 0 && answer(any(calls), true),
+        lands: (id) => calls.length > 0 && answer(id ? calls.find((call) => call.id === id) : any(calls), false),
+        fails: (id) => calls.length > 0 && answer(id ? calls.find((call) => call.id === id) : any(calls), true),
         time: () => wait(any([200, 600, 600, 2400, 2400, 2400, 21000])),
         type: () => step('type', true, () => {
             const field = document.getElementById('note');
@@ -246,7 +243,12 @@ const run = async (seed, steps) => {
 
     render(<Page onSave={onSave} />);
     const often = ['propose', 'propose', 'keep', 'keep', 'keep routine', 'lands', 'fails', 'undo saved', 'undo saved', 'undo the rest', 'edit'];
-    for (let i = 0; i < STEPS; i += 1) {
+    for (const [name, ...given] of script ?? []) {
+        const isDone = does[name](...given);
+        expect(isDone, `"${name}" can't happen here`).toBeTruthy();
+        await isDone;
+    }
+    for (let i = 0; i < (script ? 0 : STEPS); i += 1) {
         const name = any([...Object.keys(does), ...often]);
         // One that can't happen now makes way for another.
         const isDone = does[name]();
@@ -279,10 +281,27 @@ it('whatever order things happen in, the person decides and nothing is lost', as
         const steps = [];
         announce.mockClear();
         try {
-            await run(seed, steps);
+            await run({ random: randomFrom(seed) }, steps);
         } catch (error) {
             throw new Error(`Seed ${seed}: ${error.message.split('\n').slice(0, 5).join(' ')}\nSteps: ${steps.join(' > ')}`, { cause: error });
         }
         cleanup();
     }
 }, 30000);
+
+// What the random order found at seeds past the ones it runs, cut down to the steps that matter.
+it.each([
+    ['an Undo of a save still on its way, for a record that has left, is not reported when that save fails', [
+        ['propose', { ben: 'B', cleo: 'A' }], ['keep', 'cleo'], ['undo', 'ben'], ['leaves', 'cleo'], ['undo saved'], ['close'], ['fails', 'cleo'],
+    ]],
+    ['an Undo that failed is not reported again once a person has edited that value', [
+        ['propose', { ana: 'A', ben: 'A' }], ['keep routine'], ['lands', 'ana'], ['lands', 'ben'], ['undo saved'],
+        ['fails', 'ana'], ['edit', 'ana', 'C'], ['fails', 'ben'], ['undo saved'], ['fails', 'ben'],
+    ]],
+    ['a plan does not replace a result while its Undo still shows, though an edit has left nothing to undo', [
+        ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['lands', 'ana'], ['undo', 'ben'], ['type'], ['edit', 'ana', 'B'], ['free'], ['propose', { ben: 'A', cleo: 'A' }],
+    ]],
+])('%s', async (_, script) => {
+    announce.mockClear();
+    await run({ script }, []);
+});
