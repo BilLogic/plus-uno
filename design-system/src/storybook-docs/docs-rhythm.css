@@ -61,6 +61,12 @@
     max-width: 100%;
 }
 
+/* A tag on its own line (a rule's Review tag, a content rule's voice word) keeps its
+   own width: a flex column stretches its children across the page. */
+.sbdocs :is(.sb-ds-doc-section, .sb-docs-section, .sb-docs-subsection) > .plus-tag {
+    align-self: flex-start;
+}
+
 /* Code blocks scroll in their own box and never push the docs column wide. */
 .sbdocs pre,
 .sbdocs pre.prismjs,
@@ -118,6 +124,11 @@
 
 .sbdocs .sb-ds-component-docs.sb-ds-component-docs--page {
     margin-block-start: 0 !important;
+}
+
+/* The Code tab draws a container page's Slots, in their own wrapper, between Import and Props: a new topic. */
+.sbdocs .sb-ds-component-docs--page > .sb-ds-component-docs.sb-ds-component-docs--page:not(:first-child) {
+    margin-block-start: var(--page-stack-lg) !important;
 }
 
 /* Storybook parks the Show code bar with -40 above and +40 below; the +40 left

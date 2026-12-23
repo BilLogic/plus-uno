@@ -181,7 +181,7 @@ test('get returns props, one section at a time, and the replacement for a retire
   const [card] = lookup.get(['Card']).records;
   assert.match(card.a11y, /^## Accessibility/);
   assert.match(card.usage, /^## Usage/);
-  assert.equal(card.figma.sets[0].name, 'Template/Card');
+  assert.equal(card.figma.sets[0].name, 'Container/Card');
 
   const [alert] = lookup.get(['Alert']).records;
   assert.equal(alert.status, 'not-here');
@@ -705,6 +705,7 @@ test('guide returns a phase Flow and a Screen by name, lists both, and disambigu
   assert.match(ambiguous.next, /ambiguous.*Admin\/Sessions\/Overview.*Toolkit\/Sessions\/Overview/i);
   assert.equal(lookup.guide('screen Screens/Toolkit/Sessions/Overview').path, screen.path, 'the shelf path with its Screens/ prefix resolves');
   assert.equal(lookup.guide('screen home').path, lookup.guide('screen home/overview').path, 'an area with one page resolves to it');
+  for (const asked of ['login/before-you-start', 'Login/Before you start', 'before-you-start']) assert.match(lookup.guide(`screen ${asked}`).path, /Login\/Before you start\.md$/, `${asked}: a name in words, as printed or as written`);
   const tab = lookup.guide('screen admin/tutors');
   assert.equal(tab.status, undefined);
   assert.match(tab.text, /Admin\/Tutors\/Detail → ds_guide\("screen admin\/tutors\/detail"\).*Admin\/Tutors\/Overview/, 'a tab folder lists its pages');
@@ -838,7 +839,7 @@ test("guide ui-sdk serves PLUS's rules, then ui-sdk's own skill, at the installe
 test("guide opens each of the skill's files by name, and a name it lacks lists them", () => {
   const { names } = lookup.guide('ui-sdk');
   const shipped = fs.readdirSync(path.join(REPO_ROOT, 'node_modules/@ui-sdk/core/skills/ui-sdk/references')).map((f) => f.replace(/\.md$/, ''));
-  assert.deepEqual(names, [...shipped.sort(), 'updating']);
+  assert.deepEqual(names, [...shipped.sort(), 'updating', 'kept']);
   const opening = lookup.guide('ui-sdk').text.slice(0, 1000);
   for (const name of names) {
     assert.ok(opening.includes(`ds_guide("ui-sdk ${name}")`), `the first answer names ${name} at the top`);

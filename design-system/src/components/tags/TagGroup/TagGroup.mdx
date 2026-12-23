@@ -222,16 +222,20 @@ at the end of the row, after the tags and `+n`.
     dontCaption="End beside left-aligned text."
 />
 
-### Disable the whole group when read-only.
+### Leave the remove button off a group people only read.
 
-Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.
+Tags nobody can change here keep their color and lose the ×, so they stay easy to read. When to show a value as read-only is on <a target="_top" href="./?path=/docs/patterns-states-read-only--docs">Read-only</a>.
 
 <DoDontPair
-    doExample={<TagGroup label="Focus areas" disabled><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
-    doCaption="The whole group disabled."
-    dontExample={<TagGroup label="Focus areas"><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
-    dontCaption="A read-only group that looks editable."
+    doExample={<TagGroup label="Focus areas"><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup>}
+    doCaption="Tags people only read: full color and no ×."
+    dontExample={<TagGroup label="Focus areas" disabled><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup>}
+    dontCaption="The same tags disabled: faded, and hard to read."
 />
+
+### Disable the whole group, never one tag.
+
+`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. When to disable is on <a target="_top" href="./?path=/docs/patterns-states-disabled--docs">Disabled</a>.
 
 ### Let the group own the gap.
 

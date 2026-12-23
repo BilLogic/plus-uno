@@ -23,7 +23,7 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19595-49",
       "source": "manual",
-      "status": "mapped",
+      "status": "verified",
       "isComponentSet": true,
       "codeDefaults": {},
       "variantProps": {
@@ -68,6 +68,8 @@ One Font Awesome Free glyph, drawn from its name at an icon size and in an icon 
 <ComponentExample of={IconStories.Sizes} title="Sizes" description={<><code>size</code> is 12 or 16, each a square box on its icon size token. Anything bigger is a <code>Tile</code>.</>} />
 
 <ComponentExample of={IconStories.Inherited} title="Without a size or color" description={<>Unset, the glyph takes the color around it and 16 (<code>--icon-md</code>) from the global glyph rule, in a heading too; a component that holds it sets its own size.</>} />
+
+<ComponentExample of={IconStories.WideIcons} title="Wide icons" description={<>Every icon is drawn whole and centered. One drawn wider than its square spills evenly to both sides, and on a colored ground (Avatar, Tile, Tag) it shrinks to fit, so the space around it stays even.</>} />
 
 </div>
 

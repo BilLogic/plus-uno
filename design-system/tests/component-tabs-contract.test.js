@@ -27,6 +27,7 @@ import {
   generatedDocPathFor,
   repoPathOfGlobKey,
   agentViewEntry,
+  propsTableOf,
   reportProblemUrl,
   agentViewMarkdown,
   agentViewSlug,
@@ -299,5 +300,38 @@ describe('the Harness tab', () => {
     const heading = agentViewMarkdown('### Give the footer a button. {#give-the-footer-a-button}').replace(/^### /, '');
     expect(agentViewSlug(heading, () => 'fallback')).toBe('give-the-footer-a-button');
     expect(agentViewSlug('Best practices', (s) => s.toLowerCase().replace(/ /g, '-'))).toBe('best-practices');
+  });
+});
+
+describe('propsTableOf', () => {
+  const file = '# Widget\n\n## Slots\n\n| Slot | Holds |\n\n## Props\n\n| Prop | Type |\n|---|---|\n| `size` | enum |\n| `label` | string |\n\n### Widget part\n\n| Prop | Type |\n|---|---|\n| `gap` | string |\n\n## Behavior\n\nStates.\n';
+
+  it('is the Props section alone, its parts included', () => {
+    const table = propsTableOf(file);
+    expect(table).toMatch(/^\| Prop/);
+    expect(table).toContain('`gap`');
+    expect(table).not.toContain('Slot');
+    expect(table).not.toContain('Behavior');
+    expect(propsTableOf('# Widget\n\n## Usage\n\nText.\n')).toBeNull();
+  });
+
+  it('is null when the file is about another component than the one drawn', () => {
+    expect(propsTableOf(file, { size: () => {}, label: () => {}, onClick: () => {} })).toBe(propsTableOf(file));
+    expect(propsTableOf(file, { title: () => {} })).toBeNull();
+    expect(propsTableOf(file, {})).toBeNull();
+  });
+});
+
+describe('a part in a folder inside its parent', () => {
+  const importPath = './design-system/src/components/containers/Page/PageHeader/PageHeader.stories.jsx';
+
+  it('has its own generated file, and its parent’s when it has none', () => {
+    const parent = { '../components/containers/Page/index.md': 'page' };
+    expect(agentViewEntry(parent, { importPath }).name).toBe('Page');
+    expect(agentViewEntry({ ...parent, '../components/containers/Page/PageHeader/index.md': 'header' }, { importPath })).toEqual({
+      path: 'design-system/src/components/containers/Page/PageHeader/index.md',
+      name: 'PageHeader',
+      value: 'header',
+    });
   });
 });

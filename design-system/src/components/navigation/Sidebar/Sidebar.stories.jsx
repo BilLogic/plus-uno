@@ -10,6 +10,8 @@ import Sidebar, {
 import { computedShadow, onTop, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
+import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
+import { inTestRunner, pressKey, tapAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { expectNoSilentClip, expectInsideWell, focusByKeyboard } from '../../_internal/overflowPlays';
 
 /**
@@ -420,13 +422,55 @@ export const PrototypeAreas = {
     },
 };
 
-/** A tutor mid-onboarding: the Toolkit locked, not hidden; its rows dimmed, with no tabs. */
+const LOCK_MESSAGE = 'Complete your assigned training to unlock the Toolkit';
+const lockLine = (canvasElement) => within(canvasElement).getByText(LOCK_MESSAGE);
+
+/** The line that says what unlocks the Toolkit shows whole: wrapped inside the Sidebar, on the title's edge, with nothing cut. */
+const expectLineFits = async (canvasElement, at) => {
+    const line = lockLine(canvasElement);
+    const text = document.createRange();
+    text.selectNodeContents(line);
+    const ink = text.getBoundingClientRect();
+    const sidebar = rect(sidebarOf(canvasElement));
+    await expect(line, `${at}: the line shows`).toBeVisible();
+    await expect(line.scrollWidth, `${at}: no text past its box`).toBeLessThanOrEqual(line.clientWidth);
+    await expect(ink.left, `${at}: starts inside the Sidebar`).toBeGreaterThanOrEqual(sidebar.left);
+    await expect(ink.right, `${at}: ends inside the Sidebar`).toBeLessThanOrEqual(sidebar.right);
+    await expect(ink.bottom, `${at}: its last row is inside its box`).toBeLessThanOrEqual(rect(line).bottom + 0.5);
+    await expect(leftX(canvasElement, line) + px(getComputedStyle(line).paddingLeft), `${at}: on the title's edge`).toBeCloseTo(20, 0);
+    await expect(rect(line).bottom, `${at}: above the rows it explains`).toBeLessThanOrEqual(rect(rowNamed(canvasElement, 'Sessions')).top);
+    return line;
+};
+
+/** The line reads at full strength on the Sidebar's own fill: it explains the lock, so it never fades with the rows. */
+const expectLineReads = async (canvasElement) => {
+    const line = lockLine(canvasElement);
+    await expect(getComputedStyle(line).color).toBe(tokenColor(canvasElement, '--ds-text-subtle'));
+    await expect(getComputedStyle(line).opacity).toBe('1');
+    const fill = getComputedStyle(canvasElement.querySelector('.plus-frame__sidebar')).backgroundColor;
+    await expect(contrastRatio(getComputedStyle(line).color, fill), 'the line on the Sidebar').toBeGreaterThanOrEqual(4.5);
+};
+
+/** A tutor mid-onboarding: the Toolkit locked, not hidden, with a line that says what unlocks it; its rows dimmed, with no tabs. */
 export const OnboardingInProgress = {
     args: { view: 'tutor', modulesLeft: 3, lessonsLeft: 2, activeId: 'onboarding' },
     play: async ({ canvasElement }) => {
-        const message = 'Complete your assigned training to unlock the Toolkit';
-        const lock = within(canvasElement).getByRole('img', { name: `Locked. ${message}` });
-        await expect(lock).toHaveAttribute('tabindex', '0');
+        await expectLineFits(canvasElement, 'at 240');
+        await expectLineReads(canvasElement);
+        // The Sidebar is one width today; a narrower and a wider box wrap the line the same way.
+        const box = canvasElement.querySelector('.plus-frame__sidebar');
+        for (const width of ['160px', '320px']) {
+            box.style.width = width;
+            await expectLineFits(canvasElement, `at ${width}`);
+        }
+        box.style.width = '';
+
+        // Said once: the group carries the reason, so neither the lock nor a row repeats it.
+        const group = within(canvasElement).getByRole('group', { name: 'Toolkit' });
+        await expect(group).toHaveAccessibleDescription(LOCK_MESSAGE);
+        const lock = within(group).getByRole('img', { name: 'Locked' });
+        await expect(lock, 'the lock has nothing more to say, so it is no tab stop').not.toHaveAttribute('tabindex');
+        for (const row of within(group).getAllByRole('button')) await expect(row).not.toHaveAccessibleDescription();
         await expect(within(canvasElement).queryByRole('button', { name: 'Toolkit' }), 'a locked title does not collapse').toBeNull();
         const lessons = rowNamed(canvasElement, /^Lessons/);
         const onboarding = rowNamed(canvasElement, /^Onboarding/);
@@ -441,8 +485,71 @@ export const OnboardingInProgress = {
         const hovered = withForcedPseudo(sessions, ':hover', () => getComputedStyle(sessions).backgroundColor);
         await expect(hovered, 'no hover fill').toBe('rgba(0, 0, 0, 0)');
         await expect(within(nav(canvasElement)).queryByRole('list', { name: 'Open Sessions' }), 'no tabs while locked').toBeNull();
-        lock.focus();
-        await waitFor(() => expect(within(document.body).getByRole('tooltip')).toHaveTextContent(message));
+
+        // No Tooltip says it again, on keyboard focus or on hover, and the rows keep their tab stops.
+        const noTooltip = async (from) => {
+            await new Promise((resolve) => { setTimeout(resolve, 800); });
+            await expect(within(document.body).queryByRole('tooltip'), `no Tooltip on ${from}`).toBeNull();
+        };
+        if (inTestRunner()) {
+            onboarding.focus();
+            await pressKey('Tab');
+            await expect(sessions, 'Tab goes from the row above to the first locked row').toHaveFocus();
+            await noTooltip('the focused row');
+            await pressKey('Tab');
+            await expect(rowNamed(canvasElement, 'Students')).toHaveFocus();
+            document.activeElement.blur();
+        }
+        await userEvent.hover(sessions);
+        await noTooltip('the hovered row');
+        await userEvent.unhover(sessions);
+        await userEvent.hover(lock);
+        await noTooltip('the hovered lock');
+        await userEvent.unhover(lock);
+    },
+};
+
+/** The same, dark: the line keeps its contrast. */
+export const OnboardingInProgressDark = {
+    args: OnboardingInProgress.args,
+    globals: { plusColorMode: 'dark' },
+    play: async ({ canvasElement }) => {
+        await expectLineFits(canvasElement, 'dark');
+        await expectLineReads(canvasElement);
+    },
+};
+
+/** Closed, the Sidebar shows no rows and no line; a peek and the overlay on a phone show the whole Sidebar, the line with it. */
+export const OnboardingInAFrame = {
+    parameters: { layout: 'fullscreen' },
+    render: () => (
+        <Frame contentAs="div" sidebar={<Sidebar groups={groups('tutor')} account={TUTOR} storageKey={null} modulesLeft={3} activeId="onboarding" />}>
+            <h1>Onboarding</h1>
+        </Frame>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const line = () => canvas.queryByText(LOCK_MESSAGE);
+        await withTestViewport(1280, 800, async () => {
+            await waitFor(() => expect(line(), 'docked').toBeVisible());
+            await expectLineFits(canvasElement, 'docked');
+            await userEvent.click(canvas.getByRole('button', { name: 'Close sidebar' }));
+            await waitFor(() => expect(line(), 'closed: no Sidebar, no line').toBeNull());
+            await userEvent.hover(canvasElement.querySelector('.plus-frame__edge'));
+            await waitFor(() => expect(line(), 'peeking').toBeVisible());
+            await expectLineFits(canvasElement, 'peeking');
+            await userEvent.keyboard('{Escape}');
+            await waitFor(() => expect(line()).toBeNull());
+        });
+        await withTestViewport(375, 812, async () => {
+            await waitFor(() => expect(line(), 'closed on a phone').toBeNull());
+            const open = canvas.getByRole('button', { name: 'Open sidebar' });
+            const at = rect(open);
+            if (!await tapAt(at.left + at.width / 2, at.top + at.height / 2)) await userEvent.click(open);
+            await waitFor(() => expect(line(), 'one tap opens the Sidebar and the reason is there').toBeVisible());
+            await expectLineFits(canvasElement, 'on a phone');
+            await expect(rect(lockLine(canvasElement)).right, 'inside the screen').toBeLessThanOrEqual(375);
+        });
     },
 };
 
@@ -453,6 +560,8 @@ export const OnboardingDone = {
         await expect(rowNamed(canvasElement, /^Onboarding/).querySelector('.plus-count'), 'no onboarding count once done').toBeNull();
         await expect(rowNamed(canvasElement, /^Lessons/).querySelector('.plus-count')).toHaveTextContent('1 assigned lesson left');
         await expect(within(canvasElement).queryByRole('img', { name: /Locked/ })).toBeNull();
+        await expect(within(canvasElement).queryByText(LOCK_MESSAGE), 'the line goes with the lock').toBeNull();
+        await expect(within(canvasElement).getByRole('group', { name: 'Toolkit' })).not.toHaveAccessibleDescription();
         await expect(within(canvasElement).getByRole('button', { name: 'Toolkit' })).toHaveAttribute('aria-expanded', 'true');
     },
 };

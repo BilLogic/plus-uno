@@ -28,6 +28,7 @@
  * tokens alone. The map holds whole `var()` references so the generated docs
  * list them.
  */
+@use '../../../styles/icon-glyph' as *;
 @use '../../../styles/label-heights' as label;
 @use '../../../styles/state' as *;
 @use '../colored-material' as cm;
@@ -314,6 +315,11 @@ $tag-colors: (
     display: inline-flex;
     align-items: center;
     flex: none;
+}
+
+.plus-tag__elem-before,
+.plus-tag__avatar {
+    @include icon-fit;
 }
 
 /* ------------------------------------------------------------ interactive */
