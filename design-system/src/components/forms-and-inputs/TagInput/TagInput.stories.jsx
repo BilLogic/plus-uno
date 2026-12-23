@@ -1142,7 +1142,14 @@ export const LeavingKeepsThePress = {
         const input = canvas.getByRole('combobox', { name: 'Topics' });
         const field = input.closest('.plus-field');
         const pressOn = async (press, element) => {
-            const box = element.getBoundingClientRect();
+            // The message grows in, which moves what is below it: aim once it has stopped.
+            let box = element.getBoundingClientRect();
+            await settle();
+            await waitFor(() => {
+                const last = box;
+                box = element.getBoundingClientRect();
+                expect(box.top).toBe(last.top);
+            }, { interval: 150 });
             await press(box.left + box.width / 2, box.top + 4);
             await settle();
         };
@@ -1156,7 +1163,7 @@ export const LeavingKeepsThePress = {
             // From an open list, and it takes one line once left.
             const pressed = args.onBelow.mock.calls.length;
             await pressOn(press, canvas.getByRole('button', { name: 'Below' }));
-            await expect(args.onBelow, `${how}, below the field`).toHaveBeenCalledTimes(pressed + 1);
+            await waitFor(() => expect(args.onBelow, `${how}, below the field`).toHaveBeenCalledTimes(pressed + 1));
             await waitFor(() => expect(field.offsetHeight).toBe(40));
 
             await userEvent.click(input);
@@ -1164,7 +1171,7 @@ export const LeavingKeepsThePress = {
             await waitFor(() => expect(listIn(bodyOf(canvasElement))).not.toBeInTheDocument());
             const asked = args.onCreateSpy.mock.calls.length;
             await pressOn(press, canvas.getByRole('button', { name: 'Retry adding Ratios' }));
-            await expect(args.onCreateSpy, `${how}, on Retry`).toHaveBeenCalledTimes(asked + 1);
+            await waitFor(() => expect(args.onCreateSpy, `${how}, on Retry`).toHaveBeenCalledTimes(asked + 1));
         }
     },
 };
