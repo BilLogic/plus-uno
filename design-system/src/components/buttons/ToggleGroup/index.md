@@ -6,6 +6,8 @@ Toggle group: a row of `Toggle` buttons that share one value. At most one is pre
 
 **Import:** `import { ToggleGroup } from '@/components';`
 
+**Governed by:** Disabled (`ds guide disabled`)
+
 **Source:** `design-system/src/components/buttons/ToggleGroup/ToggleGroup.jsx`
 
 **Stories:** `design-system/src/components/buttons/ToggleGroup/ToggleGroup.stories.jsx` — Overview, Multiple, Disabled, Overflow, Interactive, Keyboard

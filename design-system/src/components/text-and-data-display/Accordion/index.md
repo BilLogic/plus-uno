@@ -8,6 +8,8 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 
 **Import:** `import { Accordion } from '@/components';`
 
+**Governed by:** Disabled (`ds guide disabled`)
+
 **Source:** `design-system/src/components/text-and-data-display/Accordion/Accordion.jsx`
 
 **Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, MotionOpenClose, MotionReduced, WithSummary, OpenCloseByClickAndKeyboard, Overflow

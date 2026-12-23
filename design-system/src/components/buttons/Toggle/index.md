@@ -10,6 +10,8 @@ Also asked as: pressed button, stays pressed, formatting button.
 
 **Used in:** Frame (`ds guide frame`); Panel (`ds guide panel`)
 
+**Governed by:** Disabled (`ds guide disabled`)
+
 **Source:** `design-system/src/components/buttons/Toggle/Toggle.jsx`
 
 **Stories:** `design-system/src/components/buttons/Toggle/Toggle.stories.jsx` — Overview, Appearances, Spacing, IconOnly, Disabled, Overflow, Interactive, States
