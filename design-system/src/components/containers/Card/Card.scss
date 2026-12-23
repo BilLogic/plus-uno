@@ -238,21 +238,33 @@ $-dragging: (
         }
         &.plus-container-card--image-half {
             > .plus-container-card-image { flex-basis: 50%; }
-            .plus-container-card-title { font: var(--card-title-font-lg); letter-spacing: var(--heading-md-tracking); }
-            .plus-container-card-actions::before { font: var(--card-title-font-lg); }
+            .plus-container-card-header--default { --_first-line: var(--card-title-font-lg); }
+            .plus-container-card-title { font: var(--_first-line); letter-spacing: var(--heading-md-tracking); }
         }
     }
     .plus-container-card--image-end > .plus-container-card-image { order: 1; }
 }
 
-/* `_Card header`: the actions on the title block's first line */
+/* `_Card header`: the actions on the first line of a title that wraps */
 .plus-container-card-header {
     min-width: 0;
 }
 
 .plus-container-card-header--default {
+    --_first-line: #{$card-title-font};
     @include first-line-row;
     gap: var(--card-inline-md);
+
+    // With a description, or an element in the title such as a picture beside
+    // the name, the heading is one block: the actions center on the whole of it.
+    &:has(> .plus-container-card-heading > .plus-container-card-description),
+    &:has(> .plus-container-card-heading > .plus-container-card-title > *) {
+        align-items: center;
+
+        > .plus-container-card-actions::before {
+            content: none;
+        }
+    }
 }
 
 .plus-container-card-heading {
@@ -269,11 +281,6 @@ $-dragging: (
     color: var(--card-text);
 }
 
-// A picture that leads the title holds its line too, so the actions center on the picture.
-.plus-container-card-title :is(.plus-avatar, .plus-tile) {
-    @include first-line-control(var(--heading-xs));
-}
-
 .plus-container-card-description {
     margin: 0;
     font: var(--card-description-font);
@@ -282,7 +289,7 @@ $-dragging: (
 }
 
 .plus-container-card-actions {
-    @include first-line-control(var(--heading-xs), var(--card-inline-md));
+    @include first-line-control(var(--_first-line), var(--card-inline-md));
     flex-shrink: 0;
     gap: var(--card-inline-md);
 }

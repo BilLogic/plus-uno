@@ -10,9 +10,14 @@
 //
 // The control centers a space set in that style, and the row lines the space up
 // with the text. So neither needs a height: whichever is the taller, a one-line
-// row is as tall as that and centers the other. The text itself takes nothing.
+// row is as tall as that and centers the other. The text itself takes nothing,
+// as long as it starts with text in the style passed. A picture or a control at
+// its start gives the row another line to meet, so center such a row instead.
+//
 // A row with a height of its own pads its block edges to it: `min-height` alone
-// leaves the spare room under the text.
+// leaves the spare room under the text. The padding adds to a first line taller
+// than the text, so a 24 row whose label holds a 24 button becomes 28. A choice
+// tile lays its row out with no height of its own, so it takes no padding.
 //
 // A control that sets a `gap` between its parts passes it, so the space takes
 // none of it.

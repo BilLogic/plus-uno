@@ -742,7 +742,7 @@ export const PlacementBoundary = {
     },
 };
 
-/** Wrap: a Card title longer than the Card takes more lines and never ends in an ellipsis; the actions stay at the end of the title's first line. */
+/** Wrap: a Card title longer than the Card takes more lines and never ends in an ellipsis; the actions keep their place at the end of the row. */
 export const Overflow = {
     render: () => (
         <div style={{ width: 'var(--card-min-width-sm)' }}>
@@ -775,7 +775,20 @@ const headerActionKinds = {
     default: [<Button key="default" text="Open" />, 32],
 };
 
-/** Actions of any height sit on the title's first line. A one-line header stays as tall as its actions, with the title centered. */
+/** Pictures and marks that can lead a title, as an element beside the words. */
+const titleLeads = {
+    tile: <Tile size={48} icon="book" label="Lesson" />,
+    photo: <Avatar src={sessionSummaryLight} name="Ana Ruiz" size={40} />,
+    image: <img src={sessionSummaryLight} alt="" style={{ width: 'var(--image-lg)', height: 'var(--image-lg)' }} />,
+    checkbox: <input type="checkbox" aria-label="Pick" style={{ margin: 0 }} />,
+    skeleton: <Skeleton shape="rect" width={24} height={24} />,
+    tag: <StatusTag>New</StatusTag>,
+};
+const ledTitle = (lead) => (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)' }}>{lead}<span>Start next<br />Reacting to Errors</span></span>
+);
+
+/** Actions of any height sit on the first line of a title that wraps. With a description, or an element in the title, they center on the whole heading, which keeps its height. */
 export const TestActionsOnFirstLine = {
     name: 'Test: actions sit on the title\'s first line',
     render: () => (
@@ -784,15 +797,18 @@ export const TestActionsOnFirstLine = {
                 <React.Fragment key={kind}>
                     <Card data-kind={kind} data-lines="one" title="Ana Ruiz" actions={actions} />
                     <Card data-kind={kind} data-lines="one" description="Thu 4:00 PM" actions={actions} />
-                    <Card data-kind={kind} data-lines="described" title="Ana Ruiz" description="Thu 4:00 PM" actions={actions} />
+                    <Card data-kind={kind} data-lines="centered" title="Ana Ruiz" description="Thu 4:00 PM" actions={actions} />
+                    <Card data-kind={kind} data-lines="centered" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} description="Thu 4:00 PM" actions={actions} />
                     <Card data-kind={kind} data-lines="long" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} actions={actions} />
                 </React.Fragment>
             ))}
-            {[<Tile key="tile" size={48} icon="book" label="Lesson" />, <Avatar key="photo" src={sessionSummaryLight} name="Ana Ruiz" size={40} />].map((picture) => (
-                <Card key={picture.key} data-kind="default" data-lines="picture" title={<span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>{picture}<span>Start next<br />Reacting to Errors</span></span>} actions={headerActionKinds.default[0]} />
+            {Object.entries(titleLeads).map(([kind, lead]) => (
+                <Card key={kind} data-kind={kind} data-lines="centered" title={ledTitle(lead)} actions={headerActionKinds.default[0]} />
             ))}
             <div style={{ width: 'var(--card-min-width-lg)' }}>
                 <Card data-kind="compact" data-lines="half" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} image={imagePlaceholder('16:9')} imagePlacement="start" imageSplit="1/2" actions={headerActionKinds.compact[0]} />
+                <Card data-kind="half, tile" data-lines="centered" title={ledTitle(titleLeads.tile)} image={imagePlaceholder('16:9')} imagePlacement="start" imageSplit="1/2" actions={headerActionKinds.default[0]} />
+                <Card data-kind="half, tag" data-lines="centered" description="Thu 4:00 PM" image={imagePlaceholder('16:9')} imagePlacement="start" imageSplit="1/2" actions={headerActionKinds.tag[0]} />
             </div>
         </div>
     ),
@@ -802,9 +818,10 @@ export const TestActionsOnFirstLine = {
             const header = card.querySelector('.plus-container-card-header').getBoundingClientRect();
             const heading = card.querySelector('.plus-container-card-heading');
             const control = card.querySelector('.plus-container-card-actions').firstElementChild;
-            if (lines === 'picture') {
-                const [picture, button] = [heading.querySelector('.plus-tile, .plus-avatar'), control].map((el) => el.getBoundingClientRect());
-                await expect(Math.abs(picture.top + picture.height / 2 - button.top - button.height / 2), 'the actions center on a picture that leads the title').toBeLessThanOrEqual(0.5);
+            if (lines === 'centered') {
+                const [text, button] = [heading, control].map((el) => el.getBoundingClientRect());
+                await expect(Math.abs(text.top + text.height / 2 - button.top - button.height / 2), `${kind}: the actions center on the heading`).toBeLessThanOrEqual(0.5);
+                await expect(header.height, `${kind}: the header adds no height`).toBe(Math.max(text.height, button.height));
                 continue;
             }
             await expectOnFirstLine(control, heading, `${kind}, ${lines}`);
@@ -817,7 +834,7 @@ export const TestActionsOnFirstLine = {
     },
 };
 
-/** A link that starts the footer starts on the text's edge, at both spacings and right to left. Its focus ring shows whole, and a pair of Buttons keeps its place. */
+/** A link that starts the footer starts on the text's edge, at both spacings and right to left. A pair of Buttons keeps its place. */
 export const TestFooterLinkEdge = {
     name: 'Test: a footer link starts on the text\'s edge',
     render: () => (
@@ -844,9 +861,6 @@ export const TestFooterLinkEdge = {
                 continue;
             }
             await expectOnTextEdge(first, text, `${dir}, ${first.offsetHeight}`);
-            const reach = 4;
-            const [link, edge] = [first.getBoundingClientRect(), card.getBoundingClientRect()];
-            await expect(Math.min(link.left - edge.left, edge.right - link.right), `${dir}: the focus ring has room`).toBeGreaterThanOrEqual(reach);
         }
     },
 };

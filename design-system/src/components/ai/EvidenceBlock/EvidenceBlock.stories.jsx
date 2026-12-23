@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { BarChart, chartPalette } from '@/dataviz';
-import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { expectOnTextEdge } from '../../_internal/linePlays';
 import EvidenceBlock, { EVIDENCE_KINDS } from './EvidenceBlock';
 
@@ -195,7 +195,7 @@ Rest.play = async ({ canvasElement }) => {
     await expect(canvas.getByRole('link', { name: 'Open recording at 4:09' })).toBeVisible();
 };
 
-/** The links start on the lines' edge, on every row they take and right to left. */
+/** The links start on the lines' edge, on every row they take and right to left. Their focus ring stays inside the block. */
 export const TestLinkEdge = {
     name: 'Test: the links start on the lines\' edge',
     render: () => (
@@ -211,7 +211,15 @@ export const TestLinkEdge = {
     play: async ({ canvasElement }) => {
         for (const block of canvasElement.querySelectorAll('.plus-evidence')) {
             const links = [...block.querySelectorAll('.plus-btn')];
-            for (const link of links) await expectOnTextEdge(link, block.querySelector('.plus-evidence__line'), `${getComputedStyle(block).direction}, ${link.textContent}`);
+            const { direction } = getComputedStyle(block);
+            const edge = block.getBoundingClientRect();
+            for (const link of links) {
+                await expectOnTextEdge(link, block.querySelector('.plus-evidence__line'), `${direction}, ${link.textContent}`);
+                const box = link.getBoundingClientRect();
+                const room = direction === 'rtl' ? edge.right - box.right : box.left - edge.left;
+                const reach = ['--focus-ring-width', '--focus-ring-offset'].reduce((sum, token) => sum + tokenLength(canvasElement, token), 0);
+                await expect(room, `${direction}, ${link.textContent}: the focus ring stays inside the block`).toBeGreaterThanOrEqual(reach);
+            }
             if (links.length > 1) await expect(links[1].getBoundingClientRect().top, 'the second link wrapped').toBeGreaterThanOrEqual(links[0].getBoundingClientRect().bottom);
         }
     },

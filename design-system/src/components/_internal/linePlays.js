@@ -32,7 +32,7 @@ const middle = (el) => {
 /** `control` is centered on the first line of `text`, whatever the text runs to. */
 export const expectOnFirstLine = async (control, text, name) => {
     const off = middle(control) - firstLine(text).center;
-    await expect(Math.abs(off), `${name}: ${off.toFixed(1)} below the first line`).toBeLessThanOrEqual(1);
+    await expect(Math.abs(off), `${name}: ${off.toFixed(1)} below the first line`).toBeLessThanOrEqual(0.5);
 };
 
 /** The words of `link` start where the words of `text` do, to half a pixel. In right-to-left, both are read from the right. */

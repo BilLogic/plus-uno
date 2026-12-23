@@ -5478,7 +5478,7 @@
 					"\n",
 					"### Let a title longer than the card wrap. {#let-a-title-longer-than-the-card-wrap}\n",
 					"\n",
-					"A title takes more lines and never ends in an ellipsis; the actions stay at the end of its first line. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
+					"A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
 					"\n",
 					"### Never put a card inside a card. {#never-put-a-card-inside-a-card}\n",
 					"\n",
@@ -5518,7 +5518,7 @@
 					"## Parts\n",
 					"\n",
 					"1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.\n",
-					"2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the title's first line, whether the title wraps or a description follows it. An Avatar or a Tile that leads the title counts as part of that line, so the actions center on it. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.\n",
+					"2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the first line of a title that wraps. With a description, or an element in the title such as an Avatar beside the name, they center on the whole heading. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.\n",
 					"3. **Body.** A slot for text, a list or media.\n",
 					"4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.\n",
 					"\n",
@@ -5609,7 +5609,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default-tracking` · `--card-border-default` · `--card-border-width` · `--card-description-font` · `--card-inline-md` · `--card-pad` · `--card-radius` · `--card-shadow-overlay` · `--card-shadow-raised` · `--card-stack-lg` · `--card-stack-md` · `--card-stack-sm` · `--card-surface-default` · `--card-surface-overlay` · `--card-surface-raised` · `--card-surface-raised-hovered` · `--card-surface-raised-pressed` · `--card-surface-sunken` · `--card-text` · `--card-text-subtle` · `--card-title-font-lg` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-utility-elevation-surface-current` · `--focus-ring-width` · `--heading-md-tracking` · `--heading-xs`\n",
+					"`--body-default-tracking` · `--card-border-default` · `--card-border-width` · `--card-description-font` · `--card-inline-md` · `--card-pad` · `--card-radius` · `--card-shadow-overlay` · `--card-shadow-raised` · `--card-stack-lg` · `--card-stack-md` · `--card-stack-sm` · `--card-surface-default` · `--card-surface-overlay` · `--card-surface-raised` · `--card-surface-raised-hovered` · `--card-surface-raised-pressed` · `--card-surface-sunken` · `--card-text` · `--card-text-subtle` · `--card-title-font-lg` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-utility-elevation-surface-current` · `--focus-ring-width` · `--heading-md-tracking`\n",
 					"\n",
 					"From `design-system/src/components/containers/Card/Card.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -5706,7 +5706,7 @@
 						"\n",
 						"### Let a title longer than the card wrap.\n",
 						"\n",
-						"A title takes more lines and never ends in an ellipsis; the actions stay at the end of its first line. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
+						"A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
 						"\n",
 						"### Never put a card inside a card.\n",
 						"\n",
@@ -45747,8 +45747,6 @@
 					"\n",
 					"**Import:** `import { Tile } from '@/components';`\n",
 					"\n",
-					"**Used in:** Card (`ds guide card`)\n",
-					"\n",
 					"**Source:** `design-system/src/components/images-and-icons/Tile/Tile.jsx`\n",
 					"\n",
 					"**Stories:** `design-system/src/components/images-and-icons/Tile/Tile.stories.jsx` — Sizes, DefaultSize, IconSubtle, IconBold, Logos, LogoDefaultsToWhite, Images, WithBorder, Decorative, Labeled, IconWidths, Interactive, Rest\n",
@@ -50003,7 +50001,7 @@
 					"## Parts\n",
 					"\n",
 					"1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.\n",
-					"2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the title's first line, whether the title wraps or a description follows it. An Avatar or a Tile that leads the title counts as part of that line, so the actions center on it. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.\n",
+					"2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the first line of a title that wraps. With a description, or an element in the title such as an Avatar beside the name, they center on the whole heading. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.\n",
 					"3. **Body.** A slot for text, a list or media.\n",
 					"4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.\n",
 					"\n",
@@ -50049,7 +50047,7 @@
 					"\n",
 					"### Let a title longer than the card wrap.\n",
 					"\n",
-					"A title takes more lines and never ends in an ellipsis; the actions stay at the end of its first line. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
+					"A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
 					"\n",
 					"### Never put a card inside a card.\n",
 					"\n",
@@ -50118,8 +50116,7 @@
 				"Object",
 				"Panel",
 				"Section",
-				"Skeleton",
-				"Tile"
+				"Skeleton"
 			]
 		},
 		{
@@ -55637,9 +55634,7 @@
 			]
 		},
 		"Tile": {
-			"usedIn": [
-				"Card"
-			],
+			"usedIn": [],
 			"governedBy": []
 		},
 		"TimePicker": {
@@ -91459,7 +91454,7 @@
 				"\n",
 				"### Let a title longer than the card wrap. {#let-a-title-longer-than-the-card-wrap}\n",
 				"\n",
-				"A title takes more lines and never ends in an ellipsis; the actions stay at the end of its first line. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
+				"A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
 				"\n",
 				"### Never put a card inside a card. {#never-put-a-card-inside-a-card}\n",
 				"\n",
@@ -91499,7 +91494,7 @@
 				"## Parts\n",
 				"\n",
 				"1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.\n",
-				"2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the title's first line, whether the title wraps or a description follows it. An Avatar or a Tile that leads the title counts as part of that line, so the actions center on it. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.\n",
+				"2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the first line of a title that wraps. With a description, or an element in the title such as an Avatar beside the name, they center on the whole heading. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.\n",
 				"3. **Body.** A slot for text, a list or media.\n",
 				"4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.\n",
 				"\n",
@@ -91590,7 +91585,7 @@
 				"\n",
 				"## Tokens touched\n",
 				"\n",
-				"`--body-default-tracking` · `--card-border-default` · `--card-border-width` · `--card-description-font` · `--card-inline-md` · `--card-pad` · `--card-radius` · `--card-shadow-overlay` · `--card-shadow-raised` · `--card-stack-lg` · `--card-stack-md` · `--card-stack-sm` · `--card-surface-default` · `--card-surface-overlay` · `--card-surface-raised` · `--card-surface-raised-hovered` · `--card-surface-raised-pressed` · `--card-surface-sunken` · `--card-text` · `--card-text-subtle` · `--card-title-font-lg` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-utility-elevation-surface-current` · `--focus-ring-width` · `--heading-md-tracking` · `--heading-xs`\n",
+				"`--body-default-tracking` · `--card-border-default` · `--card-border-width` · `--card-description-font` · `--card-inline-md` · `--card-pad` · `--card-radius` · `--card-shadow-overlay` · `--card-shadow-raised` · `--card-stack-lg` · `--card-stack-md` · `--card-stack-sm` · `--card-surface-default` · `--card-surface-overlay` · `--card-surface-raised` · `--card-surface-raised-hovered` · `--card-surface-raised-pressed` · `--card-surface-sunken` · `--card-text` · `--card-text-subtle` · `--card-title-font-lg` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-utility-elevation-surface-current` · `--focus-ring-width` · `--heading-md-tracking`\n",
 				"\n",
 				"From `design-system/src/components/containers/Card/Card.scss`. Override these through the token layer, never with a literal."
 			]
