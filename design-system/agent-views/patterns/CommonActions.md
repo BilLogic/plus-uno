@@ -192,6 +192,16 @@ Beside a Primary it is already clear the row is interactive, so Cancel steps bac
 
 The words and where they sit: Filtering › Say Clear in a menu and Reset filters everywhere else.
 
+### Let one press do one thing. {#let-one-press-do-one-thing}
+
+**Checked:** Review
+
+People press twice from habit, or hold a key a little too long. The components take care of it: the second half of a double press never works a control that has just come under the pointer or taken focus, and a held Enter or Space is one press. So removing an item, closing a Modal or opening a menu needs no guard of its own, and nothing is drawn disabled meanwhile. Typing, Escape and an AI assistant's actions are never held.
+
+Two presses that begin within half a second are one double press. The half second is a judgment, not data, so it can change if people find it slow.
+
+A second press on the same control counts, so stepping, paging and undo keep up with the person. An action that must run once and stays on screen, such as a save, returns its promise to the Button, which takes no press until it settles.
+
 ### Confirm a copy with a Copied tooltip, not a Flag. {#confirm-a-copy-with-a-copied-tooltip-not-a-flag}
 
 **Checked:** Automatic
