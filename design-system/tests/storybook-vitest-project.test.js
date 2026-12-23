@@ -76,6 +76,9 @@ describe('root vite.config.js storybook test project', () => {
       expect.arrayContaining([
         '@storybook/addon-a11y/preview',
         '@storybook/react-vite',
+        // From the source, through `uiSdkModules`.
+        '@ui-sdk/core/dialog',
+        '@ui-sdk/react/calendar',
         'axe-core',
         'storybook/preview-api',
         'storybook/test'
