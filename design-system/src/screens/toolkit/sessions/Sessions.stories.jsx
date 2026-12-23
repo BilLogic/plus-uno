@@ -5,6 +5,7 @@ import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '@/flows/toolkit/fixtures.js';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
+import { actionsIn } from '@/flows/shared/describedControls.jsx';
 
 /**
  * Toolkit › Sessions: what is open to the tutor and their own schedule on one
@@ -135,7 +136,7 @@ const expectMineThisWeek = async (canvas) => {
     const canceled = rowFor(canvas, 'Your sessions', 'Fri, Nov 20');
     const tag = within(canceled).getByText('Canceled by the school').closest('[tabindex="0"]');
     await expect(tag).toHaveAccessibleDescription('No need to call off. It does not count against you.');
-    await expect(within(canceled).queryAllByRole('button'), 'a canceled session has nothing to press').toHaveLength(0);
+    await expect(actionsIn(canceled), 'a canceled session offers no action to press; its tip is allowed').toHaveLength(0);
 };
 
 /**
@@ -805,7 +806,7 @@ export const CallOffMenu = {
     args: CALL_OFF_ARGS,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(within(rowFor(canvas, 'Your sessions', 'Nov 26 and 27')).queryAllByRole('button')).toHaveLength(0);
+        await expect(actionsIn(rowFor(canvas, 'Your sessions', 'Nov 26 and 27')), 'closed schools offer no action to press').toHaveLength(0);
         await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
     },
 };

@@ -11,7 +11,7 @@ The Students list in Work with students: one row per student to mark attendance 
 ## Built from
 
 - **Containers:** `Table`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `Skeleton`, `StatusTag`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `Skeleton`, `StatusTag`, `Tooltip`, `VisuallyHidden`
 - **Patterns:** `Empty`, `Errors`, `Loading`
 
 ## Where used

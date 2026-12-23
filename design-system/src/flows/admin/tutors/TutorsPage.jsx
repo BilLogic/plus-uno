@@ -578,7 +578,11 @@ export const TutorsPageBody = ({
                         content: isOnboardingView ? (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                                 <Tooltip text={`${ONBOARDING_STEPS_TOTAL - tutor.onboardingSteps} steps left before sign-up`}>
-                                    <div style={{ inlineSize: 'var(--width-1000)' }}>
+                                    <div
+                                        role="group"
+                                        aria-label={`${ONBOARDING_STEPS_TOTAL - tutor.onboardingSteps} steps left before sign-up`}
+                                        style={{ inlineSize: 'var(--width-1000)' }}
+                                    >
                                         <ProgressBar
                                             value={Math.round((tutor.onboardingSteps / ONBOARDING_STEPS_TOTAL) * 100)}
                                             ariaLabel={`Onboarding steps, ${tutor.name}: ${tutor.onboardingSteps} of ${ONBOARDING_STEPS_TOTAL}`}

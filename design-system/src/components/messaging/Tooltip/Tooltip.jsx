@@ -19,6 +19,7 @@ import './Tooltip.scss';
  * @param {boolean} [props.open] - Controlled visibility (skips hover delay)
  * @param {number} [props.delayShow=600] - ms before show on hover/focus
  * @param {number} [props.delayHide=0] - ms before hide
+ * @param {boolean} [props.toggleable=false] - a toggletip: Tooltip draws a button around `children` that keeps their look, and a press opens and closes the tip
  */
 const Tooltip = ({
     text,
@@ -31,10 +32,20 @@ const Tooltip = ({
     show: _show,
     delayShow = 600,
     delayHide = 0,
+    toggleable = false,
     ...outerTriggerProps
 }) => {
     const reduced = useMotionReduced();
-    const triggerElement = React.isValidElement(children) ? children : <span>{children}</span>;
+    // A toggletip's trigger only shows the tip, so Tooltip draws it: a native button around the
+    // content, which keeps the content's look, and whose press reaches no row or card around it.
+    const triggerElement = toggleable
+        ? (
+            <button type="button" {...outerTriggerProps} className="plus-tooltip-toggletip" onClick={(event) => event.stopPropagation()}>
+                {children}
+            </button>
+        )
+        : (React.isValidElement(children) ? children : <span>{children}</span>);
+    const triggerProps = toggleable ? {} : outerTriggerProps;
     const disabled = Array.isArray(trigger) ? trigger.length === 0 : !trigger;
 
     const [triggerNode, setTriggerNode] = useState(null);
@@ -87,13 +98,14 @@ const Tooltip = ({
             onOpenChange={layer.onOpenChange}
             onOpenChangeComplete={(next) => { if (!next) setMounted(false); }}
             disabled={disabled}
+            toggleable={toggleable}
             delay={delayShow}
             closeDelay={delayHide}
             type="description"
             container={layer.container}
         >
             <TooltipTrigger
-                render={({ ref: sdkRef, ...sdkProps }) => renderTrigger(renderTrigger(triggerElement)(outerTriggerProps), {
+                render={({ ref: sdkRef, ...sdkProps }) => renderTrigger(renderTrigger(triggerElement)(triggerProps), {
                     ref: setTriggerNode,
                     'aria-describedby': [
                         triggerElement.props['aria-describedby'],
@@ -139,6 +151,8 @@ Tooltip.propTypes = {
     delayShow: PropTypes.number,
     /** Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. */
     delayHide: PropTypes.number,
+    /** A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. */
+    toggleable: PropTypes.bool,
 };
 
 export default Tooltip;

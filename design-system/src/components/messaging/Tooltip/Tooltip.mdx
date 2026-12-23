@@ -249,7 +249,12 @@ A disabled control takes no hover and no focus, so a tooltip on it never opens, 
   it. That is a description, which is why an `IconButton` still needs its own
   `label`.
 - **Touch has no hover.** On a touch device the tooltip is absent, so never let
-  it carry the only copy of anything.
+  it carry the only copy of anything. A toggletip (below) opens on a press, so
+  a tablet shows it.
+- **The trigger is named.** ui-sdk warns when a trigger has no role or name: a
+  plain `<span>` or `<div>` is never named by the text inside it, so a screen
+  reader is told of no tip. Put the tooltip on the control, or on the `Icon`
+  with its `label`, not on a wrapper around them.
 - **No Escape or focus stop.** There is no way to move focus into the tooltip,
   so its content must stay non-interactive.
 
@@ -267,6 +272,24 @@ A disabled control takes no hover and no focus, so a tooltip on it never opens, 
   <IconButton appearance="primary" icon="box-archive" label="Archive session" />
 </Tooltip>
 ```
+
+### Text or a tag that says more is a toggletip.
+
+```jsx
+// Incorrect — a span that takes focus has no role, so a screen reader reads
+// neither its name nor the tip.
+<Tooltip text="No need to call off. It does not count against you.">
+  <span tabIndex={0}><StatusTag>Canceled by the school</StatusTag></span>
+</Tooltip>
+
+// Correct — toggleable draws a button around the tag that keeps its look. Its
+// press only shows the tip, and reaches no row or card around it.
+<Tooltip text="No need to call off. It does not count against you." toggleable>
+  <StatusTag>Canceled by the school</StatusTag>
+</Tooltip>
+```
+
+<ComponentExample of={TooltipStories.Toggletip} title="Toggletip" description={<>A tag that says more. A press, hover or focus shows its tip.</>} />
 
 ### Do not put anything reachable inside it.
 
