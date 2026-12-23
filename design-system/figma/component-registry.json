@@ -2,7 +2,7 @@
   "version": "1.2.0",
   "generated": true,
   "generatedBy": "scripts/generate-component-registry-from-storybook.js",
-  "note": "DO NOT EDIT BY HAND. Components come from each component MDX `export const figmaMeta`; templates come from design-system/figma/patterns.json. Run `npm run generate:component-registry` to regenerate.",
+  "note": "DO NOT EDIT BY HAND. Components come from each component MDX `export const figmaMeta`; containers and compositions come from design-system/figma/patterns.json. Run `npm run generate:component-registry` to regenerate.",
   "figmaFile": {
     "fileKey": "PHmUnivNcuL93FFbW41iQO",
     "name": "PLUS Design System - Core",
@@ -55,7 +55,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20915-70218",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "defaultMode": "popup"
@@ -89,7 +89,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20398-3749",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {
@@ -126,7 +126,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20276-112331",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "name": "generate",
@@ -276,7 +276,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20398-3405",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "defaultOpen": false
@@ -442,7 +442,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-296",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "appearance": "warning"
@@ -546,7 +546,8 @@
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19946-4335",
             "source": "manual",
             "status": "verified",
-            "isComponentSet": true
+            "isComponentSet": true,
+            "notes": "`isSelected=true, disabled=true` is drawn: the disabled colors with a bold edge."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19482"
@@ -572,7 +573,7 @@
             "keyType": "COMPONENT",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-59539",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": false,
             "codeDefaults": {},
             "variantProps": {},
@@ -655,7 +656,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20075-4669",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default"
@@ -689,7 +690,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21919-161",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "format": "number",
@@ -814,7 +815,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20310-35541",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "appearance": "default",
@@ -850,7 +851,7 @@
             "keyType": "COMPONENT",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-92",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": false,
             "codeDefaults": {},
             "variantProps": {},
@@ -880,7 +881,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20684-156",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "showLineNumbers": true,
@@ -916,7 +917,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25139-578",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -946,7 +947,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25142-467",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -1003,7 +1004,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21203-532",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default"
@@ -1208,7 +1209,7 @@
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21088"
       }
     },
     "DropdownMenu": {
@@ -1231,7 +1232,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20065-12262",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default"
@@ -1250,7 +1251,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25147-2123",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -1283,7 +1284,7 @@
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27042"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
       }
     },
     "EmptyState": {
@@ -1306,7 +1307,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-5002",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default"
@@ -1340,7 +1341,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-634",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "kind": "excerpt"
@@ -1375,7 +1376,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22589-24881",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -1405,7 +1406,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-906",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {
@@ -1437,7 +1438,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-791",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "required": false,
@@ -1536,7 +1537,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-36103",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "appearance": "default",
@@ -1577,7 +1578,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21932-299",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "width": "3-col"
@@ -1638,7 +1639,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22399-3360",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -1668,7 +1669,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20279-45",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "isActive": false,
@@ -1734,7 +1735,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19595-49",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {
@@ -1808,7 +1809,8 @@
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-9069",
             "source": "manual",
             "status": "verified",
-            "isComponentSet": true
+            "isComponentSet": true,
+            "notes": "`isSelected=true, disabled=true` is drawn: the disabled colors with a bold edge."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-5105"
@@ -1860,7 +1862,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25145-613",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -1919,7 +1921,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-781",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "appearance": "info"
@@ -2202,7 +2204,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25146-741",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -2285,7 +2287,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25134-491",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "maxLength": 6
@@ -2322,7 +2324,7 @@
             "isComponentSet": false
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2827"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21082"
       }
     },
     "Pagination": {
@@ -2345,7 +2347,8 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11283",
             "source": "node-chart",
-            "status": "verified"
+            "status": "verified",
+            "notes": "`navigator=narrow` is the row below 768: Previous, the page in words, Next. Code draws it by itself; it is not a value of the `navigator` prop. `digits` is the width of the last page's number, which code measures."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19505"
@@ -2374,7 +2377,7 @@
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21090"
       }
     },
     "PopupSelect": {
@@ -2397,7 +2400,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21927-2047",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
@@ -2473,7 +2476,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21256-741",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "appearance": "default",
@@ -2537,7 +2540,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21257-1514",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
@@ -2573,7 +2576,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-18218",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "isLoading": false,
@@ -2611,7 +2614,7 @@
             "keyType": "COMPONENT",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-55793",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": false,
             "codeDefaults": {},
             "variantProps": {},
@@ -2641,7 +2644,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23205-4496",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "source": "ai",
@@ -2835,7 +2838,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22038-22484",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "mode": "active",
@@ -2906,7 +2909,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22590-820",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
@@ -2944,7 +2947,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20325-67189",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
@@ -2981,7 +2984,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25129-169620",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "orientation": "horizontal"
@@ -3068,7 +3071,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21008-2420",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "state": "enabled"
@@ -3162,7 +3165,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25133-474",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "numbered": false
@@ -3223,7 +3226,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20308-10410",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -3312,7 +3315,7 @@
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17156-122"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
       }
     },
     "StatusTag": {
@@ -3617,9 +3620,9 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58780",
             "source": "manual",
-            "status": "unpublished",
+            "status": "verified",
             "isComponentSet": true,
-            "notes": "2 spacings × 10 states: empty, filled, focus, typing, create, option menu, reordering, invalid, read-only and disabled. `spacing` is the code prop of the same name. `state` draws code's live states still: empty and filled are the tags, focus and typing are focus and the typed text (the hovered row shows its \"…\" when the field has a menu handler), create is a Create row in the list, option menu is the `_Option menu` open from a row's \"…\" (`onRename`, `onDelete`, `onColorChange`), reordering is a row lifted by its handle with the drop line and the keys in the hint (`onReorder`), and invalid, read-only and disabled are `invalid`, `readOnly` and `disabled`. The rows are OptionRow instances, as in code. Signed off; the status stays `unpublished` until the library publishes it, then becomes `verified`."
+            "notes": "2 spacings × 10 states: empty, filled, focus, typing, create, option menu, reordering, invalid, read-only and disabled. `spacing` is the code prop of the same name. `state` draws code's live states still: empty and filled are the tags, focus and typing are focus and the typed text (the hovered row shows its \"…\" when the field has a menu handler), create is a Create row in the list, option menu is the `_Option menu` open from a row's \"…\" (`onRename`, `onDelete`, `onColorChange`), reordering is a row lifted by its handle with the drop line and the keys in the hint (`onReorder`), and invalid, read-only and disabled are `invalid`, `readOnly` and `disabled`. The rows are OptionRow instances, as in code."
           },
           {
             "id": "option-menu",
@@ -3631,7 +3634,7 @@
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58762",
             "source": "manual",
             "status": "unpublished",
-            "notes": "The menu a TagInput row's \"…\" opens: a `_Listbox` whose Header holds a small field for the name, a Text field (code: `TextField spacing=\"compact\"`, Enter renames, Esc cancels), and whose Body holds OptionRow rows: Delete with a trash icon and a divider, then a Color heading and one row per Tag color showing the Tag, the current one `state=selected`. It opens 4px under the \"…\", right-aligned to it. Each part shows only when its handler is passed."
+            "notes": "The menu a TagInput row's \"…\" opens: a `_Listbox` whose Header holds a small field for the name, a Text field (code: `TextField spacing=\"compact\"`, Enter renames, Esc cancels), and whose Body holds OptionRow rows: Delete with a trash icon and a divider, then a Color heading and one row per Tag color showing the Tag, the current one `state=selected`. It opens 4px under the \"…\", right-aligned to it. Each part shows only when its handler is passed. A private part of Tag input: `_`-prefixed, so the library never publishes it and the status stays `unpublished`."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=18233-47559"
@@ -3786,7 +3789,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25130-309",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "isLoading": false
@@ -3937,7 +3940,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25138-650",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "checkable": false
@@ -3971,7 +3974,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20076-3599",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {
               "spacing": "default",
@@ -4010,7 +4013,7 @@
             "isComponentSet": true
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
       }
     },
     "VisuallyHidden": {
@@ -4033,7 +4036,7 @@
             "keyType": "COMPONENT",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-98",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": false,
             "codeDefaults": {},
             "variantProps": {},
@@ -4063,7 +4066,7 @@
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25140-1236",
             "source": "manual",
-            "status": "mapped",
+            "status": "verified",
             "isComponentSet": true,
             "codeDefaults": {},
             "variantProps": {},
@@ -4075,7 +4078,7 @@
     }
   },
   "patterns": {
-    "Template/Card": {
+    "Container/Card": {
       "componentSetNodeId": "17169:137",
       "key": "24fff9e97f1ab03346e402809ef854598c3ce5a3",
       "keyType": "COMPONENT_SET",
@@ -4116,7 +4119,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Section": {
+    "Container/Section": {
       "componentSetNodeId": "17169:43292",
       "key": "6665734a1a2e434b991ff3f29081eb9c31c96926",
       "keyType": "COMPONENT_SET",
@@ -4143,7 +4146,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Modal": {
+    "Container/Modal": {
       "componentSetNodeId": "17169:43279",
       "key": "74ac4dc336f5bfb34a0ed1e40979b9f2c8cf2f98",
       "keyType": "COMPONENT_SET",
@@ -4166,7 +4169,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Table": {
+    "Component/Table": {
       "componentSetNodeId": "22593:6700",
       "key": "d9b5a64a70297c0b03742f4a8b18bb6fee44f71b",
       "keyType": "COMPONENT_SET",
@@ -4191,7 +4194,7 @@
         ]
       }
     },
-    "Template/Page": {
+    "Container/Page": {
       "componentSetNodeId": "19393:46582",
       "key": "c26138b16dae83b1fc938f8bc64df7d79ec46e32",
       "keyType": "COMPONENT_SET",
@@ -4228,7 +4231,7 @@
       "status": "verified",
       "notes": "The Page set on the Page page. It replaces the Surface container entry, which pointed at the Card page: Core has no Surface container component."
     },
-    "Template/Frame": {
+    "Container/Frame": {
       "componentSetNodeId": "19393:46679",
       "key": "926b03401cdf59073800bd9e8981c6d4560e277f",
       "keyType": "COMPONENT_SET",
@@ -4259,7 +4262,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Panel": {
+    "Container/Panel": {
       "componentSetNodeId": "22015:462",
       "key": "3be6c8f35ded053a03ba3acc8cf8e43a11b898ab",
       "keyType": "COMPONENT_SET",
@@ -4290,7 +4293,7 @@
       "source": "designer-supplied",
       "status": "verified"
     },
-    "Template/Popup": {
+    "Container/Popup": {
       "componentSetNodeId": "22022:5053",
       "key": "679ed234c6c42cf7dada48047fd9ba3e00e1b83a",
       "keyType": "COMPONENT_SET",
@@ -4323,7 +4326,7 @@
       "tokenPrefix": "--popup-",
       "source": "designer-supplied",
       "status": "verified",
-      "notes": "Popup / Anchored on the Popup template page: the placement and trigger axes of the Popup component (20871:3153)."
+      "notes": "Popup / Anchored on the Popup page: the placement and trigger axes of the Popup component (20871:3153)."
     },
     "Composition/Suggestion card": {
       "componentSetNodeId": "23208:4889",

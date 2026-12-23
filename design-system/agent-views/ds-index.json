@@ -5589,7 +5589,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Card",
+						"name": "Container/Card",
 						"node": "17169:137",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-137",
 						"variantProps": {
@@ -12988,7 +12988,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21088"
 			},
 			"rankedText": {
 				"usage": {
@@ -14156,7 +14156,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27042"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
 			},
 			"rankedText": {
 				"usage": {
@@ -18750,7 +18750,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Frame",
+						"name": "Container/Frame",
 						"node": "19393:46679",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46679",
 						"variantProps": {
@@ -24119,7 +24119,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Modal",
+						"name": "Container/Modal",
 						"node": "17169:43279",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43279",
 						"variantProps": {
@@ -26053,7 +26053,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Page",
+						"name": "Container/Page",
 						"node": "19393:46582",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46582",
 						"variantProps": {
@@ -26414,7 +26414,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2827"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21082"
 			},
 			"rankedText": {
 				"usage": {
@@ -27294,7 +27294,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Panel",
+						"name": "Container/Panel",
 						"node": "22015:462",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22015-462",
 						"variantProps": {
@@ -28020,7 +28020,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21090"
 			},
 			"rankedText": {
 				"usage": {
@@ -34821,7 +34821,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Section",
+						"name": "Container/Section",
 						"node": "17169:43292",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43292",
 						"variantProps": {
@@ -39704,7 +39704,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17156-122"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
 			},
 			"rankedText": {
 				"usage": {
@@ -41978,7 +41978,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Table",
+						"name": "Component/Table",
 						"node": "22593:6700",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22593-6700",
 						"variantProps": {
@@ -48795,7 +48795,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
 			},
 			"rankedText": {
 				"usage": {
@@ -49811,35 +49811,35 @@
 			"name": "VisuallyHidden"
 		},
 		{
-			"alias": "Template/Card",
+			"alias": "Container/Card",
 			"name": "Card"
 		},
 		{
-			"alias": "Template/Section",
+			"alias": "Container/Section",
 			"name": "Section"
 		},
 		{
-			"alias": "Template/Modal",
+			"alias": "Container/Modal",
 			"name": "Modal"
 		},
 		{
-			"alias": "Template/Table",
+			"alias": "Component/Table",
 			"name": "Table"
 		},
 		{
-			"alias": "Template/Page",
+			"alias": "Container/Page",
 			"name": "Page"
 		},
 		{
-			"alias": "Template/Frame",
+			"alias": "Container/Frame",
 			"name": "Frame"
 		},
 		{
-			"alias": "Template/Panel",
+			"alias": "Container/Panel",
 			"name": "Panel"
 		},
 		{
-			"alias": "Template/Popup",
+			"alias": "Container/Popup",
 			"name": "Popup"
 		}
 	],
