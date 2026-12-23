@@ -13,6 +13,7 @@
 @use '../../../styles/type' as *;
 
 .plus-count {
+    print-color-adjust: exact;
     --plus-count-size: #{label.$count-height};
     --plus-count-min: var(--control-sm);
 

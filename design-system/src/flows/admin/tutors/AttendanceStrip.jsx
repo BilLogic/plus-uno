@@ -91,6 +91,7 @@ const AttendanceStrip = ({
                     alignItems: 'center',
                     gap: 'var(--inline-sm)',
                     outlineOffset: 'var(--focus-ring-offset)',
+                    printColorAdjust: 'exact',
                 }}
             >
                 {normalizedWeeks.map((status, index) => {

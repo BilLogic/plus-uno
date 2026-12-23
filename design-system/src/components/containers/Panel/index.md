@@ -81,7 +81,7 @@ Don't: The same details in a Modal: a Blanket dims the whole page.
 
 **Checked:** Review
 
-Another row swaps the content. With a pointer, opening the Inbox replaces Details and opening Details replaces the Inbox, because the press lands outside the open one. From the keyboard nothing closes the first, so a page that can open both closes one when it opens the other.
+Another row swaps the content. Opening the Inbox closes Details, and opening Details closes the Inbox, by pointer or keyboard.
 
 Do: One Panel; another row swaps what it shows.
 Don't: Two Panels open at once, the second covering the first.
@@ -163,7 +163,7 @@ For the step up when the quick look is not enough.
 
 ## Accessibility
 
-- **Details from 768 up** is a complementary landmark named by `panelLabel`. Focus moves to its first control when it opens. Tab goes on from its last control to the page, and Shift+Tab goes back to what opened it. The page and the Sidebar stay usable.
+- **Details from 768 up** is a complementary landmark named by `panelLabel`. Focus moves to its first control when it opens. Tab goes on from its last stop, the resize handle from 1024 up, to what follows on the page, and Shift+Tab goes back to the page's last control. The page and the Sidebar stay usable.
 - **Details under 768** covers the page, so it is a dialog. Tab stays inside it, and the page behind can't be reached.
 - **The AI panel** is a dialog that keeps Tab inside it wherever it floats, at any width. Docked, it is a complementary landmark, and Tab moves on to the page.
 - **The Inbox** (`PanelOverlay`) is a complementary landmark named by its `label`. The page stays usable while it is open.
@@ -236,7 +236,7 @@ The parts on their own, outside a Frame, at the width they are given.
 3. **Subheader** (`PanelSubheader`). An optional row of secondary content under the header: tabs, a filter summary.
 4. **Body** (`PanelBody`). The main content, which scrolls.
 5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them.
-6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape or a press outside. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
+6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape, a press outside or another floating Panel opening. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside or another floating Panel opening, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
 
 ### States
 

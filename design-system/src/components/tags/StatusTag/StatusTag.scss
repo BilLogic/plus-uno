@@ -21,6 +21,7 @@
 @use '../colored-material' as cm;
 
 .plus-status {
+    print-color-adjust: exact;
     --plus-status-height: #{label.$status-height};
     --plus-status-icon-box: var(--image-xs);
 
