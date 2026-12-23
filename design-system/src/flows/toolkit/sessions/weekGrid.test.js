@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { SESSIONS_PAGE } from '../fixtures.js';
+import { SESSIONS_PAGE, takenFillIn } from '../fixtures.js';
+import { sessionsOfSlot } from './useSessionsSession.js';
 import {
     clockLabel, hourLabel, hourRange, scheduleOf, shiftWeek, weekDays, weekOf, weekOfNow,
 } from './weekGrid.js';
@@ -64,6 +65,34 @@ describe('weekOf', () => {
         expect(shown(mine)[4]).toEqual([]);
         expect(mine.range).toEqual(all.range);
         expect(mine.days[4].notes.map((n) => n.text)).toEqual(['Westview K-8 canceled']);
+    });
+
+    it('reads a called-off session as called off in both views, whatever its day', () => {
+        const callOff = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-18T09:00:00' };
+        const off = scheduleOf({
+            ...SESSIONS_PAGE.open, today: '2026-11-19', callOffs: { 'lincoln-middle-whitaker-nov-19': callOff, 'westview-k-8-okafor-nov-23': callOff },
+        });
+        for (const view of ['mine', 'all']) {
+            expect(shown(weekOf(off, '2026-11-16', view))[3]).toEqual(['Lincoln Middle calledOff']);
+            expect(shown(weekOf(off, '2026-11-23', view))[0]).toEqual(['Westview K-8 calledOff']);
+        }
+    });
+
+    it('keeps a taken fill-in and a new session called off or canceled when All sessions still lists them', () => {
+        const { all } = SESSIONS_PAGE.open;
+        const fillIn = all.find((row) => row.kind === 'fill-in');
+        const slot = all.find((row) => row.kind === 'weekly');
+        const taken = takenFillIn(fillIn);
+        const [first] = sessionsOfSlot(slot);
+        const lists = (rows, callOffs) => scheduleOf({
+            mine: { week: [{ band: '', rows }] },
+            all: [{ ...fillIn, kind: 'took' }, { ...slot, kind: 'signed' }],
+            today: '2026-11-19',
+            callOffs,
+        }).blocks.filter((b) => [taken.day, first.day].includes(b.day)).map((b) => b.kind);
+        const callOff = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T09:00:00' };
+        expect(lists([taken, first], { [taken.id]: callOff, [first.id]: callOff })).toEqual(['calledOff', 'calledOff']);
+        expect(lists([{ ...taken, canceled: 'Closed.' }, { ...first, canceled: 'Closed.' }], {})).toEqual([]);
     });
 
     it('notes Thanksgiving on both days it closes schools', () => {

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays } from '../fixtures.js';
+import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays, takenFillIn } from '../fixtures.js';
 import Page, { SessionsPageBody as PageBody } from './SessionsPage.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
@@ -1980,5 +1980,54 @@ describe('Schedule, Calendar', () => {
                 vi.useRealTimers();
             }
         });
+    });
+});
+
+describe('useSessionsSession, when the lists refresh', () => {
+    const start = SESSIONS_PAGE.open;
+    const fillIn = start.open.find((row) => row.kind === 'fill-in');
+    const slot = start.open.find((row) => row.kind === 'weekly');
+    const open = (data = start, callOffs = {}) => renderHook((props) => useSessionsSession(props.data, { callOffs: props.callOffs }), { initialProps: { data, callOffs } });
+    const withRow = (id, change) => ({ ...start, all: start.all.map((row) => (row.id === id ? { ...row, ...change } : row)) });
+    const inAll = (hook, id) => hook.result.current.all.filter((row) => row.id === id);
+
+    it('lists a taken fill-in once when Mine already holds it, as Mine holds it', () => {
+        const hook = open();
+        act(() => { hook.result.current.take(fillIn); });
+        const canceled = { ...takenFillIn(fillIn), canceled: 'The school is closed.' };
+        const mine = Object.fromEntries(Object.entries(start.mine).map(([range, weeks]) => [range, weeks.map((week, i) => (i ? week : { ...week, rows: [...week.rows, canceled] }))]));
+        hook.rerender({ data: { ...start, mine }, callOffs: {} });
+        const rows = hook.result.current.mine.semester.flatMap((week) => week.rows).filter((row) => row.id === fillIn.id);
+        expect(rows).toEqual([canceled]);
+    });
+
+    it('counts the tutor once, and keeps a slot they filled theirs', () => {
+        const hook = open();
+        act(() => { hook.result.current.signUp(slot); });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', tutors: '3 of 5' })]);
+        hook.rerender({ data: withRow(slot.id, { tutors: '3 of 5' }), callOffs: {} });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', tutors: '3 of 5' })]);
+        hook.rerender({ data: withRow(slot.id, { tutors: '5 of 5', full: true }), callOffs: {} });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', full: false, tutors: '5 of 5' })]);
+    });
+
+    it('signs no one up for a slot the list shows full', () => {
+        const hook = open();
+        let result;
+        act(() => { result = hook.result.current.signUp({ ...slot, full: true }); });
+        expect(result).toEqual({ result: 'filled' });
+        expect(hook.result.current.flags).toEqual([]);
+    });
+
+    it('forgets a call-off the host still holds when its fill-in is given back', () => {
+        const hook = open();
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        const held = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T13:52:00' };
+        hook.rerender({ data: start, callOffs: { [fillIn.id]: held } });
+        expect(hook.result.current.callOffs).toHaveProperty(fillIn.id);
+        act(() => { hook.result.current.undo(flagId); });
+        act(() => { hook.result.current.take(fillIn); });
+        expect(hook.result.current.callOffs).not.toHaveProperty(fillIn.id);
     });
 });

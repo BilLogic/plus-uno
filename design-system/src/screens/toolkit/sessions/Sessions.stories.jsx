@@ -3,8 +3,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { findEscapes } from '@/storybook-docs/lib/contained-demos.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 
-import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '@/flows/toolkit/fixtures.js';
-import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
+import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '@/flows/toolkit/fixtures.js';
+import SessionsPage, { useSessionsSession } from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
 
 /**
@@ -34,19 +34,23 @@ import { actionsIn } from '@/flows/shared/describedControls.jsx';
  * required Reason and, under 12 hours out, a warning; sending (`onCallOff`
  * hears it) leaves a Flag, the row's status shows the call-off, and the menu
  * keeps only Withdraw call-off (`onWithdrawCallOff`), which restores the row.
+ * The page follows its data: when a list refreshes, an open Modal reads the
+ * slot or session as it stands now, and what the tutor took or signed up for
+ * stays in the Schedule.
  * Data lives in memory and resets on reload.
  *
  * The Schedule's Calendar and List switch turns it into a week grid, Monday
  * to Friday, with an all-day row for canceled days and closed schools, hour
  * lines that follow the week's sessions, a line at now, and Today, Previous
- * week and Next week; Take session and Sign up in it do what they do in the
+ * week and Next week. A called-off session is a quiet block with its time struck
+ * out and the status its row shows. Take session and Sign up in it do what they do in the
  * lists, and View in schedule opens the first new week there.
  *
  * One story per drawn board (1.1 open to you, 1.2 nothing open, 1.3 Earlier),
  * per preset of taking a fill-in (taken, taken by someone else), per
  * board of signing up (one step, the slot filled, signed up) and per preset
  * of calling off (menu, form, late, sent, withdraw, excused) and per preset
- * of the Calendar (this week, next week, sign-ups, busy, max), each ending
+ * of the Calendar (this week, next week, called off, sign-ups, busy, max), each ending
  * on its state; walks beyond them are `Test: …` stories, kept out of the
  * picker. A story with a play is a test: `Sessions.test.jsx` runs each one
  * on jsdom, and the Storybook run in the browser.
@@ -1291,6 +1295,35 @@ export const ScheduleCalendarNextWeek = calendarStory({
     },
 });
 
+/** A call-off sent at `sentAt`, and what the supervisor recorded, if anything. */
+const callOffAt = (sentAt, outcome, at) => ({ mode: 'calloff', reason: 'illness', sentAt, ...(outcome ? { decision: { outcome, at } } : {}) });
+
+/**
+ * Calendar: called off: next week with Monday's session called off more than
+ * 12 hours ahead and Tuesday's under 12 hours: each block is quiet, with a
+ * border, its time struck out and the status its row shows, and still opens
+ * the session from the school's name.
+ */
+export const ScheduleCalendarCalledOff = calendarStory({
+    name: 'Calendar: called off',
+    args: {
+        week: '2026-11-23',
+        callOffs: {
+            'westview-k-8-okafor-nov-23': callOffAt('2026-11-19T13:48:00'),
+            'lincoln-middle-whitaker-nov-24': callOffAt('2026-11-24T08:00:00'),
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const grid = await canvas.findByRole('group', { name: 'Calendar, Nov 23 to 27' });
+        const monday = within(grid).getByRole('list', { name: 'Mon, Nov 23' });
+        await expect(tipTagOf(monday, 'Called off · Auto'))
+            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 PM. More than 12 hours out, so it is approved automatically. Sam R. is told.');
+        await expect(within(monday).getByRole('button', { name: 'Westview K-8, Mon, Nov 23' })).toHaveAccessibleDescription('Open the session');
+        await expect(within(grid).getByRole('list', { name: 'Tue, Nov 24' })).toHaveTextContent('Pending · Sam R.');
+    },
+});
+
 /**
  * Calendar: sign-ups: All sessions in the week of Nov 30. The
  * Westview K-8 Tuesdays and the Roosevelt Middle Wednesdays are drawn dotted
@@ -1410,6 +1443,53 @@ export const TestBlocksFitTight = {
     ),
 };
 
+/** The week with the most sessions, its first three and its longest time called off, in each status a call-off can read. */
+const CALLED_OFF_WEEK = {
+    state: 'mostInAWeek',
+    defaultFormat: 'calendar',
+    week: '2026-12-14',
+    callOffs: {
+        'max-2026-12-14-0': callOffAt('2026-12-10T08:00:00'),
+        'max-2026-12-14-1': callOffAt('2026-12-14T06:00:00', 'excused', '2026-12-14T07:00:00'),
+        'max-2026-12-14-2': callOffAt('2026-12-14T06:00:00', 'unexcused', '2026-12-14T07:00:00'),
+        'max-2026-12-15-1': callOffAt('2026-12-15T06:00:00', 'unexcused', '2026-12-15T07:00:00'),
+        'max-2026-12-14-3': callOffAt('2026-12-14T06:00:00'),
+    },
+};
+
+/** Every called-off block shows its whole status inside its edges. */
+const expectStatusesWhole = async (canvasElement) => {
+    await expectBlocksWhole(canvasElement, 23);
+    const tags = [...canvasElement.querySelectorAll('[data-block-kind] .plus-status')];
+    await expect(tags.map((tag) => tag.textContent).sort()).toEqual([
+        'Called off · Auto', 'Called off · Excused', 'Called off · Unexcused', 'Called off · Unexcused', 'Pending · Sam R.',
+    ]);
+    tags.forEach((tag) => {
+        const box = tag.closest('[data-block-kind]').getBoundingClientRect();
+        const { right, bottom } = tag.getBoundingClientRect();
+        expect(right, `${tag.textContent}: inside the block`).toBeLessThanOrEqual(box.right);
+        expect(bottom, `${tag.textContent}: above the block's edge`).toBeLessThan(box.bottom);
+        const label = tag.querySelector('.plus-status__label');
+        expect(label.scrollWidth, `${tag.textContent}: whole`).toBeLessThanOrEqual(label.clientWidth);
+    });
+};
+
+/** On a 1024 screen a called-off block's status is whole: a long one takes a second line. */
+export const TestCalledOffFitsAt1024 = {
+    ...AT_1024,
+    name: 'Test: called-off blocks read whole at 1024',
+    args: CALLED_OFF_WEEK,
+    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement),
+};
+
+/** The same on a 768 screen, under a time that wraps. */
+export const TestCalledOffFitsTight = {
+    ...TestBlocksFitTight,
+    name: 'Test: called-off blocks read whole at 768',
+    args: CALLED_OFF_WEEK,
+    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement),
+};
+
 /**
  * A block is one target: a click on its empty corner does its one action.
  * A fill-in is the exception, since taking it puts the tutor on the session:
@@ -1485,3 +1565,255 @@ export const TestCalendarSyncCloses = {
         await waitFor(() => expect(headerBtn).toHaveFocus());
     },
 };
+
+/* ---------- The data changes while the page is open ---------- */
+
+const WESTVIEW_TUESDAYS = 'westview-k-8-adeyemi-tuesdays';
+const LINCOLN_FRI_20 = 'lincoln-middle-park-nov-20';
+const OKAFOR_MON_23 = 'westview-k-8-okafor-nov-23';
+
+/** Sessions as a host holds it: `host.refresh` hands over new lists and `host.hold` new call-offs, as when someone else changes them. */
+const LivePage = ({ host, state, callOffs: firstCallOffs, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, ...args }) => {
+    const [data, setData] = useState(SESSIONS_PAGE[state]);
+    const [callOffs, setCallOffs] = useState(firstCallOffs);
+    const session = useSessionsSession(data, { onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, callOffs });
+    host.refresh = setData;
+    host.hold = setCallOffs;
+    return <div style={{ blockSize: '100vh' }}><SessionsPage {...args} state={state} session={session} /></div>;
+};
+
+const liveStory = ({ play, ...story }) => {
+    const host = {};
+    return { ...story, tags: TEST, render: (args) => <LivePage host={host} {...args} />, play: (context) => play({ ...context, host }) };
+};
+
+/** The lists with one open row changed by `change`, or gone when it returns null. A full one is no longer open to the tutor. */
+const withOpenRow = (id, change) => (data) => {
+    const next = (rows) => rows.map((row) => (row.id === id ? change(row) : row)).filter(Boolean);
+    return { ...data, open: next(data.open).filter((row) => !row.full), all: next(data.all) };
+};
+
+/** The lists with one of the tutor's own sessions changed by `change`, or gone when it returns null. */
+const withMyRow = (id, change) => (data) => ({
+    ...data,
+    mine: Object.fromEntries(Object.entries(data.mine).map(([range, weeks]) => [range, weeks.map((week) => ({
+        ...week, rows: week.rows.map((row) => (row.id === id ? change(row) : row)).filter(Boolean),
+    }))])),
+});
+
+const noModal = (canvasElement) => waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole(/^(alert)?dialog$/)).toBeNull());
+const openToYouTitle = (canvasElement) => canvasElement.querySelector('[data-testid="sessions-open-title"]');
+
+/** Opens the call-off Modal on Monday's session, with a reason picked, ready to send. */
+const readyToCallOffMonday = async (canvasElement) => {
+    await pickFromMenu(canvasElement, 'Call off this session');
+    const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+    await chooseIllness(canvasElement, dialog);
+    return dialog;
+};
+
+/** The refreshed list no longer holds a fill-in the tutor took: the page stays, and it is in the Schedule. */
+export const TestTakenFillInLeavesTheLists = liveStory({
+    name: 'Test: a fill-in taken stays in the Schedule when the lists drop it',
+    play: async ({ canvasElement, host }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
+        await flagOf(canvas, TAKEN);
+        host.refresh(withOpenRow(LINCOLN_FRI_20, () => null));
+        await waitFor(() => expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6'));
+        const fridays = bodyRows(canvas, 'Your sessions').filter((row) => within(row).queryByText('Ms. Park, period 5'));
+        await expect(fridays).toHaveLength(1);
+        await expect(fridays[0]).toHaveTextContent('Fill-in');
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await expect(rowFor(canvas, 'All sessions', 'Ms. Park, period 5')).toHaveTextContent('You took this');
+    },
+});
+
+/** The refreshed list no longer holds a weekly slot the tutor signed up for: its sessions stay, and View in schedule finds them. */
+export const TestSignedUpSlotLeavesTheLists = liveStory({
+    name: 'Test: a slot signed up for stays in the Schedule when the lists drop it',
+    play: async ({ canvasElement, host }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openWestviewSignUp(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
+        const flag = await flagOf(canvas, SIGNED_UP);
+        host.refresh(withOpenRow(WESTVIEW_TUESDAYS, () => null));
+        await noModal(canvasElement);
+        await userEvent.click(within(flag).getByRole('button', { name: 'View in schedule' }));
+        const tuesday = within(await canvas.findByRole('group', { name: 'Calendar, Nov 30 to Dec 4' })).getByRole('list', { name: 'Tue, Dec 1' });
+        await waitFor(() => expect(within(tuesday).getByRole('button', { name: 'Westview K-8, Tue, Dec 1' })).toHaveFocus());
+    },
+});
+
+/** The last spot fills while the Modal is open: it says so before any press, and signs no one up. */
+export const TestSlotFillsUnderTheModal = liveStory({
+    name: 'Test: a slot fills while its Modal is open',
+    play: async ({ canvasElement, args, host }) => {
+        const canvas = within(canvasElement);
+        const signedUp = args.onSignUp.mock.calls.length;
+        const dialog = await openWestviewSignUp(canvasElement);
+        host.refresh(withOpenRow(WESTVIEW_TUESDAYS, (row) => ({ ...row, full: true, tutors: '5 of 5' })));
+        await expect(await within(dialog).findByText('This slot just filled')).toBeInTheDocument();
+        await expect(factsOf(dialog)).toContain('Tutors: 5 of 5 · full');
+        await expect(within(dialog).queryByRole('button', { name: 'Sign up' })).toBeNull();
+        await userEvent.click(within(dialog).getByRole('button', { name: 'See other slots' }));
+        await noModal(canvasElement);
+        await expect(args.onSignUp.mock.calls.length, 'no one is signed up').toBe(signedUp);
+        await expect(canvas.queryByText(SIGNED_UP)).toBeNull();
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await expect(rowFor(canvas, 'All sessions', 'Ms. Adeyemi, period 6')).toHaveTextContent('Weekly · Full');
+    },
+});
+
+/** The slot leaves both lists while the Modal is open: the Modal closes and focus is on the Open to you title. */
+export const TestSlotGoesUnderTheModal = liveStory({
+    name: 'Test: a slot goes while its Modal is open',
+    play: async ({ canvasElement, args, host }) => {
+        const signedUp = args.onSignUp.mock.calls.length;
+        await openWestviewSignUp(canvasElement);
+        host.refresh(withOpenRow(WESTVIEW_TUESDAYS, () => null));
+        await noModal(canvasElement);
+        await waitFor(() => expect(openToYouTitle(canvasElement)).toHaveFocus());
+        await expect(args.onSignUp.mock.calls.length, 'no one is signed up').toBe(signedUp);
+    },
+});
+
+/** Another tutor joins while the Modal is open: the Modal's facts follow, and the slot can still be signed up for. */
+export const TestSlotChangesUnderTheModal = liveStory({
+    name: 'Test: a slot changes while its Modal is open',
+    play: async ({ canvasElement, args, host }) => {
+        const dialog = await openWestviewSignUp(canvasElement);
+        host.refresh(withOpenRow(WESTVIEW_TUESDAYS, (row) => ({ ...row, tutors: '3 of 5' })));
+        await waitFor(() => expect(factsOf(dialog)).toContain('Tutors: 3 of 5 · lead 1 of 1'));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
+        await noModal(canvasElement);
+        await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ tutors: '3 of 5' }), { from: 'open' });
+    },
+});
+
+/** The school cancels the session while the call-off Modal is open: it closes, nothing is sent, and focus is on the status that says why. */
+export const TestSchoolCancelsUnderTheModal = liveStory({
+    name: 'Test: the school cancels while the call-off Modal is open',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args, host }) => {
+        const canvas = within(canvasElement);
+        const sent = args.onCallOff.mock.calls.length;
+        await readyToCallOffMonday(canvasElement);
+        host.refresh(withMyRow(OKAFOR_MON_23, (row) => ({ ...row, canceled: 'No need to call off. It does not count against you.' })));
+        await noModal(canvasElement);
+        // The page behind can be read again once the Modal has let go of it.
+        await canvas.findByRole('table', { name: 'Your sessions' });
+        const tag = tipTagOf(rowFor(canvas, 'Your sessions', 'Mon, Nov 23'), 'Canceled by the school');
+        await waitFor(() => expect(tag).toHaveFocus());
+        await expect(tag).toHaveAccessibleDescription('No need to call off. It does not count against you.');
+        await expect(args.onCallOff.mock.calls.length, 'nothing is sent').toBe(sent);
+    },
+});
+
+/** The session is called off somewhere else while the call-off Modal is open: it is not sent twice. */
+export const TestCalledOffElsewhereUnderTheModal = liveStory({
+    name: 'Test: a session is called off elsewhere while its Modal is open',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args, host }) => {
+        const canvas = within(canvasElement);
+        const sent = args.onCallOff.mock.calls.length;
+        await readyToCallOffMonday(canvasElement);
+        host.hold({ [OKAFOR_MON_23]: callOffAt('2026-11-19T13:47:00') });
+        await noModal(canvasElement);
+        await waitFor(() => expect(tipTagOf(rowFor(canvas, 'Your sessions', 'Mon, Nov 23'), 'Called off · Auto')).toHaveFocus());
+        await expect(args.onCallOff.mock.calls.length, 'nothing is sent').toBe(sent);
+    },
+});
+
+/** The session leaves the Schedule while the call-off Modal is open: the Modal closes and focus is on the Open to you title. */
+export const TestSessionGoesUnderTheModal = liveStory({
+    name: 'Test: a session goes while its call-off Modal is open',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args, host }) => {
+        const sent = args.onCallOff.mock.calls.length;
+        await readyToCallOffMonday(canvasElement);
+        host.refresh(withMyRow(OKAFOR_MON_23, () => null));
+        await noModal(canvasElement);
+        await waitFor(() => expect(openToYouTitle(canvasElement)).toHaveFocus());
+        await expect(args.onCallOff.mock.calls.length, 'nothing is sent').toBe(sent);
+    },
+});
+
+/** The school moves the session while the call-off Modal is open: the Modal names the new time, keeps the reason, and sends it. */
+export const TestSessionMovesUnderTheModal = liveStory({
+    name: 'Test: the school moves a session while its call-off Modal is open',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args, host }) => {
+        const dialog = await readyToCallOffMonday(canvasElement);
+        host.refresh(withMyRow(OKAFOR_MON_23, (row) => ({ ...row, start: '14:15', time: '2:15 to 3:15' })));
+        await waitFor(() => expect(dialog).toHaveTextContent('Mon, Nov 23 · 2:15–3:15 PM'));
+        await expect(within(dialog).getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Illness');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+        await noModal(canvasElement);
+        await expect(args.onCallOff).toHaveBeenLastCalledWith(expect.objectContaining({ time: '2:15 to 3:15' }), expect.objectContaining({ mode: 'calloff' }));
+    },
+});
+
+/** Calendar sync is about every session, so a session that changes under it leaves it open. */
+export const TestCalendarSyncStaysOpen = liveStory({
+    name: 'Test: Calendar sync stays open when a session changes',
+    play: async ({ canvasElement, host }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Calendar sync' }));
+        const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
+        host.refresh(withOpenRow(LINCOLN_FRI_20, () => null));
+        await waitFor(() => expect(canvasElement).toHaveTextContent(/Open to you.*6/));
+        await waitFor(() => expect(dialog).toBeVisible());
+    },
+});
+
+/** A fill-in taken, called off and given back starts fresh when it is taken again. */
+export const TestRetakenFillInIsOn = liveStory({
+    name: 'Test: a fill-in given back and taken again is on',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
+        const flag = await flagOf(canvas, TAKEN);
+        await pickFromMenu(canvasElement, 'Call off this session', 'More actions, Lincoln Middle, Fri, Nov 20');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await chooseIllness(canvasElement, dialog);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+        await flagOf(canvas, 'Call-off approved');
+        await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
+        await expectFlagLeaving(canvas, 'Call-off approved');
+        await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
+        const row = await waitFor(() => rowFor(canvas, 'Your sessions', 'Ms. Park, period 5'));
+        await expect(row).toHaveTextContent('Fill-in');
+        await expect(row).not.toHaveTextContent('Called off');
+    },
+});
+
+/** A session called off in the list reads called off in the Calendar, in Mine and in All sessions. */
+export const TestCallOffShowsInTheCalendar = liveStory({
+    name: 'Test: a session called off in the list is called off in the Calendar',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await callOffMonday(canvasElement);
+        await userEvent.click(canvas.getByRole('radio', { name: 'Calendar' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Next week' }));
+        const monday = () => within(calendarOf(canvas)).getByRole('list', { name: 'Mon, Nov 23' });
+        await expect(monday()).toHaveTextContent('Called off · Auto');
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await expect(monday()).toHaveTextContent('Called off · Auto');
+    },
+});
+
+/** The supervisor's decision shows even when it lands just after the tutor withdrew. */
+export const TestDecisionAfterWithdraw = liveStory({
+    name: 'Test: a decision recorded as the tutor withdraws shows',
+    args: { ...CALL_OFF_ARGS, callOffs: { [OKAFOR_MON_23]: callOffAt('2026-11-23T05:00:00') } },
+    play: async ({ canvasElement, host }) => {
+        const canvas = within(canvasElement);
+        await pickFromMenu(canvasElement, 'Withdraw call-off');
+        const monday = () => rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
+        await waitFor(() => expect(monday()).toHaveTextContent('Moved from 2:15 PM'));
+        host.hold({ [OKAFOR_MON_23]: callOffAt('2026-11-23T05:00:00', 'unexcused', '2026-11-23T05:30:00') });
+        await waitFor(() => expect(monday()).toHaveTextContent('Called off · Unexcused'));
+    },
+});

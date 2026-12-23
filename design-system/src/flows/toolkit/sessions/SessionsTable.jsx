@@ -498,7 +498,9 @@ const NO_EARLIER = { label: '', rows: [] };
  * tutor's week, one action per row) and the Schedule below it, Mine or All
  * sessions as a list or a week Calendar. Mine shows a range, searched, with
  * earlier sessions under an Earlier band row. The Calendar shows one week,
- * Monday to Friday, with Today, Previous week and Next week.
+ * Monday to Friday, with Today, Previous week and Next week. A called-off
+ * session shows the same status in both, and its block goes quiet with its
+ * time struck out.
  */
 const SessionsTable = ({
     open = [],
@@ -669,7 +671,8 @@ const SessionsTable = ({
             >
                 {isCalendar ? (
                     <SessionsWeekGrid
-                        schedule={scheduleOf({ mine, earlier, all, today })}
+                        schedule={scheduleOf({ mine, earlier, all, today, callOffs })}
+                        supervisor={supervisor}
                         monday={week}
                         view={view}
                         today={today}
@@ -791,7 +794,7 @@ SessionsTable.propTypes = {
     onOpenReflection: PropTypes.func,
     /**
      * The call-offs on the tutor's sessions, by session id: each `{ mode, reason, sentAt, decision? }`, where `decision`
-     * is the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. A row's status shows its call-off.
+     * is the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. A row's status shows its call-off, and so does its block in the Calendar.
      */
     callOffs: PropTypes.objectOf(callOffShape),
     /** The supervisor's name, as a call-off's status and tip write it. */

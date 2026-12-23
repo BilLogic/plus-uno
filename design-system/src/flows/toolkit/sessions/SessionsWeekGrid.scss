@@ -43,6 +43,28 @@
     border-color: var(--ds-border-selected);
 }
 
+// Called off: the bare surface inside a plain border, its time struck out.
+.plus-week-block[data-block-kind='calledOff'] {
+    --week-block-fill: var(--ds-surface);
+    border-color: var(--ds-border);
+    color: var(--ds-text-subtle);
+
+    // A time and a status that both wrap need a little more than the hour.
+    &,
+    .plus-week-block__body {
+        min-block-size: min-content;
+    }
+
+    .plus-week-block__time {
+        text-decoration: line-through;
+    }
+
+    // Over the block's own target, so its tip shows on hover and on a tap.
+    .plus-week-block__tag {
+        position: relative;
+    }
+}
+
 .plus-week-block__body {
     display: flex;
     flex-direction: column;
@@ -88,8 +110,9 @@
     overflow: visible;
 }
 
-// A past session's name is as quiet as the rest of its block.
-[data-block-kind='past'] .plus-week-block__school.plus-btn {
+// A past or called-off session's name is as quiet as the rest of its block.
+[data-block-kind='past'] .plus-week-block__school.plus-btn,
+[data-block-kind='calledOff'] .plus-week-block__school.plus-btn {
     color: var(--ds-text-subtle);
 }
 
@@ -164,8 +187,8 @@
         letter-spacing: var(--body-sm-tracking);
     }
 
-    // With no Button under them, the lines have room to wrap whole.
-    .plus-week-block__lines:last-child {
+    // With no Button under them, the lines have room to wrap whole; a tag may follow.
+    .plus-week-block__lines:not(:has(+ .plus-week-block__action)) {
         .plus-week-block__school .plus-btn-text,
         .plus-week-block__school,
         .plus-week-block__time {
@@ -176,5 +199,11 @@
 
     .plus-week-block__action .plus-btn {
         padding-inline: 0;
+    }
+
+    // A status wider than the column takes a second line, so its last word, the decision, still shows.
+    [data-block-kind='calledOff'] .plus-week-block__tag :is(.plus-status, .plus-status__label) {
+        block-size: auto;
+        white-space: normal;
     }
 }

@@ -62,6 +62,9 @@ export const hasCallOffMenu = (row, now, callOff) => {
         && !isDecided(callOff);
 };
 
+/** Whether a session can still be called off, or a swap asked for: its menu offers it, and no call-off is sent. */
+export const canCallOff = (row, now, callOff) => hasCallOffMenu(row, now, callOff) && !callOff;
+
 /** "Thu Nov 19, 1:48 PM": when a call-off was sent or decided. */
 export const stampOf = (value) => {
     const date = toDate(value);

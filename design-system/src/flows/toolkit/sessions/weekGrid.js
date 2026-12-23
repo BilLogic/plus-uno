@@ -25,11 +25,12 @@ export const weekOfNow = (now) => mondayOf(dayOf(toDate(now)));
 /**
  * The kinds of block Mine shows: `past` (a session of the tutor's already
  * behind them), `today`, `mine` (one still ahead) and `new` (a session of a
- * weekly slot the tutor signed up for this visit). All sessions adds `open`
+ * weekly slot the tutor signed up for this visit) and `calledOff` (one with a
+ * call-off, whatever its day). All sessions adds `open`
  * (a fill-in anyone may take) and `sign` (a session of a weekly slot with a
  * spot left).
  */
-const IN_MINE = new Set(['past', 'today', 'mine', 'new']);
+const IN_MINE = new Set(['past', 'today', 'mine', 'new', 'calledOff']);
 
 /** Whether a view (`mine` or `all`) shows a block. */
 const isShown = (block, view) => view === 'all' || IN_MINE.has(block.kind);
@@ -49,12 +50,17 @@ const blockOf = (row, day, kind, extra = {}) => {
  * weekly slot, open to sign up or signed up for this visit (`new`, with the
  * tip its New tag gives). A full slot and a session All sessions lists as the
  * tutor's own add nothing more. One session listed twice is one block, as All
- * sessions reads it.
+ * sessions reads it, unless Mine has it canceled or called off: then it reads
+ * so. `callOffs` holds the call-offs by session id.
  */
-export const scheduleOf = ({ mine = {}, earlier, all = [], today }) => {
+export const scheduleOf = ({ mine = {}, earlier, all = [], today, callOffs = {} }) => {
     const blocks = new Map();
     const notes = new Map();
-    const put = (block) => blocks.set(block.key, block);
+    const canceled = new Set();
+    const put = (block, id = block.row.id) => {
+        if (canceled.has(id) || blocks.get(block.key)?.kind === 'calledOff') return;
+        blocks.set(block.key, block);
+    };
     const ownKind = (day) => {
         if (day < today) return 'past';
         return day === today ? 'today' : 'mine';
@@ -62,11 +68,13 @@ export const scheduleOf = ({ mine = {}, earlier, all = [], today }) => {
 
     Object.values(mine).flat().flatMap((week) => week.rows).forEach((row) => {
         if (row.canceled) {
+            canceled.add(row.id);
             const note = row.allDay ?? { text: 'Canceled by the school', tip: row.canceled };
             (note.days ?? [row.day]).forEach((day) => notes.set(`${day} ${note.text}`, { key: `${row.id}-${day}`, day, text: note.text, tip: note.tip }));
             return;
         }
-        put(blockOf(row, row.day, ownKind(row.day)));
+        const callOff = callOffs[row.id];
+        put(callOff ? blockOf(row, row.day, 'calledOff', { callOff }) : blockOf(row, row.day, ownKind(row.day)));
     });
     (earlier?.rows ?? []).forEach((row) => put(blockOf(row, row.day, 'past')));
     all.forEach((row) => {
@@ -75,7 +83,7 @@ export const scheduleOf = ({ mine = {}, earlier, all = [], today }) => {
         else if (row.kind === 'weekly' && !row.full) slotDays(row).forEach((day) => put(blockOf(row, day, 'sign')));
         else if (row.kind === 'signed') {
             const tip = `You signed up for ${weekdaysOf(row)}`;
-            slotDays(row).forEach((day) => put(blockOf(row, day, 'new', { tip })));
+            slotDays(row).forEach((day) => put(blockOf(row, day, 'new', { tip }), `${row.id}-${day}`));
         }
     });
     return { blocks: [...blocks.values()], notes: [...notes.values()] };

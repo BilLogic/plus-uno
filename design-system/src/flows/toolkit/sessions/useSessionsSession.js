@@ -39,7 +39,8 @@ const allTaken = (tutors) => {
  * range whose span holds its day (from the Monday of the range's first
  * session to its last session): in the week band of the same week, or in a
  * band of its own, in date order, when the tutor has nothing else that week.
- * The list orders each week's rows itself.
+ * The list orders each week's rows itself. A session the range already lists
+ * stays as listed.
  */
 export const withTaken = (mine, taken) => {
     if (!taken.length) return mine;
@@ -48,7 +49,8 @@ export const withTaken = (mine, taken) => {
         if (!days.length) return [range, weeks];
         const from = mondayOf(days[0]);
         const to = days[days.length - 1];
-        const landing = taken.filter((row) => row.day >= from && row.day <= to);
+        const listed = new Set(weeks.flatMap((week) => week.rows.map((row) => row.id)));
+        const landing = taken.filter((row) => row.day >= from && row.day <= to && !listed.has(row.id));
         if (!landing.length) return [range, weeks];
         const next = weeks.map((week) => ({ ...week, monday: mondayOf(week.rows[0]?.day ?? from), rows: [...week.rows] }));
         landing.forEach((row) => {
@@ -62,6 +64,9 @@ export const withTaken = (mine, taken) => {
             .map(({ monday, ...week }) => week)];
     }));
 };
+
+/** Whether two decisions on a call-off are the same one. */
+const sameDecision = (a, b) => a.outcome === b?.outcome && Number(toDate(a.at)) === Number(toDate(b.at));
 
 /** The row nearest after `row` in `rows` that has an action, else the nearest before it; null when there is none. */
 const neighborOf = (rows, row) => {
@@ -78,16 +83,20 @@ const neighborOf = (rows, row) => {
  * each take and sign-up.
  * Held in one hook so the app can hold it across areas and drills. Reads the drawn state's
  * `data` and returns the lists as the page shows them, with the handlers.
+ * `data` is read on every render, so a list that refreshes shows at once. What
+ * the tutor took or signed up for stays in Mine and All sessions when a
+ * refreshed list no longer holds it.
  *
  * - `take(row, { from })`: a fill-in goes straight through. It leaves Open to
  *   you, lands in Mine and reads "You took this" in All sessions, and its own
  *   Flag, with a countdown and Undo, goes on top of the stack. One another
  *   tutor took first leaves Open to you and All sessions, with a warning Flag.
  *   Returns the Flag's id and the row now in the taken one's place.
- * - `undo(flagId)`: gives that Flag's fill-in back and takes its Flag away.
+ * - `undo(flagId)`: gives that Flag's fill-in back and takes its Flag away. A
+ *   call-off on it goes too, with its Flag, so taking it again starts fresh.
  * - `dismiss(flagId)`: the Flag's ×, or its countdown ending; a take stays.
  * - `signUp(row, { from })`: signs the tutor up for a weekly slot, unless it
- *   filled meanwhile (`alreadyFull`). Signed up, the slot leaves Open to you,
+ *   filled meanwhile (`full`, or `alreadyFull`). Signed up, the slot leaves Open to you,
  *   reads "You signed up" with one more tutor in All sessions, adds its
  *   sessions to Mine tagged New, joins `week`, and its own Flag goes on top
  *   of the stack; `onSignUp` hears it. Found full, no one is signed up and
@@ -114,7 +123,7 @@ const neighborOf = (rows, row) => {
  * read on every render, so a decision the host records after mount shows at
  * once), with those sent this visit added and those withdrawn this visit
  * taken out. Where the host holds a call-off sent this visit, the host's
- * record wins.
+ * record wins, and a decision the host records on a withdrawn one shows.
  *
  * `week` is the tutor's weekly sessions as they stand now: their own
  * (`TUTOR_WEEKLY` unless another is given) and every slot they signed up for
@@ -124,27 +133,38 @@ export const useSessionsSession = (data, {
     onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff,
     week: ownWeek = TUTOR_WEEKLY, callOffs: heldCallOffs = {}, supervisor = SUPERVISOR.name,
 } = {}) => {
-    const [taken, setTaken] = useState([]);
-    // This visit's call-offs, kept apart from the host's so its later records still show: sent, by session id, and withdrawn.
+    // The rows taken and signed up for, as they were when pressed: a refreshed list may no longer hold them.
+    const [takenRows, setTakenRows] = useState([]);
+    // This visit's call-offs, kept apart from the host's so its later records still show: sent, by session id, and
+    // withdrawn, each with the decision it had then, or null.
     const [sent, setSent] = useState({});
-    const [withdrawn, setWithdrawn] = useState([]);
-    // The Flag each call-off sent this visit left, by session id, so Withdraw takes it away.
+    const [withdrawn, setWithdrawn] = useState({});
+    // The Flag each call-off sent this visit left, by session id, so Withdraw or Undo takes it away.
     const callOffFlags = useRef({});
     const [gone, setGone] = useState([]);
-    const [signedUp, setSignedUp] = useState([]);
+    const [signedUpRows, setSignedUpRows] = useState([]);
     const [filled, setFilled] = useState([]);
     const [reflected, setReflected] = useState([]);
     const queue = useFlagQueue();
     const seq = useRef(0);
 
-    const byId = new Map([...data.all, ...data.open].map((row) => [row.id, row]));
+    const ids = (rows) => rows.map((row) => row.id);
+    const taken = ids(takenRows);
+    const signedUp = ids(signedUpRows);
+    const byId = new Map([...takenRows, ...signedUpRows, ...data.all, ...data.open].map((row) => [row.id, row]));
+    const inAll = ids(data.all);
+    const own = [...takenRows, ...signedUpRows].filter((row) => !inAll.includes(row.id));
     const left = [...taken, ...gone, ...signedUp, ...filled];
     const open = data.open.filter((row) => !left.includes(row.id));
-    const all = data.all
+    const all = [...data.all, ...own]
         .filter((row) => !gone.includes(row.id))
         .map((row) => {
             if (taken.includes(row.id)) return { ...row, kind: 'took' };
-            if (signedUp.includes(row.id)) return { ...row, kind: 'signed', tutors: oneMore(row.tutors) };
+            if (signedUp.includes(row.id)) {
+                // Once the list's own count moves, it counts this tutor. A slot they filled is still theirs, not full.
+                const before = signedUpRows.find((r) => r.id === row.id).tutors;
+                return { ...row, kind: 'signed', full: false, tutors: row.tutors === before ? oneMore(row.tutors) : row.tutors };
+            }
             if (filled.includes(row.id)) return { ...row, full: true, tutors: allTaken(row.tutors) };
             return row;
         });
@@ -161,8 +181,18 @@ export const useSessionsSession = (data, {
         rows: data.earlier.rows.map((row) => (reflected.includes(row.id) ? { ...row, reflection: 'reflected' } : row)),
     };
     const callOffs = Object.fromEntries(Object.entries({ ...sent, ...heldCallOffs })
-        .filter(([id]) => !withdrawn.includes(id)));
-    const add = (setList, id) => setList((ids) => (ids.includes(id) ? ids : [...ids, id]));
+        .filter(([id, { decision }]) => !(id in withdrawn) || (decision && !sameDecision(decision, withdrawn[id]))));
+    const add = (setList, id) => setList((list) => (list.includes(id) ? list : [...list, id]));
+    const addRow = (setRows, row) => setRows((rows) => (rows.some((r) => r.id === row.id) ? rows : [...rows, row]));
+
+    // A call-off taken back, with the Flag it left.
+    const forgetCallOff = (id) => {
+        const flagId = callOffFlags.current[id];
+        delete callOffFlags.current[id];
+        setSent((all) => Object.fromEntries(Object.entries(all).filter(([other]) => other !== id)));
+        setWithdrawn((was) => ({ ...was, [id]: callOffs[id]?.decision ?? null }));
+        if (flagId) queue.dismiss(flagId);
+    };
 
     const take = (row, { from = 'open' } = {}) => {
         onTakeSession?.(row, { from });
@@ -170,8 +200,8 @@ export const useSessionsSession = (data, {
         seq.current += 1;
         const id = `take-fill-in-${row.id}-${seq.current}`;
         const result = row.alreadyTaken ? 'takenFirst' : 'taken';
-        if (row.alreadyTaken) setGone((ids) => (ids.includes(row.id) ? ids : [...ids, row.id]));
-        else setTaken((ids) => (ids.includes(row.id) ? ids : [...ids, row.id]));
+        if (row.alreadyTaken) add(setGone, row.id);
+        else addRow(setTakenRows, row);
         queue.push({ id, result, session: row, from, next });
         return { id, result, next };
     };
@@ -181,7 +211,8 @@ export const useSessionsSession = (data, {
     const undo = (flagId) => {
         const flag = flagById(flagId);
         if (!flag) return null;
-        setTaken((ids) => ids.filter((id) => id !== flag.session.id));
+        setTakenRows((rows) => rows.filter((row) => row.id !== flag.session.id));
+        if (callOffs[flag.session.id]) forgetCallOff(flag.session.id);
         queue.dismiss(flagId);
         onUndoTake?.(flag.session, { from: flag.from });
         return flag;
@@ -194,21 +225,22 @@ export const useSessionsSession = (data, {
     };
 
     const signUp = (row, { from = 'open' } = {}) => {
-        if (row.alreadyFull) {
+        if (row.full || row.alreadyFull) {
             onSlotFilled?.(row, { from });
             return { result: 'filled' };
         }
         onSignUp?.(row, { from });
         seq.current += 1;
         const id = `sign-up-${row.id}-${seq.current}`;
-        add(setSignedUp, row.id);
+        addRow(setSignedUpRows, row);
         queue.push({ id, result: 'signedUp', session: row, from });
         return { id, result: 'signedUp' };
     };
 
     const markFull = (row, { from = 'open' } = {}) => {
         const next = neighborOf(from === 'all' ? all : open, row);
-        add(setFilled, row.id);
+        // A row the list already shows full needs no mark, so a spot that opens again shows.
+        if (!row.full) add(setFilled, row.id);
         return { next };
     };
 
@@ -219,29 +251,25 @@ export const useSessionsSession = (data, {
         const id = `call-off-${row.id}-${seq.current}`;
         callOffFlags.current[row.id] = id;
         setSent((all) => ({ ...all, [row.id]: { mode, reason, sentAt: toDate(at) } }));
-        setWithdrawn((ids) => ids.filter((other) => other !== row.id));
+        setWithdrawn((was) => Object.fromEntries(Object.entries(was).filter(([id]) => id !== row.id)));
         queue.push({ id, result: late ? 'calledOffLate' : 'calledOff', session: row, supervisor });
         return { id, late };
     };
 
     const withdraw = (row) => {
-        const flagId = callOffFlags.current[row.id];
-        delete callOffFlags.current[row.id];
-        setSent((all) => Object.fromEntries(Object.entries(all).filter(([id]) => id !== row.id)));
-        add(setWithdrawn, row.id);
-        if (flagId) queue.dismiss(flagId);
+        forgetCallOff(row.id);
         onWithdrawCallOff?.(row);
     };
 
-    const reflect = (row) => setReflected((ids) => (ids.includes(row.id) ? ids : [...ids, row.id]));
+    const reflect = (row) => add(setReflected, row.id);
 
     const reset = () => {
-        setTaken([]);
+        setTakenRows([]);
         setSent({});
-        setWithdrawn([]);
+        setWithdrawn({});
         callOffFlags.current = {};
         setGone([]);
-        setSignedUp([]);
+        setSignedUpRows([]);
         setFilled([]);
         setReflected([]);
         queue.clear();

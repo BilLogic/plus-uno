@@ -87,14 +87,14 @@ export const CALL_OFF_A_SESSION = {
         },
         {
             number: 2,
-            text: 'In the Can\'t make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session.',
+            text: 'In the Can\'t make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session. If the school cancels the session meanwhile, the Modal closes, nothing is sent and the row reads Canceled by the school.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffForm',
             parts: ['Call-off modal'],
         },
         {
             number: 3,
-            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.',
+            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu. The Calendar shows the same status, with the time struck out.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffSent',
             parts: ['Call-off modal'],
@@ -130,7 +130,7 @@ export const ASK_FOR_A_SWAP = {
         },
         {
             number: 3,
-            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.',
+            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu. The Calendar shows the same status, with the time struck out.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffSent',
             parts: ['Call-off modal'],
@@ -188,7 +188,7 @@ export const PICK_ANOTHER_SLOT_WHEN_MINE_FILLED = {
         },
         {
             number: 2,
-            text: 'Click Sign up; if the last spot filled while deciding, the same Modal reads "This slot just filled", Tutors shows "5 of 5 · full", and the primary button becomes See other slots.',
+            text: 'If the last spot fills while deciding, the same Modal reads "This slot just filled", as it happens or on Sign up. Tutors shows "5 of 5 · full", and the primary button becomes See other slots.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'SlotFilledWhileDeciding',
             parts: ['Sign-up modal'],
@@ -299,7 +299,7 @@ export const CALL_OFF_A_SESSION_AT_SHORT_NOTICE = {
         },
         {
             number: 3,
-            text: 'While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left.',
+            text: 'While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left. A decision recorded just after the tutor withdraws shows too.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffExcused',
             parts: ['Sessions table'],
