@@ -256,6 +256,16 @@ describe('OneTimeCode', () => {
         expect(agent.snapshot().find((entry) => entry.component === 'one-time-code').entered).toBe(4);
     });
 
+    it('lists its agent layer by the field label, which a screen reader hears only once', () => {
+        const agent = createAgent();
+        render(<OneTimeCode label="Verification code" />);
+        expect(agent.snapshot().find((entry) => entry.component === 'one-time-code')?.label).toBe('Verification code');
+        // The layer's copy of the name is hidden; the visible label still names the field.
+        const copies = screen.getAllByText('Verification code');
+        expect(copies.filter((el) => !el.closest('[hidden]'))).toHaveLength(1);
+        expect(screen.getByRole('textbox', { name: 'Verification code' })).toBeInTheDocument();
+    });
+
     it('exposes agent state without leaking digits and blocks actions while loading', async () => {
         const agent = createAgent();
 

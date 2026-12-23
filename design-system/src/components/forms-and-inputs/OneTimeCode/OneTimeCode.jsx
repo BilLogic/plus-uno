@@ -4,7 +4,7 @@ import * as SdkCode from '@ui-sdk/react/otp-input';
 import { FieldCaption, FieldFrame, FieldLabel, fieldDescription, toneProps } from '@/lib/field';
 import useFieldId from '../useFieldId';
 import Spinner from '../../progress-and-loading/Spinner';
-import { useAgentLayer } from '../../../lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '../../../lib/agentLayer';
 import './OneTimeCode.scss';
 
 /** How many digits show: ui-sdk drops anything else, and what does not fit. */
@@ -120,6 +120,8 @@ const OneTimeCode = ({
             }}
             {...toneProps(tone).control}
         >
+            {/* The field's label sits outside the boxes, so the layer gets its own copy, hidden: an agent lists the code by it. */}
+            {field && <AgentLabel render={<span hidden>{field}</span>} />}
             {groups.map((slots, groupIndex) => (
                 <React.Fragment key={groupIndex}>
                     {groupIndex > 0 && (
