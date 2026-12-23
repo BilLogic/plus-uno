@@ -79,6 +79,7 @@ const CheckboxGroup = ({
             label,
             description,
             illustration,
+            tooltip,
             disabled: optionDisabled = false,
             id: optionId,
             reveal,
@@ -93,6 +94,7 @@ const CheckboxGroup = ({
                     label={label}
                     description={description}
                     illustration={illustration}
+                    tooltip={tooltip}
                     appearance={appearance}
                     disabled={disabled || optionDisabled}
                     readOnly={readOnly}
@@ -177,6 +179,8 @@ CheckboxGroup.propTypes = {
             label: PropTypes.node.isRequired,
             description: PropTypes.node,
             illustration: PropTypes.node,
+            /** One line of help about this option: it describes the option's control and opens over its label. */
+            tooltip: PropTypes.node,
             disabled: PropTypes.bool,
             id: PropTypes.string,
             reveal: PropTypes.node,

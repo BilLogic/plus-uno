@@ -3294,6 +3294,15 @@
           "deprecated": null
         },
         {
+          "name": "tooltip",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label.",
+          "deprecated": null
+        },
+        {
           "name": "appearance",
           "type": "enum",
           "required": false,
@@ -3454,7 +3463,8 @@
         "parts": [
           "react/checkbox",
           "react/field",
-          "react/label"
+          "react/label",
+          "react/tooltip"
         ],
         "uses": [],
         "agent": [],
@@ -3652,6 +3662,7 @@
         "Overview",
         "Orientation",
         "Descriptions",
+        "OptionTooltip",
         "Reveal",
         "Soft",
         "Tiles",
@@ -14684,6 +14695,15 @@
           "deprecated": null
         },
         {
+          "name": "tooltip",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label.",
+          "deprecated": null
+        },
+        {
           "name": "appearance",
           "type": "enum",
           "required": false,
@@ -14839,7 +14859,8 @@
         "parts": [
           "react/field",
           "react/label",
-          "react/radio"
+          "react/radio",
+          "react/tooltip"
         ],
         "uses": [],
         "agent": [],
@@ -22927,6 +22948,24 @@
           "default": "false",
           "values": null,
           "description": "A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button.",
+          "deprecated": null
+        },
+        {
+          "name": "anchor",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`.",
+          "deprecated": null
+        },
+        {
+          "name": "controller",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`.",
           "deprecated": null
         }
       ],

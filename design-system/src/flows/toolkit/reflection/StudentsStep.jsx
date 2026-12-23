@@ -14,14 +14,13 @@ import StudentQuestionsSection, {
     AVATAR_COLORS,
     blank,
     engagementLine,
-    focusVisible,
     goalsSummary,
     NEVER,
     questionsLeft,
     stack,
     studentItemHeader,
     studentSummary,
-    useOptionTips,
+    tippedOption,
 } from './StudentQuestionsSection.jsx';
 import { reflectedStudents } from './escalations.js';
 import {
@@ -40,13 +39,12 @@ export {
     AVATAR_COLORS,
     blank,
     engagementLine,
-    focusVisible,
     goalsSummary,
     questionsLeft,
     stack,
     studentItemHeader,
     studentSummary,
-    useOptionTips,
+    tippedOption,
 };
 
 /** A gap's id: the gap summary links to `#students-<studentId>`, and following the link opens that section. */

@@ -4,6 +4,7 @@ import { Radio as SdkRadio, RadioGroup as SdkRadioGroup, RadioIndicator } from '
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
 import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
+import { useOptionTooltip } from '../optionTooltip';
 import './Radio.scss';
 
 /**
@@ -45,6 +46,7 @@ const Radio = ({
     description,
     /** Decorative picture shown above the label when `appearance` is `tile`. */
     illustration,
+    tooltip,
     /** `card` draws the option as a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. */
     appearance = 'plain',
     /** Set by `RadioGroup`: renders bare inside its ambient ui-sdk RadioGroup instead of a private one. Not for direct use. */
@@ -97,6 +99,7 @@ const Radio = ({
         ? { value: checked ? stringValue : null }
         : { defaultValue: defaultChecked ? stringValue : undefined };
 
+    const tip = useOptionTooltip(tooltip);
     const radioControl = (
         <SdkRadio
             ref={ref}
@@ -131,8 +134,8 @@ const Radio = ({
                     {illustration}
                 </div>
             )}
-            <div className="plus-form-radio-row">
-                {radioControl}
+            <div className="plus-form-radio-row" ref={tip.rowRef}>
+                {tip.wrap(radioControl)}
                 <FieldLabel
                     id={labelId}
                     htmlFor={fieldId}
@@ -197,6 +200,8 @@ Radio.propTypes = {
     description: PropTypes.node,
     /** Decorative picture shown above the label when `appearance` is `tile`. */
     illustration: PropTypes.node,
+    /** One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. */
+    tooltip: PropTypes.node,
     /** `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
     /** Set by `RadioGroup`. Not for direct use. */

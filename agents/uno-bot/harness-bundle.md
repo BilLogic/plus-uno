@@ -2650,7 +2650,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `toast` | `Flag` | |
 | `toggle` | `Button`, `Toggle`, `ToggleGroup` | |
 | `toolbar` | `RichTextEditor` | |
-| `tooltip` | `Tooltip` | |
+| `tooltip` | `Tooltip` | `Checkbox`, `Radio` |
 | `tree` | `Tree`, `TreeSelect` | |
 | `trigger-menu` | `PromptInput` | |
 | `waterfall` | `Waterfall` | |

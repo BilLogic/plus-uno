@@ -135,6 +135,34 @@ Descriptions.play = async ({ canvasElement }) => {
     await expect(card.querySelectorAll('.plus-choice-card')).toHaveLength(3);
 };
 
+const tipped = [
+    { value: 'behavior', label: 'Behavioral concern', tooltip: 'A concern about the student\'s behavior' },
+    { value: 'wellbeing', label: 'Well-being concern', tooltip: 'A concern about the student\'s well-being' },
+    { value: 'none', label: 'No' },
+];
+
+/** An option's `tooltip` belongs to its checkbox: focus opens it and describes the checkbox, and it opens over the label, which hovering also opens. */
+export const OptionTooltip = () => (
+    <CheckboxGroup name="cbg-tooltip" legend="Anything your supervisor should know?" orientation="inline" options={tipped} />
+);
+OptionTooltip.play = async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const box = within(canvasElement).getByRole('checkbox', { name: 'Behavioral concern' });
+    await userEvent.tab();
+    await expect(box).toHaveFocus();
+    await waitFor(() => expect(doc.querySelector('[role="tooltip"]')).toHaveTextContent('A concern about the student\'s behavior'));
+    await expect(box).toHaveAccessibleDescription('A concern about the student\'s behavior');
+    const tip = doc.querySelector('[role="tooltip"]').getBoundingClientRect();
+    const label = within(canvasElement).getByText('Behavioral concern', { selector: 'label' }).getBoundingClientRect();
+    // It opens at the label, as it did when the tip wrapped the label's text: across the label's
+    // middle (the screen's edge may shift it along), above it or, with no room there, below.
+    const middle = (label.left + label.right) / 2;
+    await expect(tip.left).toBeLessThanOrEqual(middle);
+    await expect(tip.right).toBeGreaterThanOrEqual(middle);
+    await expect(tip.bottom <= label.top || tip.top >= label.bottom, 'the tip leaves the label readable').toBe(true);
+    await userEvent.tab({ shift: true });
+};
+
 export const Reveal = () => (
     <div style={stack}>
         <CheckboxGroup
