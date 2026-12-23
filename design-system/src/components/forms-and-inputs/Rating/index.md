@@ -81,7 +81,7 @@ A hidden input carries the score with its form, so `name` is how a server reads 
 ### Give it a `label`. {#give-it-a-label}
 
 Do: A label names the row, so a page with two ratings tells them apart.
-Don't: Without a label the row falls back to the generic name "Rating". `commentsLabel` is a caption, not a substitute.
+Don't: With no label the row is named only "Rating", and `commentsLabel` is a caption, not a substitute.
 
 ## Accessibility
 

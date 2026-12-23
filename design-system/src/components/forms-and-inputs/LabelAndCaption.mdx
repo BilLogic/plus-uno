@@ -61,9 +61,9 @@ The label above a field names it, and the caption below it helps, warns or confi
 
 <ComponentExample of={LabelAndCaptionStories.LabelPlain} title="Label" description="The field's name, in the small body size." />
 
-<ComponentExample of={LabelAndCaptionStories.LabelOptional} title="Optional minority label" description="Appends &quot;(optional)&quot; in the label's type style, in `--ds-text-subtle`, when most fields in the form are required." />
+<ComponentExample of={LabelAndCaptionStories.LabelOptional} title="Optional minority label" description={<>Appends &quot;(optional)&quot; in the label's type style, in <code>--ds-text-subtle</code>, when most fields in the form are required.</>} />
 
-<ComponentExample of={LabelAndCaptionStories.LabelRequired} title="Required minority label" description="Appends &quot;(required)&quot; in the label's type style, in `--ds-text-subtle`, when most fields in the form are optional." />
+<ComponentExample of={LabelAndCaptionStories.LabelRequired} title="Required minority label" description={<>Appends &quot;(required)&quot; in the label's type style, in <code>--ds-text-subtle</code>, when most fields in the form are optional.</>} />
 
 <ComponentExample of={LabelAndCaptionStories.CaptionHelp} title="Help caption" description="Standing help under the field, in the subtle text color." />
 
@@ -298,7 +298,8 @@ when they need it, and it is low contrast by design. Put help in a caption.
 - **`required` sets `aria-required` regardless of the label marker.** Whether
   a required field carries `labelMarker="required"` or stays unmarked because
   most of the form is required, screen readers still receive `aria-required` on
-  the control.
+  the control. `FileUpload` is a button, so it says "Required." in its
+  description instead.
 - **Standing help is described, not announced.** A `caption` is attached to the
   control with `aria-describedby`; an error is also announced when it appears.
 - **Do not hide the label.** `isLabelHidden` is meant to move pixels, not to

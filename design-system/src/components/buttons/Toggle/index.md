@@ -38,8 +38,8 @@ Toggle reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a setting that is on or off, such as email reminders, use `Switch`.
-- For a set of toggles that belong together, put them in a `ToggleGroup`.
+- For a setting such as email reminders, use `Switch`.
+- For toggles that belong together, use `ToggleGroup`.
 - For changing how the same content is shown, use `SegmentedControl`.
 - For an action that does not stay on, use `Button`.
 
@@ -69,9 +69,9 @@ Pass `aria-label` with what it turns on, and `title` with the same words.
 
 ## Related
 
-- `ToggleGroup`: use for several toggles that share one value.
-- `Switch`: use for a setting that is on or off.
-- `Button`: use for an action that does not stay on.
+- `ToggleGroup`: use when several toggles share one value.
+- `Switch`: use when a setting is on or off.
+- `Button`: use when an action does not stay on.
 
 Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `ToggleGroup`
 

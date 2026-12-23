@@ -28,8 +28,8 @@ OneTimeCode reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- `TextField`: use for an ID, phone number or any text that is not a code sent to the person.
-- `TextField` with `type="password"`: use for a password.
+- For an ID or any other text that is not a code sent to the person, use `TextField`.
+- For a password, use `TextField` with `type="password"`.
 
 ## Best practices
 
@@ -83,12 +83,12 @@ const handleCommit = async (nextCode) => {
 - **Paste cleanup.** Pasting a code with a dash or spaces strips separators and fills the boxes in order.
 - **Mobile autofill and keypad.** Uses one-time-code autofill and a numeric input mode so phones offer the incoming code and show the number keyboard.
 - **Live status and focus.** Checking and errors are announced through live regions, and focus stays on the field while checking so keyboard users do not lose their place.
-- **Agent readable and safe.** Exposes the field name, length, how many digits are in, error state, and checking state to agents; agents can fill or clear it, and never read the entered digits.
+- **The digits stay private.** An AI assistant can fill or clear the code, and never reads the digits a person typed.
 
 ## Related
 
-- `TextField`: use for general text, IDs, or passwords.
-- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): manages validation, submit, and reset around fields.
+- `TextField`: use when collecting general text, an ID or a password.
+- [Label and caption](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
@@ -108,7 +108,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Hovered | Every box border changes to the focused border color. |
 | Focused | The box taking the next digit shows the focus ring, and an empty active box shows a steady caret. |
 | Checking | Boxes switch to the neutral background, edits pause, and the spinner with Checking appears beside them. |
-| Invalid | Every box border and the active focus ring use the danger border color, and the message appears as an alert. |
+| Invalid | Every box border and the active focus ring use the danger border color, and the message is announced when it appears. |
 | Disabled | Boxes use the disabled background, border, and text colors, and the input ignores edits. |
 
 ### Tokens
