@@ -54,6 +54,18 @@ const ASK = {
         const done = agent.act({ steps: ['Ben', 'Ana'].map((name) => ({ ref: `Remove ${name} Carter`, action: 'press' })) });
         return { answers: () => ran, end: async () => { await done; agent.destroy?.(); } };
     },
+    // The page is back in reach between the two for longer than the gap between the presses.
+    'one agent, slow to ask again': () => {
+        let isAgain = false;
+        const agent = createAgent({ allow: async (step, { signal }) => {
+            if (!step.confirm) return true;
+            if (isAgain) await wait(250);
+            isAgain = true;
+            return askPerson(step, signal);
+        } });
+        const done = agent.act({ steps: ['Ben', 'Ana'].map((name) => ({ ref: `Remove ${name} Carter`, action: 'press' })) });
+        return { answers: () => ran, end: async () => { await done; agent.destroy?.(); } };
+    },
     'two questions at once': () => {
         const answers = [];
         const all = [FIRST, SECOND].map((confirm, i) => askPerson({ label: 'Tutor', action: 'press', confirm }, new AbortController().signal)
@@ -113,7 +125,7 @@ const doublePress = (ask, host, how, decorators, gaps = [150, 400]) => ({
         }
     },
 });
-const [STEPS, AT_ONCE] = Object.keys(ASK);
+const [STEPS, SLOW_STEPS, AT_ONCE] = Object.keys(ASK);
 const REDUCED = [withReducedMotion];
 export const TwoStepsMouseOnThePage = doublePress(STEPS, 'the page', 'mouse');
 export const TwoStepsTapOnThePage = doublePress(STEPS, 'the page', 'tap');
@@ -139,6 +151,11 @@ export const AtOnceMouseInAModalInPlace = doublePress(AT_ONCE, 'a Modal in place
 export const AtOnceTapInAModalInPlace = doublePress(AT_ONCE, 'a Modal in place', 'tap');
 export const AtOnceEnterInAModalInPlace = doublePress(AT_ONCE, 'a Modal in place', 'key');
 export const AtOnceReducedInAModalInPlace = doublePress(AT_ONCE, 'a Modal in place', 'mouse', REDUCED);
+
+/** Between the two questions, focus is back on the control the first was about, and Enter would press it. */
+export const SlowStepsEnterOnThePage = doublePress(SLOW_STEPS, 'the page', 'key', undefined, [150]);
+export const SlowStepsEnterInAModal = doublePress(SLOW_STEPS, 'a Modal', 'key', undefined, [150]);
+export const SlowStepsEnterInAModalInPlace = doublePress(SLOW_STEPS, 'a Modal in place', 'key', undefined, [150]);
 
 /** A slow double press, for each way of asking. */
 const slowPress = (host, how) => ({
