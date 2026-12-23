@@ -54,7 +54,7 @@ Five box sizes, every `050` from `100` to `300`: 16 · 24 · 32 · 40 · 48. Rea
 
 ## Size roles
 
-Pick the role, then its size; the pixel leads and the token is the binding. Icon sizes (12 · 16 plain; 24 inside Tile 40–48 and Avatar) live on Iconography; frame sizes on Grid; container pads and gaps on Spacing.
+Pick the role, then its size; the pixel leads and the token is the binding. Icon sizes (12 · 16 plain; 24 inside Tile 40–48 and Avatar 40, half the width in Avatar 96 and 128) live on Iconography; frame sizes on Grid; container pads and gaps on Spacing.
 
 | Role | Sizes | Tokens | Use |
 | --- | --- | --- | --- |
@@ -125,5 +125,5 @@ Don't: 40, 32 and 24 in one toolbar.
 | Grid | Columns, breakpoints, content widths |
 | Radius | Corners: control height ÷ 4 |
 | Border | Stroke widths |
-| Iconography | 12 · 16 plain; 24 inside Tile 40–48 and Avatar |
+| Iconography | 12 · 16 plain; 24 inside Tile 40–48 and Avatar 40 |
 | Tokens: Spacing and size | Every token |

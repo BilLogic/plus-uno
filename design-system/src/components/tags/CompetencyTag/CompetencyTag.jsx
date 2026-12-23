@@ -78,7 +78,7 @@ export const CompetencyTag = ({ subject, spacing = 'default', children, text, cl
             {...rest}
             className={classes}
             color={TAG_COLOR_OF_CURRICULUM[effectiveSubject]}
-            elemBefore={<Icon name={SUBJECT_ICONS[effectiveSubject]} className="plus-competency-tag__icon" />}
+            elemBefore={<Icon name={SUBJECT_ICONS[effectiveSubject]} />}
         >
             {label}
         </Tag>

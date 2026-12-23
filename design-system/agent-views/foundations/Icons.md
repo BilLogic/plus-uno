@@ -37,7 +37,7 @@ The swatches sit in a 48 preview frame for display; the icon's own box is its si
 | --- | --- | --- | --- |
 | 12 | `Size/Icon/sm` | `--icon-sm` | Angles and chevrons, field validation, and compact controls such as tags, Count tags, statuses, secondary actions and table headers. |
 | 16 | `Size/Icon/md` | `--icon-md` | The default: an unsized glyph, and beside 14 and 16 text in buttons, menus, fields and lists. |
-| 24 | `Size/Icon/lg` | `--icon-lg` | The glyph Tile 40/48 and Avatar draw; never a plain icon. |
+| 24 | `Size/Icon/lg` | `--icon-lg` | The glyph Tile 40/48 and a 40 Avatar draw; never a plain icon. An Avatar at 96 and 128 draws its icon at half its width, 48 and 64. |
 
 ## Above 16, use a Tile
 

@@ -10,7 +10,7 @@ A row of avatars that overlap, with the rest behind a `+n`. The group owns what 
 
 **Source:** `design-system/src/components/images-and-icons/AvatarGroup/AvatarGroup.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/AvatarGroup/AvatarGroup.stories.jsx` — Group, GroupFits, Sizes, GroupSizeAndShape, GroupTypes, Interactive, Rest, Hovered, Pressed, Focused, Disabled, Overflow
+**Stories:** `design-system/src/components/images-and-icons/AvatarGroup/AvatarGroup.stories.jsx` — Group, GroupFits, Sizes, CoveredInitials, GroupSizeAndShape, GroupTypes, Interactive, Rest, Hovered, Pressed, Focused, Disabled, Overflow
 
 **Storybook page:** `design-system/src/components/images-and-icons/AvatarGroup/AvatarGroup.mdx`
 
@@ -73,7 +73,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 
 ## Parts
 
-1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and keeps its type's shape, overlapping by a quarter.
+1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and keeps its type's shape, overlapping by an eighth. The letters of a covered avatar move 2 toward the part that shows, so both can be read.
 2. **Ring.** A surface-colored ring around each avatar that separates neighbors.
 3. **Overflow.** A gray `+n` button that opens a menu of the people left out, by name.
 
@@ -82,7 +82,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | State | What changes |
 | --- | --- |
 | Rest | Overlapping avatars; the `+n` in `--ds-background-accent-gray-subtler`. |
-| Hovered | The `+n` takes `--ds-background-accent-gray-subtle`. The avatars do not change. |
+| Hovered | The `+n` takes `--ds-background-accent-gray-subtler-hovered`. The avatars do not change. |
 | Pressed | Opens the menu and sets `aria-expanded`. Escape closes it. |
 | Focused | Shows the focus ring on the `+n` for keyboard focus; see Border. |
 | Disabled | None. With nothing to fold there is no `+n`, only pictures. |
@@ -92,8 +92,8 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | Part | Token |
 | --- | --- |
 | Avatar size | `--image-xxs` to `--image-lg`, then `--avatar-size-96` and `--avatar-size-128`, from the group's `size`. |
-| Overlap | A quarter of the avatar size. |
-| Overflow fill | `--ds-background-accent-gray-subtler`; hovered `--ds-background-accent-gray-subtle`. |
+| Overlap | An eighth of the avatar size. |
+| Overflow fill | `--ds-background-accent-gray-subtler`; hovered `--ds-background-accent-gray-subtler-hovered`. |
 | Focus ring | `--ds-border-focused`. |
 
 ## Content guidelines

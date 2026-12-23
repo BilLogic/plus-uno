@@ -111,7 +111,7 @@ The `spacing / primitives`, `spacing / semantics` and `spacing / components` col
 | Semantics `Size/Control/{sm\|md\|xl}`, `Control/lg` | `var(--control-md)` | 24 · 32 · 48, and 40 |
 | Semantics `Size/Row/height-{sm\|md\|lg}` | `var(--row-height-md)` | 32 · 40 · 48 |
 | Semantics `Size/Label/*`, `Size/Field/*` | `var(--label-height-md)`, `var(--field-width-md)` | Label 16 · 20, max 160; Field widths 80 … 480, min heights 80 · 120 |
-| Semantics `Size/Icon/*`, `Size/Image/*` | `var(--icon-md)`, `var(--image-sm)` | Icon 12 · 16 plain, 24 inside Tile and Avatar; Image 16 … 48 |
+| Semantics `Size/Icon/*`, `Size/Image/*` | `var(--icon-md)`, `var(--image-sm)` | Icon 12 · 16 plain, 24 inside Tile and Avatar (Image xl inside Avatar 96, half of `--avatar-size-128` inside 128); Image 16 … 48 |
 | Semantics `Border/width-{default\|selected\|focused}` | `var(--border-width-default)` | 1 · 2 · 2 |
 | Semantics `Focus/ring-width`, `Focus/ring-offset` | `var(--focus-ring-width)` | The focus ring |
 | Components `<Container>/<job>-<size>` | `var(--card-stack-md)`, `var(--page-pad)` | One group per container or component, such as `Card`, `Modal`, `Timeline`, `Picker`, `Cropper` and `Waterfall` |

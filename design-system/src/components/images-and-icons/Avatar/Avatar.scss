@@ -9,13 +9,16 @@
 @use '../../../styles/icon-glyph' as *;
 @use '../../../styles/state' as *;
 
+// Per size: the box, the initials' text style, the icon, and how far down the
+// initials move. A browser puts a baseline on a whole pixel, so capitals sit
+// high by a different share of their size at each one.
 $avatar-sizes: (
-    16: (var(--image-xxs), var(--heading-xxs), var(--icon-sm)),
-    24: (var(--image-sm), var(--heading-xxs), var(--icon-md)),
-    32: (var(--image-md), var(--heading-xs), var(--icon-md)),
-    40: (var(--image-lg), var(--heading-sm), var(--icon-lg)),
-    96: (var(--avatar-size-96), var(--heading-xxl), var(--icon-lg)),
-    128: (var(--avatar-size-128), var(--heading-xxl), var(--icon-lg)),
+    16: (var(--image-xxs), var(--heading-xxs), var(--icon-sm), 0.026em),
+    24: (var(--image-sm), var(--heading-xxs), var(--icon-md), 0.026em),
+    32: (var(--image-md), var(--heading-xs), var(--icon-md), 0),
+    40: (var(--image-lg), var(--heading-sm), var(--icon-lg), 0.046em),
+    96: (var(--avatar-size-96), var(--heading-xxl), var(--image-xl), 0.011em),
+    128: (var(--avatar-size-128), var(--heading-xxl), calc(var(--avatar-size-128) / 2), 0.03em),
 );
 
 // The initials and icon grounds, per Tag color: ground, ink.
@@ -64,7 +67,14 @@ $avatar-colors: (
         --avatar-font: #{nth($values, 2)};
         --avatar-tracking: #{ds-type-tracking(nth($values, 2))};
         --avatar-glyph: #{nth($values, 3)};
+        --avatar-drop: #{nth($values, 4)};
     }
+}
+
+// No heading is this large, so the letters keep the share they have at 96: a third.
+.plus-avatar--128 {
+    font-size: calc(var(--avatar-size-128) / 3);
+    line-height: 1.125;
 }
 
 @each $name, $tokens in $avatar-colors {
@@ -83,9 +93,13 @@ $avatar-colors: (
 }
 
 // Long initials are cut at the edge; an icon never is.
+// The letters sit in the middle, not their line: the tracking after the last one
+// is given back, and they move down by what the size's `--avatar-drop` says.
 .plus-avatar__initials {
     max-inline-size: 100%;
+    margin-inline-end: calc(-1 * var(--avatar-tracking, var(--heading-xs-tracking)));
     overflow: hidden;
+    translate: 0 var(--avatar-drop, 0);
 }
 
 .plus-avatar__icon {
@@ -140,7 +154,7 @@ button.plus-avatar--overflow {
 
     @include plus-state(
         $states: (
-            hovered: (background-color: var(--ds-background-accent-gray-subtle)),
+            hovered: (background-color: var(--ds-background-accent-gray-subtler-hovered)),
         )
     );
 }
@@ -148,18 +162,27 @@ button.plus-avatar--overflow {
 /* ------------------------------------------------------------------ group */
 
 .plus-avatar-group {
+    --avatar-overlap: calc(var(--avatar-size, var(--image-md)) / 8);
+    --avatar-ring: calc(var(--border-width-default) * 2);
+
     display: inline-flex;
     align-items: center;
     // The first item's negative margin is given back, so the row starts at its edge.
-    padding-inline-start: calc(var(--avatar-size, var(--image-md)) / 4);
+    padding-inline-start: var(--avatar-overlap);
 }
 
 .plus-avatar-group__item {
     display: inline-flex;
-    margin-inline-start: calc(var(--avatar-size, var(--image-md)) / -4);
+    margin-inline-start: calc(-1 * var(--avatar-overlap));
+}
+
+// The next avatar covers this one's end, so its letters move toward the part that shows.
+.plus-avatar-group__item:not(:last-child) .plus-avatar__initials {
+    position: relative;
+    inset-inline-end: var(--avatar-ring);
 }
 
 // A ring separates neighbors, in the surface color the group sits on.
 .plus-avatar-group .plus-avatar {
-    box-shadow: 0 0 0 calc(var(--border-width-default) * 2) var(--ds-surface);
+    box-shadow: 0 0 0 var(--avatar-ring) var(--ds-surface);
 }

@@ -50,7 +50,7 @@ and markup come from the component's source and docs
 | `ColorPicker` | `.plus-color-picker` |  | `__area` `__check` `__chip` `__control` `__custom` `__field` `__hex` `__hue` `__panel` `__popup` `__preset` `__preset--light` `__presets` `__thumb` `__thumb--hue` `__value` |
 | `CommandMenu` | `.plus-command-menu` |  | `__hints` `__list` `__message` `__panel` `__search` |
 | `Comment` | `.plus-comment` | `--highlighted` | `-actions` `-author` `-avatar` `-content` `-edited` `-header` `-main` `-replies` `-restricted` `-row` `-saving` `-time` |
-| `CompetencyTag` | `.plus-competency-tag` | `--spacious` | `__icon` |
+| `CompetencyTag` | `.plus-competency-tag` | `--spacious` |  |
 | `CountTag` | `.plus-count` | `--bold` `--danger` `--discovery` `--dot` `--info` `--inverse` `--neutral` `--ring` `--subtle` `--success` `--warning` | `__label` `__value` |
 | `DatePicker` | `.plus-date-picker` |  | `__icon` `__input` |
 | `DateTag` | `.plus-date-tag` | `--danger` `--loading` `--menu` `--neutral` `--spacious` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |

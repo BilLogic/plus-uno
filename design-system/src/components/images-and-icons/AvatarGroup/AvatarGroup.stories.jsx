@@ -2,6 +2,9 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
+import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
+import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { Avatar, AVATAR_SIZES } from '@/components';
 import AvatarGroup from './AvatarGroup';
@@ -51,7 +54,7 @@ Group.args = { max: 5, size: 32 };
 
 /**
  * `max` counts the `+n` in, so 7 people with a max of 5 show four avatars and
- * `+3`. The avatars overlap by a quarter. `+3` opens the three left out, by
+ * `+3`. The avatars overlap by an eighth. `+3` opens the three left out, by
  * name, and Escape closes it again.
  */
 Group.play = async ({ canvasElement }) => {
@@ -62,7 +65,7 @@ Group.play = async ({ canvasElement }) => {
     const [first, second] = within(group).getAllByRole('img');
     const a = first.getBoundingClientRect();
     const b = second.getBoundingClientRect();
-    await expect(Math.round(a.right - b.left), 'overlap is a quarter').toBe(8);
+    await expect(Math.round(a.right - b.left), 'overlap is an eighth').toBe(4);
 
     const more = canvas.getByRole('button', { name: '+3, 3 more people' });
     await expect(more).toHaveAttribute('aria-expanded', 'false');
@@ -101,7 +104,7 @@ export const Sizes = () => (
     </div>
 );
 
-/** The group's `size` sets every avatar in the row, at the same eight sizes as `Avatar`. */
+/** The group's `size` sets every avatar in the row, at the same six sizes as `Avatar`. */
 Sizes.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const size of AVATAR_SIZES) {
@@ -109,6 +112,36 @@ Sizes.play = async ({ canvasElement }) => {
         for (const img of within(group).getAllByRole('img')) {
             await expect(box(img), `size ${size}`).toEqual({ width: size, height: size });
         }
+    }
+};
+
+/** "WC" is the widest pair of letters here, so it is the first to be covered. */
+export const CoveredInitials = () => (
+    <div style={row}>
+        {AVATAR_SIZES.map((size) => (
+            <AvatarGroup key={size} label={`Covered at ${size}`} size={size} max={3}>
+                {['Jane Park', 'Wei Chen', ...PEOPLE.slice(4)].map((name) => <Avatar key={name} name={name} />)}
+            </AvatarGroup>
+        ))}
+    </div>
+);
+
+/** Letters under the next avatar move toward the part that shows, by the width of its ring. The `+n` is on top, so it stays in the middle. */
+CoveredInitials.play = async ({ canvasElement }) => {
+    await document.fonts.ready;
+    for (const size of AVATAR_SIZES) {
+        const group = within(canvasElement).getByRole('group', { name: `Covered at ${size}` });
+        const [jane, wei] = within(group).getAllByRole('img');
+        const more = within(group).getByRole('button');
+        const left = (el) => el.getBoundingClientRect().left;
+        await expect(jane.getBoundingClientRect().right - left(wei), `overlap at ${size}`).toBeCloseTo(size / 8, 1);
+        const letters = document.createRange();
+        letters.selectNodeContents(wei.firstElementChild);
+        // The next avatar's ring is 2 wide. The letters' box holds a little air at each side, so half a pixel is not a cut letter.
+        if (size !== 24) await expect(letters.getBoundingClientRect().right, `WC is whole at ${size}`).toBeLessThanOrEqual(left(more) - 2 + 0.5);
+        await expect(Math.abs(inkInBox(more.firstElementChild, more).y), `the +n is centered down at ${size}`).toBeLessThanOrEqual(0.25);
+        const middle = (el) => { const r = document.createRange(); r.selectNodeContents(el.firstElementChild); const b = r.getBoundingClientRect(); const f = el.getBoundingClientRect(); return (b.left + b.right - f.left - f.right) / 2; };
+        await expect(middle(wei), `moved at ${size}`).toBeCloseTo(middle(more) - 2, 0);
     }
 };
 
@@ -199,7 +232,12 @@ export const Hovered = {
         const more = overflowOf(canvasElement);
         more.style.transition = 'none';
         const fill = withForcedPseudo(more, ':hover', () => getComputedStyle(more).backgroundColor);
-        await expect(fill).toBe(tokenColor(canvasElement, '--ds-background-accent-gray-subtle'));
+        await expect(fill).toBe(tokenColor(canvasElement, '--ds-background-accent-gray-subtler-hovered'));
+        await inEveryColorMode(async (mode) => {
+            if (!mode.startsWith('light')) return;
+            const [ground, ink] = withForcedPseudo(more, ':hover', () => [getComputedStyle(more).backgroundColor, getComputedStyle(more).color]);
+            await expect(contrastRatio(ink, ground), `${mode}: the number reads while hovered`).toBeGreaterThanOrEqual(4.5);
+        });
     },
 };
 

@@ -16499,6 +16499,7 @@
     --avatar-font: var(--heading-xxs);
     --avatar-tracking: var(--heading-xxs-tracking);
     --avatar-glyph: var(--icon-sm);
+    --avatar-drop: 0.026em;
   }
   .plus-avatar--24,
   .plus-avatar-group--24 {
@@ -16506,6 +16507,7 @@
     --avatar-font: var(--heading-xxs);
     --avatar-tracking: var(--heading-xxs-tracking);
     --avatar-glyph: var(--icon-md);
+    --avatar-drop: 0.026em;
   }
   .plus-avatar--32,
   .plus-avatar-group--32 {
@@ -16513,6 +16515,7 @@
     --avatar-font: var(--heading-xs);
     --avatar-tracking: var(--heading-xs-tracking);
     --avatar-glyph: var(--icon-md);
+    --avatar-drop: 0;
   }
   .plus-avatar--40,
   .plus-avatar-group--40 {
@@ -16520,20 +16523,27 @@
     --avatar-font: var(--heading-sm);
     --avatar-tracking: var(--heading-sm-tracking);
     --avatar-glyph: var(--icon-lg);
+    --avatar-drop: 0.046em;
   }
   .plus-avatar--96,
   .plus-avatar-group--96 {
     --avatar-size: var(--avatar-size-96);
     --avatar-font: var(--heading-xxl);
     --avatar-tracking: var(--heading-xxl-tracking);
-    --avatar-glyph: var(--icon-lg);
+    --avatar-glyph: var(--image-xl);
+    --avatar-drop: 0.011em;
   }
   .plus-avatar--128,
   .plus-avatar-group--128 {
     --avatar-size: var(--avatar-size-128);
     --avatar-font: var(--heading-xxl);
     --avatar-tracking: var(--heading-xxl-tracking);
-    --avatar-glyph: var(--icon-lg);
+    --avatar-glyph: calc(var(--avatar-size-128) / 2);
+    --avatar-drop: 0.03em;
+  }
+  .plus-avatar--128 {
+    font-size: calc(var(--avatar-size-128) / 3);
+    line-height: 1.125;
   }
   .plus-avatar--blue {
     background-color: var(--ds-background-accent-blue-subtler);
@@ -16572,7 +16582,9 @@
   }
   .plus-avatar__initials {
     max-inline-size: 100%;
+    margin-inline-end: calc(-1 * var(--avatar-tracking, var(--heading-xs-tracking)));
     overflow: hidden;
+    translate: 0 var(--avatar-drop, 0);
   }
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
@@ -16590,6 +16602,9 @@
   }
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
     translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   .plus-avatar .plus-avatar__icon > * {
     font-size: var(--avatar-glyph);
@@ -16637,7 +16652,7 @@
     cursor: pointer;
   }
   button.plus-avatar--overflow:hover, button.plus-avatar--overflow[data-hovered] {
-    background-color: var(--ds-background-accent-gray-subtle);
+    background-color: var(--ds-background-accent-gray-subtler-hovered);
   }
   button.plus-avatar--overflow:focus {
     outline: none;
@@ -16649,16 +16664,22 @@
   }
   /* ------------------------------------------------------------------ group */
   .plus-avatar-group {
+    --avatar-overlap: calc(var(--avatar-size, var(--image-md)) / 8);
+    --avatar-ring: calc(var(--border-width-default) * 2);
     display: inline-flex;
     align-items: center;
-    padding-inline-start: calc(var(--avatar-size, var(--image-md)) / 4);
+    padding-inline-start: var(--avatar-overlap);
   }
   .plus-avatar-group__item {
     display: inline-flex;
-    margin-inline-start: calc(var(--avatar-size, var(--image-md)) / -4);
+    margin-inline-start: calc(-1 * var(--avatar-overlap));
+  }
+  .plus-avatar-group__item:not(:last-child) .plus-avatar__initials {
+    position: relative;
+    inset-inline-end: var(--avatar-ring);
   }
   .plus-avatar-group .plus-avatar {
-    box-shadow: 0 0 0 calc(var(--border-width-default) * 2) var(--ds-surface);
+    box-shadow: 0 0 0 var(--avatar-ring) var(--ds-surface);
   }
   .plus-icon--size-12 {
     display: inline-flex;
@@ -19345,7 +19366,7 @@
   .plus-change-tag--neutral {
     --plus-change-tag-fill: var(--ds-background-neutral);
     --plus-change-tag-ink: var(--ds-text);
-    --plus-change-tag-edge: var(--ds-background-neutral-pressed);
+    --plus-change-tag-edge: var(--ds-background-neutral-hovered);
   }
   .plus-change-tag--success {
     --plus-change-tag-fill: var(--ds-background-success);
@@ -19376,24 +19397,20 @@
   /*
    * Competency tag — a thin wrapper on Tag: 20 tall by default, and 32 when
    * `spacing="spacious"`, matching StatusTag and DateTag (`_label-heights.scss`).
-   * `elemBefore` carries no size of its own (Tag leaves that to the caller), and
-   * a competency area's icon reads at the same size as the label it sits beside:
-   * `--icon-sm` (12) at default, `--icon-md` (16) when spacious.
+   * Tag draws the icon, 12 in a 16 square. When spacious it is 16 and fills that
+   * square, so the padding and gap go back to being the space around it.
    */
-  .plus-competency-tag__icon {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
   .plus-tag.plus-competency-tag--spacious {
     --plus-tag-height: var(--control-md);
+    --plus-tag-icon-size: var(--icon-md);
     padding: 0 var(--pad-x-md);
     gap: var(--tag-gap);
     border-radius: var(--radius-control-md);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
   }
-  .plus-tag.plus-competency-tag--spacious .plus-competency-tag__icon {
-    font-size: var(--icon-md);
+  .plus-tag.plus-competency-tag--spacious .plus-tag__elem-before {
+    margin-inline: 0;
   }
   .plus-tag.plus-competency-tag--spacious .plus-tag__link {
     gap: var(--tag-gap);
@@ -19635,9 +19652,49 @@
     flex: none;
     height: var(--plus-date-tag-icon-box);
   }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    scale: var(--plus-icon-fit, none);
+    letter-spacing: 0;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--icon-sm) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
+  }
   .plus-date-tag__visual > i {
     font-size: var(--icon-sm);
     line-height: 1;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    scale: var(--plus-icon-fit, none);
+    letter-spacing: 0;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--icon-md) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   .plus-date-tag--spacious .plus-date-tag__visual > i {
     font-size: var(--icon-md);
@@ -19882,20 +19939,22 @@
     white-space: nowrap;
   }
   /*
-   * The color map: [fill, text, inside border] per appearance.
+   * The color map: [fill, text, inside border, hovered, pressed text, pressed] per appearance.
    *
    * fill    the appearance's tinted background token.
    * text    the appearance's (Text) color.
-   * border  the appearance's pressed background token.
-   * pressed the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
+   * border  the appearance's pressed background token. Gray's is its hovered one: its steps are see-through, so on its own fill the pressed one is the darkest edge of all.
+   * pressed text the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
    * hovered the appearance's hovered background token, for a tag with a `menu`.
+   * pressed the appearance's pressed background token, for a tag with a `menu`.
    * Info is Tertiary and discovery is the curriculum palette's purple, the same
    * mapping Count tag and Tag use.
    */
   .plus-status--neutral {
-    --plus-status-edge: var(--ds-background-neutral-pressed);
+    --plus-status-edge: var(--ds-background-neutral-hovered);
     --plus-status-hovered: var(--ds-background-neutral-hovered);
     --plus-status-pressed-text: var(--ds-text);
+    --plus-status-pressed: var(--ds-background-neutral-pressed);
     background-color: var(--ds-background-neutral);
     color: var(--ds-text);
   }
@@ -19903,6 +19962,7 @@
     --plus-status-edge: var(--ds-background-success-pressed);
     --plus-status-hovered: var(--ds-background-success-hovered);
     --plus-status-pressed-text: var(--ds-text-success-bolder);
+    --plus-status-pressed: var(--ds-background-success-pressed);
     background-color: var(--ds-background-success);
     color: var(--ds-text-success);
   }
@@ -19910,6 +19970,7 @@
     --plus-status-edge: var(--ds-background-warning-pressed);
     --plus-status-hovered: var(--ds-background-warning-hovered);
     --plus-status-pressed-text: var(--ds-text-warning-bolder);
+    --plus-status-pressed: var(--ds-background-warning-pressed);
     background-color: var(--ds-background-warning);
     color: var(--ds-text-warning);
   }
@@ -19917,6 +19978,7 @@
     --plus-status-edge: var(--ds-background-danger-pressed);
     --plus-status-hovered: var(--ds-background-danger-hovered);
     --plus-status-pressed-text: var(--ds-text-danger-bolder);
+    --plus-status-pressed: var(--ds-background-danger-pressed);
     background-color: var(--ds-background-danger);
     color: var(--ds-text-danger);
   }
@@ -19924,6 +19986,7 @@
     --plus-status-edge: var(--ds-background-information-pressed);
     --plus-status-hovered: var(--ds-background-information-hovered);
     --plus-status-pressed-text: var(--ds-text-information-bolder);
+    --plus-status-pressed: var(--ds-background-information-pressed);
     background-color: var(--ds-background-information);
     color: var(--ds-text-information);
   }
@@ -19931,6 +19994,7 @@
     --plus-status-edge: var(--ds-background-discovery-pressed);
     --plus-status-hovered: var(--ds-background-discovery-hovered);
     --plus-status-pressed-text: var(--ds-text-discovery-bolder);
+    --plus-status-pressed: var(--ds-background-discovery-pressed);
     background-color: var(--ds-background-discovery);
     color: var(--ds-text-discovery);
   }
@@ -19944,7 +20008,7 @@
    *
    * STATES. Hovered takes the tone's hovered background, pressed and open (the
    * tag is selected while its menu shows) the tone's pressed background and its label the bolder text token; the
-   * edge stays the pressed background throughout. Disabled uses the disabled
+   * edge does not change. Disabled uses the disabled
    * tokens with no opacity. Loading hides the content at `opacity: 0`, keeping
    * its width, and centers one Spinner over the tag.
    */
@@ -20001,11 +20065,11 @@
     background-color: var(--plus-status-hovered);
   }
   .plus-status--menu:active, .plus-status--menu[data-pressed]:where(:not([aria-pressed])) {
-    background-color: var(--plus-status-edge);
+    background-color: var(--plus-status-pressed);
     color: var(--plus-status-pressed-text);
   }
   .plus-status--menu[aria-expanded=true] {
-    background-color: var(--plus-status-edge);
+    background-color: var(--plus-status-pressed);
     color: var(--plus-status-pressed-text);
   }
   .plus-status--menu:disabled:not(.plus-status--loading), .plus-status--menu[aria-disabled=true] {
@@ -20137,7 +20201,7 @@
    * it, so a tag never reads as a status. Per name, in order:
    *
    *   1 the border at rest        border.accent.{hue}.subtle (decorative)
-   *   2 the mark                  icon.accent.{hue}: the swatch and the spinner
+   *   2 the mark                  icon.accent.{hue}: the swatch, the icon and the spinner
    *   3 the selected border       border.accent.{hue}
    *   4 hovered                   background.accent.{hue}.subtlest
    *   5 pressed                   background.accent.{hue}.subtlest.pressed
@@ -20157,6 +20221,8 @@
     print-color-adjust: exact;
     --plus-tag-height: var(--label-height-md);
     --plus-tag-radius: var(--radius-md);
+    --plus-tag-icon-size: var(--icon-sm);
+    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -20307,7 +20373,6 @@
     --plus-tag-hovered: var(--ds-background-accent-gray-subtlest);
     --plus-tag-pressed: var(--ds-background-accent-gray-subtlest-pressed);
     --plus-tag-selected: var(--ds-background-accent-gray-subtler);
-    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
     padding-inline: var(--plus-tag-avatar-inset) var(--tag-pad-x-end);
   }
   .plus-tag--avatar.plus-tag--circle {
@@ -20398,14 +20463,58 @@
   .plus-tag__swatch--custom {
     box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border);
   }
+  /*
+   * The icon, opt-in through `elemBefore`: 12 in the tag's own color, in the middle
+   * of a 16 square, where a person's avatar would be. The square holds 2 of air on
+   * each side, so it moves out by that much: 2 from the border, or from a swatch.
+   * The words then start where an avatar tag's do, which leaves 3 before them. No
+   * token is 3, so the gap is the usual one less what the square stands further in.
+   */
   .plus-tag__elem-before {
+    --plus-tag-icon-air: var(--tag-pad-x-end-compact);
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     flex: none;
+    width: var(--image-xxs);
+    height: var(--image-xxs);
+    margin-inline: calc(var(--plus-tag-icon-air) - var(--pad-x-xs)) calc(var(--plus-tag-avatar-inset) - var(--plus-tag-icon-air));
+    color: var(--plus-tag-hue);
   }
   .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
     letter-spacing: 0;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--plus-tag-icon-size) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__elem-before > * {
+    flex: none;
+  }
+  .plus-tag__elem-before > .plus-icon {
+    font-size: var(--plus-tag-icon-size);
+    line-height: 1;
+  }
+  .plus-tag__elem-before > svg {
+    width: var(--plus-tag-icon-size);
+    height: var(--plus-tag-icon-size);
+  }
+  /* As on an avatar tag, the words get more room at the end. A × brings its own. */
+  .plus-tag:where(:has(.plus-tag__elem-before):not(:has(.plus-tag__remove))) {
+    padding-inline-end: var(--tag-pad-x-end);
   }
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
@@ -20423,6 +20532,9 @@
   }
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
     translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   /* ------------------------------------------------------------ interactive */
   /* Selectable tag: the tag is the button. */
@@ -20619,6 +20731,9 @@
   .plus-tag--disabled .plus-tag__swatch {
     background-color: var(--ds-icon-disabled);
   }
+  .plus-tag--disabled .plus-tag__elem-before {
+    color: var(--ds-icon-disabled);
+  }
   .plus-tag--disabled.plus-tag--selected {
     border-color: var(--ds-border-bold);
   }
@@ -20769,6 +20884,10 @@
     border-color: var(--ds-border-material);
     background-color: var(--ds-surface-material-overlay);
     color: var(--ds-text-discovery);
+  }
+  /* The ground is the color here, so an icon takes the words' ink. */
+  :is(.plus-tag--material-bold, .plus-tag--material-subtle) .plus-tag__elem-before {
+    color: inherit;
   }
   /*
    * TagGroup — the gaps, the wrapping and the alignment.

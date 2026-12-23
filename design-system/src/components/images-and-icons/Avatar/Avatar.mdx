@@ -66,7 +66,7 @@ folds the rest into a `+n`.
 
 ## Overview
 
-<ComponentExample of={AvatarStories.Sizes} title="Sizes" description={<>Six sizes. 16 to 40 are the Media sizes; 96 and 128 are for profiles.</>} />
+<ComponentExample of={AvatarStories.Sizes} title="Sizes" description={<>Six sizes. 16 to 40 are the Media sizes; 96 and 128 are for profiles, where the icon is half the avatar's width and the letters a third.</>} />
 
 </div>
 
@@ -189,6 +189,8 @@ wherever they are named in a row, a thread or a list of attendees. Set `type` to
 <tbody>
 <tr><td>Size</td><td><code>--image-xxs</code> to <code>--image-lg</code> for 16 to 40; 96 and 128 are <code>--avatar-size-96</code> and <code>--avatar-size-128</code>.</td></tr>
 <tr><td>Ground and ink</td><td><code>--ds-background-accent-blue-subtler</code> and <code>--ds-text-accent-blue</code> for a person, and the same pair in purple for an agent and in teal for a team. <code>color</code> also takes gray, green, magenta and yellow.</td></tr>
+<tr><td>Icon</td><td><code>--icon-sm</code> at 16, <code>--icon-md</code> at 24 and 32, <code>--icon-lg</code> at 40; half the avatar at 96 (<code>--image-xl</code>, 48) and 128 (64).</td></tr>
+<tr><td>Initials</td><td><code>--heading-xxs</code> at 16 and 24, <code>--heading-xs</code> at 32, <code>--heading-sm</code> at 40, <code>--heading-xxl</code> at 96, and the same style at a third of the avatar at 128.</td></tr>
 <tr><td>Radius</td><td><code>--radius-full</code> for a circle; a quarter of the size for a square, capped at <code>--radius-xxl</code>.</td></tr>
 <tr><td>Presence dot</td><td><code>--ds-background-success-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, <code>-neutral-bold</code>; ring <code>--ds-surface</code>.</td></tr>
 </tbody>

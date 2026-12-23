@@ -68,7 +68,9 @@ category.
 
 <ComponentExample of={TagStories.Colors} title="Colors" description={<>Ten colors, the accent families, with gray the default; a color is a category, never a status, so there is no <code>success</code> or <code>danger</code>.</>} />
 
-<ComponentExample of={TagStories.LeadingSwatchAndIcon} title="Swatch and leading icon" description={<>A plain tag leads with nothing. <code>swatchBefore</code> adds a 10 color square, in the tag's color for <code>true</code> or in a background color token; <code>elemBefore</code> adds an icon. Use the swatch when color is how a reader finds the tag, such as a chart legend, and the icon when it carries meaning.</>} />
+<ComponentExample of={TagStories.LeadingSwatchAndIcon} title="Swatch and leading icon" description={<>A plain tag leads with nothing. <code>swatchBefore</code> adds a 10 color square, in the tag's color for <code>true</code> or in a background color token; <code>elemBefore</code> adds an icon. Use the swatch when color is how a reader finds the tag, such as a chart legend, and an icon only when it means something, such as a skill area, a date or AI.</>} />
+
+<ComponentExample of={TagStories.LeadingIcon} title="Leading icon" description="The icon is 12 in the tag's own color and sits where a person's avatar would, so the words of both start in the same place." />
 
 <ComponentExample of={TagStories.SwatchRefusesRawColor} title="Swatch takes a token" description={<><code>swatchBefore</code> refuses a raw CSS color, with a warning in development, and keeps the tag's own color.</>} />
 
@@ -200,7 +202,7 @@ category from a workflow state without reading the words.
 
 ## Parts
 
-1. **Lead, optional.** Nothing by default. A `10` swatch (`swatchBefore`), an icon (`elemBefore`), or for a person, an agent or a team a `16` avatar with an even `1` around it.
+1. **Lead, optional.** Nothing by default. A `10` swatch (`swatchBefore`), a `12` icon in the tag's own color, centered in a `16` square (`elemBefore`), or for a person, an agent or a team a `16` avatar with an even `1` around it.
 2. **Label.** Neutral text; the hue never colors the words.
 3. **Trailing metric.** Optional on a selectable tag: a `CountTag`, such as a filter's result count.
 4. **Remove button.** Optional, with its own focus ring and a name that says what it removes.
@@ -233,6 +235,8 @@ category from a workflow state without reading the words.
 <tr><td>Words</td><td><code>--ds-text</code> on every hue.</td></tr>
 <tr><td>Disabled</td><td><code>--ds-background-disabled</code>, <code>--ds-text-disabled</code>, <code>--ds-icon-disabled</code>.</td></tr>
 <tr><td>Padding, gap, corner</td><td><code>--pad-x-xs</code>, <code>--stack-sm</code>, <code>--radius-md</code>; a person tag is <code>--radius-full</code>.</td></tr>
+<tr><td>Icon</td><td><code>--icon-sm</code> in <code>--ds-icon-accent-blue</code>, and the same step for each hue; <code>--ds-icon-disabled</code> when disabled.</td></tr>
+<tr><td>Padding with an icon</td><td><code>--tag-pad-x-end-compact</code> before its square, 3 to the words, and <code>--tag-pad-x-end</code> after them.</td></tr>
 <tr><td>Avatar</td><td>Blue, purple or teal: <code>--ds-background-accent-blue-subtler</code> with <code>--ds-text-accent-blue</code>, and the same pair for the other two. Its corner is the tag's less the border and the 1 around it.</td></tr>
 <tr><td>Padding with an avatar</td><td>1 before it; <code>--tag-pad-x-end</code> after the words, or <code>--pad-x-sm</code> on a round tag.</td></tr>
 </tbody>
@@ -279,13 +283,13 @@ Selection is a state of the tag, never a new color.
 
 ### Add a swatch only when color is the way to find the tag.
 
-A plain tag is its outline and neutral words. Turn on `swatchBefore` for a tag that is a legend entry or a color-coded filter, where the reader matches the square to a chart or a key. An icon in `elemBefore` is for when the icon carries meaning of its own.
+A plain tag is its outline and neutral words. Turn on `swatchBefore` for a tag that is a legend entry or a color-coded filter, where the reader matches the square to a chart or a key. An icon in `elemBefore` is only for when it tells the reader something: a skill area, a date, AI. Leave a decorative one out.
 
 ```jsx
 <Tag color="blue">Lincoln Middle</Tag>                                  {/* plain: outline only */}
 <Tag color="blue" swatchBefore>Lincoln Middle</Tag>                       {/* the tag's own color */}
 <Tag swatchBefore="background-accent-orange-bolder">Week 3</Tag>   {/* a background color token */}
-<Tag elemBefore={<Icon name="star" />}>Starred</Tag>                {/* an icon that means something */}
+<Tag elemBefore={<Icon name="calendar" />}>Fall term</Tag>          {/* an icon that means something: a date */}
 ```
 
 ### Let the props pick the kind of tag.
