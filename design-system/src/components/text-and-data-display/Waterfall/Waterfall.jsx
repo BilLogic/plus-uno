@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@ui-sdk/react/waterfall';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import OptionRow from '@/lib/menu/OptionRow';
 import Icon from '../../images-and-icons/Icon';
@@ -188,9 +189,42 @@ const WaterfallTrace = ({
     ...props
 }) => {
     const { unitIndex, end, ticks } = useMemo(() => axis(latestEnd(steps)), [steps]);
+    const containerRef = useRef(null);
+    useFocusRecovery(containerRef, {
+        items: ':not([inert]) > .plus-waterfall__row',
+        onto: (item) => item,
+    });
+
+    const parentMap = useMemo(() => {
+        const map = new Map();
+        const walk = (list, parentVal = null) => {
+            list.forEach((step) => {
+                if (parentVal != null) map.set(step.value, parentVal);
+                if (step.children?.length) walk(step.children, step.value);
+            });
+        };
+        walk(steps);
+        return map;
+    }, [steps]);
+
+    const findRecoveryTarget = (parentVal, el) => {
+        const container = el?.closest('.plus-waterfall, [role="treegrid"], [role="grid"]') ?? document;
+        if (parentVal) {
+            let current = parentVal;
+            while (current) {
+                const row = container.querySelector(`[role="row"][data-value="${CSS.escape(current)}"]`);
+                if (row && !row.closest('[inert]')) return row;
+                current = parentMap.get(current);
+            }
+        }
+        const remainingRows = [...container.querySelectorAll('[role="row"]')].filter((row) => !row.closest('[inert]'));
+        if (!remainingRows.length) return null;
+        return remainingRows[remainingRows.length - 1];
+    };
 
     return (
         <SdkWaterfall
+            ref={containerRef}
             className="plus-waterfall__grid"
             aria-label={label}
             items={steps}
@@ -222,13 +256,18 @@ const WaterfallTrace = ({
                 </WaterfallColumnHeader>
             </WaterfallHeaderRow>
             <AnimatePresence initial={false}>
-                {visibleWaterfallRows(steps, expanded).map(({ item, level }) => {
+                {visibleWaterfallRows(steps, expanded).map(({ item, level, parent }) => {
                     const failed = item.status === 'failed';
                     const running = item.status === 'running';
                     return (
-                        <HeightSurface key={item.value} role="presentation">
+                        <HeightSurface
+                            key={item.value}
+                            role="presentation"
+                            onExitFocus={(el) => findRecoveryTarget(parent, el)}
+                        >
                             <WaterfallRow
                                 value={item.value}
+                                data-value={item.value}
                                 className="plus-waterfall__row"
                                 data-status={item.status}
                             >

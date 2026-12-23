@@ -3004,7 +3004,8 @@
         "DotFills",
         "DotFillsRightToLeft",
         "StaticBarFull",
-        "DotTargets"
+        "DotTargets",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -3056,6 +3057,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/carousel"
         ],
         "uses": [
@@ -23194,7 +23196,8 @@
         "Focused",
         "LoadingMore",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -23221,6 +23224,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/timeline"
         ],
         "uses": [
@@ -23876,7 +23880,8 @@
         "WithCheckboxes",
         "Nested",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery"
       ],
       "behavior": {
         "parts": [
@@ -24500,7 +24505,9 @@
         "LongTrace",
         "Minutes",
         "Narrow",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery",
+        "StepRemovalFocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -24546,6 +24553,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/waterfall"
         ],
         "uses": [

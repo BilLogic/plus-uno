@@ -10,7 +10,7 @@ Also asked as: slideshow, gallery.
 
 **Source:** `design-system/src/components/text-and-data-display/Carousel/Carousel.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, DotFillsRightToLeft, StaticBarFull, DotTargets
+**Stories:** `design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, DotFillsRightToLeft, StaticBarFull, DotTargets, FocusRecovery
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Carousel/Carousel.mdx`
 
@@ -81,6 +81,7 @@ Autoplay moves on whether or not a person finished. Turn it off with `autoplay={
   the current one carries `aria-current="step"`.
 - **Only the active slide is read.** Each slide is a group; the content of
   the others is `aria-hidden` and inert, so focus never lands behind the front card.
+  When the carousel moves on, focus inside the slide that left moves to the now active slide's matching control or the slide itself.
 - **Keyboard focus stops rotation.** Tabbing into the carousel stops
   autoplay so nothing moves under a keyboard user; pressing Play starts it
   again.
@@ -160,7 +161,7 @@ Same group: `Accordion` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` ·
 
 ## Behavior
 
-ui-sdk: `react/carousel`. Composes: `Heading`, `Icon`, `IconButton`, `ProgressIndicator`.
+ui-sdk: `core`, `react/carousel`. Composes: `Heading`, `Icon`, `IconButton`, `ProgressIndicator`.
 Events: `onPageChange`.
 
 ## Tokens touched

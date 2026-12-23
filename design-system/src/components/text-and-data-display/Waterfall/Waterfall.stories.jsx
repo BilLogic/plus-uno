@@ -472,3 +472,116 @@ Interactive.args = {
     isLoading: false,
     loadingLabel: 'Loading steps',
 };
+
+export const BranchClosingFocusRecovery = () => {
+    const [expanded, setExpanded] = React.useState(['a']);
+    const items = [
+        {
+            value: 'a',
+            label: 'Algebra',
+            start: 0,
+            duration: 9,
+            children: [{ value: 's', label: 'Slope', start: 0, duration: 4 }],
+        },
+        { value: 'b', label: 'Biology', start: 4, duration: 2 },
+    ];
+    return (
+        <div>
+            <button type="button" data-testid="outside-button" onClick={() => setExpanded([])}>
+                Outside
+            </button>
+            <Waterfall
+                label="Lessons"
+                items={items}
+                expanded={expanded}
+                onExpandedChange={setExpanded}
+            />
+            <button type="button" data-testid="close-button" onClick={() => setExpanded([])}>
+                Close branch
+            </button>
+        </div>
+    );
+};
+
+BranchClosingFocusRecovery.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const outside = canvas.getByTestId('outside-button');
+    const closeBtn = canvas.getByTestId('close-button');
+    const slope = canvas.getByRole('row', { name: /Slope/ });
+    const algebra = canvas.getByRole('row', { name: /Algebra/ });
+
+    slope.focus();
+    await expect(slope).toHaveFocus();
+
+    closeBtn.click();
+
+    // Focus must move to the parent row (its trigger) as soon as it closes
+    await waitFor(async () => {
+        await expect(algebra).toHaveFocus();
+    });
+
+    // Test keyboard navigation on the recovered parent row
+    await userEvent.keyboard('{ArrowDown}');
+    const biology = canvas.getByRole('row', { name: /Biology/ });
+    await expect(biology).toHaveFocus();
+
+    // Focus outside the waterfall must NOT be taken
+    outside.focus();
+    await expect(outside).toHaveFocus();
+    outside.click();
+    await expect(outside).toHaveFocus();
+};
+
+export const StepRemovalFocusRecovery = () => {
+    const [n, setN] = React.useState(3);
+    const items = [1, 2, 3].slice(0, n).map((i) => ({
+        id: `e${i}`,
+        value: `e${i}`,
+        label: `Step ${i}`,
+        start: i,
+        duration: 1,
+    }));
+    return (
+        <div>
+            <button type="button" data-testid="outside-button" onClick={() => setN(1)}>
+                Outside
+            </button>
+            <Waterfall label="Run" items={items} />
+            <button type="button" data-testid="remove-button" onClick={() => setN(2)}>
+                Remove Step 3
+            </button>
+        </div>
+    );
+};
+
+StepRemovalFocusRecovery.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const outside = canvas.getByTestId('outside-button');
+    const removeBtn = canvas.getByTestId('remove-button');
+    const step3 = canvas.getByRole('row', { name: /Step 3/ });
+
+    step3.focus();
+    await expect(step3).toHaveFocus();
+
+    // Keyboard arrow moves between rows
+    await userEvent.keyboard('{ArrowUp}');
+    const step2 = canvas.getByRole('row', { name: /Step 2/ });
+    await expect(step2).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(step3).toHaveFocus();
+
+    removeBtn.click();
+
+    // Focus must recover to the remaining step (Step 2)
+    await waitFor(async () => {
+        await expect(step2).toHaveFocus();
+    });
+
+    // Focus outside the waterfall must NOT be taken
+    outside.focus();
+    await expect(outside).toHaveFocus();
+    outside.click();
+    await expect(outside).toHaveFocus();
+};
+

@@ -10,7 +10,7 @@ Also asked as: run steps, trace, step timing.
 
 **Source:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.stories.jsx` — InUse, Overlapping, Closed, Hovered, Focused, Selected, Failed, Running, VeryShort, Loading, LoadingMore, Empty, LongNames, LongTrace, Minutes, Narrow, Interactive
+**Stories:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.stories.jsx` — InUse, Overlapping, Closed, Hovered, Focused, Selected, Failed, Running, VeryShort, Loading, LoadingMore, Empty, LongNames, LongTrace, Minutes, Narrow, Interactive, BranchClosingFocusRecovery, StepRemovalFocusRecovery
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.mdx`
 
@@ -70,7 +70,7 @@ Use `onValueChange` to show full metadata, logs, or error details for the chosen
 
 ## Accessibility
 
-- **One tab stop.** Tab enters the trace on one active row and Tab again leaves it.
+- **One tab stop.** Tab enters the trace on one active row and Tab again leaves it. Removing a row or closing a group with focus inside it moves focus to the neighbor or parent row.
 - **Full keyboard navigation.** Up arrow and Down arrow move between rows; Right arrow opens a closed row or moves into its name cell and bar cell; Left arrow returns to the row, closes an open row, or moves to its parent; Home, End, Page Up, and Page Down jump across the trace; Enter or Space chooses the row; typing letters jumps to a matching step name.
 - **Spoken timing and status.** Each row announces its step name together with its start time, length, and failed or running status.
 - **Beyond color alone.** Failed steps show an exclamation icon and running steps display Running beside the bar, so status never relies on color alone.
@@ -149,7 +149,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 ## Behavior
 
-ui-sdk: `react/waterfall`. Composes: `EmptyState`, `Icon`, `Spinner`, `VisuallyHidden`.
+ui-sdk: `core`, `react/waterfall`. Composes: `EmptyState`, `Icon`, `Spinner`, `VisuallyHidden`.
 Agent layer `waterfall-steps`: state `trace`, `steps`, `isLoading`.
 States: `isLoading`.
 Events: `onValueChange`, `onExpandedChange`.
