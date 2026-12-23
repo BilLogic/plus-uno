@@ -186,19 +186,27 @@ export function scrollToSpot(scroller, targetEl, { reduced = false, holdMs = CAL
  * A `blockSize` in `style` reaches the area too, so a Frame inside keeps the
  * window's height.
  */
-export function AreaStage({ areaKey, className = '', style, children }) {
+export function AreaStage({ areaKey, head = null, headStays = false, className = '', style, children }) {
     const reduced = useMotionReduced();
     const stageRef = useRef(null);
     const viewRef = useRef(null);
-    const latestRef = useRef({ key: areaKey, children });
-    latestRef.current = { key: areaKey, children };
+    const headRef = useRef(null);
+    const latestRef = useRef(null);
+    latestRef.current = { key: areaKey, children, head, headStays };
 
-    const [shown, setShown] = useState(() => ({ key: areaKey, content: children }));
+    const [shown, setShown] = useState(() => ({ key: areaKey, content: children, head, headStays }));
     const [phase, setPhase] = useState('settled');
     const targetKeyRef = useRef(areaKey);
 
     // Keep live children reactive when staying in the same area.
-    const liveContent = areaKey === shown.key && phase === 'settled' ? children : shown.content;
+    const live = areaKey === shown.key && phase === 'settled';
+    const liveContent = live ? children : shown.content;
+    const liveHead = live || headStays ? head : shown.head;
+
+    // A row that starts or stops staying put is taken as it is now, and so is a page at rest, so what fades out is what was there.
+    if (headStays !== shown.headStays) {
+        setShown({ ...shown, head, headStays, content: liveContent });
+    }
 
     if (areaKey !== targetKeyRef.current) {
         targetKeyRef.current = areaKey;
@@ -208,28 +216,30 @@ export function AreaStage({ areaKey, className = '', style, children }) {
     useLayoutEffect(() => {
         const el = viewRef.current;
         if (!el) return undefined;
+        // The row fades with the page. One that stays put is held opaque by its style, so it can start or stop staying at any point of a fade.
+        const fading = [el, headRef.current].filter(Boolean);
         let active = true;
 
         if (phase === 'exiting') {
-            const out = animate(el, { opacity: [1, 0] }, SPRINGS['appearance.fast'].productive);
+            const out = animate(fading, { opacity: [1, 0] }, SPRINGS['appearance.fast'].productive);
             Promise.resolve(out.finished).then(() => {
                 if (!active) return;
                 const scroller = findScrollContainer(stageRef.current);
                 if (scroller && scroller.classList?.contains('plus-frame__surface')) scroller.scrollTop = 0;
                 const latest = latestRef.current;
-                setShown({ key: latest.key, content: latest.children });
+                setShown({ key: latest.key, content: latest.children, head: latest.head, headStays: latest.headStays });
                 setPhase('entering');
             });
             return () => { active = false; out.stop(); };
         }
 
         if (phase === 'entering') {
-            el.style.opacity = '0';
+            fading.forEach((part) => { part.style.opacity = '0'; });
             const enterSpring = reduced ? SPRINGS['appearance.fast'].productive : SPRINGS['appearance.default'].productive;
-            const enter = animate(el, { opacity: [0, 1] }, enterSpring);
+            const enter = animate(fading, { opacity: [0, 1] }, enterSpring);
             Promise.resolve(enter.finished).then(() => {
                 if (!active) return;
-                el.style.removeProperty('opacity');
+                fading.forEach((part) => part.style.removeProperty('opacity'));
                 // If another area click arrived while entering, exit to it next.
                 if (latestRef.current.key !== shown.key) {
                     setPhase('exiting');
@@ -252,6 +262,7 @@ export function AreaStage({ areaKey, className = '', style, children }) {
             className={className}
             style={style}
         >
+            {liveHead ? <div ref={headRef} data-area-head={headStays ? 'stays' : 'fades'}>{liveHead}</div> : null}
             <div ref={viewRef} data-area-view={shown.key} style={{ blockSize: style?.blockSize }}>
                 {liveContent}
             </div>
@@ -261,6 +272,10 @@ export function AreaStage({ areaKey, className = '', style, children }) {
 
 AreaStage.propTypes = {
     areaKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    /** A row above the page that fades with it, such as the Frame's header row. */
+    head: PropTypes.node,
+    /** The row stays put, and shows the new area's at once, while the page under it fades. It can change at any time without the page starting again. */
+    headStays: PropTypes.bool,
     className: PropTypes.string,
     style: PropTypes.object,
     children: PropTypes.node,

@@ -163,6 +163,8 @@ const Frame = ({
     const closeRef = useRef(null);
     // Set by a toggle press or the shortcut: focus follows to the toggle that is left.
     const refocusToggle = useRef(false);
+    // Where the shortcut was pressed, outside the Sidebar: focus stays there, or comes back once a floating Sidebar closes.
+    const pressedFrom = useRef(null);
     const raisedRef = useRef(null);
     // The floating Sidebar's box and the Panel's, as state, so effects run when they mount.
     const [raisedNode, setRaisedNodeState] = useState(null);
@@ -384,11 +386,14 @@ const Frame = ({
         if (layout.sidebar === 'docked' || layout.sidebar === 'overlay') setPeek(false);
     }, [layout.sidebar]);
 
-    // Focus follows a toggle press or the shortcut to the toggle that is left.
+    // Focus follows a toggle press or the shortcut to the toggle that is left. The shortcut pressed outside the Sidebar
+    // leaves it there, unless a floating Sidebar opens: that takes focus, and gives it back when it closes.
     // A floating Sidebar mounts after the state change, so this runs again when its box arrives.
     useEffect(() => {
+        const back = layout.sidebar === 'overlay' ? null : pressedFrom.current;
+        if (layout.sidebar !== 'overlay') pressedFrom.current = null;
         if (!refocusToggle.current) return;
-        const visible = [closeRef.current, toggleRef.current].find(canFocus);
+        const visible = [back, closeRef.current, toggleRef.current].find(canFocus);
         if (!visible && layout.sidebar === 'overlay') return;
         refocusToggle.current = false;
         visible?.focus({ preventScroll: true });
@@ -397,7 +402,12 @@ const Frame = ({
     // Ctrl+[ (Cmd+[ on a Mac) toggles the Sidebar.
     useEffect(() => {
         if (!hasSidebar) return undefined;
-        return registerShortcut(SIDEBAR_SHORTCUT, toggle, {
+        return registerShortcut(SIDEBAR_SHORTCUT, () => {
+            const active = document.activeElement;
+            const goesWithIt = [toggleRef, raisedRef, dockedRef].some((ref) => ref.current?.contains(active));
+            if (active !== document.body && !goesWithIt) pressedFrom.current = active;
+            toggle();
+        }, {
             description: 'Show or hide the Sidebar',
             // A modal pauses the page's shortcuts. The Panel's own modal state keeps this one: the Sidebar takes its place.
             layer: () => (panelModalRef.current ? panelRef.current : frameRef.current),
@@ -845,8 +855,9 @@ const Frame = ({
                                 </Content>
                             );
                             if (areaKey === undefined) return <>{pageHead}{body}</>;
-                            if (ownToggle) return <>{pageHead}<AreaStage areaKey={areaKey}>{body}</AreaStage></>;
-                            return <AreaStage areaKey={areaKey}>{pageHead}{body}</AreaStage>;
+                            // One structure whether or not the toggle shows, so a narrower window or a closed Sidebar never builds the page again.
+                            // With the toggle in it, the header row stays put while the areas change under it.
+                            return <AreaStage areaKey={areaKey} head={pageHead} headStays={Boolean(ownToggle)}>{body}</AreaStage>;
                         })()}
                     </ScrollRegion>
                     {/* The row's last child in every state, so docking or overlaying never remounts the Panel's content. */}
