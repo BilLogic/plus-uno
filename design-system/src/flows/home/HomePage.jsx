@@ -92,6 +92,7 @@ const HomeSegmentedMeter = ({ total, completed, label }) => (
                         blockSize: 'var(--progress-bar-height)',
                         borderRadius: 'var(--radius-full)',
                         backgroundColor: isFilled ? 'var(--ds-background-brand-bold)' : 'var(--ds-background-neutral)',
+                        printColorAdjust: 'exact',
                     }}
                 />
             );

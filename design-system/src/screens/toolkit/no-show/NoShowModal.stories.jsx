@@ -9,8 +9,8 @@ import * as stories from './NoShowModal.stories.jsx';
 export const ANATOMY = [
     { label: 'Title and session meta', selector: '[data-testid="no-show-title"]', component: 'Heading and Page-specific', description: '"Missed session" over the school, teacher, date, and session time', side: 'top', at: 'start', holds: true },
     { label: 'Prompt', selector: '[data-testid="no-show-prompt"]', component: 'Page-specific', description: "Tells the tutor they were not marked present and names their supervisor", side: 'start', at: 'middle' },
-    { label: 'Reason', selector: '#no-show-reason', component: 'Select', description: 'Single-select dropdown with canned reasons plus "Other"', side: 'start', at: 'middle' },
-    { label: 'Anything to add?', selector: '#no-show-notes', component: 'TextArea', description: 'Optional open notes field', side: 'start', at: 'middle' },
+    { label: 'Reason', selector: '[id^="no-show-reason-"]', component: 'Select', description: 'Single-select dropdown with canned reasons plus "Other"', side: 'start', at: 'middle' },
+    { label: 'Anything to add?', selector: '[id^="no-show-notes-"]', component: 'TextArea', description: 'Optional open notes field', side: 'start', at: 'middle' },
 ];
 
 export const RULES = [

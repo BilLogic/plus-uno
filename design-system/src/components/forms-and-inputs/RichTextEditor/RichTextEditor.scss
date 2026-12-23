@@ -136,6 +136,7 @@
     cursor: default;
 }
 
-.plus-rich-text-editor-disabled .plus-rich-text-editor-content {
+.plus-rich-text-editor-disabled .plus-rich-text-editor-content,
+.plus-rich-text-editor-disabled:not(.plus-rich-text-editor-has-value) .plus-rich-text-editor-content:empty::before {
     color: var(--ds-text-disabled);
 }
