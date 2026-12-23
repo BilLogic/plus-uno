@@ -17,8 +17,9 @@
 // storage. The adapter's production keying — one global `idFromName("uno-bot")`
 // instance — is what runs when nobody passes it.
 import { env, runInDurableObject } from "cloudflare:test";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ThreadState as WorkerThreadState } from "../../src/index";
 import { internalSubrequestsUsed, runMetered } from "../../src/net";
 import { ThreadState as ThreadStateObject } from "../../src/thread-state";
 import type { Env } from "../../src/types";
@@ -198,6 +199,15 @@ describe("[durable-object] the subrequest charge", () => {
 // an instance built with its hand-off passed in, the way the Worker entry
 // builds it, over the same Durable Object's storage.
 describe("[durable-object] the cut-off alarm", () => {
+  // Storing a card whose deadline is past sets an alarm the runtime fires at
+  // once, on the object the Worker exports, with its production hand-offs.
+  // Here only `fire` runs an alarm.
+  let ownAlarm: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    ownAlarm = vi.spyOn(WorkerThreadState.prototype, "alarm").mockResolvedValue(undefined);
+  });
+  afterEach(() => ownAlarm.mockRestore());
+
   const PROPOSAL: PendingProposal = {
     toolName: "notion_create",
     input: { title: "One" },
@@ -350,6 +360,17 @@ describe("[durable-object] the cut-off alarm", () => {
       await fire();
       expect(await keys(stub)).toEqual(kept);
     }
+  });
+
+  it("the runtime's own alarm hands over nothing in these tests", async () => {
+    const HOUR_MS = 60 * 60 * 1000;
+    const due: PendingProposal = { ...PROPOSAL, ttlMs: HOUR_MS };
+    const { store, stub, handed } = fresh(() => Date.now() - 2 * HOUR_MS);
+    await store.putProposal(due);
+    await vi.waitFor(() => expect(ownAlarm).toHaveBeenCalled());
+    const card = await runInDurableObject(stub, (_o, state) => state.storage.get<Record<string, unknown>>("prop:1700.2"));
+    expect(card).toEqual({ payload: due, createdAt: expect.any(Number) });
+    expect(handed).toEqual([]);
   });
 
   // A decided card is kept for View for its own lifetime from the decision,
