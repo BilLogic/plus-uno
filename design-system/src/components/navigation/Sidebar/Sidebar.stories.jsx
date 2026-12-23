@@ -9,6 +9,7 @@ import Sidebar, {
 } from './index';
 import { computedShadow, onTop, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
+import { expectShowMoreHeard } from '@/storybook-docs/lib/show-more-play.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { inTestRunner, pressKey, tapAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
@@ -655,6 +656,20 @@ export const TabsMany = {
         // Students holds exactly three: no "Show more".
         const students = within(nav(canvasElement)).getByRole('list', { name: 'Open Students' });
         await expect(within(students).queryByRole('button', { name: /Show/ })).toBeNull();
+    },
+};
+
+/** Test: "Show n more" and "Show less" say how many tabs show, once a press, by keyboard, mouse and touch, and keep focus. */
+export const TabsManyHeard = {
+    name: 'Test: Show n more says the count',
+    tags: ['!dev'],
+    args: { tabSet: 'many', activeId: 'home' },
+    play: async ({ canvasElement }) => {
+        const list = within(nav(canvasElement)).getByRole('list', { name: 'Open Sessions' });
+        await expectShowMoreHeard(within(list).getByRole('button', { name: 'Show 4 more' }), {
+            open: 'Showing 7 of 7 tabs',
+            close: 'Showing 3 of 7 tabs',
+        });
     },
 };
 

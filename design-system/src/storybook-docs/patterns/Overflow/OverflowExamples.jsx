@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, DynamicTable, Section } from '@/components';
+import { Button, DynamicTable, Section, useShowMore } from '@/components';
 
 /**
  * The Overflow page's do and don't examples, as PLUS parts only. Show code
@@ -74,19 +74,23 @@ export const StudentList = ({ count }) => (
 
 export const ShowMoreWithCount = () => {
     const [expanded, setExpanded] = useState(false);
+    const shown = expanded ? 6 : 2;
+    const { buttonRef, press } = useShowMore({ shown, total: 6, noun: 'students' });
     return (
         <Section
             title="Students"
             footer={(
                 <Button
+                    ref={buttonRef}
                     text={expanded ? 'Show less' : 'Show 4 more'}
                     appearance="subtle"
                     spacing="compact"
-                    onClick={() => setExpanded((current) => !current)}
+                    aria-expanded={expanded}
+                    onClick={press(() => setExpanded(!expanded))}
                 />
             )}
         >
-            <StudentList count={expanded ? 6 : 2} />
+            <StudentList count={shown} />
         </Section>
     );
 };

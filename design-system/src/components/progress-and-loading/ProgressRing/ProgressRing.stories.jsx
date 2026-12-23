@@ -4,6 +4,8 @@ import { probe, px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { expect, within } from 'storybook/test';
 import ProgressRing, { PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from './ProgressRing';
+import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { progressContrast, TRACK_ON_PAGE } from '@/storybook-docs/lib/contrast.js';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 
@@ -57,7 +59,12 @@ export const Default = {
         const fill = ring.querySelector('.plus-progress-ring__fill');
 
         await expect(getComputedStyle(svg).transform).toBe(probe(canvasElement, 'transform', 'rotate(-90deg)'));
-        await expect(getComputedStyle(track).stroke).toBe(probe(canvasElement, 'stroke', 'var(--ds-background-neutral)'));
+        await inEveryColorModeOf(canvasElement, async (mode) => {
+            const { trackOnPage, fillOnTrack } = progressContrast(ring, getComputedStyle(track).stroke, getComputedStyle(fill).stroke);
+            await expect(trackOnPage, `track against page, ${mode}`).toBeGreaterThanOrEqual(TRACK_ON_PAGE);
+            await expect(fillOnTrack, `fill against track, ${mode}`).toBeGreaterThanOrEqual(3);
+        });
+        await expect(getComputedStyle(track).stroke).toBe(probe(canvasElement, 'stroke', 'var(--ds-background-neutral-hovered)'));
         await expect(getComputedStyle(fill).stroke).toBe(probe(canvasElement, 'stroke', 'var(--ds-background-brand-bold)'));
         await expect(px(getComputedStyle(fill).strokeWidth)).toBe(tokenLength(canvasElement, '--progress-ring-stroke'));
         await expect(px(getComputedStyle(fill).strokeWidth)).toBe(2);
