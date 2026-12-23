@@ -908,12 +908,9 @@ export const TestStrategyMissing = {
         await press(dialog, 'Next');
         await press(dialog, 'Next');
         await press(dialog, 'Finish goal check-in');
-        // Wait for the field alert; a live region / info message may also use role=alert.
-        await waitFor(() => {
-            expect(
-                within(dialog).getAllByText('Pick one for each to finish').some((el) => el.closest('[role="alert"]')),
-            ).toBe(true);
-        });
+        const first = within(dialog).getByRole('combobox', { name: 'If I…' });
+        await waitFor(() => expect(first, 'focus goes to the first choice missing').toHaveFocus());
+        await waitFor(() => expect(first, 'which reads the error').toHaveAccessibleDescription('Pick one for each to finish'));
         await expect(within(dialog).getByRole('combobox', { name: 'If I…' })).toHaveAttribute('aria-invalid', 'true');
         await expect(within(dialog).getByRole('combobox', { name: 'Then I will…' })).toHaveAttribute('aria-invalid', 'true');
         await expect(currentStep(dialog), 'it stays on Strategy').toBe('Strategy');
