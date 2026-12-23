@@ -17,6 +17,7 @@ export default {
         horizontal: { control: 'boolean', description: 'Lay the bars on their side; false by default' },
         showAxes: { control: 'boolean', description: 'Draw the axes, their labels and grid lines; true by default' },
         showLegend: { control: 'boolean', description: 'Name each segment with its count in a legend; false by default' },
+        note: { control: 'text', description: 'Words about the whole chart, at the end of every tooltip and in the screen-reader summary' },
     },
 };
 
@@ -191,6 +192,25 @@ export const WithLegend = {
         await expect(swatches.map((swatch) => swatch.getAttribute('fill'))).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
         // Swatches carry no outline: the segments' hairline is theirs alone.
         for (const swatch of swatches) await expect(Number(swatch.getAttribute('stroke-width') ?? 0)).toBe(0);
+    },
+};
+
+/**
+ * `note` holds words about the whole chart that its card does not print: they
+ * close every tooltip, and the screen-reader summary reads them.
+ */
+export const WithNote = {
+    name: 'With note',
+    render: () => <StackedBarChart {...goalAnswers} height={CHART_BAR_HEIGHT} horizontal showAxes={false} showLegend note="One answer per student." />,
+    play: async ({ canvasElement }) => {
+        await drawnChart(canvasElement);
+        await expect(within(canvasElement).getByText('One answer per student.')).toBeInTheDocument();
+        // Points are drawn, and so hovered, only in a browser.
+        const point = canvasElement.querySelector('.highcharts-point');
+        if (!point) return;
+        await userEvent.hover(point);
+        await waitFor(() => expect(document.querySelector('.highcharts-tooltip-container .plus-chart-note')).toHaveTextContent('One answer per student.'));
+        await userEvent.unhover(point);
     },
 };
 

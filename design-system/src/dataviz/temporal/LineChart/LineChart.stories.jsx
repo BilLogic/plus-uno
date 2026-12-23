@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Heading } from '@/components';
 import LineChart from './LineChart';
 
@@ -18,6 +18,7 @@ export default {
         sort: { control: 'boolean', description: 'Sort categories from most to least; false by default on temporal axes' },
         showLegend: { control: 'boolean', description: 'Show the legend; true by default' },
         xAxisLabelsAtEnds: { control: 'boolean', description: 'Label only the first and last points on the X axis, level; false by default' },
+        note: { control: 'text', description: 'Words about the whole chart, at the end of every tooltip and in the screen-reader summary' },
     },
 };
 
@@ -134,6 +135,25 @@ export const LabelsAtEnds = {
             await expect(label.getAttribute('transform') ?? '').not.toContain('rotate');
         }
         await expectAccessibleChart(canvasElement, ratingsData.categories.length);
+    },
+};
+
+/**
+ * `note` holds words about the whole chart that its card does not print: they
+ * close every tooltip, and the screen-reader summary reads them.
+ */
+export const WithNote = {
+    name: 'With note',
+    render: () => <LineChart {...ratingsData} showLegend={false} note="1 is Rough, 5 is Great." />,
+    play: async ({ canvasElement }) => {
+        await drawnChart(canvasElement);
+        await expect(within(canvasElement).getByText('1 is Rough, 5 is Great.')).toBeInTheDocument();
+        // Points are drawn, and so hovered, only in a browser.
+        const point = canvasElement.querySelector('.highcharts-point');
+        if (!point) return;
+        await userEvent.hover(point);
+        await waitFor(() => expect(document.querySelector('.highcharts-tooltip-container .plus-chart-note')).toHaveTextContent('1 is Rough, 5 is Great.'));
+        await userEvent.unhover(point);
     },
 };
 

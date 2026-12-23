@@ -5,11 +5,11 @@ import { PageHeader, Sidebar, Frame, Page } from '@/components';
 
 import { REFLECTIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
 import ReflectionDueCard, { BANNER } from './ReflectionDueCard.jsx';
-import ReflectionChartsCard, { NeedsSupportBars } from './ReflectionChartsCard.jsx';
+import ReflectionChartsCard from './ReflectionChartsCard.jsx';
 import ReflectionsTable, { VIEWS } from './ReflectionsTable.jsx';
 
 export { BANNER, ReflectionDueCard, ReflectionDueCard as DueBanner };
-export { ReflectionChartsCard, ReflectionChartsCard as PastWeek, ReflectionChartsCard as Charts, NeedsSupportBars };
+export { ReflectionChartsCard, ReflectionChartsCard as PastWeek, ReflectionChartsCard as Charts };
 export { ReflectionsTable, ReflectionsTable as AllReflections, VIEWS };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */

@@ -1,15 +1,12 @@
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
-import { BarChart, LineChart, StackedBarChart, Card, Section } from '@/components';
-import { chartPalette, CHART_BAR_HEIGHT, CHART_LIST_GAP, CHART_LIST_LINE_HEIGHT, CHART_TRACK_THICKNESS } from '@/dataviz';
+import { DotRows, LineChart, StackedBarChart, Card, Section } from '@/components';
+import { chartPalette, CHART_BAR_HEIGHT } from '@/dataviz';
 
-const column = (gapVar) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gapVar})` });
-const subtle = { color: 'var(--ds-text-subtle)' };
-
-// One chart card: its title, the question it answers, the chart, and a
-// closing count or note. The chart sits in a group named by the card title.
-const ChartCard = ({ title, caption, footnote, chartTestId, children }) => {
+// One chart card: its title and the chart, in a group named by the title. What
+// the card does not print is in the chart's `note`, for hover and screen readers.
+const ChartCard = ({ title, caption, chartTestId, children }) => {
     const titleId = useId();
     return (
         <Card
@@ -17,18 +14,14 @@ const ChartCard = ({ title, caption, footnote, chartTestId, children }) => {
             title={<span id={titleId} data-testid="charts-card-title">{title}</span>}
             description={caption}
         >
-            <div style={column('--card-stack-md')}>
-                <div role="group" aria-labelledby={titleId} data-testid={chartTestId}>{children}</div>
-                {footnote ? <p className="body-sm" style={{ margin: 0, ...subtle }}>{footnote}</p> : null}
-            </div>
+            <div role="group" aria-labelledby={titleId} data-testid={chartTestId}>{children}</div>
         </Card>
     );
 };
 
 ChartCard.propTypes = {
     title: PropTypes.string.isRequired,
-    caption: PropTypes.string.isRequired,
-    footnote: PropTypes.string,
+    caption: PropTypes.string,
     chartTestId: PropTypes.string,
     children: PropTypes.node.isRequired,
 };
@@ -44,13 +37,14 @@ const GOAL_LEVELS = [
 
 // Goal progress: one stacked bar of the answers in form order on the Core
 // stacked bar chart, with no axes and a legend that carries the counts.
-const GoalProgressBar = ({ goals, range }) => (
+const GoalProgressBar = ({ goals, range, note }) => (
     <StackedBarChart
         height={CHART_BAR_HEIGHT}
         horizontal
         showAxes={false}
         showLegend
         dates={[range]}
+        note={note}
         data={[{
             segments: GOAL_LEVELS.map((level) => ({
                 name: level.label,
@@ -65,39 +59,7 @@ const GoalProgressBar = ({ goals, range }) => (
 GoalProgressBar.propTypes = {
     goals: PropTypes.shape({ ahead: PropTypes.number, onTrack: PropTypes.number, needsSupport: PropTypes.number }).isRequired,
     range: PropTypes.string.isRequired,
-};
-
-// Students who need support: one bar per student on the Core bar chart, most
-// sessions first and darkest for the most, the name at the row's start and
-// the count as text at its end ("3 of 3"). Each bar is the share of the
-// student's own sessions, so a row's full length is that student's total;
-// the bars are as thick as a progress bar. Screen readers and the tooltip
-// read the count, "1 of 3 sessions", not the share.
-export const NeedsSupportBars = ({ students }) => {
-    const order = chartPalette.toneByRank(chartPalette.mostToLeast(students, (s) => s.sessions), 'teal', (s) => s.sessions);
-    return (
-        <BarChart
-            height={order.length * (CHART_LIST_LINE_HEIGHT + CHART_LIST_GAP)}
-            horizontal
-            chartSpacing={[0, 0, 0, 0]}
-            sort={false}
-            showLegend={false}
-            showValueAxis={false}
-            pointWidth={CHART_TRACK_THICKNESS}
-            xAxisMax={100}
-            categories={order.map((s) => s.name)}
-            endLabels={order.map((s) => `${s.sessions} of ${s.of}`)}
-            pointDescriptions={order.map((s) => `${s.sessions} of ${s.of} sessions`)}
-            series={[{
-                name: 'Sessions answered Needs support',
-                data: order.map((s) => ({ y: (s.sessions / s.of) * 100, color: s.color })),
-            }]}
-        />
-    );
-};
-
-NeedsSupportBars.propTypes = {
-    students: PropTypes.arrayOf(PropTypes.shape({ name: PropTypes.string, sessions: PropTypes.number, of: PropTypes.number })).isRequired,
+    note: PropTypes.string.isRequired,
 };
 
 // Cards in a row: as many as keep each card at its minimum width, with the grid gutter between.
@@ -113,13 +75,13 @@ const cardRow = {
 const ReflectionChartsCard = ({ pastWeek }) => {
     const { range, reflectionCount, ratings, goals, needsSupport } = pastWeek;
     const goalTotal = GOAL_LEVELS.reduce((sum, level) => sum + goals[level.key], 0);
+    const mostSupport = chartPalette.mostToLeast(needsSupport, (s) => s.sessions.filter(Boolean).length);
     return (
         <Section data-testid="charts-section" title="Past week" description={range}>
             <div style={cardRow}>
                 <ChartCard
                     chartTestId="chart-session-ratings"
                     title="Session ratings"
-                    caption='Your answer to "How did it go?" 1 is Rough, 5 is Great.'
                 >
                     <LineChart
                         height={200}
@@ -129,23 +91,28 @@ const ReflectionChartsCard = ({ pastWeek }) => {
                         yTicks={[1, 3, 5]}
                         showLegend={false}
                         xAxisLabelsAtEnds
+                        note='Your answer to "How did it go?" 1 is Rough, 5 is Great.'
                     />
                 </ChartCard>
                 <ChartCard
                     chartTestId="chart-goal-progress"
                     title="Goal progress"
-                    caption='"Goal progress this week", one answer per student'
-                    footnote={`${goalTotal} answers across ${reflectionCount} reflections`}
                 >
-                    <GoalProgressBar goals={goals} range={range} />
+                    <GoalProgressBar
+                        goals={goals}
+                        range={range}
+                        note={`"Goal progress this week", one answer per student. ${goalTotal} answers across ${reflectionCount} reflections.`}
+                    />
                 </ChartCard>
                 <ChartCard
                     chartTestId="chart-needs-support"
-                    title="Students who need support"
-                    caption="Same goal question, by student"
-                    footnote="Everyone else: on track or ahead"
+                    title="Needs support"
+                    caption="By session"
                 >
-                    <NeedsSupportBars students={needsSupport} />
+                    <DotRows
+                        rows={mostSupport.map((s) => ({ name: s.name, marks: s.sessions }))}
+                        note="Same goal question, by student. Everyone else: on track or ahead."
+                    />
                 </ChartCard>
             </div>
         </Section>
@@ -159,7 +126,7 @@ ReflectionChartsCard.propTypes = {
         reflectionCount: PropTypes.number.isRequired,
         ratings: PropTypes.arrayOf(PropTypes.shape({ date: PropTypes.string, rating: PropTypes.number })).isRequired,
         goals: PropTypes.shape({ ahead: PropTypes.number, onTrack: PropTypes.number, needsSupport: PropTypes.number }).isRequired,
-        needsSupport: PropTypes.arrayOf(PropTypes.shape({ name: PropTypes.string, sessions: PropTypes.number, of: PropTypes.number })).isRequired,
+        needsSupport: PropTypes.arrayOf(PropTypes.shape({ name: PropTypes.string, sessions: PropTypes.arrayOf(PropTypes.bool) })).isRequired,
     }).isRequired,
 };
 

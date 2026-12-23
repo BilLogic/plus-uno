@@ -9,7 +9,7 @@ import { answerStudents } from '@/flows/toolkit/reflection/StudentsStep.play.js'
 import { answerWrapUp } from '@/flows/toolkit/reflection/WrapUpStep.play.js';
 import { REFLECTIONS_PAGE } from '@/flows/toolkit/fixtures.js';
 import ReflectionsJourney from '@/flows/toolkit/reflections/ReflectionsJourney.jsx';
-import ReflectionsPage, { NeedsSupportBars } from '@/flows/toolkit/reflections/ReflectionsPage.jsx';
+import ReflectionsPage from '@/flows/toolkit/reflections/ReflectionsPage.jsx';
 
 /**
  * Toolkit › Reflections: the tutor's own reflections on one page. The Due
@@ -184,17 +184,6 @@ const expectCountsAtEnd = async (group) => {
     }
 };
 
-/** The bars, top to bottom, as drawn boxes; empty on jsdom, which has no layout. */
-const barBoxes = (group) => [...group.querySelectorAll('.highcharts-series .highcharts-point')]
-    .map((bar) => bar.getBoundingClientRect())
-    .filter((box) => box.width > 0);
-
-/** Each student's bar is as thick as a progress bar, `--progress-bar-height`. */
-const expectTrackThickBars = async (group) => {
-    const track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--progress-bar-height'));
-    for (const box of barBoxes(group)) await expect(Math.round(box.height)).toBe(track);
-};
-
 /** Each goal answer's fixed color, in form order, whatever the counts. */
 const GOAL_COLORS = ['var(--chart-success-bold)', 'var(--chart-success)', 'var(--chart-warning)'];
 
@@ -228,32 +217,31 @@ const expectGoalProgress = async (canvas, legend) => {
 };
 
 /**
- * Students who need support as the Charts part draws it: one bar per student,
- * most sessions first, the student's name at the row's start and the count
- * at its end, no value axis or grid. Returns the bars' tones, top to bottom.
+ * Needs support as the Charts part draws it: one row per student, most
+ * sessions first, with a dot per session, oldest first, filled in the Needs
+ * support color where that was the answer.
  */
-const expectStudentsWhoNeedSupport = async (canvas, names, counts) => {
-    const support = await drawnChart(canvas, 'Students who need support');
-    await expect(within(support).getByText(`Bar chart with ${names.length} bars.`)).toBeInTheDocument();
-    // The summary names one category axis and reads no plotted range: the bars are shares.
-    await expect(within(support).getByText('The chart has 1 X axis displaying categories.', { exact: false })).toBeInTheDocument();
-    await expect(within(support).queryByText(/X axes|Data ranges/)).toBeNull();
-    const labelRows = [...support.querySelectorAll('.highcharts-xaxis-labels')]
-        .map((axis) => [...axis.querySelectorAll('text')].map((label) => label.textContent));
-    await expect(labelRows).toEqual([names, counts]);
-    // Names in body text, counts subtle.
-    const [nameLabel] = support.querySelectorAll('.highcharts-xaxis-labels text');
-    await expect(nameLabel.style.fill).toBe('var(--ds-text)');
-    // Each bar reads its count and total, not the plotted share; points exist only in a browser.
-    const pointLabels = [...support.querySelectorAll('.highcharts-series .highcharts-point[aria-label]')].map((point) => point.getAttribute('aria-label'));
-    if (pointLabels.length) {
-        await expect(pointLabels).toEqual(names.map((name, i) => `${name}, ${counts[i]} sessions. Sessions answered Needs support.`));
+const expectNeedsSupport = async (canvas, students) => {
+    const rows = within(chart(canvas, 'Needs support')).getAllByRole('img');
+    await expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(students.map(({ name, count }) => `${name}, ${count} sessions`));
+    for (const [i, row] of rows.entries()) {
+        const marks = [...row.querySelectorAll('.plus-dot-rows__dot')].map((dot) => dot.classList.contains('plus-dot-rows__dot--on'));
+        await expect(marks).toEqual(students[i].marks);
     }
-    await expect(support.querySelector('.highcharts-yaxis-labels')).toBeNull();
-    await expect(drawnLines(support, '.highcharts-grid path, .highcharts-axis-line')).toEqual([]);
-    await expectTrackThickBars(support);
-    return pointFills(support);
 };
+
+/** The words the charts leave to their hover text and their screen-reader summaries. */
+const expectQuietCards = async (canvas, answers) => {
+    const summaries = ['Your answer to "How did it go?" 1 is Rough, 5 is Great.', `"Goal progress this week", one answer per student. ${answers}.`, 'Same goal question, by student. Everyone else: on track or ahead.'];
+    for (const words of summaries) await expect(await canvas.findByText(words)).toBeInTheDocument();
+    const captions = [...canvas.getByTestId('charts-section').querySelectorAll('.plus-container-card-description')].map((caption) => caption.textContent);
+    await expect(captions).toEqual(['By session']);
+};
+
+const NEEDS_SUPPORT = [
+    { name: 'Iris Calloway', count: '3 of 3', marks: [true, true, true] },
+    { name: 'Wren Haddad', count: '1 of 3', marks: [false, true, false] },
+];
 
 /**
  * Board 1.1, Reflections: owed. Four reflections to write, the oldest from
@@ -279,17 +267,15 @@ export const Owed = {
 
         await expect(canvas.getByRole('heading', { name: 'Past week' })).toBeInTheDocument();
         await expect(canvas.getByText('Nov 10 to Nov 17')).toBeInTheDocument();
-        for (const title of ['Session ratings', 'Goal progress', 'Students who need support']) {
+        for (const title of ['Session ratings', 'Goal progress', 'Needs support']) {
             await expect(canvas.getByRole('heading', { name: title })).toBeInTheDocument();
             await expect(chart(canvas, title)).toBeInTheDocument();
         }
         await expectQuietRatings(canvas, 'Tue, Nov 10', 'Tue, Nov 17', 5);
         const goalColors = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 4', 'Needs support 4']);
         await expect(goalColors).toEqual(GOAL_COLORS);
-        await expect(canvas.getByText('11 answers across 5 reflections')).toBeInTheDocument();
-        const [iris, wren] = await expectStudentsWhoNeedSupport(canvas, ['Iris Calloway', 'Wren Haddad'], ['3 of 3', '1 of 3']);
-        if (iris) await expect(iris).not.toBe(wren);
-        await expect(canvas.getByText('Everyone else: on track or ahead')).toBeInTheDocument();
+        await expectNeedsSupport(canvas, NEEDS_SUPPORT);
+        await expectQuietCards(canvas, '11 answers across 5 reflections');
 
         await expect(canvas.getByRole('heading', { name: 'All reflections' })).toBeInTheDocument();
         await expect(pill(canvas, 'All')).toHaveAttribute('aria-selected', 'true');
@@ -339,11 +325,11 @@ export const Submitted = {
         await expect(canvas.queryByRole('button', { name: 'Write reflection' })).toBeNull();
 
         await expect(canvas.getByText('Nov 9 to Nov 17')).toBeInTheDocument();
-        await expect(canvas.getByText('12 answers across 6 reflections')).toBeInTheDocument();
         await expectQuietRatings(canvas, 'Mon, Nov 9', 'Tue, Nov 17', 6);
         const goalColors = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 5', 'Needs support 4']);
         await expect(goalColors).toEqual(GOAL_COLORS);
-        await expectStudentsWhoNeedSupport(canvas, ['Iris Calloway', 'Wren Haddad'], ['3 of 3', '1 of 3']);
+        await expectNeedsSupport(canvas, NEEDS_SUPPORT);
+        await expectQuietCards(canvas, '12 answers across 6 reflections');
 
         const rows = bodyRows(canvas);
         await expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
@@ -460,29 +446,6 @@ export const TestRowsFitDesktop = {
                 }
             }
         });
-    },
-};
-
-/**
- * Students who need support with different totals: each bar measures the
- * student's own sessions against their own total, so 2 of 2 runs the full
- * row and 1 of 4 a quarter of it, and the row's end reads the count. A name
- * wider than a third of the card still prints whole.
- */
-export const NeedsSupportOwnTotals = {
-    name: 'Test: Students measured against their own totals',
-    tags: TEST,
-    render: () => (
-        <div role="group" aria-label="Students who need support" style={{ inlineSize: 'var(--card-min-width-md)' }}>
-            <NeedsSupportBars students={[{ name: 'Tamsin Oduya-Achterberg', sessions: 1, of: 4 }, { name: 'Bram Lindqvist', sessions: 2, of: 2 }]} />
-        </div>
-    ),
-    play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
-        // A name wider than a third of the card still prints whole.
-        await expectStudentsWhoNeedSupport(canvas, ['Bram Lindqvist', 'Tamsin Oduya-Achterberg'], ['2 of 2', '1 of 4']);
-        const [whole, quarter] = barBoxes(chart(canvas, 'Students who need support'));
-        if (whole) await expect(quarter.width / whole.width).toBeCloseTo(0.25, 1);
     },
 };
 
