@@ -126,7 +126,7 @@ export const States = {
     },
 };
 
-/** Selected sets `aria-pressed`; the filter is on. */
+/** Selected sets `aria-pressed`, except when the button opens a menu; the filter is on. */
 export const Selected = {
     render: () => <FilterButton text="Mine" hasChevronDown={false} isSelected />,
     play: async ({ canvasElement }) => {

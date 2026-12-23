@@ -23194,6 +23194,7 @@
         "Focused",
         "LoadingMore",
         "LongText",
+        "TitleLinks",
         "Interactive"
       ],
       "tokens": [
@@ -24500,6 +24501,7 @@
         "LongTrace",
         "Minutes",
         "Narrow",
+        "InStaticTableCell",
         "Interactive"
       ],
       "tokens": [

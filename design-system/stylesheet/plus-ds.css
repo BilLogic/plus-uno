@@ -21698,6 +21698,10 @@
     inline-size: 100%;
     min-inline-size: 0;
   }
+  /* Inside a table cell, the body flex item shrinks to content by default; grow so Waterfall fills the cell. */
+  :is(td, .plus-table-cell) .plus-table-cell-body:has(> * > .plus-waterfall, > .plus-waterfall) {
+    flex-grow: 1;
+  }
   .plus-waterfall__grid {
     display: flex;
     flex-direction: column;
