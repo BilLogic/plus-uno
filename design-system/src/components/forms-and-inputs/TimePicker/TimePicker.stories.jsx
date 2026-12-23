@@ -174,6 +174,9 @@ const TYPED_TIMES = [
     ['2:35p', '02:35 PM', '2:35 PM'],
 ];
 
+/** One of each kind, for the other ways to leave: a row, a row on the 24-hour clock and no row. */
+const A_FEW_TIMES = TYPED_TIMES.filter(([text]) => ['2:30', '14:30', '2:35p'].includes(text));
+
 /** The list is closed, so the next step reads only the field. */
 const listGone = () => waitFor(() => expect(document.body.querySelector('[role="listbox"]')).toBeNull());
 
@@ -188,9 +191,9 @@ const TypedField = ({ onValueChange, ...props }) => {
     );
 };
 
-const savesTyped = (leave) => async ({ args, canvasElement }) => {
+const savesTyped = (leave, times = TYPED_TIMES) => async ({ args, canvasElement }) => {
     const field = input(canvasElement);
-    for (const [text, saved, shown] of TYPED_TIMES) {
+    for (const [text, saved, shown] of times) {
         await userEvent.click(field);
         await userEvent.clear(field);
         args.onValueChange.mockClear();
@@ -216,7 +219,7 @@ export const TabSavesTheTypedTime = {
     parameters: { docs: { disable: true } },
     args: { onValueChange: fn() },
     render: (args) => <TypedField {...args} />,
-    play: savesTyped(() => userEvent.tab()),
+    play: savesTyped(() => userEvent.tab(), A_FEW_TIMES),
 };
 
 /** So does a press anywhere else. */
@@ -224,7 +227,7 @@ export const PressingAwaySavesTheTypedTime = {
     parameters: { docs: { disable: true } },
     args: { onValueChange: fn() },
     render: (args) => <TypedField {...args} />,
-    play: savesTyped((canvasElement) => userEvent.click(within(canvasElement).getByRole('button', { name: 'Next' }))),
+    play: savesTyped((canvasElement) => userEvent.click(within(canvasElement).getByRole('button', { name: 'Next' })), A_FEW_TIMES),
 };
 
 /** The highlighted row is the one Enter takes, and a row the person goes to wins over the text. */
