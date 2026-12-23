@@ -149,6 +149,58 @@ describe('TimePicker keyboard and typing', () => {
         await user.click(field);
         await user.keyboard('1405{Enter}');
         expect(onValueChange).not.toHaveBeenCalled();
+        expect(field).toHaveAccessibleDescription('Choose a time from the list');
+        // A listed time is taken however it is typed.
+        await user.keyboard('1430{Tab}');
+        expect(onValueChange.mock.calls).toEqual([['02:30 PM']]);
+        expect(field).toHaveValue('2:30 PM');
+        expect(field).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('passing the pointer over a row does not pick it on the way out', async () => {
+        const { user, onValueChange, field } = setup();
+        await user.click(field);
+        await user.keyboard('2:30');
+        await user.hover(screen.getByRole('option', { name: '12:30 PM' }));
+        await user.click(document.body);
+        expect(onValueChange.mock.calls).toEqual([['02:30 AM']]);
+    });
+
+    it('typing the time the field already has reports nothing', async () => {
+        const { user, onValueChange, field } = setup({ value: '14:30' });
+        await user.click(field);
+        await user.keyboard('2:30pm{Tab}');
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(field).toHaveValue('2:30 PM');
+    });
+
+    it('Escape drops the typed text, so leaving saves nothing', async () => {
+        const { user, onValueChange, field } = setup({ value: '14:30' });
+        await user.click(field);
+        await user.keyboard('9:30{Escape}{Tab}');
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(field).toHaveValue('2:30 PM');
+    });
+
+    it('a refused text never becomes a time by pressing Enter again', async () => {
+        const { user, onValueChange, field } = setup();
+        await user.click(field);
+        await user.keyboard('99:99{Enter}{Enter}{Enter}{Enter}');
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(field).toHaveValue('99:99');
+        expect(field).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('a new value from the page clears a refused text', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<TimePicker aria-label="Time" value="" />);
+        const field = screen.getByRole('combobox', { name: 'Time' });
+        await user.click(field);
+        await user.keyboard('99:99{Tab}');
+        expect(field).toHaveAttribute('aria-invalid', 'true');
+        rerender(<TimePicker aria-label="Time" value="09:00" />);
+        expect(field).toHaveValue('9:00 AM');
+        expect(field).not.toHaveAttribute('aria-invalid');
     });
 
     it('Escape and Tab close the list and keep the picked time', async () => {

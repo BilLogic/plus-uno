@@ -352,6 +352,10 @@ A form's multi-select should fire `onValueChange` on every pick. `commitOnClose`
 
 While a page is loading, the list shows one "Loading options" row rather than skeleton rows. If the request fails it shows "Couldn't load options" with a Retry button, and Enter in the field retries too. A later page that fails keeps the rows already loaded and puts the same message in the footer. Options fade in one after another, `STAGGER.gap` apart up to a total of `STAGGER.cap`; reduced motion shows them at once.
 
+### Pass `readTyped` when the typed text is the answer.
+
+Typing in a `Select` is a search, so Enter picks the first match and leaving the field drops the text. When people type the answer itself, as in a `TimePicker`, pass `readTyped`: `(text)` returns the option the text means, `{ value }`, or `{ error }` with the message to show. Enter and leaving the field then pick that option. A row that was clicked, or reached with the arrow keys, still wins. Text with an `error` stays in the field with the message under it until the person types again or picks.
+
 ### Turn typing off for a short set of choices.
 
 Typing is on because most lists are long enough to need it. A menu that holds a few choices, applied as you pick, has nothing to search: pass `isSearchable={false}` so the field stays a plain trigger and Space opens it.

@@ -19,7 +19,7 @@ import { useEffect, useRef, useState } from 'react';
  * @param {boolean} [options.withDetails] pass `onOpenChange` a second argument, `{ reason, cancel }`
  * @param {boolean} [options.enabled] false: `openList` does nothing
  * @param {() => void} [options.onOpen]
- * @param {() => void} [options.onClose]
+ * @param {(details?: { reason: string }) => void} [options.onClose] the details say why; a controlled `open` that changes has none
  */
 export default function useOpenState({ open: controlledOpen, defaultOpen = false, onOpenChange, withDetails = false, enabled = true, onOpen, onClose }) {
     const controlled = controlledOpen !== undefined;
@@ -52,7 +52,7 @@ export default function useOpenState({ open: controlledOpen, defaultOpen = false
         if (onOpenChange) onOpenChange(...(withDetails ? [false, asked] : [false]));
         if (controlled || asked.canceled) return;
         setInternalOpen(false);
-        work.current.onClose?.();
+        work.current.onClose?.(asked);
     };
 
     const setOpen = (next, details) => {
