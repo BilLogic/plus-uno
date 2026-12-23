@@ -28,7 +28,7 @@ No breakpoint sits above 1440 or below 768, and 768 is the narrowest width to de
 
 ### Below 768
 
-Home, Onboarding, Lessons, Clips, Sessions and Students keep the basics on a phone, at 375 and down to 320: the page does not scroll sideways, and its main action is in view. That is all 375 promises. It is not a width to design for, and there is no phone layout to draw.
+Home, Onboarding, Lessons, Clips, Sessions, Students, Reflections and Feedback keep the basics on a phone, at 375 and down to 320: the page does not scroll sideways, and its main action is in view. That is all 375 promises. It is not a width to design for, and there is no phone layout to draw.
 
 The Frame and the components do the work themselves, so a small window or a zoomed page stays usable too.
 
@@ -161,7 +161,7 @@ Don't: Design a phone layout on 2 columns.
 - Content never sits under the Sidebar. Below 1024 the Sidebar opens over the page, closes on an outside click or Escape, and returns focus to its toggle.
 - Cap long-form text at 864, so a line stays readable.
 - Keep DOM order the same as visual order on the grid.
-- Below 768, which is also what zoom leaves of a wide screen, content wraps to the page instead of scrolling it sideways. The six pages named under [Breakpoints](#foundation-breakpoints) are checked down to 320, the width 400% zoom leaves of 1280 (WCAG 1.4.10 Reflow). Other pages are not checked there yet.
+- Below 768, which is also what zoom leaves of a wide screen, content wraps to the page instead of scrolling it sideways. The eight pages named under [Breakpoints](#foundation-breakpoints) are checked down to 320, the width 400% zoom leaves of 1280 (WCAG 1.4.10 Reflow). Other pages are not checked there yet.
 
 ## Related
 
