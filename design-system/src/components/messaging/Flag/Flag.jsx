@@ -253,7 +253,9 @@ const FlagSurface = ({
     // An update reads the flag out again and starts its time over, so only its own words and kind make one.
     const spokenTitle = typeof title === 'string' ? title : undefined;
     const spokenDescription = typeof children === 'string' ? children : undefined;
-    useLayoutEffect(() => {
+    // After the commit, not in it: the region binds to its toaster as the commit ends, after this Flag's
+    // layout effects, and a toast added before it reads to ui-sdk as one nothing on the page shows.
+    useEffect(() => {
         if (!open) return;
         timedOut.current = false;
         toaster({

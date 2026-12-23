@@ -224,16 +224,32 @@ describe('ProgressTracker keyboard and interaction', () => {
 });
 
 describe('ProgressTracker agent', () => {
+    // An app's own steps: the chosen one becomes current, as a page would show after moving on.
+    const Steps = ({ initial, onValueChange, ...props }) => {
+        const [current, setCurrent] = React.useState(initial.find((item) => item.status === 'current').id);
+        const items = initial.map((item) => {
+            if (item.status === 'disabled') return item;
+            return { ...item, status: item.id === current ? 'current' : 'visited' };
+        });
+        return (
+            <ProgressTracker
+                {...props}
+                items={items}
+                onValueChange={(id, details) => { onValueChange(id, details); setCurrent(id); }}
+            />
+        );
+    };
+
     it('exposes stepper snapshot and setValue respects disabled steps', async () => {
         const onOneClick = vi.fn();
         const onDisabledClick = vi.fn();
         const onValueChange = vi.fn();
 
         render(
-            <ProgressTracker
+            <Steps
                 label="Reflection steps"
                 onValueChange={onValueChange}
-                items={[
+                initial={[
                     { id: 'one', label: 'Session information', status: 'visited', onClick: onOneClick },
                     { id: 'two', label: 'Student reflection', status: 'current' },
                     { id: 'three', label: 'Form feedback', status: 'disabled', onClick: onDisabledClick },
@@ -251,6 +267,7 @@ describe('ProgressTracker agent', () => {
         expect(onOneClick).toHaveBeenCalledTimes(1);
         expect(onValueChange).toHaveBeenCalledTimes(1);
         expect(onValueChange.mock.calls[0][0]).toBe('one');
+        expect(agent.snapshot().find((c) => c.component === 'stepper').value).toBe('one');
 
         await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: ['three'] }] });
         expect(onDisabledClick).not.toHaveBeenCalled();
@@ -260,10 +277,10 @@ describe('ProgressTracker agent', () => {
     it('follows a link step the way a press does', async () => {
         const onValueChange = vi.fn();
         render(
-            <ProgressTracker
+            <Steps
                 label="Reflection steps"
                 onValueChange={onValueChange}
-                items={[
+                initial={[
                     { id: 'one', label: 'Session information', status: 'visited', href: '#session' },
                     { id: 'two', label: 'Student reflection', status: 'current' },
                 ]}
