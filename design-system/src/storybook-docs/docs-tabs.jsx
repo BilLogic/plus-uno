@@ -351,7 +351,7 @@ export function DocsTabs({ of, examplesTitle, children }) {
   useEffect(
     () =>
       onOpenSection((id) => {
-        // The Harness repeats Usage's sections under the same ids, once its file has loaded.
+        // The Harness repeats most of Usage's sections under the same ids, once its file has loaded.
         if (active === 'agent' && !document.querySelector('.sb-ds-agent-view__rendered')) return false;
         const key = tabHolding(authored, id);
         if (!key || !present.some((tab) => tab.key === key)) return false;
