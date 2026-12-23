@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -11,7 +11,6 @@ import {
     Icon,
     RadioGroup,
     TextArea,
-    Tooltip,
 } from '@/components';
 
 import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';
@@ -35,44 +34,8 @@ export const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: 
 /** The longest a timer can wait: a follow-up held in its thinking state never gives up. */
 export const NEVER = 2 ** 31 - 1;
 
-/** Whether the focused control was reached by keyboard. */
-export const focusVisible = (node) => {
-    try {
-        return node.matches(':focus-visible');
-    } catch {
-        return true;
-    }
-};
-
-/**
- * Option labels with their definition in a tooltip. Hover drives it, and so
- * does keyboard focus on the option's own radio or checkbox: the label is not
- * a focus stop, so the group around it opens the tooltip of the option that
- * has focus. Spread `handlers` on an element around the group.
- */
-export const useOptionTips = () => {
-    const [focused, setFocused] = useState(null);
-    const handlers = {
-        onFocus: (event) => {
-            const role = event.target.getAttribute?.('role');
-            if ((role !== 'radio' && role !== 'checkbox') || !focusVisible(event.target)) {
-                setFocused(null);
-                return;
-            }
-            let node = event.target;
-            while (node && node !== event.currentTarget && !node.querySelector('[data-option]')) node = node.parentElement;
-            setFocused(node && node !== event.currentTarget ? node.querySelector('[data-option]').dataset.option : null);
-        },
-        onBlur: () => setFocused(null),
-    };
-    const option = ({ value, tip }) => ({
-        value,
-        label: tip
-            ? <Tooltip text={tip} open={focused === value ? true : undefined}><span data-option={value}>{value}</span></Tooltip>
-            : <span data-option={value}>{value}</span>,
-    });
-    return [option, handlers];
-};
+/** An option whose label carries its definition: the tip belongs to the option's own control. */
+export const tippedOption = ({ value, tip }) => ({ value, label: value, tooltip: tip });
 
 /** The session record's Engagement: the session's own keeps its reason; one changed in Session information stands alone. */
 export const engagementLine = (recorded, student) => (recorded.engagement === student.engagement
@@ -98,11 +61,10 @@ export const studentItemHeader = (student, index, done) => {
 
 /** A required choice question with an "Other" note revealed under Other. */
 export const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, showErrors }) => {
-    const [tipped, tipHandlers] = useOptionTips();
     const choice = answer?.choice ?? null;
     const otherMissing = showErrors && choice === 'Other' && blank(answer?.other);
     return (
-        <div {...tipHandlers} data-testid="student-questions-options">
+        <div data-testid="student-questions-options">
             <RadioGroup
                 legend={legend}
                 orientation="inline"
@@ -110,7 +72,7 @@ export const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, sho
                 onValueChange={onChoose}
                 error={showErrors && !choice ? 'Choose one' : undefined}
                 options={options.map((option) => ({
-                    ...tipped(option),
+                    ...tippedOption(option),
                     reveal: option.value === 'Other' ? (
                         <TextArea
                             label="Other, please specify"
@@ -144,12 +106,11 @@ export const nextConcernChoices = (before = [], after = []) => {
 
 /** The supervisor concern question, with what happened asked for once a concern is raised. */
 export const ConcernQuestion = ({ student, concern = { choices: [] }, supervisor = 'Sam R.', onChoose, onDescribe, showErrors }) => {
-    const [tipped, tipHandlers] = useOptionTips();
     const needsDescription = concern.choices.length > 0 && !concern.choices.includes('No');
     const descriptionMissing = showErrors && needsDescription && blank(concern.description);
     return (
         <div style={stack('--stack-md')}>
-            <div {...tipHandlers} data-testid="student-questions-supervisor">
+            <div data-testid="student-questions-supervisor">
                 <CheckboxGroup
                     legend={(
                         <span style={stack('--stack-sm')}>
@@ -158,7 +119,7 @@ export const ConcernQuestion = ({ student, concern = { choices: [] }, supervisor
                         </span>
                     )}
                     orientation="inline"
-                    options={CONCERN_OPTIONS.map(tipped)}
+                    options={CONCERN_OPTIONS.map(tippedOption)}
                     value={concern.choices}
                     onValueChange={(choices) => onChoose?.(nextConcernChoices(concern.choices, choices))}
                     error={showErrors && !concern.choices.length ? 'Select at least one option.' : undefined}

@@ -216,6 +216,8 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | `delayShow` | number | `600` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. |
 | `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |
 | `toggleable` | bool | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. |
+| `anchor` | object | — | Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`. |
+| `controller` | object | — | A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`. |
 
 ## Variants
 

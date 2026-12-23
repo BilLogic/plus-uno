@@ -9,7 +9,6 @@ import {
     TextArea,
     Tile,
     Switch,
-    Tooltip,
 } from '@/components';
 
 import FormFeedbackSection, { FORM_FEEDBACK_ID } from './FormFeedbackSection.jsx';
@@ -101,15 +100,8 @@ export const followUpAnswered = (a) => {
 export const youDone = (a) => !(a.improve.includes('Other') && blank(a.improveOther));
 export const formFeedbackLeft = (a, session) => (session.formFeedbackDue && !a.formFeedback.rating ? 1 : 0);
 
-/** An option whose label carries its definition in a tooltip, as the boards draw them. */
-const withTip = (label) => ({
-    value: label,
-    label: OPTION_TIPS[label] ? (
-        <Tooltip text={OPTION_TIPS[label]} placement="top">
-            <span>{label}</span>
-        </Tooltip>
-    ) : label,
-});
+/** An option whose label carries its definition in a tooltip, as the boards draw them. The tip belongs to the option's own control. */
+const withTip = (label) => ({ value: label, label, tooltip: OPTION_TIPS[label] });
 
 /** A multi-select question's legend: the question, then "Select all that apply." */
 const multiLegend = (question, optional = false) => (
