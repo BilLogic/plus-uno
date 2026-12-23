@@ -2725,11 +2725,10 @@ and `tableBehavior.js`, beside their components.
 - `window.agent.snapshot()` lists every control on the screen by a unique name,
   with its state and actions; a plain `<button>` inside a component isn't
   listed. An action that affects someone else in a way they would notice, or
-  that can't be undone, carries `data-agent-confirm`: sending a message,
-  deciding a request, removing a tutor, a call-off, a fill-in. Saving your own
-  draft or clearing a filter runs without it, once nobody is writing in that
-  field (rule 8, `design-system/src/storybook-docs/ai/AiInteractionGuidelines.mdx`). A marked action asks the person in a Modal, and is refused with
-  nobody there.
+  that can't be undone, carries `data-agent-confirm`: it asks the person in a
+  Modal, and is refused with nobody there. Saving your own draft or clearing a
+  filter runs without it, once nobody is writing in that field (rule 8,
+  `design-system/src/storybook-docs/ai/AiInteractionGuidelines.mdx`).
 - You pressed through it in a real browser: twice quickly, with the key held, two
   copies on one page, inside a Popup, and with Enter finishing a Japanese word.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system

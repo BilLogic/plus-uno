@@ -127,7 +127,7 @@ Two to five views of the same rows, named by short parallel nouns. Nobody adds o
 
 Only the selected indicator glides. Nothing slides between views.
 
-### Bring a list back as it was left. {#bring-a-list-back-as-it-was-left}
+### Bring a list back as it was. {#bring-a-list-back-as-it-was}
 
 **Checked:** Review
 

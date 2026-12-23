@@ -24,7 +24,7 @@ Judges whether the artifact does what the PRD and its story set say, and violate
 ## Conventions it obeys
 
 - Judged by hand, in what the artifact does (`npm run ds -- guide <page>`):
-  - a save fails, is slow, or lands late: `common-actions` § Say saving, saved or failed for every save; `docs/engineering/coding.md` § Acting on something that changed or went
+  - a save fails, is slow, or lands late: `common-actions` § Say saving, saved or failed; `docs/engineering/coding.md` § Acting on something that changed or went
   - someone leaves half-way and comes back: `forms` § Never lose what someone typed
   - a message's names, counts and scope match what was done, and a step holds the control it names: `notifications`
 - `docs/connectors/supabase/overview.md` — blueprint is queried at task time, read-only here

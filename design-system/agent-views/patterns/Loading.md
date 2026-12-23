@@ -116,7 +116,7 @@ Don't: One spinner in a blank area: the layout jumps when the rows arrive.
 
 **Checked:** Review
 
-The label swaps for a spinner in place, the button keeps its width and the fields stay live. A spinner never moves the control it reports on. One spinner per wait. What else waits, and what to say after: Common actions › Say saving, saved or failed for every save.
+The label swaps for a spinner in place, the button keeps its width and the fields stay live. A spinner never moves the control it reports on. One spinner per wait. What else waits, and what to say after: Common actions › Say saving, saved or failed.
 
 ### End every wait. {#end-every-wait}
 

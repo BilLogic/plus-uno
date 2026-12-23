@@ -164,7 +164,7 @@ FooterActions divides the footer into four equal tracks: filled buttons 48 high 
 Do: Two buttons filling the footer's four tracks.
 Don't: Small buttons in a group, with spare footer around them instead of filling the tracks.
 
-### Say saving, saved or failed for every save. {#say-saving-saved-or-failed-for-every-save}
+### Say saving, saved or failed. {#say-saving-saved-or-failed}
 
 **Checked:** Review
 
@@ -220,7 +220,7 @@ Active: it can be undone, Discard (or a real alternative) and a Primary. Active 
 
 The bar and its words: Section › Turn the head row into the bulk bar when rows are selected. An action reaches only the selected rows it fits, and its label counts those: "Remind, 1".
 
-### Draw a control only when pressing it does something. {#draw-a-control-only-when-pressing-it-does-something}
+### Draw only controls that do something. {#draw-only-controls-that-do-something}
 
 **Checked:** Review
 
