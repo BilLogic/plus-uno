@@ -256,6 +256,21 @@ describe('OneTimeCode', () => {
         expect(agent.snapshot().find((entry) => entry.component === 'one-time-code').entered).toBe(4);
     });
 
+    it('lists its agent layer by the visible label, which is on the page once', () => {
+        const agent = createAgent();
+        render(<OneTimeCode label="Verification code" labelMarker="required" required />);
+        expect(agent.snapshot().find((entry) => entry.component === 'one-time-code')?.label).toBe('Verification code');
+        expect(screen.getAllByText('Verification code')).toHaveLength(1);
+        expect(screen.getByRole('textbox', { name: 'Verification code' })).toBeInTheDocument();
+    });
+
+    it.each([['no visible label', undefined], ['a visible label too', 'Code']])('lists its agent layer by its aria-label, which names the input, with %s', (_, label) => {
+        const agent = createAgent();
+        render(<OneTimeCode label={label} aria-label="Verification code" />);
+        expect(screen.getByRole('textbox', { name: 'Verification code' })).toBeInTheDocument();
+        expect(agent.snapshot().find((entry) => entry.component === 'one-time-code')?.label).toBe('Verification code');
+    });
+
     it('exposes agent state without leaking digits and blocks actions while loading', async () => {
         const agent = createAgent();
 
