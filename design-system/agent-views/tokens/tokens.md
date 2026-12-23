@@ -242,7 +242,7 @@ Tokens one component (including containers) owns, named for it.
 --table-cell-max-width  /* Maximum width of a table cell before its text truncates. */
 --table-empty-radius  /* Corner rounding of the empty state box that replaces an empty table. */
 --table-empty-surface  /* Surface of the empty state box that replaces an empty table. */
---table-fill-cell-min-width  /* Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content. */
+--table-fill-cell-min-width  /* Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content, and a long row label in a Choice grid. */
 --table-fit-cell-max-width  /* Maximum width of a Dynamic or Tree table cell in a column sized to its content before its text truncates. */
 --table-footer-height  /* Height of a table footer row: the range, the page-size Select and Pagination on one line. */
 --table-inline  /* Horizontal gap between controls in a table footer. */

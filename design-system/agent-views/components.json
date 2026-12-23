@@ -4077,7 +4077,9 @@
         "Hovered",
         "Focused",
         "Disabled",
-        "Overflow"
+        "Overflow",
+        "ShortLabelsStayWhole",
+        "EndFadesWhileMoreLiesPast"
       ],
       "tokens": [
         "--body-default",
@@ -4092,8 +4094,10 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--inline-3xl",
         "--pad-x-md",
         "--pad-y-md",
+        "--table-fill-cell-min-width",
         "--table-radius"
       ],
       "behavior": {
@@ -6131,7 +6135,7 @@
           "name": "datePlaceholder",
           "type": "string",
           "required": false,
-          "default": "'MM/DD/YY'",
+          "default": "'MM/DD/YYYY'",
           "values": null,
           "description": "Placeholder text for the date input",
           "deprecated": null
@@ -6320,7 +6324,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ date, time, utc })` when either half changes.",
+          "description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store.",
           "deprecated": null
         },
         {
@@ -9870,7 +9874,7 @@
             "color.text.inverse",
             "color.text.warning.inverse"
           ],
-          "description": "Applies inverse text color automatically when the ground is dark.",
+          "description": "The text color. Defaults to `color.text`; pass an inverse color when the heading sits on a dark or warning ground, since it does not change on its own.",
           "deprecated": null
         },
         {
@@ -23537,7 +23541,7 @@
           "required": false,
           "default": "600",
           "values": null,
-          "description": "Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600.",
+          "description": "Milliseconds the pointer must stay before the tooltip shows. Keyboard focus shows it at once. Defaults to 600.",
           "deprecated": null
         },
         {
