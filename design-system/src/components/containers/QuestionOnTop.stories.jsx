@@ -109,7 +109,7 @@ const shows = (name, label) => waitFor(() => expect(Boolean(surfaceOf(name)), `$
 
 let answers;
 const asking = new Set();
-const ask = async (label, confirm = 'Removes Ben Carter from PLUS') => {
+const ask = async (label, confirm = 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins') => {
     const abort = new AbortController();
     asking.add(abort);
     askPerson({ label: 'Ben Carter', action: 'press', confirm }, abort.signal).then((isAllowed) => answers.push(isAllowed));
@@ -233,7 +233,7 @@ let ran;
 const Marked = () => (
     <div style={{ width: '280px' }}>
         <TextField label="Reason" />
-        <Button onClick={() => { ran += 1; }} data-agent-confirm="Removes Ben Carter from PLUS">Remove tutor</Button>
+        <Button onClick={() => { ran += 1; }} data-agent-confirm={'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins'}>Remove tutor</Button>
     </div>
 );
 const TypedIn = () => {
@@ -292,7 +292,7 @@ const MenuInAModal = () => {
                 <DropdownMenu trigger={<Button>Menu</Button>}>
                     <ButtonItem>Copy link</ButtonItem>
                     {!is.short && <ButtonItem>Edit session</ButtonItem>}
-                    <ButtonItem onClick={() => { ran += 1; }} data-agent-confirm="Removes Ben Carter from PLUS">Remove tutor</ButtonItem>
+                    <ButtonItem onClick={() => { ran += 1; }} data-agent-confirm={'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins'}>Remove tutor</ButtonItem>
                 </DropdownMenu>
             </Modal>
             <FlagGroup>{is.Flag && <Flag title="Notes saved" autohide={false}>Saved a moment ago.</Flag>}</FlagGroup>
