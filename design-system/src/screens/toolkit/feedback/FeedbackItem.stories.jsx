@@ -13,7 +13,7 @@ export const ANATOMY = [
     { label: 'Kind icon', selector: `${ITEM} .plus-accordion-elem`, component: 'Icon', description: 'A check for Doing well, a lightbulb for Try next', side: 'start', at: 'start' },
     { label: 'Item text', selector: '[data-testid="feedback-item-text"]', component: 'Page-specific', description: 'One sentence about this tutor’s sessions', side: 'top', at: 'middle' },
     { label: 'Meter', selector: '[data-testid="feedback-item-meter"]', component: 'Page-specific', description: 'One segment per session, filled for the sessions it was seen in, with the count beside it', side: 'top', at: 'end' },
-    { label: 'Source', selector: `${ITEM} .plus-tag`, component: 'Tag, agent or person', description: '"AI" with the AI icon, or the supervisor’s name such as "Sam R."', side: 'end', at: 'start' },
+    { label: 'Source', selector: `${ITEM} .plus-tag`, component: 'Tag, agent or person', description: '"AI" with the robot, or the supervisor’s name such as "Sam R."', side: 'end', at: 'start' },
     { label: 'Approved mark', selector: `${ITEM} [aria-label^="Approved by"]`, component: 'Icon', description: 'A supervisor approved the AI item', side: 'end', at: 'start' },
     { label: 'Chevron', selector: `${ITEM} .plus-accordion-chevron`, component: 'Accordion', description: 'Opens and closes the item', side: 'end', at: 'start' },
     { label: 'Why', selector: '[data-testid="feedback-item-why"]', component: 'Page-specific', description: 'Why it matters, in --ds-text-subtle', side: 'start', at: 'middle' },
