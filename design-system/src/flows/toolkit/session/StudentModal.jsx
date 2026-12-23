@@ -433,8 +433,8 @@ const tipItem = (tip, index, idPrefix) => {
  *
  * While a goal check-in is open the Blanket is opaque, since the tutor shares
  * that view with the student: the page, with every classmate's name, is
- * covered from the check-in's first step until the tutor leaves it. Every
- * other view keeps the usual Blanket.
+ * covered while the check-in is open. Every other view keeps the usual
+ * Blanket.
  *
  * It draws in place (`inline`), covering its positioned container; the host
  * puts focus back when it closes. Open, it focuses Today's note. The note itself
