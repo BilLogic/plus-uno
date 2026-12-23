@@ -1,3 +1,4 @@
+import { PACE } from './lib/eval-behavior.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -4380,6 +4381,92 @@ test('rerender: a kept build of a behavior task has its keys pressed again; anot
   });
   assert.deepEqual(rows[0].behavior, { task: REORDER });
   assert.equal('behavior' in rows[1], false);
+});
+
+const REAL_VITE = { skip: noBrowser ? `needs a browser: ${noBrowser}` : false };
+/** A build in a repo copy, served by the real Vite as a run serves it: beside a link to this checkout's packages. `app` is its `App`. */
+const servedBuild = (t, app) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-copy-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const folder = path.join(root, 'prototypes', `eval-${REORDER}`);
+  const files = {
+    [path.join(root, 'package.json')]: '{ "type": "module" }',
+    [path.join(root, 'design-system/src/index.js')]: '',
+    [path.join(folder, 'index.html')]: '<!doctype html><html lang="en"><head><title>Build</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>',
+    [path.join(folder, 'src/main.jsx')]: "import React from 'react';\nimport { createRoot } from 'react-dom/client';\nimport App from './App.jsx';\ncreateRoot(document.getElementById('root')).render(<App />);\n",
+    [path.join(folder, 'src/App.jsx')]: app,
+    [path.join(folder, 'vite.config.js')]: fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, '_template/vite.config.js'), 'utf8'),
+  };
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
+  fs.symlinkSync(fs.realpathSync(path.join(REPO_ROOT, 'node_modules')), path.join(root, 'node_modules'));
+  return folder;
+};
+/** The checks' waits, cut short: these builds draw at once or never. */
+const QUICK = { ...PACE, appear: 300, draws: 1500, act: 1000 };
+/** The real tools, with each server's settings kept in `servers` and `breakIt` run on it once the page has been opened ahead of the checks. */
+const watchedTools = (servers, breakIt) => async () => {
+  const { chromium } = await import('playwright');
+  const vite = await import('vite');
+  let pages = 0;
+  return {
+    chromium: {
+      launch: async () => {
+        const browser = await chromium.launch();
+        const open = browser.newPage.bind(browser);
+        browser.newPage = async (...args) => {
+          pages += 1;
+          if (pages === 2) await breakIt?.(servers[0]);
+          return open(...args);
+        };
+        return browser;
+      },
+    },
+    vite: { ...vite, createServer: async (config) => { const server = await vite.createServer(config); servers.push(server); return server; } },
+  };
+};
+const LESSONS = "export default () => <main><h1>Lessons</h1></main>;\n";
+/** As when another server replaces the packages this one prepared: they answer 504. */
+const losePackages = (server) => server.middlewares.stack.splice(1, 0, { route: '', handle: (req, res, next) => {
+  if (!/\/deps\/react/.test(req.url)) return next();
+  res.statusCode = 504;
+  return res.end();
+} });
+
+test('serving: each page server prepares its packages in a folder of its own, outside every checkout, and takes it away after', REAL_VITE, async (t) => {
+  const servers = [];
+  const folder = servedBuild(t, LESSONS);
+  const [a, b] = await Promise.all([1, 2].map(() => render({ folder, load: watchedTools(servers) })));
+  assert.deepEqual([a.render_error, b.render_error, a.render_findings, b.render_findings], [null, null, [], []]);
+  const caches = servers.map((server) => server.config.cacheDir);
+  assert.equal(new Set(caches).size, 2, caches.join(', '));
+  for (const cache of caches) {
+    assert.doesNotMatch(cache, /node_modules/);
+    assert.equal(fs.existsSync(cache), false, `${cache} is left behind`);
+  }
+});
+
+test('behavior and render: packages our own setup lost are a setup error, never failed checks or a blank build', REAL_VITE, async (t) => {
+  const folder = servedBuild(t, LESSONS);
+  const ran = await evalMod.behavior({ folder, task: REORDER, pace: QUICK, load: watchedTools([], losePackages) });
+  assert.equal(ran.behavior, null);
+  assert.match(ran.behavior_error, /^setup: /);
+  const drawn = await render({ folder, load: watchedTools([], losePackages) });
+  assert.deepEqual([drawn.render_findings, drawn.a11y_violations], [null, null]);
+  assert.match(drawn.render_error, /^setup: /);
+});
+
+test('behavior and render: a build that draws nothing by its own fault still counts against it', REAL_VITE, async (t) => {
+  const folder = servedBuild(t, "export default () => { throw new Error('no lessons'); };\n");
+  const ran = await evalMod.behavior({ folder, task: REORDER, pace: QUICK, load: watchedTools([]) });
+  assert.equal(ran.behavior_error, null);
+  assert.equal(ran.behavior.checks['renders-lessons'].result, 'fail');
+  assert.match(ran.behavior.checks['renders-lessons'].saw, /shows nothing/);
+  const drawn = await render({ folder, load: watchedTools([]) });
+  assert.equal(drawn.render_error, null);
+  assert.deepEqual(drawn.render_findings.map((f) => f.kind), ['blank-page']);
 });
 
 test('rehearse: refuses a folder in this checkout or among the kept builds, and a build that is not there, before anything runs', async () => {

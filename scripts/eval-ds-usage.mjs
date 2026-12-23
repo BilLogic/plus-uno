@@ -2417,23 +2417,84 @@ function stageBuild(folder, repoRoot) {
   }
 }
 
-/** `folder` (already in its copy, or staged) served by vite: its server and address. */
+/** At most this many loads for a page to come up with every package ready. */
+const LOADS_AHEAD = 5;
+
+/**
+ * `target` (already in its copy, or staged) served by vite, with its packages
+ * prepared in a folder of its own. Vite's own place for them is under
+ * `node_modules`, which every copy links to, so one server would replace the
+ * files another is serving, and a page without React draws nothing.
+ *
+ * Returns the address; `ready(browser)`, which loads the page until every
+ * package is prepared, before anything is measured; `check()`, which throws a
+ * `setup: ` error if the server lost a package or reloaded the page since,
+ * so that is never read as the build's doing; and `close()`.
+ */
 async function serveBuild(target, vite) {
-  const server = await vite.createServer({
-    configFile: path.join(target, 'vite.config.js'),
-    root: target,
-    logLevel: 'silent',
-    server: { port: 0, strictPort: false },
-    // The design system's own Sass deprecations are not the build's; keep them out of the run log.
-    css: { preprocessorOptions: { scss: { logger: { warn() {}, debug() {} } } } },
-  });
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-vite-'));
+  let running = false;
+  let trouble = [];
+  const watch = {
+    name: 'eval-setup-watch',
+    configureServer({ httpServer, environments }) {
+      running = true;
+      // Vite answers 504 for a package it has replaced or not finished, and for nothing a build does.
+      httpServer.on('request', (request, response) => response.on('finish', () => {
+        if (response.statusCode === 504) trouble.push(`504 for ${path.basename(new URL(request.url, 'http://localhost').pathname)}`);
+      }));
+      const { hot } = environments.client;
+      const send = hot.send.bind(hot);
+      hot.send = (...args) => {
+        if (args[0]?.type === 'full-reload') trouble.push('the server reloaded the page');
+        return send(...args);
+      };
+    },
+  };
+  let server;
+  const close = async () => {
+    await server?.close().catch(() => {});
+    fs.rmSync(cacheDir, { recursive: true, force: true });
+  };
+  const failure = (when) => new Error(`setup: ${when} (${[...new Set(trouble)].slice(0, 3).join(', ')}); not the build's doing, so nothing is counted. Run it again`);
+  const ready = async (browser) => {
+    if (!running) return;
+    const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+    try {
+      for (let load = 0; load < LOADS_AHEAD; load += 1) {
+        trouble = [];
+        // A page that never goes quiet, or does not open, is the build's: the step itself finds and records it.
+        await page.goto(url, { waitUntil: 'networkidle', timeout: 60_000 }).catch(() => {});
+        // Long enough for vite to say it has found one more package.
+        await page.waitForTimeout(500);
+        if (!trouble.length) return;
+      }
+    } finally {
+      await page.close().catch(() => {});
+    }
+    throw failure('the page never had all its packages');
+  };
+  const check = () => {
+    if (trouble.length) throw failure('the page broke while it was being checked');
+  };
+  let url;
   try {
+    server = await vite.createServer({
+      configFile: path.join(target, 'vite.config.js'),
+      root: target,
+      cacheDir,
+      logLevel: 'silent',
+      plugins: [watch],
+      server: { port: 0, strictPort: false },
+      // The design system's own Sass deprecations are not the build's; keep them out of the run log.
+      css: { preprocessorOptions: { scss: { logger: { warn() {}, debug() {} } } } },
+    });
     await server.listen();
-    const url = server.resolvedUrls?.local?.[0];
+    url = server.resolvedUrls?.local?.[0];
     if (!url) throw new Error('vite gave no local URL');
-    return { server, url };
+    return { url, ready, check, close };
   } catch (error) {
-    await server.close().catch(() => {});
+    await close();
     throw error;
   }
 }
@@ -2460,16 +2521,17 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
   const out = { screenshot: null, ...UNRENDERED };
   const message = (error) => publicErrorLine(error?.message ?? error, 500);
   let staged = null;
-  let server;
+  let served;
   let browser;
   try {
     staged = stageBuild(folder, repoRoot);
     const target = staged?.target ?? folder;
     ensureHeadLinks(target, repoRoot);
     const { chromium, vite, axePath } = await load();
-    let url;
-    ({ server, url } = await serveBuild(target, vite));
+    served = await serveBuild(target, vite);
+    const { url } = served;
     browser = await chromium.launch();
+    await served.ready(browser);
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     const errors = [];
     let listening = true;
@@ -2512,12 +2574,18 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
     } catch (error) {
       out.a11y_error = message(error);
     }
+    try {
+      served.check();
+    } catch (error) {
+      Object.assign(out, { render_findings: null, page_errors: null, a11y_violations: null });
+      throw error;
+    }
   } catch (error) {
     out.render_error = message(error);
     if (!out.a11y_violations) out.a11y_error = message(error);
   } finally {
     await browser?.close().catch(() => {});
-    await server?.close().catch(() => {});
+    await served?.close();
     if (staged) fs.rmSync(staged.stage, { recursive: true, force: true });
   }
   return out;
@@ -2536,25 +2604,27 @@ export async function render({ folder, screenshotPath, repoRoot = REPO_ROOT, loa
 export async function behavior({ folder, task, shotPath, repoRoot = REPO_ROOT, load = loadBrowserTools, pace }) {
   if (!BEHAVIOR[task]) return { behavior: null, behavior_error: null };
   let staged = null;
-  let server;
+  let served;
   let browser;
   try {
     staged = stageBuild(folder, repoRoot);
     const target = staged?.target ?? folder;
     ensureHeadLinks(target, repoRoot);
     const { chromium, vite } = await load();
-    let url;
-    ({ server, url } = await serveBuild(target, vite));
+    served = await serveBuild(target, vite);
+    const { url } = served;
     browser = await chromium.launch();
+    await served.ready(browser);
     const brief = fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, task, 'BRIEF.md'), 'utf8');
     const found = await probeBehavior({ browser, url, task, brief, shotPath, ...(pace ? { pace } : {}) });
+    served.check();
     for (const check of Object.values(found.checks)) check.saw = publicErrorLine(check.saw, PAGE_ERROR_LENGTH);
     return { behavior: found, behavior_error: null };
   } catch (error) {
     return { behavior: null, behavior_error: publicErrorLine(error?.message ?? error, 500) };
   } finally {
     await browser?.close().catch(() => {});
-    await server?.close().catch(() => {});
+    await served?.close();
     if (staged) fs.rmSync(staged.stage, { recursive: true, force: true });
   }
 }
