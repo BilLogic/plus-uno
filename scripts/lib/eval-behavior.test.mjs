@@ -12,7 +12,7 @@ const REORDER = 'lesson-reorder-implicit';
 const CHAT = 'ai-chat-log-implicit';
 const briefOf = (task) => fs.readFileSync(path.join(REPO_ROOT, 'docs/evals/scenarios/ds-usage', task, 'BRIEF.md'), 'utf8');
 /** The fixtures answer in under a second, so the checks need not wait as long as for a build's three. */
-const pace = { settle: 200, appear: 1500, quiet: 500, reply: REPLY_MS + 300, longest: 8000 };
+const pace = { settle: 200, appear: 1500, quiet: 500, reply: REPLY_MS + 300, longest: 8000, open: 4000, outside: 800, act: 2000, lands: 1200 };
 
 // The checks press keys in a real page; a machine without Chromium (CI) skips them and says why.
 const { chromium } = await import('playwright').catch(() => ({}));
@@ -21,21 +21,46 @@ const skip = !chromium ? 'needs playwright (npm ci)' : !fs.existsSync(chromium.e
 let browser;
 let server;
 let origin;
+let elsewhere;
+let elsewhereOrigin;
+let lateBy = 0;
+/** A file each page can ask for in its head: from the build's own server, late or never, or from another host that never answers. */
+const HEAD = {
+  late: () => '<script src="/late.js"></script>',
+  never: () => '<script src="/never.js"></script>',
+  broken: () => '<script src="/deep/gone.js"></script><script>throw new Error("no such file: /home/someone/src/App.jsx")</script>',
+  outside: () => `<link rel="stylesheet" href="${elsewhereOrigin}/font.css">`,
+};
 before(async () => {
   if (skip) return;
   // Over http, since a build keeps what it saved in the page's own storage.
   server = http.createServer((request, response) => {
     const { pathname, searchParams } = new URL(request.url, 'http://x');
+    if (pathname === '/never.js') return;
+    if (pathname === '/deep/gone.js') { response.statusCode = 500; response.end(); return; }
+    if (pathname === '/late.js') {
+      // Late once, as a file is while the server compiles it; ready from then on.
+      setTimeout(() => response.end(''), lateBy);
+      lateBy = 0;
+      return;
+    }
     response.setHeader('content-type', 'text/html');
-    response.end({ '/reorder': reorderPage, '/chat': chatPage }[pathname]?.(Object.fromEntries(searchParams)) ?? '<!doctype html><p>Nothing here</p>');
+    const html = { '/reorder': reorderPage, '/chat': chatPage }[pathname]?.(Object.fromEntries(searchParams)) ?? '<!doctype html><p>Nothing here</p>';
+    response.end(html.replace('<head>', `<head>${HEAD[searchParams.get('head')]?.() ?? ''}`));
   });
+  elsewhere = http.createServer(() => {});
+  await new Promise((resolve) => { elsewhere.listen(0, '127.0.0.1', resolve); });
+  elsewhereOrigin = `http://127.0.0.1:${elsewhere.address().port}`;
   await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
   origin = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch();
 });
 after(async () => {
   await browser?.close();
-  server?.close();
+  for (const each of [server, elsewhere]) {
+    each?.closeAllConnections();
+    each?.close();
+  }
 });
 
 const run = (task, query = '') => probeBehavior({ browser, url: `${origin}/${task === REORDER ? 'reorder' : 'chat'}${query}`, task, brief: briefOf(task), pace });
@@ -61,6 +86,35 @@ test('a list a person can reorder passes every check, however its rows move', { 
 test('a chat a person can use passes every check', { skip }, async () => {
   const good = await run(CHAT);
   assert.deepEqual(notPassed(good), [], seen(good));
+});
+
+test('a wheel whose scroll lands late is not taken for the page pulling the reader back', { skip }, async () => {
+  const late = await run(CHAT, '?wheel=late');
+  assert.deepEqual(notPassed(late), [], seen(late));
+});
+
+test('a build slow to compile on its first open is still checked', { skip }, async () => {
+  lateBy = pace.act + 1000;
+  const slow = await run(REORDER, '?head=late');
+  assert.deepEqual(notPassed(slow), [], seen(slow));
+  assert.equal(slow.notes, undefined);
+});
+
+test('a host outside the build that never answers is left out and noted, and every check still runs', { skip }, async () => {
+  const cut = await run(REORDER, '?head=outside');
+  assert.deepEqual(notPassed(cut), [], seen(cut));
+  assert.deepEqual(cut.notes, [`opened without ${new URL(elsewhereOrigin).host}, which never answered`]);
+});
+
+test('a script error and a failed file are noted by name, with no path from this machine', { skip }, async () => {
+  const broken = await run(REORDER, '?head=broken');
+  assert.deepEqual(broken.notes, ['gone.js answered 500', 'script error: no such file: App.jsx']);
+});
+
+test('a build whose own file never arrives is an error on every check, naming the file', { skip }, async () => {
+  const stuck = await run(REORDER, '?head=never');
+  assert.equal(stuck.errors, BEHAVIOR[REORDER].checks.length, seen(stuck));
+  assert.match(Object.values(stuck.checks)[0].saw, /still waiting for never\.js/);
 });
 
 /** A broken build and the checks it must fail: those, and no others. */
@@ -112,6 +166,8 @@ test('a row that moves and drops focus fails for its focus alone', { skip }, asy
 test('a page with nothing on it fails, and a page that cannot open is an error on every check, never thrown', { skip }, async () => {
   const empty = await probeBehavior({ browser, url: `${origin}/none`, task: CHAT, brief: briefOf(CHAT), pace });
   assert.equal(empty.failed, BEHAVIOR[CHAT].checks.length, seen(empty));
+  const bare = await probeBehavior({ browser, url: `${origin}/none`, task: REORDER, brief: briefOf(REORDER), pace });
+  assert.equal(bare.checks['renders-lessons'].saw, 'none of the brief\'s lessons; the page shows "Nothing here"');
   const gone = await probeBehavior({ browser, url: 'http://127.0.0.1:1/', task: REORDER, brief: briefOf(REORDER), pace });
   assert.equal(gone.errors, BEHAVIOR[REORDER].checks.length, seen(gone));
   assert.match(gone.checks.removed.saw, /ERR_/);

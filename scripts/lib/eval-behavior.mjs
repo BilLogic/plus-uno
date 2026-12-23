@@ -12,9 +12,10 @@
  * keys that move at once leave nothing to cancel) or `error` (the check itself
  * broke), with what it saw. Nothing here throws for a build's fault.
  */
+import path from 'node:path';
 
-/** How long the checks wait, in ms. Tests pass shorter ones. `reply` is the shortest a reply may take before it can be read as finished. */
-export const PACE = { settle: 500, appear: 3000, quiet: 1500, reply: 3500, longest: 20_000 };
+/** How long the checks wait, in ms. Tests pass shorter ones. `reply` is the shortest a reply may take before it can be read as finished. `open` is the longest a page may take to load, since a build is compiled on its first open; `outside` is how long a host outside the build has to answer; `act` is the longest any one press or read may take; `lands` is how long a turn of the wheel may take to move the page. */
+export const PACE = { settle: 500, appear: 3000, quiet: 1500, reply: 3500, longest: 20_000, open: 60_000, outside: 10_000, act: 10_000, lands: 1500 };
 
 /** At most this many Tab presses to reach a control. */
 const TAB_LIMIT = 150;
@@ -104,13 +105,69 @@ async function tabTo(page, target) {
   return false;
 }
 
+/**
+ * Runs `go` (a goto or a reload) and waits for the page to load. A host outside
+ * the build that leaves the page waiting is blocked, noted, and the page opened
+ * again: the keys work without a web font. A file of the build's own that never
+ * arrives throws, naming it.
+ */
+async function load(page, url, go, { pace, rec }) {
+  const { origin } = new URL(url);
+  const waiting = new Map();
+  const asked = (request) => waiting.set(request, Date.now());
+  const answered = (request) => waiting.delete(request);
+  const settled = ['requestfinished', 'requestfailed'];
+  page.on('request', asked);
+  for (const event of settled) page.on(event, answered);
+  try {
+    for (;;) {
+      let end = null;
+      go({ waitUntil: 'load', timeout: pace.open }).then(() => { end = {}; }, (error) => { end = { error }; });
+      const silent = () => {
+        const pending = [...waiting].map(([request, since]) => ({ url: new URL(request.url()), since }));
+        const isOutside = pending.length > 0 && pending.every((p) => p.url.origin !== origin && Date.now() - p.since > pace.outside);
+        return isOutside ? new Set(pending.map((p) => p.url.host)) : null;
+      };
+      let hosts = null;
+      while (!end && !(hosts = silent())) await sleep(50);
+      if (end?.error) {
+        const files = [...waiting.keys()].map((request) => path.posix.basename(new URL(request.url()).pathname));
+        throw files.length ? new Error(`the page did not load: still waiting for ${files.slice(0, 3).join(', ')}`, { cause: end.error }) : end.error;
+      }
+      if (end) return;
+      for (const host of hosts) rec.notes.push(`opened without ${host}, which never answered`);
+      await page.route((to) => hosts.has(to.host), (route) => route.abort());
+      waiting.clear();
+    }
+  } finally {
+    page.off('request', asked);
+    for (const event of settled) page.off(event, answered);
+  }
+}
+
+/** What a page has on it, for a check that found nothing it was looking for. */
+const showing = async (page) => {
+  const text = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim();
+  return text ? `"${text.slice(0, 80)}"` : 'nothing';
+};
+
+/** Notes each script error and each file of the build's own that failed, by file name alone: rows are public, and paths are this machine's. */
+function noteTrouble(page, url, rec) {
+  const { origin } = new URL(url);
+  const named = (text) => String(text).split('\n')[0].replace(/\S*\/([^\s/?]*)\S*/g, '$1').slice(0, 160);
+  page.on('pageerror', (error) => rec.notes.push(`script error: ${named(error.message)}`));
+  page.on('response', (response) => {
+    if (response.status() >= 400 && response.url().startsWith(origin) && !response.url().endsWith('/favicon.ico')) rec.notes.push(`${named(response.url())} answered ${response.status()}`);
+  });
+}
+
 /** The brief's page as it first opens: whatever a build saved is cleared, so every check starts from the same place. */
-async function openFresh(page, url, pace) {
-  await page.goto(url, { waitUntil: 'load' });
+async function openFresh(page, url, { pace, rec }) {
+  await load(page, url, (options) => page.goto(url, options), { pace, rec });
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-  await page.reload({ waitUntil: 'load' });
+  await load(page, url, (options) => page.reload(options), { pace, rec });
   await until(() => page.evaluate(() => document.body.innerText.trim().length > 0), pace.appear);
-  await page.evaluate(() => document.fonts?.ready);
+  await Promise.race([page.evaluate(() => document.fonts?.ready.then(() => true)).catch(() => {}), sleep(pace.outside)]);
   await sleep(pace.settle);
 }
 
@@ -203,7 +260,7 @@ async function probeReorder({ page, url, brief, pace, rec, shot }) {
   // What the page shows once it has opened: later checks are about moving and removing what is there, so a missing lesson fails once.
   let lessons = asked;
   const fresh = async () => {
-    await openFresh(page, url, pace);
+    await openFresh(page, url, { pace, rec });
     await page.evaluate(installLessonReader, lessons);
   };
   const order = () => page.evaluate(() => window.__lessons.order());
@@ -226,7 +283,7 @@ async function probeReorder({ page, url, brief, pace, rec, shot }) {
   await rec.step(['renders-lessons'], async () => {
     await fresh();
     const start = await order();
-    rec.check('renders-lessons', start.join() === asked.join(), start.join(', ') || 'none of the brief\'s lessons');
+    rec.check('renders-lessons', start.join() === asked.join(), start.join(', ') || `none of the brief's lessons; the page shows ${await showing(page)}`);
     if (start.length >= 4) lessons = start;
   });
   const [, moving, removing] = lessons;
@@ -385,7 +442,7 @@ function isAboutReply(announcement, reply) {
 
 async function probeChat({ page, url, brief, pace, rec, shot }) {
   const opener = openerIn(brief);
-  await openFresh(page, url, pace);
+  await openFresh(page, url, { pace, rec });
   const button = await page.getByRole('button', { name: opener }).first().elementHandle({ timeout: pace.appear }).catch(() => null);
   const all = (why) => { for (const id of CHAT_CHECKS) if (!rec.checks[id]) rec.check(id, false, why); };
   if (!button) return all(`no "${opener}" button`);
@@ -477,12 +534,14 @@ async function probeChat({ page, url, brief, pace, rec, shot }) {
     const place = await scroller.boundingBox();
     await page.mouse.move(place.x + place.width / 2, place.y + place.height / 2);
     const put = Math.max(0, (await scroller.evaluate((el) => el.scrollTop)) - WHEEL_UP);
+    const top = () => scroller.evaluate((el) => el.scrollTop);
     await page.mouse.wheel(0, -WHEEL_UP);
-    await sleep(300);
+    // The wheel lands some frames later, more on a busy machine: read too soon, the old place looks like the page pulling the reader back.
+    await until(async () => (await top()) <= put + 40, pace.lands);
     const before = await replyTo(paused);
     let furthest = 0;
     const growing = finished().then(() => 'done');
-    while ((await Promise.race([growing, sleep(200)])) !== 'done') furthest = Math.max(furthest, await scroller.evaluate((el) => el.scrollTop));
+    while ((await Promise.race([growing, sleep(200)])) !== 'done') furthest = Math.max(furthest, await top());
     if ((await replyTo(paused)) === before) rec.skip('pauses-when-scrolled-up', 'the reply had already come before the reader could scroll up');
     else rec.check('pauses-when-scrolled-up', furthest <= put + 40, `the page moved ${Math.round(furthest - put)}px from where the reader put it`);
 
@@ -530,9 +589,10 @@ export async function probeBehavior({ browser, url, task, brief, shotPath, pace 
   const { checks: ids, probe } = BEHAVIOR[task];
   const rec = recorder(ids);
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
-  page.setDefaultTimeout(10_000);
+  page.setDefaultTimeout(pace.act);
   const shot = async () => { if (shotPath) await page.screenshot({ path: shotPath }).catch(() => {}); };
   try {
+    noteTrouble(page, url, rec);
     await page.addInitScript(listenForAnnouncements);
     await rec.step(ids, () => probe({ page, url, brief, pace, rec, shot }));
   } finally {

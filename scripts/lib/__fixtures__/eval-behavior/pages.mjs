@@ -69,9 +69,12 @@ export const reorderPage = ({ fault = '', model = 'hold' } = {}) => page('Fracti
   draw();
 `);
 
-/** A chat whose reply arrives word by word, `REPLY_MS` in all. */
-export const REPLY_MS = 900;
-export const chatPage = ({ fault = '' } = {}) => page('Session with Maya R.', `
+/**
+ * A chat whose reply arrives word by word, `REPLY_MS` in all: long enough that
+ * a stalled machine still scrolls up while the reply is arriving.
+ */
+export const REPLY_MS = 2500;
+export const chatPage = ({ fault = '', wheel = '' } = {}) => page('Session with Maya R.', `
   <h1>Session with Maya R.</h1><button id="ask">Ask the assistant</button><p>Maya worked on two-step equations.</p>
   <section aria-label="Assistant" hidden><button id="close">Close</button><div class="talk" aria-live="off"></div>
   <button id="latest" hidden>Jump to latest</button><textarea aria-label="Message"></textarea><div class="quiet" role="status"></div></section>`, `
@@ -88,6 +91,8 @@ export const chatPage = ({ fault = '' } = {}) => page('Session with Maya R.', `
   const toEnd = () => { talk.scrollTop = talk.scrollHeight; };
   let following = true;
   talk.addEventListener('scroll', () => { following = near(); latest.hidden = following || fault === 'no-jump'; });
+  // A busy machine moves the page some time after the wheel turns.
+  if (${JSON.stringify(wheel)} === 'late') talk.addEventListener('wheel', (event) => { event.preventDefault(); setTimeout(() => talk.scrollBy(0, event.deltaY), 700); }, { passive: false });
   latest.onclick = () => { if (fault !== 'jump-does-nothing') toEnd(); };
   const follow = () => { if (fault === 'never-follows') return; if (following || fault === 'drags-the-reader') toEnd(); };
   const close = () => { panel.hidden = true; if (fault !== 'close-drops-focus') ask.focus(); };
