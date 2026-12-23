@@ -2,13 +2,50 @@
  * How far the drawn part of a letter or an icon is from the middle of a box.
  *
  * An element's rectangle holds the room a font leaves around a glyph, so it can be
- * centered while the picture in it is not. A canvas gives the glyph's own edges
+ * centered while the picture in it is not. A drawing of it gives the glyph's own edges
  * around its baseline, and a stand-in for `::before` says where that baseline is.
  */
 import { glyphOf, standInStyle } from './drawn-glyph.js';
 
-/** How many times larger a glyph is measured. Some systems round its edges to whole pixels, which at 12 is as much as this looks for. */
-const ENLARGED = 16;
+/** How tall, in pixels, a glyph's font is drawn to be measured. */
+const DRAWN_AT = 1024;
+
+/**
+ * The edges of what `text` draws, in px from where it starts on its baseline.
+ *
+ * Read from a large drawing: at its own size, some systems round a glyph's edges
+ * to whole pixels, which at 12 is as much as this looks for. The drawing is
+ * enlarged and the font is not, since a font can space its letters by their size.
+ */
+const inkOf = (doc, font, size, text) => {
+    const canvas = doc.createElement('canvas');
+    const pen = canvas.getContext('2d', { willReadFrequently: true });
+    const times = DRAWN_AT / size;
+    pen.font = font;
+    const rough = pen.measureText(text);
+    // Room for what the rough edges miss.
+    const room = 2 + size / 8;
+    const from = { x: rough.actualBoundingBoxLeft + room, y: rough.actualBoundingBoxAscent + room };
+    canvas.width = Math.ceil((from.x + rough.actualBoundingBoxRight + room) * times);
+    canvas.height = Math.ceil((from.y + rough.actualBoundingBoxDescent + room) * times);
+    // Sizing a canvas clears its settings.
+    pen.font = font;
+    pen.scale(times, times);
+    pen.fillText(text, from.x, from.y);
+
+    const { data, width, height } = pen.getImageData(0, 0, canvas.width, canvas.height);
+    let [left, right, top, bottom] = [width, 0, height, 0];
+    for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+            if (data[(y * width + x) * 4 + 3] < 128) continue;
+            left = Math.min(left, x);
+            right = Math.max(right, x + 1);
+            top = Math.min(top, y);
+            bottom = y + 1;
+        }
+    }
+    return { left: left / times - from.x, right: right / times - from.x, top: top / times - from.y, bottom: bottom / times - from.y };
+};
 
 /** `x` and `y`, in px: positive is right of, or below, the middle of `box`. */
 export const inkInBox = (el, box) => {
@@ -36,20 +73,11 @@ export const inkInBox = (el, box) => {
     if (style === null) el.removeAttribute('style');
     else el.setAttribute('style', style);
 
-    const pen = doc.createElement('canvas').getContext('2d');
-    const inkAt = (times) => {
-        pen.font = `${fontStyle} ${fontWeight} ${parseFloat(fontSize) * times}px ${fontFamily}`;
-        const ink = pen.measureText(text);
-        const edge = (side) => (ink[`actualBoundingBox${side}`] / times) * drawnAt;
-        return { left: -edge('Left'), right: edge('Right'), top: -edge('Ascent'), bottom: edge('Descent') };
-    };
-    const down = inkAt(ENLARGED);
-    // The room beside a letter changes with its size, so across, letters are measured at their own.
-    const across = icon ? down : inkAt(1);
+    const ink = inkOf(doc, `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`, parseFloat(fontSize), text);
     const frame = box.getBoundingClientRect();
     const middle = (from, to) => (from + to) / 2;
     return {
-        x: start + middle(across.left, across.right) - middle(frame.left, frame.right),
-        y: line + middle(down.top, down.bottom) - middle(frame.top, frame.bottom),
+        x: start + middle(ink.left, ink.right) * drawnAt - middle(frame.left, frame.right),
+        y: line + middle(ink.top, ink.bottom) * drawnAt - middle(frame.top, frame.bottom),
     };
 };
