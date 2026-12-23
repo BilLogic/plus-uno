@@ -17,16 +17,12 @@ authored half, counted rather than assumed.
   - For a region inside the content, use `Section`.
   - For a short task that keeps the page in view behind it, use `Modal`. A multi-step task runs in the Sidebar's inner mode.
 - **[Modal](Modal/index.md)** — Use a Modal when the next step has to happen before anything else can: a confirm, a rare critical task with fewer than five fields, something to read before going on. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
-  - For the dialog panel itself with no Blanket or modal behavior, use `Dialog` (`@/components`).
-  - For content read beside the page, use `Panel`.
-  - For a short aside off a control, use `Popup`.
-  - For a long or stepped task, use `Frame`.
-  - For a passing notice, use `Flag`.
-  - For a blocking overlay over the page, use `Modal` (`@/components`), which adds the Blanket, focus trap, Escape and scroll lock.
-  - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
   - For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
   - For a small aside anchored to a control, use `Popup`.
   - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
+  - For a long or stepped task, use `Frame`.
+  - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
+  - For the dialog panel itself with no Blanket or modal behavior, use `Dialog`.
 - **[Page](Page/index.md)** — Use Page for the content of every default Frame. It carries the page header, the one h1, and the Sections under it. The default type caps the grid at 1232; full width is for a page that fills the window, such as chat, a board or a wide table; reading caps it at 864 for text people read through.
   - For one task that takes the whole window, use `Frame`.
   - For a region of the page with its own heading, use `Section`.
