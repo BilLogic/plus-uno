@@ -66,7 +66,17 @@ export const popups = (page) => page.evaluate(() => [...document.querySelectorAl
     .map((n) => n.getAttribute('aria-label') ?? n.className.toString().split(' ').slice(0, 2).join('.')));
 export const log = (page) => page.evaluate(() => window.log);
 export const wait = (page, ms = 350) => page.waitForTimeout(ms);
-export const is = (actual, expected, what) => { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`${what}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`); };
-export const ok = (value, what) => { if (!value) throw new Error(what); };
+/** A check that did not hold. Anything else thrown means the script itself broke, and run.mjs says which. */
+export class Failed extends Error {}
+export const is = (actual, expected, what) => { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Failed(`${what}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`); };
+export const ok = (value, what) => { if (!value) throw new Failed(what); };
+/** A step the check depends on: if this is false the script is broken, not the component. */
+export const need = (value, what) => { if (!value) throw new Error(`setup: ${what}`); };
+/** Two presses at one spot, `gap` ms apart, as a double-click. */
+export const doublePress = async (page, target, gap = 120) => { const b = await target.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(gap); await page.mouse.down({ clickCount: 2 }); await page.mouse.up({ clickCount: 2 }); await page.waitForTimeout(400); };
+/** Holds a key: one press, then repeats. */
+export const hold = async (page, key, times) => { for (let i = 0; i < times; i++) { await page.keyboard.down(key); await page.waitForTimeout(30); } await page.keyboard.up(key); };
+export const agent = (page, ...steps) => page.evaluate((s) => window.agent.act({ steps: s }).then((r) => ({ ok: r.ok, message: r.error?.message ?? null })), steps);
+export const field = (page) => page.getByRole('combobox').first();
 /** Runs `fn` over `list`, `n` at a time. */
 export const pool = async (list, n, fn) => { const queue = [...list.entries()]; const out = []; await Promise.all(Array.from({ length: n }, async () => { while (queue.length) { const [i, x] = queue.shift(); out[i] = await fn(x).catch((e) => ({ error: e.message.split('\n')[0], of: x })); } })); return out; };
