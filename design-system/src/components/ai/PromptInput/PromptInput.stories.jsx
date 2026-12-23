@@ -567,6 +567,32 @@ SkillsArriveLate.play = async ({ canvasElement }) => {
     await expect(p.listed(), 'closed by the person, so it stays closed').toHaveLength(0);
 };
 
+const onSlashSend = fn();
+/** A page that hands over new lists each time it draws. A "/" word nothing matches is words, so the list stays shut and Enter sends. */
+export const NewListsEveryRender = () => {
+    const [text, setText] = useState('');
+    return (
+        <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+            <PromptInput label="Message to AI chat" value={text} onValueChange={setText} skills={[...SKILLS]} mentions={[...PEOPLE]} onSubmit={onSlashSend} />
+        </div>
+    );
+};
+NewListsEveryRender.play = async ({ canvasElement }) => {
+    onSlashSend.mockClear();
+    const p = changingParts(canvasElement);
+    let opened = 0;
+    p.field.focus();
+    await type('/zz');
+    await waitFor(() => expect(document.querySelector('.plus-prompt-skills')).toBeNull());
+    const watch = new MutationObserver(() => { if (document.querySelector('.plus-prompt-skills')) opened += 1; });
+    watch.observe(document.body, { childList: true, subtree: true });
+    await type('z');
+    await keys('Enter');
+    watch.disconnect();
+    await expect(opened, 'no list flashed').toBe(0);
+    await expect(onSlashSend).toHaveBeenCalledWith('/zzz', expect.anything());
+};
+
 /* ------------------------------------------------ undo of an agent's words */
 
 const DRAFT = 'Maya did well on slope today';

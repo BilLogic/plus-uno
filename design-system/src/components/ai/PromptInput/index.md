@@ -12,7 +12,7 @@ Also asked as: ask the assistant, prompt box, chat input.
 
 **Source:** `design-system/src/components/ai/PromptInput/PromptInput.jsx`
 
-**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, ListShrinksWhileOpen, ListEmptiesWhileOpen, ListGrowsWhileOpen, ListShrinksThenPressed, SkillsArriveLate, UndoBringsTheDraftBack, UndoAfterComingBack, AgentTextOpensNoList, TwoFilesOneName, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
+**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, ListShrinksWhileOpen, ListEmptiesWhileOpen, ListGrowsWhileOpen, ListShrinksThenPressed, SkillsArriveLate, NewListsEveryRender, UndoBringsTheDraftBack, UndoAfterComingBack, AgentTextOpensNoList, TwoFilesOneName, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/ai/PromptInput/PromptInput.mdx`
 

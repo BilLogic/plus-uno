@@ -18,6 +18,9 @@ const itemShape = PropTypes.shape({
     icon: PropTypes.string,
 });
 
+/** For matching as ui-sdk does: no case, no accents. */
+const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 /**
  * The lists above the composer: AI skills after a "/", and people or records
  * after an "@". Focus stays in the text area, which the trigger menu reads and
@@ -44,9 +47,22 @@ const TriggerList = ({
         ...(hasMentions ? [{ char: '@' }] : []),
     ], [hasSkills, hasMentions]);
 
+    const anyMatches = (match) => {
+        const query = fold(match.query);
+        return (match.trigger === '/' ? skills : mentions).some((item) => fold(item.label).includes(query));
+    };
+    // ui-sdk counts the rows once they are drawn, so it would open an empty list for a moment.
+    const handleOpenChange = (next, details) => {
+        const match = next && controller.getMatch?.();
+        if (match && !anyMatches(match)) details.cancel();
+        else layer.onOpenChange(next, details);
+    };
     // Items that come while the text still asks for them open the list. After Escape it no longer does.
     useEffect(() => {
-        if (controller.getMatch?.()) controller.setOpen(true);
+        const match = open ? null : controller.getMatch?.();
+        if (match && anyMatches(match)) controller.setOpen(true);
+        // Only when the lists change: closing is no reason to open again.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [controller, skills, mentions]);
 
     // On its way out the list has no trigger, and keeps the rows it had.
@@ -81,7 +97,7 @@ const TriggerList = ({
             editor={editor}
             controller={controller}
             loop={false}
-            onOpenChange={layer.onOpenChange}
+            onOpenChange={handleOpenChange}
             container={layer.container}
             onSelect={handleSelect}
         >

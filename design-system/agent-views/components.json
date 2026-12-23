@@ -14858,6 +14858,7 @@
         "ListGrowsWhileOpen",
         "ListShrinksThenPressed",
         "SkillsArriveLate",
+        "NewListsEveryRender",
         "UndoBringsTheDraftBack",
         "UndoAfterComingBack",
         "AgentTextOpensNoList",

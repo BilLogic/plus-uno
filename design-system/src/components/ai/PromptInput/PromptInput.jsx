@@ -39,9 +39,7 @@ const setText = (control, next) => {
 const typeOver = (control, next) => {
     if (document.activeElement !== control || control.value === next) return control.value === next;
     control.select();
-    if (next) document.execCommand?.('insertText', false, next);
-    else document.execCommand?.('delete');
-    return control.value === next;
+    return Boolean(next ? document.execCommand?.('insertText', false, next) : document.execCommand?.('delete'));
 };
 
 /** A "/" or "@" just before the caret with no list yet, as ui-sdk's trigger menu matches it. */
