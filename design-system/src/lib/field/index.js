@@ -12,3 +12,4 @@ export {
     useFieldsetDisabled,
 } from './FieldFrame';
 export { default as useInlineEdit, SAVE_FAILED } from './useInlineEdit';
+export { default as useMissing } from './useMissing';

@@ -4,7 +4,6 @@ import { announce } from '@ui-sdk/core';
 
 import {
     Accordion,
-    AiIcon,
     Avatar,
     Button,
     Comment,
@@ -69,7 +68,7 @@ const ItemRow = ({ item, supervisor, ratedAs }) => (
         {item.meter && <Meter meter={item.meter} kind={item.kind} />}
         {item.isExample && <Tag>Example</Tag>}
         {item.source === 'ai'
-            ? <Tag type="agent" avatar={<AiIcon name="generate" size={12} />}>AI</Tag>
+            ? <Tag type="agent">AI</Tag>
             : <Tag type="person">{supervisor}</Tag>}
         {item.approvedBy && !item.isExample && (
             <Icon name="user-check" color="success" label={`Approved by ${item.approvedBy}`} />

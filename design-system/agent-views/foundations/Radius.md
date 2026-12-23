@@ -80,7 +80,7 @@ Small parts keep the two smallest steps wherever they sit. A tight grid, such as
 
 | Radius (px) | Token | Examples |
 | --- | --- | --- |
-| 2 | `--radius-sm` | Logo in a Tile, team avatar in a Tag |
+| 2 | `--radius-sm` | Logo in a Tile, agent or team avatar in a Tag |
 | 4 | `--radius-md` | Count tag, Status tag, Checkbox, Link, Calendar day, Table loading bar |
 
 ## Focus ring

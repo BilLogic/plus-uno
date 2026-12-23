@@ -33,4 +33,4 @@ Current, Earlier, NewTutor, NoRecordings, Loading, LoadError
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Frame`, `Page`, `Section`
-- **Components:** `Accordion`, `AiIcon`, `Avatar`, `Button`, `Comment`, `EmptyState`, `EvidenceBlock`, `FeedbackRating`, `FilterButton`, `Heading`, `Icon`, `Illustration`, `PageHeader`, `PopupSelect`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `VisuallyHidden`
+- **Components:** `Accordion`, `Avatar`, `Button`, `Comment`, `EmptyState`, `EvidenceBlock`, `FeedbackRating`, `FilterButton`, `Heading`, `Icon`, `Illustration`, `PageHeader`, `PopupSelect`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `VisuallyHidden`
