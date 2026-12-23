@@ -12,7 +12,7 @@ Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
 **Source:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.jsx`
 
-**Stories:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.stories.jsx` — Default, Interactive, Vertical, Spacing, Clickable, Links, Keyboard, Completed, DoneAndCurrent, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.stories.jsx` — Default, Interactive, Vertical, Spacing, RightToLeft, Clickable, Links, Keyboard, Completed, DoneAndCurrent, Rest, Hovered, Pressed, Focused, Disabled
 
 **Storybook page:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.mdx`
 
@@ -114,10 +114,10 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton`
 
 ## Parts
 
-1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step.
+1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step. Both take the check's `--icon-sm` width, so labels line up under each other.
 2. **Label.** One line, truncating with an ellipsis.
 3. **Step.** A link, a button or plain text (when the tracker is read-only), with `aria-current="step"` on the current one.
-4. **Rule.** A hairline joining horizontal steps.
+4. **Rule.** A hairline joining horizontal steps, with the gap on both sides of it.
 
 ### States
 
@@ -138,7 +138,7 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton`
 | Hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
 | Visited check | `--ds-icon-success` |
 | Marker, rule | `--ds-icon-subtle`, `--ds-border` |
-| Gap | `--stack-lg`, `--stack-md`, `--stack-sm` |
+| Gap, and each side of the rule | `--stack-lg`, `--stack-md`, `--stack-sm` |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
 
 ## Content guidelines
@@ -175,7 +175,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--ds-background-brand-bold` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-border` · `--ds-border-brand` · `--ds-border-focused` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-sm` · `--pad-x-md` · `--progress-tracker-connector-width` · `--progress-tracker-dot-size` · `--radius-control-md` · `--radius-full` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--ds-background-brand-bold` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-border` · `--ds-border-brand` · `--ds-border-focused` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-sm` · `--pad-x-md` · `--progress-tracker-connector-width` · `--progress-tracker-dot-size` · `--progress-tracker-gap` · `--radius-control-md` · `--radius-full` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--type-weight-medium`
 
 From `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.scss`. Override these through the token layer, never with a literal.
 
