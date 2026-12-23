@@ -6271,7 +6271,7 @@
       "SHAPE_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Backgrounds of elements in a disabled state PLUS: In dark, the same fill as neutral, so a control you can't use is never the brightest. Atlassian uses 16%, twice its neutral; in light the two already match. Increased contrast follows.",
+     "description": "Backgrounds of elements in a disabled state PLUS: In dark, the same fill as neutral, so a control you can't use is never the brightest. Atlassian's is stronger than its neutral (about 12% against 7%, which land on our 16% and 8% steps); in light the two already match. Increased contrast takes this value from dark.",
      "values": {
       "Light": {
        "alias": "color / primitives",

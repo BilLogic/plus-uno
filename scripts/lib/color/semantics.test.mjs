@@ -53,7 +53,9 @@ test('surface-container tokens are retired and dark raised equals dark surface',
 test('a disabled fill is the neutral fill in every mode, so it is never the brightest', () => {
   for (const key of ['A', 'B']) {
     assert.deepEqual(refs(key, 'color.background.disabled'), refs(key, 'color.background.neutral'), `Plan ${key}`);
-    assert.deepEqual(refs(key, 'color.background.disabled'), ['neutralAlpha.200', 'darkNeutralAlpha.200', 'neutralAlpha.200', 'darkNeutralAlpha.200'], `Plan ${key}`);
+    // Light keeps the reference's value; only dark departs from it.
+    const [light, , lightMoreContrast] = refs(key, 'color.background.disabled');
+    assert.deepEqual([light, lightMoreContrast], ['neutralAlpha.200', 'neutralAlpha.200'], `Plan ${key}, light`);
   }
 });
 
