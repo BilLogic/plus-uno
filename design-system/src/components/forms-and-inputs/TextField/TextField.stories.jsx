@@ -5,6 +5,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { Button } from '@/components';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid, expectReadOnly } from '../_internal/fieldStatePlays';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
+import { typeFast } from '@/storybook-docs/lib/type-fast';
 import TextField from './TextField';
 import { iconClass } from '../../../lib/icon';
 import { LONG_TUTOR, expectNoSilentClip, expectInsideWell, expectReachableByFocus } from '../../_internal/overflowPlays';
@@ -642,3 +643,62 @@ export const Overflow = {
 
 // Side-by-side examples, not one view: the one-per-view redline rules skip them.
 Spacing.parameters = { redline: { gallery: true } };
+
+const FAST_KINDS = [
+    { type: 'text', label: 'Languages', text: 'English, Spanish and American Sign Language', error: 'Add a language.' },
+    { type: 'email', label: 'Email', text: 'iris.calloway@example.org', error: 'Add an email.' },
+    { type: 'password', label: 'Password', text: 'three-fractions', error: 'Add a password.' },
+    { type: 'number', label: 'Minutes', text: '1234567890', error: 'Add the minutes.' },
+];
+
+const FastFields = ({ required = false }) => {
+    const [values, setValues] = useState({});
+    return (
+        <form style={{ display: 'grid', gap: 'var(--stack-xl)' }} onSubmit={(event) => event.preventDefault()}>
+            {FAST_KINDS.map(({ type, label, error }) => (
+                <TextField
+                    key={type}
+                    type={type}
+                    label={label}
+                    required={required}
+                    errorMessage={error}
+                    value={values[type] ?? ''}
+                    onChange={(event) => { const { value } = event.target; setValues((was) => ({ ...was, [type]: value })); }}
+                />
+            ))}
+            <Button text="Save" type="submit" />
+        </form>
+    );
+};
+
+/** A page that holds the text through `onChange` gets every letter, however fast they come, in every kind of field. */
+export const FastTyping = {
+    parameters: { docs: { disable: true } },
+    render: () => <FastFields />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        for (const { label, text } of FAST_KINDS) {
+            const field = canvas.getByLabelText(label);
+            await typeFast(field, text);
+            await expect(field).toHaveValue(text);
+        }
+    },
+};
+
+/** The first letter after a blocked submit clears the message and stays in the field, in every kind of field. */
+export const FirstLetterAfterRequired = {
+    parameters: { docs: { disable: true } },
+    render: () => <FastFields required />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+        for (const { label, text, error } of FAST_KINDS) {
+            const field = canvas.getByLabelText(label);
+            await waitFor(() => expect(field).toHaveAccessibleDescription(error));
+            await typeFast(field, text[0]);
+            await expect(field).toHaveValue(text[0]);
+            await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+            await waitFor(() => expect(canvas.queryByText(error)).toBeNull());
+        }
+    },
+};
