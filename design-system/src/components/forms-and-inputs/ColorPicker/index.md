@@ -35,6 +35,10 @@ ColorPicker reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
+### Pass `null` when no color is set. {#pass-null-when-no-color-is-set}
+
+A picker is always on some color, so with `null` it shows black, where it starts, and the form gets nothing until a color is picked.
+
 ### Show presets first. {#show-presets-first}
 
 Start on the preset swatches so most people can pick a balanced color in one click without opening sliders.

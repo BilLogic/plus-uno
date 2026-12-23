@@ -168,6 +168,12 @@ Close, Discard, Cancel (on a page form) and navigating away raise a confirm Moda
 
 Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `Select`. A date: `DatePicker`. A number: min and max. A radio group starts unanswered and never falls back to its first option. A `Switch` applies at once, so anything that waits for Save is a `Checkbox`.
 
+### Pass `null` for a value that isn't there yet. {#pass-null-for-a-value-that-isn-t-there-yet}
+
+**Checked:** Review
+
+`null` is an empty value in a field: before the data arrives, or after the form is cleared. Pass it as it is. A field left without `value` keeps its own text instead.
+
 ### Give the form a title from its host and a legend for each group. {#give-the-form-a-title-from-its-host-and-a-legend-for-each-group}
 
 **Checked:** Review

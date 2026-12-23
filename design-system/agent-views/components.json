@@ -10923,6 +10923,7 @@
         "KeepOpenOnBlur",
         "Validation",
         "FailedConfirm",
+        "TypingDuringASave",
         "WithoutButtons",
         "StartsOpen",
         "SameHeight",
@@ -10930,6 +10931,7 @@
         "SpacingCompact",
         "ButtonsDoNotMoveThePage",
         "WithAnotherEditView",
+        "EscapeWithAListOpen",
         "Placeholder",
         "Interactive",
         "Overflow",
@@ -16054,7 +16056,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The content as HTML, when the page holds it. A new value replaces the text, also while someone is writing. `null` is empty.",
           "deprecated": null
         },
         {
@@ -16063,7 +16065,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "The starting content as HTML, when the editor holds it itself.",
           "deprecated": null
         },
         {
@@ -16186,6 +16188,8 @@
         "FullToolbar",
         "ToolbarButtonHovered",
         "ToolbarButtonPressed",
+        "TwoEditors",
+        "NewValueWhileWriting",
         "Overflow"
       ],
       "tokens": [

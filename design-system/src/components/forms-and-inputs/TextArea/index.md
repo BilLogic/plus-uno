@@ -68,6 +68,8 @@ Set `maxLength` when something downstream truncates; do not add a limit just to 
 
 `appearance="subtle"` shows Save and Cancel while editing and does not save when focus leaves the field, so a click elsewhere in the middle of a paragraph does not publish half a thought.
 
+Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice. Escape and Cancel do nothing until the save is done.
+
 ### Let a warning accept the value. {#let-a-warning-accept-the-value}
 
 `warningMessage` draws the warning edge and `successMessage` the success edge, each with its message. The value is accepted in both.

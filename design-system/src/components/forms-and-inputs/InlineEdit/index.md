@@ -10,7 +10,7 @@ InlineEdit — one line of text that reads as text and becomes a field when it i
 
 **Source:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.stories.jsx` — Textfield, LeavingConfirms, KeepOpenOnBlur, Validation, FailedConfirm, WithoutButtons, StartsOpen, SameHeight, SpacingDefault, SpacingCompact, ButtonsDoNotMoveThePage, WithAnotherEditView, Placeholder, Interactive, Overflow, OverflowEditing
+**Stories:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.stories.jsx` — Textfield, LeavingConfirms, KeepOpenOnBlur, Validation, FailedConfirm, TypingDuringASave, WithoutButtons, StartsOpen, SameHeight, SpacingDefault, SpacingCompact, ButtonsDoNotMoveThePage, WithAnotherEditView, EscapeWithAListOpen, Placeholder, Interactive, Overflow, OverflowEditing
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.mdx`
 
@@ -74,6 +74,16 @@ value leaves the editor open, so the person can fix it without retyping.
 
 The Tooltip is on only while the text is clipped, and the read view keeps its height. The edit view follows the field it holds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
+### Let people keep typing while an InlineEdit saves. {#let-people-keep-typing-while-an-inlineedit-saves}
+
+Return the save's promise from `onConfirm`, so the inline edit knows when it is done. Until then:
+
+- **Typing goes on.** If more was typed when the save is done, the edit stays open with it.
+- **One edit is sent once.** Confirming the same text again does nothing. Confirming newer text, with Enter or by leaving, sends it when the first save is done.
+- **Escape and the cross do nothing.** The save is already on its way, so there is nothing to stop. Once it is done, Escape cancels what was typed since.
+
+A subtle `TextField` and `TextArea` follow the same rules.
+
 ### Leave the InlineEdit editor open where a stray click would do harm. {#leave-the-inlineedit-editor-open-where-a-stray-click-would-do-harm}
 
 Set `keepEditViewOpenOnBlur` where saving a half-typed value would reach someone
@@ -86,7 +96,7 @@ else, and keep the buttons so there is a clear way out.
 - **The keyboard opens it.** Enter, Space or F2 on the read view opens the field with its text selected, so typing replaces it and an arrow key keeps it.
 - **Focus follows the editor.** Enter, the check or Escape returns focus to the
   read view. Leaving the field confirms and leaves focus where the person sent it.
-- **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. Tab moves to the check and the cross, then out, which confirms.
+- **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. With a list open in the editor, Escape closes the list first. During a save, Escape does nothing. Tab moves to the check and the cross, then out, which confirms.
 - **Refusals are announced.** The message is in the field's caption with
   `role="alert"`, and the field is `aria-invalid`.
 - **The buttons are named.** The check and the cross are icon-only, named by

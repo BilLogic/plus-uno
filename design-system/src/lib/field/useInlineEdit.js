@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { isComposing } from '@ui-sdk/core';
 
 /** What a failed save says when the error carries no message of its own. */
@@ -71,8 +71,9 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     }, [drawDraft]);
 
     // A new saved value from outside replaces the draft, unless that would
-    // throw away what someone typed. A field that is not subtle has no draft to keep.
-    useEffect(() => {
+    // throw away what someone typed. A field that is not enabled draws no draft, so
+    // it follows once it is, before anyone sees the old one.
+    useLayoutEffect(() => {
         if (!enabled || sending.current) return;
         const isAnswer = sent.current.includes(saved);
         sent.current = [];

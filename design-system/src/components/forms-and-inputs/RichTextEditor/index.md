@@ -10,7 +10,7 @@ RichTextEditor: a text field with a formatting toolbar, for where the formatting
 
 **Source:** `design-system/src/components/forms-and-inputs/RichTextEditor/RichTextEditor.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/RichTextEditor/RichTextEditor.stories.jsx` — Overview, Interactive, BlockStyleMenu, Empty, Filled, BoxRadius, Focused, ReadOnly, DisabledState, Compact, FullToolbar, ToolbarButtonHovered, ToolbarButtonPressed, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/RichTextEditor/RichTextEditor.stories.jsx` — Overview, Interactive, BlockStyleMenu, Empty, Filled, BoxRadius, Focused, ReadOnly, DisabledState, Compact, FullToolbar, ToolbarButtonHovered, ToolbarButtonPressed, TwoEditors, NewValueWhileWriting, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/RichTextEditor/RichTextEditor.mdx`
 
@@ -49,6 +49,10 @@ Set `readOnly` on content people need to read: it stays in the tab order at full
 Do: The placeholder hints at what to write.
 Don't: The placeholder repeats the label.
 
+### Clear or change the text through `value`. {#clear-or-change-the-text-through-value}
+
+A new `value` shows at once, also while someone is writing: set it to `''` or `null` after a note is sent, and the editor is empty and ready for the next one. When only the markup changed and the words are the same, the caret stays where it was. A page that stores the text late doesn't lose newer letters.
+
 ### Sanitize `value` before it reaches the editor. {#sanitize-value-before-it-reaches-the-editor}
 
 ```jsx
@@ -84,6 +88,8 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 - **The editable region announces itself as a multi-line textbox.** `role="textbox"` with `aria-multiline`, and `aria-readonly` while it is read-only and `aria-disabled` while it is disabled.
 - **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` a screen reader says only that there is a text box, not what it is for.
 - **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
+- **A toolbar works on its own editor.** With several editors on a page, a button formats the text last selected in the editor it belongs to, by mouse, touch or keyboard, wherever focus is. If nothing was selected there, it starts at the end of the text.
+- **Undo stays in its editor.** The browser keeps one undo list for the whole page. When the last change was made somewhere else, the Undo button leaves it alone. Ctrl+Z (Cmd+Z on a Mac) is the browser's own, and takes back the page's last change.
 - **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
 - **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
 
@@ -143,8 +149,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `name` | string | — | — |
 | `label` | node | — | The editor's name, rendered above it and pointed at by the region. |
 | `placeholder` | string | — | Hint text shown while the editor is empty. |
-| `value` | string | — | — |
-| `defaultValue` | string | `''` | — |
+| `value` | string | — | The content as HTML, when the page holds it. A new value replaces the text, also while someone is writing. `null` is empty. |
+| `defaultValue` | string | `''` | The starting content as HTML, when the editor holds it itself. |
 | `spacing` | enum | `'default'` | `default` or `compact`. |
 | `readOnly` | bool | `false` | Shows the content without letting the user edit it, and disables the toolbar. |
 | `disabled` | bool | `false` | Prevents interaction, disables the toolbar and dims the editor. |

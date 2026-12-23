@@ -138,6 +138,13 @@ describe('useInlineEdit during and after a save', () => {
         hook.rerender({ value: 'ab' });
         expect(draws).toBe(2);
     });
+
+    it('shows the newest value, not an old draft, once it is enabled', () => {
+        const hook = renderHook((props) => useInlineEdit(props), { initialProps: { enabled: false, value: 'a' } });
+        hook.rerender({ enabled: false, value: 'ab' });
+        hook.rerender({ enabled: true, value: 'ab' });
+        expect(hook.result.current).toMatchObject({ draft: 'ab', editing: false });
+    });
 });
 
 describe('useInlineEdit while an input method is composing', () => {
