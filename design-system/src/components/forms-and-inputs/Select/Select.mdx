@@ -307,7 +307,7 @@ Mark the field with `invalid` so the message reads as an error; the same words a
 
 ### Pick the mode by the answer.
 
-`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on, except for a required single select.
+`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `onCreate` hears the text of a created option. To turn typed text into a value of another shape, as `TimePicker` reads `1430` as `02:30 PM`, pass `readTyped`. `clearable` defaults to on, except for a required single select.
 
 ### Mark a single pick with a check or a radio.
 
@@ -354,7 +354,7 @@ While a page is loading, the list shows one "Loading options" row rather than sk
 
 ### Pass `readTyped` when the typed text is the answer.
 
-Typing in a `Select` is a search, so Enter picks the first match and leaving the field drops the text. When people type the answer itself, as in a `TimePicker`, pass `readTyped`: `(text)` returns the option the text means, `{ value }`, or `{ error }` with the message to show. Enter and leaving the field then pick that option. A row that was clicked, or reached with the arrow keys, still wins. Text with an `error` stays in the field with the message under it until the person types again or picks.
+Typing in a `Select` is a search, so Enter picks the first match and leaving the field drops the text. When people type the answer itself, as in a `TimePicker`, pass `readTyped`: `(text)` returns the option the text means, `{ value }`, or `{ error }` with the message to show. Enter and leaving the field then pick that option. A row that was clicked, or reached with the arrow keys, still wins. Text with an `error` stays in the field with the message under it until the person types again or picks. A value that is not in `options` is yours to add: `onCreate` is not called. `readTyped` is for a single value, so `multiple` ignores it.
 
 ### Turn typing off for a short set of choices.
 

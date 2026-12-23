@@ -119,6 +119,7 @@ piece adds its row.
 | Right and Left between columns | `Cascader` | ui-sdk has no part for a list that opens beside a list |
 | Picks held until the list closes, and the pick limit | `Select` | ui-sdk reports each pick at once, and only its combobox has a limit |
 | Home and End in an empty field, Delete to clear, Enter to open | `Select` | People had these keys before the move; ui-sdk's combobox has none of the three, and its select has no Delete |
+| Typed text saved as what it means, or kept with the reason it can't be | `Select`'s `readTyped`, for `TimePicker` | ui-sdk's `allowCustomValue` saves the text itself, so `1430` stays `1430` and `99:99` is saved too, and Enter still takes the highlighted first match, 12:30 for `2:30` |
 | Up and Down from the rename field into the choices under it | `TagInput` | ui-sdk's menu holds no text field, and the popover its docs suggest has no arrow keys |
 | Tab from the field to the highlighted row's handle and "…", and back | `TagInput` | In ui-sdk's combobox, Tab closes the list and moves on |
 | One field for a range, a year checked for four digits, typing while the calendar is open, and Apply | `DatePicker` | ui-sdk uses two fields, reads `10/21/202` as the year 202, moves focus into the days, and has no Apply |

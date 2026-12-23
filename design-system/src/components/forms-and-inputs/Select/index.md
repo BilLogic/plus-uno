@@ -77,7 +77,7 @@ Don't: The same words as plain help, in a default field.
 
 ### Pick the mode by the answer. {#pick-the-mode-by-the-answer}
 
-`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on, except for a required single select.
+`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `onCreate` hears the text of a created option. To turn typed text into a value of another shape, as `TimePicker` reads `1430` as `02:30 PM`, pass `readTyped`. `clearable` defaults to on, except for a required single select.
 
 ### Mark a single pick with a check or a radio. {#mark-a-single-pick-with-a-check-or-a-radio}
 
@@ -124,7 +124,7 @@ While a page is loading, the list shows one "Loading options" row rather than sk
 
 ### Pass `readTyped` when the typed text is the answer. {#pass-readtyped-when-the-typed-text-is-the-answer}
 
-Typing in a `Select` is a search, so Enter picks the first match and leaving the field drops the text. When people type the answer itself, as in a `TimePicker`, pass `readTyped`: `(text)` returns the option the text means, `{ value }`, or `{ error }` with the message to show. Enter and leaving the field then pick that option. A row that was clicked, or reached with the arrow keys, still wins. Text with an `error` stays in the field with the message under it until the person types again or picks.
+Typing in a `Select` is a search, so Enter picks the first match and leaving the field drops the text. When people type the answer itself, as in a `TimePicker`, pass `readTyped`: `(text)` returns the option the text means, `{ value }`, or `{ error }` with the message to show. Enter and leaving the field then pick that option. A row that was clicked, or reached with the arrow keys, still wins. Text with an `error` stays in the field with the message under it until the person types again or picks. A value that is not in `options` is yours to add: `onCreate` is not called. `readTyped` is for a single value, so `multiple` ignores it.
 
 ### Turn typing off for a short set of choices. {#turn-typing-off-for-a-short-set-of-choices}
 
@@ -242,9 +242,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `placeholder` | string | `'Select...'` | The text shown when nothing is picked. It names the field when there is no label. |
 | `isSearchable` | bool | `true` | Typing in the field filters the list. On by default; pass `false` for a short list, such as a filter menu's. |
 | `isCreatable` | bool | `false` | Offers "Create text " when nothing matches exactly, ignoring case. Implies typing. |
-| `onCreate` | func | — | Called with the text of a created option, which is then picked. |
-| `createOption` | func | — | `(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself. |
-| `readTyped` | func | — | `(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message that says how to fix it. For a single value people type as an answer, such as a time. Enter and leaving the field then pick what the text means instead of the first row containing it. A row picked, or reached with the arrow keys, still wins. A value that is not in `options` is the parent's to add. Takes the place of `createOption`. |
+| `onCreate` | func | — | Called with the text of a created option, which is then picked. Not called with `readTyped`, which decides what a typed text becomes. |
+| `readTyped` | func | — | `(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message that says how to fix it. For a single value people type as an answer, such as a time. Enter and leaving the field then pick what the text means instead of the first row containing it. A row picked, or reached with the arrow keys, still wins. A value that is not in `options` is the parent's to add, and `onCreate` is not called. Ignored with `multiple`. |
 | `open` | bool | — | Holds the list open or shut. Controlled: Escape, a press outside and a pick ask through `onOpenChange`, and the list stays as it is until the parent changes `open`. |
 | `defaultOpen` | bool | `false` | Whether the list starts open, when `open` is not controlling it. |
 | `onOpenChange` | func | — | `(open, details)`: the list asks to open or close. `details.reason` says why and `details.cancel()` keeps it as it is. |

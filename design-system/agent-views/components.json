@@ -17646,16 +17646,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the text of a created option, which is then picked.",
-          "deprecated": null
-        },
-        {
-          "name": "createOption",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "`(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself.",
+          "description": "Called with the text of a created option, which is then picked. Not called with `readTyped`, which decides what a typed text becomes.",
           "deprecated": null
         },
         {
@@ -17664,7 +17655,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message that says how to fix it. For a single value people type as an answer, such as a time. Enter and leaving the field then pick what the text means instead of the first row containing it. A row picked, or reached with the arrow keys, still wins. A value that is not in `options` is the parent's to add. Takes the place of `createOption`.",
+          "description": "`(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message that says how to fix it. For a single value people type as an answer, such as a time. Enter and leaving the field then pick what the text means instead of the first row containing it. A row picked, or reached with the arrow keys, still wins. A value that is not in `options` is the parent's to add, and `onCreate` is not called. Ignored with `multiple`.",
           "deprecated": null
         },
         {

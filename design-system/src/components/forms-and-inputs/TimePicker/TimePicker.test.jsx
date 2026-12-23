@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import React, { useState } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { describe, it, expect, vi } from 'vitest';
@@ -187,6 +188,69 @@ describe('TimePicker keyboard and typing', () => {
         await user.click(field);
         await user.keyboard('99:99{Enter}{Enter}{Enter}{Enter}');
         expect(onValueChange).not.toHaveBeenCalled();
+        expect(field).toHaveValue('99:99');
+        expect(field).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    /** The page holds `open` itself, as an app that must know when the list shows does. */
+    let pageSetsOpen;
+    const Controlled = (props) => {
+        const [open, setOpen] = useState(false);
+        pageSetsOpen = (next) => act(() => setOpen(next));
+        return <TimePicker aria-label="Time" value="14:30" {...props} open={open} onOpenChange={setOpen} />;
+    };
+    const Uncontrolled = (props) => <TimePicker aria-label="Time" value="14:30" {...props} />;
+
+    describe.each([['uncontrolled', Uncontrolled], ['controlled', Controlled]])('with %s open', (_name, Subject) => {
+        it.each([
+            ['Arrow Down', (user) => user.keyboard('{ArrowDown}')],
+            ['Enter', (user) => user.keyboard('{Enter}')],
+            ['a press', (user, field) => user.click(field)],
+        ])('refused, reopened by %s, Escape brings back the saved time', async (_how, reopen) => {
+            const user = userEvent.setup();
+            const onValueChange = vi.fn();
+            render(<Subject onValueChange={onValueChange} />);
+            const field = screen.getByRole('combobox', { name: 'Time' });
+            await user.click(field);
+            await user.keyboard('99:99{Enter}');
+            expect(field).toHaveValue('99:99');
+            expect(field).toHaveAttribute('aria-invalid', 'true');
+            expect(field).toHaveAttribute('aria-expanded', 'false');
+            await reopen(user, field);
+            expect(field).toHaveAttribute('aria-expanded', 'true');
+            await user.keyboard('{Escape}');
+            expect(field).toHaveAttribute('aria-expanded', 'false');
+            expect(field).toHaveValue('2:30 PM');
+            expect(field).not.toHaveAttribute('aria-invalid');
+            expect(onValueChange).not.toHaveBeenCalled();
+        });
+
+        it('a refused Create row keeps the text, and picking the saved time again clears it', async () => {
+            const user = userEvent.setup();
+            render(<Subject />);
+            const field = screen.getByRole('combobox', { name: 'Time' });
+            await user.click(field);
+            await user.keyboard('99:99');
+            await user.click(screen.getByRole('option', { name: /99:99/ }));
+            expect(field).toHaveValue('99:99');
+            expect(field).toHaveAttribute('aria-invalid', 'true');
+            await user.click(field);
+            await user.click(screen.getByRole('option', { name: '2:30 PM' }));
+            expect(field).toHaveValue('2:30 PM');
+            expect(field).not.toHaveAttribute('aria-invalid');
+        });
+    });
+
+    it('a list the page opens and closes itself keeps a refused text', async () => {
+        const user = userEvent.setup();
+        render(<Controlled />);
+        const field = screen.getByRole('combobox', { name: 'Time' });
+        await user.click(field);
+        await user.keyboard('99:99{Enter}');
+        pageSetsOpen(true);
+        expect(field).toHaveAttribute('aria-expanded', 'true');
+        pageSetsOpen(false);
+        expect(field).toHaveAttribute('aria-expanded', 'false');
         expect(field).toHaveValue('99:99');
         expect(field).toHaveAttribute('aria-invalid', 'true');
     });

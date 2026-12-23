@@ -73,8 +73,7 @@ const Select = ({
     isSearchable = true,
     isCreatable = false,
     onCreate,
-    createOption,
-    readTyped,
+    readTyped: readTypedProp,
     open: openProp,
     defaultOpen = false,
     onOpenChange,
@@ -110,6 +109,8 @@ const Select = ({
     ...props
 }) => {
     const multi = multiple;
+    // One text means one value; with several, typing stays a search.
+    const readTyped = multi ? undefined : readTypedProp;
     // A required single pick cannot be emptied; multi and optional fields can.
     const canClear = clearable ?? (multi || !required);
     const fieldId = useFieldId(id);
@@ -238,7 +239,6 @@ const Select = ({
             details.cancel();
             return;
         }
-        if (next) refusing.current = false;
         layer.onOpenChange(next, details);
     };
 
@@ -280,7 +280,6 @@ const Select = ({
         // Only typing is the user's text; every other reason is ui-sdk putting the value's text back.
         if (details.reason === 'input-change') {
             movedTo.current = null;
-            refusing.current = false;
             setRefusal(null);
             // Picks shown as text come back once the typed word is gone.
             setTyped(text || !picksAsText ? text : null);
@@ -292,16 +291,16 @@ const Select = ({
         setComposing(Boolean(details.composing));
     };
 
-    /** Picks what `text` means, or keeps it in the field and says why not. */
+    /** Picks what `text` means and returns true, or keeps it in the field and says why not. */
     const takeTyped = (text, event) => {
         const answer = readTyped(text);
         if (answer.error) {
-            refusing.current = true;
             setRefusal(answer.error);
-            return;
+            return false;
         }
         endTyping();
         if (answer.value !== current) because('input-change', () => choose(answer.value), event);
+        return true;
     };
 
     /** Enter on a closed list, or leaving the field: the row the arrow keys moved to, else the typed text. */
@@ -321,6 +320,9 @@ const Select = ({
         if (refusal && document.activeElement === controlRef.current) controlRef.current.select();
     }, [refusal]);
 
+    // The close that followed the refusal is over: the next one ends the text as any other does.
+    useEffect(() => { refusing.current = false; }, [refusal]);
+
     // A pick, or a value set from outside, answers a refused text.
     useEffect(() => {
         if (refusal) endTyping();
@@ -330,15 +332,12 @@ const Select = ({
 
     const create = (text) => {
         if (readTyped) {
-            takeTyped(text);
+            refusing.current = !takeTyped(text);
             return;
         }
         if (onCreate) onCreate(text);
-        // A host can turn the typed text into its own option, or refuse it with null.
-        const option = createOption ? createOption(text) : { value: text, label: text };
-        if (!option) return;
-        if (!source.optionFor(option.value)) source.addCreated(option);
-        because('item-press', () => choose(multi ? [...current, option.value] : option.value));
+        if (!source.optionFor(text)) source.addCreated({ value: text, label: text });
+        because('item-press', () => choose(multi ? [...current, text] : text));
     };
 
     // A Tag's × leaves the page with its Tag, so focus goes to the field, and the removal is
@@ -780,16 +779,14 @@ Select.propTypes = {
     isSearchable: PropTypes.bool,
     /** Offers "Create *text*" when nothing matches exactly, ignoring case. Implies typing. */
     isCreatable: PropTypes.bool,
-    /** Called with the text of a created option, which is then picked. */
+    /** Called with the text of a created option, which is then picked. Not called with `readTyped`, which decides what a typed text becomes. */
     onCreate: PropTypes.func,
-    /** `(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself. */
-    createOption: PropTypes.func,
     /**
      * `(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message
      * that says how to fix it. For a single value people type as an answer, such as a time. Enter and
      * leaving the field then pick what the text means instead of the first row containing it. A row
      * picked, or reached with the arrow keys, still wins. A value that is not in `options` is the
-     * parent's to add. Takes the place of `createOption`.
+     * parent's to add, and `onCreate` is not called. Ignored with `multiple`.
      */
     readTyped: PropTypes.func,
     /**
