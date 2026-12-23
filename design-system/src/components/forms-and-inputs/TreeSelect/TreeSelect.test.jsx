@@ -345,3 +345,23 @@ describe('TreeSelect, invalid icon', () => {
         expect(icons[0].closest('.plus-field__trailing')).not.toBeNull();
     });
 });
+
+describe('TreeSelect popup, to an agent', () => {
+    const options = [
+        { value: 'middle', label: 'Middle schools', children: [{ value: 'lincoln', label: 'Lincoln Middle' }] },
+        { value: 'high', label: 'High schools' },
+    ];
+
+    it.each([
+        ['a visible label', { label: 'School' }],
+        ['an aria-label', { 'aria-label': 'School' }],
+    ])('goes by the field name with %s, and stays a surface with no role', async (_, naming) => {
+        const user = userEvent.setup();
+        const agent = createAgent();
+        render(<TreeSelect options={options} {...naming} />);
+        await user.click(screen.getByRole('combobox', { name: 'School' }));
+        await screen.findByRole('tree');
+        await waitFor(() => expect(agent.snapshot().find((entry) => entry.component === 'popover')?.label).toBe('School'));
+        expect(screen.queryByRole('dialog')).toBeNull();
+    });
+});
