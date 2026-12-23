@@ -373,6 +373,33 @@ describe('FileUpload agent name', () => {
         await waitFor(() => expect(entry(agent)?.label).toBe('Zoom recording'));
     });
 
+    it('follows a heading that changes, or that comes later', async () => {
+        const agent = createAgent();
+        const Field = ({ heading }) => (
+            <>
+                {heading && <h2 id="recording-title">{heading}</h2>}
+                <FileUpload aria-labelledby="recording-title" />
+            </>
+        );
+        const { rerender } = render(<Field />);
+        expect(entry(agent)?.label).toBe('File upload');
+        rerender(<Field heading="Zoom recording" />);
+        await waitFor(() => expect(entry(agent)?.label).toBe('Zoom recording'));
+        rerender(<Field heading="Class recording" />);
+        await waitFor(() => expect(entry(agent)?.label).toBe('Class recording'));
+    });
+
+    it.each([
+        ['aria-labelledby over a label', { label: 'Roster', 'aria-labelledby': 'head' }, 'Head'],
+        ['an aria-label over a label', { label: 'Roster', 'aria-label': 'Class list' }, 'Class list'],
+        ['a label that is not plain text', { label: <b>Roster</b>, required: true, labelMarker: 'required' }, 'Roster'],
+    ])('goes by the name a person hears: %s', async (_, props, name) => {
+        const agent = createAgent();
+        render(<><h2 id="head">Head</h2><FileUpload {...props} /></>);
+        expect(screen.getByRole('button', { name: new RegExp(`^${name}`) })).toBeInTheDocument();
+        await waitFor(() => expect(entry(agent)?.label).toBe(name));
+    });
+
     it('falls back to the name its drop area already uses', () => {
         const agent = createAgent();
         render(<FileUpload />);

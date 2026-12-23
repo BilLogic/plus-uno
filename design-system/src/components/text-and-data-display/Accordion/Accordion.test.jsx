@@ -226,6 +226,11 @@ describe('Accordion name', () => {
         expect(entry(agent).label).toBe('Session sections');
     });
 
+    it('is a named group with an aria-label too', () => {
+        render(<Accordion items={items} aria-label="Session sections" />);
+        expect(screen.getByRole('group', { name: 'Session sections' })).toBeInTheDocument();
+    });
+
     it('takes the name of the heading above it', () => {
         const agent = createAgent();
         render(

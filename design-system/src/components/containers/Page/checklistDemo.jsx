@@ -296,6 +296,7 @@ export const CompactChecklist = ({
     const allDone = totalCount > 0 && doneCount === totalCount;
     const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
     const nextStep = ordered.find((step) => !step.done);
+    const titleText = <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>{title}</span>;
 
     return (
         <Card gap="sm" onClick={onOpen} data-checklist-compact="">
@@ -309,7 +310,7 @@ export const CompactChecklist = ({
                     }}
                 >
                     {/* The card opens the checklist on a click, so an agent lists it by its title. */}
-                    <AgentLabel render={<span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>{title}</span>} />
+                    {onOpen ? <AgentLabel render={titleText} /> : titleText}
                     <span
                         className="body-sm"
                         style={{

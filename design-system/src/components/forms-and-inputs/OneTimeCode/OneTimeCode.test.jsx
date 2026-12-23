@@ -264,9 +264,10 @@ describe('OneTimeCode', () => {
         expect(screen.getByRole('textbox', { name: 'Verification code' })).toBeInTheDocument();
     });
 
-    it('lists its agent layer by its aria-label when it has no visible label', () => {
+    it.each([['no visible label', undefined], ['a visible label too', 'Code']])('lists its agent layer by its aria-label, which names the input, with %s', (_, label) => {
         const agent = createAgent();
-        render(<OneTimeCode aria-label="Verification code" />);
+        render(<OneTimeCode label={label} aria-label="Verification code" />);
+        expect(screen.getByRole('textbox', { name: 'Verification code' })).toBeInTheDocument();
         expect(agent.snapshot().find((entry) => entry.component === 'one-time-code')?.label).toBe('Verification code');
     });
 

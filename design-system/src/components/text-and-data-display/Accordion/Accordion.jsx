@@ -45,7 +45,7 @@ const Accordion = ({
     ...props
 }) => {
     // Named, the items are one group for a person and an agent alike; unnamed, a plain box.
-    const named = Boolean(label || props['aria-labelledby']);
+    const named = Boolean(label || props['aria-label'] || props['aria-labelledby']);
     const accordionClasses = [
         'plus-accordion',
         // `flush` is the grouped look with the outer box dropped.

@@ -103,15 +103,19 @@ const FileUpload = ({
     // What names the field: the caller's own reference, else the caller's words, else the visible label.
     const namedBy = labelledBy ?? (label && !ariaLabel ? labelId : undefined);
     const actionId = `${fieldId}-action`;
-    // The words a caller's `aria-labelledby` points to, read once they are on the page, so an agent lists the field by them too.
-    const [referencedName, setReferencedName] = useState(null);
+    // Words that are only on the page: what a caller's `aria-labelledby` points to, or a label that is not plain text.
+    // Read after every render, so an agent follows a heading that changes with it.
+    const labelWordsId = `${labelId}-words`;
+    const [wordsOnPage, setWordsOnPage] = useState(null);
     useLayoutEffect(() => {
-        const words = (labelledBy ?? '').split(/\s+/).filter(Boolean)
+        const words = (labelledBy ?? labelWordsId).split(/\s+/).filter(Boolean)
             .map((ref) => document.getElementById(ref)?.textContent?.trim())
             .filter(Boolean)
             .join(' ');
-        setReferencedName(words || null);
-    }, [labelledBy]);
+        setWordsOnPage(words || null);
+    });
+    // The same order as `namedBy`, else the drop area's own name.
+    const agentName = (labelledBy && wordsOnPage) || ariaLabel || (typeof label === 'string' && label) || wordsOnPage || 'File upload';
     const action = allowFolders ? 'Choose files' : buttonText;
     const descriptionId = descriptionText ? `${fieldId}-description` : undefined;
     const requiredId = required ? `${fieldId}-required` : undefined;
@@ -254,8 +258,7 @@ const FileUpload = ({
         {
             name: 'file-upload',
             state: {
-                // The name the field already has: its label, its words or its reference, else the drop area's own name.
-                label: (typeof label === 'string' && label) || ariaLabel || referencedName || 'File upload',
+                label: agentName,
                 accept: types.length ? types.join(', ') : null,
                 required,
                 invalid: state === 'invalid',
@@ -305,7 +308,7 @@ const FileUpload = ({
                                 htmlFor={readOnly ? undefined : fieldId}
                                 className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}
                             >
-                                {label}<LabelMarker marker={labelMarker} required={required} />
+                                {typeof label === 'string' ? label : <span id={labelWordsId}>{label}</span>}<LabelMarker marker={labelMarker} required={required} />
                             </LabelPart>
                         )}
                         {batchStatus && (

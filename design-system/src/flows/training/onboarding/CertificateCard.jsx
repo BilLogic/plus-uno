@@ -16,6 +16,9 @@ import { LessonsTable, ModulesTable } from './OnboardingStepsTable.jsx';
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = [];
 
+/** The certificate's caption, and what the finished steps under it are called to a screen reader and an agent. */
+const CERTIFICATE = 'Certificate of onboarding';
+
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
 
 /**
@@ -31,7 +34,7 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
                     <Tile size={48} icon="award" color="teal" />
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1, minInlineSize: 0 }}>
                         <span style={{ font: 'var(--body-sm)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)' }}>
-                            Certificate of onboarding
+                            {CERTIFICATE}
                         </span>
                         <Heading size="xs">{certificate.name}</Heading>
                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
@@ -44,7 +47,7 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
         </Card>
         <Card>
             <Accordion
-                label={certificate.name}
+                label={CERTIFICATE}
                 flush
                 multiple
                 items={[

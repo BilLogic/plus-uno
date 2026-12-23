@@ -109,8 +109,8 @@ const OneTimeCode = ({
             }}
             {...toneProps(tone).control}
         >
-            {/* With no visible label, an agent lists the code by the `aria-label`, in a hidden copy. */}
-            {!label && field && <AgentLabel render={<span hidden>{field}</span>} />}
+            {/* An `aria-label` names the input over the visible label, so an agent lists the code by it too, in a hidden copy. */}
+            {props['aria-label'] && <AgentLabel render={<span hidden>{props['aria-label']}</span>} />}
             {groups.map((slots, groupIndex) => (
                 <React.Fragment key={groupIndex}>
                     {groupIndex > 0 && (
@@ -157,7 +157,7 @@ const OneTimeCode = ({
                 name={typeof label === 'string' ? label : undefined}
                 hidden={isLabelHidden}
             >
-                {label && <AgentLabel render={<span>{label}</span>} />}
+                {label && (props['aria-label'] ? label : <AgentLabel render={<span>{label}</span>} />)}
             </FieldLabel>
             <div className="plus-one-time-code__row">
                 {boxes}

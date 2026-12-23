@@ -720,7 +720,7 @@ const StudentModal = ({
             >
                 {hasTips ? (
                     <Accordion
-                        label={TIPS}
+                        label={ordered.length > 1 ? TIPS : undefined}
                         multiple
                         defaultValue={initialOpenTips}
                         items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}

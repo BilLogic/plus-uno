@@ -122,9 +122,10 @@ as a card. On the bare page, keep the default separated look.
   `aria-disabled="true"` so people can discover the item, and a press never
   opens it, so the reason can't go in its body. Say why in the `summary` or in
   text beside the item.
-- **Name an accordion for assistive technology.** Pass `aria-label` or
-  `aria-labelledby` on `Accordion` when a section heading does not already
-  name it.
+- **Name an accordion that holds more than one item.** Pass `label`, and it
+  becomes a named group, so a screen reader and an agent hear one name for its
+  items. Where a heading sits right above, pass `aria-labelledby` with the
+  heading's id instead.
 - **Focus stays on the header after a toggle.** Opening an item does not move
   focus into the body and does not scroll it into view, so the user keeps their
   place.
