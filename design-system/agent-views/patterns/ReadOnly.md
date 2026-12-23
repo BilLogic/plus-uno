@@ -67,14 +67,6 @@ Use Read-only for a value someone could change but this person cannot right now:
 - Disabled: use for a prerequisite fixable on this screen.
 - Forms: use for the form the read-only field sits in.
 - Overflow: use for everything else that may clip.
-- `TextField`: use for a single-line value that must stay readable.
-- `TextArea`: use for a multi-line value that must stay readable.
-- `Select`: use for a chosen option that must stay readable.
-- `DatePicker`: use for a date that must stay readable.
-- `TimePicker`: use for a time that must stay readable.
-- `Checkbox`: use for an on/off option that must stay readable.
-- `RadioGroup`: use for a picked choice that must stay readable.
-- `Switch`: use for a switch setting that must stay readable.
 
 ## Motion
 
@@ -90,7 +82,7 @@ Read-only reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-It can be reached, read, selected and copied. `readOnly` sets `aria-readonly` on the controls that carry the role; the text keeps its color and the fill goes neutral. There is no hover change and the cursor is an arrow.
+It can be reached, read, selected and copied. `readOnly` sets `aria-readonly` on the controls that carry the role; the text keeps its color and the fill goes neutral. There is no hover change and the cursor is an arrow. A field that turns read-only while someone is in it keeps focus.
 
 ### Drop the interactive cues. {#drop-the-interactive-cues}
 
@@ -111,7 +103,7 @@ Don't: A faded value with no reason: out of the tab order and hard to read.
 
 **Checked:** Review
 
-A `Select` wraps to show its full value; a `TextArea` grows with its text to 10 lines, then scrolls. For a longer value, set `rows` to show it all.
+A `Select` wraps to show its full value; a `TextArea` grows with its text to 10 lines, then scrolls. For a longer value, set `rows` to show it all. A form shown after it is sent holds every answer given, notes under "Other" included.
 
 ### Show never-editable content as plain text. {#show-never-editable-content-as-plain-text}
 

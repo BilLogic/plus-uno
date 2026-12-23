@@ -90,7 +90,7 @@ Don't: Two Panels open at once, the second covering the first.
 
 **Checked:** Review
 
-Picking the same row again closes it; Up and Down step through the rows.
+Picking the same row again closes it; Up and Down step through the rows. When the record goes, or someone else decides it, the Panel stays, says what happened and offers a way back.
 
 ### Show a footer only while editing. {#show-a-footer-only-while-editing}
 

@@ -8,7 +8,7 @@ Also asked as: callout, inline alert, warning box.
 
 **Import:** `import { SectionMessage } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`); Empty (`ds guide empty`); Errors (`ds guide errors`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
+**Governed by:** Disabled (`ds guide disabled`); Empty (`ds guide empty`); Errors (`ds guide errors`); Indicators (`ds guide indicators`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/messaging/SectionMessage/SectionMessage.jsx`
 
@@ -116,7 +116,7 @@ a message back when it genuinely changes, remount it with a new `key`.
 - **`title` renders as a real heading**, at `headingLevel` (default `h2`). It
   joins the page's outline, so pick the level that fits where it sits.
 - **The dismiss button is labeled `Dismiss message`**, rendered by the shared
-  `CloseButton` whose × is `aria-hidden`.
+  `CloseButton`. The message passes focus on as it goes; a page may choose where.
 - **Say the meaning in the words.** The leading icon is `aria-hidden` and there
   is no text prefix, so `appearance="danger"` on its own does not say "error"
   to a screen reader. The icon differs in shape per style, so danger and

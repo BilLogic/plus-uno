@@ -67,7 +67,7 @@ Rate one item as Helpful, Not helpful or Inaccurate, with an optional follow-up 
 
 <ComponentExample of={FeedbackRatingStories.Inaccurate} title="Inaccurate" description={<>Opens "What is inaccurate?". Send works with the field left empty.</>} />
 
-<ComponentExample of={FeedbackRatingStories.Controlled} title="Controlled" description={<>Pass <code>value</code> and the page owns the rating.</>} />
+<ComponentExample of={FeedbackRatingStories.Controlled} title="Controlled" description={<>Pass <code>value</code> and the page owns the rating. A rating passed in is one already sent, so nothing opens.</>} />
 
 </div>
 
@@ -218,9 +218,7 @@ A rating is complete without words. Send works with the field empty.
 
 ## Related
 
-- `AiFeedback`: use when a person rates a chat answer with thumbs.
 - `ToggleGroup`: use when a set of toggles is not a rating.
-- `TextArea`: use when a person writes a comment with no rating.
 
 </div>
 

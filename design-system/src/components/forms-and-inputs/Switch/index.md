@@ -89,9 +89,6 @@ The switch keeps its size, and the label is never clipped. See [Overflow](?path=
 
 ## Related
 
-- `Checkbox`: use when an option requires a form button press to apply.
-- `RadioGroup`: use when choosing one option from a short visible set.
-- `Select`: use when choosing one option from a longer list.
 - `Tooltip`: use when flipping a switch needs an explanation.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
@@ -101,7 +98,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 1. **Track.** A pill, 32 by 16 or 40 by 20. Off it is the neutral bold fill; on it is the selected bold fill.
 2. **Thumb.** An inverse circle inset 2 from the track. It slides to the end when the switch is on.
 3. **Label.** 14/20 text beside the track in a 24 row. It names the setting and stays the same in both states.
-4. **Spinner.** Optional, between the track and the label while a change is saved.
+4. **Spinner.** Optional, between the track and the label while a change is saved. With no label it sits before the track, so the track stays put.
 
 ### States
 
@@ -113,7 +110,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the track, for keyboard focus only. |
 | Disabled | `--ds-background-disabled` track, `--ds-icon-disabled` thumb, in both positions. Out of the tab order. |
 | Read-only | Full contrast, in the tab order, no hover, `aria-readonly`. Not changeable. |
-| Loading | A spinner sits between the track and the label; input is ignored. |
+| Loading | A spinner shows and the track stays where it was; input is ignored. |
 
 ### Tokens
 

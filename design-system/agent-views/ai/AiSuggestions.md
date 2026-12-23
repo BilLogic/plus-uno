@@ -98,7 +98,7 @@ One change on its own opens a question instead. So does an action that can't be 
 
 ## Visibility
 
-Who can see a note or a reflection is explained in an info tooltip on the field or the heading.
+Who can see a note or a reflection opens on a press, in an `InlineMessage` on the field or the heading, never in a banner that repeats on every item.
 
 ## Alternatives
 
@@ -198,9 +198,3 @@ Don't: A raw number, with no source to say whose it is.
 **Checked:** Review
 
 The AI picks from the catalog and gives a one-line reason. It never invents an intervention.
-
-### Explain who can see an item in an info tooltip, never in a banner. {#explain-who-can-see-an-item-in-an-info-tooltip-never-in-a-banner}
-
-**Checked:** Review
-
-A banner repeats on every suggestion and turns a queue into a wall of notices.

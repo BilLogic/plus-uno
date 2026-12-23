@@ -48,9 +48,7 @@ Don't: Asking for a reason after a positive rating.
 
 ## Related
 
-- `AiFeedback`: use when a person rates a chat answer with thumbs.
 - `ToggleGroup`: use when a set of toggles is not a rating.
-- `TextArea`: use when a person writes a comment with no rating.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 

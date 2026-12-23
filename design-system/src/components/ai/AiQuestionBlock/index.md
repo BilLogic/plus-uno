@@ -51,7 +51,7 @@ Don't: A failure dressed up as a question.
 
 ## Accessibility
 
-- **A named group.** The block is "AI question about {name}". It never takes focus.
+- **A named group.** The block is "AI question about {name}". It never takes focus from elsewhere. When a new question replaces the answer field, focus that was in it comes back to it.
 - **The work is announced.** A polite status line that stays mounted, outside the `aria-busy` card body, says what is being read, that the question is ready, or that there is none.
 - **The question reads as one sentence**, even while its words fade in.
 - **The question labels the answer field**, "(optional)" included. The answer is never required.
@@ -61,7 +61,6 @@ Don't: A failure dressed up as a question.
 
 - `AiSourceTrail`: use when you need the reading list on its own.
 - `AiIcon`: use when you need to mark something else as the AI's.
-- `TextArea`: use when the field has no AI question.
 - `EmptyState`: use when you need a quiet fallback elsewhere.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`

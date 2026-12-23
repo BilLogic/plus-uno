@@ -29,13 +29,13 @@ There is no Form component or container. A form is a `Fieldset` of fields inside
 
 - **Blocked submit in a Modal.** The Modal stays open, marks the field and says what to fix inline. Never a second dialog.
 
-- **Rejected by the server.** A danger SectionMessage at the top of the form, plus the field errors it names.
+- **Rejected by the server.** A danger SectionMessage at the top of the form, plus the field errors it names. It counts and links only the marks on the page.
 
-- **Sending.** After Save session is pressed the button swaps its label for a spinner in place and keeps its width. Only that button disables; Discard stays live.
+- **Sending.** After Save session is pressed the button swaps its label for a spinner in place and keeps its width. Discard takes no press until the save ends; Close still works.
 
 ## Leaving with edits
 
-- Type a name and press Discard. The same Modal asks first; Back returns without losing anything typed. A form with no edits leaves at once.
+- Type a name and press Discard, which would lose it: the same Modal asks first, and Back returns with everything typed. Close asks nothing and keeps the draft.
 
 ## Bound inputs
 
@@ -43,7 +43,7 @@ There is no Form component or container. A form is a `Fieldset` of fields inside
 
 ## Usage
 
-Use Forms when a page asks for input that is saved together: adding a student, logging a session, a reflection, profile settings. Ask only what is needed, group fields under a `Fieldset` legend of two or three words, keep one column except for pairs that belong together (first and last name, date and time), and reveal a conditional field under the answer that needs it rather than adding a separate one.
+Use Forms when a page asks for input that is saved together: adding a student, logging a session, a reflection, profile settings. Ask only what is needed, and reveal a conditional field under the answer that needs it.
 
 | The form… | Kind | Host |
 | --- | --- | --- |
@@ -77,8 +77,6 @@ Where the buttons sit and in which look is each host's footer, and Common action
 
 - Every input has a visible label. A group is a `fieldset` with a `legend`; its one error is announced once.
 - A field error is announced and sets `aria-invalid`; the submit moves focus to the first invalid field. A server message is announced when it appears.
-- A required field sets `aria-required` whether or not it carries a visible `"(required)"` marker; only the form's minority case is marked in the label text.
-- A sending button keeps its name and sets `aria-busy`; the secondary action stays reachable.
 - A dialog opens only from a person's action. Focus goes to its first control, which is Close, and stays trapped until it closes.
 
 ## Parts
@@ -86,16 +84,12 @@ Where the buttons sit and in which look is each host's footer, and Common action
 | Part | Component | Notes |
 | --- | --- | --- |
 | Fields | `Fieldset` | There is no Form component: a Fieldset groups the fields inside a host. |
-| Rejection at the top | `SectionMessage` | A danger message, announced when it appears. |
-| Choices | `RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker` | A control that cannot be wrong; pictured tiles for one big question per step. |
 | Settings rows | `SettingRow`, `Switch`, `Select`, `StatusTag`, `Flag` | Divided rows under section headings with no card per row; flipping a switch confirms via Flag. |
 | Hosts | Section, Panel, Modal, Frame | A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer. |
-| Confirm view | Modal | `type="confirm"`, with the title, body and footer swapped in place. |
 
 ## Related
 
 - Common actions: use for where the buttons sit and which look they take.
-- Modal, Panel, Frame: use for each host's layout and footer.
 - Loading: use for a form that is sending.
 - Disabled: use for a submit that cannot run yet.
 - Errors: use for where a failed save shows.
@@ -121,7 +115,7 @@ Forms reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-The error shows on the field, says what to fix, and goes away as soon as the value passes. Nothing is checked while typing. A warning accepts the value; a field is invalid only when the form cannot go on.
+The error shows on the field, says what to fix, and goes away as soon as the value passes. Nothing is checked while typing. Check what is required, the format and a value already in use, against the page's data. A warning accepts the value; a field is invalid only when the form cannot go on.
 
 ### Keep the submit button enabled and let it show what is missing. {#keep-the-submit-button-enabled-and-let-it-show-what-is-missing}
 
@@ -156,17 +150,29 @@ A caption stays after the person types and is read by a screen reader with the f
 Do: Help in the caption, where it stays after typing.
 Don't: Help only in a tooltip: gone on touch, gone after typing.
 
-### Ask before leaving with unsaved edits. {#ask-before-leaving-with-unsaved-edits}
+### Never lose what someone typed. {#never-lose-what-someone-typed}
 
-**Checked:** Automatic
+**Checked:** Review
 
-Close, Discard, Cancel (on a page form) and navigating away raise a confirm Modal: Back returns without losing anything typed; Discard is Danger. Its width: Modal. A form already in a Modal asks in the same Modal, which turns to `type="confirm"`, so two layers never become three. A form with no edits leaves at once. In a multi-step task, Back in the inner sidebar asks first if anything is unsaved.
+| The form is | On leaving |
+| --- | --- |
+| on a page | Cancel, Discard and navigating away ask first, in a confirm Modal: Back returns with everything typed, and Discard is Danger. With no edits it leaves at once. |
+| in steps | Save and exit, and Back in the inner sidebar, keep every answer. It opens again where the person left. |
+| in a Modal or a Panel | Close keeps the draft and asks nothing. The draft lasts until it is sent, cleared or the session ends. Discard loses it, so the same Modal turns to `type="confirm"` and asks first. |
+
+- Folding a section, changing step, view, filter or window width, and switching records keep the draft too. Hold it above whatever unmounts, under the record's id.
+- An answer that hides a field keeps what was in it, and Submit leaves it out.
+- A form fills from its record once. A save that lands, or a change made elsewhere, leaves the words alone, and words typed during a save keep the edit open.
+
+| Do | Don't |
+| --- | --- |
+| A tutor closes a student with a half-written report. Opened again, the report is as it was. | A stray press outside closes the pop-up, and the report is gone. |
 
 ### Prefer a bound input to a free one. {#prefer-a-bound-input-to-a-free-one}
 
 **Checked:** Review
 
-Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `Select`. A date: `DatePicker`. A number: min and max. A radio group starts unanswered and never falls back to its first option. A `Switch` applies at once, so anything that waits for Save is a `Checkbox`.
+Up to five choices: `RadioGroup` or checkboxes, visible at once. Six or more: `Select`. A date: `DatePicker`. A number: min and max. A radio group starts unanswered and never falls back to its first option. Only a single choice may move the form on by itself, and only when the person made it. A `Switch` applies at once, so anything that waits for Save is a `Checkbox`. One field takes the same control everywhere it appears. A step with one question shows it as a heading in every state, and the field keeps its label.
 
 ### Give the form a title from its host and a legend for each group. {#give-the-form-a-title-from-its-host-and-a-legend-for-each-group}
 
@@ -181,8 +187,6 @@ The form's title is the page, Panel or Modal heading, never a generic "Form". Gr
 A page that is one form holds that form and nothing else: its fields, its message and its actions, with no collection, card or second form beside them. There the page-level Section (`level="page"`) is the page header: its title is the form's title and the page's one h1, so the Page takes no `PageHeader`. The fields sit in a `Fieldset` with no second Section around them. A form among other content sits in an ordinary Section under the page's `PageHeader`. A Modal and a Panel hold theirs in the body.
 
 - A form inside the multi-step task keeps the task's `PageHeader`, whose title is the task's name and the h1, so it is not a page form.
-- A step of a form in steps belongs to the multi-step task, not to a page form.
-- A page form's breadcrumb sits in the Frame's header row, so it needs no `PageHeader`.
 - A record's edit form on its own page is a page form; the record's view page is not a form and keeps its `PageHeader`.
 - A settings page saved by one submit is a page form, its groups subsections or Fieldsets; one whose groups save separately is several forms, a `PageHeader` over an ordinary Section per group.
 - A destructive action among the form's own actions leaves it a page form; a record's Delete in its own group below the form makes the page more than one form, a `PageHeader` over the form and the danger group in ordinary Sections.

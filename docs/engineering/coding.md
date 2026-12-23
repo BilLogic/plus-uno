@@ -36,8 +36,7 @@ open that would take the action first, such as a menu that takes Escape
 before the surface around it. A node found before a surface finishes leaving
 may be gone from the document by the time the play acts on it, and a click on
 it does nothing: before reopening a menu, wait for the old menu's rows to
-leave. Tutor record's "Test: remove modal confirmation and dismissal" story
-shows the case.
+leave.
 
 In the unit suite, `findBy*` and `waitFor` wait up to the time set once in
 `design-system/vitest.setup.js`, story plays included. Pass a `timeout` only for
@@ -79,15 +78,11 @@ and any named export it chooses to carry alongside it); `design-system/src/compo
 is generated from the folder tree by `npm run generate:component-barrel`
 (`npm run check:component-barrel` in CI) — a source for regeneration, same as
 the generated token files. Every component folder in
-every group is re-exported one hop from its own folder: a chained re-export through a
-group barrel is a hop this generator does not take. `_internal/` sits outside
+every group is re-exported one hop from its own folder. `_internal/` sits outside
 the scan entirely, so the public barrel only ever surfaces a component that
-lives in a group folder. A flat file still converging toward this shape
-stays that way until its own family PR touches it, rather than as a side
-effect of a neighboring line (#1702); a bare PascalCase `Name.jsx` sitting
+lives in a group folder. A bare PascalCase `Name.jsx` sitting
 directly in a group (`Fieldset` in `forms-and-inputs` today) is read exactly
-like a folder's `index.js` would be, so the generator does not drop a real
-component on its way to this shape.
+like a folder's `index.js` would be.
 
 ## Imports
 
@@ -126,6 +121,8 @@ A component names a before or after slot by what the slot accepts, so the right 
 | `icon` | the single icon of an icon-led component | Icon button, Banner, Section message, Empty state, Tile, Modal, Rating |
 | `trailingMetric` | the count after a label | Tag, Status tag, Filter button |
 
+An empty slot draws nothing: no wrapper, margin or gap.
+
 `leadingVisual`, `trailingVisual` and a bare `leading` slot are retired; `npm run check:slot-names` fails on them.
 
 ## Prop names
@@ -137,9 +134,36 @@ A prop that does a job ui-sdk names takes ui-sdk's name and its arguments: `valu
 - `TextField` and `TextArea` take the native `onChange` beside `onValueChange(text, details)`, because they pass native input props through, as ui-sdk's `Input` and `Textarea` do.
 - A component with a second value says which part it is: `defaultPanelOpen`, `onSelectionChange`, `activeTab`.
 
+What a value means is the same in every field:
+
+- `null` is empty. Given `value`, a field shows it, focused or not, and typed text goes back to it when the page refuses the change. Given `defaultValue`, it returns to that on a form reset.
+- A field sets no state of its own before the page's change handler has run: ui-sdk calls `onValueChange` before React calls `onChange`, and a redraw in between puts the old text back and loses the letter. Its story types with no gap between keys.
+- An option is told apart by its `value`; two can share the same words. A `value` or `options` written inline is a new array on every draw, so compare contents.
+- `details.cancel()` works on every `onOpenChange`, controlled or not.
+
 An old name has no alias. A leftover is ignored or, for a DOM event name such as `onChange`, may receive the browser's event instead of the value, because `Select`, `TagInput` and `Range` hand unknown props to a DOM element. `npm run check:prop-names` fails on it and gives the new name, in components, stories, tests, prototypes, docs, skills and code kept as strings. It follows a spread to an object literal in the same file or imported from another, and a wrapper or a story's `args` to the component they are spread onto. Two things are out of its reach, so check them by hand: an object a function or a hook returns, and a wrapper imported from another file. Its rules are in `scripts/lib/prop-names.mjs` and `scripts/lib/renamed-prop-table.mjs`; a rename adds its row there.
 
 For the shared `ui-sdk` helpers (agent layer, bridge, floating layers and announcer), see `design-system/src/storybook-docs/tech-stack/UiSdk.mdx`.
+
+## Acting on something that changed or went
+
+What is on screen can be stale by the time someone presses it: the server, another person, an agent or a slow reply got there first.
+
+- **One home for each fact.** Every page and view reads it from there, and a newer record from the server wins over what this screen assumed.
+- **An id from the data.** Names repeat and positions move. An action passes the id of what is on show when it is pressed, and keeps the record it acted on, because the row may be gone afterwards. Drafts, errors, edit mode and statuses are kept under that id.
+- **Read live, then act.** An open Modal, Panel, menu or bulk bar follows its record. If the record changed or went, it says so and the action stops. A confirm checks again when answered.
+- **A late reply touches only the record it was sent for.** The last request wins.
+- **Undo restores everything** the action changed, and what later steps changed because of it.
+- **Nothing moves on by itself** while a layer is open or someone is typing.
+
+```js
+const sentFor = student.id;
+await saveReport(sentFor, report);
+if (openIdRef.current === sentFor) closePopup(); // Right: only if that student is still open
+closePopup();                                    // Wrong: shuts whoever is open now
+```
+
+Text being typed stays in its field's component and goes up after a pause, so one letter redraws one field.
 
 ## Token usage
 
@@ -148,18 +172,12 @@ Token legality, literal bans, motion rules and placement checks are enforced by 
 ## Playground
 
 - Each prototype lives at `prototypes/{project-name}/` (flat, no creator grouping)
-- Each has its own `vite.config.js` with `@` alias pointing to `../../design-system/src`
-- Creator info is metadata in the prototype's README or marketplace data, not the directory name
+- Creator info is metadata in the prototype's README or marketplace data
 - New prototypes register in the Notion marketplace DB (`skills/uno-publish/references/marketplace.md`)
-
-## Token workflow
-
-The token workflow lives in `docs/engineering/setup.md` § Token Workflow: sources, generators, and the code-owned color set.
 
 ## Git
 
 - **Commit prefixes**: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `style:`, `test:`
-- **Imperative mood**: "Add button component" not "Added button component"
 - **Branch naming**: `feat/description`, `fix/description`, `refactor/description`
 
 ## Docs pipeline
@@ -169,24 +187,18 @@ GitHub issue (spec, tickets) → implementation → a rule, an ADR, or nothing
 ```
 
 - **Specs and tickets** live in GitHub Issues; finished work lives in git history and closed issues.
-- **What a finished piece of work leaves behind** is one of three things, and `docs/knowledge/INDEX.md` § The disposition rule is the contract: a **rule** in the doc that already owns the subject (this file, `setup.md`, a `docs/connectors/*.md`, a design-system guideline), an **ADR** under `docs/adr/` when the call is hard to reverse, or **nothing** — git keeps the trail and most findings are worth less than the context they cost. A note staged under `docs/knowledge/` carries its `disposition:` in frontmatter from the moment it is written; `npm run check:knowledge-disposition` fails the build otherwise.
+- **What a finished piece of work leaves behind** is one of three things, and `docs/knowledge/INDEX.md` § The disposition rule is the contract: a **rule** in the doc that already owns the subject (this file, `setup.md`, a `docs/connectors/*.md`, a design-system guideline), an **ADR** under `docs/adr/` when the call is hard to reverse, or **nothing**: git keeps the trail.
 
 ## Renames
 
 A rename is finished when `npm run check:docs` passes, not when
 the first file is updated. Grep the old literal across `src/`, `*.json`,
 `AGENTS.md` and `docs/` in the same change, and count the surfaces before you
-start: the 2026-07 sweep found one renamed tool still named in the live system
-prompt, a constant whose old value survived in three doc surfaces, and a path
-rename that reached `AGENTS.md` and stopped there.
+start.
 
 Grep the old word as a value too, not only as text: a `kind`, a data key, an id
-prefix, a folder map or a filter. A filter on the old word fails silent. After the
-Templates layer became Containers, the llms index still keyed its folders on
-`template`, so every container was filed under exports; a docs page filter still
-asked for `templates-` ids and dropped the container pages; three generators
-still printed the old word. Keep a compatibility alternative only while stored
-data still carries the old value, and name that data where the alternative sits.
+prefix, a folder map or a filter. A filter on the old word fails silent. Keep a
+compatibility alternative only while stored data still carries the old value, and name that data where the alternative sits.
 Grep it as a folder name as well: a docs move that leaves code in place keeps the
 old category in source paths, the generated group index and every fact that cites
 the path, so either move the folder in the same change or list it as a follow-up.
@@ -197,23 +209,13 @@ The target is that every use of a retired name is replaced in the same change.
 The retirement list (`design-system/agent-views/_inventions.json`, read through
 `scripts/lib/retirement.mjs`) then only stops the name from coming back: the
 row you add is what every check reads, and each one fails on a use outside the
-list's allowed places. Adding the row is the last step of the sweep.
-
-A rename too big for one PR is split by folder (stories, docs, components) and
-finished as one batch: every PR of the batch lands before the row does, and
-`main` holds each name fully replaced at every merge. The gap-token sweep went this
-way, one folder per PR, all merged together. A new row that fails on `main`
-shows a sweep still unfinished.
+list's allowed places. Adding the row is the last step of the sweep; split a big
+one by folder and merge those pull requests together.
 
 ## Known gotchas
 
 | Gotcha | What Happens | Fix |
 |--------|-------------|-----|
-| Prototype vite configs need own aliases | `@` doesn't resolve in prototypes without config | Add `@: path.resolve(...)` to each prototype's vite.config.js |
-| Token generation must follow sync | Generated files overwrite manual edits | Always run sync first, then generate |
-| `design-system/src/components/index.js` is the barrel | New components not exported = import fails | Add to barrel export when creating new components |
-| Storybook uses autodocs | Missing JSDoc = empty docs page | Add JSDoc to component exports |
-| Raw HTML in marketplace pages | Breaks DS consistency | Use DS components: Button, TextField, StatusTag, Card, Select |
 | Nested Router providers | `MemoryRouter` inside `BrowserRouter` renders an empty root in React 19, with a silent console | One Router provider per tree — a shell mounted under another app takes its route from props |
 | A shell mounted under `<Route path="/x/*">` | Descendant `<Routes>` sees only the remainder after the prefix, so every path collapses to `/` and the index route always wins | Declare the named shell paths (`/monthly-reports/*`, `/admin/*`) above `/:prototypeId/*` — v6 ranks static segments first — and pass the shell a `contentKey` prop so it knows what to render at `index` |
 | `Failed to import test file` naming a setup file, with a `SyntaxError` that is not a real syntax error | A dependency discovered mid-run forced a Vite re-optimize and the page reloaded through the setup import. Look for `Vite unexpectedly reloaded a test` in the same run | Add the dependency to `optimizeDeps.include` on the `storybook` test project in `vite.config.js` — that is the one field the browser server reads. ui-sdk modules are on it already: the config reads them from the source, and `npm run check:ui-sdk-modules` holds it to that. `design-system/tests/storybook-vitest-project.test.js` holds the assertions |

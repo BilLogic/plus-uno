@@ -93,7 +93,7 @@ Don't: Five controls in no order, the Primary first, a second labeled button and
 
 **Checked:** Automatic
 
-The part-ticked select-all, the count of selected rows, then the actions, all at the start. The checkboxes clear the selection, so the bar carries no Cancel. Selected rows take the selected fill and the header rows stay put. Only the Dynamic table selects rows.
+The part-ticked select-all, the count of selected rows, then the actions, all at the start. The checkboxes clear the selection, so the bar carries no Cancel. Only rows still in the table count as selected. Selected rows take the selected fill and the header rows stay put. Only the Dynamic table selects rows.
 
 ### Drop the Filter icon while a filter side shows. {#drop-the-filter-icon-while-a-filter-side-shows}
 
@@ -150,7 +150,7 @@ Don't: Two tables share one Section and one header; search and filters no longer
 
 - The title is a heading whose level follows nesting: h2 for a Section, h3 for a subsection. With a custom header the title stays in the page, hidden from sight.
 - The pill views are a tablist; the selected tab says which rows the body shows. Views swap in place.
-- Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A trigger's selected state is announced as pressed.
+- Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A filter that is on is heard in its name.
 - The table announces a selection politely, "2 selected", and the bulk bar's actions follow the select-all checkbox in the tab order.
 - The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button.
 

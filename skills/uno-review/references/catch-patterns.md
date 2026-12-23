@@ -27,7 +27,7 @@ One checker owns every escape (ADR-039): unknown components, deep imports, unkno
 grep -rn '\.map(' --include="*.jsx" -A 3 <dir> | grep -B 1 '<' | grep -v 'key='
 ```
 
-Every element returned from `.map()` needs a unique `key`.
+Every element returned from `.map()` needs a unique `key`: the record's own id. The grep finds a missing key only, so read the ones there are for a name, a position or a mix (`docs/engineering/coding.md` § Acting on something that changed or went).
 
 ## Disabled states and slot names
 
