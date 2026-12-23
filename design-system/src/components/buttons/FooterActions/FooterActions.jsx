@@ -38,7 +38,8 @@ const trackListFor = (count, { hasLeading }) => {
  * multi-step task passes `spacing="default"` (32). A leading action hugs the left edge without taking a
  * filled track and is always drawn as a link (`link`, or `danger-link` for a
  * destructive one), and containers up to 400 wide split a single
- * action across the full width via `@container (max-width: 400px)`.
+ * action across the full width via `@container (max-width: 400px)`. Two actions
+ * stack at full width when either label needs more than its half.
  */
 export const FooterActions = ({
     leadingAction,
