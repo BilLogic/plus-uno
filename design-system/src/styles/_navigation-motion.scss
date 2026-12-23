@@ -70,10 +70,15 @@
     min-height: 0;
 }
 
+// Clips only while a view slides past the edge. At rest it clips nothing, so a
+// field as wide as the view keeps its whole focus ring.
 [data-slide-views] {
     position: relative;
-    overflow: hidden;
     min-width: 0;
+
+    &[data-view-phase='sliding'] {
+        overflow: clip;
+    }
 }
 
 [data-view-role='previous'] {
