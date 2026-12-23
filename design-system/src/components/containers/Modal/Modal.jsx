@@ -81,7 +81,9 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
         const last = answered.current;
         answered.current = null;
         if (!last) return;
-        last.step.returnFocus?.focus?.();
+        // A person who went to a Flag meanwhile stays there.
+        const at = document.activeElement;
+        if (at === document.body || panelRef.current?.contains(at)) last.step.returnFocus?.focus?.();
         last.step.onAnswer(last.isAllowed);
     }, [step, panelRef]);
 

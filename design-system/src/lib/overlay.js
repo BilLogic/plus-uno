@@ -140,7 +140,21 @@ export function useHeldOpen(open, { owner, surface, inline = false } = {}) {
     useLayoutEffect(() => {
         if (!shown || !surface) return undefined;
         // At once, not on the next render: the answer gives focus back to a control that may be in here.
-        const update = () => { surface.style.visibility = isHidden.current() ? 'hidden' : ''; };
+        let focused = null;
+        let panel = null;
+        const update = () => {
+            const at = document.activeElement;
+            if (!isHidden.current()) {
+                // Focus goes back where it was in here, after the question has given it back, unless the person went elsewhere.
+                const was = focused;
+                if (was && (at === document.body || panel.contains(at))) queueMicrotask(() => was.focus({ preventScroll: true }));
+                focused = null;
+            } else if (!surface.hasAttribute('data-waits')) {
+                focused = surface.contains(at) ? at : null;
+                panel = question.panel;
+            }
+            surface.toggleAttribute('data-waits', isHidden.current());
+        };
         update();
         return onQuestion(update);
     }, [shown, surface]);
@@ -677,7 +691,7 @@ export function useLayer({
     const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;
-        const entry = { owner: fromNode, surface: surfaceNode, takesFocus, isHidden: () => surfaceNode?.style.visibility === 'hidden', close: (details) => close.current(false, details) };
+        const entry = { owner: fromNode, surface: surfaceNode, takesFocus, isHidden: () => surfaceNode?.hasAttribute('data-waits'), close: (details) => close.current(false, details) };
         openDismissibleLayers.add(entry);
         return () => { openDismissibleLayers.delete(entry); };
     }, [open, dismissible, fromNode, surfaceNode, takesFocus]);

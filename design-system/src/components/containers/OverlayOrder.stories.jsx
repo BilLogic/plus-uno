@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { askPerson, Button, ButtonItem, DatePicker, DropdownMenu, Flag, FlagGroup, Modal, PanelContainer, PanelBody, PanelOverlay, Popup, Select, Spotlight, Tooltip } from '@/components';
+import { askPerson, Button, ButtonItem, DatePicker, DropdownMenu, Flag, FlagGroup, Modal, PanelContainer, PanelBody, PanelOverlay, Popup, Select, Spotlight, SpotlightAction, Tooltip } from '@/components';
 import { inTestRunner, pressAt, pressKey } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -72,6 +72,7 @@ const Controls = () => (
     </div>
 );
 
+const tippedAction = <Tooltip text="Hides this" delayShow={0}><SpotlightAction>Got it</SpotlightAction></Tooltip>;
 const tippedButton = <Tooltip text="Hides this" delayShow={0}><Button>Got it</Button></Tooltip>;
 
 let set;
@@ -98,11 +99,11 @@ const Screen = () => {
                 onOpenChange={change('Spotlight')}
                 target={target}
                 headline="Your sessions"
-                primaryAction={tippedButton}
+                primaryAction={tippedAction}
             >
                 They are listed here.
             </Spotlight>
-            <Spotlight open={Boolean(open['pinned Spotlight'])} dismissible={false} target={target} headline="Start here" className="overlay-order-pinned" primaryAction={tippedButton}>
+            <Spotlight open={Boolean(open['pinned Spotlight'])} dismissible={false} target={target} headline="Start here" className="overlay-order-pinned" primaryAction={tippedAction}>
                 Pick a session.
             </Spotlight>
             <FlagGroup>

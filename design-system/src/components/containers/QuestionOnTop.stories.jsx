@@ -30,7 +30,8 @@ const SURFACES = {
 };
 
 const SITES = ['Allen', 'Baker', 'Carver', 'Garfield', 'Lincoln', 'Madison', 'Roosevelt', 'Taft', 'Wilson'];
-const tall = <div style={{ width: '280px', height: '260px' }}>New here</div>;
+// Visible on its own account, as ColorPicker's check mark is: hiding the popup hides it too.
+const tall = <div style={{ width: '280px', height: '260px', visibility: 'visible' }}>New here</div>;
 const long = 'Sessions you lead, and the ones you cover for someone else, are listed here with the newest first. '.repeat(6);
 
 let set;
@@ -250,6 +251,67 @@ export const AnActionInAPopupRuns = {
                 }
             } finally { agent.destroy?.(); }
         });
+    },
+};
+
+const MenuInAModal = () => {
+    const [isFlagged, setFlagged] = useState(false);
+    useEffect(() => { set = (name, next) => setFlagged(Boolean(name && next)); }, []);
+    return (
+        <>
+            <Modal open width="4-col" title="Edit session" className="question-modal">
+                <DropdownMenu trigger={<Button>Menu</Button>}>
+                    <ButtonItem>Copy link</ButtonItem>
+                    <ButtonItem>Edit session</ButtonItem>
+                    <ButtonItem onClick={() => { ran += 1; }} data-agent-confirm="Removes Ben Carter from PLUS">Remove tutor</ButtonItem>
+                </DropdownMenu>
+            </Modal>
+            <FlagGroup>{isFlagged && <Flag title="Notes saved" autohide={false}>Saved a moment ago.</Flag>}</FlagGroup>
+        </>
+    );
+};
+export const AMenuComesBackAsItWas = {
+    render: () => <MenuInAModal />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        answers = [];
+        ran = 0;
+        const item = (name) => within(surfaceOf('menu')).getByRole('menuitem', { name });
+        await shows('Modal', 'menu');
+        const openMenu = async () => {
+            if (!surfaceOf('menu')) await userEvent.click(within(surfaceOf('Modal')).getByRole('button', { name: 'Menu' }));
+            await shows('menu', 'menu');
+            item('Edit session').focus();
+        };
+        await openMenu();
+        await ask('menu');
+        await answerWith('Escape', 'menu');
+        await shows('menu', 'menu');
+        await waitFor(() => expect(document.activeElement, 'focus is back on the item').toBe(item('Edit session')));
+        await pressKey('ArrowDown');
+        await waitFor(() => expect(document.activeElement, 'the arrow keys work').toBe(item('Remove tutor')));
+
+        // Unless the person went to a Flag.
+        await ask('menu');
+        set('Flag', true);
+        await shows('Flag', 'menu');
+        const dismiss = within(surfaceOf('Flag')).getByRole('button', { name: 'Dismiss flag' });
+        dismiss.focus();
+        asking.forEach((abort) => abort.abort());
+        await shows('menu', 'menu');
+        await settled();
+        expect(document.activeElement, 'focus stays on the Flag').toBe(dismiss);
+
+        // A pick closes it, an agent's as a person's.
+        const agent = createAgent({ allow: (step, { signal }) => askPerson(step, signal) });
+        await openMenu();
+        const result = agent.act({ steps: [{ ref: 'Menu', action: 'choose', args: ['Remove tutor'] }] });
+        await shows('question', 'menu');
+        button('Allow').focus();
+        await pressKey('Enter');
+        expect(await result, 'the agent is told').toMatchObject({ ok: true });
+        expect(ran, 'it ran once').toBe(1);
+        await waitFor(() => expect(surfaceOf('menu'), 'the menu closed').toBeUndefined());
     },
 };
 

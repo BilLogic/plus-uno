@@ -28,6 +28,13 @@
     }
 }
 
+// Open while an agent's question is up (`useHeldOpen`): out of sight and reach, with everything in it,
+// even a part that sets its own `visibility`.
+[data-waits],
+[data-waits] * {
+    visibility: hidden !important;
+}
+
 .plus-modal-blanket-inline {
     position: relative;
     inset: auto;
