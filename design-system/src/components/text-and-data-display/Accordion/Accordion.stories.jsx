@@ -1,10 +1,11 @@
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React from 'react';
-import { Avatar, Button, Icon } from '@/components';
+import { Avatar, Button, Icon, TextField } from '@/components';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Accordion from './Accordion';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
+import { expectKeepsTypedWords } from '../../_internal/keepsTypedWords.play';
 import { probe, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
@@ -462,8 +463,8 @@ const expansionPlay = async ({ canvasElement }, reduced = false) => {
     if (reduced) await expect(panel.style.height).toBe('auto');
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await expect(detail.isConnected).toBe(true);
-    await waitFor(() => expect(detail.isConnected).toBe(false));
+    await waitFor(() => expect(panel, 'closed, it takes no room').not.toBeVisible());
+    await expect(detail.isConnected, 'and its contents stay').toBe(true);
 };
 export const MotionOpenClose = {
     render: () => <Accordion items={[{ value: 'notes', header: 'Session notes', body: 'Notes from the session' }]} />,
@@ -473,6 +474,12 @@ export const MotionReduced = {
     ...MotionOpenClose,
     decorators: [withReducedMotion],
     play: (context) => expansionPlay(context, true),
+};
+
+/** Closing a section keeps what was typed in it, by mouse, keyboard and touch. */
+export const KeepsTypedWords = {
+    render: () => <Accordion items={[{ value: 'notes', header: 'Session notes', body: <TextField label="Anything else?" labelMarker="optional" /> }]} />,
+    play: ({ canvasElement }) => expectKeepsTypedWords(canvasElement, { trigger: 'Session notes', field: /Anything else\?/ }),
 };
 
 /* --------------------------------------------------- separated + summary */

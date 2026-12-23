@@ -29,7 +29,8 @@ const RATINGS = {
  * buttons, marked optional, with a primary Send: "What would have helped?" or
  * "What is inaccurate?" Focus moves into it. Send reports the comment (empty if
  * left blank), closes the follow-up and hands focus back to the chosen button.
- * Helpful asks nothing.
+ * Helpful asks nothing. The comment stays through a change of rating until it
+ * is sent: the new question opens with the same words and focus in the field.
  *
  * `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on
  * Send. Pass `value` to control the rating, or let the component hold it.
@@ -42,25 +43,31 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
     const [comment, setComment] = useState('');
     const rootRef = useRef(null);
     const returnFocus = useRef(null);
+    const pressed = useRef(null);
     const asking = Boolean(RATINGS[rating]?.ask) && !sent;
 
-    // The follow-up takes focus when it opens; the chosen button gets it back when it closes on Send.
+    // The follow-up takes focus when a press opens it or changes its question, never when a saved rating arrives; the chosen button gets it back when it closes on Send.
     useEffect(() => {
+        const wasPressed = pressed.current === rating;
+        pressed.current = null;
         if (asking) {
-            rootRef.current?.querySelector('textarea')?.focus();
+            // The page may take a moment to answer a press; by then the person can be typing elsewhere.
+            const active = document.activeElement;
+            const isStillHere = !active || active === document.body || rootRef.current?.contains(active);
+            if (wasPressed && isStillHere) rootRef.current?.querySelector('textarea')?.focus();
         } else if (returnFocus.current) {
             const name = returnFocus.current;
             returnFocus.current = null;
             [...rootRef.current.querySelectorAll('button')].find((b) => b.textContent.trim() === name)?.focus();
         }
-    }, [asking]);
+    }, [asking, rating]);
 
     const rate = (chosen) => {
         // An agent sets the group's value by name, so a name that is not a rating can arrive here.
         if (chosen !== null && !RATINGS[chosen]) return;
+        pressed.current = chosen;
         if (!controlled) setOwn(chosen);
         setSent(false);
-        setComment('');
         onFeedback?.({ rating: chosen });
         if (chosen) announce(RATINGS[chosen].heard);
     };
@@ -68,6 +75,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
     const send = () => {
         onFeedback?.({ rating, comment: comment.trim() });
         returnFocus.current = RATINGS[rating].label;
+        setComment('');
         setSent(true);
     };
 

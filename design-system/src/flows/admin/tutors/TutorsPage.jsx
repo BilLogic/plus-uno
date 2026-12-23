@@ -298,7 +298,7 @@ export const TutorsPageBody = ({
     // Selection state
     const isSelectionControlled = selectedRowKeysProp !== undefined;
     const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
-    const selectedRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
+    const keptRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
     const handleSelectionChange = (nextKeys) => {
         if (!isSelectionControlled) {
@@ -363,18 +363,6 @@ export const TutorsPageBody = ({
     const handleBulkRemind = () => {
         onRemindSelected?.(selectedRowKeys);
     };
-
-    const bulkActions = [
-        {
-            label: 'Remind',
-            onClick: handleBulkRemind,
-            'data-agent-confirm': `Sends a reminder to ${selectedRowKeys.length} ${selectedRowKeys.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
-        },
-        {
-            label: 'Export',
-            onClick: handleBulkExport,
-        },
-    ];
 
     const isSelectedMode = exportModalMode === 'selected';
 
@@ -472,6 +460,21 @@ export const TutorsPageBody = ({
             return true;
         });
     }, [baseTutors, search, filters, currentView]);
+
+    // A choice hidden by a view, a search or a filter is kept, but only tutors in this list are counted or acted on.
+    const selectedRowKeys = keptRowKeys.filter((id) => filteredTutors.some((t) => t.id === id));
+
+    const bulkActions = [
+        {
+            label: 'Remind',
+            onClick: handleBulkRemind,
+            'data-agent-confirm': `Sends a reminder to ${selectedRowKeys.length} ${selectedRowKeys.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
+        },
+        {
+            label: 'Export',
+            onClick: handleBulkExport,
+        },
+    ];
 
     const isFiltered = Boolean(
         search.trim() ||
@@ -898,7 +901,7 @@ export const TutorsPageBody = ({
                                         rows={rows}
                                         label="Tutor list"
                                         isSelectable={status === 'ready'}
-                                        selectedRowKeys={selectedRowKeys}
+                                        selectedRowKeys={keptRowKeys}
                                         onSelectionChange={handleSelectionChange}
                                         bulkActions={bulkActions}
                                         rowsPerPage={status === 'loading' ? undefined : 25}

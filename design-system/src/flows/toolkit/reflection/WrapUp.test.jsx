@@ -1,5 +1,5 @@
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -31,6 +31,20 @@ describe('Flows › Toolkit › Reflection › Wrap-up', () => {
     for (const [key, Story] of Object.entries(composed)) {
         if (key.startsWith("WrapUp") && Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
     }
+
+    it('Submit with a gap in a closed section opens it and moves focus to the summary, whose link goes to the gap', async () => {
+        const user = userEvent.setup();
+        render(<ReflectionFlow session={REFLECTION_SESSION} initialScreen="wrap-up" />);
+        const header = await screen.findByRole('button', { name: /Whole session/ });
+        await user.click(header);
+        expect(header).toHaveAttribute('aria-expanded', 'false');
+        await user.click(screen.getByRole('button', { name: 'Submit' }));
+        await waitFor(() => expect(header).toHaveAttribute('aria-expanded', 'true'));
+        const summary = document.activeElement;
+        const [link] = within(summary).getAllByRole('link');
+        await user.click(link);
+        expect(document.activeElement).toBe(document.getElementById(link.getAttribute('href').slice(1)));
+    });
 
     it.each([
         ['rating, then You, then Form feedback', ['rating', 'you', 'feedback']],

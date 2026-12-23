@@ -2,13 +2,13 @@
 
 # FeedbackRating
 
-`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: "What would have helped?" or "What is inaccurate?" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it.
+`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: "What would have helped?" or "What is inaccurate?" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it.
 
 **Import:** `import { FeedbackRating } from '@/components';`
 
 **Source:** `design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx`
 
-**Stories:** `design-system/src/components/ai/FeedbackRating/FeedbackRating.stories.jsx` — Ratings, OneAtATime, NotHelpful, Inaccurate, Controlled, Interactive, Rest
+**Stories:** `design-system/src/components/ai/FeedbackRating/FeedbackRating.stories.jsx` — Ratings, OneAtATime, NotHelpful, Inaccurate, ChangingTheRating, SavedRatingLeavesFocus, Controlled, Interactive, Rest
 
 **Storybook page:** `design-system/src/components/ai/FeedbackRating/FeedbackRating.mdx`
 
@@ -42,7 +42,7 @@ Don't: Asking for a reason after a positive rating.
 ## Accessibility
 
 - **A named group of toggles.** Each reports `aria-pressed`, true on the chosen one. Tab reaches the group once, and arrow keys move between the toggles without choosing.
-- **Focus follows the follow-up.** It moves into the field when it opens and back to the chosen button after Send.
+- **Focus follows a press.** It moves into the field when a press opens it or changes its question, never when a saved rating arrives, and back to the chosen button after Send.
 - **The rating is announced.** ui-sdk's announcer says, politely, "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
 - **The follow-up is optional** and labeled by its question, so it needs no placeholder.
 
@@ -67,6 +67,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Unrated | Three toggles, none pressed. |
 | Helpful | One toggle pressed. No follow-up. |
 | Not helpful, Inaccurate | One toggle pressed, and the follow-up open with focus in it. |
+| Rating changed before Send | The question changes, the comment stays and focus is in the field. |
 | Sent | The follow-up closes and focus returns to the chosen toggle. |
 
 ### Tokens

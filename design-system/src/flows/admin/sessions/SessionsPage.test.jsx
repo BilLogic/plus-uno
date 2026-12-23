@@ -674,7 +674,7 @@ describe('Flows › Admin › Sessions page', () => {
             await waitFor(() => expect(tutorNames()).toHaveLength(6));
         });
 
-        it('never counts a selected row a filter hides, and drops it from the selection', async () => {
+        it('never counts a selected row a filter hides, and brings it back with the row', async () => {
             const user = userEvent.setup();
             render(<SessionsPage defaultScope="all" defaultSelectedIds={['amelia-blue', 'sara-novak']} />);
             expect(within(queueTable()).getByRole('button', { name: 'Excused, 2' })).toBeInTheDocument();
@@ -682,9 +682,8 @@ describe('Flows › Admin › Sessions page', () => {
             await user.click(await screen.findByRole('option', { name: 'Garfield Middle' }));
             expect(within(queueTable()).getByRole('button', { name: 'Excused, 1' })).toBeInTheDocument();
             await user.click(screen.getByRole('button', { name: 'Reset filters' }));
-            // Sara is back in view but no longer selected.
-            expect(within(rowOf('Sara Novak')).getByRole('checkbox')).not.toBeChecked();
-            expect(within(queueTable()).getByRole('button', { name: 'Excused, 1' })).toBeInTheDocument();
+            expect(within(rowOf('Sara Novak')).getByRole('checkbox')).toBeChecked();
+            expect(within(queueTable()).getByRole('button', { name: 'Excused, 2' })).toBeInTheDocument();
         });
 
         it('never counts a selected row on another page', async () => {
@@ -697,7 +696,7 @@ describe('Flows › Admin › Sessions page', () => {
             expect(screen.getByText('9–10 of 10')).toBeInTheDocument();
             expect(within(queueTable()).queryByText(/selected$/)).toBeNull();
             await user.click(screen.getByRole('button', { name: 'Page 1' }));
-            expect(within(rowOf('Amelia Blue')).getByRole('checkbox')).not.toBeChecked();
+            expect(within(rowOf('Amelia Blue')).getByRole('checkbox')).toBeChecked();
         });
 
         it('goes back to page 1 when the search, a filter or the Scope changes', async () => {

@@ -123,6 +123,15 @@ describe('FeedbackPageBody', () => {
             expect(itemRow(SELF_TALK)).toHaveFocus();
         });
 
+        it('keeps the rating in the row until it has closed, so the row does not jump', async () => {
+            const user = userEvent.setup();
+            render(<FeedbackPageBody />);
+            await user.click(itemRow(SELF_TALK));
+            await user.click(screen.getByRole('button', { name: 'Helpful' }));
+            expect(document.querySelector('.plus-feedback-rating')).not.toBeNull();
+            await waitFor(() => expect(document.querySelector('.plus-feedback-rating')).toBeNull());
+        });
+
         it('asks what is inaccurate after Inaccurate, and sends with the field left empty', async () => {
             const user = userEvent.setup();
             const onRate = vi.fn();
