@@ -561,7 +561,7 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
   }
 
   out(
-    '✓ check:storybook — no play failures; no new a11y violations ' +
+    "✓ check:storybook — no play failures; no control an agent can't name; no new a11y violations " +
       `(baseline ${new Set([...baseline.stories.entries.keys()].map((k) => splitKey(k)[0])).size} stories)` +
       (cleared.length
         ? `\n  ${cleared.length} baselined stor${cleared.length === 1 ? 'y is' : 'ies are'} now clean` +

@@ -1174,9 +1174,10 @@ export const WORKFLOW_STEPS = [
     region: "storybook-checks",
     name: "npm run check:storybook",
     note: [
-      "One command, one exit code. A `play` failure or a render error fails the",
-      "job outright; an accessibility violation fails it only if the story did",
-      "not already carry that rule in `scripts/baselines/a11y-baseline.json`.",
+      "One command, one exit code. A `play` failure, a render error or a control",
+      "an agent can't name fails the job outright; an accessibility violation",
+      "fails it only if the story did not already carry that rule in",
+      "`scripts/baselines/a11y-baseline.json`.",
     ],
     runs: ["check:storybook"],
   },
