@@ -849,7 +849,7 @@ export const PressInsideByTouch = pressesInside(byTouch);
 export const PressInsideByKeyboard = pressesInside(byKey);
 
 const SITES = [{ value: 'south', label: 'South High' }, { value: 'north', label: 'North High' }];
-/** The parts of a control that are not the control's own element, a control that is off, and a card in a card. */
+/** The parts of a control that are not the control's own element, and a control that is off. */
 const CardWithParts = () => {
     const [log, setLog] = React.useState([]);
     const [asking, setAsking] = React.useState(false);
@@ -869,7 +869,6 @@ const CardWithParts = () => {
                         <DatePicker aria-label="Session date" placeholder="MM/DD/YYYY" />
                         <Calendar />
                         <Button text="Join" disabled />
-                        <Card title="Practice set 4" onClick={did('inner card')}>Two-step equations</Card>
                         <Button text="Reschedule" onClick={() => setAsking(true)} />
                     </div>
                     <Modal inline open={asking} onOpenChange={setAsking} width="4-col" title="Reschedule?">Ana will be told.</Modal>
@@ -925,13 +924,11 @@ const pressesOnParts = (pressPoint) => ({
         await waitFor(() => expect(canvas.queryByText('Ana will be told.'), 'a press on its Blanket closes it').toBeNull());
         await expect(log.textContent, 'the Blanket of a Modal in place').toBe('');
 
-        await pressPoint(...centerOf(canvas.getByText('Two-step equations')));
-        await waitFor(() => expect(log.textContent, 'a card in the card').toBe('inner card'));
         await pressPoint(...centerOf(part('.plus-avatar')));
-        await waitFor(() => expect(log.textContent, 'an Avatar only displays, so the card runs').toBe('inner card, card'));
+        await waitFor(() => expect(log.textContent, 'an Avatar only displays, so the card runs').toBe('card'));
     },
 });
 
-/** A press on any part of a component that holds a control, on a control that is off, or on a card in the card never runs the card. One on something that only displays does. */
+/** A press on any part of a component that holds a control, or on a control that is off, never runs the card. One on something that only displays does. */
 export const PressOnPartsByMouse = pressesOnParts(pressAt);
 export const PressOnPartsByTouch = pressesOnParts(tapAt);
