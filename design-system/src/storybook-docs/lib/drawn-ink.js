@@ -47,14 +47,26 @@ const inkOf = (doc, font, size, text) => {
     return { left: left / times - from.x, right: right / times - from.x, top: top / times - from.y, bottom: bottom / times - from.y };
 };
 
+/** The font shorthand an element, or one of its pseudo-elements, is drawn in. */
+const fontOf = ({ fontFamily, fontSize, fontStyle, fontWeight }) => `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+
+/**
+ * Loads the font `el` sets its letters in. `document.fonts.ready` is not enough: it
+ * can have settled for an earlier story, before this weight was asked for.
+ */
+export const letterFont = (el) => el.ownerDocument.fonts.load(fontOf(el.ownerDocument.defaultView.getComputedStyle(el)), el.textContent);
+
 /** `x` and `y`, in px: positive is right of, or below, the middle of `box`. */
 export const inkInBox = (el, box) => {
     const doc = el.ownerDocument;
     const icon = glyphOf(el);
     const text = icon || el.textContent;
-    const { fontFamily, fontSize, fontStyle, fontWeight, scale } = doc.defaultView
-        .getComputedStyle(el, icon ? '::before' : null);
-    const drawnAt = (icon && parseFloat(scale)) || 1;
+    const drawing = doc.defaultView.getComputedStyle(el, icon ? '::before' : null);
+    const drawnAt = (icon && parseFloat(drawing.scale)) || 1;
+    const size = parseFloat(drawing.fontSize);
+    const font = fontOf(drawing);
+    // Until its font arrives a letter is drawn in the stand-in font, which sits elsewhere.
+    if (!doc.fonts.check(font, text)) throw new Error(`"${text}" was measured before its font loaded. Await letterFont first, or iconFonts for an icon.`);
 
     const children = [...el.childNodes];
     const style = el.getAttribute('style');
@@ -73,7 +85,7 @@ export const inkInBox = (el, box) => {
     if (style === null) el.removeAttribute('style');
     else el.setAttribute('style', style);
 
-    const ink = inkOf(doc, `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`, parseFloat(fontSize), text);
+    const ink = inkOf(doc, font, size, text);
     const frame = box.getBoundingClientRect();
     const middle = (from, to) => (from + to) / 2;
     return {

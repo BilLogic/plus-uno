@@ -6,7 +6,7 @@ import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, probe, px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
-import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
+import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
 import Avatar from '../../images-and-icons/Avatar';
 import { AVATAR_TYPE_LOOKS } from '@/lib/avatarTypes';
 import Tag, { AVATAR_TAG_TYPES, TAG_COLORS, TagContext } from './Tag';
@@ -464,6 +464,7 @@ TypesMatchAvatar.play = async ({ canvasElement }) => {
             const box = avatarOf(tag);
             await expect(px(getComputedStyle(tag).height), `${type} ${id} is 20 tall`).toBe(20);
             await expect(gapsOf(tag), `${type} ${id}: an even 1`).toEqual({ left: 1, top: 1, bottom: 1 });
+            if (!box.querySelector('i')) await letterFont(box.firstElementChild);
             const mark = inkInBox(box.querySelector('i') ?? box.firstElementChild, box);
             await expect(Math.abs(mark.x), `${type} ${id} is centered across`).toBeLessThanOrEqual(0.25);
             await expect(Math.abs(mark.y), `${type} ${id} is centered down`).toBeLessThanOrEqual(type === 'agent' ? 0.1 : 0.25);

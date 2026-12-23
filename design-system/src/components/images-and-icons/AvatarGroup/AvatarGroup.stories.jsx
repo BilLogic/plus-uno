@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
+import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { Avatar, AVATAR_SIZES } from '@/components';
 import AvatarGroup from './AvatarGroup';
@@ -128,11 +128,11 @@ export const CoveredInitials = () => (
 
 /** Letters under the next avatar move toward the part that shows, by the width of its ring. The `+n` is on top, so it stays in the middle. */
 CoveredInitials.play = async ({ canvasElement }) => {
-    await document.fonts.ready;
     for (const size of AVATAR_SIZES) {
         const group = within(canvasElement).getByRole('group', { name: `Covered at ${size}` });
         const [jane, wei] = within(group).getAllByRole('img');
         const more = within(group).getByRole('button');
+        for (const letters of [wei, more]) await letterFont(letters.firstElementChild);
         const left = (el) => el.getBoundingClientRect().left;
         await expect(jane.getBoundingClientRect().right - left(wei), `overlap at ${size}`).toBeCloseTo(size / 8, 1);
         const letters = document.createRange();

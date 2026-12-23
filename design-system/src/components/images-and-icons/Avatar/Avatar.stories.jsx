@@ -7,7 +7,7 @@ import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
-import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
+import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
 import Avatar, { AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from './Avatar';
 
 /**
@@ -163,6 +163,7 @@ Types.play = async ({ canvasElement }) => {
         }
         for (const type of ['person', 'team']) {
             const avatar = canvas.getByTestId(`${type}-${size}`);
+            await letterFont(avatar.firstElementChild);
             await expect(Math.abs(inkInBox(avatar.firstElementChild, avatar).y), `${type} letters are centered down at ${size}`).toBeLessThanOrEqual(0.25);
         }
         await expect(canvas.getByTestId(`person-${size}`).textContent).toBe(size === 16 ? 'J' : 'JP');
