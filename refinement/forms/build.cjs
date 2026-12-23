@@ -23,8 +23,20 @@ async function shoot(ctx, scene, mode, variant) {
     await page.waitForTimeout(500);
     const box = await page.locator(scene.at || '#storybook-root').first().boundingBox();
     const cut = ([x, y, width, height]) => ({ x: Math.max(0, box.x + x), y: Math.max(0, box.y + y), width, height });
-    const real = await page.screenshot({ clip: cut(scene.real) });
-    const zoom = scene.zoom && await page.screenshot({ clip: cut(scene.zoom) });
+    // Chromium sometimes repeats a tile at 4x: keep a shot only when two in a row are the same.
+    const steady = async (clip) => {
+        let last;
+        for (let i = 0; i < 6; i += 1) {
+            const shot = await page.screenshot({ clip, animations: 'disabled' });
+            if (last && shot.equals(last)) return shot;
+            last = shot;
+            await page.waitForTimeout(150);
+        }
+        console.log('UNSTEADY', scene.id, mode, variant.name);
+        return last;
+    };
+    const real = await steady(cut(scene.real));
+    const zoom = scene.zoom && await steady(cut(scene.zoom));
     await page.close();
     return { real, zoom };
 }
