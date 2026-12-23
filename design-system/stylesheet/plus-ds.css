@@ -8127,6 +8127,12 @@
     line-height: 1;
     text-align: center;
   }
+  .plus-table-head-cell[aria-sort=ascending] .plus-table-head-cell-sort {
+    translate: 0 0.2890625em;
+  }
+  .plus-table-head-cell[aria-sort=descending] .plus-table-head-cell-sort {
+    translate: 0 -0.2890625em;
+  }
   .plus-table-head-cell-label {
     flex: none;
   }

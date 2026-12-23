@@ -445,6 +445,12 @@
     text-align: center;
 }
 
+// `sort-up` and `sort-down` each draw half of the `sort` pair and leave the other
+// half of the glyph's box empty: on Font Awesome's 512 grid the arrow's middle is
+// 148 off the box's. Moved back by that much, the arrow itself is centered on the name.
+.plus-table-head-cell[aria-sort='ascending'] .plus-table-head-cell-sort { translate: 0 calc(148em / 512); }
+.plus-table-head-cell[aria-sort='descending'] .plus-table-head-cell-sort { translate: 0 calc(-148em / 512); }
+
 // A label keeps its whole width, so a column is never narrower than its label,
 // the icons and the padding. Only a truncating label may shrink.
 .plus-table-head-cell-label {

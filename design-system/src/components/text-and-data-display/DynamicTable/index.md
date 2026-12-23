@@ -14,7 +14,7 @@ Also asked as: data table, interactive table.
 
 **Source:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, SortableNameOnTextEdge, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, RemoveRowsAcrossPages
+**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, SortableNameOnTextEdge, SortArrowCentered, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, RemoveRowsAcrossPages
 
 **Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -101,7 +101,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `He
 ## Parts
 
 1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
-2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted. It follows the name, and comes before it in a number column, so the name lines up with its cells either way.
+2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted. An unsorted column shows both directions; a sorted one shows the arrow for its direction, centered on the name. It follows the name, and comes before it in a number column, so the name lines up with its cells either way.
 3. **Row.** Cells in a band, with hover and selected grounds.
 4. **Footer.** States the range on a table that pages.
 5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
