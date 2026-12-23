@@ -127,6 +127,8 @@ Same group: `ChangeTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` · `T
 | `text` | string | — | The label (alternative to `children`). Defaults to the subject's own name. |
 | `className` | string | `''` | Extra class on the tag element. |
 
+It also passes these on to `Tag`, whose page describes them: `type` · `avatar` · `trailingMetric` · `swatchBefore` · `maxWidth` · `href` · `linkComponent` · `isSelected` · `isRemovable` · `disabled` · `isLoading` · `isElevated` · `material` · `materialColor` · `onClick` · `onAfterRemoveAction` · `removeButtonLabel` · `id` · `style`
+
 ## Variants
 
 **`subject`** — `social-emotional` · `mastering-content` · `advocacy` · `relationship` · `technology-tools` · `socio-emotional` · `relationships`

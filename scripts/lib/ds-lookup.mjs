@@ -1194,7 +1194,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     if (text && homeEntry?.doc) record.doc = homeEntry.doc;
     const wanted = section ? [section] : SECTIONS;
     for (const s of wanted) {
-      if (s === 'props') record.props = (a.props ?? []).map((p) => ({ name: p.name, type: p.type, values: p.values, default: p.default, required: p.required, description: p.description, deprecated: p.deprecated }));
+      if (s === 'props') record.props = (a.props ?? []).map((p) => ({ name: p.name, type: p.type, values: p.values, default: p.default, required: p.required, description: p.description, deprecated: p.deprecated, ...(p.from ? { from: p.from } : {}) }));
       else if (s === 'figma') record.figma = homeEntry?.figma ?? null;
       else record[s] = text ? sectionsOf(text, SECTION_TITLES[s]) : null;
     }

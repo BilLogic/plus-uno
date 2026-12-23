@@ -175,6 +175,8 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `panelLabel` | string | — | Overrides the Panel landmark's name; defaults to `title`. |
 | `children` | node | — | The Page content. |
 
+It also passes these on to `Frame`, whose page describes them: `id` · `areaKey` · `header` · `sidebar` · `sidebarDocked` · `panel` · `panelKind` · `panelOpen` · `defaultPanelOpen` · `onPanelOpenChange` · `panelDefaultWidth` · `panelPeek` · `panelTakesFocus` · `panelStorageKey` · `width` · `contentAs` · `contentClassName` · `surfaceDirect` · `toggleInPage` · `className` · `style`
+
 ## Variants
 
 **`defaultMode`** — `popup` · `panel` · `fullscreen`
