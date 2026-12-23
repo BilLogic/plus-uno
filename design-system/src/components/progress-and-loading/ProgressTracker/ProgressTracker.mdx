@@ -82,7 +82,7 @@ A step's status drives its marker and whether it is reachable: `visited` shows a
 
 <ComponentExample of={ProgressTrackerStories.Vertical} title="Orientation" description={<><code>orientation="vertical"</code> stacks the steps instead of laying them in a row.</>} />
 
-<ComponentExample of={ProgressTrackerStories.Spacing} title="Spacing" description={<><code>spacing</code> sets the gap between steps: <code>spacious</code>, <code>default</code> or <code>compact</code>.</>} />
+<ComponentExample of={ProgressTrackerStories.Spacing} title="Spacing" description={<><code>spacing</code> sets the gap between steps: <code>spacious</code>, <code>default</code> or <code>compact</code>. In a row, the same gap sits on each side of the line.</>} />
 
 </div>
 
@@ -152,10 +152,10 @@ reflection with named sections.
 
 ## Parts
 
-1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step.
+1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step. Both take the check's `--icon-sm` width, so labels line up under each other.
 2. **Label.** One line, truncating with an ellipsis.
 3. **Step.** A link, a button or plain text (when the tracker is read-only), with `aria-current="step"` on the current one.
-4. **Rule.** A hairline joining horizontal steps.
+4. **Rule.** A hairline joining horizontal steps, with the gap on both sides of it.
 
 ### States
 
@@ -184,7 +184,7 @@ reflection with named sections.
 <tr><td>Hovered, pressed</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
 <tr><td>Visited check</td><td><code>--ds-icon-success</code></td></tr>
 <tr><td>Marker, rule</td><td><code>--ds-icon-subtle</code>, <code>--ds-border</code></td></tr>
-<tr><td>Gap</td><td><code>--stack-lg</code>, <code>--stack-md</code>, <code>--stack-sm</code></td></tr>
+<tr><td>Gap, and each side of the rule</td><td><code>--stack-lg</code>, <code>--stack-md</code>, <code>--stack-sm</code></td></tr>
 <tr><td>Ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td></tr>
 </tbody>
 </DocsTable>
