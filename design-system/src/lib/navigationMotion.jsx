@@ -106,6 +106,42 @@ export function callAttention(targetEl, { holdMs = CALL_ATTENTION_HOLD_MS } = {}
 }
 
 /**
+ * Glides a box to a scroll position on `spatial.slow`, the pace of every scroll
+ * the page makes for a person. A new glide takes over from one still running.
+ * `finished` says whether it arrived; `cancel` leaves the box where it is.
+ */
+export function glideScroll(scroller, { top = scroller.scrollTop, left = scroller.scrollLeft }) {
+    activeScroll.get(scroller)?.cancel();
+    let isOver = false;
+    let settle;
+    const finished = new Promise((resolve) => { settle = resolve; });
+    const moves = [['scrollTop', top], ['scrollLeft', left]].filter(([axis, to]) => scroller[axis] !== to);
+    scroller.dataset.scrollPhase = 'scrolling';
+    const controls = moves.map(([axis, to]) => animate(scroller[axis], to, {
+        ...SPRINGS['spatial.slow'].productive,
+        onUpdate: (v) => { if (!isOver) scroller[axis] = v; },
+    }));
+    const end = (arrived) => {
+        if (isOver) return;
+        isOver = true;
+        delete scroller.dataset.scrollPhase;
+        activeScroll.delete(scroller);
+        settle(arrived);
+    };
+    const cancel = () => {
+        controls.forEach((control) => control.stop?.());
+        end(false);
+    };
+    activeScroll.set(scroller, { cancel });
+    Promise.all(controls.map((control) => control.finished)).then(() => {
+        if (isOver) return;
+        moves.forEach(([axis, to]) => { scroller[axis] = to; });
+        end(true);
+    });
+    return { finished, cancel };
+}
+
+/**
  * Scroll to a spot on the current page: `spatial.slow` on the scroll container,
  * then Call attention on arrival. Under reduced motion the page does not travel:
  * scroll jumps immediately, the destination fades in on `appearance.fast`, and
@@ -137,31 +173,8 @@ export function scrollToSpot(scroller, targetEl, { reduced = false, holdMs = CAL
         return callAttention(targetEl, { holdMs });
     }
 
-    let cancelled = false;
-    let controls = null;
-    const cancel = () => {
-        cancelled = true;
-        controls?.stop?.();
-        delete scroller.dataset.scrollPhase;
-    };
-    activeScroll.set(scroller, { cancel });
-    scroller.dataset.scrollPhase = 'scrolling';
-
-    return new Promise((resolve) => {
-        controls = animate(scroller.scrollTop, destination, {
-            ...SPRINGS['spatial.slow'].productive,
-            onUpdate: (v) => {
-                if (!cancelled) scroller.scrollTop = v;
-            },
-        });
-        Promise.resolve(controls.finished).then(() => {
-            if (cancelled) { resolve(); return; }
-            scroller.scrollTop = destination;
-            delete scroller.dataset.scrollPhase;
-            activeScroll.delete(scroller);
-            callAttention(targetEl, { holdMs }).then(resolve);
-        });
-    });
+    return glideScroll(scroller, { top: destination }).finished
+        .then((arrived) => (arrived ? callAttention(targetEl, { holdMs }) : undefined));
 }
 
 /**

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -29,6 +29,9 @@ import {
     IMPROVE_OPTIONS,
     OPTION_TIPS,
 } from './WrapUpStep.fixtures.js';
+
+/** The page's h1, and what its sections are called to an agent and a screen reader. */
+const TITLE = 'Wrap-up';
 
 export {
     FORM_FEEDBACK_ID,
@@ -121,21 +124,20 @@ export const SectionHeader = ({ title, isDone }) => (
 
 SectionHeader.propTypes = { title: PropTypes.string.isRequired, isDone: PropTypes.bool };
 
-export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) => {
+export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors, blocked = 0 }) => {
     const a = filled(answers);
     const supervisor = session.supervisor?.name ?? 'your supervisor';
     const rosterChanges = session.rosterChanges ?? [];
-    const [open, setOpen] = useState(SECTION_IDS.session);
-
     const left = sessionLeft(a);
     const gapSections = [left ? SECTION_IDS.session : null, youDone(a) ? null : SECTION_IDS.you].filter(Boolean);
+    const [open, setOpen] = useState((showErrors && gapSections[0]) || SECTION_IDS.session);
 
-    // A failed Submit opens the first section with a gap, where its marks are.
-    useEffect(() => {
-        if (showErrors && gapSections.length) setOpen(gapSections[0]);
-        // Only the move from unmarked to marked opens a section; later edits leave it.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [showErrors]);
+    // A failed Submit opens the first section with a gap, where its marks are. Later edits leave it.
+    const [seenBlocked, setSeenBlocked] = useState(blocked);
+    if (seenBlocked !== blocked) {
+        setSeenBlocked(blocked);
+        if (gapSections.length) setOpen(gapSections[0]);
+    }
 
     const change = (patch) => onAnswersChange({ ...a, ...patch });
 
@@ -170,7 +172,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors }) 
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-            <Accordion value={open ? [open] : []} onValueChange={(key) => setOpen(key)}>
+            <Accordion label={TITLE} value={open ? [open] : []} onValueChange={(key) => setOpen(key)}>
                 <WholeSessionSection
                     {...sectionProps(SECTION_IDS.session)}
                     value={SECTION_IDS.session}
@@ -246,6 +248,7 @@ WrapUpScreen.propTypes = {
     onAnswersChange: PropTypes.func.isRequired,
     flowAnswers: PropTypes.object,
     showErrors: PropTypes.bool,
+    blocked: PropTypes.number,
 };
 
 const WrapUpStep = {
@@ -253,8 +256,7 @@ const WrapUpStep = {
     /** The patterns this step adds to the flow's own, declared for its agent view. */
     patterns: ['AI suggests, you decide', 'Indicators'],
     label: 'Wrap-up',
-    title: 'Wrap-up',
-    help: 'How the whole session went.',
+    title: TITLE,
     initialAnswers: () => filled(),
     Screen: WrapUpScreen,
     /**

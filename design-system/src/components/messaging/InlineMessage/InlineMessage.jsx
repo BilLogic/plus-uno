@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import Popup from '../../containers/Popup/Popup';
 import { IconButton } from '../../buttons/IconButton/IconButton';
-import { messageIcon } from '../messageAppearance';
+import { MESSAGE_ICON_STYLE, messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';
 import './InlineMessage.scss';
 
@@ -45,7 +45,7 @@ export const InlineMessage = ({
         <Popup
             trigger={(
                 <IconButton
-                    icon={<Icon name={glyph} style={{ color: `var(${token})` }} />}
+                    icon={<Icon name={glyph} iconStyle={MESSAGE_ICON_STYLE} style={{ color: `var(${token})` }} />}
                     label={label}
                     appearance="subtle"
                     spacing="compact"

@@ -23,6 +23,13 @@ import lessonsMeta, {
     TestOpenDoneLesson,
     TestFeedbackFailurePath,
     TestSaveFailure,
+    TestResumeKeepsWork,
+    TestFinishedLessonKeepsWords,
+    TestLeaveWhileAiReads,
+    TestSectionsPastAnswersAreOff,
+    TestSaveFailsTwice,
+    TestResumeEndsTheWait,
+    TestRevisedAnswerDropsOldFeedback,
 } from '@/screens/training/lessons/Lessons.stories.jsx';
 
 const composed = composeStories({
@@ -33,6 +40,13 @@ const composed = composeStories({
     TestOpenDoneLesson,
     TestFeedbackFailurePath,
     TestSaveFailure,
+    TestResumeKeepsWork,
+    TestFinishedLessonKeepsWords,
+    TestLeaveWhileAiReads,
+    TestSectionsPastAnswersAreOff,
+    TestSaveFailsTwice,
+    TestResumeEndsTheWait,
+    TestRevisedAnswerDropsOldFeedback,
 });
 
 afterEach(() => {
@@ -48,7 +62,7 @@ describe('Flows › Training › Lessons journey (LessonsFlow)', () => {
     });
 
     describe('Rules and edge cases', () => {
-        it('ignores a late getFeedback reply after leaving the lesson without counting a round', async () => {
+        it('keeps a late getFeedback reply for its question after leaving the lesson', async () => {
             const user = userEvent.setup();
             let resolveFeedback;
             const pendingPromise = new Promise((resolve) => {
@@ -85,11 +99,12 @@ describe('Flows › Training › Lessons journey (LessonsFlow)', () => {
                 resolveFeedback(DRAWN_FEEDBACK_1);
             });
 
-            // Reopen the lesson: should be fresh idle state, not shown with stale feedback
+            // Reopen the lesson: the feedback the tutor asked for is there, one round used, waiting for its rating
             await user.click(screen.getByRole('button', { name: 'Resume' }));
             await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
-            expect(screen.queryByText('Feedback 1 of 3')).not.toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Get feedback' })).toBeInTheDocument();
+            expect(screen.getByText('Feedback 1 of 3')).toBeInTheDocument();
+            expect(screen.getByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeInTheDocument();
+            expect(screen.queryByText('Reading your answer…')).not.toBeInTheDocument();
         });
 
         it('transitions status to failed and calls onFeedbackError when no getFeedback is passed', async () => {

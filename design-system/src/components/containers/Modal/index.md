@@ -115,7 +115,7 @@ Don't: A Modal opened on another Modal, a second Blanket dimming the first.
 
 **Checked:** Automatic
 
-The maximum height, at every width, is the screen less `--blanket-pad-y` above and below. Header and footer are pinned and the footer never moves. Actions never sit in the body, which scrolls away; a missing-field error shows on the field, and a rejected submit shows its message at the top of the body.
+The maximum height, at every width, is the screen less `--blanket-pad-y` above and below. Header and footer are pinned and the footer never moves. Actions never sit in the body, which scrolls away; a missing-field error shows on the field and the body scrolls to it, and a rejected submit shows its message at the top of the body.
 
 Do: Past the cap the body scrolls; the footer stays pinned with its buttons.
 Don't: The button inside the scrolling body: it scrolls out of reach.
@@ -169,7 +169,7 @@ Don't: A confirm dialog with no footer action.
 - One press opens or closes it. The second half of a double press never closes the Modal the first half opened, nor lands on the page behind one it closed, and a key held down types nothing in it.
 - Set `type="confirm"` on every Modal whose buttons answer the question in its title.
 - A body that scrolls and holds no control is a tab stop; otherwise Tab goes to its controls. With tabs, Left and Right move between tabs and the panel is named by its tab.
-- A blocked submit announces the first error; the color, icon, message and focus move carry it.
+- A blocked submit moves focus to the first missing field, which reads its label and message once, and the body scrolls to show both.
 - Close is named "Close". The Danger button in a type-the-name confirm stays disabled until the name matches, and the caption carries the reason.
 
 ### Dialog accessibility
@@ -231,7 +231,7 @@ Each width is a step of the screen grid plus 20 on each side. It grows with the 
 
 - **Loading.** No skeleton on the Modal itself; the body shows its content's own loading state: Loading.
 
-- **With a form.** The fields in the body and the Modal's own footer. A blocked submit keeps the Modal open and marks the field: Forms.
+- **With a form.** The fields in the body and the Modal's own footer. A blocked submit keeps the Modal open, marks the field and scrolls the body to it: Forms.
 
 A Modal that confirms inside itself is under Stacking. The others above are not confirms, so they leave `type` out.
 

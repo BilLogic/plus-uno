@@ -116,8 +116,9 @@ export const withTestViewport = async (width, height, run) => {
  *
  * @param {string} name the command's key in vite.config.js
  * @param {unknown[]} args
- * @returns {Promise<boolean>} false only in plain Storybook, where there is no
- *   runner to ask; inside the runner a missing handle throws.
+ * @returns {Promise<unknown>} what the command answers, or true when it answers
+ *   nothing; false only in plain Storybook, where there is no runner to ask.
+ *   Inside the runner a missing handle throws.
  */
 const runBrowserCommand = async (name, args) => {
     if (!inTestRunner()) return false;
@@ -128,8 +129,7 @@ const runBrowserCommand = async (name, args) => {
             + 'is missing. Check it against the installed Vitest version.',
         );
     }
-    await commands.triggerCommand(name, args);
-    return true;
+    return (await commands.triggerCommand(name, args)) ?? true;
 };
 
 /**
@@ -225,3 +225,10 @@ export const holdKey = (key, ms) => runBrowserCommand('holdKey', [key, ms]);
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
 export const wheelAt = (x, y, deltaX, deltaY) => runBrowserCommand('wheelAt', [x, y, deltaX, deltaY]);
+
+/**
+ * Reads the focused element from the accessibility tree Chromium computes, the
+ * one a screen reader is given, then each element around it, inner to outer.
+ * @returns {Promise<{ role: string, name: string, description: string }[] | false>} false only in plain Storybook.
+ */
+export const readFocused = () => runBrowserCommand('readFocused', []);

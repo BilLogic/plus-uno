@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * The shell's side of the step contract (`steps.js`), with stand-in steps: a
- * step's gaps hold Next and show the summary, a gap on another step sends
+ * step's gaps hold Next, show the summary and move focus to the first marked field, a gap on another step sends
  * Submit there, a story can open with gaps marked, Saved shows once an answer
  * changes, `titleAside` sits beside the title, and a submitted reflection
  * opens read-only only on a step with a `View`. The real steps' own states
@@ -24,9 +24,9 @@ vi.mock('./SessionInformationStep.jsx', () => ({
         title: 'Session information',
         help: '',
         initialAnswers: () => ({ attached: false }),
-        Screen: ({ answers, onAnswersChange }) => (
+        Screen: ({ answers, onAnswersChange, showErrors }) => (
             <div>
-                <button type="button" id="recording-zone" onClick={() => onAnswersChange({ attached: true })}>
+                <button type="button" id="recording-zone" aria-invalid={(showErrors && !answers.attached) || undefined} onClick={() => onAnswersChange({ attached: true })}>
                     {answers.attached ? 'Attached' : 'Attach the recording'}
                 </button>
                 <input id="extra-field" aria-label="Extra field" />
@@ -86,7 +86,7 @@ afterEach(() => {
 const title = (name) => screen.findByRole('heading', { level: 1, name });
 
 describe('ReflectionFlow, the shell', () => {
-    it('holds Next on a step with gaps, names them and focuses the summary', async () => {
+    it('holds Next on a step with gaps, names them and moves focus to the first', async () => {
         const user = userEvent.setup();
         render(<ReflectionFlow />);
         await title('Session information');
@@ -95,14 +95,16 @@ describe('ReflectionFlow, the shell', () => {
         await user.click(screen.getByRole('button', { name: 'Next: Students' }));
         const summary = await screen.findByRole('alert');
         expect(summary).toHaveTextContent('Fix 1 thing to continue');
-        await waitFor(() => expect(summary).toHaveFocus());
+        const recording = screen.getByRole('button', { name: 'Attach the recording' });
+        await waitFor(() => expect(recording).toHaveFocus());
         expect(screen.getByRole('heading', { level: 1, name: 'Session information' })).toBeInTheDocument();
 
+        screen.getByRole('textbox', { name: 'Extra field' }).focus();
         await user.click(within(summary).getByRole('link', { name: 'Recording: attach the Zoom recording' }));
-        await waitFor(() => expect(screen.getByRole('button', { name: 'Attach the recording' })).toHaveFocus());
+        await waitFor(() => expect(recording).toHaveFocus());
     });
 
-    it('a gap with summary: false blocks Next and shows no alert, and focus goes to the gap\'s id', async () => {
+    it('a gap with summary: false blocks Next and shows no alert, and focus goes to the field', async () => {
         const user = userEvent.setup();
         stand.sessionGaps = () => [{ id: 'recording-zone', summary: false }];
         render(<ReflectionFlow />);

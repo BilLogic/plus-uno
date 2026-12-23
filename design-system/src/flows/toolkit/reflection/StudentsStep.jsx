@@ -11,7 +11,6 @@ import {
 } from '@/components';
 
 import StudentQuestionsSection, {
-    AVATAR_COLORS,
     blank,
     engagementLine,
     goalsSummary,
@@ -35,8 +34,10 @@ import {
     noteTime,
 } from './StudentsStep.fixtures.js';
 
+/** The page's h1, and what the list of students is called to an agent and a screen reader. */
+const TITLE = 'How did each student do?';
+
 export {
-    AVATAR_COLORS,
     blank,
     engagementLine,
     goalsSummary,
@@ -73,7 +74,7 @@ const withAnswer = (answers, key, studentId, value) => ({ ...answers, [key]: { .
  * blocks Next. A follow-up answer belongs to its question: a new Goal progress
  * that changes the question clears the answer.
  */
-export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers, showErrors }) => {
+export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers, showErrors, blocked = 0 }) => {
     // Timers and async updates write to the answers as they are now, not as they were.
     const latest = useRef(answers);
     useLayoutEffect(() => { latest.current = answers; });
@@ -87,6 +88,12 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
     const students = reflectedStudents(flowAnswers, session);
     const firstOpen = () => students.find((student) => questionsLeft(answers, student.id) > 0)?.id ?? students[0]?.id ?? null;
     const [open, setOpen] = useState(firstOpen);
+    // A press that found questions left opens the first student who has one, where the marks are.
+    const [seenBlocked, setSeenBlocked] = useState(blocked);
+    if (seenBlocked !== blocked) {
+        setSeenBlocked(blocked);
+        setOpen(firstOpen());
+    }
     // Per student: Tidy up's status and step, and how many sources the follow-up has read.
     const [tidy, setTidy] = useState({});
     const [read, setRead] = useState({});
@@ -204,8 +211,8 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
             onKeyDownCapture={(event) => { lastKey.current = event.key; }}
             onPointerDownCapture={() => { lastKey.current = null; }}
         >
-            <Accordion value={open ?? []} onValueChange={(key) => setOpen(key)}>
-                {students.map((student, index) => {
+            <Accordion label={students.length > 1 ? TITLE : undefined} value={open ?? []} onValueChange={(key) => setOpen(key)}>
+                {students.map((student) => {
                     const id = student.id;
                     const left = questionsLeft(answers, id);
                     const progress = answers.progress?.[id];
@@ -241,7 +248,6 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
                         <StudentQuestionsSection
                             key={id}
                             student={student}
-                            index={index}
                             open={isOpen}
                             isComplete={left === 0}
                             recorded={recorded}
@@ -288,6 +294,7 @@ StudentsScreen.propTypes = {
     onAnswersChange: PropTypes.func.isRequired,
     flowAnswers: PropTypes.object.isRequired,
     showErrors: PropTypes.bool,
+    blocked: PropTypes.number,
 };
 
 /**
@@ -304,8 +311,8 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
     const attendance = flowAnswers['session-information']?.attendance ?? {};
 
     return (
-        <Accordion multiple value={open} onValueChange={setOpen}>
-            {students.map((student, index) => {
+        <Accordion label={students.length > 1 ? TITLE : undefined} multiple value={open} onValueChange={setOpen}>
+            {students.map((student) => {
                 const id = student.id;
                 const recorded = attendance[id] ?? student;
                 const note = answers.notes?.[id] ?? student.note?.text ?? '';
@@ -320,7 +327,6 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
                     <StudentQuestionsSection
                         key={id}
                         student={student}
-                        index={index}
                         open={open.includes(id)}
                         isComplete={questionsLeft(answers, id) === 0}
                         recorded={recorded}
@@ -355,7 +361,7 @@ const StudentsStep = {
     /** The patterns this step adds to the flow's own, declared for its agent view. */
     patterns: ['AI suggests, you decide', 'Read-only'],
     label: 'Students',
-    title: 'How did each student do?',
+    title: TITLE,
     titleAside: <VisibilityTip />,
     help: '',
     Screen: StudentsScreen,
