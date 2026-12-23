@@ -2736,11 +2736,12 @@ and `tableBehavior.js`, beside their components.
   agent test for every interactive component: a test under
   `design-system/src` that renders it, creates an agent with `createAgent`
   from `@ui-sdk/react/agent`, finds each control by name in `snapshot()` and
-  drives one with `act`. A component that only displays gets a
+  drives one with `act`. An action that did nothing throws, with the reason
+  and what to do instead. A component that only displays gets a
   `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
   reason.
-- `npm run check:storybook` reports how many stories list a control with no
-  name for an agent. The count is a report, not a gate, until it reaches zero.
+- `npm run check:storybook` counts the stories that list a control with no
+  name for an agent. It reports, and fails nothing yet.
 - The report says what you could not check.
 
 ## Updating ui-sdk
