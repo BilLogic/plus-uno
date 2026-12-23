@@ -33,7 +33,7 @@ const ClosingPanel = () => {
             {/* No name on purpose: the check is what this story tests. */}
             <div inert={closed ? true : undefined} data-testid="panel">
                 <ScrollArea>
-                    <ScrollAreaViewport style={{ blockSize: 'var(--height-2000)', overflowY: 'auto' }}>
+                    <ScrollAreaViewport style={{ blockSize: '160px' /* demo frame */, overflowY: 'auto' }}>
                         {LINES.map((line) => <p key={line} className="body-sm">{line}</p>)}
                     </ScrollAreaViewport>
                 </ScrollArea>
