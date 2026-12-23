@@ -784,6 +784,8 @@ describe('another question while the list is open', () => {
 /** Every live region on the page that is saying this, and is not behind something. */
 const sayers = (text) => [...document.querySelectorAll('[role="status"], [role="alert"], [aria-live]')]
     .filter((el) => el.textContent.includes(text) && !el.closest('[inert]'));
+/** Leaves out the live regions, which hold what was said for a while. */
+const ON_SCREEN = { ignore: '[aria-live], [aria-live] *' };
 const pause = (ms) => act(() => new Promise((done) => { setTimeout(done, ms); }));
 
 /** The same page in a Frame, as an app draws it: the list in the Panel, where a chat may have been. */
@@ -1081,10 +1083,11 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         // 30 seconds pass in one, and every other wait keeps its length.
         const wait = window.setTimeout;
         const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => wait(run, ms === 30000 ? 1000 : ms, ...args));
+        onTestFinished(() => timer.mockRestore());
         const answers = [];
         const { agent, user } = await open({ view, server: () => new Promise((done) => { answers.push(done); }) });
         await user.click(button('Keep Absent for Ben Okafor'));
-        expect(screen.queryByText(/may not have saved/)).toBeNull();
+        expect(screen.queryByText(/may not have saved/, ON_SCREEN)).toBeNull();
         expect(await screen.findByText('Changes for Ben Okafor may not have saved', {}, { timeout: 3000 })).toBeInTheDocument();
         expect(screen.getByText('Finish this review, then reload the page.')).toBeInTheDocument();
         await user.click(button('Undo the other 3'));
@@ -1094,7 +1097,7 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         const refused = await propose(agent, NEXT);
         expect(JSON.stringify(refused)).toMatch(/has not finished for Ben Okafor/);
         await act(async () => { answers[0](); });
-        await waitFor(() => expect(screen.queryByText(/may not have saved/)).toBeNull());
+        await waitFor(() => expect(screen.queryByText(/may not have saved/, ON_SCREEN)).toBeNull());
         timer.mockRestore();
     });
 
@@ -1117,7 +1120,7 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         const { user } = await keepSome({ server });
         await unsureOf('Ana Reyes, Dev Patel');
         await user.click(button('Got it'));
-        await waitFor(() => expect(screen.queryByText(/may not have saved/)).toBeNull());
+        await waitFor(() => expect(screen.queryByText(/may not have saved/, ON_SCREEN)).toBeNull());
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
         await unsureOf('Ana Reyes, Dev Patel');
         expect(screen.getByText(HELD)).toBeInTheDocument();
@@ -1190,6 +1193,7 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
     it('a save that hangs once the review is closed says to reload, and one that failed keeps its own Flag', async () => {
         const wait = window.setTimeout;
         const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => wait(run, ms === 30000 ? 1000 : ms, ...args));
+        onTestFinished(() => timer.mockRestore());
         const fails = {};
         const { user } = await keepSome({ server: (id) => new Promise((_, reject) => { fails[id] = reject; }) });
         await closeIt(user);
