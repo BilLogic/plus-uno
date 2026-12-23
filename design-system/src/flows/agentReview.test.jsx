@@ -1333,6 +1333,21 @@ describe('a review in a table that may not fit the screen', () => {
         expect(isInTable()).toBe(true);
     });
 
+    it('stays in the table while something on its way out still takes its place, though it has stopped moving', async () => {
+        const { turn } = screenOf();
+        await begin();
+        const leaving = document.querySelector('.plus-frame__content').parentElement.appendChild(document.createElement('div'));
+        leaving.setAttribute('data-leaving', 'true');
+        onTestFinished(() => leaving.remove());
+        await turn(500);
+        await pause(700);
+        expect(isInTable()).toBe(true);
+        leaving.remove();
+        await turn(768);
+        await pause(700);
+        expect(isInTable()).toBe(true);
+    });
+
     it('goes to the list once what slides has stopped and the table is still cut off, with no other sign', async () => {
         const { turn } = screenOf();
         await begin();
@@ -1361,6 +1376,17 @@ describe('a review in a table that may not fit the screen', () => {
         slideAround();
         await turn(390);
         await waitFor(() => expect(views()).toEqual([false, true]), { timeout: 4000 });
+    }, 10000);
+
+    it('opens a new plan though what slides never says it is over', async () => {
+        const { turn } = screenOf();
+        const agent = start();
+        render(<Framed tableIds={Object.keys(NAMES)} />);
+        slideAround();
+        await turn(390);
+        await act(() => propose(agent));
+        expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+        await waitFor(() => expect(views()).toEqual([false, true]), { timeout: 5000 });
     }, 10000);
 
     it('says a save that failed again with the move, so the move does not talk over it', async () => {

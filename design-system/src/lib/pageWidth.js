@@ -67,22 +67,30 @@ export const isCutOff = (node) => {
 /** An element and all that is around it, from the inside out. */
 const around = (node) => { const areas = []; for (let area = node; area; area = area.parentElement) areas.push(area); return areas; };
 
-/** Whether something that takes room around an element is sliding, such as the Sidebar on its way out. One that never ends, such as a spinner, is not. */
-export const isLayoutMoving = (node) => around(node).some((area) => [area, ...area.children].some((each) => each.getAnimations?.()
-    .some(({ playState, effect }) => playState === 'running' && Number.isFinite(Number(effect?.getComputedTiming().endTime)))));
+/**
+ * Whether what is around an element is still making room: something slides, or
+ * is on its way out and has not gone, such as a Sidebar that fades in its place
+ * with reduced motion. An animation that never ends, such as a spinner, is not.
+ */
+export const isLayoutMoving = (node) => around(node).some((area) => [area, ...area.children].some((each) => each.matches('[data-leaving], [data-ending-style]')
+    || each.getAnimations?.().some(({ playState, effect }) => playState === 'running' && Number.isFinite(Number(effect?.getComputedTiming().endTime)))));
 
 /** Where an element and the scroll areas around it are, in whole pixels, to tell whether they have moved. */
 const placeOf = (node) => around(node).map((area) => { const { left, right } = area.getBoundingClientRect(); return [Math.round(left), Math.round(right), area.clientWidth].join(); }).join(' ');
 
 /** How long the page keeps still between two looks, in ms. */
 const STILL_FOR = 100;
-/** How long an element may be cut off while the page never keeps still, in ms: longer than anything slides, and too long to be without its buttons. */
-const CUT_OFF_LIMIT = 2000;
+/**
+ * How long an element may be cut off while the page never keeps still, in ms:
+ * longer than anything slides, and too long to be without its buttons. Counted
+ * in looks, since a page too busy to look has not moved on either.
+ */
+export const CUT_OFF_LIMIT = 2000;
 
 /**
  * Tells whether an element is cut off, each time that may have changed. That it
  * is comes only once the layout has settled: nothing around it is sliding, and
- * two looks a moment and a frame apart find everything in the same place. That
+ * three looks, each a moment and a frame apart, find everything in the same place. That
  * it fits comes at once. If the page never keeps still, such as while someone
  * drags the edge of the window, it comes after 2 seconds of being cut off.
  * @param {Element} node
@@ -92,14 +100,17 @@ const CUT_OFF_LIMIT = 2000;
 export const watchCutOff = (node, tell) => {
     let timer = null;
     let frame = null;
-    let since = null;
+    let looks = 0;
     let place = null;
+    let still = 0;
     const look = () => {
         frame = null;
-        if (!isCutOff(node)) { since = null; place = null; tell(false); return; }
-        since ??= Date.now();
+        if (!isCutOff(node)) { looks = 0; still = 0; place = null; tell(false); return; }
+        looks += 1;
         const now = placeOf(node);
-        if ((now === place && !isLayoutMoving(node)) || Date.now() - since >= CUT_OFF_LIMIT) { place = null; tell(true); return; }
+        // Two looks can come before a busy page has begun to make room.
+        still = now === place && !isLayoutMoving(node) ? still + 1 : 0;
+        if (still === 2 || looks * STILL_FOR > CUT_OFF_LIMIT) { still = 0; place = null; tell(true); return; }
         place = now;
         // A frame as well, so a busy page has drawn what changed.
         timer = setTimeout(() => { timer = null; frame = requestAnimationFrame(look); }, STILL_FOR);

@@ -4,7 +4,7 @@ import {
     count, FAILURES, isOpen, isUndoDue, leftOutText, newsOf, plural, readPlan, resultOf, routineValue, routineWords, titleOf, undoAllLabelOf, undoneText, unseen, valueIn, viewOf,
 } from './agentReviewPlan';
 import { assistantName } from './assistantName';
-import { isCutOff, isLayoutMoving, watchCutOff } from './pageWidth';
+import { CUT_OFF_LIMIT, isCutOff, isLayoutMoving, watchCutOff } from './pageWidth';
 import { hasDraft, isFocusNowhere, isPageOutOfSight, isPersonBusy, isTypedIn, LOOK_EVERY, oncePersonIsFree, watchTyping } from './personBusy';
 
 /**
@@ -260,9 +260,12 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     }, []);
 
     /** Whether the table is cut off only until something has slid out of its way, so it is too soon to tell where changes would show. */
+    const turningLooks = useRef(0);
     const isTurning = useCallback((changes) => {
         const table = nodes.current.get('page');
-        return viewNow(changes) === 'list' && isCutOff(table) && isLayoutMoving(table);
+        if (viewNow(changes) !== 'list' || !isCutOff(table) || !isLayoutMoving(table)) { turningLooks.current = 0; return false; }
+        turningLooks.current += 1;
+        return turningLooks.current * LOOK_EVERY <= CUT_OFF_LIMIT;
     }, [viewNow]);
 
     /** Lets go of a plan with nothing left to decide, so the agent can hand over the next one. */
