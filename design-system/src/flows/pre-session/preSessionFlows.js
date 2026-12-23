@@ -407,7 +407,7 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
     steps: [
         {
             number: 1,
-            text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days. Anything taken, signed up for, or called off in Sessions shows here too; with two sessions today, pick one on the timeline to see it.',
+            text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days. Anything taken, signed up for, or called off in Sessions shows here too; with two sessions today, the card moves on to the next when the first ends, and you can pick either on the timeline.',
             screen: 'Home/Overview',
             state: 'Tutor',
             parts: ['Today card'],

@@ -39,6 +39,26 @@ describe('homeSessionOf, Home read from Sessions', () => {
         expect(teacherAt('17:00')).toBe('Ms. Whitaker');
     });
 
+    it('moves on past a session called off or canceled today', () => {
+        const { current } = sessionsOf('twoToday');
+        const without = (change) => homeSessionOf(change, '2026-11-19T13:00:00');
+        const off = { mode: 'calloff', reason: 'illness', sentAt: SESSIONS_DEFAULT_NOW };
+        expect(without({ ...current, callOffs: { 'lincoln-middle-alvarez-nov-19': off } })).toMatchObject(HOME_SESSION_DEFAULT);
+        const mine = Object.fromEntries(Object.entries(current.mine).map(([range, weeks]) => [range, weeks.map((week) => ({
+            ...week, rows: week.rows.map((row) => (row.id === 'lincoln-middle-alvarez-nov-19' ? { ...row, canceled: 'The school is closed.' } : row)),
+        }))]));
+        expect(without({ ...current, mine })).toMatchObject(HOME_SESSION_DEFAULT);
+    });
+
+    it.each([
+        ['13:00', '1:40 PM +1 · Today'],
+        ['14:00', '1:40 PM +1 · Today'],
+        ['14:40', '3:30 PM · Today'],
+        ['17:00', '3:30 PM · Today'],
+    ])('counts only what is left today at %s: %s', (time, tile) => {
+        expect(dayOf(sessionsOf('twoToday').current, 'Thu 19', `2026-11-19T${time}:00`)).toBe(tile);
+    });
+
     it('follows a take, its call-off and its withdrawal, and Undo', () => {
         const result = sessionsOf();
         const sessionId = 'roosevelt-middle-haddad-nov-25';

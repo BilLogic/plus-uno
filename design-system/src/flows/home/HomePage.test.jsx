@@ -281,14 +281,78 @@ describe('HomePageBody', () => {
             ['2026-11-19T13:40:00', 'Live now', 'Starting now'],
             ['2026-11-19T14:00:00', 'Live now', '40 min left'],
             ['2026-11-19T14:36:00', 'Ending soon', '4 min left'],
-            ['2026-11-19T14:40:00', 'Session ended', 'Done for today'],
-            ['2026-11-19T14:55:00', 'Session ended', 'Done for today'],
-        ])('at %s the picked 1:40 session reads as a single one does: %s, %s', async (now, label, countdown) => {
+            ['2026-11-19T14:40:00', 'Today', 'Session ended'],
+            ['2026-11-19T14:55:00', 'Today', 'Session ended'],
+            ['2026-11-19T16:45:00', 'Session ended', 'Done for today'],
+        ])('at %s the picked 1:40 session reads: %s, %s', async (now, label, countdown) => {
             const user = userEvent.setup();
             render(<TodayCard now={now} session={HOME_SESSION_TWO_SESSIONS} />);
             await user.click(screen.getByRole('button', { name: 'Alvarez' }));
             expect(screen.getByRole('heading', { level: 2, name: label })).toBeInTheDocument();
             expect(screen.getByTestId('countdown')).toHaveTextContent(countdown);
+        });
+
+        // What the card says of the session it opens on, before, during and after each.
+        const cardAt = (time, sessions = HOME_SESSION_TWO_SESSIONS.sessions) => (
+            <TodayCard now={`2026-11-19T${time}:00`} session={{ ...HOME_SESSION_TWO_SESSIONS, sessions }} />
+        );
+        const says = () => [
+            screen.getByRole('button', { pressed: true }).textContent,
+            within(screen.getByTestId('next-session-card')).getByRole('heading', { level: 2 }).textContent,
+            screen.getByTestId('countdown').textContent,
+        ].join(' · ');
+        const [alvarez, whitaker] = HOME_SESSION_TWO_SESSIONS.sessions;
+
+        it.each([
+            ['13:20', 'Alvarez · Next session · in 20 min'],
+            ['14:00', 'Alvarez · Live now · 40 min left'],
+            ['14:39', 'Alvarez · Ending soon · 1 min left'],
+            ['14:40', 'Whitaker · Next session · in 50 min'],
+            ['14:55', 'Whitaker · Next session · in 35 min'],
+            ['16:00', 'Whitaker · Live now · 30 min left'],
+            ['16:30', 'Whitaker · Session ended · Done for today'],
+        ])('opens on the session to act on at %s: %s', (time, said) => {
+            render(cardAt(time));
+            expect(says()).toBe(said);
+            expect(screen.getByRole('button', { name: 'Alvarez' })).toBeInTheDocument();
+        });
+
+        it('stays with the session under way until it ends when the next overlaps or touches it', () => {
+            const overlapping = [alvarez, { ...whitaker, startTime: '14:20', endTime: '15:20' }];
+            const { rerender } = render(cardAt('14:30', overlapping));
+            expect(says()).toBe('Alvarez · Live now · 10 min left');
+            rerender(cardAt('14:40', overlapping));
+            expect(says()).toBe('Whitaker · Live now · 40 min left');
+
+            const touching = [alvarez, { ...whitaker, startTime: '14:40', endTime: '15:40' }];
+            rerender(cardAt('14:39', touching));
+            expect(says()).toBe('Alvarez · Ending soon · 1 min left');
+            rerender(cardAt('14:40', touching));
+            expect(says()).toBe('Whitaker · Live now · Starting now');
+        });
+
+        it('moves on when the host moves the time, and leaves focus where it is', () => {
+            const { rerender } = render(cardAt('14:39'));
+            expect(says()).toBe('Alvarez · Ending soon · 1 min left');
+            screen.getByRole('button', { name: 'Alvarez' }).focus();
+            rerender(cardAt('14:40'));
+            expect(says()).toBe('Whitaker · Next session · in 50 min');
+            expect(screen.getByRole('button', { name: 'Alvarez' })).toHaveFocus();
+        });
+
+        it('keeps the tutor\'s pick, and moves on from one that was still to end', async () => {
+            const user = userEvent.setup();
+            const { rerender } = render(cardAt('14:00'));
+            await user.click(screen.getByRole('button', { name: 'Whitaker' }));
+            rerender(cardAt('14:10'));
+            expect(says()).toBe('Whitaker · Next session · in 80 min');
+            await user.click(screen.getByRole('button', { name: 'Alvarez' }));
+            rerender(cardAt('14:55'));
+            expect(says()).toBe('Whitaker · Next session · in 35 min');
+
+            await user.click(screen.getByRole('button', { name: 'Alvarez' }));
+            rerender(cardAt('15:00'));
+            expect(says()).toBe('Alvarez · Today · Session ended');
         });
     });
 

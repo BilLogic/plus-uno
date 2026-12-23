@@ -26,6 +26,19 @@ const cardOf = (row) => ({
     endTime: clockOf(hoursOf(row.time)[1]),
 });
 
+/** Whether one of today's sessions has ended by `now`. */
+export const isOver = (session, now) => {
+    const at = toDate(now);
+    return session.endTime <= `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+};
+
+/**
+ * Which of today's sessions, in time order, Home shows at `now`: the first
+ * still to end, so one under way stays until it ends, whatever overlaps or
+ * touches it; after the last, that last one.
+ */
+export const sessionToShow = (sessions, now) => sessions.find((s) => !isOver(s, now)) ?? sessions.at(-1);
+
 /** Today and the school days after it. */
 const daysFrom = (today) => {
     const days = [today];
@@ -40,8 +53,8 @@ const daysFrom = (today) => {
  * sessions as Sessions holds them (`useSessionsSession`): `mine`, with what
  * was taken and signed up for, and `callOffs`. Nothing is kept here, so Home
  * says what Sessions says. The shape is the `session` Home and its Today card
- * take: today's session, or each of them in `sessions` with the first not
- * over selected; with none today, the next one.
+ * take: today's session, or each of them in `sessions` beside the one to
+ * show; with none today, the next one. Today's tile counts only what is left.
  */
 export const homeSessionOf = ({ mine, callOffs = {} }, now) => {
     const at = toDate(now);
@@ -56,7 +69,9 @@ export const homeSessionOf = ({ mine, callOffs = {} }, now) => {
         const isToday = day === today;
         const tile = { day: `${SHORT_WEEKDAYS[dateOf(day).getDay()]} ${dateOf(day).getDate()}`, ...(isToday && { isToday }) };
         const here = rowsOn(day);
-        const on = here.filter(isOn);
+        const allOn = here.filter(isOn);
+        const left = isToday ? allOn.filter((row) => !isOver(cardOf(row), at)) : allOn;
+        const on = left.length ? left : allOn.slice(-1);
         if (on.length) {
             return {
                 ...tile,
@@ -72,13 +87,7 @@ export const homeSessionOf = ({ mine, callOffs = {} }, now) => {
 
     const todays = rows.filter((row) => row.day === today && isOn(row)).map(cardOf);
     if (todays.length) {
-        const nowClock = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
-        const shown = todays.find((s) => s.endTime > nowClock) ?? todays.at(-1);
-        return {
-            ...shown,
-            ...(todays.length > 1 && { sessions: todays.map((s) => (s === shown ? { ...s, isSelected: true } : s)) }),
-            days,
-        };
+        return { ...sessionToShow(todays, at), ...(todays.length > 1 && { sessions: todays }), days };
     }
 
     const next = rows.find((row) => row.day > today && isOn(row));

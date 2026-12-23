@@ -19,6 +19,7 @@ import {
     HOME_SESSION_DEFAULT,
     toDate,
 } from './fixtures.js';
+import { isOver, sessionToShow } from './homeSession.js';
 import { formatHour } from '../shared/sessionTimes.js';
 import './TodayCard.scss';
 
@@ -74,6 +75,10 @@ function renderCountdown(countdownText, isEndingSoon) {
  * Today card: the top row of tutor Home, showing the next session card
  * (with countdown, day timeline, and primary action) beside the Next 5 days card.
  *
+ * With several sessions today it shows the one under way, else the next, and
+ * moves on when one ends. One picked on the timeline stays, even an ended
+ * one; one picked before it ended is let go when it ends.
+ *
  * Flow-local Part, tokens only.
  */
 const TodayCard = ({
@@ -95,8 +100,10 @@ const TodayCard = ({
 
     // Hooks first: no early return before hooks
     const isControlled = selectedSessionId !== undefined || selectedSession !== undefined;
-    const initialSessionId = session.sessions?.find((s) => s.isSelected)?.id || session.sessions?.[0]?.id;
-    const [internalSelectedId, setInternalSelectedId] = useState(initialSessionId);
+    // The tutor's pick on the timeline: `{ id, wasOver }`, null until they pick.
+    const [pick, setPick] = useState(null);
+    const todays = session.sessions ?? [];
+    const picked = pick && todays.find((s) => s.id === pick.id && (pick.wasOver || !isOver(s, now)));
 
     const prevStatusRef = useRef(status);
 
@@ -111,7 +118,7 @@ const TodayCard = ({
 
     const activeSelectedId = selectedSessionId !== undefined
         ? selectedSessionId
-        : (selectedSession?.id !== undefined ? selectedSession.id : internalSelectedId);
+        : (selectedSession?.id !== undefined ? selectedSession.id : (picked || sessionToShow(todays, now))?.id);
 
     const activeSession = (session.sessions && session.sessions.find((s) => s.id === activeSelectedId)) || session;
 
@@ -123,7 +130,7 @@ const TodayCard = ({
 
     const handleSessionClick = (sess) => {
         if (!isControlled) {
-            setInternalSelectedId(sess.id);
+            setPick({ id: sess.id, wasOver: isOver(sess, now) });
         }
         onSelectSession?.(sess.id, sess);
     };
@@ -359,15 +366,18 @@ const TodayCard = ({
             showNowMarker = true;
             break;
 
-        case 'ended':
-            label = 'Session ended';
+        case 'ended': {
+            // A picked session that ended while another is left today: the day is not done.
+            const isDayDone = todays.every((s) => isOver(s, now));
+            label = isDayDone ? 'Session ended' : 'Today';
             iconName = 'calendar-days';
-            countdown = 'Done for today';
+            countdown = isDayDone ? 'Done for today' : 'Session ended';
             actions = [
                 { id: 'open', text: 'Open session', appearance: 'default', onClick: openSession },
             ];
             showNowMarker = true;
             break;
+        }
 
         case 'free-day':
             label = session.dateLabel || '';
@@ -985,6 +995,7 @@ TodayCard.propTypes = {
         isFreeDay: PropTypes.bool,
         isTodayCanceled: PropTypes.bool,
         isSemesterOver: PropTypes.bool,
+        /** Today's sessions in time order, when there are several. */
         sessions: PropTypes.arrayOf(
             PropTypes.shape({
                 id: PropTypes.string.isRequired,
@@ -993,7 +1004,6 @@ TodayCard.propTypes = {
                 startTime: PropTypes.string.isRequired,
                 endTime: PropTypes.string.isRequired,
                 time: PropTypes.string,
-                isSelected: PropTypes.bool,
             })
         ),
         days: PropTypes.arrayOf(

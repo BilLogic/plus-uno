@@ -306,7 +306,7 @@ export const HOME_SESSION_DEFAULT = {
     days: DEFAULT_NEXT_DAYS,
 };
 
-/** Two sessions today fixture: Alvarez at 1:40, Whitaker at 3:30. */
+/** Two sessions today fixture at 2:55: Alvarez at 1:40 is over, Whitaker at 3:30 is left. */
 export const HOME_SESSION_TWO_SESSIONS = {
     id: 'lincoln-middle-whitaker-nov-19',
     school: 'Lincoln Middle',
@@ -318,10 +318,10 @@ export const HOME_SESSION_TWO_SESSIONS = {
     endTime: '16:30',
     sessions: [
         { id: 'lincoln-middle-alvarez-nov-19', teacher: 'Alvarez', startTime: '13:40', endTime: '14:40', time: '1:40–2:40 PM' },
-        { id: 'lincoln-middle-whitaker-nov-19', teacher: 'Ms. Whitaker', startTime: '15:30', endTime: '16:30', time: '3:30–4:30 PM', isSelected: true },
+        { id: 'lincoln-middle-whitaker-nov-19', teacher: 'Ms. Whitaker', startTime: '15:30', endTime: '16:30', time: '3:30–4:30 PM' },
     ],
     days: [
-        { day: 'Thu 19', time: '1:40 PM +1', status: 'Today', isToday: true },
+        { day: 'Thu 19', time: '3:30 PM', status: 'Today', isToday: true },
         { day: 'Fri 20', time: '2:15 PM', status: 'Canceled', isCanceled: true },
         { day: 'Mon 23', time: '1:45 PM', status: 'Okafor' },
         { day: 'Tue 24', time: '3:30 PM', status: 'Whitaker' },
