@@ -217,7 +217,7 @@ Charts use `--chart-*` tokens (`chartPalette` from `@/components`). Never reach 
 
 - Use five or six categories at most and group the rest into "Other".
 - Never mix categorical and status colors in one chart, and give every series or state a second cue (label, shape, pattern, icon or backing table).
-- Titles, axes, gridlines and tooltips wear text and border tokens, never a chart color. Words that are the marks, as in a word cloud, are text too: `--ds-text-brand`. A line that carries meaning, such as a link or a waterfall's step line, takes `--ds-border-bold`. The empty part of a bar or ring takes `--ds-background-neutral-hovered`.
+- Titles, axes, gridlines and tooltips wear text and border tokens, never a chart color. Words that are the marks, as in a word cloud, are text too: `--ds-text-brand`. A line that carries meaning, such as a link or a waterfall's step line, takes `--ds-border-bold`. The empty part of a bar or ring that shows progress takes `--ds-background-neutral-hovered`. A rating or a slider is not progress, so its empty part stays as it is: [Rating](?path=/docs/components-forms-and-inputs-rating--docs) § States.
 - A comparison or an earlier value takes `--chart-neutral`, beside `--chart-brand` for the value it leads to.
 - A legend lists each color once, beside the plot or under it when the chart is narrow. A chart with one color has none.
 
