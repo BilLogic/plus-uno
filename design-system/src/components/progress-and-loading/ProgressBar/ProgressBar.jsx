@@ -28,11 +28,13 @@ const ProgressBar = ({
     id,
 }) => {
     const indeterminate = type === 'progress' && isIndeterminate;
+    const empty = !indeterminate && !(value > min);
 
     const containerClasses = [
         'plus-progressbar',
         `plus-progressbar--${appearance}`,
         indeterminate ? 'plus-progressbar--indeterminate' : '',
+        empty ? 'plus-progressbar--empty' : '',
         className,
     ].filter(Boolean).join(' ');
 
