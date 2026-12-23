@@ -122,7 +122,8 @@ const expectInCharge = async (label, others = []) => {
     for (const part of [within(surfaceOf('question')).getByRole('heading'), button("Don't allow"), button('Allow')]) {
         const point = centerOf(part);
         for (const name of others) expect(covers(surfaceOf(name), point), `${label}: ${name} is at ${part.textContent} too`).toBe(true);
-        expect(drawnAt(point), `${label}: on top at ${part.textContent}`).toBe('question');
+        // One that gives way to the question may still be fading out.
+        await waitFor(() => expect(drawnAt(point), `${label}: on top at ${part.textContent}`).toBe('question'));
     }
     expect(document.activeElement, `${label}: focus stays`).toBe(button("Don't allow"));
     await pressKey('Tab');
