@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts @ui-sdk/core and @ui-sdk/react, at the locked version, in node_modules,
-# for a GitHub job that reads their files and never runs them. Only `@ui-sdk` is
+# for a GitHub job that reads their files, and runs only what a script test imports. Only `@ui-sdk` is
 # linked: the peers in its closure are not needed for reading.
 set -euo pipefail
 pins=$(node scripts/lock-closure.mjs @ui-sdk/core @ui-sdk/react)

@@ -187,7 +187,7 @@ jobs:
             done
           done
 
-      # The fourth scoped install: ui-sdk, read as files and never run.
+      # The fourth scoped install: ui-sdk, read as files, and run only where a script test imports it.
       - name: Install ui-sdk for the skill link and the parts map
         run: bash scripts/install-ui-sdk-files.sh
 

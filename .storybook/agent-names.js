@@ -23,12 +23,25 @@ import { elementOf } from '@ui-sdk/core/observe';
 export const AGENT_REPORT = 'agent-names';
 
 const HIDDEN = 'data-agent-hidden';
-const isControl = (entry) => !entry.offPage && entry.component !== 'more' && entry.component !== 'closed';
+const isSummary = (entry) => entry.component === 'more' || entry.component === 'closed';
+const isControl = (entry) => !entry.offPage && !isSummary(entry);
 const leftOut = (entries) => entries.find((entry) => entry.component === 'more')?.more ?? 0;
+
+/** Whether another element takes its name from this one: hidden from agents, it would take that name away. */
+const namesAnother = (el) => {
+  if (el.closest?.('label')) return true;
+  const doc = el.ownerDocument;
+  const ids = [...(doc?.querySelectorAll('[aria-labelledby]') ?? [])].flatMap((named) => named.getAttribute('aria-labelledby').split(/\s+/));
+  return ids.some((id) => {
+    const source = id && doc.getElementById(id);
+    return source && (source.contains(el) || el.contains(source));
+  });
+};
 
 /**
  * Every control on the page. Each round hides from agents the listed controls
- * that hold no other part, so the next round lists the ones after them. Two
+ * that hold no other part and name nothing else, so the next round lists the ones
+ * after them. A control keeps its first reading, from before anything was hidden. Two
  * controls can share an element, as a button and its menu do, so each round is
  * counted: one that also hid a control not listed yet is taken back and done one
  * element at a time, leaving those. With nothing left to hide, the rest is `unread`.
@@ -37,7 +50,8 @@ const readPage = (agent, find) => {
   const seen = new Map();
   const hidden = new Set();
   const shared = new Set();
-  const count = (entries) => entries.filter(isControl).length + leftOut(entries);
+  // `more` counts what a story left behind too, so those listed count here.
+  const count = (entries) => entries.filter((entry) => !isSummary(entry)).length + leftOut(entries);
   const mark = (el) => {
     el.setAttribute(HIDDEN, '');
     hidden.add(el);
@@ -50,7 +64,7 @@ const readPage = (agent, find) => {
     for (;;) {
       const entries = agent.snapshot();
       const listed = entries.filter(isControl);
-      for (const entry of listed) seen.set(entry.ref, entry);
+      for (const entry of listed) if (!seen.has(entry.ref)) seen.set(entry.ref, entry);
       const more = leftOut(entries);
       if (!more) return { controls: [...seen.values()], unread: 0 };
 
@@ -58,7 +72,7 @@ const readPage = (agent, find) => {
       const on = new Map();
       for (const entry of listed) {
         const el = find(entry.ref);
-        if (el && !shared.has(el) && !el.hasAttribute(HIDDEN) && !el.querySelector('[data-slot]')) on.set(el, (on.get(el) ?? 0) + 1);
+        if (el && !shared.has(el) && !el.hasAttribute(HIDDEN) && !el.querySelector('[data-slot]') && !namesAnother(el)) on.set(el, (on.get(el) ?? 0) + 1);
       }
       if (!on.size) return { controls: [...seen.values()], unread: more };
 

@@ -673,8 +673,8 @@ const Tabs = ({
                     )}
                 </SdkTabsList>
             )}
-            {/* A view menu has no strip to name the tabs by, so an agent lists them by this empty, hidden one. The
-                menu goes by the strip's own name: with it here too, pressing "Views" would match both. */}
+            {/* A view menu has no strip to name the tabs by. With no panel to name them either, an agent lists them by
+                this empty, hidden one. The menu goes by the strip's own name: here too, pressing "Views" would match both. */}
             {isMenu && <SdkTabsList hidden aria-label="Tabs" />}
             {agentOnlyTabs.length > 0 && (
                 <div hidden data-slot="tabs-content">

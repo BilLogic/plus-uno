@@ -552,3 +552,20 @@ test('a control that shares its element with one not listed yet is left, and tha
   assert.deepEqual(unnamedEntries(page.agent, page.find), ['button c140']);
   assert.equal(page.els.some((el) => el.isHidden()), false);
 });
+
+test('what a story left behind is counted, so a readable long page passes', () => {
+  const page = longPage(150);
+  const left = Array.from({ length: 30 }, (_, i) => ({ ref: `gone${i}`, component: 'input', offPage: true }));
+  const snapshot = () => {
+    const all = [...page.els.filter((el) => !el.isHidden()).map(({ ref }) => ({ ref, component: 'button', label: ref })), ...left];
+    return all.length > 100 ? [...all.slice(0, 100), { ref: 'more', component: 'more', more: all.length - 100 }] : all;
+  };
+  assert.deepEqual(unnamedEntries({ snapshot }, page.find), []);
+});
+
+test('--update still fails on an unnamed control, which the baseline does not cover', () => {
+  const rep = report([file('a.stories.jsx', [withAgentReport(story('Default', 'passed'), ['tabs c3'])])]);
+  const { status, lines } = decide(rep, baseline(null), { update: true });
+  assert.equal(status, 1);
+  assert.match(lines.map((l) => l.text).join('\n'), /a\.stories\.jsx::Default: tabs/);
+});
