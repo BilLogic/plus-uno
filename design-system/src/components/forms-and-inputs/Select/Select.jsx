@@ -413,7 +413,8 @@ const Select = ({
             <SelectTrigger
                 {...comboProps}
                 render={(triggerProps) => <button {...triggerProps} type="button" />}
-                className="plus-select-combobox"
+                // The field's control: the box draws the focus ring, which a button of its own would take.
+                className="plus-field__control plus-select-combobox"
                 tabIndex={disabled ? -1 : undefined}
                 aria-disabled={disabled || undefined}
             >
