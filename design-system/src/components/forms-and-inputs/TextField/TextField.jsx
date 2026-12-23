@@ -7,7 +7,6 @@ import {
     PasswordInputControl,
     PasswordInputToggle,
 } from '@ui-sdk/react/password-input';
-import Button from '../../buttons/Button/Button';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
@@ -35,7 +34,7 @@ const toNumber = (value) => {
  * text affix. With `appearance="subtle"`, the field reads as plain text until
  * it is hovered or edited, and saves on blur or Enter through `onSave`.
  *
- * `type="number"` renders ui-sdk's NumberInput with minus/plus PLUS Button
+ * `type="number"` renders ui-sdk's NumberInput with minus/plus IconButton
  * steppers (hidden when read-only). `type="password"` renders ui-sdk's
  * PasswordInput with a Show password toggle button.
  */
@@ -214,30 +213,28 @@ const TextField = ({
                 <>
                     <SdkNumber.NumberInputDecrement
                         render={({ disabled: stepDisabled, ...stepProps }) => (
-                            <Button
+                            <IconButton
                                 {...stepProps}
-                                appearance="default"
+                                icon="minus"
+                                label={`Decrease ${fieldName}`}
                                 spacing={spacing}
-                                iconBefore="minus"
+                                isTooltipDisabled
                                 className="plus-field-stepper"
                                 disabled={disabled || stepDisabled}
-                            >
-                                <span className="visually-hidden">{`Decrease ${fieldName}`}</span>
-                            </Button>
+                            />
                         )}
                     />
                     <SdkNumber.NumberInputIncrement
                         render={({ disabled: stepDisabled, ...stepProps }) => (
-                            <Button
+                            <IconButton
                                 {...stepProps}
-                                appearance="default"
+                                icon="plus"
+                                label={`Increase ${fieldName}`}
                                 spacing={spacing}
-                                iconBefore="plus"
+                                isTooltipDisabled
                                 className="plus-field-stepper"
                                 disabled={disabled || stepDisabled}
-                            >
-                                <span className="visually-hidden">{`Increase ${fieldName}`}</span>
-                            </Button>
+                            />
                         )}
                     />
                 </>

@@ -33,10 +33,13 @@
 
 // Side by side, the menu hugs its columns: never under the 3-col step, and
 // wider when the labels need it, so a label never runs into the next column.
-// Past 6 columns of the screen grid, the columns share it and labels wrap.
+// Past 6 columns of the screen grid, or the screen less `--popup-gap-screen` on
+// each side, the columns share it and labels wrap.
 .plus-popup.plus-popup--3-col.plus-filter-menu--side-by-side {
-    min-width: calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--popup-pad));
-    max-width: calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad));
+    --plus-filter-menu-screen: calc(100vw - 2 * var(--popup-gap-screen));
+
+    min-width: min(var(--plus-filter-menu-screen), calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--popup-pad)));
+    max-width: min(var(--plus-filter-menu-screen), calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad)));
     width: max-content;
 }
 

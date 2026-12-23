@@ -35,7 +35,7 @@ const SearchBox = ({
                     label={clearLabel}
                     appearance="subtle"
                     spacing={spacing}
-                    className="plus-search-field__clear"
+                    className="plus-field-clear"
                     onClick={onClear}
                 />
             ) : null}

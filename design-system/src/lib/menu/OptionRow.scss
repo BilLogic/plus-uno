@@ -193,6 +193,11 @@
     text-overflow: ellipsis;
 }
 
+/* A tag that names the row sits in its middle, not on a line of text taller than the tag. */
+.plus-option-row-label:has(> .plus-tag) {
+    display: flex;
+}
+
 .plus-option-row-description {
     color: var(--ds-text-subtle);
     font: var(--body-sm);

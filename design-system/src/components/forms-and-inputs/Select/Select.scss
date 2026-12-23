@@ -65,6 +65,15 @@
     min-width: 4ch;
 }
 
+// With no cursor in it, it takes only what the last row has left, so a row the
+// tags fill is the last one. The margin gives back the gap before it, which
+// would start a new row by itself.
+.plus-select-wrapper:not(.plus-select-nowrap) .plus-select-tags.plus-tag-group--wrap ~ .plus-select-input:not(:focus) {
+    flex-basis: 0;
+    min-width: 0;
+    margin-inline-start: calc(-1 * var(--stack-sm));
+}
+
 .plus-select-text {
     display: block;
     overflow: hidden;
