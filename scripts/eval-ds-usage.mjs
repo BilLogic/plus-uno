@@ -228,6 +228,8 @@ export const CONTAINER_CUTS = [
 /** Cuts that point at a pattern page, wherever they stand. */
 export const PATTERN_CUTS = [
   ...PATTERN_LINE_CUTS,
+  // The checker rule that sends a writer to the pattern, in its doc and in the index that carries the doc.
+  / The rule: `design-system\/agent-views\/patterns\/CommonActions\.md`\./g,
   ...storybookCuts('(?:patterns-|ai-ui-ai-suggests-you-decide)'),
   STAGE_NUMBER,
   [/Container, Blocks, Pieces, Polish, Motion/g, 'Container, Pieces, Polish, Motion'],
@@ -328,7 +330,6 @@ export const LAYER_POINTERS = {
     'design-system/agent-views/README.md': [/^\| `patterns\/<Name>\.md` \|[^\n]*\n/m],
     'design-system/agent-views/components/index.md': [[/^Re-read what you wrote for container and pattern fit:[^\n]*\n/m, 'Re-read what you wrote for container fit: a full page sits in a container (`Frame` with the PLUS `Sidebar` and `Page`), and each section, card, table or overlay uses its container from the table above.\n']],
     'skills/uno-maintain/references/production-checklist.md': [/ \(explain on press: `design-system\/agent-views\/patterns\/Disabled\.md`\)/],
-    'docs/engineering/ds-usage-rules.md': [/ The rule: `design-system\/agent-views\/patterns\/CommonActions\.md`\./],
     'skills/uno-review/references/catch-patterns.md': [/ against `design-system\/agent-views\/patterns\/CommonActions\.md`/, /\n`design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\)\nand `docs\/engineering\/coding\.md`/],
     'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Patterns \(`Patterns\/<Name>`\):\*\*[^\n]*\n/m, /`design-system\/agent-views\/patterns\/Disabled\.md`, `design-system\/agent-views\/patterns\/Forms\.md`, and /],
     'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/agent-views\/patterns\/[^"]*",?(?=\n)/g],
