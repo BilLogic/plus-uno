@@ -56,7 +56,7 @@ keeps its type's shape and color.
 
 ### Leave the color to the type. {#leave-the-color-to-the-type}
 
-Every person is blue, so a color never seems to say something about one of them. Green, yellow and red belong to the presence dot, so a green avatar reads as "online".
+Color shows whether it's a person, an agent or a team, never which person. So every person is blue. Green, yellow and red belong to the presence dot, so a green avatar reads as "online".
 
 Do: One color for all people.
 Don't: Green and yellow read as online and away.

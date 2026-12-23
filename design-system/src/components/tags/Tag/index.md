@@ -100,7 +100,7 @@ Do: Types name the owner.
 Don't: Plain tags hide the owner.
 
 `avatar` takes an image source or a node. Leave it out and
-one letter stands in, or a robot for an agent, as they do while an image loads or if it fails, without moving the tag. Leave `color` out too: the type has its own, and a color set by hand wins over it. On a plain tag it is ignored with a
+one letter stands in, or a robot for an agent, as they do while an image loads or if it fails, without moving the tag. Leave `color` out too. Color shows whether it's a person, an agent or a team, never which person. A color set by hand wins over the type's. On a plain tag it is ignored with a
 warning.
 
 ### Lift a tag onto an image with `isElevated`. {#lift-a-tag-onto-an-image-with-iselevated}
