@@ -14935,7 +14935,7 @@
 						}
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-915"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25245-9405"
 			},
 			"rankedText": {
 				"usage": {
@@ -16164,7 +16164,10 @@
 						"name": "File upload",
 						"node": "20007:4455",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20007-4455",
-						"variantProps": null
+						"variantProps": {
+							"validation": "validation",
+							"allowFolders": "allowFolders"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13337-2288"
@@ -40708,7 +40711,7 @@
 					"\n",
 					"## Figma\n",
 					"\n",
-					"- \"Toggle\" node 20328:89241 in file PHmUnivNcuL93FFbW41iQO\n",
+					"- \"Switch\" node 20328:89241 in file PHmUnivNcuL93FFbW41iQO\n",
 					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
@@ -40717,10 +40720,13 @@
 				"fileKey": "PHmUnivNcuL93FFbW41iQO",
 				"sets": [
 					{
-						"name": "Toggle",
+						"name": "Switch",
 						"node": "20328:89241",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241",
-						"variantProps": null
+						"variantProps": {
+							"checked": "checked",
+							"size": "size"
+						}
 					}
 				],
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=14876-12006"
@@ -46380,10 +46386,29 @@
 					"States: `pressed`, `defaultPressed`, `disabled`.\n",
 					"Events: `onPressedChange`, `onClick`.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Toggle\" node 25240:2546 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Toggle",
+						"node": "25240:2546",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25240-2546",
+						"variantProps": {
+							"appearance": "appearance",
+							"spacing": "spacing",
+							"pressed": "pressed"
+						}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25240-1977"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -46634,10 +46659,25 @@
 					"\n",
 					"From `design-system/src/components/buttons/ToggleGroup/ToggleGroup.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
+					"## Figma\n",
+					"\n",
+					"- \"Toggle group\" node 25241:160 in file PHmUnivNcuL93FFbW41iQO\n",
+					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->\n"
 				]
 			},
-			"figma": null,
+			"figma": {
+				"fileKey": "PHmUnivNcuL93FFbW41iQO",
+				"sets": [
+					{
+						"name": "Toggle group",
+						"node": "25241:160",
+						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25241-160",
+						"variantProps": {}
+					}
+				],
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25241-159"
+			},
 			"rankedText": {
 				"usage": {
 					"$lines": [
@@ -49258,10 +49298,6 @@
 			"name": "StatusTag"
 		},
 		{
-			"alias": "Toggle",
-			"name": "Switch"
-		},
-		{
 			"alias": "Tag group",
 			"name": "TagGroup"
 		},
@@ -49284,6 +49320,10 @@
 		{
 			"alias": "Time picker / Variant matrix",
 			"name": "TimePicker"
+		},
+		{
+			"alias": "Toggle group",
+			"name": "ToggleGroup"
 		},
 		{
 			"alias": "Tree select",
@@ -79231,14 +79271,14 @@
 			"tier": "semantic",
 			"group": "Motion Springs (--ds-motion-)",
 			"value": "var(--motion-spring-880)",
-			"intent": "Small things over short distances: a toggle thumb, a Popup, a row, a tab indicator."
+			"intent": "Small things over short distances: a switch thumb, a Popup, a row, a tab indicator."
 		},
 		{
 			"name": "--ds-motion-spatial-fast-duration",
 			"tier": "semantic",
 			"group": "Motion Springs (--ds-motion-)",
 			"value": "var(--motion-spring-880-duration)",
-			"intent": "The settle time of --ds-motion-spatial-fast. Small things over short distances: a toggle thumb, a Popup, a row, a tab indicator."
+			"intent": "The settle time of --ds-motion-spatial-fast. Small things over short distances: a switch thumb, a Popup, a row, a tab indicator."
 		},
 		{
 			"name": "--ds-motion-spatial-slow",
@@ -83239,35 +83279,35 @@
 			"tier": "component",
 			"group": "Ladder Components",
 			"value": "var(--space-0125)",
-			"intent": "Gap between a Toggle's track and its knob, at both sizes."
+			"intent": "Gap between a Switch's track and its thumb, at both sizes."
 		},
 		{
 			"name": "--toggle-track-height-16",
 			"tier": "component",
 			"group": "Ladder Components",
 			"value": "16px",
-			"intent": "Track height of a Toggle with size 16."
+			"intent": "Track height of a Switch with size 16."
 		},
 		{
 			"name": "--toggle-track-height-20",
 			"tier": "component",
 			"group": "Ladder Components",
 			"value": "20px",
-			"intent": "Track height of a Toggle with size 20."
+			"intent": "Track height of a Switch with size 20."
 		},
 		{
 			"name": "--toggle-track-width-16",
 			"tier": "component",
 			"group": "Ladder Components",
 			"value": "32px",
-			"intent": "Track width of a Toggle with size 16."
+			"intent": "Track width of a Switch with size 16."
 		},
 		{
 			"name": "--toggle-track-width-20",
 			"tier": "component",
 			"group": "Ladder Components",
 			"value": "40px",
-			"intent": "Track width of a Toggle with size 20."
+			"intent": "Track width of a Switch with size 20."
 		},
 		{
 			"name": "--tooltip-max-width",

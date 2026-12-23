@@ -112,4 +112,8 @@ Events: `onValueChange`.
 
 From `design-system/src/components/buttons/ToggleGroup/ToggleGroup.scss`. Override these through the token layer, never with a literal.
 
+## Figma
+
+- "Toggle group" node 25241:160 in file PHmUnivNcuL93FFbW41iQO
+
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
