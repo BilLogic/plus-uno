@@ -7,6 +7,7 @@ import { AreaStage, FLAG_AUTO_CLOSE_MS } from '@/components';
 import SessionsPage from './SessionsPage.jsx';
 import { DECISION_FLAGS, coverageOf } from './ApprovalsTable.jsx';
 import { CALL_OFFS } from './fixtures.js';
+import { ALL_TUTORS } from '../tutors/fixtures.js';
 
 afterEach(() => {
     cleanup();
@@ -531,6 +532,12 @@ describe('Flows › Admin › Sessions page', () => {
         });
     });
 
+    it('counts a tutor’s unexcused call-offs as Tutors does', () => {
+        const shared = CALL_OFFS.map((c) => [c.name, c.unexcused, ALL_TUTORS.find((t) => t.name === c.name)?.unexcused]).filter(([, , listed]) => listed !== undefined);
+        expect(shared.find(([name]) => name === 'Diego Alvarez')).toEqual(['Diego Alvarez', 0, 0]);
+        for (const [name, asked, listed] of shared) expect(asked, name).toBe(listed);
+    });
+
     it('decides a weekly change with Decline or Approve and next', async () => {
         const user = userEvent.setup();
         render(<SessionsPage />);
@@ -538,6 +545,8 @@ describe('Flows › Admin › Sessions page', () => {
         expect(p.getByRole('heading', { name: 'Diego Alvarez · weekly change' })).toBeInTheDocument();
         expect(p.getByText('Asked Nov 17 · from Nov 27')).toBeInTheDocument();
         expect(p.getByText('6 of 6 now · 5 of 6 from Nov 27')).toBeInTheDocument();
+        expect(p.getByText('0 unexcused this term')).toBeInTheDocument();
+        expect(p.getByText('Diego stays on Carver Fridays.')).toBeInTheDocument();
         expect(p.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
         expect(p.getByRole('button', { name: 'Approve and next' })).toBeInTheDocument();
     });
@@ -643,9 +652,31 @@ describe('Flows › Admin › Sessions page', () => {
             expect(onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'nina-becker' }), 'unexcused');
             await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(tutorNames()).toEqual(['Diego Alvarez']);
-            expect(screen.queryByTestId(DECISION_FLAGS)).toBeNull();
             expect(screen.getByRole('navigation', { name: 'Main' }).closest('[inert]')).toBeNull();
+            // Each says what one person's does, with no Undo: the Modal asked first.
+            const told = within(flags()).getAllByRole('listitem').map((flag) => within(flag));
+            expect(told).toHaveLength(2);
+            expect(told[0].getByText('Unexcused Nina Becker')).toBeInTheDocument();
+            expect(told[0].getByText('Makes 2 this term.')).toBeInTheDocument();
+            expect(told[1].getByText('Unexcused Amelia Blue')).toBeInTheDocument();
+            expect(told[1].getByText('Garfield 2:10 PM still needs a lead.')).toBeInTheDocument();
+            expect(told[1].getByRole('button', { name: 'Make Kofi lead' })).toBeInTheDocument();
+            expect(within(flags()).queryByRole('button', { name: 'Undo' })).toBeNull();
+            expect(flags().querySelector('.plus-flag-timer')).toBeNull();
             await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
+        });
+
+        it('sends each Unexcused once: closing its Flag or leaving sends nothing more', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const { unmount } = render(<SessionsPage onDecide={onDecide} defaultSelectedIds={['amelia-blue', 'nina-becker']} />);
+            await user.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 2' }));
+            await user.click(within(confirmModal()).getByRole('button', { name: 'Unexcused, 2' }));
+            const nina = within((await screen.findByText('Unexcused Nina Becker')).closest('.plus-flag'));
+            await user.click(nina.getByRole('button', { name: 'Dismiss flag' }));
+            await waitFor(() => expect(screen.queryByText('Unexcused Nina Becker')).toBeNull());
+            unmount();
+            expect(onDecide.mock.calls.map(([request, outcome]) => `${request.id} ${outcome}`)).toEqual(['amelia-blue unexcused', 'nina-becker unexcused']);
         });
 
         it('changes nothing on Not now, and puts focus back on the bulk button', async () => {

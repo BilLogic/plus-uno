@@ -62,6 +62,20 @@ describe('usePendingDecisions', () => {
         expect(report.mock.calls).toEqual([[failure]]);
     });
 
+    it('sends a decision that asked first at once, and only once, and shows it without a wait', () => {
+        const failure = new Error('offline');
+        const onCommit = vi.fn((decision) => { if (decision === 'first') throw failure; });
+        const { result, unmount } = renderHook(() => usePendingDecisions({ onCommit }));
+        act(() => DECISIONS.forEach((decision) => result.current.sendNow(decision)));
+        expect(onCommit.mock.calls.map(([decision]) => decision)).toEqual(DECISIONS);
+        expect(report.mock.calls).toEqual([[failure]]);
+        expect(result.current.waiting.map(({ decision, isSent }) => [decision, isSent])).toEqual([['third', true], ['second', true], ['first', true]]);
+        act(() => result.current.commit(result.current.waiting[0].id));
+        expect(result.current.waiting).toHaveLength(2);
+        unmount();
+        expect(onCommit).toHaveBeenCalledTimes(3);
+    });
+
     it('reports a failed send when a Flag’s time ends, and leaves the others waiting', () => {
         const failure = new Error('offline');
         const onCommit = vi.fn(() => { throw failure; });

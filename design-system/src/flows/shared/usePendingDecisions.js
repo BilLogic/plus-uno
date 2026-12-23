@@ -16,6 +16,9 @@ import { reportFailure } from '@/lib/reportFailure';
  * Flags, Undo with them), a Flag whose time ends waits, and is sent once the
  * hold ends.
  *
+ * `sendNow` is for a decision that asked first: it is sent at once, and its Flag
+ * only says so (`isSent`), with nothing left to take back.
+ *
  * A send that fails, by throwing or by its promise, is reported to the page's
  * error handling and never stops the others. The person is told nothing yet.
  *
@@ -24,7 +27,7 @@ import { reportFailure } from '@/lib/reportFailure';
  * `keepalive: true`.
  *
  * @param {{ onCommit?: (decision: object) => void, onUndo?: (decision: object) => void, isHeld?: boolean }} options
- * @returns {{ waiting: { id: string, decision: object }[], add: (decision: object) => string, commit: (id: string) => void, undo: (id: string) => void }}
+ * @returns {{ waiting: { id: string, decision: object, isSent: boolean }[], add: (decision: object) => string, sendNow: (decision: object) => void, commit: (id: string) => void, undo: (id: string) => void }}
  *   `waiting` holds the ones whose Flag shows, newest first.
  */
 export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
@@ -38,6 +41,17 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
     const latest = useRef({});
     latest.current = { onCommit, onUndo, isHeld };
 
+    const deliver = (decision) => {
+        try {
+            reportFailure(latest.current.onCommit)?.(decision);
+        } catch {
+            // Reported already. One that fails must not keep the rest from being sent.
+        }
+    };
+    const show = (decision, isSent) => {
+        added.current += 1;
+        return push({ id: `${queueId}-${added.current}`, decision, isSent });
+    };
     const take = (id) => {
         const decision = pending.current.get(id);
         pending.current.delete(id);
@@ -48,21 +62,18 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
 
     const send = (id) => {
         const decision = take(id);
-        if (!decision) return;
-        try {
-            reportFailure(latest.current.onCommit)?.(decision);
-        } catch {
-            // Reported already. One that fails must not keep the rest from being sent.
-        }
+        if (decision) deliver(decision);
     };
 
     const add = (decision) => {
-        added.current += 1;
-        const id = push({ id: `${queueId}-${added.current}`, decision });
+        const id = show(decision, false);
         pending.current.set(id, decision);
         return id;
     };
-
+    const sendNow = (decision) => {
+        show(decision, true);
+        deliver(decision);
+    };
     const commit = (id) => {
         if (latest.current.isHeld) held.current.add(id);
         else send(id);
@@ -88,7 +99,7 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps -- leaving is the unmount alone; `send` reads refs
     }, []);
 
-    return { waiting: visible, add, commit, undo };
+    return { waiting: visible, add, sendNow, commit, undo };
 }
 
 export default usePendingDecisions;

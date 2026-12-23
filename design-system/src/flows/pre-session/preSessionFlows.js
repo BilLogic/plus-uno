@@ -626,7 +626,7 @@ export const DECIDE_LATE_CALL_OFFS = {
         },
         {
             number: 3,
-            text: 'Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.',
+            text: 'Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal. Each call-off lands as its own Flag. An Unexcused one has no Undo, because the Modal asked first.',
             screen: 'Admin/Sessions/Overview',
             state: 'CountSeveralAsUnexcused',
             parts: ['Approvals table'],

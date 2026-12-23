@@ -30,6 +30,7 @@ export const RULES = [
     'Call-offs under 12 hours wait for a decision; 12 hours or more is approved automatically and listed under Automated.',
     'A decision is Excused or Unexcused; Unexcused adds 1 to the tutor’s Unexcused this term count.',
     'Each decision made in the Panel, and each bulk Excused, leaves the queue as its own Flag with Undo. It is recorded once: when the Flag’s time ends, it is dismissed or the page is left.',
+    'A bulk Unexcused asks first, so it is recorded at once and each call-off’s Flag has no Undo.',
     'A filled call-off is still the supervisor’s to decide.',
     'Selected call-offs are decided together from the bulk bar: Excused at once, Unexcused after one confirming Modal. A weekly change is decided in the Panel only. Only rows in view count, and a bulk decision clears the selection.',
     'Decided and Automated are read only.',

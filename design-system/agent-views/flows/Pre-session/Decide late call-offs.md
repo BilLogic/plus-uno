@@ -22,7 +22,7 @@ As a supervisor, I want to decide call-offs under 12 hours as Excused or Unexcus
    - **State:** `DecideInThePanel`
    - **Parts:** Approvals table
 
-3. Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.
+3. Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal. Each call-off lands as its own Flag. An Unexcused one has no Undo, because the Modal asked first.
    - **Screen:** Admin/Sessions/Overview
    - **State:** `CountSeveralAsUnexcused`
    - **Parts:** Approvals table

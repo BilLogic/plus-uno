@@ -199,6 +199,13 @@ export const TestBulkUnexcused = {
         await userEvent.click(modal.getByRole('button', { name: 'Unexcused, 2' }));
         await waitFor(() => expect(canvas.queryByRole('alertdialog')).toBeNull());
         await expect(args.onDecide).toHaveBeenCalledTimes(2);
+        // Each lands as one person's does, without Undo: the Modal asked first.
+        const flags = within(await within(canvasElement.ownerDocument.body).findByTestId(DECISION_FLAGS));
+        await expect(flags.getByText('Unexcused Amelia Blue')).toBeInTheDocument();
+        await expect(flags.getByText('Unexcused Nina Becker')).toBeInTheDocument();
+        await expect(flags.getByText('Makes 2 this term.')).toBeInTheDocument();
+        await expect(flags.getByRole('button', { name: 'Make Kofi lead' })).toBeInTheDocument();
+        await expect(flags.queryByRole('button', { name: 'Undo' })).toBeNull();
         await expect(namesIn(canvas)).toEqual(['Diego Alvarez']);
         await waitFor(() => expect(canvas.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
     },
@@ -387,7 +394,8 @@ export const TestPanelSaysEachFactOnce = {
         await userEvent.click(panel.getByRole('button', { name: 'Next request' }));
         await panel.findByRole('heading', { name: 'Diego Alvarez · weekly change' });
         await expect(panel.getAllByText('The open seat goes to fill-ins')).toHaveLength(1);
-        await expect(panel.getByText('1 unexcused this term')).toBeInTheDocument();
+        await expect(panel.getByText('0 unexcused this term')).toBeInTheDocument();
+        await expect(panel.getByText('Diego stays on Carver Fridays.')).toBeInTheDocument();
         await userEvent.click(panel.getByRole('button', { name: 'Previous request' }));
         await userEvent.click(panel.getByRole('button', { name: 'Previous request' }));
         await panel.findByRole('heading', { name: 'Amelia Blue · call-off' });

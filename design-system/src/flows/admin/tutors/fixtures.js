@@ -117,7 +117,7 @@ const RAW_MINE_TUTORS = [
     ['Caleb Fox', 'Carnegie Mellon', 'Tutor', 'Onboarding', 0, 11, null, 'None booked'],
     ['Evan Brooks', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Fri 10:20 AM · Madison'],
     ['Hugo Baker', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 8:10 AM · Garfield'],
-    ['Diego Alvarez', 'Carnegie Mellon', 'Tutor', 'Active', 1, ONBOARDING_STEPS_TOTAL, 90, 'Fri 1:40 PM · Carver'],
+    ['Diego Alvarez', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Fri 1:40 PM · Carver'],
     ['Aisha Bello', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 12:50 PM · Carver'],
     ['Leo Adair', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Fri 8:10 AM · Garfield'],
     ['Daniel Ahn', 'Carnegie Mellon', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 9:10 AM · Kennedy'],

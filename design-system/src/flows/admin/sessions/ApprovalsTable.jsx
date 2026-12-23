@@ -132,7 +132,7 @@ export const describeRequest = (request) => {
     const first = firstNameOf(request.name);
     const weeklySeat = `${request.schoolShort} ${weekdaysOf(request)}`;
     let noTip = `Marked unexcused. Makes ${request.unexcused + 1} this term.`;
-    if (weekly) noTip = `${first} stays on ${request.schoolShort} ${weekdaysOf(request)} and gets your note.`;
+    if (weekly) noTip = `${first} stays on ${request.schoolShort} ${weekdaysOf(request)}.`;
     else if (request.unexcused === 0) noTip = 'Marked unexcused. Adds 1 this term.';
     return {
         first,
@@ -666,7 +666,7 @@ const ApprovalsTable = ({
         setConfirming(null);
         leaveQueue(requests, 'unexcused');
         setSelectedIds([]);
-        requests.forEach((r) => onDecide?.(r, 'unexcused'));
+        requests.forEach((request) => pending.sendNow({ request, outcome: 'unexcused' }));
     };
 
     const makeLead = (request) => {
@@ -706,7 +706,7 @@ const ApprovalsTable = ({
         onSeeAutomated?.();
     };
 
-    const flags = pending.waiting.map(({ id, decision: { request, outcome } }) => {
+    const flags = pending.waiting.map(({ id, isSent, decision: { request, outcome } }) => {
         const leadMade = Boolean(leadsMade[request.id]);
         const text = decisionFlag(request, outcome, leadMade);
         const what = request.type === 'weekly' ? 'weekly change' : 'call-off';
@@ -719,13 +719,17 @@ const ApprovalsTable = ({
                 ...(request.noLead && !leadMade
                     ? [{ text: `Make ${firstNameOf(request.fillIn)} lead`, onClick: () => makeLead(request), 'data-agent-confirm': makeLeadConfirm(request) }]
                     : []),
-                { text: 'Undo', onClick: () => pending.undo(id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s ${what}\nReturns it to the queue` },
+                ...(isSent
+                    ? []
+                    : [{ text: 'Undo', onClick: () => pending.undo(id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s ${what}\nReturns it to the queue` }]),
             ],
-            // Undo with a countdown: the decision is reported when it ends or the Flag is dismissed.
-            timer: true,
             onDismiss: pending.commit,
-            // Dismissing it early makes the decision final, so an agent is refused that too.
-            'data-agent-confirm': `Makes the decision on ${request.name}’s ${what} final\nYou can’t undo this`,
+            // Undo with a countdown: the decision is reported when it ends or the Flag is dismissed, and
+            // dismissing it early makes it final, so an agent is refused that too.
+            ...(!isSent && {
+                timer: true,
+                'data-agent-confirm': `Makes the decision on ${request.name}’s ${what} final\nYou can’t undo this`,
+            }),
         };
     });
 
@@ -1175,7 +1179,7 @@ ApprovalsTable.propTypes = {
     defaultSelectedIds: PropTypes.arrayOf(PropTypes.string),
     /** The positioned page element the Panel, the Modal and the Flags float in; the queue's own box when left out. */
     panelContainer: PropTypes.object,
-    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: when its Flag's time ends, the Flag is dismissed or the page is left. A bulk Unexcused has no Flag: it reports once per call-off, on confirm. It can be called as the tab closes, so a request it starts then has to use `navigator.sendBeacon` or `fetch` with `keepalive: true`. */
+    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: when its Flag's time ends, the Flag is dismissed or the page is left. A bulk Unexcused reports once per call-off, on confirm. It can be called as the tab closes, so a request it starts then has to use `navigator.sendBeacon` or `fetch` with `keepalive: true`. */
     onDecide: PropTypes.func,
     /** Called with the request when Undo on its Flag puts it back in the queue. */
     onUndo: PropTypes.func,

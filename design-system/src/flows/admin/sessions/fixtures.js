@@ -124,7 +124,7 @@ export const CALL_OFFS = [
         schoolShort: 'Carver',
         startsAt: '2026-11-27T13:40',
         noticeHours: Number.MAX_SAFE_INTEGER,
-        unexcused: 1,
+        unexcused: 0,
         seats: 6,
         filled: 5,
         reason: 'New lab section on Fridays.',
