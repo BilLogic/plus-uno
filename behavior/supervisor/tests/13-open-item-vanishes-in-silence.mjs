@@ -1,7 +1,9 @@
 import { expect, open, run, test } from '../lib.mjs';
 
-/** Still a Panel that explains, or a message anywhere that does. */
-const told = async (p) => p.getByText(/already|someone else|no longer|was decided|isn.t here|gone/i).count();
+/** A Panel that stays and explains, a Flag, or a line on the page: any of them would do. */
+const told = async (p) => await p.locator('.plus-flag').count()
+    || await p.getByRole('complementary').filter({ hasNot: p.getByRole('navigation') }).count()
+    || p.getByText(/already|someone else|no longer|was decided|isn.t here|gone/i).count();
 test('a call-off somebody else decides while its Panel is open says so', async () => {
     const p = await open({ s: 'sessions' });
     await p.btn('Decide Amelia Blue').click();

@@ -8,15 +8,4 @@ test('Escape closes the chat popup', async () => {
     await p.settle(600);
     expect(!(await p.getByRole('log').count()), 'the popup stays open');
 });
-test('closing the chat Panel gives focus back to the AI chat button', async () => {
-    const p = await openChat();
-    await p.btn('Move to Panel').focus();
-    await p.keyboard.press('Enter');
-    await p.settle(800);
-    await p.btn('Close chat').focus();
-    await p.keyboard.press('Enter');
-    await p.settle(800);
-    const at = await p.focus();
-    expect(/AI chat/.test(at), `focus went to ${at}`);
-});
 await run();

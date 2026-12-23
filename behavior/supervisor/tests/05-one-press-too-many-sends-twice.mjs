@@ -23,7 +23,7 @@ test('a double press on the bulk Remind sends one round', async () => {
 for (const name of ['Excuse', 'Remind on Slack']) {
     test(`a double press on "${name}" in Home’s To do acts once`, async () => {
         const p = await open({ s: 'home' });
-        await p.btn(name).first().dblclick();
+        await p.getByRole('button', { name: new RegExp(`^${name}`) }).first().dblclick();
         await once(p, 'onAction');
     });
 }

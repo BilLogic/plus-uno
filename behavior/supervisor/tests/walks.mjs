@@ -33,12 +33,12 @@ const keyboard = (p) => ({
     },
 });
 const locate = (p, name) => {
-    const text = name instanceof RegExp ? new RegExp(name.source.replace(/^[a-z]+ "|\\?"/g, '')) : name;
+    const text = name instanceof RegExp ? new RegExp(name.source.replace(/^\^?[a-z]+ "|"|\$$/g, '')) : name;
     return ['button', 'link', 'tab', 'checkbox', 'menuitem'].map((role) => p.getByRole(role, { name: text, exact: !(name instanceof RegExp) })).reduce((a, b) => a.or(b)).first();
 };
 const touch = (p) => ({
     go: async (name) => { await locate(p, name).tap(); await p.settle(700); },
-    pick: async (name) => { await p.getByRole('option', { name }).or(p.getByRole('menuitem', { name })).last().tap(); await p.settle(700); },
+    pick: async (name) => { await p.getByRole('option', { name }).or(p.getByRole('menuitem', { name })).or(p.getByRole('menuitemradio', { name })).last().tap(); await p.settle(700); },
     type: async (label, text) => {
         const field = p.getByRole('textbox', { name: new RegExp(label) }).or(p.getByRole('searchbox', { name: new RegExp(label) })).first();
         await field.tap();
@@ -77,7 +77,7 @@ both('Add tutors, one', { s: 'tutors' }, async (p, me) => {
 });
 both('Fix the rows a CSV import skipped', { s: 'tutors' }, async (p, me, isTouch) => {
     await me.go('Add tutors');
-    if (isTouch) await me.go('Multiple tutors'); else { await p.tabTo(/"Individual/, { key: 'Tab' }); await p.keyboard.press('ArrowRight'); await p.settle(400); }
+    if (isTouch) { await me.go(/Add method/); await me.pick('Multiple tutors'); } else { await p.tabTo(/"Individual/, { key: 'Tab' }); await p.keyboard.press('ArrowRight'); await p.settle(400); }
     await p.locator('input[type=file]').first().setInputFiles({ name: 'tutors.csv', mimeType: 'text/csv', buffer: Buffer.from('first,last') });
     await p.settle(800);
     await me.go('Skip duplicate'); await me.go('Use Carnegie Mellon'); await me.go(/button "Import \d+ tutors/); await once(p, 'onImportTutorsSuccess');
@@ -88,7 +88,7 @@ both('Export the tutor list', { s: 'tutors' }, async (p, me) => { await me.go('M
 both('Find a tutor and open their record', { s: 'tutors' }, async (p, me) => { await me.type('Search', 'Nina'); await p.settle(400); await me.go('Nina Becker'); await title(p, 'Nina Becker'); await me.go(/^a "Tutors"/); await title(p, 'Tutors'); });
 both('Remind tutors who owe work, failing once', { s: 'tutors', remind: 'fail-first' }, async (p, me) => { await me.go(/button "Remind Dev Kapoor/); await shows(p, /Reminder didn.t send/); await me.go(/button "Remind Dev Kapoor/); await shows(p, 'Reminder sent'); });
 both('Remove a tutor, failing once', { s: 'tutors', screen: 'record', remove: 'fail-first' }, async (p, me) => { await me.go('More actions'); await me.pick('Remove from PLUS'); await me.go('Remove tutor'); await me.go('Try again'); await once(p, 'onRemoveTutor'); await p.settle(500); await title(p, 'Tutors'); });
-both('See a tutor’s attendance', { s: 'tutors', screen: 'record' }, async (p, me) => { await shows(p, '13 of 16'); await me.go(/Status/); });
+both('See a tutor’s attendance', { s: 'tutors', screen: 'record' }, async (p, me, isTouch) => { await shows(p, '13 of 16'); if (isTouch) await me.go('Status'); else { await p.tabTo(/tab "Profile/); await p.keyboard.press('ArrowRight'); await p.settle(400); } await shows(p, 'Clearances'); });
 both('Make lead and Move are off, and the menu says so', { s: 'tutors', screen: 'record' }, async (p, me) => { await me.go('More actions'); for (const name of ['Make lead tutor', 'Move to another supervisor']) expect(await p.getByRole('menuitem', { name }).getAttribute('aria-disabled') === 'true', `${name} is not marked off`); });
 both('Read my updates in the Inbox', { s: 'app' }, async (p, me, isTouch) => { if (isTouch) await me.go('Open sidebar'); await me.go(/button "Inbox, 4/); await me.go(/Mark all as read/); expect(await p.getByRole('button', { name: 'Inbox, no unread notifications' }).count() > 0, 'the bell still counts'); });
 both('Move between areas of the app', { s: 'app' }, async (p, me, isTouch) => { if (isTouch) await me.go('Open sidebar'); await me.go('Tutors'); await title(p, 'Tutors'); if (!isTouch) await me.go('Home', { back: true }); else { await me.go('Home'); } await title(p, 'Good afternoon, Sam'); });
