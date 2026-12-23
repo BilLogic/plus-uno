@@ -18008,7 +18008,8 @@
         "MotionKeyboardOpen",
         "RequiredBlocksSubmit",
         "Overflow",
-        "OverflowNotSearchable"
+        "OverflowNotSearchable",
+        "HeldBackspaceKeepsThePicks"
       ],
       "tokens": [
         "--body-default",
@@ -21750,7 +21751,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves; a rejection removes the tag and puts the text back.",
+          "description": "`({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves. After a rejection the tag is no longer in the value: the field shows it as not added, with a way to try again.",
           "deprecated": null
         },
         {
@@ -21862,6 +21863,14 @@
         "DragHandlePressStartsDrag",
         "DragDropsWherePointerIs",
         "DragHandleRemovedMidDrag",
+        "TabLeavesAnOpenList",
+        "PressOutsideCloses",
+        "HeldBackspaceKeepsTheTags",
+        "FailedSave",
+        "NotAdded",
+        "FailedSavesDroppedOrTypedAgain",
+        "SameTextTwice",
+        "EscapeInAModal",
         "NoTidyingWithoutHandlers",
         "OptionMenu",
         "Reordering",
@@ -21905,6 +21914,7 @@
           "react/select"
         ],
         "uses": [
+          "Button",
           "Icon",
           "IconButton",
           "Tag",
@@ -21921,6 +21931,7 @@
               "disabled",
               "readOnly",
               "invalid",
+              "unsaved",
               "required",
               "maxTags"
             ],

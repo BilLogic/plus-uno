@@ -7,6 +7,7 @@ import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneP
 import { useLayer } from '@/lib/overlay';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
+import { stopHeldRemoval } from '../_internal/stopHeldRemoval';
 import OptionList, { OptionListSurface, comboboxParts, selectParts, toListItems } from '../_internal/OptionList';
 import { normalizeOption } from '../_internal/optionShape';
 import SelectTags from '../_internal/SelectTags';
@@ -628,6 +629,7 @@ const Select = ({
                     // A press on the box's own padding must not pull focus off the control.
                     onMouseDown={(event) => { if (!event.target.closest('input, button, [role="combobox"]')) event.preventDefault(); }}
                     onClick={handleFieldClick}
+                    onKeyDownCapture={(event) => stopHeldRemoval(event, filter)}
                 >
                     {tags}
                     {control}
