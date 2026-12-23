@@ -52,9 +52,9 @@ export const Wrap = () => (
 
 /** The note cell's text: the same clipped Tooltip a table cell carries, held open when `held`. */
 export const HeldNote = ({ note, held, open }) => (
-    <ClippedTooltip text={note} placement="top" open={held ? open : undefined}>
-        {({ measureRef, truncated }) => (
-            <span ref={measureRef} className="plus-table-cell-text" tabIndex={truncated ? 0 : undefined}>{note}</span>
+    <ClippedTooltip text={note} placement="top" open={held ? open : undefined} plainText>
+        {({ measureRef }) => (
+            <span ref={measureRef} className="plus-table-cell-text">{note}</span>
         )}
     </ClippedTooltip>
 );
