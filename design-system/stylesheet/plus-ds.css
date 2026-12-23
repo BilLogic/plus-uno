@@ -6411,7 +6411,8 @@
     display: flex;
     flex-wrap: wrap;
   }
-  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > * {
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__track-1-2,
+  .plus-footer-actions:has(> .plus-footer-actions__track-1-2) > .plus-footer-actions__track-3-4 {
     flex: 1 0 max-content;
     min-inline-size: calc((100% - var(--inline-md)) / 2);
     max-inline-size: 100%;
