@@ -290,7 +290,7 @@ const Page = ({ host }) => {
 };
 
 /** The first press closes only what is open in the surface, and still works a control it lands on. The next closes the surface. */
-const overThePage = (host, width) => ({
+const overThePage = (host, width, press) => ({
     render: () => <Page host={host} />,
     play: async ({ canvas, canvasElement }) => {
         if (!inTestRunner()) return;
@@ -298,43 +298,44 @@ const overThePage = (host, width) => ({
             const button = canvas.getByRole('button', { name: 'Save notes' });
             const empty = [width * 0.5, 860];
             const failed = [];
-            for (const press of [pressAt, tapAt]) {
-                for (const inside of ['menu', 'list', 'calendar', 'popup']) {
-                    for (const spot of ['a control', 'the empty page']) {
-                        const label = `${host}, then ${inside}, a ${press === tapAt ? 'tap' : 'press'} on ${spot}`;
-                        try {
-                            pressed = 0;
-                            if (host === 'Frame Sidebar') await userEvent.click(canvas.getByRole('button', { name: 'Open sidebar' }));
-                            else set(host, true);
-                            await waitFor(() => expect(surfaceOf(host), label).toBeTruthy());
-                            await OPENERS[inside](canvasElement);
-                            await waitFor(() => expect(surfaceOf(inside), label).toBeTruthy());
-                            await waitFor(() => expect(document.getAnimations().filter((each) => each.playState === 'running')).toEqual([]));
-                            const box = button.getBoundingClientRect();
-                            await press(...(spot === 'a control' ? [box.left + box.width / 2, box.top + box.height / 2] : empty));
-                            await waitFor(() => expect(surfaceOf(inside), `${label}: ${inside} closes`).toBeUndefined());
-                            await twoFrames();
-                            await twoFrames();
-                            expect(pressed, `${label}: the control works`).toBe(spot === 'a control' ? 1 : 0);
-                            expect(Boolean(surfaceOf(host)), `${label}: ${host} stays`).toBe(true);
-                            await press(...empty);
-                            await waitFor(() => expect(surfaceOf(host), `${label}: ${host} closes on the next`).toBeUndefined());
-                        } catch (error) {
-                            failed.push(error.message.split('\n').find((line) => line.startsWith(host)) ?? error.message);
-                            if (surfaceOf(inside)) await pressKey('Escape');
-                            if (surfaceOf(host)) await pressAt(...empty);
-                        }
-                        await waitFor(() => expect(document.querySelector([SURFACES[inside], SURFACES[host]].join()), `${label}: cleared`).toBeNull());
+            for (const inside of ['menu', 'list', 'calendar', 'popup']) {
+                for (const spot of ['a control', 'the empty page']) {
+                    const label = `${host}, then ${inside}, a ${press === tapAt ? 'tap' : 'press'} on ${spot}`;
+                    try {
+                        pressed = 0;
+                        if (host === 'Frame Sidebar') await userEvent.click(canvas.getByRole('button', { name: 'Open sidebar' }));
+                        else set(host, true);
+                        await waitFor(() => expect(surfaceOf(host), label).toBeTruthy());
+                        await OPENERS[inside](canvasElement);
+                        await waitFor(() => expect(surfaceOf(inside), label).toBeTruthy());
+                        await waitFor(() => expect(document.getAnimations().filter((each) => each.playState === 'running')).toEqual([]));
+                        const box = button.getBoundingClientRect();
+                        await press(...(spot === 'a control' ? [box.left + box.width / 2, box.top + box.height / 2] : empty));
+                        await waitFor(() => expect(surfaceOf(inside), `${label}: ${inside} closes`).toBeUndefined());
+                        await twoFrames();
+                        await twoFrames();
+                        expect(pressed, `${label}: the control works`).toBe(spot === 'a control' ? 1 : 0);
+                        expect(Boolean(surfaceOf(host)), `${label}: ${host} stays`).toBe(true);
+                        await press(...empty);
+                        await waitFor(() => expect(surfaceOf(host), `${label}: ${host} closes on the next`).toBeUndefined());
+                    } catch (error) {
+                        failed.push(error.message.split('\n').find((line) => line.startsWith(host)) ?? error.message);
+                        if (surfaceOf(inside)) await pressKey('Escape');
+                        if (surfaceOf(host)) await pressAt(...empty);
                     }
+                    await waitFor(() => expect(document.querySelector([SURFACES[inside], SURFACES[host]].join()), `${label}: cleared`).toBeNull());
                 }
             }
             expect(failed).toEqual([]);
         });
     },
 });
-export const OverAPanel = overThePage('Panel', 1200);
-export const OverTheFrameSidebar = overThePage('Frame Sidebar', 800);
-export const OverTheFramePanel = overThePage('Frame Panel', 1100);
+export const APressOverAPanel = overThePage('Panel', 1200, pressAt);
+export const ATapOverAPanel = overThePage('Panel', 1200, tapAt);
+export const APressOverTheFrameSidebar = overThePage('Frame Sidebar', 800, pressAt);
+export const ATapOverTheFrameSidebar = overThePage('Frame Sidebar', 800, tapAt);
+export const APressOverTheFramePanel = overThePage('Frame Panel', 1100, pressAt);
+export const ATapOverTheFramePanel = overThePage('Frame Panel', 1100, tapAt);
 
 let keepsOpen;
 const Stubborn = () => {
