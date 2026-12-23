@@ -276,7 +276,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   return countedFindings({ faults: faultsIn(repoRoot), ratchet: ratchetFor(repoRoot), update: `npm run ${NAME} -- --update` });
 }
 
-export const summary = ({ repoRoot = REPO_ROOT } = {}) => `${faultsIn(repoRoot).length} recorded fault(s), each with its ticket; none new`;
+export const summary = ({ repoRoot = REPO_ROOT } = {}) => `${faultsIn(repoRoot).length} recorded fault(s); none new`;
 
 export const REMEDY = '  -> each line says what to do. Why each rule holds, and what passes, is in the header of scripts/check-interaction-code.mjs.';
 
