@@ -149,7 +149,7 @@ export const PlacementModalLeading = {
     },
 };
 
-/** A multi-step task: Save and exit as a link, Back and Next in tracks 3 and 4, filled 32 buttons in the Frame footer. */
+/** A multi-step task: Save and exit with the link look, Back and Next in tracks 3 and 4, filled 32 buttons in the Frame footer. */
 export const PlacementMultiStep = {
     name: 'Placement: In a multi-step task',
     render: () => staged(<MultiStepBar />, TASK_STAGE),
@@ -163,7 +163,7 @@ export const PlacementMultiStep = {
         const back = canvas.getByRole('button', { name: 'Back' });
         const next = canvas.getByRole('button', { name: 'Next' });
         await expect(within(bar).queryByRole('button', { name: 'Cancel' }), 'no Cancel in footers').toBeNull();
-        const save = canvas.getByRole('link', { name: 'Save and exit' });
+        const save = canvas.getByRole('button', { name: 'Save and exit' });
         await expect(rect(save).left, 'Save and exit hugs the left edge').toBeCloseTo(tracks.box.left, 0);
         await expect(rect(back).left, 'Back starts on track 3').toBeCloseTo(tracks.track(3).left, 0);
         await expect(rect(next).right, 'Next ends on track 4').toBeCloseTo(tracks.track(4).right, 0);

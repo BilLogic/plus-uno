@@ -99,7 +99,7 @@ One change on its own opens a question instead. So does an action that can't be 
 
 ## Visibility
 
-Who can see a note or a reflection opens on a press, in an `InlineMessage` on the field or the heading, never in a banner that repeats on every item.
+Who can see what, and how to say it: AI and people write together › Visibility.
 
 ## Alternatives
 

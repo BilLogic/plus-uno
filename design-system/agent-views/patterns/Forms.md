@@ -116,7 +116,7 @@ Forms reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-The error shows on the field, says what to fix, and goes away as soon as the value passes. Nothing is checked while typing. Check what is required, the format and a value already in use, against the page's data. A warning accepts the value; a field is invalid only when the form cannot go on.
+The error shows on the field, says what to fix, and goes away as soon as the value passes. Nothing is marked while typing. Check what is required, the format and a value already in use, against the page's data. A warning accepts the value; a field is invalid only when the form cannot go on.
 
 ### Keep the submit button enabled and let it show what is missing. {#keep-the-submit-button-enabled-and-let-it-show-what-is-missing}
 
@@ -179,11 +179,11 @@ Don't: Help only in a tooltip: gone on touch, gone after typing.
 
 | The form is | On leaving |
 | --- | --- |
-| on a page | Cancel, Discard and navigating away ask first, in a confirm Modal: Back returns with everything typed, and Discard is Danger. With no edits it leaves at once. |
+| on a page or in a Panel | Cancel, Discard, Close and navigating away ask first, in a confirm Modal: Back returns with everything typed, and Discard is Danger. With no edits it leaves at once. |
 | in steps | Save and exit, and Back in the inner sidebar, keep every answer. It opens again where the person left. |
-| in a Modal or a Panel | Close keeps the draft and asks nothing. The draft lasts until it is sent, cleared or the session ends. Discard loses it, so the same Modal turns to `type="confirm"` and asks first. |
+| in a small Modal | One stray press can close it, so Close, Escape and a press outside keep the draft and ask nothing. The draft lasts until it is sent, cleared or the session ends. Discard loses it, so the same Modal turns to `type="confirm"` and asks first. |
 
-- Folding a section, changing step, view, filter or window width, and switching records keep the draft too. Hold it above whatever unmounts, under the record's id.
+- Folding a section, changing step, view, filter or window width, or record in the same Modal keeps the draft too. Hold it above whatever unmounts, under the record's id.
 - An answer that hides a field keeps what was in it, and Submit leaves it out.
 - A form fills from its record once. A save that lands, or a change made elsewhere, leaves the words alone, and words typed during a save keep the edit open.
 

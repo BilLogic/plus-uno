@@ -14,20 +14,6 @@
     "componentName": null
   },
   {
-    "file": "design-system/src/components/containers/Frame/Frame.mdx",
-    "title": "Components/Containers/Frame",
-    "categoryRoot": "Containers",
-    "componentSource": "design-system/src/components/containers/Frame/Frame.jsx",
-    "componentName": null
-  },
-  {
-    "file": "design-system/src/components/containers/Frame/Frame.mdx",
-    "title": "Components/Containers/Frame",
-    "categoryRoot": "Containers",
-    "componentSource": "design-system/src/components/containers/Frame/Frame.jsx",
-    "componentName": null
-  },
-  {
     "file": "design-system/src/components/containers/Modal/Modal.mdx",
     "title": "Components/Containers/Modal",
     "categoryRoot": "Containers",
@@ -60,6 +46,13 @@
     "title": "Components/Containers/Section",
     "categoryRoot": "Containers",
     "componentSource": "design-system/src/components/containers/Section/Section.jsx",
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/ai/AiInteractionGuidelines.mdx",
+    "title": "AI UI/AI interaction guidelines",
+    "categoryRoot": "AI UI",
+    "componentSource": null,
     "componentName": null
   },
   {

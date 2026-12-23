@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
     Button,
     FooterActions,
-    LinkButton,
     Logo,
     PageHeader,
     ProgressTracker,
@@ -60,7 +59,7 @@ export const MultiStepInnerSidebar = () => (
                 <Skeleton preset="text" lines={4} />
             </Page>
             <div className="border-outline-variant" style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', blockSize: 'calc(var(--frame-footer-height) + var(--border-width-default))', paddingInline: 'var(--page-pad)', borderInline: 0, borderBlockEnd: 0 }}>
-                <FooterActions leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" />}>
+                <FooterActions leadingAction={<Button text="Save and exit" appearance="link" spacing="default" />}>
                     <Button text="Back" spacing="default" />
                     <Button text="Next" appearance="primary" spacing="default" />
                 </FooterActions>

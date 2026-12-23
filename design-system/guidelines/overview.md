@@ -24,6 +24,8 @@ Any Figma work: [`registry-load-gate.md`](figma/registry-load-gate.md), then [`m
 | Component or token names and facts | [`components/index.md`](../agent-views/components/index.md) and [`tokens/tokens.md`](../agent-views/tokens/tokens.md), then the generated file `design-system/src/components/<group>/<Name>/index.md` (flat: `<Name>.md`) from `ds_get` |
 | A disabled state | [`Disabled.md`](../agent-views/patterns/Disabled.md) |
 | Saving, editing or acting on a record | [`CommonActions.md`](../agent-views/patterns/CommonActions.md), [`Forms.md`](../agent-views/patterns/Forms.md) and [`coding.md`](../../docs/engineering/coding.md) § Acting on something that changed or went |
+| Where focus goes | [`Accessibility.md`](../agent-views/foundations/Accessibility.md) § Focus |
+| AI that writes or acts in a page | [`AiInteractionGuidelines.md`](../agent-views/ai/AiInteractionGuidelines.md) (`ds guide ai-interaction-guidelines`) |
 | Slot props | [`coding.md`](../../docs/engineering/coding.md) § Slot names |
 | Animation | Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), the transition's page), [`motion/library.md`](../agent-views/motion/library.md) (component tokens), and the generated file's Motion section |
 | A sound | Sound ([`SoundOverview.mdx`](../src/styles/SoundOverview.mdx), then [`SoundWhenToPlay.mdx`](../src/styles/SoundWhenToPlay.mdx)), the row's Motion section (`sound`); code: [`sound.md`](../../docs/engineering/sound.md) |

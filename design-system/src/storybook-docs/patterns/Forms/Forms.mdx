@@ -57,7 +57,7 @@ There is no Form component or container. A form is a `Fieldset` of fields inside
 
 <ComponentExample of={FormsStories.KindQuickEdit} title="Quick edit" description={<>Hosted by a <DocsLink id="components-containers-panel">Panel</DocsLink>, which owns its footer and shows it only while editing.</>} />
 
-<ComponentExample of={FormsStories.KindSteps} title="In steps" description={<>Hosted by the multi-step task on <DocsLink id="components-containers-frame">Frame</DocsLink>: one group of fields per step, under the steps in the Sidebar. The task owns the footer, one for every step, whatever the question: Save and exit as a link at the start, Back, then Next or Finish. There is no centered Back and Continue and no progress dots. The footer rule: <DocsLink id="patterns-common-actions">Common actions</DocsLink>.</>} />
+<ComponentExample of={FormsStories.KindSteps} title="In steps" description={<>Hosted by the multi-step task on <DocsLink id="components-containers-frame">Frame</DocsLink>: one group of fields per step, under the steps in the Sidebar. The task owns the footer, one for every step, whatever the question: Save and exit at the start with the link look, Back, then Next or Finish. There is no centered Back and Continue and no progress dots. The footer rule: <DocsLink id="patterns-common-actions">Common actions</DocsLink>.</>} />
 
 </div>
 
@@ -159,7 +159,7 @@ Where the buttons sit and in which look is each host's footer, and <DocsLink id=
 
 <RuleTag kind="automatic" />
 
-The error shows on the field, says what to fix, and goes away as soon as the value passes. Nothing is checked while typing. Check what is required, the format and a value already in use, against the page's data. A warning accepts the value; a field is invalid only when the form cannot go on.
+The error shows on the field, says what to fix, and goes away as soon as the value passes. Nothing is marked while typing. Check what is required, the format and a value already in use, against the page's data. A warning accepts the value; a field is invalid only when the form cannot go on.
 
 ### Keep the submit button enabled and let it show what is missing.
 
@@ -245,13 +245,13 @@ A caption stays after the person types and is read by a screen reader with the f
 <tr><th>The form is</th><th>On leaving</th></tr>
 </thead>
 <tbody>
-<tr><td>on a page</td><td>Cancel, Discard and navigating away ask first, in a confirm <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a>: Back returns with everything typed, and Discard is Danger. With no edits it leaves at once.</td></tr>
+<tr><td>on a page or in a Panel</td><td>Cancel, Discard, Close and navigating away ask first, in a confirm <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a>: Back returns with everything typed, and Discard is Danger. With no edits it leaves at once.</td></tr>
 <tr><td>in steps</td><td>Save and exit, and Back in the inner sidebar, keep every answer. It opens again where the person left.</td></tr>
-<tr><td>in a Modal or a Panel</td><td>Close keeps the draft and asks nothing. The draft lasts until it is sent, cleared or the session ends. Discard loses it, so the same Modal turns to `type="confirm"` and asks first.</td></tr>
+<tr><td>in a small Modal</td><td>One stray press can close it, so Close, Escape and a press outside keep the draft and ask nothing. The draft lasts until it is sent, cleared or the session ends. Discard loses it, so the same Modal turns to `type="confirm"` and asks first.</td></tr>
 </tbody>
 </DocsTable>
 
-- Folding a section, changing step, view, filter or window width, and switching records keep the draft too. Hold it above whatever unmounts, under the record's id.
+- Folding a section, changing step, view, filter or window width, or record in the same Modal keeps the draft too. Hold it above whatever unmounts, under the record's id.
 - An answer that hides a field keeps what was in it, and Submit leaves it out.
 - A form fills from its record once. A save that lands, or a change made elsewhere, leaves the words alone, and words typed during a save keep the edit open.
 

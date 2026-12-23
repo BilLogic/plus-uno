@@ -10,7 +10,7 @@ Also asked as: page template, page shell, page layout, full page, new page, surf
 
 **Import:** `import { Frame } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Frame (`ds guide frame`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
+**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
 
@@ -86,7 +86,7 @@ The footer holds only Save and exit, Back and the primary Next, and the first st
 - **A new step opens at its top** with focus on its title. Give each step's Next its own `key`, so the rest of a double press reaches nothing.
 - **In a finished task,** the last button says where it goes: "Back to lessons". While editing a submitted one, each step's main button is "Save changes" and returns to what was submitted.
 
-Do: Save and exit as a link at the left edge; Back and the primary Next in the right half, on one line.
+Do: Save and exit at the left edge with the link look; Back and the primary Next in the right half, on one line.
 Don't: Cancel repeated in the footer beside Save and exit: two ways out of one task.
 
 ### Keep a bare Frame to one column. {#keep-a-bare-frame-to-one-column}

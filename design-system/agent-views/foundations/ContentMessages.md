@@ -35,7 +35,7 @@ Pick by what the reader needs. Each type has a home component.
 
 ### Errors: reassure, then fix
 
-Say what didn’t happen, what’s safe, and the next step. “Sessions didn’t load”, in every place that can fail.
+Name the thing and say it didn’t: “Sessions didn’t load”, in every place that can fail. Then what’s safe, and the next step. A short line that stands in the thing’s own place, without naming it, starts with “Couldn’t”: “Couldn’t answer. Your question is still here.”
 
 Do: Answers the first worry: did I lose my work?
 Don't: Polite and short, but the tutor still wonders if the notes are gone.

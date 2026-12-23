@@ -16,7 +16,7 @@ import {
     SourceLostCase,
     WhoSuggestedFigure,
 } from './AiSuggestionsCases.jsx';
-import { AiIcon, EvidenceBlock, InlineMessage, StatusTag } from '@/components';
+import { AiIcon, EvidenceBlock, StatusTag } from '@/components';
 import { BarChart, chartPalette } from '@/dataviz';
 import { ComponentExample, DocsTable, DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
@@ -198,14 +198,7 @@ One change on its own opens a question instead. So does an action that can't be 
 
 <FoundationSection title="Visibility">
 
-Who can see a note or a reflection opens on a press, in an `InlineMessage` on the field or the heading, never in a banner that repeats on every item.
-
-<FigureRow gap="sm" justify="start">
-    <AiIcon name="suggest" label="AI suggestion" />
-    <InlineMessage label="Who can see this">
-        Notes are visible to everyone. Written reflections are visible to the tutor, their supervisor and the AI.
-    </InlineMessage>
-</FigureRow>
+Who can see what, and how to say it: <DocsLink id="ai-ui-ai-and-people-write-together">AI and people write together</DocsLink> › Visibility.
 
 </FoundationSection>
 

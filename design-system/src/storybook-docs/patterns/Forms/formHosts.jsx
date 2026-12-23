@@ -99,12 +99,12 @@ const marksFor = (values, marked) => {
 };
 
 /** A server's refusal, shown at the top of the form. */
-export const SERVER_MESSAGE = 'The session was not saved. Ana Ruiz already has a session at 4:00 PM on Thursday. Pick another time.';
+export const SERVER_MESSAGE = 'Ana Ruiz already has a session at 4:00 PM on Thursday. Pick another time.';
 
 /** The message slot at the top of a form: a danger SectionMessage, announced when it appears. */
 export const FormMessage = ({ children }) => (
     <div data-probe="message">
-        <SectionMessage appearance="danger" title="Could not save">{children}</SectionMessage>
+        <SectionMessage appearance="danger" title="The session didn't save">{children}</SectionMessage>
     </div>
 );
 

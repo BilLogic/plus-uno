@@ -1884,7 +1884,7 @@ const CONTAINER_DOC_PATHS = (rel) =>
   /^design-system\/src\/components\/text-and-data-display\/Table\/(?:index\.md|Table\.mdx)$/.test(rel);
 const PATTERN_DOC_PATHS = (rel) =>
   /^design-system\/(?:agent-views\/patterns|src\/storybook-docs\/patterns)\//.test(rel) ||
-  ['design-system/agent-views/ai/AiSuggestions.md', 'design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx'].includes(rel);
+  ['design-system/agent-views/ai/AiSuggestions.md', 'design-system/agent-views/ai/AiInteractionGuidelines.md', 'design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx', 'design-system/src/storybook-docs/ai/AiInteractionGuidelines.mdx'].includes(rel);
 
 /** Files `upper` has that `lower` lacks, and files `lower` has that `upper` lacks. */
 function ladderDiff(upper, lower) {

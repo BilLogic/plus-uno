@@ -268,7 +268,7 @@ One home per fact: the owning page states it, and every other page links to it. 
 | The three token tiers, their Figma collections and modes, the fallback rule | Tokens | Spacing, Grid, Color link to Tokens |
 | The dimension ladder, its names, heights snapping to 4, core sizes and every size role | Dimensions | Everything else links |
 | Pad, stack, inline and the per-container spacing tables | Spacing | Grid links for container sizes |
-| Breakpoints, "desktop only from 768", gutter 16, page pad 24, content caps, the two grids | Grid | Everything else links |
+| Breakpoints, designed from 768 and working down to 320, gutter 16, page pad 24, content caps, the two grids | Grid | Everything else links |
 | The focus ring's color, width and offset | Border | Accessibility, Color, Radius link; Radius owns the corner arithmetic (radius + 2) |
 | The no-colored-side-stripe rule | Border | None restates it |
 | Heading levels and the one `h1` per page | Typography | Accessibility links |

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 
-import { Button, FooterActions, LinkButton, Sidebar, Skeleton, Frame } from '@/components';
+import { Button, FooterActions, Sidebar, Skeleton, Frame } from '@/components';
 import { StepStage } from '@/lib/navigationMotion';
 import { BrowserWindow } from './docs-page-parts.jsx';
 import { ScreenStage } from './fit-stage.jsx';
@@ -12,7 +12,7 @@ import { ACCOUNT } from './docs-demo-parts.jsx';
  * task in the Frame's inner sidebar. Its steps are the rows (done ones tick and
  * stay pressable; steps past the answers are off), the Page holds the task's
  * name and the step's body, and the footer along the bottom holds Save and exit
- * as a link at the left edge, with Back (from the second step) and Next (Finish on the last step) in
+ * with the link look at the left edge, with Back (from the second step) and Next (Finish on the last step) in
  * tracks 3 and 4: FooterActions' filled buttons at default spacing, 32 high,
  * in a 52 bar under its hairline.
  */
@@ -66,13 +66,10 @@ export const MultiStepTask = ({
     const [furthest, setFurthest] = useState(start);
     const last = at === labels.length - 1;
     const titleRef = useRef(null);
-    const go = (index) => {
-        setAt(index);
-        setFurthest((f) => Math.max(f, index));
-    };
     // A new step opens at its top, with focus on the title.
     const move = (index) => {
-        go(index);
+        setAt(index);
+        setFurthest((f) => Math.max(f, index));
         titleRef.current?.focus();
         titleRef.current?.scrollIntoView({ block: 'nearest' });
     };
@@ -87,7 +84,7 @@ export const MultiStepTask = ({
                         account={ACCOUNT}
                         storageKey={null}
                         activeId={labels[at].toLowerCase()}
-                        onSelect={(id) => go(labels.findIndex((label) => label.toLowerCase() === id))}
+                        onSelect={(id) => move(labels.findIndex((label) => label.toLowerCase() === id))}
                         inner={{ areaLabel, rows: taskRows(labels, at, furthest), label: 'Steps' }}
                         onBack={onLeave ?? (() => {})}
                     />
@@ -132,7 +129,7 @@ export const MultiStepTask = ({
                         <FooterActions
                             data-probe="bar-column"
                             style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
-                            leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" onClick={(event) => { event.preventDefault(); onSaveAndExit?.(); }} />}
+                            leadingAction={<Button text="Save and exit" appearance="link" spacing="default" onClick={() => onSaveAndExit?.()} />}
                         >
                             {at > 0 && <Button text="Back" spacing="default" onClick={() => move(at - 1)} />}
                             {/* Its own key per step, so the rest of a double press reaches nothing. */}

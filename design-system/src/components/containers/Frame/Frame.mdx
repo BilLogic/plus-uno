@@ -116,7 +116,7 @@ The default type at 1440 with the AI panel docked.
 
 A task with several steps runs in the Sidebar's inner mode on a default Frame. A one-screen task stays a <DocsLink id="components-containers-modal">Modal</DocsLink>. When a long task takes over the Sidebar: see <DocsLink id="patterns-navigation">Navigation</DocsLink>.
 
-<ComponentExample of={FrameStories.LayoutMultiStepTask} title="Five steps, in the inner sidebar" description="The steps are the rows. Done steps tick and stay pressable; steps past your answers are off. Save and exit is a link at the left edge; Back and Next sit in the right half of the footer, as FooterActions' filled buttons." />
+<ComponentExample of={FrameStories.LayoutMultiStepTask} title="Five steps, in the inner sidebar" description="The steps are the rows. Done steps tick and stay pressable; steps past your answers are off. Save and exit sits at the left edge with the link look; Back and Next sit in the right half of the footer, as FooterActions' filled buttons." />
 
 1. **Back.** The inner sidebar's first row names the area the task came from and returns to the main Sidebar. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back.
 2. **Steps.** Text-only rows, one noun each. The current step is marked, answered steps carry a tick, and steps past your answers are disabled. A disabled step stays in the tab order, so its Tooltip gives the reason on hover and on keyboard focus: <DocsLink id="patterns-states-disabled">Disabled</DocsLink>.
@@ -316,7 +316,7 @@ The footer holds only Save and exit, Back and the primary Next, and the first st
 <DoDontPair
     doExample={<BarInOrder />}
     doCode={CODE.BarInOrder}
-    doCaption="Save and exit as a link at the left edge; Back and the primary Next in the right half, on one line."
+    doCaption="Save and exit at the left edge with the link look; Back and the primary Next in the right half, on one line."
     dontExample={<BarScrambled />}
     dontCode={CODE.BarScrambled}
     dontCaption="Cancel repeated in the footer beside Save and exit: two ways out of one task."

@@ -16,7 +16,7 @@ import { LiveMenu } from '@/storybook-docs/lib/dropdown-menu-cases.jsx';
  *   WaitsOnField        a Select that waits on another field, its caption the reason
  *   OptionCannotApply   a radio option whose description line is the reason
  *   BlocksAction        a warning SectionMessage above fields that cannot be used yet
- *   SelfEvident         Back on step one and a Danger button until the name matches
+ *   SelfEvident         a Danger button until the name matches
  *   Sending             the button that sends, and the Cancel that waits with it
  *   HiddenForRole       a menu with no Delete: left out for this role
  *   LockedToolkitDemo   a Sidebar with Toolkit locked during onboarding

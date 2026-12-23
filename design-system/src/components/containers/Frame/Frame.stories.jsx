@@ -2269,7 +2269,7 @@ export const TypeDefault = {
 };
 
 
-/** Multi-step task: the steps in the inner sidebar, the page footer with Save and exit as a link, Back and Next in tracks 3 and 4. */
+/** Multi-step task: the steps in the inner sidebar, the page footer with Save and exit with the link look, Back and Next in tracks 3 and 4. */
 export const LayoutMultiStepTask = {
     name: 'Layout: Multi-step task',
     parameters: { fullPage: false, layout: 'padded' },
@@ -2284,7 +2284,7 @@ export const LayoutMultiStepTask = {
         const column = canvasElement.querySelector('[data-probe="bar-column"]');
         const back = () => canvas.queryByRole('button', { name: 'Back' });
         const next = canvas.getByRole('button', { name: 'Next' });
-        const save = canvas.getByRole('link', { name: 'Save and exit' });
+        const save = canvas.getByRole('button', { name: 'Save and exit' });
 
         // The steps are the Sidebar's inner rows: five, the first current, the rest off.
         await expect(steps().querySelectorAll('li'), 'five steps are the rows').toHaveLength(5);
@@ -2293,7 +2293,7 @@ export const LayoutMultiStepTask = {
         await expect(row('Schedule'), 'a step past the answers is off').toHaveAttribute('aria-disabled', 'true');
         await expect(canvas.queryByRole('button', { name: 'Close' }), 'no Close: Save and exit leaves').toBeNull();
 
-        // The footer: Save and exit as a link at the left edge, Back and Next in tracks 3 and 4, filled 32 buttons in a bar under its hairline.
+        // The footer: Save and exit with the link look at the left edge, Back and Next in tracks 3 and 4, filled 32 buttons in a bar under its hairline.
         const tracks = footerTracks(column);
         await expect(rect(bar).height, 'the footer is 52 high under its hairline').toBeCloseTo(tokenLength(canvasElement, TASK_BAR_TOKEN), 0);
         await expect(within(bar).queryByRole('button', { name: 'Cancel' }), 'no Cancel in footers').toBeNull();
@@ -2348,7 +2348,7 @@ export const LayoutMultiStepTaskLeaves = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const probe = canvasElement.querySelector('[data-probe="left"]');
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(probe, 'Save and exit leaves').toHaveTextContent('Saved and exited');
         await userEvent.click(canvas.getByRole('button', { name: 'Home' }));
         await expect(probe, 'Back in the inner sidebar leaves').toHaveTextContent('Left through Back');
@@ -3566,7 +3566,7 @@ const exampleFooterAt = (width) => ({
         const frame = canvasElement.querySelector('.plus-frame');
         await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__inner'), `the Sidebar docks at ${width}, inner`).not.toBeNull());
         await expect(canvasElement.querySelector('.plus-sidebar-account'), 'the inner Sidebar has no account row').toBeNull();
-        const footer = within(canvasElement).getByRole('link', { name: 'Save and exit' }).closest('div[style*="--frame-footer-height"]');
+        const footer = within(canvasElement).getByRole('button', { name: 'Save and exit' }).closest('div[style*="--frame-footer-height"]');
         const hairline = tokenLength(frame, '--border-width-default');
         const line = getComputedStyle(footer);
         await expect(px(line.borderTopWidth), 'the footer draws a hairline on top').toBeCloseTo(hairline, 1);

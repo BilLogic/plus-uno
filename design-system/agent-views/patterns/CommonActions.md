@@ -19,7 +19,7 @@ One question picks the footer: what does it finish? An action that leaves looks 
 | Where | Footer |
 | --- | --- |
 | Modal, Panel | FooterActions: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). Two buttons stack at full width when either label needs more than its half, with the Primary at the bottom. A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot. |
-| Multi-step task (Frame) | The same FooterActions pinned under every step, one-question steps too: Save and exit as a link at the start, Back, then Next or Finish. No centered Back and Continue, no progress dots. |
+| Multi-step task (Frame) | The same FooterActions pinned under every step, one-question steps too: Save and exit at the start with the link look, Back, then Next or Finish. No centered Back and Continue, no progress dots. |
 | A form on a page | Buttons hug their labels at 32, at the start under the last field, Primary first: Save, then Cancel or Reset. Never pinned or full bleed. |
 | Card | Buttons hug at the start. One action that goes somewhere is a link; two are a compact pair with no Primary; a card that is all one action is clickable and has no buttons. |
 | Popup (filter menu, date picker) | Compact 24 at the end: Clear (Subtle), Apply (Default). No Primary. |
@@ -28,7 +28,7 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 
 - **In a Modal.** Four tracks: Discard left, Primary right, no Cancel.
 - **In a Modal, with a side action.** A danger link leads; a secondary and the Primary fill tracks 3 and 4.
-- **In a multi-step task.** Save and exit as a link at the left edge; Back and Next in the right half.
+- **In a multi-step task.** Save and exit at the left edge with the link look; Back and Next in the right half.
 - **In a page form.** Left-aligned under the fields, Primary first.
 - **In a card.** A link for one action that leaves; a compact pair otherwise.
 - **In a Popup.** Clear (Subtle) and Apply (Default), compact, at the end.
@@ -57,7 +57,7 @@ Three tiers, picked by whether the change can be undone. No danger-outline combi
 
 ## Key cases
 
-- **Sending.** After Save session is pressed the button swaps its label for a spinner in place and keeps its width; Discard stays live and the footer does not move.
+- **Sending.** After Save session is pressed the button swaps its label for a spinner in place and keeps its width. Discard takes no press until the save ends, and the footer does not move.
 
 ## Usage
 

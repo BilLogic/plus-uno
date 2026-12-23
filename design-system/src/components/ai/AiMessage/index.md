@@ -6,6 +6,8 @@ An assistant reply, marked as AI by the small AI icon at its start (named "AI" f
 
 **Import:** `import { AiMessage } from '@/components';`
 
+**Governed by:** AI interaction guidelines (`ds guide ai-interaction-guidelines`)
+
 **Source:** `design-system/src/components/ai/AiMessage/AiMessage.jsx`
 
 **Stories:** `design-system/src/components/ai/AiMessage/AiMessage.stories.jsx` — Message, Streaming, TypingIndicator, TypedOut, WithParts, Interactive, WithSources, WithMarkdown, WithFeedback

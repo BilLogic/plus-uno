@@ -417,7 +417,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     Flag: ({ event }) => (
         <div style={{ width: '100%' }}>
             <Flag
-                title={event?.event === 'failed' ? 'Could not save notes' : 'Session saved'}
+                title={event?.event === 'failed' ? "Notes didn't save" : 'Session saved'}
                 appearance={
                     event?.event === 'failed'
                         ? 'error'

@@ -139,7 +139,7 @@ An outage, a lost connection, an account-wide block: one Banner at its tier, dan
 
 **Checked:** Review
 
-Own the problem, and say what "didn't" happen: "The student wasn't added. Check the fields below and try again." The words carry the severity, because the icon is hidden from screen readers and color never carries the meaning alone.
+Own the problem and say what didn't happen: "The student wasn't added. Check the fields below and try again." The wording: Messages. The words carry the severity, because the icon is hidden from screen readers and color never carries the meaning alone.
 
 ### Let the same button try again. {#let-the-same-button-try-again}
 

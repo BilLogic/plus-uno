@@ -521,9 +521,8 @@ It plays once: repeating motion belongs to loading, never to attention. Color, i
     rows={[
         ['Leaving a field', 'When focus leaves it; once red, it rechecks while typing', 'The message makes room, then fades in; it clears the moment the field is fixed'],
         ['Typing', 'Never before the field is left; a code only when complete', 'Nothing'],
-        ['Submitting a Modal', 'On submit, for a required field never touched', 'The Modal stays open; the bad fields are marked; focus goes to the first'],
+        ['Submitting a form', 'On submit, for a required field never touched', 'The bad fields are marked and the first scrolls into view with focus; a Modal stays open'],
         ['A field with its own button', 'On submit, for a server-only check such as a join code', 'The field is marked, its message below'],
-        ['Submitting a page', 'On submit', 'A one-line summary makes room at the top; focus goes to the first error'],
         ['The system failed', 'After sending fails', 'A message makes room at the top of the form'],
         ['Wrong again', 'Each submit', 'The same as the first time; after a few tries, the message offers help'],
     ]}

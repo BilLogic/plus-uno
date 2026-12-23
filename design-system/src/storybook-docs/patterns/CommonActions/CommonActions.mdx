@@ -65,7 +65,7 @@ One question picks the footer: what does it finish? An action that leaves looks 
 </thead>
 <tbody>
 <tr><td>Modal, Panel</td><td><DocsLink id="components-buttons-footer-actions">FooterActions</DocsLink>: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). Two buttons stack at full width when either label needs more than its half, with the Primary at the bottom. A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot.</td></tr>
-<tr><td>Multi-step task (Frame)</td><td>The same FooterActions pinned under every step, one-question steps too: Save and exit as a link at the start, Back, then Next or Finish. No centered Back and Continue, no progress dots.</td></tr>
+<tr><td>Multi-step task (Frame)</td><td>The same FooterActions pinned under every step, one-question steps too: Save and exit at the start with the link look, Back, then Next or Finish. No centered Back and Continue, no progress dots.</td></tr>
 <tr><td>A form on a page</td><td>Buttons hug their labels at 32, at the start under the last field, Primary first: Save, then Cancel or Reset. Never pinned or full bleed.</td></tr>
 <tr><td>Card</td><td>Buttons hug at the start. One action that goes somewhere is a link; two are a compact pair with no Primary; a card that is all one action is clickable and has no buttons.</td></tr>
 <tr><td>Popup (filter menu, date picker)</td><td>Compact 24 at the end: Clear (Subtle), Apply (Default). No Primary.</td></tr>
@@ -77,7 +77,7 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 <TypeGrid>
 <TypeCard of={CommonActionsStories.PlacementModal} to="#in-a-modal" title="In a Modal" stage={STAGE}>Four tracks: Discard left, Primary right, no Cancel.</TypeCard>
 <TypeCard of={CommonActionsStories.PlacementModalLeading} to="#in-a-modal-with-a-side-action" title="In a Modal, with a side action" stage={STAGE}>A danger link leads; a secondary and the Primary fill tracks 3 and 4.</TypeCard>
-<TypeCard of={CommonActionsStories.PlacementMultiStep} to="#in-a-multi-step-task" title="In a multi-step task" stage={STAGE}>Save and exit as a link at the left edge; Back and Next in the right half.</TypeCard>
+<TypeCard of={CommonActionsStories.PlacementMultiStep} to="#in-a-multi-step-task" title="In a multi-step task" stage={STAGE}>Save and exit at the left edge with the link look; Back and Next in the right half.</TypeCard>
 <TypeCard of={CommonActionsStories.PlacementPage} to="#in-a-page-form" title="In a page form" stage={PAGE_WIDTH}>Left-aligned under the fields, Primary first.</TypeCard>
 <TypeCard of={CommonActionsStories.PlacementCard} to="#in-a-card" title="In a card" stage={STAGE}>A link for one action that leaves; a compact pair otherwise.</TypeCard>
 <TypeCard of={CommonActionsStories.PlacementPopup} to="#in-a-popup" title="In a Popup" stage={480}>Clear (Subtle) and Apply (Default), compact, at the end.</TypeCard>
@@ -87,7 +87,7 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 
 <ComponentExample of={CommonActionsStories.PlacementModalLeading} title="In a Modal, with a side action" description="A side action hugs the start as a danger link when it destroys, or a link when it leaves. The secondary and the Primary fill tracks 3 and 4." />
 
-<ComponentExample of={CommonActionsStories.PlacementMultiStep} title="In a multi-step task" description="The same footer pinned under every step: Save and exit as a link at the left edge, Back (Default) and Next (Primary), no Cancel. The first step has no Back." />
+<ComponentExample of={CommonActionsStories.PlacementMultiStep} title="In a multi-step task" description="The same footer pinned under every step: Save and exit at the left edge with the link look, Back (Default) and Next (Primary), no Cancel. The first step has no Back." />
 
 <ComponentExample of={CommonActionsStories.PlacementPage} title="In a page form" description="Left-aligned under the fields, Primary first, Cancel Subtle beside it." />
 
@@ -143,7 +143,7 @@ Three tiers, picked by whether the change can be undone. No danger-outline combi
 
 ## Key cases
 
-<ComponentExample of={CommonActionsStories.SendingShown} title="Sending" description="After Save session is pressed the button swaps its label for a spinner in place and keeps its width; Discard stays live and the footer does not move." />
+<ComponentExample of={CommonActionsStories.SendingShown} title="Sending" description="After Save session is pressed the button swaps its label for a spinner in place and keeps its width. Discard takes no press until the save ends, and the footer does not move." />
 
 </div>
 
