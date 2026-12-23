@@ -15,7 +15,7 @@ const FormFeedbackSection = ({ formFeedback, onAnswersChange, isMissing = false 
     });
 
     return (
-        <div id={FORM_FEEDBACK_ID} data-testid="form-feedback-section" tabIndex={-1}>
+        <div id={FORM_FEEDBACK_ID} data-testid="form-feedback-section" tabIndex={-1} style={{ borderRadius: 'var(--card-radius)' }}>
             <Card surface="default" title="Form feedback" description="Asked at most every 3 weeks." gap="lg">
                 <div style={questions}>
                     <RadioGroup

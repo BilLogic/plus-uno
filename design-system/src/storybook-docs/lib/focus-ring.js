@@ -1,5 +1,6 @@
 import { expect, waitFor } from 'storybook/test';
-import { px, tokenColor } from './style-probes.js';
+import { expectRingDrawn } from './button-states.js';
+import { px } from './style-probes.js';
 
 /** The box the ring is drawn on: the element's, out by the ring's offset and width. */
 export const ringBox = (element) => {
@@ -47,12 +48,8 @@ export const ringCut = (element) => {
  */
 export const expectWholeRing = async (host, element, name, { offset = 2, radius } = {}) => {
     await expect(element, `${name} has focus`).toHaveFocus();
-    await expect(element.matches(':focus-visible'), `${name} is keyboard-focused`).toBe(true);
+    await expectRingDrawn(host, element, name, offset);
     const style = getComputedStyle(element);
-    await waitFor(() => expect(style.outlineStyle, `${name}: the ring is ours, not the browser's`).toBe('solid'));
-    await expect(style.outlineColor, `${name}: the ring's color`).toBe(tokenColor(host, '--ds-border-focused'));
-    await expect(px(style.outlineWidth), `${name}: the ring's width`).toBe(2);
-    await expect(px(style.outlineOffset), `${name}: the ring's distance`).toBe(offset);
     await expect(px(style.borderTopLeftRadius), `${name}: the ring's corners are round`).toBeGreaterThan(0);
     if (radius !== undefined) await expect(px(style.borderTopLeftRadius), `${name}: the corner the ring follows`).toBe(radius);
     // A box still growing into place clips until it lands.

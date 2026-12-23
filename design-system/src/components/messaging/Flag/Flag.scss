@@ -194,7 +194,6 @@
     .plus-flag-action:not(.plus-btn) {
         padding: 0;
         border: 0;
-        @include plus-ring-corner;
         background: none;
         font: var(--body-default);
         letter-spacing: var(--body-default-tracking);

@@ -10,8 +10,6 @@ import { ButtonItem } from '@/lib/menu';
 import IconButton from '@/components/buttons/IconButton/IconButton';
 import Button from '@/components/buttons/Button/Button';
 import Icon from '@/components/images-and-icons/Icon';
-// The ring on a button inside a field.
-import '@/lib/field/FieldBox.scss';
 import './RichTextEditor.scss';
 
 const FULL_DEFAULT_BUTTONS = [

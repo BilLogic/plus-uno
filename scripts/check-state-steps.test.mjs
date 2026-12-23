@@ -386,15 +386,19 @@ test("Tag: the accent's hovered, pressed and selected steps; the × on the neutr
 
 /* ─── RichTextEditor toolbar ─────────────────────────────────────────────── */
 
-test('RichTextEditor: the toolbar draws no button state of its own — its subtle Icon buttons and Button keep theirs', () => {
-  const root = sheet('components/forms-and-inputs/RichTextEditor/RichTextEditor.scss');
+test('RichTextEditor: the toolbar draws no button state of its own but the ring that hugs a button — its subtle Icon buttons and Button keep the rest', () => {
+  const file = 'components/forms-and-inputs/RichTextEditor/RichTextEditor.scss';
+  const root = sheet(file);
+  const ring = '.plus-rich-text-editor-toolbar .plus-btn:focus-visible';
+  expectRule(file, ring, { ...DS_RING_OUTSIDE, 'outline-offset': '0' });
+  expectNoFill(file, ring);
   const overrides = [];
   root.walkRules((rule) => {
     if (/\.plus-btn|block-toggle/.test(rule.selector) && /:hover|:active|:focus-visible|\.active/.test(rule.selector)) {
       overrides.push(rule.selector);
     }
   });
-  assert.deepEqual(overrides, [], 'hover, press, focus and selected come from Button, not from the editor');
+  assert.deepEqual(overrides, [ring], 'hover, press and selected come from Button, not from the editor');
 });
 
 /* ─── Table shell rows ──────────────────────────────────────────────────── */

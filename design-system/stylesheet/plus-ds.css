@@ -115,14 +115,17 @@
     outline: 0;
   }
   /* Keyboard focus is always the PLUS ring. A component that draws its own wins
-     over this; whatever draws none gets this one, never the browser's black or white ring. */
+     over this; whatever draws none gets this one, never the browser's black or white ring.
+     The ring follows its element's corner, and text, a heading or a region has none, so
+     one is set here. A part that has to stay square says so. */
   :focus-visible {
+    border-radius: var(--radius-md);
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  /* A link, a heading focus moves to and a named group have no corner of their own for the ring to follow. */
-  :is(a, h1, h2, h3, h4, h5, h6, [role=group]):focus-visible {
-    border-radius: var(--radius-md);
+  /* A cell or row fills its place in the table, so rounding it would show what is behind. */
+  :is(td, th, tr):focus-visible {
+    border-radius: 0;
   }
   input,
   button,
@@ -6041,7 +6044,6 @@
   .plus-breadcrumb .plus-breadcrumb-item a {
     color: var(--ds-link);
     text-decoration: none;
-    border-radius: var(--radius-md);
   }
   .plus-breadcrumb .plus-breadcrumb-item a:hover, .plus-breadcrumb .plus-breadcrumb-item a[data-hovered] {
     text-decoration: underline;
@@ -7000,7 +7002,6 @@
   .plus-popup-trigger {
     padding: 0;
     border: none;
-    border-radius: var(--radius-md);
     background: none;
     font: inherit;
     color: inherit;
@@ -7263,7 +7264,6 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-md);
     background: none;
     color: inherit;
     font: inherit;
@@ -7271,19 +7271,8 @@
     text-align: inherit;
     cursor: inherit;
   }
-  .plus-tooltip-toggletip:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-tooltip-toggletip:focus-visible, .plus-tooltip-toggletip[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
   [data-toggletip=in-place] {
     cursor: inherit;
-  }
-  :where([data-toggletip=in-place]) {
-    border-radius: var(--radius-md);
   }
   @keyframes plus-overlay-fade {
     from {
@@ -7527,7 +7516,6 @@
   .plus-flag .plus-flag-action:not(.plus-btn) {
     padding: 0;
     border: 0;
-    border-radius: var(--radius-md);
     background: none;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
@@ -7823,6 +7811,7 @@
     overflow-x: auto;
   }
   .plus-table-scroll:focus-visible {
+    border-radius: 0;
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -8197,6 +8186,7 @@
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-table-head-cell-button:focus-visible {
+    border-radius: 0;
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -8537,7 +8527,6 @@
     padding-top: var(--section-stack-sm);
   }
   .plus-tabs-panel:focus-visible {
-    border-radius: var(--radius-md);
     outline: var(--border-width-selected) solid var(--ds-border-focused);
     outline-offset: var(--border-width-default);
   }
@@ -8600,7 +8589,6 @@
   .plus-section-message-action {
     padding: 0;
     border: none;
-    border-radius: var(--radius-md);
     background: none;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
@@ -8795,6 +8783,7 @@
     font: var(--heading-sm);
     letter-spacing: var(--heading-sm-tracking);
     border: none;
+    border-radius: 0;
     text-align: left;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
     display: flex;
@@ -11143,6 +11132,10 @@
     align-items: center;
     gap: var(--inline-sm);
   }
+  .plus-prompt-input__toolbar .plus-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
+  }
   .plus-prompt-input__tools,
   .plus-prompt-input__trailing-group {
     display: inline-flex;
@@ -12635,9 +12628,6 @@
     min-width: 0;
     color: var(--ds-text);
   }
-  .plus-container-section:focus-visible {
-    border-radius: var(--radius-md);
-  }
   /* Space between the header, the body and the footer: Section/stack-md is the Figma value. */
   .plus-container-section-spacing-compact {
     gap: var(--section-stack-sm);
@@ -12853,7 +12843,6 @@
     width: 100%;
     padding: 0;
     border: none;
-    border-radius: var(--radius-md);
     background-color: transparent;
     color: var(--ds-text);
     font: var(--body-default);
@@ -14487,14 +14476,6 @@
   .plus-popup.plus-popup-select .plus-popup-select__list {
     border-radius: calc(var(--popup-radius) - var(--dropdown-menu-pad));
   }
-  .plus-popup.plus-popup-select .plus-popup-select__list:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-popup.plus-popup-select .plus-popup-select__list:focus-visible, .plus-popup.plus-popup-select .plus-popup-select__list[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
   .plus-popup.plus-popup-select .plus-listbox-header {
     padding-bottom: var(--dropdown-menu-pad);
     margin-bottom: var(--dropdown-menu-pad);
@@ -15129,7 +15110,7 @@
    * every command.
    *
    * FOCUS. The writing area is the control; the ring wraps the whole box, as
-   * a Field's does. Toolbar buttons draw their own.
+   * a Field's does. Toolbar buttons draw their own, on the button's edge.
    */
   .plus-rich-text-editor {
     --rte-content-pad-x: var(--pad-x-md);
@@ -15175,6 +15156,10 @@
     gap: var(--stack-lg);
     padding: var(--pad-x-xs);
     border-bottom: var(--border-width-default) solid var(--ds-border);
+  }
+  .plus-rich-text-editor-toolbar .plus-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
   }
   .plus-rich-text-editor-biu-cluster,
   .plus-rich-text-editor-ghost-tools,
@@ -16863,6 +16848,7 @@
   .plus-image-cropper__selection {
     box-sizing: border-box;
     border: var(--border-width-selected) solid var(--ds-icon-inverse);
+    border-radius: 0;
   }
   .plus-image-cropper__selection[data-shape=circle] {
     border-radius: var(--radius-full);
@@ -21286,6 +21272,7 @@
     --plus-table-resize-line: var(--ds-border-bold);
   }
   .plus-table-head-cell-resize:focus-visible {
+    border-radius: 0;
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -21412,6 +21399,7 @@
     isolation: isolate;
   }
   .plus-table-shell-scroll:focus-visible {
+    border-radius: 0;
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
@@ -21981,8 +21969,6 @@
     background: transparent;
   }
   .plus-scrollbar:focus-visible {
-    border-radius: var(--radius-md);
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--plus-scrollbar-ring-offset, var(--focus-ring-width));
   }
   .plus-scrollbar-vertical {
@@ -22317,8 +22303,7 @@
     color: var(--ds-text-subtle);
     font-style: italic;
   }
-  .plus-field :is(.plus-field__leading, .plus-field__trailing) .plus-btn:focus-visible,
-  .plus-rich-text-editor-box .plus-rich-text-editor-toolbar .plus-btn:focus-visible {
+  .plus-field :is(.plus-field__leading, .plus-field__trailing) .plus-btn:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: 0;
   }

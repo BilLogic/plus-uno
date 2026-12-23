@@ -158,7 +158,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | The input fill with a `--border-width-default` input edge; the placeholder until there is text. |
 | Hovered | The edge turns `--ds-border-focused`. A subtle field takes `--ds-background-neutral-subtle-hovered`. |
 | Pressed | No step of its own. The hovered edge holds while the pointer is down. |
-| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. On a button inside, such as Show password or a stepper, the ring hugs the button. |
+| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. On a button inside, such as Show password, the ring hugs the button. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
 | Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
 | Warning, success | The edge takes `--ds-border-warning` or `--ds-border-success`, with the message in the matching text color. |

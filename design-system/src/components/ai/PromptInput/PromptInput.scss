@@ -72,6 +72,11 @@
     display: flex;
     align-items: center;
     gap: var(--inline-sm);
+
+    // 4 from the field's edge, so the ring hugs the button and stays clear of the border.
+    .plus-btn:focus-visible {
+        @include plus-ring-hug;
+    }
 }
 
 .plus-prompt-input__tools,

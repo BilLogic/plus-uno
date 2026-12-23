@@ -117,7 +117,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `StatusTag` · `Tag`
 | --- | --- |
 | Rest | Without a menu, the only state. The appearance (neutral, warning, danger) is chosen from the date and the due-soon window. |
 | Hovered, pressed | Without a menu, none: it is a label. With a menu, the neutral subtle hovered and pressed backgrounds. |
-| Focused | Without a menu, none: it is not in the tab order, and a truncated label takes focus only so a keyboard user can reach the tooltip with its full text. With a menu, the standard focus ring. |
+| Focused | Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and its ring hugs the label. With a menu, the standard focus ring. |
 | Open | With a menu only: drawn selected, on the pressed background, with the angle up. |
 | Loading | With a menu only: the content is hidden at `opacity: 0`, keeping its width, with one spinner centered over it. |
 | Disabled | Without a menu, none: a label is never dimmed. With a menu, the disabled text and edge, with no opacity. |

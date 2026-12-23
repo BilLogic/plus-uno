@@ -68,7 +68,6 @@
 .plus-section-message-action {
     padding: 0;
     border: none;
-    @include plus-ring-corner;
     background: none;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);

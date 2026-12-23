@@ -16355,7 +16355,6 @@
       "tokens": [
         "--ds-border",
         "--ds-border-bold",
-        "--ds-border-focused",
         "--focus-ring-width",
         "--plus-scrollbar-ring-offset",
         "--radius-md",

@@ -41,8 +41,6 @@
     // Where a parent clips it, the parent sets `--plus-scrollbar-ring-offset`
     // to a negative width and the ring sits inside the edge instead.
     &:focus-visible {
-        @include plus-ring-corner;
-        outline: var(--focus-ring-width) solid var(--ds-border-focused);
         outline-offset: var(--plus-scrollbar-ring-offset, var(--focus-ring-width));
     }
 }

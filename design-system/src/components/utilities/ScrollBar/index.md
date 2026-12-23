@@ -147,7 +147,7 @@ ui-sdk: `react/scroll-area`.
 
 ## Tokens touched
 
-`--ds-border` · `--ds-border-bold` · `--ds-border-focused` · `--focus-ring-width` · `--plus-scrollbar-ring-offset` · `--radius-md` · `--scroll-bar-size`
+`--ds-border` · `--ds-border-bold` · `--focus-ring-width` · `--plus-scrollbar-ring-offset` · `--radius-md` · `--scroll-bar-size`
 
 From `design-system/src/components/utilities/ScrollBar/ScrollBar.scss`. Override these through the token layer, never with a literal.
 

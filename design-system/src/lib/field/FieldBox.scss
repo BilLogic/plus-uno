@@ -412,10 +412,8 @@ textarea.plus-field__control {
     font-style: italic;
 }
 
-// A button in a slot, or in the Rich text editor's toolbar, is 4 from the box's edge,
-// so its ring hugs it and stays clear of the border and of the line under the toolbar.
-.plus-field :is(.plus-field__leading, .plus-field__trailing) .plus-btn:focus-visible,
-.plus-rich-text-editor-box .plus-rich-text-editor-toolbar .plus-btn:focus-visible {
+// A button in a slot is 4 from the box's edge, so its ring hugs it and stays clear of the border.
+.plus-field :is(.plus-field__leading, .plus-field__trailing) .plus-btn:focus-visible {
     @include plus-ring-hug;
 }
 
