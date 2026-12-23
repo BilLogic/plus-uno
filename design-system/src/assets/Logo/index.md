@@ -59,6 +59,13 @@ Below `LOCKUP_MIN_SIZE` (`24`), `Logo` renders the mark alone even when `wordmar
 
 The logomark's glows and fills use fixed `--ds-logo-*` brand tokens (`Logo.scss`); in the colored appearance the wordmark follows `--ds-text`, so it tracks the color mode.
 
+## Content guidelines
+
+| Do | Don't |
+| --- | --- |
+| Let the logo say the name once: use `wordmark` when the word belongs beside the mark. | PLUS typed in a font beside the mark. |
+| Name a home link for where it goes: "PLUS home". | A home link named "Logo" or "Image". |
+
 ## Props
 
 | Prop | Type | Default | Description |
