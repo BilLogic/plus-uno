@@ -6059,6 +6059,7 @@
     align-items: center;
     vertical-align: middle;
     gap: var(--inline-md);
+    inline-size: max-content;
     max-width: 100%;
     flex-shrink: 0;
   }

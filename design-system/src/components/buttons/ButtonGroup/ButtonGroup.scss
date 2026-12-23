@@ -12,8 +12,10 @@
     align-items: center;
     vertical-align: middle;
     gap: var(--inline-md);
+    // Where a parent sizes from its content (a table cell, a flex row), the group
+    // asks for its whole labels and the neighbor gives way. Only its own well cuts it.
+    inline-size: max-content;
     max-width: 100%;
-    // Beside other content in a flex row the group keeps its labels whole, and the neighbor gives way.
     flex-shrink: 0;
 
     > .plus-btn {

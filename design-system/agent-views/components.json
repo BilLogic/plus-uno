@@ -2322,7 +2322,8 @@
         "Interactive",
         "Overflow",
         "OverflowMixed",
-        "BesideLongText"
+        "BesideLongText",
+        "InATable"
       ],
       "tokens": [
         "--inline-md"
@@ -9309,7 +9310,8 @@
         "StackedCounts",
         "StackedLongSingle",
         "StackedRightToLeft",
-        "StackedRefits"
+        "StackedRefits",
+        "StackedAtTheEdge"
       ],
       "tokens": [
         "--footer-height",

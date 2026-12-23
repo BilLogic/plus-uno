@@ -12,7 +12,7 @@ FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's
 
 **Source:** `design-system/src/components/buttons/FooterActions/FooterActions.jsx`
 
-**Stories:** `design-system/src/components/buttons/FooterActions/FooterActions.stories.jsx` — OneButton, TwoButtons, ThreeButtons, DeclineInLeftHalf, SubtleFillsTrack, LinkLeft, DangerLeft, LeadingWithThreeFilled, DestructiveSplit, Steps, NarrowPanel, Interactive, Overflow, StackedWithLeading, StackedCounts, StackedLongSingle, StackedRightToLeft, StackedRefits
+**Stories:** `design-system/src/components/buttons/FooterActions/FooterActions.stories.jsx` — OneButton, TwoButtons, ThreeButtons, DeclineInLeftHalf, SubtleFillsTrack, LinkLeft, DangerLeft, LeadingWithThreeFilled, DestructiveSplit, Steps, NarrowPanel, Interactive, Overflow, StackedWithLeading, StackedCounts, StackedLongSingle, StackedRightToLeft, StackedRefits, StackedAtTheEdge
 
 **Storybook page:** `design-system/src/components/buttons/FooterActions/FooterActions.mdx`
 

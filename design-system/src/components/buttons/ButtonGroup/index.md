@@ -10,7 +10,7 @@ Button group: a plain row of spaced buttons for related actions. A container for
 
 **Source:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.jsx`
 
-**Stories:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.stories.jsx` — Overview, Appearances, Spacing, IconOnly, Spaced, HoveredState, PressedState, KeyboardFocus, Interactive, Overflow, OverflowMixed, BesideLongText
+**Stories:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.stories.jsx` — Overview, Appearances, Spacing, IconOnly, Spaced, HoveredState, PressedState, KeyboardFocus, Interactive, Overflow, OverflowMixed, BesideLongText, InATable
 
 **Storybook page:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.mdx`
 

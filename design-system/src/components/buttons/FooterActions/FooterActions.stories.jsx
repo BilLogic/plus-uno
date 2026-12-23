@@ -572,3 +572,42 @@ export const StackedRefits = {
         }
     },
 };
+
+/** At the very width where the widest label stops fitting its quarter, no width in between cuts it: the footer is in one row with whole labels, or stacked. */
+export const StackedAtTheEdge = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={narrowStyle}>
+            <FooterActions>
+                <Button text="Discard" />
+                <Button text="Save draft" />
+                <Button text="Schedule" appearance="primary" />
+            </FooterActions>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const footer = canvasElement.querySelector('[data-probe="footer"]');
+        const labels = [...footer.querySelectorAll('.plus-btn-text')];
+        // A label's drawn text, to the fraction; `scrollWidth` rounds it away.
+        const textWidth = (label) => {
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            return rect(range).width;
+        };
+        const nextFrame = () => new Promise((resolve) => { requestAnimationFrame(resolve); });
+        const { paddingLeft, borderLeftWidth } = getComputedStyle(footer.firstElementChild);
+        const widest = Math.max(...labels.map(textWidth)) + 2 * (parseFloat(paddingLeft) + parseFloat(borderLeftWidth));
+        const edge = widest * 4 + footerTracks(footer).gap * 3;
+        const layouts = new Set();
+        for (let width = edge - 0.6; width < edge + 0.4; width += 0.05) {
+            footer.parentElement.style.inlineSize = `${width}px`;
+            await nextFrame();
+            await nextFrame();
+            layouts.add(rowsOf(footer).length);
+            for (const label of labels) {
+                await expect(textWidth(label) - rect(label).width, `"${label.textContent}" is cut at ${width.toFixed(2)}`).toBeLessThan(0.03);
+            }
+        }
+        await expect([...layouts].sort(), 'the sweep crosses from stacked to one row').toEqual([1, 2]);
+    },
+};

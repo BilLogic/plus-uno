@@ -4,7 +4,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import ButtonGroup from './ButtonGroup';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
-import { Button, IconButton, SplitButton } from '@/components';
+import { Button, DynamicTable, IconButton, SplitButton } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-2xl) var(--inline-2xl)', alignItems: 'center' };
@@ -233,22 +233,65 @@ export const OverflowMixed = {
     },
 };
 
-/** Beside a long title in one row, a group that fits keeps every label whole and the title gives way. */
+/** Every label in the group is whole, and every icon button is square. */
+const expectWholeButtons = async (root) => {
+    for (const label of root.querySelectorAll('.plus-button-group .plus-btn-text')) {
+        await expect(label.scrollWidth, `"${label.textContent}" is whole`).toBeLessThanOrEqual(label.clientWidth + 1);
+    }
+    for (const icon of root.querySelectorAll('.plus-button-group .plus-btn--icon-only')) {
+        const { width, height } = icon.getBoundingClientRect();
+        await expect(width, 'the icon button is square').toBeCloseTo(height, 0);
+    }
+};
+
+/** Beside a long title in one row, a group that fits keeps every label whole and the title gives way, whether or not something wraps the group. */
 export const BesideLongText = {
     parameters: { docs: { disable: true } },
-    render: () => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', width: '360px' /* demo frame */ }}>
-            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{LONG_SCHOOL}</span>
+    render: () => {
+        const line = { display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', width: '360px' /* demo frame */ };
+        const title = <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{LONG_SCHOOL}</span>;
+        const actions = (
             <ButtonGroup label="School actions">
                 <Button text="Edit school" />
                 <Button text="Archive" />
             </ButtonGroup>
+        );
+        return (
+            <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>
+                <div style={line}>{title}{actions}</div>
+                <div style={line}>{title}<div>{actions}</div></div>
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        await expectWholeButtons(canvasElement);
+        for (const group of canvasElement.querySelectorAll('.plus-button-group')) {
+            await expectInsideWell(group, group.closest('[style*="360px"]'));
+        }
+    },
+};
+
+/** In a table beside a long cell, the Actions column is as wide as its buttons; the long cell gives way. */
+export const InATable = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ width: '360px' /* demo frame */ }}>
+            <DynamicTable
+                label="Requests to join"
+                head={{ cells: [{ key: 'school', content: 'School' }, { key: 'answer', content: 'Answer' }, { key: 'more', content: 'More' }] }}
+                rows={[{
+                    key: 'request',
+                    cells: [
+                        { content: LONG_SCHOOL },
+                        { content: <ButtonGroup label="Answer"><Button text="Decline" spacing="compact" /><Button text="Approve" spacing="compact" /></ButtonGroup> },
+                        { content: <ButtonGroup label="More"><IconButton icon="pen" label="Edit" /><IconButton icon="trash" label="Delete" /></ButtonGroup> },
+                    ],
+                }]}
+            />
         </div>
     ),
     play: async ({ canvasElement }) => {
-        for (const label of canvasElement.querySelectorAll('.plus-btn-text')) {
-            await expect(label.scrollWidth, `"${label.textContent}" is whole`).toBeLessThanOrEqual(label.clientWidth + 1);
-        }
-        await expectInsideWell(canvasElement.querySelector('.plus-button-group'), canvasElement.firstElementChild);
+        await expect(within(canvasElement).getAllByRole('group')).toHaveLength(2);
+        await expectWholeButtons(canvasElement);
     },
 };

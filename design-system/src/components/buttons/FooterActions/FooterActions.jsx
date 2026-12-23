@@ -31,7 +31,7 @@ const trackListFor = (count, { hasLeading }) => {
 };
 
 /** Layout rounds a width to 1/64, so a label that exactly fits can measure a hair over. */
-const ROUNDING = 0.1;
+const ROUNDING = 0.02;
 
 /**
  * Stacks the footer when an action needs more than its place in the one-row
