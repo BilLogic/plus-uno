@@ -314,7 +314,7 @@ const TreeSelect = ({
                 </FieldBox>
 
                 <AnchoredListboxSurface
-                    agentName={(typeof label === 'string' && label) || props['aria-label']}
+                    agentName="Options"
                     open={isOpen}
                     anchorRef={wrapperRef}
                     onClose={close}

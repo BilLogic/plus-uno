@@ -58,6 +58,6 @@ describe('TagInput, the name in the "…" menu', () => {
         const agent = createAgent();
         render(<TagInput label="Topics" options={OPTIONS} onRename={() => {}} />);
         await openMenu();
-        await waitFor(() => expect(agent.snapshot().find((entry) => entry.component === 'popover' && /^Options for /.test(entry.label))).toBeDefined());
+        await waitFor(() => expect(agent.snapshot().find((entry) => entry.component === 'popover' && entry.label === 'Options for Session prep')).toBeDefined());
     });
 });

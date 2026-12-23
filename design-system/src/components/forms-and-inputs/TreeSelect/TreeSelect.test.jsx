@@ -352,18 +352,25 @@ describe('TreeSelect popup, to an agent', () => {
         { value: 'high', label: 'High schools' },
     ];
 
+    const popupOf = (agent) => agent.snapshot().find((entry) => entry.component === 'popover');
+
     it.each([
         ['a visible label', { label: 'School' }],
+        ['a label that is not plain text', { label: <b>School</b> }],
         ['an aria-label', { 'aria-label': 'School' }],
-    ])('goes by the field name with %s, and stays a surface with no role', async (_, naming) => {
-        const user = userEvent.setup();
+        ['a heading', { 'aria-labelledby': 'school-heading' }],
+    ])('opens and closes by the field name with %s, and the popup has a name of its own', async (_, naming) => {
         const agent = createAgent();
-        render(<TreeSelect options={options} {...naming} />);
-        await user.click(screen.getByRole('combobox', { name: 'School' }));
-        await screen.findByRole('tree');
-        await waitFor(() => expect(agent.snapshot().find((entry) => entry.component === 'popover')?.label).toBe('School'));
+        const step = (open) => agent.act({ steps: [{ ref: 'School', action: 'setOpen', args: [open] }] });
+        render(<><h2 id="school-heading">School</h2><TreeSelect options={options} {...naming} /></>);
+
+        expect(await step(true)).toMatchObject({ ok: true });
+        await screen.findByRole('tree', { name: 'School' });
+        const popupName = popupOf(agent)?.label;
         expect(screen.queryByRole('dialog')).toBeNull();
-        // The name is an attribute, so the page holds the label's words once at most.
-        expect(screen.queryAllByText('School').length).toBeLessThanOrEqual(1);
+
+        expect(await step(false)).toMatchObject({ ok: true });
+        await waitFor(() => expect(screen.queryByRole('tree')).toBeNull());
+        expect(popupName).toBe('Options');
     });
 });
