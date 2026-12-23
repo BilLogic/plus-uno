@@ -355,7 +355,7 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
         'reviews changes': () => {
             if (!page.isChatOpen || !hook.notice) return null;
             const isThere = hook.left.length > 0 && !hook.isWaiting;
-            return step('reviews changes', true, () => { page.setIsChatOpen(false); document.activeElement.blur(); hook.notice.action.onClick(); })
+            return step('reviews changes', true, () => { page.setIsChatOpen(false); document.activeElement.blur(); hook.notice.onClick(); })
                 .then(() => { wentFor = isThere && hook.left.length > 0 ? 0 : -1; });
         },
         'opens a menu': () => step('opens a menu', true, () => page.setIsMenuOpen(true)),

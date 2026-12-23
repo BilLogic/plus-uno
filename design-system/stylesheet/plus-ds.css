@@ -9360,6 +9360,9 @@
     border-radius: var(--radius-md);
     background-color: var(--ds-surface-sunken);
   }
+  .plus-ai-chat__page-notice {
+    margin-inline-start: calc(var(--icon-md) + var(--inline-md));
+  }
   .plus-ai-chat .plus-ai-chat__footer {
     display: flex;
     flex-direction: column;

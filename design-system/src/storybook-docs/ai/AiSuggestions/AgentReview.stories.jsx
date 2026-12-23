@@ -200,7 +200,7 @@ const goToTheReview = (name) => async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const { chat, box } = await ask(page);
     await userEvent.type(box, 'Also');
-    const go = await within(chat).findByRole('button', { name: 'Review changes' });
+    const go = await within(chat).findByRole('button', { name: 'Review 8 changes' });
     await wait(2800);
     await expect(chat).toBeVisible();
     await expect(box).toHaveFocus();
@@ -239,4 +239,31 @@ export const FromFullScreenChatSmallScreen = {
     name: 'Beside the page, asked from the chat, small screen',
     parameters: { layout: 'fullscreen', viewport: SMALL },
     globals: { viewport: { value: 'small' } },
+};
+
+/** The button joins the end of the conversation, and leaves someone who has scrolled up where they are reading. */
+export const ChatButtonLeavesScroll = {
+    ...FromFullScreenChat,
+    name: 'The chat’s button, a person has scrolled up',
+    render: () => <FromTheChat proposeRef={handOver} />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        const chat = await page.findByRole('dialog', { name: 'AI chat' });
+        await userEvent.type(within(chat).getByRole('textbox', { name: 'Message to AI chat' }), 'What happened this week?{Enter}');
+        const log = within(chat).getByRole('log');
+        await waitFor(() => expect(log.scrollHeight).toBeGreaterThan(log.clientHeight + 200));
+        await wait(300);
+        log.scrollTop = 0;
+        await wait(300);
+        handOver.current(CHANGES);
+        const go = await within(chat).findByRole('button', { name: 'Review 8 changes' });
+        await wait(600);
+        await expect(log.scrollTop).toBe(0);
+
+        log.scrollTop = log.scrollHeight;
+        await waitFor(() => expect(go.getBoundingClientRect().bottom).toBeLessThanOrEqual(log.getBoundingClientRect().bottom));
+        // It lines up with the reply's text.
+        const reply = log.querySelector('.plus-ai-message__body');
+        await expect(Math.abs(go.getBoundingClientRect().left - reply.getBoundingClientRect().left)).toBeLessThan(1);
+    },
 };

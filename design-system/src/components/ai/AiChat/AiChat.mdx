@@ -121,8 +121,8 @@ based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
 
 When something on the page waits for the person, such as a review of an agent's
-changes, pass it as `pageNotice`. The popup and full screen show it above the
-prompt input, with one action that closes chat and goes there.
+changes, pass it as `pageNotice`. The popup and full screen end the
+conversation with a button that closes chat and goes there.
 
 ### In the Storybook docs
 
@@ -153,7 +153,7 @@ and the component index and names that fallback.
 2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
 3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs.
 4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
-5. **Page notice** (optional). A Section message above the prompt input, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
+5. **Page notice** (optional). A Button under the newest message, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
 6. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
 7. **Fallibility line.** One line under the prompt input.
 

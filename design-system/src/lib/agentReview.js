@@ -503,7 +503,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         /** A plan has arrived and shows once the person is free. */
         isWaiting,
         /** For `AiChat`'s `pageNotice`: that changes wait on the page the chat is over. Null with none left to decide. */
-        notice: toDecide > 0 ? { text: `${plural(toDecide)} to check on the page.`, action: { text: 'Review changes', onClick: actions.goToReview } } : null,
+        notice: toDecide > 0 ? { text: `Review ${plural(toDecide)}`, announcement: `${plural(toDecide)} to check on the page.`, onClick: actions.goToReview } : null,
         isReviewing,
         isFinished,
         saved,

@@ -12,13 +12,13 @@ import { getOverlayPortalRoot, useHeldOpen, useOpenSurface, useSurfaceLayer } fr
 import {
     AiIcon,
     AiMessage,
+    Button,
     ButtonItem,
     DropdownMenu,
     IconButton,
     Popup,
     PromptInput,
     PromptStarters,
-    SectionMessage,
     VisuallyHidden,
 } from '@/components';
 // The container modules, not the barrel (docs/engineering/coding.md § Imports): this file loads while the components barrel does, and
@@ -91,13 +91,13 @@ const WAITS_ON_PAGE = 'Something on the page waits for the person.';
 const personOnly = (pageNotice) => (pageNotice ? { 'data-agent-hidden': '' } : {});
 
 /**
- * Says what waits on the page while the chat is over it, and closes the chat to
- * go there. Only the person can: an agent neither reads nor presses it.
+ * The button to what waits on the page the chat is over. It closes the chat and
+ * goes there. Only the person can: an agent neither reads nor presses it.
  */
 const PageNotice = () => {
-    const { pageNotice: { text, action }, dispatch } = useAiChat();
+    const { pageNotice: { text, announcement, onClick }, dispatch } = useAiChat();
     const box = useRef(null);
-    const first = useRef(text);
+    const first = useRef(announcement);
     // Said as it comes, not each time its count changes.
     useEffect(() => announce(first.current), []);
     // When it goes from under the person, focus goes back to the prompt.
@@ -106,11 +106,8 @@ const PageNotice = () => {
         return () => { if (node.contains(document.activeElement)) node.closest('.plus-ai-chat')?.querySelector('textarea')?.focus(); };
     }, []);
     return (
-        <div ref={box} data-agent-hidden="">
-            {/* It is announced, so the message is not an alert as well. */}
-            <SectionMessage role="presentation" dismissible={false} actions={[{ ...action, onClick: () => { dispatch({ type: 'close' }); action.onClick(); } }]}>
-                {text}
-            </SectionMessage>
+        <div ref={box} className="plus-ai-chat__page-notice" data-agent-hidden="">
+            <Button text={text} onClick={() => { dispatch({ type: 'close' }); onClick(); }} />
         </div>
     );
 };
@@ -245,13 +242,14 @@ const ChatSurface = ({ presentation }) => {
                                     <AiMessage className="plus-ai-chat__text" status="thinking" />
                                 </div>
                             ) : null}
+                            {/* Last, so it stays under the newest message. */}
+                            {!inPanel && pageNotice ? <PageNotice /> : null}
                         </ScrollAreaContent>
                     </ScrollAreaViewport>
                 </ScrollArea>
             </PanelBody>
             <PanelFooter className="plus-ai-chat__footer">
                 <div className="plus-ai-chat__compose">
-                    {!inPanel && pageNotice ? <PageNotice /> : null}
                     <PromptInput
                         label={`Message to ${title}`}
                         placeholder={placeholder}
@@ -561,10 +559,11 @@ AiChat.propTypes = {
     emptyText: PropTypes.string,
     /** Overrides the Panel landmark's name; defaults to `title`. */
     panelLabel: PropTypes.string,
-    /** What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action: { text, onClick } }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls its `onClick`. Until it is null an agent can't open, move or close chat. */
+    /** What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out once, as the button comes. Until it is null an agent can't open, move or close chat. */
     pageNotice: PropTypes.shape({
         text: PropTypes.string.isRequired,
-        action: PropTypes.shape({ text: PropTypes.string.isRequired, onClick: PropTypes.func.isRequired }).isRequired,
+        announcement: PropTypes.string.isRequired,
+        onClick: PropTypes.func.isRequired,
     }),
     /** The Page content. */
     children: PropTypes.node,

@@ -88,11 +88,20 @@ export const BesideThePage = ({ initialChanges = CHANGES, proposeRef, chat }) =>
     );
 };
 
+// A reply longer than the chat is tall.
+const THIS_WEEK = STUDENTS.flatMap(({ name }) => [`${name} joined Monday’s session.`, `${name} worked on fractions.`, `${name} has a goal check next week.`]).join('\n\n');
+
 /** The person asks in the page's own AI chat, open full screen, which covers the page the review is on. `isAcross` puts the review in the list. */
-export const FromTheChat = ({ isAcross = false }) => {
+export const FromTheChat = ({ isAcross = false, proposeRef }) => {
     const { records, save, review } = useDemo({
         subjects: isAcross ? ACROSS : STUDENTS, tableIds: isAcross ? PERIOD_3.map(({ id }) => id) : ALL, initialChanges: null,
     });
+    if (proposeRef) proposeRef.current = review.propose;
+    const respond = async (text) => {
+        if (!/attendance/i.test(text)) return THIS_WEEK;
+        review.propose(CHANGES);
+        return 'I read the Zoom call and suggested attendance for all 8 students. You decide what to keep.';
+    };
     const list = review.view === 'list' && {
         panel: <ReviewList review={review} />,
         panelLabel: 'Changes to review',
@@ -108,7 +117,7 @@ export const FromTheChat = ({ isAcross = false }) => {
                 defaultOpen
                 storageKey={null}
                 panelStorageKey={null}
-                respond={async () => { review.propose(CHANGES); return 'I read the Zoom call and suggested attendance for all 8 students. You decide what to keep.'; }}
+                respond={respond}
                 pageNotice={review.notice}
                 {...list}
             >

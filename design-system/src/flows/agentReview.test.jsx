@@ -1231,6 +1231,9 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
     });
 });
 
+/** The chat's button to a review, with how many changes are left to decide. */
+const REVIEW = /^Review \d+ changes?$/;
+
 /** A page whose own AI chat is open full screen, over everything a review draws in. */
 const Chatted = ({ view, chatMode = 'fullscreen', server, onSave = () => {}, ...options }) => {
     const [records, setRecords] = useState(BEFORE);
@@ -1263,7 +1266,7 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
     const chat = () => screen.queryByRole('dialog', { name: 'AI chat' });
     const prompt = () => within(chat()).getByRole('textbox', { name: 'Message to AI chat' });
     const isDrawn = () => document.querySelector('.plus-agent-review-name') !== null;
-    const go = () => screen.queryByRole('button', { name: 'Review changes' });
+    const go = () => screen.queryByRole('button', { name: REVIEW });
     const says = (text) => waitFor(() => expect(within(chat()).getByText(text)).toBeInTheDocument());
     const ask = async (props) => {
         setWidth(width);
@@ -1288,7 +1291,7 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
         const watch = new MutationObserver(() => { if (heard() && said.at(-1) !== heard()) said.push(heard()); });
         watch.observe(document.body, { subtree: true, childList: true, characterData: true });
         await ask();
-        await says('4 changes to check on the page.');
+        await says('Review 4 changes');
         await pause(2800);
         expect(screen.queryByRole('button', { name: 'Dismiss message' }), 'it stays until there is nothing to check').toBeNull();
         watch.disconnect();
@@ -1314,13 +1317,46 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
         expect(go()).toBeNull();
     });
 
+    it('the button stays under the newest message as the person keeps chatting', async () => {
+        const { user } = await ask();
+        await says('Review 4 changes');
+        await user.type(prompt(), ' check who left{Enter}');
+        const log = within(chat()).getByRole('log');
+        await waitFor(() => expect(within(log).getAllByText('Done')).toHaveLength(2));
+        const isAfter = (node) => Boolean(node.compareDocumentPosition(go()) & Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(within(log).getAllByText(/^(Done|Mark attendance|Also check who left)$/).every(isAfter)).toBe(true);
+    });
+
+    it('a save that fails behind the chat is offered again there', async () => {
+        const fails = [];
+        const server = () => new Promise((_, reject) => { fails.push(() => reject(new Error('offline'))); });
+        const { user } = await ask({ server });
+        await user.click(go());
+        await user.click(await screen.findByRole('button', { name: 'Keep 2 Present' }));
+        await user.click(button('Undo the other 2'));
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        expect(go()).toBeNull();
+        await act(async () => { fails.forEach((fail) => fail()); });
+        // On a phone the list covers the page, and going to the chat closed it: a Flag says it instead.
+        if (view === 'list' && width === 390) {
+            await waitFor(() => expect(document.querySelector('.plus-flag--error')).toHaveTextContent('Could not save Ana Reyes, Dev Patel'));
+            expect(go()).toBeNull();
+            return;
+        }
+        await says('Review 2 changes');
+        await user.click(go());
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ana Reyes$/));
+        expect(screen.getAllByText(/^Could not save. Try again/)).toHaveLength(2);
+    });
+
     it('counts what is left as the page changes, and goes when nothing is', async () => {
         await ask();
-        await says('4 changes to check on the page.');
+        await says('Review 4 changes');
         act(() => page.put('ana', { attendance: 'Late' }));
-        await says('3 changes to check on the page.');
+        await says('Review 3 changes');
         act(() => page.setStudents((all) => all.filter(({ id }) => id !== 'dev' && id !== 'cleo')));
-        await says('1 change to check on the page.');
+        await says('Review 1 change');
         go().focus();
         act(() => page.put('ben', { attendance: 'Late' }));
         await waitFor(() => expect(go()).toBeNull());
@@ -1329,15 +1365,15 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
 
     it('an agent can neither press it nor move the chat to get past it', async () => {
         const { agent } = await ask();
-        await says('4 changes to check on the page.');
-        expect(JSON.stringify(agent.snapshot())).not.toContain('Review changes');
+        await says('Review 4 changes');
+        expect(JSON.stringify(agent.snapshot())).not.toMatch(/Review \d/);
         const tried = [];
         expect(agent.snapshot().map(({ label }) => label)).not.toEqual(expect.arrayContaining(['Close chat']));
         // The table under the chat is not reached in a browser, and moves no chat.
         const isTable = ({ component, label }) => component === 'DynamicTable' || Object.values(NAMES).some((name) => label?.includes(name));
         for (const { ref, component, label, actions = [] } of agent.snapshot().filter((each) => !isTable(each))) {
             for (const action of actions) {
-                for (const args of [[false], [true], ['popup'], ['panel'], ['Review changes']]) {
+                for (const args of [[false], [true], ['popup'], ['panel'], ['Review 4 changes']]) {
                     await act(async () => { await agent.act({ steps: [{ ref, action, args }] }); });
                     tried.push(`${component}.${action}`);
                     expect(chat(), `${component} "${label}" ${action}(${JSON.stringify(args)}) moved the chat`).not.toBeNull();
@@ -1363,7 +1399,7 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
         let handed;
         await act(async () => { handed = await propose(agent, [CHANGES[1], CHANGES[2]]); });
         expect(handed.ok, JSON.stringify(handed)).toBe(true);
-        await says('2 changes to check on the page.');
+        await says('Review 2 changes');
     }, 12000);
 
     it('an Undo that fails behind the chat is told in a Flag when its review runs out there', async () => {
@@ -1412,18 +1448,18 @@ describe('a review asked from the chat popup, then covered with the full-screen 
         const user = userEvent.setup();
         render(<Chatted view="table" chatMode="popup" timeout={1500} />);
         await act(async () => { await propose(agent); });
-        expect(await screen.findByText('4 changes to check on the page.')).toBeInTheDocument();
-        await user.click(button('Review changes'));
+        expect(await screen.findByText('Review 4 changes')).toBeInTheDocument();
+        await user.click(button(REVIEW));
         await waitFor(() => expect(button('Undo all')).toBeInTheDocument());
         await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
         await user.click(button('AI chat'));
         await user.click(await screen.findByRole('button', { name: 'Full screen' }));
-        await waitFor(() => expect(screen.getByRole('button', { name: 'Review changes' })).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('button', { name: REVIEW })).toBeInTheDocument());
         // The page changes underneath, and the count follows it.
         act(() => page.put('ana', { attendance: 'Late' }));
-        await waitFor(() => expect(screen.getByText('3 changes to check on the page.')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Review 3 changes')).toBeInTheDocument());
         await pause(2200);
-        await user.click(button('Review changes'));
+        await user.click(button(REVIEW));
         await pause(900);
         expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/);
         expect(button('Undo all')).toBeInTheDocument();
@@ -1438,7 +1474,7 @@ describe('a review asked from the chat popup, then covered with the full-screen 
         const user = userEvent.setup();
         render(<Chatted view="table" chatMode="popup" {...props} />);
         await act(async () => { await propose(agent); });
-        await user.click(await screen.findByRole('button', { name: 'Review changes' }));
+        await user.click(await screen.findByRole('button', { name: REVIEW }));
         await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
         return { agent, user };
     };
@@ -1450,7 +1486,7 @@ describe('a review asked from the chat popup, then covered with the full-screen 
         await user.click(button('AI chat'));
         await waitFor(() => expect(popup()).not.toBeNull());
         await pause(2200);
-        await user.click(button('Review changes'));
+        await user.click(button(REVIEW));
         await pause(1000);
         expect(isDrawn()).toBe(true);
         expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/);
@@ -1494,7 +1530,7 @@ describe('a review asked from the chat popup, then covered with the full-screen 
     ])('after Review changes, focus stays where the person goes next: %s', async (_, goElsewhere) => {
         const { user } = await openReview();
         await user.click(button('AI chat'));
-        await user.click(await screen.findByRole('button', { name: 'Review changes' }));
+        await user.click(await screen.findByRole('button', { name: REVIEW }));
         const field = await goElsewhere(user);
         await user.type(field, 'Ask Ben');
         await pause(3200);
@@ -1518,7 +1554,7 @@ describe('a review asked from the chat popup, then covered with the full-screen 
         await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
         await act(async () => { await propose(agent, [CHANGES[1], CHANGES[2]]); });
         await user.click(button('AI chat'));
-        await user.click(await screen.findByRole('button', { name: 'Review changes' }));
+        await user.click(await screen.findByRole('button', { name: REVIEW }));
         const note = screen.getByLabelText('Page note');
         await user.click(note);
         await act(async () => { calls.forEach((land) => land()); });

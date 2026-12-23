@@ -388,7 +388,7 @@
           "required": false,
           "default": "null",
           "values": null,
-          "description": "What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action: { text, onClick } }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls its `onClick`. Until it is null an agent can't open, move or close chat.",
+          "description": "What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out once, as the button comes. Until it is null an agent can't open, move or close chat.",
           "deprecated": null
         },
         {
@@ -656,6 +656,8 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--icon-md",
+        "--inline-md",
         "--layer-navigation",
         "--pad-x-md",
         "--pad-y-sm",
@@ -675,13 +677,13 @@
         "uses": [
           "AiIcon",
           "AiMessage",
+          "Button",
           "DropdownMenu",
           "Frame",
           "IconButton",
           "Popup",
           "PromptInput",
           "PromptStarters",
-          "SectionMessage",
           "Tag",
           "VisuallyHidden"
         ],
