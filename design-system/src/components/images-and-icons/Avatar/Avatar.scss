@@ -89,7 +89,7 @@ $avatar-colors: (
 }
 
 .plus-avatar__icon {
-    @include avatar-glyph;
+    @include avatar-glyph(var(--avatar-glyph));
 }
 
 .plus-avatar .plus-avatar__icon > * {

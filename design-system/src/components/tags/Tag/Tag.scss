@@ -326,7 +326,7 @@ $tag-colors: (
 }
 
 .plus-tag__avatar {
-    @include avatar-glyph;
+    @include avatar-glyph(var(--icon-sm));
 }
 
 /* ------------------------------------------------------------ interactive */

@@ -16584,10 +16584,12 @@
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     position: relative;
     left: 50%;
+    font-size: calc(var(--avatar-glyph) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
     translate: -50%;
   }
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
-    translate: -50% calc(0.0625em * var(--plus-icon-fit, 1));
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
   }
   .plus-avatar .plus-avatar__icon > * {
     font-size: var(--avatar-glyph);
@@ -20142,7 +20144,7 @@
    *   6 selected                  background.accent.{hue}.subtler, held under
    *                               hover and press
    *   7 the avatar fill           background.accent.{hue}.subtler
-   *   8 the avatar's letter or icon     text.accent.{hue}, the ink made for that fill
+   *   8 the avatar's ink          text.accent.{hue}, the ink made for that fill
    *
    * The text stays neutral (`color.text`) on every name: the steps it sits on
    * are the accent's lightest, made for neutral text. Gray is the accent gray,
@@ -20338,6 +20340,9 @@
   .plus-tag--square .plus-tag__avatar {
     border-radius: calc(var(--plus-tag-radius) - var(--border-width-default) - var(--plus-tag-avatar-inset));
   }
+  .plus-tag__avatar > span {
+    display: inline-flex;
+  }
   /* An icon in the avatar: 12, in the ink made for the fill. */
   .plus-tag .plus-tag__avatar .plus-icon {
     font-size: var(--icon-sm);
@@ -20363,7 +20368,6 @@
    * line and is drawn that much lower. The ink is the one made for the fill.
    */
   .plus-tag__initials {
-    display: inline-flex;
     color: var(--plus-tag-avatar-ink);
     font-family: var(--type-family-heading);
     font-size: calc(var(--image-xxs) * 10 / 16);
@@ -20413,10 +20417,12 @@
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     position: relative;
     left: 50%;
+    font-size: calc(var(--icon-sm) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
     translate: -50%;
   }
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
-    translate: -50% calc(0.0625em * var(--plus-icon-fit, 1));
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
   }
   /* ------------------------------------------------------------ interactive */
   /* Selectable tag: the tag is the button. */

@@ -138,6 +138,8 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 
 ## Variants
 
+**`type`** — `person` · `agent` · `team`
+
 **`size`** — `16` · `24` · `32` · `40` · `96` · `128`
 
 **`shape`** — `circle` · `square`

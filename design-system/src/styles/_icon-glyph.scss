@@ -65,20 +65,21 @@ $icon-classes: '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';
 //   - down, it is set at twice its size and drawn at half, since at 12 the
 //     font's baseline falls between two pixels and at 24 it does not.
 // Font Awesome draws the robot, an agent's icon, a sixteenth of its size high.
+// `$size` is the icon's own size.
 //
 //     .plus-x__icon {
-//         @include avatar-glyph;
+//         @include avatar-glyph(var(--icon-sm));
 //     }
-@mixin avatar-glyph {
+@mixin avatar-glyph($size) {
     @include icon-fit;
 
-    :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    :is(#{$icon-classes}) {
         justify-content: flex-start;
 
         &::before {
             position: relative;
             left: 50%;
-            font-size: 2em;
+            font-size: calc(#{$size} * 2);
             scale: calc(var(--plus-icon-fit, 1) / 2);
             translate: -50%;
         }

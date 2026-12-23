@@ -1496,7 +1496,11 @@
           "type": "enum",
           "required": false,
           "default": "'person'",
-          "values": null,
+          "values": [
+            "person",
+            "agent",
+            "team"
+          ],
           "description": "Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal.",
           "deprecated": null
         },
@@ -5128,7 +5132,12 @@
           "type": "enum",
           "required": false,
           "default": null,
-          "values": null,
+          "values": [
+            "plain",
+            "person",
+            "agent",
+            "team"
+          ],
           "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar.",
           "deprecated": null,
           "from": "Tag"
@@ -21004,7 +21013,7 @@
           "name": "color",
           "type": "enum",
           "required": false,
-          "default": "'gray'",
+          "default": null,
           "values": [
             "gray",
             "blue",
@@ -21017,7 +21026,7 @@
             "lime",
             "brown"
           ],
-          "description": "A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; left gray, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team.",
+          "description": "A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team.",
           "deprecated": null
         },
         {
@@ -21025,7 +21034,12 @@
           "type": "enum",
           "required": false,
           "default": "'plain'",
-          "values": null,
+          "values": [
+            "plain",
+            "person",
+            "agent",
+            "team"
+          ],
           "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar.",
           "deprecated": null
         },
