@@ -12,6 +12,7 @@ import {
     Tile,
     Section,
 } from '@/components';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { DEFAULT_TODO_ITEMS } from './fixtures.js';
 
 export const PART_PATTERNS = ['Navigation'];
@@ -58,6 +59,8 @@ const ToDoSection = ({
     status = 'ready',
     hasTabs = true,
 }) => {
+    // Under 768 a long title or detail takes more lines; from 768 up it ends in an ellipsis.
+    const oneLine = useWindowNarrow() ? undefined : { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
     // Hooks first: no early return before hooks
     const isControlled = activeFilterProp !== undefined;
     const [internalFilter, setInternalFilter] = useState(defaultFilter);
@@ -265,6 +268,7 @@ const ToDoSection = ({
                                         font: 'var(--body-default)',
                                         fontWeight: 'var(--type-weight-medium)',
                                         color: 'var(--ds-text)',
+                                        ...oneLine,
                                     }}
                                 >
                                     {item.title}
@@ -274,6 +278,7 @@ const ToDoSection = ({
                                         style={{
                                             font: 'var(--body-sm)',
                                             color: 'var(--ds-text-subtle)',
+                                            ...oneLine,
                                         }}
                                     >
                                         {item.detail}

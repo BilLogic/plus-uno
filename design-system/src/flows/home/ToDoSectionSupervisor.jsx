@@ -15,6 +15,7 @@ import {
     Tile,
     Section,
 } from '@/components';
+import { useWindowNarrow } from '@/lib/pageWidth';
 
 import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,
@@ -55,6 +56,7 @@ const ToDoSectionSupervisor = ({
     seeAllLabel,
     onSeeAll,
 }) => {
+    const isNarrow = useWindowNarrow();
     const isControlled = activeKindProp !== undefined;
     const [internalKind, setInternalKind] = useState(defaultKind);
     const activeKind = isControlled ? activeKindProp : internalKind;
@@ -253,15 +255,15 @@ const ToDoSectionSupervisor = ({
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
-                                    flexWrap: 'wrap',
+                                    flexWrap: isNarrow ? 'wrap' : undefined,
                                     paddingBlock: 'var(--pad-y-md)',
                                     borderBlockEnd: idx < 4 ? 'var(--border-width-default) solid var(--ds-border)' : 'none',
                                     gap: 'var(--inline-md)',
                                 }}
                             >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flex: '1 1 0', minInlineSize: 'min(100%, var(--width-1000))' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', ...(isNarrow ? { flex: '1 1 0', minInlineSize: 'min(100%, var(--width-1000))' } : { flex: '1 1 auto' }) }}>
                                     <Skeleton shape="circle" width="var(--control-md)" height="var(--control-md)" />
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 auto', minInlineSize: 0 }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 auto', minInlineSize: isNarrow ? 0 : undefined }}>
                                         <Skeleton shape="text" width="var(--width-1400)" height="var(--control-sm)" />
                                         <Skeleton shape="text" width="var(--width-2500)" height="var(--control-sm)" />
                                     </div>
