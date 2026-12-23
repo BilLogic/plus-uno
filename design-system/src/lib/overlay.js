@@ -147,7 +147,11 @@ export function useHeldOpen(open, { owner, surface, inline = false } = {}) {
             if (!isHidden.current()) {
                 // Focus goes back where it was in here, after the question has given it back, unless the person went elsewhere.
                 const was = focused;
-                if (was && (at === document.body || panel.contains(at))) queueMicrotask(() => was.focus({ preventScroll: true }));
+                if (was && (at === document.body || panel.contains(at))) queueMicrotask(() => {
+                    was.focus({ preventScroll: true });
+                    // It may have gone while it was hidden.
+                    if (!surface.contains(document.activeElement)) surface.focus({ preventScroll: true });
+                });
                 focused = null;
             } else if (!surface.hasAttribute('data-waits')) {
                 focused = surface.contains(at) ? at : null;
