@@ -20,7 +20,7 @@ Also asked as: date and time, schedule.
 
 ## Usage
 
-Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows what was typed.
+Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows it as MM/DD/YYYY.
 
 ## Motion
 
@@ -95,7 +95,6 @@ The date and the time keep one line each, the fields are typed in, so focus reac
 
 ## Accessibility
 
-- **An agent can use it.** Each half can be read and set the way a DatePicker and a TimePicker are.
 - **One group, two named inputs.** The wrapper is `role="group"` named by `label`; the date and time inputs are each named by that label plus their own section heading, so a screen reader announces "Session start, Date" and "Session start, Time".
 - **Validation and the time-zone caption are both wired through `aria-describedby`**, composed with anything already passed in rather than overwriting it.
 - **`isLabelHidden` never removes the accessible name**, only its visible text.
@@ -143,7 +142,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Label the moment by its role: "Session start", "Deadline". | A label for each half: "Date and time". |
 | Say what to fix: "Choose a start date and time." | "Invalid". |
-| Keep the placeholders as formats: MM/DD/YYYY and __ : __. | Instructions in the placeholders. |
+| Keep the placeholders as formats: a date pattern and __ : __. | Instructions in the placeholders. |
 | Name the other person in the time-zone caption: "the student". | A time with no name: "also 1:00 PM". |
 
 ## Props

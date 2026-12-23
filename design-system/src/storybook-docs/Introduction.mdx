@@ -12,18 +12,19 @@ import { RefTable } from '@/storybook-docs/foundation-blocks.jsx';
 
 <FoundationSection title="Sections">
 
-The sidebar matches the repo folders and the Figma library.
+The sidebar matches the repo folders and two Figma files: the Core library, and the Flows file for Screens and Flows. Its sections, from top to bottom:
 
 <RefTable
     head={['Section', 'Holds']}
     rows={[
-        ['Get started', <>Role guides for <DocsLink id="get-started-design">Design</DocsLink>, <DocsLink id="get-started-develop-overview">Develop</DocsLink> and <DocsLink id="get-started-with-ai">With AI</DocsLink>, plus the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>.</>],
+        ['Get started', <>Role guides for <DocsLink id="get-started-design">Design</DocsLink>, <DocsLink id="get-started-develop-overview">Develop</DocsLink> and <DocsLink id="get-started-with-ai">With AI</DocsLink>, this page, and the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>.</>],
         [<DocsLink id="foundations-overview">Foundations</DocsLink>, 'Brand, visual, layout, expression, accessibility and token references.'],
-        ['Components', <>Interactive UI building blocks in ten categories, starting with <DocsLink id="components-buttons-button">Button</DocsLink>.</>],
+        [<DocsLink id="components-overview">Components</DocsLink>, <>UI building blocks in ten categories. The first is <DocsLink id="components-containers-overview">Containers</DocsLink>, which hold and arrange the others: Frame, Page, Section, Card, Modal, Panel and Popup.</>],
         [<DocsLink id="patterns-overview">Patterns</DocsLink>, 'Code-free guidance for common actions, forms, filtering, navigation, search, indicators, notifications and states.'],
-        [<DocsLink id="components-containers-overview">Containers</DocsLink>, 'Arrangements of components with slots, from Frame and Page down to Section, Card, Table, Modal, Panel and Popup.'],
         [<DocsLink id="ai-ui-about-ai-ui">AI UI</DocsLink>, 'Guidelines, foundations, components and patterns for AI features.'],
         [<DocsLink id="data-visualizations-overview">Data visualizations</DocsLink>, 'Charts grouped by the question they answer, plus chart color and foundations.'],
+        [<DocsLink id="screens-overview">Screens</DocsLink>, 'Each page of the app in all its states, with the Parts it is built from: Home, Login, Training, Toolkit and Admin.'],
+        [<DocsLink id="flows-overview">Flows</DocsLink>, "One user goal walked from start to finish across Screens, grouped by phase of the tutor's journey."],
     ]}
 />
 
@@ -31,7 +32,7 @@ The sidebar matches the repo folders and the Figma library.
 
 <FoundationSection title="Component pages">
 
-Every component page has four tabs below its title:
+A component page has four tabs below its title. Three pages have none: <DocsLink id="components-images-and-icons-logo">Logo</DocsLink>, and <DocsLink id="ai-ui-components-button">Button</DocsLink> and <DocsLink id="ai-ui-components-skills-tag">Skills tag</DocsLink> under AI UI.
 
 - **Examples:** live stories for each appearance, state and size, followed by the interactive playground.
 - **Code:** the barrel import line and props table, generated from the component source.

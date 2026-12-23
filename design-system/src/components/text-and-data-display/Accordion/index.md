@@ -8,9 +8,11 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 
 **Import:** `import { Accordion } from '@/components';`
 
+**Governed by:** Disabled (`ds guide disabled`)
+
 **Source:** `design-system/src/components/text-and-data-display/Accordion/Accordion.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, MotionOpenClose, MotionReduced, WithSummary, OpenCloseByClickAndKeyboard, Overflow
+**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, WithSummary, OpenCloseByClickAndKeyboard, Overflow
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Accordion/Accordion.mdx`
 
@@ -45,14 +47,14 @@ Accordion reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### What goes in a body {#what-goes-in-a-body}
+### Put only content people can skip in a body. {#put-only-content-people-can-skip-in-a-body}
 
-1. Allowed: body text, short lists, links, small read-only groups of facts.
-2. Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
-3. Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
-4. A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
-5. A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
-6. Headers say what's inside, at a heading level that fits the page.
+- Allowed: body text, short lists, links, small read-only groups of facts.
+- Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
+- Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
+- A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
+- A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
+- Headers say what's inside, at a heading level that fits the page.
 
 ### Open one section at a time. {#open-one-section-at-a-time}
 
@@ -118,9 +120,9 @@ as a card. On the bare page, keep the default separated look.
   read both in place and in the heading list.
 - **`disabled` keeps the header in the tab order.** It sets
   `aria-disabled="true"` so people can discover the item, and a press never
-  opens it. Say why in text inside or beside the item, never in a tooltip on
-  the header.
-- **Name an accordion for assistive tech and agents.** Pass `aria-label` or
+  opens it, so the reason can't go in its body. Say why in the `summary` or in
+  text beside the item.
+- **Name an accordion for assistive technology.** Pass `aria-label` or
   `aria-labelledby` on `Accordion` when a section heading does not already
   name it.
 - **Focus stays on the header after a toggle.** Opening an item does not move
@@ -151,7 +153,7 @@ Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · 
 | Pressed | `--ds-background-neutral-subtle-pressed`. |
 | Focused | Shows the focus ring with no fill change; see Border. |
 | Expanded | Separated: the header stays on the surface. Grouped: `--ds-background-selected`, and `--ds-background-selected-hovered` under the pointer. The chevron turns up. |
-| Disabled | The item is dimmed to `--ds-opacity-disabled`. The trigger carries `aria-disabled="true"`, stays in the tab order, and a press never opens it. |
+| Disabled | The header's text takes `--ds-text-disabled` and its icons `--ds-icon-disabled`, never an opacity fade; a body that is already open stays readable. The trigger carries `aria-disabled="true"`, stays in the tab order, and a press never opens it. |
 
 ### Tokens
 
@@ -164,7 +166,7 @@ Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · 
 | Edge | `--ds-border` at `--border-width-default`, corners `--card-radius`; separated items sit `--stack-sm` apart. |
 | Padding | `--card-pad` on every side; a separated body has none above it. |
 | Focus ring | `--ds-border-focused`, `--focus-ring-width` wide and offset. |
-| Disabled | `--ds-opacity-disabled`. |
+| Disabled | `--ds-text-disabled` text, `--ds-icon-disabled` icons; an open grouped header fills with `--ds-background-disabled`. |
 
 ## Content guidelines
 
@@ -219,7 +221,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-opacity-disabled` · `--ds-surface` · `--ds-text` · `--ds-text-subtle` · `--heading-sm` · `--heading-sm-tracking` · `--image-md` · `--inline-md` · `--stack-sm`
+`--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--ds-background-disabled` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--heading-sm` · `--heading-sm-tracking` · `--image-md` · `--inline-md` · `--stack-sm`
 
 From `design-system/src/components/text-and-data-display/Accordion/Accordion.scss`. Override these through the token layer, never with a literal.
 

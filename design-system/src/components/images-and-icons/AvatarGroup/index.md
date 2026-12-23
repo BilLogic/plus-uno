@@ -90,7 +90,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 
 | Part | Token |
 | --- | --- |
-| Avatar size | `--image-xxs` to `--image-lg`, from the group's `size`. |
+| Avatar size | `--image-xxs` to `--image-lg`, then `--avatar-size-96` and `--avatar-size-128`, from the group's `size`. |
 | Overlap | A quarter of the avatar size. |
 | Overflow fill | `--ds-background-accent-gray-subtler`; hovered `--ds-background-accent-gray-subtle`. |
 | Focus ring | `--ds-border-focused`. |

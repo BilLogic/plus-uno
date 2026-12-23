@@ -96,7 +96,7 @@ The name and the count keep their places, and the Tooltip is on only while the v
   underneath, so focus, activation and disabled/loading states all follow
   `Button`'s own contract.
 - **The angle is decorative.** It signals that a menu opens, but the
-  accessible name comes from `text` and, when present, the applied count.
+  accessible name comes from `label` when set, `text` and the applied count.
 
 ## Related
 
@@ -141,7 +141,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Foo
 | Use the filter's name as the label: "Status", "Subject". | A verb phrase such as "Filter by status". |
 | Use sentence case: "Grade level". | Title case or all capitals: "Grade Level". |
 | Show the count as a bare number, only once a filter is applied: "Status 2". | "Status (2 selected)", or a "0" when nothing is applied. |
-| Keep the name to one or two words. | A name long enough to wrap or truncate. |
+| Keep the name to one or two words. | A name long enough to end in an ellipsis. |
 
 ## Props
 

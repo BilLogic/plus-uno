@@ -5,7 +5,7 @@
 // Point COLOR_REFERENCE_DIR at the folder that holds `generator/` and `out/` to
 // run it from another checkout.
 //
-// Seven departures from the reference are deliberate, and the comparison is
+// Eight departures from the reference are deliberate, and the comparison is
 // shaped around them:
 // - PLUS adds tokens the reference never had: `opacity.chart.*`, `color.background.smart.<subject>.subtle`,
 //   the mid-strength SMART fill for illustration bodies. They are dropped from
@@ -33,6 +33,8 @@
 // - Surface elevation moved after the reference was cut: `elevation.surface.container*`
 //   was retired, and dark `elevation.surface.raised` moved to the page tone
 //   (`darkNeutral.100`), held by `semantics.test.mjs` and `check:color-system`.
+// - Chart colors are published in Figma; the reference hides them. `figma.test.mjs` holds
+//   which variables are hidden, so the flag is dropped from chart variables here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -75,7 +77,9 @@ const keptSpec = (spec) => ({
   ...spec,
   collections: spec.collections.map((c) => ({
     ...c,
-    variables: c.variables.filter((v) => !isDeparture(v.name.replace(/\/default$/, '').replaceAll('/', '.'))),
+    variables: c.variables
+      .filter((v) => !isDeparture(v.name.replace(/\/default$/, '').replaceAll('/', '.')))
+      .map((v) => (v.name.startsWith('color/chart/') ? { ...v, hiddenFromPublishing: undefined } : v)),
   })),
 });
 /** Elevation 2.0 shadows, held by `emit.test.mjs` instead. */

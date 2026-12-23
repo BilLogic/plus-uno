@@ -14,8 +14,8 @@ authored half, counted rather than assumed.
   - For content the user opens rather than scrolls past, use `Accordion`.
 - **[Separator](Separator/index.md)** — Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
   - For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
-  - For lines between the rows of a list or table, use the lines `Accordion`, `SettingRow` and `Table` draw themselves.
-  - For groups of rows in a menu, use the line a `DropdownMenu` section draws itself.
+  - For lines between the rows of a list or table, use `Accordion`, `SettingRow` or `Table`, which draw their own.
+  - For groups of rows in a menu, use `DropdownMenu`, whose sections can draw a line of their own.
 - **[VisuallyHidden](VisuallyHidden/index.md)** — Use `VisuallyHidden` when the words a screen reader needs are not words a sighted person needs: the name of an icon-only button, the title of a table column that holds only checkboxes, the count in a status message, a table caption the layout already explains.
   - For an icon-only button that already takes a required `label` prop, use `IconButton`.
   - For a short visible label on hover and focus over a control, use `Tooltip`.

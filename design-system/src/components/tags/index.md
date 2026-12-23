@@ -27,9 +27,8 @@ authored half, counted rather than assumed.
   - For a category or subject or person, use `Tag`.
   - For a numeric count, use `CountTag`.
 - **[StatusTag](StatusTag/index.md)** — Use `StatusTag` for the condition something is in when that condition can change: completed, needs review, missed, in progress. It is the same component whether the system calculated the state or a person set it.
-  - For a status that nobody changes in that place, leave `menu` off: the tag stays a label.
   - For a status inside a form that a Save button submits, use `Select`.
-  - For a menu that only reads, with nothing to pick, use `Popup`.
+  - For a list that only reads and has nothing to pick, use `Popup`.
   - For a number on its own, use `CountTag`.
   - For a due or event date, use `DateTag`.
   - For a change over time such as "+3 vs last week", use `ChangeTag`.

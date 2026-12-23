@@ -84,7 +84,6 @@ Each row keeps its height and the extension stays visible. See [Overflow](?path=
 - **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason.
 - **Polite batch announcements.** The `"Uploading 2 of 6"` batch status in the label row carries `role="status"` and `aria-live="polite"` so progress updates are announced without stealing focus.
 - **Read-only stays reachable.** With no button to land on, the drop zone itself is a named stop in the Tab order. `readOnly` and `disabled` also flow to `FileItem` children, so no removal buttons show.
-- **Agents.** `file-upload` reads `accept`, `required`, `invalid`, `message`, `disabled` and `readOnly`. `file-input` holds the files and adds, removes and clears them, by the same rules as a person. An agent opens the picker by pressing the button; ui-sdk refuses its own `open` action here.
 
 ## Related
 

@@ -35,7 +35,7 @@ Try these options in order; disable only when the earlier options do not fit.
 
 - **Hidden.** Open More to see only the actions a tutor can take.
 
-- **Locked, not hidden.** The Toolkit in the Sidebar during onboarding: the rows show, faded. The visible line that says what unlocks them is Planned .
+- **Locked, not hidden.** The Toolkit in the Sidebar during onboarding: its title shows a lock and its rows show, faded. Hover or tab to a row or the lock, and a Tooltip says what unlocks them.
 
 ## Usage
 
@@ -51,7 +51,7 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 | Back on step one; Danger until the name matches | Disabled | None, or the field caption |
 | Content this person must read but cannot change | Read-only | The caption |
 | An action this role can never take | Hidden | None |
-| The Toolkit during onboarding | Locked, visible | The Sidebar line that says what unlocks it |
+| The Toolkit during onboarding | Locked, visible | A Tooltip on the lock and on each row, which still take focus |
 
 ## Alternatives
 
@@ -70,7 +70,9 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 
 ## Accessibility
 
-- A disabled control leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.
+- A disabled field, choice or button leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.
+- A disabled item in a set people move through stays reachable, so they can tell it exists: tabs, the toggles of a disabled Toggle group, Accordion headers, Progress tracker steps, Previous and Next in Pagination, and menu and Tree rows. It carries `aria-disabled`, is announced as unavailable, and does nothing when pressed.
+- A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too.
 - The warning `SectionMessage` is announced when it appears.
 - Disabled controls take the disabled color tokens, never an opacity fade; the caption keeps full contrast, so the reason stays readable.
 
@@ -102,7 +104,7 @@ Disabled reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-A disabled button gives no direction and leaves the tab order. Pressing an action that cannot run yet marks what is missing. A button disables only while sending. A form's submit follows Forms.
+A disabled button gives no direction and leaves the tab order. Pressing an action that cannot run yet marks what is missing. A button disables only while sending, when it keeps its tab stop. A form's submit follows Forms.
 
 ### Disable a field or option only for a prerequisite the person can fix on the same screen. {#disable-a-field-or-option-only-for-a-prerequisite-the-person-can-fix-on-the-same-screen}
 
@@ -116,11 +118,11 @@ Group waits on School; a time slot waits on a date. Anything blocked by somethin
 
 The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Back on the first step.
 
-### Keep the reason in text on the page, never in a tooltip on a disabled control. {#keep-the-reason-in-text-on-the-page-never-in-a-tooltip-on-a-disabled-control}
+### Keep the reason in text on the page, never in a tooltip on a control that cannot take focus. {#keep-the-reason-in-text-on-the-page-never-in-a-tooltip-on-a-control-that-cannot-take-focus}
 
 **Checked:** Automatic
 
-A disabled control gets no events and is absent on touch, so a tooltip would never open for the people who need it most. A disabled control keeps its default behavior and leaves the tab order.
+A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. A Tooltip may give the reason only where the locked item can still take focus: a locked row or step in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus.
 
 Do: The reason as the caption: "Choose a school first".
 Don't: The reason in a tooltip on a disabled field: it never opens on touch.
@@ -138,13 +140,13 @@ Don't: A disabled "Delete school" that a tutor will never be able to press.
 
 **Checked:** Review
 
-Tutors see what training unlocks. The Sidebar item shows a lock and a line that says what unlocks it; the line is Planned .
+Tutors see what training unlocks. The Toolkit's title shows a lock, its rows are faded and do nothing when pressed, and a Tooltip on the lock and on each row says "Complete your assigned training to unlock the Toolkit".
 
 ### Make content people must read read-only, not disabled. {#make-content-people-must-read-read-only-not-disabled}
 
 **Checked:** Automatic
 
-Disabled takes the disabled color tokens and leaves the tab order; read-only stays readable at full contrast. The two are never swapped.
+A disabled field takes the disabled color tokens and leaves the tab order; read-only stays readable at full contrast. The two are never swapped.
 
 ## In code
 

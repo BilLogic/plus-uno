@@ -184,7 +184,7 @@ Use `TreeSelect` when options nest in a hierarchy and someone needs to expand br
 <tr><td>Radius</td><td>10: <code>--radius-control-lg</code>. Compact 8: <code>--radius-control-md</code>.</td></tr>
 <tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
 <tr><td>Label and caption</td><td><code>--body-sm</code>; label <code>--ds-text</code>, caption <code>--ds-text-subtle</code>, error <code>--ds-text-danger</code>.</td></tr>
-<tr><td>Tree panel</td><td><code>--ds-surface-overlay</code> with a <code>--ds-border</code> edge, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>.</td></tr>
+<tr><td>Tree panel</td><td><code>--ds-surface-overlay</code>, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>. No visible edge.</td></tr>
 <tr><td>Row</td><td><code>--control-md</code> high; hovered <code>--ds-background-neutral-subtle-hovered</code>, picked <code>--ds-background-selected</code> with <code>--ds-text-selected</code>; the expand toggle <code>--ds-icon-subtle</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -288,7 +288,6 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 - **Focus comes back to the field** after a pick, Escape or a mouse press outside any control; dragging across the page selects its text instead. Tab from the field goes into the open tree, and past it to whatever follows the field, or in a Modal back to its first control.
 - **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
 - **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
-- **Agents can read and set the closed field.** Even while closed, the field exposes its value, flat options list (with parent and disabled state), open state, multiple flag, disabled, invalid, and required flags, along with actions to open, close, and set its value. If the person is using another control, focus stays there.
 
 </div>
 

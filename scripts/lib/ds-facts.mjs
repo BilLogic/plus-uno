@@ -291,6 +291,7 @@ export function loadFacts(root) {
       required: prop?.required ?? null,
       description: prop?.description ?? null,
       deprecated: prop?.deprecated ?? null,
+      ...(prop?.from ? { from: prop.from } : {}),
       replacement: [],
       why: null,
     };

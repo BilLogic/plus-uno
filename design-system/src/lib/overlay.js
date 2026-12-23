@@ -22,6 +22,8 @@ import { isComposing } from '@ui-sdk/core';
  *   `--layer-*` scale, under everything in the top layer. So is a surface given a `container`.
  * - **Nothing else opens while an agent's question is up.** It waits, and opens once the question
  *   is answered (`useHeldOpen`). Only a Flag, and what opens from it, shows at once.
+ * - **One press outside closes one layer.** What is open over a Modal, a Panel or a raised Sidebar
+ *   goes first, and the next press closes that (`isPressSpent`).
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
  *   A question about a control in the open Modal is a step inside it
@@ -426,6 +428,32 @@ const BOUNDED_COLLISION_PADDING = -10000;
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
 // kept itself open and let the press go to enclosing surfaces.
 const letGoEscapes = new WeakSet();
+// The latest press, from when it goes down, and whether it closed a layer. ui-sdk's `modal="pointer"` would
+// stop the press at the layer too, but it also keeps it from the control it landed on, so moving on to the
+// next field would take two presses.
+let press = { event: null, isSpent: false };
+const pressOf = (event) => {
+    if (event?.type === 'pointerdown' && event !== press.event) press = { event, isSpent: false };
+    return press;
+};
+const PRESS_REASONS = new Set(['outside-press', 'focus-out']);
+let hearsPresses = false;
+const hearPresses = () => {
+    if (hearsPresses) return;
+    hearsPresses = true;
+    window.addEventListener('pointerdown', pressOf, { capture: true, passive: true });
+};
+
+/**
+ * True when this press already closed something open over the Modal, Panel or
+ * Sidebar asking, so it closes nothing more. ui-sdk tells the newest layer first.
+ * A finger's press closes some layers by moving focus, before the click that
+ * ui-sdk reports as outside, so the whole press counts and not one event.
+ * A Tooltip does not count: it goes with whatever is pressed.
+ * @param {Event} [event]
+ * @returns {boolean}
+ */
+export const isPressSpent = (event) => pressOf(event).isSpent;
 // Open dismissible ui-sdk layers ({ owner, surface, takesFocus, escape }) so a Section
 // and the Sidebar know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
@@ -692,6 +720,11 @@ export function useLayer({
     const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
 
     useOpenSurface(open && takesFocus);
+    const askedBy = useRef(null);
+    useEffect(() => {
+        hearPresses();
+        if (!open) askedBy.current = null;
+    }, [open]);
     const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;
@@ -732,6 +765,12 @@ export function useLayer({
             }
         }
         onOpenChange?.(next, details);
+        if (!next && takesFocus && PRESS_REASONS.has(details?.reason) && !details.canceled) {
+            const now = pressOf(details.event);
+            // Asked by an earlier press and still open, so the page keeps it open: it uses up no more presses.
+            askedBy.current ??= now;
+            if (askedBy.current === now) now.isSpent = true;
+        }
         if (!next && details?.reason === 'escape-key') {
             if (details.canceled) {
                 if (details.event) letGoEscapes.add(details.event);

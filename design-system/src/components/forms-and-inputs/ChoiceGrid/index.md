@@ -60,7 +60,7 @@ Selecting a column always sets it; there is no path back to "not answered". If t
 
 ### Keep the grid small. {#keep-the-grid-small}
 
-Every cell is a control, so a six-by-five grid is thirty tab stops. Past that, ask the questions one at a time with Radio group.
+Every checkbox is a tab stop, so a six-by-five checkbox grid is thirty of them; a radio row is one. Past that size, ask the questions one at a time with `CheckboxGroup` or `RadioGroup`.
 
 ### Give the grid a question above it. {#give-the-grid-a-question-above-it}
 
@@ -94,12 +94,12 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 
 ## Accessibility
 
-- **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Agree" rather than as an unnamed radio in a table.
+- **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Often" rather than as an unnamed radio in a table.
 - **Every cell is the real control.** Cells render Checkbox and Radio, so focus, states and read-only behave as they do anywhere else.
 - **Radio rows are grouped per row.** Each row's inputs share a `name` built from the grid's id and the row's id, which makes one answer per row and arrow-key movement along it. With no `id` or `name` the grid generates its own base, so two grids on a page never share ids or radio groups.
-- **The grid has no name unless you give it one.** There is no caption. Pass `aria-label`, or `aria-labelledby` with the question's id; while the grid scrolls, a screen reader hears that name, or "Choice grid" without one. Put the question above it as a heading, and describe the scale in the column headers.
+- **The grid itself has no name.** There is no caption and no `aria-label` on the table. Put the question above it as a heading, and describe the scale in the column headers. To name the grid, pass `aria-label` or `aria-labelledby`: a screen reader hears it while the grid scrolls, or "Choice grid" without one.
 - **The row-header column is empty on purpose.** It carries a visually hidden "Row" so the header row is not a blank cell.
-- **On a narrow screen the grid scrolls sideways inside itself.** Tab goes to the choices, which scroll into view. Disabled choices take no focus, so the grid is one tab stop while it scrolls, and the arrow keys, a wheel or a finger scroll it.
+- **On a narrow screen this is a wide table.** The grid scrolls sideways inside itself when its columns need more room than the screen has. Tab goes to the choices. When they are disabled the grid is one tab stop instead, only while it scrolls, and the arrow keys scroll it.
 
 ## Related
 
@@ -135,7 +135,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 | --- | --- |
 | Surface | `--ds-surface-sunken` on the table, headers, labels and cells. |
 | Padding | `--pad-y-md` and `--pad-x-md` on headers, labels and cells. |
-| Corner | `--radius-md`. |
+| Corner | `--table-radius`. |
 | Text | `--ds-text`, body default, or the label font `size` picks. |
 | Control | `--checkbox-control-size`, or `--choice-grid-control-size-10` and `-12` through `size`. |
 
