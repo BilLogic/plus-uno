@@ -806,7 +806,7 @@ const Framed = ({ chat, ...options }) => {
         >
             <AgentReviewStatus review={review} />
             <Button text="Elsewhere" />
-            {options.tableIds && <StudentTable students={STUDENTS} recorded={records} onRecord={save} review={review} />}
+            {options.tableIds?.length > 0 && <StudentTable students={STUDENTS} recorded={records} onRecord={save} review={review} />}
             <output data-testid="records">{JSON.stringify(records)}</output>
         </Frame>
     );

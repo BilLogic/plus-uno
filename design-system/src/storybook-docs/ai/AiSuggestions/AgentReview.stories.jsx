@@ -278,7 +278,8 @@ export const InAFramePhone = {
                 await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
                 // The header is as tall through the review and after it, and purple only during it.
                 const header = document.querySelector('.plus-agent-review-panel .plus-panel-header');
-                const look = () => [header.getBoundingClientRect().height, getComputedStyle(header).backgroundColor === 'rgba(0, 0, 0, 0)'];
+                const plain = getComputedStyle(document.querySelector('.plus-agent-review-list')).backgroundColor;
+                const look = () => [header.getBoundingClientRect().height, getComputedStyle(header).backgroundColor === plain];
                 const [height, isPlain] = look();
                 await expect(isPlain).toBe(false);
                 await userEvent.click(page.getByRole('button', { name: 'Undo Absent for Ben Okafor' }));
