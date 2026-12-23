@@ -4623,7 +4623,6 @@
       ],
       "tokens": [
         "--anchor-width",
-        "--available-height",
         "--border-width-default",
         "--border-width-selected",
         "--control-sm",
@@ -4646,7 +4645,6 @@
         "--picker-chip-radius",
         "--picker-thumb-size",
         "--picker-track-height",
-        "--popup-gap-screen",
         "--radius-control-md",
         "--radius-control-sm",
         "--radius-full",
@@ -6930,6 +6928,8 @@
         "--ds-text-subtle",
         "--pad-x-md",
         "--pad-y-md",
+        "--plus-dropdown-menu-room",
+        "--plus-popup-room",
         "--popup-radius",
         "--stack-md"
       ],
@@ -8905,6 +8905,8 @@
         "Overflow"
       ],
       "tokens": [
+        "--control-md",
+        "--control-sm",
         "--dropdown-menu-max-height",
         "--grid-gutter",
         "--heading-xs",
@@ -16732,6 +16734,7 @@
         "--inline-sm",
         "--pad-x-md",
         "--pad-y-md",
+        "--plus-popup-room",
         "--radius-control-md"
       ],
       "behavior": {

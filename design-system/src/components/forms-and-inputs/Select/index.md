@@ -205,6 +205,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |
 | Height | 40: `--control-lg`. Compact 32: `--control-md`. |
+| Height of the list | Scrolls past 320: `--dropdown-menu-max-height`. Sooner when the screen has less room. |
 | Radius | 10: `--radius-control-lg`. Compact 8: `--radius-control-md`. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Caret and clear | Caret `--ds-icon-subtle` at `--icon-sm`; field clear icon `--icon-sm` on a subtle `IconButton`; footer Clear compact subtle `Button` in `--dropdown-menu-pad` under a `--ds-border` top edge. |

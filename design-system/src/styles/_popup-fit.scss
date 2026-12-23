@@ -10,12 +10,14 @@
 //   footer beside it stays put. It keeps `$least` in view, one row unless you
 //   say otherwise: with less room than that, the whole popup scrolls instead.
 @mixin popup-fit($limit: null) {
-    --plus-popup-room: var(--available-height, 100vh);
+    // The value before ui-sdk has measured. It writes its own on the element, which wins.
+    --available-height: 100vh;
+    --plus-popup-room: var(--available-height);
 
     @if $limit {
         max-height: min(#{$limit}, var(--plus-popup-room));
     } @else {
-        max-height: var(--available-height, none);
+        max-height: var(--plus-popup-room);
     }
 }
 
