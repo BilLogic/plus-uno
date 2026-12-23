@@ -1,32 +1,46 @@
 import { useLayoutEffect } from 'react';
 
-/** How long a question is on screen before it takes an answer. A double press is over by then, and a person has not read it sooner. */
-export const READ_FIRST_MS = 500;
+/** How long a question is on screen before it takes an answer. A slow double press is over by then, and a person has not read it sooner. */
+export const READ_FIRST_MS = 700;
 
-/** When the press that is down, or has just ended, began. A held key's repeats are the same press. */
-let startedAt = null;
+/** When the pointer last went down, until its click has come. */
+let pointerAt = null;
+/** When Enter or Space last went down. A held key's repeats are the same press. */
+let keyAt = null;
+/** The key press that is making a click now: a browser does that before it goes on to anything else. */
+let clickingKeyAt = null;
+const soon = (clear) => { setTimeout(clear); };
 const isPressKey = (event) => event.key === 'Enter' || event.key === ' ';
-const begin = (event) => { startedAt = event.timeStamp; };
-const end = () => {
-    // The click comes after this, and later for a finger. A click with no press before it, as a screen reader makes, starts when it comes.
-    const ended = startedAt;
-    setTimeout(() => { if (startedAt === ended) startedAt = null; }, READ_FIRST_MS);
-};
 
 // From the start, since a press can begin before there is a question.
 if (typeof window !== 'undefined') {
     const on = (type, listener) => window.addEventListener(type, listener, { capture: true, passive: true });
-    on('pointerdown', begin);
-    on('pointerup', end);
-    on('pointercancel', end);
-    on('keydown', (event) => {
+    const forget = () => { pointerAt = null; };
+    on('pointerdown', (event) => { pointerAt = event.timeStamp; });
+    on('pointercancel', forget);
+    on('blur', (event) => { if (event.target === window) forget(); });
+    on('click', (event) => { if (event.detail > 0) soon(forget); });
+    const onKey = (event) => {
         if (!isPressKey(event)) return;
-        if (!event.repeat) begin(event);
-        // Held since before this page heard it.
-        else startedAt ??= -Infinity;
-    });
-    on('keyup', (event) => { if (isPressKey(event)) end(); });
+        if (event.type === 'keydown' && !event.repeat) keyAt = event.timeStamp;
+        // Down since before this page heard it, when there is no time for it.
+        clickingKeyAt = keyAt ?? -Infinity;
+        soon(() => { clickingKeyAt = null; });
+        if (event.type === 'keyup') keyAt = null;
+    };
+    on('keydown', onKey);
+    on('keyup', onKey);
 }
+
+/**
+ * When the press behind a click or mousedown began. One with no pointer or key
+ * behind it, as a screen reader or voice control makes, began when it came, so
+ * a press whose end the page never heard can't hold it back.
+ */
+const beganAt = (event) => {
+    const isPointer = event.type !== 'click' || event.detail > 0;
+    return (isPointer ? pointerAt : clickingKeyAt) ?? event.timeStamp;
+};
 
 /**
  * Keeps an agent's question from a press that began before the question had
@@ -47,7 +61,7 @@ export function useReadFirst(isAsking, panel, question) {
             frame = requestAnimationFrame(() => { readableAt = performance.now(); });
         });
         const ignore = (event) => {
-            if ((startedAt ?? event.timeStamp) - readableAt >= READ_FIRST_MS) return;
+            if (beganAt(event) - readableAt >= READ_FIRST_MS) return;
             event.preventDefault();
             event.stopPropagation();
         };
