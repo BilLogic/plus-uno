@@ -2,7 +2,7 @@ import { focusByKeyboard } from '../../_internal/overflowPlays';
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { Breadcrumb, Button, Card, IconButton, Logo, Modal, Page, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, Popup, Section, Sidebar, Skeleton, StatusTag, TextField, Tooltip } from '@/components';
+import { askPerson, Breadcrumb, Button, ButtonItem, Card, DropdownMenu, IconButton, Logo, Modal, Page, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, Popup, RadioGroup, Section, Sidebar, Skeleton, StatusTag, TextField, Tooltip } from '@/components';
 import Frame, { PANEL_STORAGE_KEY } from './';
 import { usePanelControl } from './PanelControl';
 import { useSidebarControl } from '@/lib/sidebarControl';
@@ -18,7 +18,8 @@ import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-examp
 import { MultiStepTask, MultiStepTaskType, TASK_BAR_TOKEN, TASK_STEPS, WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { computedShadow, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressAt, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { MATCHES, conditionRules, setCondition } from '@/storybook-docs/lib/media-rules.js';
 import { InAppFrame, RECORD_CRUMBS } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
@@ -3662,5 +3663,209 @@ export const PageWithoutControlsScrollsByKeyboard = {
         p.surface.appendChild(button);
         await waitFor(() => expect(p.surface, 'the button is the stop now').not.toHaveAttribute('tabindex'));
         button.remove();
+    }),
+};
+
+const LINES = Array.from({ length: 60 }, (_, i) => <p key={i}>Line {i + 1} keeps the page taller than the window.</p>);
+
+const LongPage = (args) => {
+    const [modal, setModal] = useState(false);
+    return (
+        <InAppFrame {...args}>
+            <TextField label="Notes" />
+            <RadioGroup label="Mood" options={[{ value: 'good', label: 'Good' }, { value: 'rough', label: 'Rough' }]} />
+            <DropdownMenu trigger={<Button>Actions</Button>}>
+                <ButtonItem>Rename</ButtonItem>
+                <ButtonItem>Archive</ButtonItem>
+            </DropdownMenu>
+            <Button onClick={() => setModal(true)}>Settings</Button>
+            {LINES}
+            <Modal open={modal} onOpenChange={setModal} width="4-col" title="Page settings" body="Nothing here scrolls." />
+        </InAppFrame>
+    );
+};
+
+const SCROLL_KEYS = ['Space', 'Shift+Space', 'PageDown', 'PageUp', 'End', 'Home', 'ArrowDown', 'ArrowUp'];
+
+/** Waits until the page area has stopped moving, then says where it is. */
+const restingTop = async (surface) => {
+    let still = 0;
+    let last = surface.scrollTop;
+    while (still < 8) {
+        await new Promise(requestAnimationFrame);
+        still = surface.scrollTop === last ? still + 1 : 0;
+        last = surface.scrollTop;
+    }
+    return Math.round(last);
+};
+
+/** Where each key takes the page area from `from`. */
+const landingsOf = async (surface, keys = SCROLL_KEYS, from = 1000) => {
+    const lands = {};
+    for (const key of keys) {
+        surface.scrollTo({ top: from, behavior: 'instant' });
+        await restingTop(surface);
+        await pressKey(key);
+        await waitFor(() => expect(Math.round(surface.scrollTop), `${key} scrolls the page`).not.toBe(from));
+        lands[key] = await restingTop(surface);
+    }
+    return lands;
+};
+
+const expectKeysLeaveThePage = async (surface, label, keys = SCROLL_KEYS, from = 200) => {
+    surface.scrollTo({ top: from, behavior: 'instant' });
+    await restingTop(surface);
+    for (const key of keys) {
+        await pressKey(key);
+        await expect(await restingTop(surface), `${label}: ${key} is not the page's`).toBe(from);
+    }
+};
+
+/**
+ * 1280: on arrival, after a press on the Sidebar's empty space, after one on the page, and from a Sidebar row, the
+ * keys that scroll a document scroll the page, as far as the browser itself does. Focus stays where it was and the area is no tab stop. Real keys.
+ */
+export const ScrollKeysReachThePage = {
+    parameters: { frameWidth: 1280, browserFrame: 'none' },
+    render: LongPage,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        await atViewport(1280, async () => {
+            const { frame, surface, canvas, sidebar } = parts(canvasElement);
+            const doc = canvasElement.ownerDocument;
+            await waitFor(() => expect(sidebar(), 'the Sidebar is docked').not.toBeNull());
+            const untouched = async () => {
+                await expect(doc.activeElement, 'nothing took focus').toBe(doc.body);
+                await expect(surface.hasAttribute('tabindex'), 'the area is no tab stop').toBe(false);
+            };
+
+            // The runner shows the story in an iframe, which hears keys once its window has focus.
+            doc.defaultView.focus();
+            await untouched();
+            const onArrival = await landingsOf(surface);
+            await untouched();
+
+            // After a press on the page the browser scrolls it by itself, at its own distances: they differ by system.
+            await pressAt(rect(surface).left + 8, rect(surface).top + 300);
+            await untouched();
+            const byBrowser = await landingsOf(surface);
+            const expectAsBrowser = async (lands, where) => {
+                for (const [key, top] of Object.entries(lands)) {
+                    await expect(Math.abs(top - byBrowser[key]), `${where}: ${key} lands at ${top}, the browser at ${byBrowser[key]}`).toBeLessThanOrEqual(1);
+                }
+            };
+            await expectAsBrowser(onArrival, 'on arrival');
+
+            const account = canvas.getByRole('button', { name: /account menu/i });
+            await pressAt(rect(sidebar()).left + 100, rect(account).top - 60);
+            await untouched();
+            await expectAsBrowser(await landingsOf(surface, ['Space', 'End']), 'beside the page');
+
+            // A held key adds up, however far the page has got.
+            surface.scrollTo({ top: 0, behavior: 'instant' });
+            await restingTop(surface);
+            for (let i = 0; i < 5; i += 1) await pressKey('ArrowDown');
+            await waitFor(() => expect(surface.scrollTop, 'five arrows').toBeCloseTo(200, -0.5));
+
+            // An area can open and leave focus on the row that was pressed. Space still belongs to the row.
+            const row = within(frame).getByRole('button', { name: 'Home' });
+            row.focus();
+            await expectAsBrowser(await landingsOf(surface, ['PageDown', 'ArrowDown']), 'on a Sidebar row');
+            await expectKeysLeaveThePage(surface, 'on a Sidebar row', ['Space']);
+            await expect(row, 'focus stays on the row').toHaveFocus();
+        });
+    },
+};
+
+/** 1440: a field, a radio group, a menu, a Modal, an agent's question and a scrolling Panel keep their keys. Real keys. */
+export const ScrollKeysStayWithWhatUsesThem = {
+    parameters: { frameWidth: 1440, browserFrame: 'none' },
+    render: LongPage,
+    args: {
+        panel: <PanelContainer><PanelHeader title="AI chat" /><PanelBody>{LINES}<Button>Ask</Button></PanelBody></PanelContainer>,
+        panelKind: 'ai',
+        panelLabel: 'AI chat',
+        panelStorageKey: null,
+        defaultPanelOpen: true,
+    },
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        await withTestViewport(1440, HEIGHT, async () => {
+            const { surface, canvas, sidebar, frame } = parts(canvasElement);
+            const doc = canvasElement.ownerDocument;
+            const body = within(doc.body);
+            await waitFor(() => expect(sidebar(), 'the Sidebar is docked').not.toBeNull());
+
+            const field = canvas.getByRole('textbox', { name: 'Notes' });
+            field.focus({ preventScroll: true });
+            await expectKeysLeaveThePage(surface, 'in a field', ['Space', 'ArrowLeft', 'ArrowRight'], 0); // Typing brings a field into view.
+            await expect(field, 'the space was typed').toHaveValue(' ');
+
+            surface.scrollTo({ top: 0, behavior: 'instant' });
+            canvas.getByRole('radio', { name: 'Good' }).focus();
+            await pressKey('ArrowDown');
+            await expect(canvas.getByRole('radio', { name: 'Rough' }), 'the arrow moved the choice').toHaveFocus();
+            await expect(await restingTop(surface), 'and not the page').toBe(0);
+
+            await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+            await body.findByRole('menu');
+            await expectKeysLeaveThePage(surface, 'with a menu open', ['ArrowDown', 'End', 'Home', 'PageDown']);
+            await pressKey('Escape');
+            await waitFor(() => expect(body.queryByRole('menu')).toBeNull());
+
+            await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
+            const modal = await body.findByRole('dialog', { name: 'Page settings' });
+            doc.activeElement.blur();
+            await expectKeysLeaveThePage(surface, 'with a Modal open and nothing focused');
+            await pressAt(rect(modal).left + 12, rect(modal).bottom - 12);
+            await expectKeysLeaveThePage(surface, 'after a press on a Modal', ['PageDown', 'End', 'ArrowDown']);
+            await pressKey('Escape');
+            await waitFor(() => expect(body.queryByRole('dialog', { name: 'Page settings' })).toBeNull());
+
+            const abort = new AbortController();
+            askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, abort.signal);
+            await body.findByRole('alertdialog');
+            doc.activeElement.blur();
+            await expectKeysLeaveThePage(surface, 'with a question up and nothing focused');
+            abort.abort();
+            await waitFor(() => expect(body.queryByRole('alertdialog')).toBeNull());
+
+            // A press in a docked Panel that scrolls: the browser scrolls the Panel, and the page stays.
+            await expect(frame.querySelector('.plus-frame__panel--docked')).not.toBeNull();
+            const scroller = frame.querySelector('.plus-panel-body');
+            await pressAt(rect(scroller).left + 40, rect(scroller).top + 200);
+            doc.activeElement.blur();
+            await expectKeysLeaveThePage(surface, 'after a press in the Panel', ['PageDown']);
+            await expect(scroller.scrollTop, 'the Panel scrolled').toBeGreaterThan(0);
+        });
+    },
+};
+
+/** 1280: with the print rules on, the Frame is as tall as its page, and the Sidebar and Panel are off the paper. */
+export const PrintsTheWholePage = {
+    parameters: { frameWidth: 1280, browserFrame: 'none' },
+    render: LongPage,
+    play: async ({ canvasElement }) => atViewport(1280, async () => {
+        const { frame, surface, sidebar } = parts(canvasElement);
+        await waitFor(() => expect(sidebar(), 'the Sidebar is docked').not.toBeNull());
+        const column = sidebar();
+        const whole = surface.scrollHeight;
+        await expect(rect(frame).height, 'on screen the page scrolls').toBeLessThan(whole);
+
+        const printed = conditionRules(canvasElement.ownerDocument, /^print$/).map((rule) => [rule, rule.media.mediaText]);
+        try {
+            printed.forEach(([rule]) => setCondition(rule, MATCHES));
+            const last = [...surface.querySelectorAll('p')].at(-1);
+            await expect(getComputedStyle(surface).overflowY, 'nothing scrolls').toBe('visible');
+            await expect(rect(frame).bottom, 'the Frame reaches the last line').toBeGreaterThanOrEqual(rect(last).bottom);
+            await expect(rect(frame).height, 'and stands as tall as the page').toBeGreaterThan(HEIGHT);
+            await expect(rect(column).width, 'no Sidebar column').toBe(0);
+            await expect(rect(surface).left, 'the page starts at the edge').toBeCloseTo(rect(frame).left, 0);
+            // A filled control keeps its fill, or its label would go with it. The page keeps the paper white.
+            await expect(getComputedStyle(surface.querySelector('button')).printColorAdjust, 'a filled control prints its fill').toBe('exact');
+            await expect(getComputedStyle(surface).printColorAdjust, 'the page prints no ground').toBe('economy');
+        } finally {
+            printed.forEach(([rule, condition]) => setCondition(rule, condition));
+        }
     }),
 };

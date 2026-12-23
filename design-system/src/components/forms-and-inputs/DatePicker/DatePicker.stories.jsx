@@ -110,7 +110,7 @@ export default {
 
 export const Overview = () => (
     <div style={{ paddingBottom: '304px' /* demo frame */, maxWidth: '304px' /* demo frame */ }}>
-        <DatePicker placeholder="MM/DD/YYYY" />
+        <DatePicker aria-label="Session date" placeholder="MM/DD/YYYY" />
     </div>
 );
 Overview.parameters = {
@@ -123,11 +123,11 @@ export const Spacing = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', paddingBottom: '304px' /* demo frame */ }}>
         <div>
             <DemoLabel>DEFAULT (40)</DemoLabel>
-            <DatePicker spacing="default" placeholder="MM/DD/YYYY" />
+            <DatePicker aria-label="Session date" spacing="default" placeholder="MM/DD/YYYY" />
         </div>
         <div>
             <DemoLabel>COMPACT (32)</DemoLabel>
-            <DatePicker spacing="compact" placeholder="MM/DD/YYYY" />
+            <DatePicker aria-label="Session date" spacing="compact" placeholder="MM/DD/YYYY" />
         </div>
     </div>
 );
@@ -140,19 +140,19 @@ export const InteractionStates = () => (
         <div style={{ display: 'flex', gap: 'var(--stack-2xl) var(--inline-2xl)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <div>
                 <DemoLabel>DEFAULT</DemoLabel>
-                <DatePicker placeholder="MM/DD/YYYY" />
+                <DatePicker aria-label="Session date" placeholder="MM/DD/YYYY" />
             </div>
             <div>
                 <DemoLabel>WITH VALUE</DemoLabel>
-                <DatePicker value="2023-10-25" placeholder="MM/DD/YYYY" />
+                <DatePicker aria-label="Session date" value="2023-10-25" placeholder="MM/DD/YYYY" />
             </div>
             <div>
                 <DemoLabel>DISABLED</DemoLabel>
-                <DatePicker disabled placeholder="MM/DD/YYYY" />
+                <DatePicker aria-label="Session date" disabled placeholder="MM/DD/YYYY" />
             </div>
             <div>
                 <DemoLabel>READ ONLY</DemoLabel>
-                <DatePicker readOnly value="2023-10-25" placeholder="MM/DD/YYYY" />
+                <DatePicker aria-label="Session date" readOnly value="2023-10-25" placeholder="MM/DD/YYYY" />
             </div>
         </div>
     </div>
@@ -200,7 +200,7 @@ export const PickRange = () => {
             <p className="body-default" style={{ color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-xl)' }}>
                 Click a first day, then a last day. The days between are marked.
             </p>
-            <DatePicker range value={range} onValueChange={setRange} />
+            <DatePicker aria-label="Session dates" range value={range} onValueChange={setRange} />
             {(start || end) && (
                 <div
                     style={{
@@ -257,7 +257,7 @@ export const Interactive = (args) => {
     return (
         <div style={{ paddingBottom: '304px' /* demo frame */ }}>
             <p className="body-default">Selected Date: {date || 'None'}</p>
-            <DatePicker {...args} value={date} onValueChange={setDate} />
+            <DatePicker aria-label="Session date" {...args} value={date} onValueChange={setDate} />
         </div>
     );
 };
@@ -557,7 +557,7 @@ export const DaysAnnounceTheirDate = () => {
     return (
         <div style={{ maxWidth: '360px' }}>
             <label htmlFor="dpd-starts">Session date</label>
-            <DatePicker id="dpd-starts" value={date} onValueChange={setDate} />
+            <DatePicker aria-label="Session date" id="dpd-starts" value={date} onValueChange={setDate} />
         </div>
     );
 };

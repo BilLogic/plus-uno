@@ -182,6 +182,7 @@ export const SupervisorHomePageBody = ({
                         inlineSize: '100%',
                         blockSize: `${totalLanes * 12 + 8}px`,
                         backgroundColor: 'var(--ds-surface-sunken)',
+                        printColorAdjust: 'exact',
                         borderRadius: 'var(--radius-xl)',
                         boxSizing: 'border-box',
                         overflow: 'hidden',
@@ -245,6 +246,7 @@ export const SupervisorHomePageBody = ({
                             insetInlineStart: `${nowPct}%`,
                             inlineSize: 'var(--border-width-default)',
                             backgroundColor: 'var(--ds-text)',
+                            printColorAdjust: 'exact',
                             transform: 'translateX(-50%)',
                         }}
                     />
@@ -269,6 +271,7 @@ export const SupervisorHomePageBody = ({
                             fontWeight: 'var(--type-weight-medium)',
                             color: 'var(--ds-text-inverse)',
                             backgroundColor: 'var(--ds-text)',
+                            printColorAdjust: 'exact',
                             paddingInline: 'var(--pad-x-sm)',
                             paddingBlock: 'var(--pad-y-sm)',
                             borderRadius: 'var(--radius-sm)',
@@ -642,6 +645,7 @@ export const SupervisorHomePageBody = ({
                                                     insetBlock: 0,
                                                     inlineSize: 'var(--page-border-width, 2px)',
                                                     backgroundColor: 'var(--ds-text)',
+                                                    printColorAdjust: 'exact',
                                                 }}
                                             />
                                         </div>
