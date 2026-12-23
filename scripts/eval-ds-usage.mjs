@@ -228,7 +228,7 @@ export const CONTAINER_CUTS = [
 /** Cuts that point at a pattern page, wherever they stand. */
 export const PATTERN_CUTS = [
   ...PATTERN_LINE_CUTS,
-  ...storybookCuts('(?:patterns-|ai-ui-ai-suggests-you-decide|ai-ui-ai-interaction-guidelines)'),
+  ...storybookCuts('(?:patterns-|ai-ui-ai-suggests-you-decide)'),
   STAGE_NUMBER,
   [/Container, Blocks, Pieces, Polish, Motion/g, 'Container, Pieces, Polish, Motion'],
   / A disabled action is checked against `design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\)\./g,
@@ -323,7 +323,6 @@ export const LAYER_POINTERS = {
       / · `ds guide <pattern>` · \[`PatternsOverview\.md`\]\([^)]*\)/,
       /^\| A disabled state \|[^\n]*\n/m,
       /^\| Saving, editing or acting on a record \|[^\n]*\n/m,
-      /^\| AI that writes or acts in a page \|[^\n]*\n/m,
       /, and which pattern governs each situation \(Filtering[^)]*\)/,
       [/A screen starts from a container \(`@\/components`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen starts from a container (`@/components`), built in four stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all four$1.'],
     ],
@@ -356,12 +355,11 @@ function containerMaterial(into) {
   return { dirs, files };
 }
 
-/** The material of the pattern layer in a copy: its agent views and Storybook pages, and the AI UI pages the index files as patterns. */
+/** The material of the pattern layer in a copy: its agent views and Storybook pages, and the AI suggestions page the index files as a pattern. */
 function patternMaterial() {
   return {
     dirs: ['design-system/agent-views/patterns', 'design-system/src/storybook-docs/patterns'],
-    files: ['AiSuggestions', 'AiInteractionGuidelines'].map((name) => `design-system/agent-views/ai/${name}.md`)
-      .concat('design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx', 'design-system/src/storybook-docs/ai/AiInteractionGuidelines.mdx'),
+    files: ['design-system/agent-views/ai/AiSuggestions.md', 'design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx'],
   };
 }
 
