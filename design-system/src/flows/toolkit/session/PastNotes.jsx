@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Accordion, Button, Comment } from '@/components';
+import { Accordion, Button, Comment, useShowMore } from '@/components';
 
 /** How many past notes the section opens to; the rest wait behind Show all. */
 const PAST_NOTES_SHOWN = 3;
@@ -30,10 +30,11 @@ export const pastNotesOf = (notes) => notes.filter((note) => note.author === OWN
 const PastNotes = ({ notes = [], defaultOpen = false, defaultShowAll = false }) => {
     const [all, setAll] = useState(defaultShowAll);
     const past = pastNotesOf(notes);
-    if (!past.length) return null;
-
     const more = past.length > PAST_NOTES_SHOWN;
     const shown = all ? past : past.slice(0, PAST_NOTES_SHOWN);
+    const { buttonRef, press } = useShowMore({ shown: shown.length, total: past.length, noun: 'notes' });
+    if (!past.length) return null;
+
     return (
         <Accordion
             flush
@@ -51,11 +52,12 @@ const PastNotes = ({ notes = [], defaultOpen = false, defaultShowAll = false }) 
                         {more ? (
                             // In a row of its own so the Button hugs its label, not the column's width.
                             <div><Button
+                                ref={buttonRef}
                                 text={all ? 'Show fewer notes' : `Show all ${past.length} notes`}
                                 appearance="subtle"
                                 spacing="compact"
                                 aria-expanded={all}
-                                onClick={() => setAll(!all)}
+                                onClick={press(() => setAll(!all))}
                             /></div>
                         ) : null}
                     </div>

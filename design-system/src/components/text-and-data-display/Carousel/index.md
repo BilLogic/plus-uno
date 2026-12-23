@@ -10,7 +10,7 @@ Also asked as: slideshow, gallery.
 
 **Source:** `design-system/src/components/text-and-data-display/Carousel/Carousel.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, StaticBarFull, DotTargets
+**Stories:** `design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, DotFillsRightToLeft, StaticBarFull, DotTargets
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Carousel/Carousel.mdx`
 
@@ -104,7 +104,7 @@ Same group: `Accordion` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` ·
 1. **Stage.** Full width, with the edges fading out.
 2. **Slide.** A card, centered. A neighbor on each side sits in the same row, scaled down, faded, desaturated and turned toward the center; clicking one brings it to the front.
 3. **Play button.** A subtle circle `IconButton`, Pause while playing and Play while paused, inside a ring whose arc fills over the slide's time.
-4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar (`--control-md`) whose fill grows from the start edge over the slide's time. Choosing a step moves to its slide and stops rotation until Play.
+4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar (`--control-md`) whose fill slides in from the start edge over the slide's time. Choosing a step moves to its slide and stops rotation until Play.
 5. **Arrows.** Circle `IconButton`s, shown when the carousel does not autoplay, in place of the play button.
 6. **Caption.** The active slide's title as a `Heading` and one line of body text, centered under the controls.
 
@@ -165,7 +165,7 @@ Events: `onPageChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-selected` · `--card-radius` · `--carousel-aspect` · `--carousel-depth` · `--carousel-distance` · `--carousel-edge-fade` · `--carousel-interval` · `--carousel-item-progress` · `--carousel-neighbor-dim` · `--carousel-neighbor-saturation` · `--carousel-neighbor-scale` · `--carousel-neighbor-turn` · `--carousel-offset` · `--carousel-ring-size` · `--carousel-ring-stroke` · `--carousel-side` · `--carousel-slide-max` · `--carousel-slide-max-width` · `--carousel-slide-share` · `--carousel-slide-share-md` · `--carousel-slide-share-sm` · `--carousel-slide-width` · `--carousel-step` · `--carousel-step-share` · `--content-max-width-reading` · `--control-lg` · `--ds-background-brand-bold` · `--ds-border` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-appearance-slow` · `--ds-motion-appearance-slow-duration` · `--ds-shadow-raised` · `--ds-surface` · `--ds-surface-raised` · `--ds-text` · `--ds-text-subtle` · `--inline-md` · `--stack-2xl` · `--stack-sm` · `--stack-xl`
+`--body-default` · `--body-default-tracking` · `--border-width-selected` · `--card-radius` · `--carousel-aspect` · `--carousel-depth` · `--carousel-distance` · `--carousel-edge-fade` · `--carousel-interval` · `--carousel-item-progress` · `--carousel-neighbor-dim` · `--carousel-neighbor-saturation` · `--carousel-neighbor-scale` · `--carousel-neighbor-turn` · `--carousel-offset` · `--carousel-ring-size` · `--carousel-ring-stroke` · `--carousel-side` · `--carousel-slide-max` · `--carousel-slide-max-width` · `--carousel-slide-share` · `--carousel-slide-share-md` · `--carousel-slide-share-sm` · `--carousel-slide-width` · `--carousel-step` · `--carousel-step-share` · `--content-max-width-reading` · `--control-lg` · `--ds-background-brand-bold` · `--ds-border` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-appearance-slow` · `--ds-motion-appearance-slow-duration` · `--ds-shadow-raised` · `--ds-surface` · `--ds-surface-raised` · `--ds-text` · `--ds-text-subtle` · `--inline-md` · `--progress-indicator-fill-empty` · `--stack-2xl` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/text-and-data-display/Carousel/Carousel.scss`. Override these through the token layer, never with a literal.
 

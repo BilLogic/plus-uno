@@ -36,6 +36,17 @@ export const tokenColor = (host, token) => probe(host, 'backgroundColor', `var($
 export const tokenLength = (host, token) => px(probe(host, 'width', `var(${token})`, { display: 'block' }));
 
 /**
+ * How much of a bar its fill covers across, from 0 to 1, read from their boxes,
+ * so it holds however the fill gets there and in either direction. 0 with no fill.
+ */
+export const coveredShare = (bar, fill) => {
+    if (!fill) return 0;
+    const track = bar.getBoundingClientRect();
+    const box = fill.getBoundingClientRect();
+    return Math.max(0, Math.min(track.right, box.right) - Math.max(track.left, box.left)) / track.width;
+};
+
+/**
  * What a `box-shadow` value resolves to once computed, read through a probe, so
  * a story compares a shadow against its token (`var(--ds-shadow-raised)`) or
  * a composition of tokens, never against a hand-typed copy of the numbers.
