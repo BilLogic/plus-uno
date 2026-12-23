@@ -37,8 +37,6 @@ Elsewhere in the docs a token drops its `motion.` prefix (`spatial.fast`), and "
 
 Inside an Expressive container, controls, fields, page transitions and data marks stay Productive. This is the only list of Expressive moments; other pages point here.
 
-**The shake** is the one other bounce. A blocked submit shakes its container once: a loose spring (stiffness 1187.5, damping 15, mass 1) kicked sideways at 420 px/s, peaking at 9 px after 40 ms. It is one pattern used by Modal, a field with its own button and InlineEdit, not a token.
-
 ### Speed follows size and distance
 
 | Speed | For | Examples |
@@ -134,7 +132,6 @@ When someone turns on reduce motion in their system settings, PLUS switches to R
 | `linear` | Progress and countdowns keep moving, because they carry information. Skeleton shimmer stops |
 | Loops | Stop, and become a static label |
 | Decorative motion | Removed, not shortened: Expressive overshoot (the card and the Flag simply fade in), shape morphing, parallax |
-| Shake | None. Color, icon, message and focus carry the error |
 
 Nothing flashes more than three times a second, and anything that moves for more than 5 s on its own has a pause.
 
@@ -159,9 +156,6 @@ import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 animate(panel, { x: 0 }, SPRINGS['spatial.default'].productive);
 ```
 
+The token table is generated from `scripts/lib/tokens/plan.mjs` into `design-system/src/tokens/ladder/_springs.scss` and `springs.generated.js`.
+
 ## Related
-
-## References
-
-- ADR-041 records why motion moved to springs and how the tokens are named.
-- The token table is generated from `scripts/lib/tokens/plan.mjs` into `design-system/src/tokens/ladder/_springs.scss` and `springs.generated.js`.

@@ -1,7 +1,7 @@
 import { Meta, Canvas } from '@storybook/addon-docs/blocks';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import { C, RefTable } from '@/storybook-docs/foundation-blocks.jsx';
-import { FoundationSection } from '@/storybook-docs/foundation-page.jsx';
+import { FoundationSection, FoundationRelated } from '@/storybook-docs/foundation-page.jsx';
 import * as ElevationStories from './Elevation.stories.jsx';
 
 <Meta title="Foundations/Visual/Elevation/Accessibility" />
@@ -34,6 +34,19 @@ Forced colors drop background fills and shadows but keep borders. Every card car
         ['Reduced transparency', <>Under <C>prefers-reduced-transparency</C>, every material falls back to solid <C>--ds-surface-overlay</C>. Shape, edge and shadow stay.</>],
         ['Increased contrast', <>Under <C>prefers-contrast: more</C>, solid as above, and the edge becomes the 3:1 border.</>],
         ['Forced colors', 'The fill is replaced by the system color; the 1px border stays and draws the edge.'],
+    ]}
+/>
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+<FoundationRelated
+    items={[
+        { title: 'Material', description: 'Translucent surfaces for what floats.', href: '?path=/docs/foundations-visual-elevation-material--docs' },
+        { title: 'Border', description: 'Stroke widths, the card border and the focus ring.', href: '?path=/docs/foundations-visual-border--docs' },
+        { title: 'Color', description: 'Every surface token and its measured contrast.', href: '?path=/docs/foundations-visual-color--docs' },
+        { title: 'Accessibility for every screen', description: 'Contrast and focus rules for every screen.', href: '?path=/docs/foundations-accessibility--docs' },
     ]}
 />
 

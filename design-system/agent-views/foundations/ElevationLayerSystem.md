@@ -115,4 +115,6 @@ The one card a view is about, a clickable card on hover, a grabbed control.
 
 ### By container
 
-How a Section, its side and its detail sit on the page is in Containers › Section; the table and its empty box are in Containers › Table; the Card and its three surfaces are in Containers › Card. Elevation sets only their surface: a Section takes none.
+How a Section, its side and its detail sit on the page is in Containers › Section; the table and its empty box are in Components › Table; the Card and its three surfaces are in Containers › Card. Elevation sets only their surface: a Section takes none.
+
+## Related

@@ -10,7 +10,7 @@ Two 12-column grids with a 16 gutter at every width; page content caps at 1232.
 
 ## Overview
 
-PLUS is desktop only, from 768 up. Two grids share 12 columns and a 16 gutter. The content grid sits inside the Page: cards, tables, forms and text align to it. The screen grid is for overlays only: modals and floating Panels size from it. The grid decides where containers sit; spacing decides everything inside them.
+PLUS screens are designed for desktop, from 768 up. Two grids share 12 columns and a 16 gutter. The content grid sits inside the Page: cards, tables, forms and text align to it. The screen grid is for overlays only: modals and column-width Popups size from it. The grid decides where containers sit; spacing decides everything inside them.
 
 The content grid: 24 Page pad, 12 columns, 16 gutters, two cards spanning six columns each.
 
@@ -24,7 +24,19 @@ Each breakpoint is a minimum width with its own mode. Columns stay 12 and the gu
 | Large | 1024 | `min-width: 1024px` | docked, 240 | `space-150` | 736 | 46.67 |
 | X-Large | 1440 | `min-width: 1440px` | docked, 240 | `space-150` | 1152 | 81.33 |
 
-Nothing switches above 1440 or below 768. Design at Medium and X-Large at least, by switching the frame’s mode, never by resizing by hand.
+No breakpoint sits above 1440 or below 768, and 768 is the narrowest width to design for. Design at Medium and X-Large at least, by switching the frame’s mode, never by resizing by hand.
+
+### Below 768
+
+Some components still change form below 768, so a small window or a zoomed page stays usable. They do this themselves; there is no phone layout to draw.
+
+| Component | Below 768 |
+| --- | --- |
+| Panel | Fills the width of the page, and keeps keyboard focus inside until it closes |
+| AI chat | The popup opens full screen |
+| Tabs | Page tabs scroll sideways; pill views become one menu |
+| Section | A Primary with an icon shows the icon alone; two or more filters fold into one Filter button |
+| Pagination | The page numbers become words: “Page 1 of 10” |
 
 ## Two grids
 
@@ -43,7 +55,7 @@ Sits inside the Page, after the Sidebar, a docked Panel and the Page pad. Cards,
 
 ### Screen grid: overlays only
 
-Spans the whole screen inside the screen pad and ignores the Sidebar. Only modals, floating Panels and the Blanket size from it, so an overlay sits in the same place whether the Sidebar is open or not. Nothing on the Page aligns to it.
+Spans the whole screen inside the screen pad and ignores the Sidebar. Only modals, the Blanket and Popups set to 3 or 4 columns size from it, so a modal sits in the same place whether the Sidebar is open or not. A floating Panel keeps its own width instead ([The frame](#foundation-the-frame)). Nothing on the Page aligns to it.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
@@ -66,7 +78,7 @@ Page content stops growing at a cap. Pick the cap by what the page holds.
 
 ## The frame
 
-Sidebar 240, Page pad 24. The Page runs to the top of the screen. A Panel opens at 400 and its splitter holds it between 320 and 640. The frame has no seams: the Page meets the Sidebar and the Panel at a hairline, and the content grid recomputes from the width that is left.
+Sidebar 240, Page pad 24. The Page runs to the top of the screen. From 1024 up, a Panel opens at 400 and its splitter holds it between 320 and 640; below 1024 it is 320 wide, and below 768 it fills the page. The frame has no seams: the Page meets the Sidebar and the Panel at a hairline, and the content grid recomputes from the width that is left.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
@@ -144,7 +156,7 @@ Don't: Design a phone layout on 2 columns.
 - Content never sits under the Sidebar. Below 1024 the Sidebar opens over the page, closes on an outside click or Escape, and returns focus to its toggle.
 - Cap long-form text at 864, so a line stays readable.
 - Keep DOM order the same as visual order on the grid.
-- Content holds a 720 minimum; narrower than that, the page scrolls sideways instead of squeezing columns. PLUS is a desktop tool, so it does not reflow to a single column at 400% zoom: a known exception to WCAG 1.4.10 Reflow.
+- Content holds a 720 minimum; narrower than that, the page scrolls sideways instead of squeezing columns. Page content does not reflow to a single column at 400% zoom, a known exception to WCAG 1.4.10 Reflow; the components listed under [Breakpoints](#foundation-breakpoints) do adapt.
 
 ## Related
 

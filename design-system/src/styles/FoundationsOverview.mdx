@@ -37,7 +37,7 @@ Foundations are the tokens, guidelines and visual styles that every pattern and 
 
 - Repo: `design-system/guidelines/foundations/` holds the written guidance for each foundation.
 - Figma: one page per foundation under Foundations.
-- Storybook: one page per foundation under Foundations.
+- Storybook: one page per foundation under Foundations, or a folder of pages for Content, Elevation, Motion, Sound and Tokens.
 
 </FoundationSection>
 
@@ -111,16 +111,24 @@ Grouped as tokens, brand, visual, layout, expression and accessibility.
 
 Every foundation page follows the same shape:
 
-- A landing opens the page: the foundation's name, one-line purpose, quick links, and hero.
-- The right rail lists every section, Overview and Related included.
-- The foundation's sections come next, then Accessibility, then Related last.
+- A landing opens the page: the foundation's name, its purpose and a hero, with quick links on most pages.
+- The right rail lists every section.
+- The foundation's sections come next, and Related comes last.
 - Examples read live tokens and follow the toolbar's Color mode and Contrast switches.
 
 </FoundationSection>
 
 <FoundationSection title="Accessibility">
 
-Each foundation page ends with the accessibility rules it owns. [Accessibility](?path=/docs/foundations-accessibility--docs) holds the cross-cutting rules.
+A foundation with a page to itself keeps its accessibility rules in an Accessibility section, just before Related. A foundation split over several pages keeps them in one place:
+
+- **Content:** [Messages](?path=/docs/foundations-brand-content-messages--docs#foundation-accessibility), for what is read aloud and when.
+- **Elevation:** its [Accessibility](?path=/docs/foundations-visual-elevation-accessibility--docs) page.
+- **Motion:** [Reduced motion](?path=/docs/foundations-expression-motion-physics--docs#foundation-reduced-motion) in Physics.
+- **Sound:** [Settings and accessibility](?path=/docs/foundations-expression-sound-settings-and-accessibility--docs).
+- **Tokens:** none of their own. A token follows the rules of the foundation it belongs to.
+
+The [Accessibility](?path=/docs/foundations-accessibility--docs) page is itself the rules that apply to every screen.
 
 </FoundationSection>
 

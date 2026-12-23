@@ -10,7 +10,7 @@ Heading, Body, Metric, Label and Code are the text styles for all work.
 
 ## Overview
 
-PLUS is all sans. Every heading, metric and body style is Google Sans Flex with rounded ends and automatic optical sizing, and Google Sans Code is for code. Headings from 16 up and every metric are regular (400), so size alone carries rank; the two smallest headings (14 and 12) are medium (500) to hold up as table heads, card titles and group labels; body is regular. Each style carries its own letter spacing, tighter as the size grows and looser as it shrinks. Pick a style by its role on the page, never by how big it looks. Tutors and students read on laptops and desktops, so check each size on a desktop screen from 768 up.
+PLUS is all sans. Every heading, metric and body style is Google Sans Flex with rounded ends and automatic optical sizing, and Google Sans Code is for code. Headings from 16 up and every metric are regular (400), so size alone carries rank; the two smallest headings (14 and 12) are medium (500) to hold up as table heads, card titles and group labels; body is regular. Each style carries its own letter spacing, tighter as the size grows and looser as it shrinks. Pick a style by its role on the page, never by how big it looks. Tutors and students read on laptops and desktops, so check each size on a screen from 768 up, the narrowest width PLUS is designed for ([Grid](?path=/docs/foundations-layout-grid--docs#foundation-breakpoints)).
 
 ```css
 font: var(--heading-md);
