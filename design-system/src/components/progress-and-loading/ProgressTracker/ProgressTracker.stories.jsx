@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
+import { contrastRatio, pageBehind } from '@/storybook-docs/lib/contrast.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 
 import ProgressTracker, {
@@ -92,12 +93,20 @@ Vertical.play = async ({ canvasElement }) => {
 const spaceRoundLine = (wrap) => {
     const line = getComputedStyle(wrap, '::after');
     const between = startOf(wrap.nextElementSibling) - startOf(wrap) - wrap.getBoundingClientRect().width;
-    return { before: px(line.marginInlineStart), after: px(line.marginInlineEnd) + between };
+    return {
+        before: px(line.marginInlineStart),
+        after: px(line.marginInlineEnd) + between,
+        width: px(line.width),
+        height: px(line.height),
+        contrast: contrastRatio(line.backgroundColor, pageBehind(wrap)),
+    };
 };
 const expectEvenLines = async (tracker, space) => {
     const wraps = [...tracker.querySelectorAll('.plus-progress-tracker__item-wrap')];
     for (const wrap of wraps.slice(0, -1)) {
-        const { before, after } = spaceRoundLine(wrap);
+        const { before, after, width, height, contrast } = spaceRoundLine(wrap);
+        await expect(Math.min(width, height), `the line after "${wrap.textContent.trim()}" has a size`).toBeGreaterThan(0);
+        await expect(contrast, `the line after "${wrap.textContent.trim()}" shows on the page`).toBeGreaterThan(1.1);
         await expect(before, `before the line after "${wrap.textContent.trim()}"`).toBeCloseTo(space, 1);
         await expect(after, `after the line after "${wrap.textContent.trim()}"`).toBeCloseTo(space, 1);
     }

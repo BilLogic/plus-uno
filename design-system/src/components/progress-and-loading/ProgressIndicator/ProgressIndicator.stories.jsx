@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { progressContrast, TRACK_ON_PAGE } from '@/storybook-docs/lib/contrast.js';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import { coveredShare, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 
@@ -187,6 +188,9 @@ Timed.play = async ({ canvasElement }) => {
     await waitFor(() => expect(current('Half').getBoundingClientRect().width).toBe(bar));
     await expect(other.getBoundingClientRect().width).toBe(tokenLength(canvasElement, '--progress-indicator-dot-size-8'));
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        const { trackOnPage, fillOnTrack } = progressContrast(current('Half'), getComputedStyle(current('Half')).backgroundColor, getComputedStyle(fillOf(current('Half'))).backgroundColor);
+        await expect(trackOnPage, `track against page, ${mode}`).toBeGreaterThanOrEqual(TRACK_ON_PAGE);
+        await expect(fillOnTrack, `fill against track, ${mode}`).toBeGreaterThanOrEqual(3);
         await expect(getComputedStyle(current('Half')).backgroundColor, `track, ${mode}`).toBe(token('--ds-background-neutral-hovered'));
         await expect(getComputedStyle(fillOf(current('Half'))).backgroundColor, `fill, ${mode}`).toBe(token('--ds-background-brand-bold'));
     });

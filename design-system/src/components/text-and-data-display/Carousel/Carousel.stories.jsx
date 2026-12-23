@@ -446,7 +446,7 @@ const currentDot = (canvasElement) => canvasElement.querySelector('.plus-progres
 const fillOf = (dot) => dot.querySelector('.plus-progress-indicator__fill');
 const filled = (dot) => coveredShare(dot, fillOf(dot));
 
-/** The current slide's dot is a 32px bar whose fill grows on the ring's clock; the others are 8px dots. */
+/** The current slide's dot is a 32px bar whose fill slides in on the ring's clock; the others are 8px dots. */
 export const DotFills = {
     render: () => <CarouselFrame interval={3000} />,
     beforeEach: clockReady,

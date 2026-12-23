@@ -5,7 +5,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import ProgressBar, { PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from './ProgressBar';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
-import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
+import { contrastRatio, paintedOver, progressContrast, TRACK_ON_PAGE } from '@/storybook-docs/lib/contrast.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 
 export default {
@@ -59,7 +59,11 @@ export const Appearances = () => (
 export const Default = () => <ProgressBar value={60} appearance="default" />;
 Default.play = async ({ canvasElement }) => {
     const bar = within(canvasElement).getByRole('progressbar');
+    const fill = bar.querySelector('.plus-progressbar-fill');
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        const { trackOnPage, fillOnTrack } = progressContrast(bar, getComputedStyle(bar).backgroundColor, getComputedStyle(fill).backgroundColor);
+        await expect(trackOnPage, `track against page, ${mode}`).toBeGreaterThanOrEqual(TRACK_ON_PAGE);
+        await expect(fillOnTrack, `fill against track, ${mode}`).toBeGreaterThanOrEqual(3);
         await expect(getComputedStyle(bar).backgroundColor, `track, ${mode}`).toBe(token('--ds-background-neutral-hovered'));
     });
 };
