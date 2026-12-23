@@ -46,24 +46,24 @@ describe('Avatar', () => {
 });
 
 describe("Tag's avatar", () => {
-    it('shows the initials until the picture loads, and again when it fails', () => {
+    it('shows one letter until the picture loads, and again when it fails', () => {
         const { container } = render(<Tag type="person" avatar="/rosa.png">Rosa Chen</Tag>);
-        expect(screen.getByText('RC')).toBeVisible();
+        expect(screen.getByText('R')).toBeVisible();
         fireEvent.load(photoIn(container));
         expect(photoIn(container)).toBeVisible();
-        expect(screen.queryByText('RC')).toBeNull();
+        expect(screen.queryByText('R')).toBeNull();
         fireEvent.error(photoIn(container));
-        expect(screen.getByText('RC')).toBeVisible();
+        expect(screen.getByText('R')).toBeVisible();
     });
 
-    it('goes back to a loaded picture, or to initials, after a save without fetching again', () => {
+    it('goes back to a loaded picture, or to its letter, after a save without fetching again', () => {
         const { container, rerender } = render(<Tag type="person" avatar="/rosa.png">Rosa Chen</Tag>);
         const picture = photoIn(container);
         fireEvent.load(picture);
 
         rerender(<Tag type="person" avatar="/rosa.png" isLoading>Rosa Chen</Tag>);
         expect(container.querySelector('.plus-tag__avatar-spinner')).toBeInTheDocument();
-        expect(screen.queryByText('RC')).toBeNull();
+        expect(screen.queryByText('R')).toBeNull();
 
         rerender(<Tag type="person" avatar="/rosa.png">Rosa Chen</Tag>);
         expect(photoIn(container)).toBe(picture);
@@ -75,5 +75,13 @@ describe("Tag's avatar", () => {
         const { container } = render(<Tag type="team" avatar={<em>M</em>}>Math team</Tag>);
         expect(container.querySelector('.plus-tag__avatar em')).toHaveTextContent('M');
         expect(container.querySelector('.plus-tag__avatar').textContent).toBe('M');
+    });
+
+    it('shows a robot for an agent until its picture loads, with nothing extra to read out', () => {
+        const { container } = render(<Tag type="agent" avatar="/coach.png">Coach</Tag>);
+        expect(container.querySelector('.fa-robot')).toBeVisible();
+        expect(container.querySelector('.plus-tag__avatar').textContent).toBe('');
+        fireEvent.load(photoIn(container));
+        expect(container.querySelector('.fa-robot')).toBeNull();
     });
 });

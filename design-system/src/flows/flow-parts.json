@@ -634,7 +634,6 @@
       "builtFrom": {
         "components": [
           "Accordion",
-          "AiIcon",
           "Avatar",
           "Button",
           "Comment",

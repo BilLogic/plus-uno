@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Textarea as SdkTextarea } from '@ui-sdk/react/textarea';
 import Button from '../../buttons/Button/Button';
 import useFieldId from '../useFieldId';
-import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
+import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit, useMissing } from '@/lib/field';
 
 export const TEXT_AREA_APPEARANCES = ['standard', 'subtle'];
 export const TEXT_AREA_SPACINGS = ['default', 'compact'];
@@ -67,8 +67,7 @@ const TextArea = ({
         ? String(currentValue).length
         : typedLength;
 
-    // A required field left empty on submit: the browser blocks the form and the field draws itself invalid.
-    const [missing, setMissing] = useState(false);
+    const { missing, handlers: missingHandlers } = useMissing({ required, onChange });
     const failed = edit.enabled && edit.error;
     let tone = 'help';
     let message = caption;
@@ -93,7 +92,7 @@ const TextArea = ({
     });
 
     const handleValueChange = (next, details) => {
-        setMissing(false);
+        missingHandlers.onValueChange(details);
         if (edit.enabled) edit.setDraft(next);
         else if (value === undefined) setTypedLength(next.length);
         onValueChange?.(next, details);
@@ -146,7 +145,7 @@ const TextArea = ({
                     className="plus-field__control plus-text-area__control"
                     style={{ '--text-area-rows': rows }}
                     onValueChange={handleValueChange}
-                    onChange={onChange}
+                    onChange={missingHandlers.onChange}
                     onFocus={handleFocus}
                     onBlur={handleBlur}
                     onKeyDown={handleKeyDown}
@@ -154,7 +153,7 @@ const TextArea = ({
                     {...props}
                     aria-describedby={describedBy}
                     onInvalid={(event) => {
-                        if (required) setMissing(true);
+                        missingHandlers.onInvalid();
                         props.onInvalid?.(event);
                     }}
                     {...toneProps(tone).control}
