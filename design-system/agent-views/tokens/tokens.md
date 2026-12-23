@@ -258,11 +258,11 @@ Tokens one component (including containers) owns, named for it.
 --timeline-dot-size  /* Diameter of the dot beside an event in a Timeline. */
 --timeline-event-radius  /* Rounding of the focus ring around an event in a Timeline. */
 --timeline-gap  /* Vertical gap between two events in a Timeline. */
---toggle-pad  /* Gap between a Toggle's track and its knob, at both sizes. */
---toggle-track-height-16  /* Track height of a Toggle with size 16. */
---toggle-track-height-20  /* Track height of a Toggle with size 20. */
---toggle-track-width-16  /* Track width of a Toggle with size 16. */
---toggle-track-width-20  /* Track width of a Toggle with size 20. */
+--toggle-pad  /* Gap between a Switch's track and its thumb, at both sizes. */
+--toggle-track-height-16  /* Track height of a Switch with size 16. */
+--toggle-track-height-20  /* Track height of a Switch with size 20. */
+--toggle-track-width-16  /* Track width of a Switch with size 16. */
+--toggle-track-width-20  /* Track width of a Switch with size 20. */
 --waterfall-bar-height  /* Height of a step's bar in a Waterfall. */
 --waterfall-bar-label-width  /* Room kept after the time axis in a Waterfall, for the time beside the last bar. */
 --waterfall-bar-min-width  /* Narrowest a bar is drawn in a Waterfall, so a very short step still shows. */
@@ -298,8 +298,8 @@ How things move (ADR-041). Each semantic is an easing with its settle time besid
 --ds-motion-spatial-default-duration  /* The settle time of --ds-motion-spatial-default. Mid-size layers over short travel: a Modal, a Flag, the Sidebar opening, content changing in place. */
 --ds-motion-spatial-exit  /* A thing that is gone for good, leaving on the system's say, or thrown by the hand. */
 --ds-motion-spatial-exit-duration  /* The settle time of --ds-motion-spatial-exit. A thing that is gone for good, leaving on the system's say, or thrown by the hand. */
---ds-motion-spatial-fast  /* Small things over short distances: a toggle thumb, a Popup, a row, a tab indicator. */
---ds-motion-spatial-fast-duration  /* The settle time of --ds-motion-spatial-fast. Small things over short distances: a toggle thumb, a Popup, a row, a tab indicator. */
+--ds-motion-spatial-fast  /* Small things over short distances: a switch thumb, a Popup, a row, a tab indicator. */
+--ds-motion-spatial-fast-duration  /* The settle time of --ds-motion-spatial-fast. Small things over short distances: a switch thumb, a Popup, a row, a tab indicator. */
 --ds-motion-spatial-slow  /* Large layers and long travel: a floating Panel, a docking Panel, a whole page that slides. */
 --ds-motion-spatial-slow-duration  /* The settle time of --ds-motion-spatial-slow. Large layers and long travel: a floating Panel, a docking Panel, a whole page that slides. */
 ```

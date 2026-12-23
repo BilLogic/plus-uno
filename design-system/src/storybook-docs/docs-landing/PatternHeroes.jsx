@@ -325,8 +325,8 @@ export const NotificationsHero = () => {
 /** How PLUS fades a control it cannot use yet: the whole control at reduced opacity. */
 const FADE = 0.38;
 
-/** A Toggle: the brand track when on, the input edge's track when off; the knob on the input fill. */
-const Toggle = ({ x, y, on }) => (
+/** A Switch: the brand track when on, the input edge's track when off; the knob on the input fill. */
+const Switch = ({ x, y, on }) => (
     <g>
         <Rect x={x} y={y} w={22} h={12} fill={on ? PAINT.accent : PAINT.fieldBorder} corner="full" />
         <Rect x={x + (on ? 11 : 1)} y={y + 1} w={10} h={10} fill={PAINT.fieldSurface} corner="full" />
@@ -362,7 +362,7 @@ export const DisabledHero = () => {
                         <g opacity={r.op}>
                             <SkeletonBar x={c.x + 16} y={yy + 4} w={90} />
                             <SkeletonBar x={c.x + 16} y={yy + 12} w={60} h={3} />
-                            <Toggle x={c.x + c.w - 16 - 22} y={yy + 2} on={r.on} />
+                            <Switch x={c.x + c.w - 16 - 22} y={yy + 2} on={r.on} />
                         </g>
                         <Rule x1={c.x + 16} x2={c.x + c.w - 16} y1={yy + 22} y2={yy + 22} stroke={PAINT.rowDivider} />
                     </React.Fragment>
