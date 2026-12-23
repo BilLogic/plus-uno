@@ -10,7 +10,7 @@ Also asked as: enable disable, on/off setting.
 
 **Used in:** Page (`ds guide page`); Section (`ds guide section`)
 
-**Governed by:** Filtering (`ds guide filtering`); Forms (`ds guide forms`); Navigation (`ds guide navigation`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`); Search (`ds guide search`)
+**Governed by:** Filtering (`ds guide filtering`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Navigation (`ds guide navigation`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/forms-and-inputs/Switch/Switch.jsx`
 

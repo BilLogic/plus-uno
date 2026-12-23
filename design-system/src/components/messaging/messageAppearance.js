@@ -11,6 +11,9 @@ export const MESSAGE_APPEARANCE_ICONS = {
     success: 'circle-check',
 };
 
+/** Every role's glyph is a filled shape: success alone has an outline in Font Awesome Free, and would look weaker in a set. */
+export const MESSAGE_ICON_STYLE = 'solid';
+
 /** Where a component's own appearance names land on the shared roles. */
 const ROLE_OF = {
     primary: 'normal',

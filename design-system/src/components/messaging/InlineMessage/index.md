@@ -8,7 +8,7 @@ Also asked as: field error, helper error, inline error, form validation.
 
 **Import:** `import { InlineMessage } from '@/components';`
 
-**Governed by:** Forms (`ds guide forms`); Notifications (`ds guide notifications`)
+**Governed by:** Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/messaging/InlineMessage/InlineMessage.jsx`
 
@@ -97,7 +97,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `NotificationItem`
 
 ## Parts
 
-1. **Trigger.** A subtle, compact icon button in the appearance color, named by `label`.
+1. **Trigger.** A subtle, compact icon button with the appearance's filled icon in its color, named by `label`.
 2. **Popup.** Opens on press — or on first render with `defaultOpen` — with a `title`, optional `secondaryText` and body `children`, positioned by `placement`.
 
 ### States

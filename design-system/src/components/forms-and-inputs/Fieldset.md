@@ -2,13 +2,13 @@
 
 # Fieldset
 
-Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this.
+Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this. With `role="presentation"`, which `RadioGroup` passes, the fieldset draws and disables but is no group of its own: the legend and the error go to the group inside it, so each is read once.
 
 Also asked as: form layout, form section, field group.
 
 **Import:** `import { Fieldset } from '@/components';`
 
-**Governed by:** Forms (`ds guide forms`); Overflow (`ds guide overflow`)
+**Governed by:** Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/forms-and-inputs/Fieldset.jsx`
 
@@ -70,7 +70,7 @@ Don't: An instruction.
 ## Accessibility
 
 - **A real `fieldset`, named by its legend.** The legend text is tied to the group with `aria-labelledby`, so a screen reader says the question on the way in.
-- **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there.
+- **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there. A blocked submit moves focus to a control in the group instead. While that control has focus the message describes it rather than the group, so it is read once and not announced as well: [Forms](?path=/docs/patterns-forms--docs).
 - **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
 
 ## Related
@@ -123,7 +123,7 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
 | `disabled` | bool | `false` | Disables the fieldset and every control inside it. |
 | `required` | bool | `false` | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `error` | node | — | One error for the group, announced when it appears. |
+| `error` | node | — | One error for the group, announced when it appears, or read with the focused control when a blocked submit focuses the group. |
 | `children` | node | — | The fields the legend groups. |
 | `className` | string | `''` | Extra class on the `<fieldset>`, beside `plus-fieldset`. |
 | `style` | object | — | Inline style on the `<fieldset>`. |

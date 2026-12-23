@@ -6,7 +6,7 @@ CheckboxGroup — one question and its checkbox answers, any number of which may
 
 **Import:** `import { CheckboxGroup } from '@/components';`
 
-**Governed by:** Forms (`ds guide forms`)
+**Governed by:** Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`)
 
 **Source:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.jsx`
 
@@ -73,7 +73,7 @@ The group grows by lines and nothing in it is clipped. See [Overflow](?path=/doc
 - **Native `<fieldset>` grouping.** `Fieldset` wires the `legend` to name the group so screen readers announce the question when entering the checkboxes.
 - **Standard checkbox keyboard behavior.** `Tab` moves between checkboxes in the group and `Space` toggles the focused checkbox, in every appearance.
 - **Decorative illustrations.** In `tile` appearance, `illustration` is marked `aria-hidden="true"` so each tile is announced by its `label`, `description` (`aria-describedby`), and checked state.
-- **One error, announced once.** `error` renders a single `role="alert"` message linked to the `<fieldset>` via `aria-describedby`.
+- **One error, announced once.** `error` renders a single `role="alert"` message linked to the `<fieldset>` via `aria-describedby`, unless a blocked submit focuses a checkbox, which then reads it once.
 
 ## Related
 

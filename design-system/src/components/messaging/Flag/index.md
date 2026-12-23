@@ -8,7 +8,7 @@ Also asked as: notification, snackbar, success message, undo, temporary message,
 
 **Import:** `import { Flag } from '@/components';`
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Errors (`ds guide errors`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Errors (`ds guide errors`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Notifications (`ds guide notifications`); +1 more
 
 **Source:** `design-system/src/components/messaging/Flag/Flag.jsx`
 
@@ -154,7 +154,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 
 ## Parts
 
-1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph. Decorative.
+1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph, always a filled shape. Decorative.
 2. **Title.** What happened, in a few words, in `--heading-xs` whatever level the page around it is at.
 3. **Timestamp.** Optional, subtle, after the title.
 4. **Description.** Keep it to one line; longer text wraps.

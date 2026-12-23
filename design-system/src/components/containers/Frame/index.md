@@ -12,7 +12,7 @@ Also asked as: page template, page shell, page layout, full page, new page, surf
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
+**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/containers/Frame/Frame.jsx`
 
@@ -199,7 +199,7 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 | `panelLabel` | string | `'AI chat'` | The Panel's complementary landmark name, named for its content. |
 | `panelOpen` | bool | — | Controlled open state. Leave unset to let the Frame keep it (and remember it for the tab). |
 | `defaultPanelOpen` | bool | `false` | Uncontrolled: whether the Panel starts open when the tab has nothing remembered. |
-| `onPanelOpenChange` | func | — | Called with the next open state whenever the Panel opens or closes. |
+| `onPanelOpenChange` | func | — | Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words. |
 | `panelDefaultWidth` | number | `FRAME_LAYOUT.panelDefault` | The width (px) the Panel opens at when the tab has nothing remembered: 320 to 640, default 400. |
 | `panelPeek` | bool | `false` | Hovering the Frame's right edge peeks a closed Panel over the Page, with no Blanket. Off by default. |
 | `panelTakesFocus` | bool | `true` | Whether a docked Panel takes focus as it opens. Turn it off when the page opens the Panel by itself while a person is on something else. A Panel that covers the Page always takes it. |

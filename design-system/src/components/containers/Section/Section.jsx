@@ -583,17 +583,17 @@ Section.propTypes = {
     type: PropTypes.oneOf(SECTION_HEADER_TYPES),
     /** Row 2, at the start: the views, Tabs in the pill appearance, two or more of them; with one view leave the slot empty. Under page tabs there is no views row: a switch such as Status is a quick filter after Search. It scrolls sideways when it does not fit.
      * @ds-context Used in: Section.views (ds guide section)
-     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
+     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Forms (ds guide forms); Forms (ds guide forms); Search (ds guide search)
      */
     views: PropTypes.node,
     /** Row 2, at the end: the format switch (Table / Cards), a `SegmentedControl`. With no `views` it moves to the end of row 3.
      * @ds-context Used in: Section.format (ds guide section)
-     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
+     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Forms (ds guide forms); Forms (ds guide forms); Search (ds guide search)
      */
     format: PropTypes.node,
     /** Row 3, at the start: the Search field at compact spacing, which draws 32.
      * @ds-context Used in: Section.search (ds guide section)
-     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
+     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Forms (ds guide forms); Forms (ds guide forms); Search (ds guide search)
      */
     search: PropTypes.node,
     /** Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button that calls `onOpenFilters`, never three and a "More filters". Under 768 two or more fold the same way. When they do not fit beside Search they wrap to their own row, end-aligned. */
@@ -607,12 +607,12 @@ Section.propTypes = {
     })),
     /** Row 3, after Search, in place of `filters`: one `FilterMenu`, for four or more filter categories. Its Filter icon button is the one trigger at every width. The Section cannot see what the menu applies, so pass `count` once a value is applied: the row then ends with the count and Reset filters.
      * @ds-context Used in: Section.filterMenu (ds guide section)
-     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
+     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Forms (ds guide forms); Forms (ds guide forms); Search (ds guide search)
      */
     filterMenu: PropTypes.node,
     /** Row 3, at the end: how many rows match, such as "3 of 12". The count ends the Search row whenever Search is present, zero included; Reset filters joins it once a filter is applied.
      * @ds-context Used in: Section.count (ds guide section)
-     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
+     * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Forms (ds guide forms); Forms (ds guide forms); Search (ds guide search)
      */
     count: PropTypes.node,
     /** Runs when "Reset filters" is pressed. The button shows once a filter is applied. */
@@ -671,7 +671,7 @@ Section.propTypes = {
     style: PropTypes.object,
     /** Content slot; with `layout="split"`, the main column
      * @ds-context Used in: Section.children (ds guide section)
-     * @ds-context Governed by: Forms (ds guide forms)
+     * @ds-context Governed by: Forms (ds guide forms); Forms (ds guide forms); Forms (ds guide forms)
      */
     children: PropTypes.node,
 };
