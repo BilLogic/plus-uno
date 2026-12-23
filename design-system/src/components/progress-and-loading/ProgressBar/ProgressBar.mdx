@@ -85,6 +85,8 @@ measurement in a known range (`type="measurement"`).
 
 ## Behavior
 
+<ComponentExample of={ProgressBarStories.JustStarted} title="Just started" description="Values 0, 1, 2 and 8. Above 0 the fill is never shorter than it is tall, so its round end is whole; at 0 the bar is empty." />
+
 <ComponentExample of={ProgressBarStories.Indeterminate} title="Indeterminate" description="The duration is unknown: a segment sweeps the track instead of a fixed width." />
 
 <ComponentExample of={ProgressBarStories.Measurement} title="Measurement" description={<><code>type="measurement"</code> shows a reading in a known range — here 35 of 60 minutes tutored — with <code>getValueLabel</code> formatting the spoken value.</>} />
@@ -178,7 +180,7 @@ announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
 ## Parts
 
 1. **Track.** The full-width bar the fill runs along, a pill (`--progress-bar-height` tall).
-2. **Fill.** The done or measured part, scaled between `min` and `max`. Indeterminate, it is a moving segment.
+2. **Fill.** The done or measured part, scaled between `min` and `max`. Above `min` it is at least `--progress-bar-height` long, so the smallest values look the same; at `min` it is empty. Indeterminate, it is a moving segment.
 
 ### States
 
@@ -187,7 +189,7 @@ announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>Determinate: the fill width is scaled between <code>min</code> and <code>max</code>, clamped together with <code>aria-valuenow</code>.</td></tr>
+<tr><td>Rest</td><td>Determinate: the fill width is scaled between <code>min</code> and <code>max</code>, clamped together with <code>aria-valuenow</code>. A small value keeps a full round end; the announced value stays exact.</td></tr>
 <tr><td>Indeterminate</td><td>On <code>type="progress"</code>, a segment slides along the track. <code>aria-valuemin</code> and <code>aria-valuemax</code> stay set, and <code>aria-valuenow</code> is omitted. Under reduced motion the segment holds still.</td></tr>
 <tr><td>Hovered</td><td>None. It is not a control.</td></tr>
 <tr><td>Pressed</td><td>None.</td></tr>
@@ -203,9 +205,9 @@ announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Track</td><td><code>--ds-background-neutral</code>, <code>--progress-bar-height</code> tall, <code>--radius-full</code>.</td></tr>
+<tr><td>Track</td><td><code>--ds-background-neutral-hovered</code>, <code>--progress-bar-height</code> tall, <code>--radius-full</code>.</td></tr>
 <tr><td>Fill</td><td><code>--ds-background-brand-bold</code> through <code>--plus-progressbar-fill-color</code>; <code>--ds-background-success-bold</code> for <code>success</code>.</td></tr>
-<tr><td>Inverse</td><td>Track <code>--ds-background-inverse-subtle</code>, fill <code>--ds-background-inverse-subtle-pressed</code>.</td></tr>
+<tr><td>Inverse</td><td>Track <code>--ds-background-inverse-subtle</code>, fill <code>--ds-icon-inverse</code>.</td></tr>
 </tbody>
 </DocsTable>
 

@@ -1,15 +1,15 @@
 /*
  * ProgressBar — a determinate (or indeterminate) track and fill.
  *
- * THE TRACK AND FILL. `background.neutral` for the track, `background.brand.
- * bold` for the default fill, `background.success.bold` for success (the
- * pattern-row rule). `inverse` reads on a
- * bold or colored page background, so both steps move to the inverse-subtle
- * pair instead: `background.inverse.subtle` for the track (the inverse pair is
- * for elements on a bold background) and its pressed step for the
- * fill, which needs the extra contrast since it carries the value.
+ * THE TRACK AND FILL. `background.neutral.hovered` for the track, the one track
+ * color ProgressRing and ProgressIndicator's timed pill share, `background.
+ * brand.bold` for the default fill, `background.success.bold` for success (the
+ * pattern-row rule). `inverse` reads on a bold or colored page background:
+ * `background.inverse.subtle` for the track and `icon.inverse` for the fill,
+ * as on ProgressRing.
  *
- * THE HEIGHT. 8px (`--progress-bar-height`), full pill radius.
+ * THE HEIGHT. 8px (`--progress-bar-height`), full pill radius. Above 0 the fill
+ * is never shorter than it is tall, so its round end is whole from the start.
  */
 
 .plus-progressbar {
@@ -17,7 +17,7 @@
     display: flex;
     height: var(--progress-bar-height);
     width: 100%;
-    background-color: var(--ds-background-neutral);
+    background-color: var(--ds-background-neutral-hovered);
     border-radius: var(--radius-full);
     overflow: hidden;
     /* Component-scoped override: a caller drawing several same-appearance
@@ -28,9 +28,14 @@
 
 .plus-progressbar-fill {
     height: 100%;
+    min-width: var(--progress-bar-height);
     background-color: var(--plus-progressbar-fill-color);
     border-radius: var(--radius-full);
     transition: width var(--ds-motion-spatial-fast-duration) var(--ds-motion-linear);
+}
+
+.plus-progressbar--empty .plus-progressbar-fill {
+    min-width: 0;
 }
 
 .plus-progressbar--success .plus-progressbar-fill {
@@ -42,7 +47,7 @@
 }
 
 .plus-progressbar--inverse .plus-progressbar-fill {
-    background-color: var(--ds-background-inverse-subtle-pressed);
+    background-color: var(--ds-icon-inverse);
 }
 
 /* ------------------------------------------------------------ indeterminate */
