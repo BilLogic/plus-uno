@@ -18,7 +18,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 
 | Scene | When to use | Size | Where used |
 | --- | --- | --- | --- |
-| `couldnt-load` | A view or panel failed to load. | 160 or 240 | Clip library, Lesson, Lessons and Onboarding module error states; Flags, Tutors and session Student tables, Tutor record and Feedback. |
+| `couldnt-load` | A view or panel failed to load. | 160 or 240 | Clip library, Lesson, Lessons and Onboarding module error states; Flags, Tutors and session Student tables, Tutor record, Feedback and Reflections. |
 | `couldnt-load-object` | The same failure where people are too much; the objects of the moment. | 240 | Not placed yet. |
 | `connected` | Alias of `couldnt-load-object`: an account or calendar connects. | 160 | Not placed: no screen connects an account or calendar. |
 | `no-students-yet` | Nothing here yet, and students are on the way. | 240 | EmptyState example. |
@@ -30,7 +30,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | `prompting-students-to-explain` | The cover of the lesson it was drawn for. | 240 | Not placed: the lesson banner is the raster. |
 | `goal-met` | Alias of `prompting-students-to-explain`: a student met a goal. | 160 | Not placed: no screen shows a goal met. |
 | `continue-banner` | The Continue card on Lessons. | 240 | Not placed yet. |
-| `first-sign-in` | A tutor signs in for the first time and waits for a first session. | 240 | Home, waiting for the first session card. |
+| `first-sign-in` | A tutor signs in for the first time and waits for a first session. | 240 | Home, waiting for the first session card; Reflections, a new tutor. |
 | `module-complete` | An onboarding module is done. | 240 | Not placed yet. |
 | `certified` | Onboarding is done and the tutor is certified. | 160 | Certificate modal. |
 | `no-access` | A page or account the person cannot open. | 160 | Not placed yet. A message bar stays text only. |

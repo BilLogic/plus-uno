@@ -795,7 +795,12 @@ export const StudentsOptionTipFollowsFocus = {
 export const WrapUp = {
     name: "Wrap-up",
     args: { initialScreen: "wrap-up" },
-    
+    // The title and "Whole session" say what the step is about, so no line sits between them.
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Wrap-up' })).toBeInTheDocument();
+        await expect(canvas.queryByText('How the whole session went.')).toBeNull();
+    },
 };
 
 /** The whole-session answers boards 5.2 and 5.3 start from: rated 2, Tech friction, nothing for the supervisor. */

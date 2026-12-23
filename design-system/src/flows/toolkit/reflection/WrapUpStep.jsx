@@ -257,7 +257,6 @@ const WrapUpStep = {
     patterns: ['AI suggests, you decide', 'Indicators'],
     label: 'Wrap-up',
     title: TITLE,
-    help: 'How the whole session went.',
     initialAnswers: () => filled(),
     Screen: WrapUpScreen,
     /**

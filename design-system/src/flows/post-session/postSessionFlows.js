@@ -25,7 +25,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button.',
+            text: 'Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button. Before a first session there is no card: the page says "No reflections yet", when the first one is due, and links to the Help Center.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflection due card'],
@@ -39,14 +39,14 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 3,
-            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row.',
+            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
         },
         {
             number: 4,
-            text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.',
+            text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" alone, with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Submitted',
             parts: ['Reflection due card', 'Reflection charts card', 'Reflections table'],
