@@ -13,7 +13,9 @@ import {
 import { formatRowTime } from '../../shared/sessionTimes.js';
 import { OWED_KINDS } from '../fixtures.js';
 
-import { TipTag } from '@/flows/shared/describedControls.jsx';
+import { DescribedText } from '@/flows/shared/describedControls.jsx';
+import { closedEscalationTip } from '../reflection/escalations.js';
+
 // The pills over the table, and which rows each keeps.
 export const VIEWS = [
     { key: 'all', label: 'All', keep: () => true },
@@ -52,6 +54,11 @@ export const HEAD = {
     ],
 };
 
+// A row's one tag: how long is left, Overdue, or Submitted. A closed escalation adds no second tag; it is in this one's tooltip.
+const statusTag = (row) => (row.owed
+    ? <StatusTag appearance={row.due === 'Overdue' ? 'danger' : 'warning'}>{row.due}</StatusTag>
+    : <StatusTag appearance="success">Submitted</StatusTag>);
+
 // One table row: date, time, school, teacher, students, status, and the one Button.
 const tableRow = (row, onOpen) => {
     const action = row.owed ? OWED_ACTIONS[row.owed] : VIEW_ACTION;
@@ -67,18 +74,9 @@ const tableRow = (row, onOpen) => {
             { key: row.students, content: <span style={subtle}>{row.students}</span> },
             {
                 key: statusRank(row),
-                content: (
-                    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                        {row.owed ? (
-                            <StatusTag appearance={row.due === 'Overdue' ? 'danger' : 'warning'}>{row.due}</StatusTag>
-                        ) : (
-                            <StatusTag appearance="success">Submitted</StatusTag>
-                        )}
-                        {row.escalation ? (
-                            <TipTag id={`${row.id}-escalation`} tip={row.escalation}>Escalation · Closed</TipTag>
-                        ) : null}
-                    </span>
-                ),
+                content: row.escalation
+                    ? <DescribedText id={`${row.id}-escalation`} tip={closedEscalationTip(row.escalation)}>{statusTag(row)}</DescribedText>
+                    : statusTag(row),
             },
             {
                 key: 'action',

@@ -146,6 +146,9 @@
     }
 }
 
+// The button to what waits on the page lines up with a reply's text, past its icon.
+.plus-ai-chat__page-notice { margin-inline-start: calc(var(--icon-md) + var(--inline-md)); }
+
 // The footer is a PanelFooter, which centers a button row; the chat's footer
 // is a stack (compose, disclaimer), so each part takes the full width. The
 // disclaimer belongs to the input, so it sits a tight gap under it.
