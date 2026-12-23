@@ -11803,6 +11803,7 @@
         "BlanketPercentHeight",
         "InPage",
         "InPageKeepsFocus",
+        "InPageFitsItsContainer",
         "MotionOpenClose",
         "MotionReduced",
         "BlanketMotionOpenClose",

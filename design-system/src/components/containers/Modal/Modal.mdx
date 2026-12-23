@@ -157,7 +157,7 @@ A width is a step of the screen grid plus 20 on each side: 4, 6, 8 and 10 column
 
 ## Width behavior
 
-Drag the screen's width. The Modal grows with it and never shrinks.
+Drag the screen's width. The Modal grows with it and never shrinks. An in-page Modal does shrink, to fit its part of the page.
 
 <DocsInteractivePlayground of={ModalStories.ResponsiveWidth} description="The width control sets the screen's width." />
 
@@ -245,6 +245,7 @@ A Modal covers the whole screen. `inline` keeps it inside one part of the page: 
 
 - **It starts focus on the first control.** Put `data-autofocus` on another control to start there. A confirm starts on its safe choice.
 - **One at a time still holds.** Never open an in-page Modal on another Modal, or two in one part of the page. An agent's question takes the place of its content, as in any Modal.
+- **It fits its part of the page.** Where the part is narrower than the Modal's width, the Modal stops 16 from each side.
 - **`inline="static"` is a picture.** It takes no focus and hears no key, for docs and stories only. A person can't use it, so it never ships on a screen.
 
 </div>

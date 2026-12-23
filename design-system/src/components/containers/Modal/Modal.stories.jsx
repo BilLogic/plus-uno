@@ -1551,6 +1551,33 @@ export const InPageKeepsFocus = {
     },
 };
 
+/** In a narrow part of the page the widest Modal keeps the Blanket's side pad and nothing scrolls sideways; with room it keeps its width step. */
+export const InPageFitsItsContainer = {
+    render: () => (
+        <div data-testid="part" style={{ position: 'relative', blockSize: '360px' /* demo frame */ }}>
+            <Modal inline open width="10-col" title="Move session" onOpenChange={() => {}} footer={footerActions}>
+                <TextField label="New time" />
+            </Modal>
+        </div>
+    ),
+    play: async ({ canvas, canvasElement }) => {
+        const part = canvas.getByTestId('part');
+        const modal = await canvas.findByRole('dialog', { name: 'Move session' });
+        await settleAnimations(canvasElement);
+        const blanket = modal.closest('.plus-modal-blanket');
+        const pad = tokenLength(canvasElement, '--blanket-pad-x');
+        for (const width of [320, 375, 390]) {
+            part.style.inlineSize = `${width}px`;
+            const [partRect, modalRect] = [part.getBoundingClientRect(), modal.getBoundingClientRect()];
+            await expect(modalRect.left - partRect.left, `left margin at ${width}`).toBeCloseTo(pad, 0);
+            await expect(partRect.right - modalRect.right, `right margin at ${width}`).toBeCloseTo(pad, 0);
+            await expect(blanket.scrollWidth, `no sideways scroll at ${width}`).toBeLessThanOrEqual(blanket.clientWidth);
+        }
+        part.style.inlineSize = '768px';
+        await expect(modal.getBoundingClientRect().width, 'its width step at 768').toBeCloseTo(MODAL_WIDTH_PX['10-col'][0], 0);
+    },
+};
+
 const MotionOverlay = () => {
     const [open, setOpen] = useState(false);
     return (

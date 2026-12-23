@@ -51,6 +51,12 @@
     position: absolute;
     inset: 0;
     z-index: var(--layer-blanket);
+
+    // A part of the page can be narrower than the Modal's width step: the Modal
+    // then stops at the Blanket's side pad.
+    > .plus-modal {
+        max-width: 100%;
+    }
 }
 
 .plus-modal {

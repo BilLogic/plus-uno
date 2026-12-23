@@ -6331,6 +6331,9 @@
     inset: 0;
     z-index: var(--layer-blanket);
   }
+  .plus-modal-blanket-in-place > .plus-modal {
+    max-width: 100%;
+  }
   .plus-modal {
     --modal-max-height: var(--blanket-max-height-modal);
     box-shadow: var(--modal-shadow);
