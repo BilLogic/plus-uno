@@ -30,6 +30,7 @@ import {
 import {
     DRAWN_ANSWER,
     DRAWN_FEEDBACK_1,
+    DRAWN_QUESTION,
     JOURNEY_LESSON_CONTENT,
 } from '@/flows/training/lessons/lessonFixtures.js';
 
@@ -743,5 +744,288 @@ export const TestSaveFailure = {
 
         // Typed answer is kept
         await expect(textbox).toHaveValue('This answer should remain after save failure.');
+    },
+};
+
+const JOURNEY_PARAMETERS = { layout: 'fullscreen', fullPage: true };
+const MY_ANSWER = 'I would ask which sport she likes, then find the fractions in it.';
+const LESSON = 'Using Motivational Strategies';
+const TRY_IT = 'Try it: “Why do we even need this?”';
+
+/** A `getFeedback` whose replies wait until the test sends them, so they can come late and out of order. */
+const heldFeedback = () => {
+    const asked = [];
+    const getFeedback = fn((answer) => {
+        const request = { answer };
+        request.reply = new Promise((resolve, reject) => { Object.assign(request, { resolve, reject }); });
+        asked.push(request);
+        return request.reply;
+    });
+    return { asked, getFeedback };
+};
+
+/** Waits until a reply has arrived and the page has drawn what it changes, so a test can say nothing showed. */
+const settled = async (reply) => {
+    await reply.catch(() => {});
+    await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+};
+
+/** The journey's lesson with a question on the section before the drawn one too, so a reply on the wrong question would show. */
+const TWO_QUESTIONS = {
+    ...JOURNEY_LESSON_CONTENT,
+    'using-motivational-strategies': {
+        ...JOURNEY_LESSON_CONTENT['using-motivational-strategies'],
+        questions: {
+            ...JOURNEY_LESSON_CONTENT['using-motivational-strategies'].questions,
+            'value-and-expectancy': { ...DRAWN_QUESTION, id: 'question-0', sectionMeta: 'Section 2 of 5', sectionTitle: 'Value and expectancy' },
+        },
+    },
+};
+
+const openFromTopCard = async (canvas) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Resume' }));
+    await canvas.findByRole('heading', { level: 1, name: LESSON });
+};
+
+const writeAnswer = async (canvas, text) => {
+    const box = await canvas.findByRole('textbox');
+    await userEvent.clear(box);
+    await userEvent.type(box, text);
+};
+
+/** Save and exit, then Resume: the tutor's words, the place and the finished sections are as they left them, and the lists agree. */
+export const TestResumeKeepsWork = {
+    name: 'Test: Resume opens where the tutor left, with their answer',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        await writeAnswer(canvas, MY_ANSWER);
+        await expect(canvas.getByText('Saved')).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+
+        // Nothing was finished, so the progress is as it was
+        await expect(await canvas.findByText('40% · about 9 min left')).toBeInTheDocument();
+        await openFromTopCard(canvas);
+        await expect(canvas.getByRole('textbox')).toHaveValue(MY_ANSWER);
+
+        // One more section finished: Resume opens the next one, and the lists say how far along it is
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await expect(await canvas.findByText('60% · about 6 min left')).toBeInTheDocument();
+        await expect(within(canvas.getByRole('button', { name: /Using Motivational Strategies/ })).getByText('60% done')).toBeInTheDocument();
+        await openFromTopCard(canvas);
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Try it: a student who gives up' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await expect(await canvas.findByRole('textbox')).toHaveValue(MY_ANSWER);
+    },
+};
+
+/** A lesson finished in this visit reopens read-only with what the tutor wrote and the feedback they got, not sample words. */
+export const TestFinishedLessonKeepsWords = {
+    name: 'Test: a finished lesson reopens with the tutor’s own words',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS, onDone: fn() },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        await writeAnswer(canvas, MY_ANSWER);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Wrap-up' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        await expect(args.onDone).toHaveBeenCalledWith('using-motivational-strategies');
+
+        await userEvent.click(canvas.getByRole('button', { name: /Using Motivational Strategies/ }));
+        await canvas.findByRole('heading', { level: 1, name: LESSON });
+        await expect(canvas.getByText(MY_ANSWER)).toBeInTheDocument();
+        await expect(canvas.queryByText(DRAWN_ANSWER)).toBeNull();
+        // The tutor never asked for feedback, so none shows
+        await expect(canvas.queryByRole('article', { name: 'AI feedback' })).toBeNull();
+        await expect(canvas.queryByRole('textbox')).toBeNull();
+    },
+};
+
+const leaveReading = heldFeedback();
+
+/** Leaving a question while AI reads the answer: the reply is there on the way back, by Back and by Save and exit. */
+export const TestLeaveWhileAiReads = {
+    name: 'Test: leaving while AI reads ends in the feedback',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS, lessonContent: TWO_QUESTIONS, getFeedback: leaveReading.getFeedback },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const { asked } = leaveReading;
+        asked.length = 0;
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await canvas.findByText('Reading your answer…');
+
+        // Back to the section before, where the reply finds the tutor
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Value and expectancy' });
+        asked[0].resolve(DRAWN_FEEDBACK_1);
+        await settled(asked[0].reply);
+        await expect(canvas.queryByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeNull();
+        await expect(canvas.getByRole('textbox')).toHaveValue('');
+        await userEvent.click(canvas.getByRole('button', { name: new RegExp('Why do we even need') }));
+        await canvas.findByRole('heading', { level: 2, name: TRY_IT });
+        await expect(await canvas.findByText('Feedback 1 of 3')).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Helpful' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled());
+
+        // Out of the lesson altogether, and this time the reply fails: the answer is ready to edit
+        await userEvent.click(await canvas.findByRole('button', { name: /Revise/ }));
+        await writeAnswer(canvas, MY_ANSWER);
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+        asked[1].reject(new Error('Service unavailable'));
+        await settled(asked[1].reply);
+        await openFromTopCard(canvas);
+        await expect(await canvas.findByText('Feedback didn’t come through.')).toBeInTheDocument();
+        await expect(canvas.getByRole('textbox')).toHaveValue(MY_ANSWER);
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+    },
+};
+
+const neverAnswers = heldFeedback();
+
+/** A reply that never comes does not lock the question: Resume opens the tutor's answer ready to edit, and a very late reply changes nothing. */
+export const TestResumeEndsTheWait = {
+    name: 'Test: Resume ends a wait for AI, and a late reply does not touch the answer',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS, getFeedback: neverAnswers.getFeedback },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const { asked } = neverAnswers;
+        asked.length = 0;
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await canvas.findByText('Reading your answer…');
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+
+        await openFromTopCard(canvas);
+        await expect(canvas.queryByText('Reading your answer…')).toBeNull();
+        await expect(canvas.getByRole('textbox')).toHaveValue(DRAWN_ANSWER);
+        await expect(canvas.getByText('3 of 3 feedback left')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+
+        await writeAnswer(canvas, MY_ANSWER);
+        asked[0].resolve(DRAWN_FEEDBACK_1);
+        await settled(asked[0].reply);
+        await expect(canvas.queryByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeNull();
+        await expect(canvas.getByRole('textbox')).toHaveValue(MY_ANSWER);
+        await expect(canvas.getByText('3 of 3 feedback left')).toBeInTheDocument();
+    },
+};
+
+/** An answer revised after its feedback, and finished without asking again, reopens without feedback that was about other words. */
+export const TestRevisedAnswerDropsOldFeedback = {
+    name: 'Test: a finished lesson shows feedback only on the answer it was about',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Helpful' }));
+        await userEvent.click(await canvas.findByRole('button', { name: /Revise/ }));
+        await writeAnswer(canvas, MY_ANSWER);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Wrap-up' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+
+        await userEvent.click(canvas.getByRole('button', { name: /Using Motivational Strategies/ }));
+        await canvas.findByRole('heading', { level: 1, name: LESSON });
+        await expect(canvas.getByText(MY_ANSWER)).toBeInTheDocument();
+        await expect(canvas.queryByRole('article', { name: 'AI feedback' })).toBeNull();
+        await expect(canvas.queryByText(DRAWN_FEEDBACK_1.whatYouDidWell)).toBeNull();
+    },
+};
+
+/** Sections past the tutor's answers are off, by mouse and keyboard; Next opens the next one, and a finished one stays open to go back to. */
+export const TestSectionsPastAnswersAreOff = {
+    name: 'Test: sections past the tutor’s answers are off',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS, onDone: fn() },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        const row = (name) => canvas.getByRole('button', { name });
+        await expect(row(/a student who gives up/)).toHaveAttribute('aria-disabled', 'true');
+        await expect(row(/Wrap-up/)).toHaveAttribute('aria-disabled', 'true');
+
+        await userEvent.click(row(/Wrap-up/));
+        row(/Wrap-up/).focus();
+        await userEvent.keyboard('{Enter}');
+        await expect(canvas.getByRole('heading', { level: 2, name: TRY_IT })).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: 'Finish' })).toBeNull();
+
+        // Next opens one more; from an earlier section it is still open
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
+        await userEvent.click(row(/Why motivation dips/));
+        await canvas.findByRole('heading', { level: 2, name: 'Why motivation dips' });
+        await expect(row(/Wrap-up/)).toHaveAttribute('aria-disabled', 'true');
+        await expect(row(/Why do we even need/)).not.toHaveAttribute('aria-disabled');
+        await userEvent.click(row(/a student who gives up/));
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' })).toBeInTheDocument();
+        await expect(args.onDone).not.toHaveBeenCalled();
+    },
+};
+
+/** The same save fails twice: each failure is a new message, so a screen reader says it again, and Saved never shows. */
+export const TestSaveFailsTwice = {
+    name: 'Test: a second failed save is told again',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS, saveOutcome: 'failure' },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await openFromTopCard(canvas);
+        const save = canvas.getByRole('link', { name: 'Save and exit' });
+        await userEvent.click(save);
+        const first = await canvas.findByRole('alert');
+        await expect(first).toHaveTextContent("Couldn't save your answer.");
+
+        const said = [];
+        const watcher = new MutationObserver((changes) => {
+            for (const { addedNodes } of changes) said.push(...[...addedNodes].map((node) => node.textContent));
+        });
+        watcher.observe(canvasElement, { childList: true, subtree: true });
+        await userEvent.click(save);
+        await waitFor(() => expect(canvas.getByRole('alert')).not.toBe(first));
+        watcher.disconnect();
+        await expect(canvas.getByRole('alert')).toHaveTextContent("Couldn't save your answer.");
+        await expect(said).not.toContain('Saved');
+        await expect(canvas.queryByText('Saved')).toBeNull();
+
+        // Leaving by the Sidebar and coming back does not turn a failed save into Saved
+        await userEvent.click(canvas.getByRole('button', { name: 'Lessons' }));
+        await canvas.findByRole('button', { name: 'Resume' });
+        await openFromTopCard(canvas);
+        await expect(canvas.queryByText('Saved')).toBeNull();
+        await expect(canvas.getByRole('alert')).toHaveTextContent("Couldn't save your answer.");
     },
 };

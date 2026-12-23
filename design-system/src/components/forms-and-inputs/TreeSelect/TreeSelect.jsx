@@ -314,6 +314,7 @@ const TreeSelect = ({
                 </FieldBox>
 
                 <AnchoredListboxSurface
+                    agentName="Options"
                     open={isOpen}
                     anchorRef={wrapperRef}
                     onClose={close}
