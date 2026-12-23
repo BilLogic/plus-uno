@@ -58,19 +58,19 @@ const Tooltip = ({
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
     const isControlled = open !== undefined;
     const isOpen = isControlled ? Boolean(open) : uncontrolledOpen;
+    const wasOpen = useRef(isOpen);
+    useEffect(() => { wasOpen.current = isOpen; });
     const [mounted, setMounted] = useState(isOpen);
     if (isOpen && !mounted) setMounted(true);
 
+    // Letting go of `open` keeps the tip only on a trigger that has keyboard focus.
     const wasControlled = useRef(isControlled);
     useEffect(() => {
         if (wasControlled.current && !isControlled) {
-            setUncontrolledOpen(false);
-            if (!triggerNode?.matches(':focus-visible')) {
-                controller.close();
-            }
+            setUncontrolledOpen(Boolean(wasOpen.current && triggerNode?.matches(':focus-visible')));
         }
         wasControlled.current = isControlled;
-    }, [isControlled, controller, triggerNode]);
+    }, [isControlled, triggerNode]);
 
     const layer = useLayer({
         placement,
@@ -99,7 +99,8 @@ const Tooltip = ({
 
     return (
         <SdkTooltip
-            open={isControlled ? Boolean(open) : undefined}
+            // Always controlled, by `open` or by Tooltip's own state, so ui-sdk never sees `open` let go.
+            open={isOpen}
             controller={controller}
             onOpenChange={layer.onOpenChange}
             onOpenChangeComplete={(next) => { if (!next) setMounted(false); }}
