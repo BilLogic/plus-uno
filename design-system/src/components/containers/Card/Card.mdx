@@ -74,7 +74,7 @@ The examples on this page follow the toolbar's Color mode switch.
 
 <ComponentExample of={CardStories.ImageRatioGrid} title="Height follows the width" description="Each ratio at three card widths: the image height is the width times the ratio, rounded to a multiple of 4."  />
 
-<ComponentExample of={CardStories.Overflow} title="Overflow" description="Wrap: a title longer than the card takes more lines and never ends in an ellipsis; the actions keep their place at the end of the row." />
+<ComponentExample of={CardStories.Overflow} title="Overflow" description="Wrap: a title longer than the card takes more lines and never ends in an ellipsis; the actions stay at the end of the title's first line." />
 
 </div>
 
@@ -276,9 +276,9 @@ In a row, place the most cards that keep each card at its minimum width. Each ro
 ## Parts
 
 1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.
-2. **Header.** The title, an optional description and an optional actions slot. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
+2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the title's first line, whether the title wraps or a description follows it. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
 3. **Body.** A slot for text, a list or media.
-4. **Footer** (optional). A start-aligned slot for the card's actions: one link, or a compact pair with no Primary.
+4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.
 
 The image sits above (or, in a side layout, beside) a padded frame, and the header, body and footer sit inside it.
 
@@ -346,7 +346,7 @@ Visible empty space inside the card means a narrower minimum width. A clipped or
 
 ### Let a title longer than the card wrap.
 
-A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A title takes more lines and never ends in an ellipsis; the actions stay at the end of its first line. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Never put a card inside a card.
 

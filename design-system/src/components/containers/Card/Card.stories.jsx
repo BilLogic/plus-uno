@@ -3,7 +3,7 @@ import { expect, within, waitFor, userEvent } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { Button, IconButton, Image, LinkButton, Skeleton } from '@/components';
+import { Button, IconButton, Image, LinkButton, Skeleton, StatusTag } from '@/components';
 import Card from './';
 import { CardJobs } from './CardCases.jsx';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
@@ -11,6 +11,7 @@ import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-examp
 import sessionSummaryLight from '@/assets/images/kit/session-summary-light.svg';
 import sessionSummaryDark from '@/assets/images/kit/session-summary-dark.svg';
 import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { expectOnFirstLine, expectOnTextEdge } from '../../_internal/linePlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 const bodyCopy = (
@@ -741,7 +742,7 @@ export const PlacementBoundary = {
     },
 };
 
-/** Wrap: a Card title longer than the Card takes more lines and never ends in an ellipsis; the actions keep their place at the end of the row. */
+/** Wrap: a Card title longer than the Card takes more lines and never ends in an ellipsis; the actions stay at the end of the title's first line. */
 export const Overflow = {
     render: () => (
         <div style={{ width: 'var(--card-min-width-sm)' }}>
@@ -765,5 +766,79 @@ export const Overflow = {
         await expectInsideWell(within(card).getByRole('button', { name: 'More actions' }), card);
         await expectInsideWell(card, canvasElement.firstElementChild);
         await expectNoSilentClip(card);
+    },
+};
+
+const headerActionKinds = {
+    tag: [<StatusTag key="tag">Done</StatusTag>, 20],
+    compact: [<IconButton key="compact" appearance="default" spacing="compact" icon="ellipsis" label="More actions" />, 24],
+    default: [<Button key="default" text="Open" />, 32],
+};
+
+/** Actions of any height sit on the title's first line. A one-line header stays as tall as its actions, with the title centered. */
+export const TestActionsOnFirstLine = {
+    name: 'Test: actions sit on the title\'s first line',
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', width: 'var(--card-min-width-md)' }}>
+            {Object.entries(headerActionKinds).map(([kind, [actions]]) => (
+                <React.Fragment key={kind}>
+                    <Card data-kind={kind} data-lines="one" title="Ana Ruiz" actions={actions} />
+                    <Card data-kind={kind} data-lines="one" description="Thu 4:00 PM" actions={actions} />
+                    <Card data-kind={kind} data-lines="described" title="Ana Ruiz" description="Thu 4:00 PM" actions={actions} />
+                    <Card data-kind={kind} data-lines="long" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} actions={actions} />
+                </React.Fragment>
+            ))}
+            <div style={{ width: 'var(--card-min-width-lg)' }}>
+                <Card data-kind="compact" data-lines="half" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} image={imagePlaceholder('16:9')} imagePlacement="start" imageSplit="1/2" actions={headerActionKinds.compact[0]} />
+            </div>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        for (const card of canvasElement.querySelectorAll('.plus-container-card')) {
+            const { kind, lines } = card.dataset;
+            const header = card.querySelector('.plus-container-card-header').getBoundingClientRect();
+            const heading = card.querySelector('.plus-container-card-heading');
+            const control = card.querySelector('.plus-container-card-actions').firstElementChild;
+            await expectOnFirstLine(control, heading, `${kind}, ${lines}`);
+            if (lines !== 'one') continue;
+            const height = headerActionKinds[kind][1];
+            await expect(header.height, `${kind}: the header is as tall as its actions`).toBe(height);
+            const line = heading.firstElementChild.getBoundingClientRect();
+            await expect(line.top - header.top, `${kind}: the text is centered in it`).toBe((height - 20) / 2);
+        }
+    },
+};
+
+/** A link that starts the footer starts on the text's edge, at both spacings and right to left. Its focus ring shows whole, and a pair of Buttons keeps its place. */
+export const TestFooterLinkEdge = {
+    name: 'Test: a footer link starts on the text\'s edge',
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', width: 'var(--card-min-width-md)' }}>
+            {['ltr', 'rtl'].map((dir) => (
+                <div key={dir} dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    {['compact', 'default'].map((spacing) => (
+                        <Card key={spacing} title="Ana Ruiz" footer={<LinkButton text="View session" href="#view-session" appearance="link" spacing={spacing} />}>{sessionBody}</Card>
+                    ))}
+                    <Card title="Ana Ruiz" footer={<><LinkButton text="View session" href="#view-session" appearance="link" spacing="compact" /><Button text="Reschedule" spacing="compact" /></>}>{sessionBody}</Card>
+                    <Card data-pair="" title="Ana Ruiz" footer={<><Button text="Reschedule" spacing="compact" /><Button text="Add notes" spacing="compact" /></>}>{sessionBody}</Card>
+                </div>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        for (const card of canvasElement.querySelectorAll('.plus-container-card')) {
+            const dir = getComputedStyle(card).direction;
+            const text = card.querySelector('.plus-container-card-body p');
+            const first = card.querySelector('.plus-container-card-footer').firstElementChild;
+            if (card.dataset.pair !== undefined) {
+                const side = dir === 'rtl' ? 'right' : 'left';
+                await expect(first.getBoundingClientRect()[side], `${dir}: a Button's box is on the edge`).toBe(card.querySelector('.plus-container-card-body').getBoundingClientRect()[side]);
+                continue;
+            }
+            await expectOnTextEdge(first, text, `${dir}, ${first.offsetHeight}`);
+            const reach = 4;
+            const [link, edge] = [first.getBoundingClientRect(), card.getBoundingClientRect()];
+            await expect(Math.min(link.left - edge.left, edge.right - link.right), `${dir}: the focus ring has room`).toBeGreaterThanOrEqual(reach);
+        }
     },
 };

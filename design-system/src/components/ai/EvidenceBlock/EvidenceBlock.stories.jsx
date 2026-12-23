@@ -3,6 +3,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { BarChart, chartPalette } from '@/dataviz';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { expectOnTextEdge } from '../../_internal/linePlays';
 import EvidenceBlock, { EVIDENCE_KINDS } from './EvidenceBlock';
 
 /**
@@ -192,4 +193,26 @@ Rest.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('button', { name: 'Show conversation around it' })).toBeVisible();
     await expect(canvas.getByRole('link', { name: 'Open recording at 4:09' })).toBeVisible();
+};
+
+/** The links start on the lines' edge, on every row they take and right to left. */
+export const TestLinkEdge = {
+    name: 'Test: the links start on the lines\' edge',
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', width: 304 /* docs-literal */ }}>
+            {['ltr', 'rtl'].map((dir) => (
+                <div key={dir} dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    <EvidenceBlock lines={LINES} recording={RECORDING} />
+                    <EvidenceBlock lines={LINES} before={BEFORE} after={AFTER} recording={RECORDING} />
+                </div>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        for (const block of canvasElement.querySelectorAll('.plus-evidence')) {
+            const links = [...block.querySelectorAll('.plus-btn')];
+            for (const link of links) await expectOnTextEdge(link, block.querySelector('.plus-evidence__line'), `${getComputedStyle(block).direction}, ${link.textContent}`);
+            if (links.length > 1) await expect(links[1].getBoundingClientRect().top, 'the second link wrapped').toBeGreaterThanOrEqual(links[0].getBoundingClientRect().bottom);
+        }
+    },
 };

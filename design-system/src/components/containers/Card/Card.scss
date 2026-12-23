@@ -1,7 +1,9 @@
 /* PLUS card: sunken, default, or raised surface, full-bleed image, padded content. */
 
 @use '../../../styles/card-title' as *;
+@use '../../../styles/first-line' as *;
 @use '../../../styles/state' as *;
+@use '../../../styles/text-edge' as *;
 
 .plus-container-card {
     // A surface tells what sits on it which surface it is: a sticky table
@@ -237,19 +239,19 @@ $-dragging: (
         &.plus-container-card--image-half {
             > .plus-container-card-image { flex-basis: 50%; }
             .plus-container-card-title { font: var(--card-title-font-lg); letter-spacing: var(--heading-md-tracking); }
+            .plus-container-card-actions::before { font: var(--card-title-font-lg); }
         }
     }
     .plus-container-card--image-end > .plus-container-card-image { order: 1; }
 }
 
-/* `_Card header`: the title block and the actions on one center line */
+/* `_Card header`: the actions on the title block's first line */
 .plus-container-card-header {
     min-width: 0;
 }
 
 .plus-container-card-header--default {
-    display: flex;
-    align-items: center;
+    @include first-line-row;
     gap: var(--card-inline-md);
 }
 
@@ -275,8 +277,7 @@ $-dragging: (
 }
 
 .plus-container-card-actions {
-    display: flex;
-    align-items: center;
+    @include first-line-control(var(--heading-xs), var(--card-inline-md));
     flex-shrink: 0;
     gap: var(--card-inline-md);
 }
@@ -293,4 +294,11 @@ $-dragging: (
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: var(--card-inline-md);
+
+    // A link has no fill, so its text sits on the content edge.
+    > .plus-btn--link:first-child,
+    > .plus-btn--danger-link:first-child {
+        @include text-edge(0px);
+        padding-inline-start: 0;
+    }
 }

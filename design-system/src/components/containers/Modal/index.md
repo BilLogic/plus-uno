@@ -100,7 +100,7 @@ Don't: The same confirm at 10-col, with empty width around one line.
 
 **Checked:** Review
 
-A title takes more lines and never ends in an ellipsis; the close button keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A title takes more lines and never ends in an ellipsis; the close button stays level with its first line, as it does when a description follows the title. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Confirm inside the Modal, and never open a Modal on another Modal. {#confirm-inside-the-modal-and-never-open-a-modal-on-another-modal}
 
@@ -214,7 +214,7 @@ Picked by what the person has to do. A Modal is a Dialog over a Blanket; the inl
 An Active Modal at 8-col with a short form. Every part once; the pad is 20 on every side, the radius 16, and the parts sit 16 apart.
 
 1. **Blanket.** Dims the page and holds the Modal centered.
-2. **Header.** The title at 20/24, whatever the level around it, and the Close icon button. With tabs, the tab group sits 8 under the title.
+2. **Header.** The title at 20/24, whatever the level around it, and the Close icon button, level with the title's first line. With tabs, the tab group sits 8 under the title.
 3. **Body.** Text, a list, fields or a table. It scrolls past the cap and never draws under 80 tall.
 4. **Footer** (optional). Buttons sit inside the Modal padding; secondary (Default) left, Primary right. A declining action such as "Not now" is the secondary. Close in the header dismisses, so no Cancel.
 
@@ -224,7 +224,7 @@ Each width is a step of the screen grid plus 20 on each side. It grows with the 
 
 ## Key states
 
-- **Long title.** A title that needs more than one line, with the close button beside it.
+- **Long title.** A title that needs more than one line, with the close button beside its first line.
 
 - **Long content.** Past the maximum height the body scrolls between the pinned header and footer; the footer never moves.
 
