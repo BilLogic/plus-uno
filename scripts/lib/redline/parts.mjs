@@ -96,18 +96,17 @@ export const FILLED_BUTTON_CLASSES = ['primary', 'warning', 'danger', 'discovery
  * step's value is the `--layer-*` token named here, read from the token
  * source (`layerSteps` in tokens.mjs). A carrier sits on its step when its
  * z-index is the step's value, or one of the step's `offsets`. A part named
- * under two steps may sit on either.
+ * under two steps may sit on either. A part in the browser's top layer has no
+ * z-index and is not judged: the browser orders it.
  */
 export const LAYER_LADDER = [
   // The Frame's offsets inside the navigation step (the hover strips just below it, a peeking or overlay Panel just above it) are accepted there.
   { step: 'overlay', token: '--layer-navigation', carriers: ['sidebarRaised', 'panelOverlay', 'panelPeek', 'panelLayer'], offsets: ['--layer-frame-edge', '--layer-frame-panel-peek'] },
-  // A floating Panel and the full-screen AI chat: right on this step on their own, or on the Frame offset inside the Frame.
+  // A floating Panel: right on this step on their own, or on the Frame offset inside the Frame.
   { step: 'dialog', token: '--layer-dialog', carriers: ['panelOverlay', 'panelPeek', 'panelLayer'], offsets: [] },
-  { step: 'menu', token: '--layer-popup', carriers: ['popup', 'menu', 'listbox'] },
+  { step: 'menu', token: '--layer-popup', carriers: ['popup', 'menu', 'listbox', 'tooltip'] },
   { step: 'Blanket', token: '--layer-blanket', carriers: ['blanket'] },
-  { step: 'Modal', token: '--layer-modal', carriers: ['modal'] },
   { step: 'Flag', token: '--layer-flag', carriers: ['flagContainer'] },
-  { step: 'Tooltip', token: '--layer-tooltip', carriers: ['tooltip'] },
 ];
 
 /**
@@ -115,7 +114,7 @@ export const LAYER_LADDER = [
  * in-place stand-in Blanket, the Popup surfaces and the floating Cards. A box
  * inside one of these may cast a shadow.
  */
-export const OVERLAY_PARTS = [...new Set([...LAYER_LADDER.flatMap((s) => s.carriers), 'blanketInline', 'popup', 'menu', 'listbox', 'cardRaised', 'cardDragging'])];
+export const OVERLAY_PARTS = [...new Set([...LAYER_LADDER.flatMap((s) => s.carriers), 'modal', 'blanketInline', 'popup', 'menu', 'listbox', 'cardRaised', 'cardDragging'])];
 
 /**
  * The static containers whose blocks align by their boxes: the Card's inner

@@ -7,7 +7,7 @@ import {
     ScrollArea, ScrollAreaContent, ScrollAreaViewport, createScrollAreaController,
 } from '@ui-sdk/react/scroll-area';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { getOverlayPortalRoot, pageLayerProps, useSurfaceLayer } from '@/lib/overlay';
+import { getOverlayPortalRoot, useSurfaceLayer } from '@/lib/overlay';
 import {
     AiIcon,
     AiMessage,
@@ -259,7 +259,7 @@ const ChatLayer = ({ open, onClose, presentation }) => {
     return (
         <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }} modal={fullscreen} container={fullscreen ? getOverlayPortalRoot() : undefined}>
             <DialogContent
-                {...(fullscreen ? pageLayerProps('--layer-dialog') : { inline: true })}
+                inline={!fullscreen}
                 ref={setNode}
                 className={fullscreen ? 'plus-ai-chat__fullscreen' : 'plus-ai-chat__floating'}
                 aria-label={title}

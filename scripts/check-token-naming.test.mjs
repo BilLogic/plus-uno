@@ -172,7 +172,7 @@ test('naming rule: collection prefixes, no doubled prefixes, camelCase kebab-cas
   assert.equal(expectedToken('typography', 'Tracking/tight'), '--type-tracking-tight');
   assert.equal(expectedToken('spacing / semantics', 'Pad/x-md'), '--pad-x-md');
   assert.equal(expectedToken('spacing / components', 'Dropdown menu/max-width'), '--dropdown-menu-max-width');
-  assert.equal(expectedToken('layers', 'Layer/modal'), '--layer-modal');
+  assert.equal(expectedToken('layers', 'Layer/blanket'), '--layer-blanket');
 
   // 1. Don't double a prefix the path already carries
   assert.equal(expectedToken('typography', 'Type size/100'), '--type-size-100');

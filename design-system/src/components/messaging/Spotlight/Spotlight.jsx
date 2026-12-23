@@ -105,7 +105,6 @@ export const Spotlight = ({
         anchor,
         sideOffset: 8,
         dismissible,
-        layer: '--layer-spotlight',
         open,
         onOpenChange: (next, details) => { if (!next) onOpenChange?.(false, details); },
     });

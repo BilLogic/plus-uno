@@ -66,7 +66,7 @@ const FlagIdContext = createContext(null);
  * and swipe for all of them. The caller draws the Flags and holds which are open, so each Flag
  * draws its own toast in place and the region never leaves one out.
  */
-const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, children, ...props }) => {
+const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, overPage = false, children, ...props }) => {
     const [toaster] = useState(() => createToaster());
     const [side, align] = position.split('-');
     const region = usePrimitive(toastRegion, {
@@ -80,11 +80,10 @@ const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, child
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the handle changes with every option, its instance never does
     const context = useMemo(() => ({ region, toaster }), [region.instance, toaster]);
-    // ui-sdk lifts its region into the browser's top layer as a popover as it mounts. A FlagGroup
-    // keeps the place its `containerPosition` and the layer scale give it. Stopping the popover from
-    // opening is not enough: the browser hides a closed one.
+    // ui-sdk lifts its region into the browser's top layer, above every Modal. A Flag on its own and a group
+    // held to a parent stay in the page. Stopping the popover from opening is not enough: the browser hides a closed one.
     const regionRef = useRef(null);
-    useLayoutEffect(() => { regionRef.current?.removeAttribute('popover'); }, []);
+    useLayoutEffect(() => { if (!overPage) regionRef.current?.removeAttribute('popover'); }, [overPage]);
     const list = usePart(region, 'list', {}, { className: 'plus-flag-list', children }, 'ol');
     const element = usePart(region, 'region', {}, {
         ...mergeProps({ ref: regionRef }, props),
@@ -585,6 +584,7 @@ export const FlagGroup = ({
                     label={label}
                     // In the page's flow it is part of the page; over the page it is a landmark.
                     role={containerPosition === 'static' ? 'group' : undefined}
+                    overPage={containerPosition === 'fixed'}
                     data-position={position}
                     data-container-position={containerPosition}
                     className={`plus-flag-container ${className}`}
@@ -600,7 +600,7 @@ export const FlagGroup = ({
 FlagGroup.propTypes = {
     /** Where the stack sits: `top-end` (default), `top-start`, `top-center`, `middle-*` or `bottom-*`. */
     position: PropTypes.string,
-    /** `fixed` (default) holds the stack to the screen; `absolute` or `static` to a parent. */
+    /** `fixed` (default) holds the stack to the screen, above everything open; `absolute` or `static` to a parent. */
     containerPosition: PropTypes.string,
     /** Hold reduced motion on or off for every flag inside. Unset, flags follow the person's setting. */
     reducedMotion: PropTypes.bool,

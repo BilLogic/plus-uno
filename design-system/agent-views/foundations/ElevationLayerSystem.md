@@ -49,12 +49,13 @@ Floats while the page stays usable: the floating Sidebar and Panel, Popup types,
 
 - **Overlay pair,** no border. The floating Sidebar and Panel wear the overlay material instead of the solid fill: translucent, no blur, with a 1px material edge, and solid under reduced transparency and increased contrast.
 - **Dark mode:** steps lighter.
-- **Dialog step:** a floating Panel and the full-screen AI chat sit on `--layer-dialog` (300), between navigation and Popup.
+- **Dialog step:** a floating Panel sits on `--layer-dialog` (300), above navigation.
+- **Top layer:** Popup types, Flags and Spotlights open in the browser's top layer, above everything in the page. No card or table clips them.
 - **Frame offsets:** inside the Frame, the hover strips sit one below navigation and a peeking or overlay Panel three above it. They are small offsets within the navigation step, not steps of their own.
 
 #### Stacking
 
-`--layer-navigation` · `--layer-dialog` · `--layer-popup` · `--layer-flag` · `--layer-spotlight`
+`--layer-navigation` · `--layer-dialog` · the browser's top layer
 
 ### Layer 4 · Blocking overlay
 
@@ -64,18 +65,19 @@ The Modal, and nothing else.
 
 - **Always on the Blanket;** nothing else dims the page.
 - **Wears the overlay material** over the Blanket, with a 1px material edge, and keeps the blocking shadow.
-- **One at a time;** a Flag may sit above it.
+- **One at a time;** a Flag always sits above it.
 - **A confirm Modal may open over a Panel or a Popup,** with its own Blanket.
 - **Popups and Tooltips open over a Modal.**
-- **`--layer-*` tokens are set in code.** The `layers` collection in Figma records the same numbers. Components name the token, never a number.
+- **The last one opened is on top,** and Escape closes that one first.
+- **`--layer-*` tokens are for what stays in the page,** and are set in code. The `layers` collection in Figma records the same numbers. Components name the token, never a number.
 
 #### Stacking
 
-`--layer-blanket` · `--layer-modal`
+The browser's top layer. A Modal placed inside part of the page stays there, on `--layer-blanket`, under any popup.
 
 ### Not a layer
 
-A **Tooltip** labels a control: no shadow, `--layer-tooltip`.
+A **Tooltip** labels a control: no shadow, in the browser's top layer.
 
 ## Within the page
 

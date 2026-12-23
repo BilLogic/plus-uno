@@ -270,7 +270,7 @@ FieldBox is an input's box (leading and trailing slots, density, radius); FieldF
 _Avoid_: "input wrapper", "form group"
 
 **Overlay module**:
-The shared layer code for everything that floats: the portal, the z-index scale and the stacking rules.
+The shared layer code for everything that floats: the portal and the rules PLUS adds to ui-sdk's top layer, such as one Modal at a time.
 _Avoid_: "overlay" for the **Blanket**
 
 **State mixin**:

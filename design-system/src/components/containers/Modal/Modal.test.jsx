@@ -353,13 +353,14 @@ describe('Modal on ui-sdk Dialog', () => {
         await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     });
 
-    it('never opens the viewport as a popover', async () => {
+    it('opens its Blanket as a popover, and nothing stops it going into the top layer', async () => {
         const { dialog } = await openFromTrigger();
         const blanket = dialog.closest('.plus-modal-blanket');
+        expect(blanket).toHaveAttribute('popover', 'manual');
         const event = new Event('beforetoggle', { cancelable: true });
         event.newState = 'open';
         blanket.dispatchEvent(event);
-        expect(event.defaultPrevented).toBe(true);
+        expect(event.defaultPrevented).toBe(false);
     });
 
     it('gives focus back to the trigger when an open Modal is unmounted', async () => {

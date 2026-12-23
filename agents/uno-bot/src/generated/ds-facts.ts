@@ -556,9 +556,9 @@ export const DS_FACTS: BakedDsFacts = {
 ["--join-row-width","component",0,"520px","Width of the Home page join row: the Join button with its session Select beside it."],
 ["--label-eyebrow","semantic",1,"var(--type-weight-medium) var(--type-size-075) / var(--type-line-height-100) var(--type-family-heading)",null],["--label-eyebrow-tracking","semantic",1,"var(--type-tracking-wide)",null],
 ["--label-height-md","semantic",2,"var(--height-125)","Height of a default label row, such as a tag."],["--label-height-sm","semantic",2,"var(--height-100)","Height of a compact label row, such as a small tag."],["--label-max-width","semantic",2,"var(--width-1000)","Widest a single-line label may grow before it truncates."],
-["--layer-blanket","semantic",8,"500","Stacking order of the Blanket behind a Modal."],["--layer-card","semantic",8,"100","Stacking order of a card raised above page content, such as a sticky table part."],["--layer-dialog","semantic",8,"300","Stacking order of a non-modal dialog over the page, below popups."],["--layer-flag","semantic",8,"600","Stacking order of a Flag, above any Modal."],
+["--layer-blanket","semantic",8,"500","Stacking order of a Modal placed inside part of the page."],["--layer-card","semantic",8,"100","Stacking order of a card raised above page content, such as a sticky table part."],["--layer-dialog","semantic",8,"300","Stacking order of a non-modal dialog over the page, below popups."],["--layer-flag","semantic",8,"600","Stacking order of a Flag group placed inside part of the page."],
 ["--layer-frame-docked-edge","component",3,"1",null],["--layer-frame-edge","component",3,"calc(var(--layer-navigation) - 1)",null],["--layer-frame-panel-peek","component",3,"calc(var(--layer-navigation) + 3)",null],["--layer-frame-sidebar","component",3,"var(--layer-navigation)",null],["--layer-frame-splitter","component",3,"1",null],
-["--layer-modal","semantic",8,"510","Stacking order of a Modal, above its Blanket."],["--layer-navigation","semantic",8,"200","Stacking order of the Frame's Sidebar and Panel."],["--layer-popup","semantic",8,"400","Stacking order of a Popup, DropdownMenu or listbox."],["--layer-spotlight","semantic",8,"700","Stacking order of a Spotlight, above Flags."],["--layer-tooltip","semantic",8,"800","Stacking order of a Tooltip, above everything else."],
+["--layer-navigation","semantic",8,"200","Stacking order of the Frame's Sidebar and Panel."],["--layer-popup","semantic",8,"400","Stacking order of a popup held inside a container, and of a chart tooltip."],
 ["--listbox-max-height","component",0,"300px","Tallest a Select or Cascader listbox may grow before it scrolls."],["--listbox-max-width","component",0,"320px","Widest a Select or Cascader listbox may grow."],["--listbox-min-height","component",0,"140px","Shortest a Select or Cascader listbox may be."],["--menu-group-min-width","component",0,"var(--size-1400)","Minimum width of a menu group."],
 ["--metric-lg","semantic",1,"var(--type-weight-regular) var(--type-size-175) / var(--type-line-height-200) var(--type-family-heading)",null],["--metric-lg-tracking","semantic",1,"var(--type-tracking-tighter)",null],["--metric-md","semantic",1,"var(--type-weight-regular) var(--type-size-150) / var(--type-line-height-175) var(--type-family-heading)",null],["--metric-md-tracking","semantic",1,"var(--type-tracking-tighter)",null],["--metric-sm","semantic",1,"var(--type-weight-regular) var(--type-size-100) / var(--type-line-height-125) var(--type-family-heading)",null],["--metric-sm-tracking","semantic",1,"var(--type-tracking-snug)",null],
 ["--modal-body-min-height","component",0,"var(--height-500)","Minimum height of a Modal's body, so a short body does not collapse the dialog."],
@@ -777,9 +777,6 @@ export const DS_FACTS: BakedDsFacts = {
 ["--layout-z-index-dialog","--layer-dialog"],
 ["--layout-z-index-popup","--layer-popup"],
 ["--layout-z-index-scrim","--layer-blanket"],
-["--layout-z-index-modal","--layer-modal"],
-["--layout-z-index-flag","--layer-flag"],
-["--layout-z-index-spotlight","--layer-spotlight"],
-["--layout-z-index-tooltip","--layer-tooltip"]
+["--layout-z-index-flag","--layer-flag"]
 ]
 };
