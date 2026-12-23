@@ -11,7 +11,6 @@ import {
 } from '@/components';
 
 import StudentQuestionsSection, {
-    AVATAR_COLORS,
     blank,
     engagementLine,
     goalsSummary,
@@ -39,7 +38,6 @@ import {
 const TITLE = 'How did each student do?';
 
 export {
-    AVATAR_COLORS,
     blank,
     engagementLine,
     goalsSummary,
@@ -208,7 +206,7 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
             onPointerDownCapture={() => { lastKey.current = null; }}
         >
             <Accordion label={students.length > 1 ? TITLE : undefined} value={open ?? []} onValueChange={(key) => setOpen(key)}>
-                {students.map((student, index) => {
+                {students.map((student) => {
                     const id = student.id;
                     const left = questionsLeft(answers, id);
                     const progress = answers.progress?.[id];
@@ -244,7 +242,6 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
                         <StudentQuestionsSection
                             key={id}
                             student={student}
-                            index={index}
                             open={isOpen}
                             isComplete={left === 0}
                             recorded={recorded}
@@ -308,7 +305,7 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
 
     return (
         <Accordion label={students.length > 1 ? TITLE : undefined} multiple value={open} onValueChange={setOpen}>
-            {students.map((student, index) => {
+            {students.map((student) => {
                 const id = student.id;
                 const recorded = attendance[id] ?? student;
                 const note = answers.notes?.[id] ?? student.note?.text ?? '';
@@ -323,7 +320,6 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
                     <StudentQuestionsSection
                         key={id}
                         student={student}
-                        index={index}
                         open={open.includes(id)}
                         isComplete={questionsLeft(answers, id) === 0}
                         recorded={recorded}
