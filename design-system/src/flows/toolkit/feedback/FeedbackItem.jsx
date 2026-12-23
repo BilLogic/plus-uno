@@ -62,14 +62,14 @@ Meter.propTypes = {
 };
 
 /** The closed row: the sentence, then the meter, the Example tag, who wrote it, the approval and the rating given. */
-const ItemRow = ({ item, supervisor, supervisorId, ratedAs }) => (
+const ItemRow = ({ item, supervisor, ratedAs }) => (
     <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--inline-md)', font: 'var(--body-default)', letterSpacing: 'var(--body-default-tracking)', color: 'var(--ds-text)' }}>
         <span data-testid="feedback-item-text" style={{ flex: '1 1 0', minInlineSize: '40%' }}>{item.text}</span>
         {item.meter && <Meter meter={item.meter} kind={item.kind} />}
         {item.isExample && <Tag>Example</Tag>}
         {item.source === 'ai'
             ? <Tag type="agent">AI</Tag>
-            : <Tag type="person" colorFrom={supervisorId}>{supervisor}</Tag>}
+            : <Tag type="person">{supervisor}</Tag>}
         {item.approvedBy && !item.isExample && (
             <Icon name="user-check" color="success" label={`Approved by ${item.approvedBy}`} />
         )}
@@ -80,7 +80,6 @@ const ItemRow = ({ item, supervisor, supervisorId, ratedAs }) => (
 ItemRow.propTypes = {
     item: PropTypes.object.isRequired,
     supervisor: PropTypes.string.isRequired,
-    supervisorId: PropTypes.string,
     ratedAs: PropTypes.string,
 };
 
@@ -93,7 +92,7 @@ export const REPLY_MISSING = 'Enter a reply';
  * and moves focus into it. Opening the field focuses it; Send reply and
  * Cancel hand focus back to Reply, and the reply sent is announced.
  */
-const Thread = ({ item, supervisor, supervisorId, tutorName, onReply }) => {
+const Thread = ({ item, supervisor, tutorName, onReply }) => {
     const [replies, setReplies] = useState([]);
     const [isReplying, setReplying] = useState(false);
     const [draft, setDraft] = useState('');
@@ -143,7 +142,7 @@ const Thread = ({ item, supervisor, supervisorId, tutorName, onReply }) => {
             {notes.map((note, index) => (
                 <Comment
                     key={note.id}
-                    avatar={<Avatar name={note.author} colorFrom={note.author === supervisor ? supervisorId : undefined} size={24} />}
+                    avatar={<Avatar name={note.author} size={24} />}
                     author={note.author}
                     time={note.time}
                     content={note.text}
@@ -180,7 +179,6 @@ const Thread = ({ item, supervisor, supervisorId, tutorName, onReply }) => {
 Thread.propTypes = {
     item: PropTypes.object.isRequired,
     supervisor: PropTypes.string.isRequired,
-    supervisorId: PropTypes.string,
     tutorName: PropTypes.string.isRequired,
     onReply: PropTypes.func.isRequired,
 };
@@ -204,7 +202,6 @@ const excerptTitle = ({ title, time }) => [title, time].filter(Boolean).join(' Â
 const FeedbackItem = ({
     item,
     supervisor = 'Sam R.',
-    supervisorId,
     tutorName = 'Jordan Diaz',
     open: openProp,
     defaultOpen = false,
@@ -251,13 +248,13 @@ const FeedbackItem = ({
                 <Accordion.Item
                     value={item.id}
                     elemBefore={<Icon name={kindIcon.name} color={kindIcon.color} />}
-                    header={<ItemRow item={item} supervisor={supervisor} supervisorId={supervisorId} ratedAs={ratedAs} />}
+                    header={<ItemRow item={item} supervisor={supervisor} ratedAs={ratedAs} />}
                 >
                     <div style={stack('--stack-xl')}>
                         <p data-testid="feedback-item-why" className="body-default" style={subtle}>{item.why}</p>
                         {item.excerpt && <EvidenceBlock title={excerptTitle(item.excerpt)} lines={item.excerpt.lines} />}
                         {item.source === 'supervisor' && (
-                            <Thread item={item} supervisor={supervisor} supervisorId={supervisorId} tutorName={tutorName} onReply={onReply} />
+                            <Thread item={item} supervisor={supervisor} tutorName={tutorName} onReply={onReply} />
                         )}
                         {canRate && <FeedbackRating onFeedback={rate} />}
                         {item.learnMore?.length > 0 && (
@@ -299,8 +296,6 @@ FeedbackItem.propTypes = {
     }).isRequired,
     /** The supervisor's name, as their source tag and the reply field say it. */
     supervisor: PropTypes.string,
-    /** The supervisor's id, so they have one color however their name is written. */
-    supervisorId: PropTypes.string,
     /** The tutor's name on a reply they send. */
     tutorName: PropTypes.string,
     /** Whether the item is open, when the page owns it. */

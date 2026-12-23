@@ -338,8 +338,8 @@ const gapsOf = (tag) => {
 
 /**
  * The four types. A person, an agent or a team carries a 16 avatar in place of
- * the swatch, in the shape and color it has everywhere: round for a person, in a color of
- * their own (and the whole tag is round), square and purple for an agent, square and
+ * the swatch, in the shape and color its type has everywhere: round and blue for a
+ * person (and the whole tag is round), square and purple for an agent, square and
  * teal for a team. With no `avatar`, one letter stands in, or the agent's robot.
  */
 export const Types = () => (
@@ -426,7 +426,7 @@ export const TypesMatchAvatar = () => (
                 <Tag type={type} isLoading data-testid={`${type}-saving`}>Rosa Chen</Tag>
                 <Tag type={type} disabled data-testid={`${type}-disabled`}>Rosa Chen</Tag>
                 <Tag type={type} avatar={<Icon name={AVATAR_TYPE_LOOKS[type].icon} />} data-testid={`${type}-icon`}>Rosa Chen</Tag>
-                <Tag type={type} maxWidth={80} colorFrom="Rosa Chen" data-testid={`${type}-long`}>Rosa Chen-Montgomery</Tag>
+                <Tag type={type} maxWidth={80} data-testid={`${type}-long`}>Rosa Chen-Montgomery</Tag>
             </div>
         ))}
     </div>
@@ -472,47 +472,6 @@ TypesMatchAvatar.play = async ({ canvasElement }) => {
         await expect(avatarOf(canvas.getByTestId(`${type}-rest`)).textContent).toBe(type === 'agent' ? '' : 'R');
     }
     await expect(avatarOf(canvas.getByTestId('agent-rest')).querySelector('.fa-robot'), 'an agent is a robot').not.toBeNull();
-};
-
-/** Four people, one in each color people have, beside the Avatar of the same person. */
-const PEOPLE = { blue: 'Ana Silva', green: 'Rosa Chen', yellow: 'Jane Park', magenta: 'Ava Reyes' };
-
-export const PeopleColors = () => (
-    <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
-        {Object.entries(PEOPLE).map(([color, name]) => (
-            <div key={name} style={row}>
-                <Avatar size={24} name={name} data-testid={`${color}-avatar`} />
-                <Tag type="person" data-testid={`${color}-rest`}>{name}</Tag>
-                <Tag type="person" isSelected={false} data-testid={`${color}-selectable`}>{name}</Tag>
-                <Tag type="person" isSelected data-testid={`${color}-selected`}>{name}</Tag>
-                <Tag type="person" disabled data-testid={`${color}-disabled`}>{name}</Tag>
-                <Tag type="person" colorFrom={name} data-testid={`${color}-short`}>{name.split(' ')[0]}</Tag>
-            </div>
-        ))}
-    </div>
-);
-
-/** A person has one color in a tag and in an Avatar, at rest, hovered and selected, and the letter on it reads at 4.5:1. A disabled one is gray. */
-PeopleColors.play = async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await inEveryColorMode(async (mode) => {
-        const fillOf = (id) => getComputedStyle(avatarOf(canvas.getByTestId(id))).backgroundColor;
-        for (const color of Object.keys(PEOPLE)) {
-            const own = tokenColor(canvasElement, `--ds-background-accent-${color}-subtler`);
-            await expect(getComputedStyle(canvas.getByTestId(`${color}-avatar`)).backgroundColor, `${mode} ${color} Avatar`).toBe(own);
-            for (const id of ['rest', 'selectable', 'selected', 'short']) {
-                await expect(fillOf(`${color}-${id}`), `${mode} ${color} ${id}`).toBe(own);
-                const letter = getComputedStyle(avatarOf(canvas.getByTestId(`${color}-${id}`)).firstElementChild).color;
-                await expect(contrastRatio(letter, own), `${mode} ${color} ${id} reads`).toBeGreaterThanOrEqual(4.5);
-            }
-            const selectable = canvas.getByTestId(`${color}-selectable`);
-            await expect(whileForced(selectable, ':hover', 'backgroundColor', avatarOf(selectable)), `${mode} ${color} hovered`).toBe(own);
-            await expect(getComputedStyle(avatarOf(canvas.getByTestId(`${color}-disabled`)).firstElementChild).color, `${mode} ${color} disabled letter`)
-                .toBe(tokenColor(canvasElement, '--ds-text-disabled'));
-            await expect(fillOf(`${color}-disabled`), `${mode} ${color} disabled is gray`).toBe(fillOf('blue-disabled'));
-        }
-        await expect(fillOf('green-disabled'), `${mode} disabled has no one's color`).not.toBe(tokenColor(canvasElement, '--ds-background-accent-green-subtler'));
-    });
 };
 
 /**
@@ -795,7 +754,7 @@ export const AvatarEdgeCases = {
 };
 
 /**
- * The avatar's fill. A color set on a person or a team wins over their own, a
+ * The avatar's fill. A color set on a person or a team wins over the type's own, a
  * tag with none takes the type's, and a disabled tag's photo stays whole: the
  * image covers the box at full opacity and in full color.
  */

@@ -46,7 +46,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Avatar](Avatar/index.md) | 12 | ✅ | ✅ | ✅ |
+| [Avatar](Avatar/index.md) | 11 | ✅ | ✅ | ✅ |
 | [AvatarGroup](AvatarGroup/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Icon](Icon/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Illustration](Illustration/index.md) | 5 | ✅ | ✅ | ✅ |

@@ -74,9 +74,7 @@ category.
 
 <ComponentExample of={TagStories.SwatchRefusesRawColor} title="Swatch takes a token" description={<><code>swatchBefore</code> refuses a raw CSS color, with a warning in development, and keeps the tag's own color.</>} />
 
-<ComponentExample of={TagStories.Types} title="Person, agent and team" description="A person, an agent or a team leads with a 16 avatar, in the shape and color it has in Avatar: a person is round, in a color of their own; an agent is square and purple with a robot; a team is square and teal." />
-
-<ComponentExample of={TagStories.PeopleColors} title="People" description={<>A person has the same color in a tag and in <code>Avatar</code>, worked out from the label. When the label is not their full name, give both the same <code>colorFrom</code>.</>} />
+<ComponentExample of={TagStories.Types} title="Person, agent and team" description="A person, an agent or a team leads with a 16 avatar, in the shape and color its type has in Avatar: round and blue, square and purple with a robot, square and teal." />
 
 <ComponentExample of={TagStories.TypesMatchAvatar} title="The same look as Avatar" description="Each type beside its Avatar, then selectable, selected, removable, saving, disabled, with an icon and with a long name. The avatar has an even 1 around it in all of them." />
 
@@ -239,7 +237,7 @@ category from a workflow state without reading the words.
 <tr><td>Padding, gap, corner</td><td><code>--pad-x-xs</code>, <code>--stack-sm</code>, <code>--radius-md</code>; a person tag is <code>--radius-full</code>.</td></tr>
 <tr><td>Icon</td><td><code>--icon-sm</code> in <code>--ds-icon-accent-blue</code>, and the same step for each hue; <code>--ds-icon-disabled</code> when disabled.</td></tr>
 <tr><td>Padding with an icon</td><td><code>--tag-pad-x-end-compact</code> before its square, 3 to the words, and <code>--tag-pad-x-end</code> after them.</td></tr>
-<tr><td>Avatar</td><td>Blue, green, yellow or magenta for a person, purple for an agent, teal for a team: <code>--ds-background-accent-blue-subtler</code> with <code>--ds-text-accent-blue</code>, and the same pair for the others. Its corner is the tag's less the border and the 1 around it.</td></tr>
+<tr><td>Avatar</td><td>Blue, purple or teal: <code>--ds-background-accent-blue-subtler</code> with <code>--ds-text-accent-blue</code>, and the same pair for the other two. Its corner is the tag's less the border and the 1 around it.</td></tr>
 <tr><td>Padding with an avatar</td><td>1 before it; <code>--tag-pad-x-end</code> after the words, or <code>--pad-x-sm</code> on a round tag.</td></tr>
 </tbody>
 </DocsTable>
@@ -327,7 +325,7 @@ Person, agent and team tell people who something belongs to; topics stay plain.
 />
 
 `avatar` takes an image source or a node. Leave it out and
-one letter stands in, or a robot for an agent, as they do while an image loads or if it fails, without moving the tag. Leave `color` out too: a person, an agent and a team each have their own, and a color set by hand wins over it. On a plain tag it is ignored with a
+one letter stands in, or a robot for an agent, as they do while an image loads or if it fails, without moving the tag. Leave `color` out too. Color shows whether it's a person, an agent or a team, never which person. A color set by hand wins over the type's. On a plain tag it is ignored with a
 warning.
 
 ### Lift a tag onto an image with `isElevated`.

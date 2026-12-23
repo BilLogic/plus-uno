@@ -1453,7 +1453,7 @@
       "import": "import { Avatar } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Avatar/Avatar.jsx",
-      "summary": "The profile picture of a person, an agent or a team, or their initials or an icon, round for a person in a color of their own, square and purple for an agent, square and teal for a team. The picture shows once it loads; until then the initials do, then the icon.",
+      "summary": "The profile picture of a person, an agent or a team, or their initials or an icon, in the one shape and color their type has. The picture shows once it loads; until then the initials do, then the icon.",
       "props": [
         {
           "name": "src",
@@ -1501,7 +1501,7 @@
             "agent",
             "team"
           ],
-          "description": "Who it stands for. Sets the shape and color together: a `person` is round, in a color worked out from who they are; an `agent` is square and purple; a `team` is square and teal.",
+          "description": "Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal.",
           "deprecated": null
         },
         {
@@ -1533,15 +1533,6 @@
           "deprecated": null
         },
         {
-          "name": "colorFrom",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Who a person's color is worked out from, when `name` is missing or not enough: a stable id, else their full name. Give the same one on every screen. Defaults to `name`. Never shown or read aloud.",
-          "deprecated": null
-        },
-        {
           "name": "color",
           "type": "enum",
           "required": false,
@@ -1555,7 +1546,7 @@
             "yellow",
             "teal"
           ],
-          "description": "Overrides the type's or the person's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team.",
+          "description": "Overrides the type's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team.",
           "deprecated": null
         },
         {
@@ -1596,7 +1587,6 @@
         "Sizes",
         "DefaultSize",
         "Types",
-        "People",
         "TypeSetByHand",
         "Shapes",
         "Fallbacks",
@@ -5143,16 +5133,6 @@
           "deprecated": null
         },
         {
-          "name": "colorFrom",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Person tags only: who the color is worked out from, when the label is not enough: a stable id, else their full name. Give the same one to their `Avatar`. Defaults to the label.",
-          "deprecated": null,
-          "from": "Tag"
-        },
-        {
           "name": "type",
           "type": "enum",
           "required": false,
@@ -5163,7 +5143,7 @@
             "agent",
             "team"
           ],
-          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round, in a color of their own), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar.",
+          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar.",
           "deprecated": null,
           "from": "Tag"
         },
@@ -21051,16 +21031,7 @@
             "lime",
             "brown"
           ],
-          "description": "A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, a person's comes from who they are, an agent's is purple and a team's is teal.",
-          "deprecated": null
-        },
-        {
-          "name": "colorFrom",
-          "type": "string",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Person tags only: who the color is worked out from, when the label is not enough: a stable id, else their full name. Give the same one to their `Avatar`. Defaults to the label.",
+          "description": "A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team.",
           "deprecated": null
         },
         {
@@ -21074,7 +21045,7 @@
             "agent",
             "team"
           ],
-          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round, in a color of their own), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar.",
+          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar.",
           "deprecated": null
         },
         {
@@ -21277,7 +21248,6 @@
         "Behaviors",
         "Types",
         "TypesMatchAvatar",
-        "PeopleColors",
         "AvatarFallback",
         "TypeBehaviors",
         "PersonFocusRing",

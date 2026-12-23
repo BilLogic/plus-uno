@@ -3,7 +3,6 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { colorOfPerson } from '../../../lib/avatarTypes';
 import { PEAK_ROSTER, PRE_SESSION_ROSTER, WORKING_RECORDED } from '../fixtures.js';
 import { TUTOR_STUDENTS } from '../students/fixtures.js';
 import StudentTable from './StudentTable.jsx';
@@ -186,13 +185,10 @@ describe('Flows › Toolkit › Session view › Student rows', () => {
         });
     });
 
-    it('draws every student round, in the color their name has everywhere', () => {
+    it('draws every student round and blue, as a person is everywhere', () => {
         const { container } = render(<Host />);
         const avatars = [...container.querySelectorAll('tbody .plus-avatar')];
         expect(avatars).toHaveLength(5);
-        avatars.forEach((avatar) => {
-            const { name } = PEAK_ROSTER.find((s) => avatar.closest('tr').textContent.includes(s.name));
-            expect(avatar, name).toHaveClass('plus-avatar--circle', `plus-avatar--${colorOfPerson(name)}`);
-        });
+        avatars.forEach((avatar) => expect(avatar).toHaveClass('plus-avatar--circle', 'plus-avatar--blue'));
     });
 });
