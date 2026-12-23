@@ -145,7 +145,7 @@ Navigation icons are always outlined: a selected row shows a fill, not a filled 
 
 - For AI actions such as generate or summarize or rewrite, use `AiIcon`.
 - For an action shown as an icon alone, use `IconButton`.
-- For a mark bigger than 16, or a framed mark, logo or thumbnail, use `Tile`.
+- For a mark bigger than 16 or a framed logo or thumbnail, use `Tile`.
 - For a typed record glyph such as a task or bug, use `Object`.
 
 </div>
@@ -212,6 +212,22 @@ Without `label` the icon is hidden from assistive technology, so the words besid
 
 <div className="sb-ds-doc-section">
 
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Write <code>label</code> as what the icon means here: "Approved".</td><td>The name of the glyph: "Circle check".</td></tr>
+<tr><td>Leave <code>label</code> out when the words beside the icon already say it.</td><td>A <code>label</code> that repeats the words beside it, so they are read twice.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Accessibility
 
 - **Labeled or hidden.** With `label` the icon is `role="img"` named by it. Without, it is `aria-hidden`.
@@ -223,7 +239,7 @@ Without `label` the icon is hidden from assistive technology, so the words besid
 
 ## Related
 
-- A glyph for an AI action? See also [AI Icon](?path=/docs/ai-ui-components-icon--docs).
+- [AI Icon](?path=/docs/ai-ui-components-icon--docs): use when the glyph marks an AI action.
 - <a href="?path=/docs/foundations-visual-iconography--docs">Iconography</a>: use when choosing which glyph, style or size step fits a surface.
 - `IconButton`: use when an icon is an interactive trigger with no visible text label.
 

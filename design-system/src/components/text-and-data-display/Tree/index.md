@@ -32,8 +32,8 @@ Tree reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- To pick from nested options in a form, use `TreeSelect`.
-- When each item has columns of data, use `TreeTable`.
+- For picking from nested options in a form, use `TreeSelect`.
+- For items that each have columns of data, use `TreeTable`.
 - For expandable sections of content, use `Accordion`.
 - For one path chosen one column per level, use `Cascader`.
 
@@ -71,14 +71,13 @@ Mark an unloaded branch with an empty `children` array, then update `items` insi
 - **One Tab stop.** Tab enters the active row and leaves the tree on the next Tab.
 - **Full tree keyboard navigation.** Up and Down move through visible rows; Home and End jump to the first and last visible rows; Right opens a closed branch or moves into its first child; Left closes an open branch or moves to its parent; Enter activates or selects the row; Space checks the row when `checkable`, and otherwise selects it or clears it when it is already selected; typing letters jumps to a matching label; asterisk opens all sibling branches at the current level.
 - **Screen reader output.** Each row exposes its level, position, set size, expanded state, and any message under it. Expanding, collapsing, loading, and load failures are announced automatically, including telling the user to press Right Arrow to retry a failed load.
-- **Agents.** The tree exposes its label, value, expanded keys, checked keys, and flat item metadata (parent, whether it has items, disabled state, loading keys, and failed keys) to agents.
 
 ## Related
 
 - `TreeSelect`: use when picking nested options inside a form field.
 - `TreeTable`: use when nested rows carry tabular columns.
-- `Accordion`: use for stacked sections of content.
-- `Cascader`: use for choosing one hierarchical path across columns.
+- `Accordion`: use when stacking sections of content.
+- `Cascader`: use when choosing one hierarchical path across columns.
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `TreeTable` · `Waterfall`
 

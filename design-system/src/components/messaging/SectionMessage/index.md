@@ -88,7 +88,7 @@ Don't: A blocking error that can be dismissed.
 
 ### Replace the SectionMessage icon through `icon`, not the children. {#replace-the-sectionmessage-icon-through-icon-not-the-children}
 
-A Font Awesome Free solid name or a node replaces the default; `false` removes
+A Font Awesome Free name or a node replaces the default; `false` removes
 it. An icon in the children adds a second one, in the text.
 
 Do: icon replaces the default icon.
@@ -122,8 +122,7 @@ a message back when it genuinely changes, remount it with a new `key`.
   to a screen reader. The icon differs in shape per style, so danger and
   warning do not rely on color alone to look different.
 - **Links keep the text color.** A link in the body is told from the text by
-  its underline alone.
-- **Agents.** Reads `label`, `appearance`, `choices`, and `dismissible`, clicks an action by label via `choose(text)`, and dismisses dismissible messages via `dismiss`.
+  its underline and medium weight.
 
 ## Related
 

@@ -51,7 +51,7 @@ Content picks the minimum width. Choose the narrowest card that holds the conten
 
 ### Cards in a row
 
-In a row, place the most cards that keep each card at its minimum width. Each row is the content width of its mode, with the `--grid-gutter` between cards. That gutter equals `--card-pad`; a row where the two differ is a finding. The count switches between viewport widths of 1224 and 1256 with the sidebar docked.
+In a row, place the most cards that keep each card at its minimum width. Each row is the content width of its mode, with the `--grid-gutter` between cards. That gutter equals `--card-pad`. The count switches between viewport widths of 1224 and 1256 with the sidebar docked.
 
 | Mode | Content width | Min 224 | Min 304 | Min 480 |
 | --- | --- | --- | --- | --- |
@@ -111,7 +111,6 @@ A card's footer actions hug the start, under the content. One action that goes s
 - The hover lift is never the only cue that a card is clickable. Pair it with a visible action or a link in the card.
 - Every card keeps a 1px border (transparent on sunken and raised) so forced colors draw its edge.
 - Text sits on each surface in `--ds-text` and `--ds-text-subtle`, which meet contrast in every color mode.
-- **Agents.** When clickable, reads `label` and activates the card via `open`.
 
 ## Related
 

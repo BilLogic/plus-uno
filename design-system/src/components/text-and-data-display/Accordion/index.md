@@ -45,14 +45,14 @@ Accordion reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### What goes in a body {#what-goes-in-a-body}
+### Put only content people can skip in a body. {#put-only-content-people-can-skip-in-a-body}
 
-1. Allowed: body text, short lists, links, small read-only groups of facts.
-2. Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
-3. Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
-4. A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
-5. A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
-6. Headers say what's inside, at a heading level that fits the page.
+- Allowed: body text, short lists, links, small read-only groups of facts.
+- Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
+- Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
+- A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
+- A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
+- Headers say what's inside, at a heading level that fits the page.
 
 ### Open one section at a time. {#open-one-section-at-a-time}
 
@@ -118,9 +118,9 @@ as a card. On the bare page, keep the default separated look.
   read both in place and in the heading list.
 - **`disabled` keeps the header in the tab order.** It sets
   `aria-disabled="true"` so people can discover the item, and a press never
-  opens it. Say why in text inside or beside the item, never in a tooltip on
-  the header.
-- **Name an accordion for assistive tech and agents.** Pass `aria-label` or
+  opens it, so the reason can't go in its body. Say why in the `summary` or in
+  text beside the item.
+- **Name an accordion for assistive technology.** Pass `aria-label` or
   `aria-labelledby` on `Accordion` when a section heading does not already
   name it.
 - **Focus stays on the header after a toggle.** Opening an item does not move

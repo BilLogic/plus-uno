@@ -62,10 +62,10 @@ Don't: A bare ring with no surrounding context.
 
 ### Match `size` from `PROGRESS_RING_SIZES` to the icon slot it replaces. {#match-size-from-progressringsizes-to-the-icon-slot-it-replaces}
 
-Use `size={24}` where the slot holds a 24 icon, and `size={16}` beside compact
-text or a 16 icon.
+Use the larger of `PROGRESS_RING_SIZES` where the slot holds an `--icon-lg` icon, and
+the smaller beside compact text or an `--icon-md` icon.
 
-Do: A ring sized to match the 24 icon slot.
+Do: A ring the same size as the icon slot.
 Don't: An undersized ring that looks lost beside a larger icon slot.
 
 ### Use `appearance="inverse"` on bold surfaces. {#use-appearance-inverse-on-bold-surfaces}

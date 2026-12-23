@@ -131,6 +131,15 @@ Same group: `Accordion` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` ·
 | Caption | `Heading` size sm; line in `--body-default` and `--ds-text-subtle`; at most `--content-max-width-reading` wide. |
 | Spacing | `--stack-xl` between the stage, the controls and the caption; `--inline-md` between controls. |
 
+## Content guidelines
+
+| Do | Don't |
+| --- | --- |
+| Name the carousel for what it holds, in `aria-label`: "New this month". | "Carousel" or "Slides"; a screen reader already says it is a carousel. |
+| Title each slide in a few words, in sentence case: "Track a goal". | A number in the title; each step is already named "Slide 1 of 3". |
+| Write the description as one short line that adds something. | A description that repeats the title. |
+| Describe a picture in `alt` when it shows more than the title says. | Leaving `alt` out of such a picture; it falls back to the title. |
+
 ## Props
 
 | Prop | Type | Default | Description |

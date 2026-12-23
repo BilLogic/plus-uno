@@ -84,9 +84,9 @@ folds the rest into a `+n`.
 
 ## Shape and color
 
-<ComponentExample of={AvatarStories.Shapes} title="Shapes" description={<>A square takes a quarter of its size as its radius.</>} />
+<ComponentExample of={AvatarStories.Shapes} title="Shapes" description={<>A square takes a quarter of its size as its radius, up to <code>--radius-xxl</code>.</>} />
 
-<ComponentExample of={AvatarStories.Colors} title="Colors" description={<>Colors are categories from the Tag set, never a status.</>} />
+<ComponentExample of={AvatarStories.Colors} title="Colors" description={<>Seven of the Tag colors, as categories and never a status.</>} />
 
 </div>
 
@@ -94,7 +94,7 @@ folds the rest into a `+n`.
 
 ## Presence
 
-<ComponentExample of={AvatarStories.Status} title="Status" description={<>A dot a quarter of the avatar's size, at the bottom right. The status is also said in the avatar's accessible name.</>} />
+<ComponentExample of={AvatarStories.Status} title="Status" description={<>A dot a quarter of the avatar's size and never under 6 px, at the bottom right. The status is also said in the avatar's accessible name.</>} />
 
 </div>
 
@@ -158,8 +158,8 @@ represent people; squares represent teams and agents.
 ## Parts
 
 1. **Face.** The picture once it loads; until then, and if it fails, the initials, then the icon, then a plain person glyph.
-2. **Frame.** A circle for a person; a square for a team or an agent, with a radius of a quarter of its size.
-3. **Presence dot.** Optional, a quarter of the avatar's size at the bottom right, ringed in the surface color.
+2. **Frame.** A circle for a person; a square for a team or an agent, with a radius of a quarter of its size, up to `--radius-xxl`.
+3. **Presence dot.** Optional, a quarter of the avatar's size and never under 6 px, at the bottom right, ringed in the surface color.
 
 ### States
 
@@ -184,7 +184,7 @@ represent people; squares represent teams and agents.
 </thead>
 <tbody>
 <tr><td>Size</td><td><code>--image-xxs</code> to <code>--image-lg</code> for 16 to 40; 96 and 128 are <code>--avatar-size-96</code> and <code>--avatar-size-128</code>.</td></tr>
-<tr><td>Ground and ink</td><td><code>--ds-background-accent-blue-subtler</code> and <code>--ds-text-accent-blue</code> for blue, and the same pair for each other Tag color.</td></tr>
+<tr><td>Ground and ink</td><td><code>--ds-background-accent-blue-subtler</code> and <code>--ds-text-accent-blue</code> for blue, and the same pair for gray, green, purple, magenta, yellow and teal.</td></tr>
 <tr><td>Radius</td><td><code>--radius-full</code> for a circle; a quarter of the size for a square, capped at <code>--radius-xxl</code>.</td></tr>
 <tr><td>Presence dot</td><td><code>--ds-background-success-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, <code>-neutral-bold</code>; ring <code>--ds-surface</code>.</td></tr>
 </tbody>
