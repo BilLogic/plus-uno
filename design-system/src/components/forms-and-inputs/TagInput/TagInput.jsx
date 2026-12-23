@@ -1200,6 +1200,7 @@ const TagInput = ({
             />
             {menuOption && listOpen && (
                 <AnchoredListboxSurface
+                    agentName={`Options for ${textOf(menuOption)}`}
                     open
                     anchorRef={moreRef}
                     align="right"

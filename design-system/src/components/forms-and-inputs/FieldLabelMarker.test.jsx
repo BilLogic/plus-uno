@@ -132,7 +132,7 @@ describe('Form label minority markers', () => {
         expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('aria-required', 'true');
         expect(screen.getByRole('combobox', { name: 'Secondary site (optional)' })).not.toHaveAttribute('aria-required');
         expect(screen.getByRole('group', { name: 'Extra topics (optional)' })).toBeInTheDocument();
-        expect(within(container).getByRole('group', { name: 'Attendance (required)' })).toBeInTheDocument();
+        expect(within(container).getByRole('radiogroup', { name: 'Attendance (required)' })).toBeInTheDocument();
         expect(container.querySelector('label[for="dt-opt-date"]')).toHaveTextContent('Follow-up (optional)');
         expect(container.querySelector('label[for="fu-opt"]')).toHaveTextContent('Attachment (optional)');
         expect(screen.getByRole('radiogroup', { name: 'Confidence' })).toHaveAttribute('aria-required', 'true');

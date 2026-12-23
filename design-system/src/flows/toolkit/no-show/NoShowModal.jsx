@@ -1,4 +1,4 @@
-import React, { useEffect, useId } from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
 import { Heading, Select, TextArea } from '@/components';
@@ -28,20 +28,12 @@ const NoShowModal = ({
     onLeave,
     showHeader = true,
     reasonOpen = false,
-    focus = null,
-    onFocused,
 }) => {
     const supervisor = supervisorProp ?? session?.supervisor?.name ?? 'Sam R.';
     // Each copy's own ids: on the docs page the modal is drawn several times, and each label must reach its own field.
     const copy = useId();
     const fieldId = (key) => `${key}-${copy}`;
 
-    // Submit with gaps sends focus here, by the field's key, once its mark is drawn.
-    useEffect(() => {
-        if (!focus) return;
-        document.getElementById(`${focus}-${copy}`)?.focus();
-        onFocused?.();
-    }, [focus, onFocused, copy]);
     const isOther = answers.reason === OTHER;
 
     const set = (patch) => {
@@ -121,10 +113,6 @@ const NoShowModal = ({
 };
 
 NoShowModal.propTypes = {
-    /** The key of the field to focus, such as `REASON_ID`; `onFocused` is called once it has focus. */
-    focus: PropTypes.string,
-    /** Called after `focus` has moved focus to its field. */
-    onFocused: PropTypes.func,
     session: PropTypes.shape({
         school: PropTypes.string,
         teacher: PropTypes.string,

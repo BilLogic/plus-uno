@@ -14,6 +14,7 @@ import {
     Skeleton,
     VisuallyHidden,
     StepStage,
+    useBlockedSubmit,
 } from '@/components';
 
 import FlowShell from '../../shared/FlowShell.jsx';
@@ -138,7 +139,8 @@ export const LessonViewBody = ({
     const currentAnswer = answer !== undefined ? answer : draftAnswer;
 
     const [hasError, setHasError] = useState(false);
-    const [shouldFocusAnswer, setShouldFocusAnswer] = useState(false);
+    // Too short an answer is a warning, which marks nothing as invalid, so the field is named here.
+    const { showField } = useBlockedSubmit(root);
 
     const isCheckYourself = question?.kind === 'check-yourself';
     const kind = isCheckYourself ? 'check-yourself' : undefined;
@@ -153,12 +155,6 @@ export const LessonViewBody = ({
             announce('AI feedback');
         }
     }, [isCheckYourself, isCorrectChoice, question?.modelAnswer, feedbackStatus]);
-
-    useEffect(() => {
-        if (!shouldFocusAnswer) return;
-        textareaRef.current?.focus();
-        setShouldFocusAnswer(false);
-    }, [shouldFocusAnswer]);
 
     const wordCount = (currentAnswer || '').trim().split(/\s+/).filter(Boolean).length;
     const isAnswerLongEnough = wordCount >= minAnswerWords;
@@ -180,7 +176,7 @@ export const LessonViewBody = ({
     const handleGetFeedback = () => {
         if (!isAnswerLongEnough) {
             setHasError(true);
-            setShouldFocusAnswer(true);
+            showField(textareaRef.current);
             return;
         }
 

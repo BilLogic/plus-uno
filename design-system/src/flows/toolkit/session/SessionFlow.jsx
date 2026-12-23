@@ -63,7 +63,7 @@ const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded, names, reports
 const reflectedSession = (session, roster, recorded, rosterChanges) => ({
     ...session,
     rosterChanges,
-    students: roster.map(({ goalStatus: _goal, color: _color, tag: _tag, legalName: _legal, ...student }) => ({
+    students: roster.map(({ goalStatus: _goal, tag: _tag, legalName: _legal, ...student }) => ({
         attendanceReason: '',
         ...session.students.find((s) => s.id === student.id),
         ...student,
