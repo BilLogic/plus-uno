@@ -608,6 +608,9 @@ export const FailedReplyTriedAgain = {
         await (inTestRunner() ? pressKey('Enter') : userEvent.keyboard('{Enter}'));
         await expect(document.activeElement, 'the button has gone, so focus is on its question').toHaveTextContent(QUESTION);
         await expect(p.field).not.toHaveFocus();
+        await expect(document.activeElement, 'named by its words, and no button').toHaveAccessibleName(`Your question: ${QUESTION}`);
+        await expect(document.activeElement).toHaveRole('group');
+        await expect(p.said(), 'and what is happening is read out').toContain('Asking again');
         await expect(p.shown(), 'no failure while it is asked again').toBeNull();
         await p.answer('Leo and Ava.');
         await expect(args.respond).toHaveBeenCalledTimes(3);
@@ -615,6 +618,7 @@ export const FailedReplyTriedAgain = {
         await expect(p.asked(), 'the question is there once').toBe(1);
         await expect(p.asked('Hello'), 'the thread stayed').toBe(1);
         await expect(p.again(), 'and nothing is left to try').toBeNull();
+        await expect(document.activeElement, 'focus still has a name once it is answered').toHaveAccessibleName(`Your question: ${QUESTION}`);
     },
 };
 

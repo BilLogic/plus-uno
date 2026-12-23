@@ -161,6 +161,13 @@ const FailedReply = ({ onRetry }) => (
     </div>
 );
 
+/** For the question that takes focus from Try again: a screen reader names it by its words, and as no control. */
+const askedAgain = ({ text, skill }, skills) => ({
+    tabIndex: -1,
+    role: 'group',
+    'aria-label': `Your question: ${text || skills?.find((item) => item.value === skill)?.label || ''}`,
+});
+
 FailedReply.propTypes = { onRetry: PropTypes.func };
 
 /**
@@ -270,7 +277,7 @@ const ChatSurface = ({ presentation }) => {
                                 </div>
                             ) : messages.map((m) => (
                                 <React.Fragment key={m.id}>
-                                    <div className={`plus-ai-chat__message plus-ai-chat__message--${m.role}`} tabIndex={m.role === 'user' ? -1 : undefined}>
+                                    <div className={`plus-ai-chat__message plus-ai-chat__message--${m.role}`} {...(m.failed || m.retried ? askedAgain(m, skills) : {})}>
                                         {m.role === 'ai'
                                             ? (
                                                 <AiMessage
@@ -291,7 +298,7 @@ const ChatSurface = ({ presentation }) => {
                                                 </>
                                             )}
                                     </div>
-                                    {m.failed && !(loading && m === last) ? <FailedReply onRetry={m === last ? () => retry(m) : undefined} /> : null}
+                                    {m.failed && !(loading && m === last) ? <FailedReply onRetry={m === last ? () => { setSaid({ id: `${newsId}:again`, words: 'Asking again' }); retry(m); } : undefined} /> : null}
                                 </React.Fragment>
                             ))}
                             {loading ? (
@@ -554,6 +561,7 @@ const AiChat = ({
     // The same question, with what came before it.
     const retry = useCallback((question) => {
         const all = messagesRef.current;
+        setMessages((prev) => prev.map((m) => (m.id === question.id ? { ...m, retried: true } : m)));
         ask(question, all.slice(0, all.findIndex((m) => m.id === question.id)));
     }, [ask]);
 
