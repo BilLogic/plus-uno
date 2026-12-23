@@ -77,7 +77,7 @@ Don't: The same words as plain help, in a default field.
 
 ### Pick the mode by the answer. {#pick-the-mode-by-the-answer}
 
-`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on with `multiple` and off for a required single select.
+`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on, except for a required single select.
 
 ### Mark a single pick with a check or a radio. {#mark-a-single-pick-with-a-check-or-a-radio}
 
@@ -139,7 +139,6 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 
 ## Accessibility
 
-- **An agent can use it.** It can read the field and its value, open the list and set the value; ui-sdk provides these on the field itself.
 - **A real combobox.** The field is `role="combobox"` with
   `aria-expanded`/`aria-controls`/`aria-activedescendant` tracking the open
   list and its highlighted row.
@@ -210,7 +209,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Caret and clear | Caret `--ds-icon-subtle` at `--icon-sm`; field clear icon `--icon-sm` on a subtle `IconButton`; footer Clear compact subtle `Button` in `--dropdown-menu-pad` under a `--ds-border` top edge. |
 | Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`, error `--ds-text-danger`. |
-| List | `--ds-surface-overlay` with a `--ds-border` edge, `--popup-radius` and `--ds-shadow-overlay`. |
+| List | `--ds-surface-overlay`, `--popup-radius` and `--ds-shadow-overlay`. No visible edge. |
 | Option | `--pad-y-md` `--pad-x-md`, `--body-default`; hovered `--ds-background-neutral-subtle-hovered`, picked `--ds-background-selected`. |
 | Select all mark | `--ds-background-input` with a `--ds-border-input` edge and `--radius-md`; checked `--ds-background-selected-bold`, `--ds-border-selected`, `--ds-icon-inverse`. |
 | Search hint | "Type to search" above a long list: `--body-sm` in `--ds-text-subtle`, `--pad-x-xs` top and bottom, `--pad-x-md` either side. |

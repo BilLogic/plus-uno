@@ -79,10 +79,6 @@ const [month, setMonth] = useState("2026-10");
 />
 ```
 
-### Name the calendar for an agent. {#name-the-calendar-for-an-agent}
-
-With ui-sdk's agent bridge on, an agent reads the calendar by its `aria-label`, with its value and month, and can set a date; `onValueChange` then gets `details.source` of `"agent"`. Give each calendar on a page a different name, such as "Check-in date".
-
 ### Draw only the weeks the month spans. {#draw-only-the-weeks-the-month-spans}
 
 A month renders four, five or six rows, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height follows the month as someone pages through, and no row is ever empty.

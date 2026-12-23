@@ -51,8 +51,8 @@ Tabs reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For navigating to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
-- For more options than fit on one strip without wrapping, use `Select`.
-- For a second-level choice inside a view, use a quick filter after Search that opens a `PopupSelect`.
+- For a long list of options or one that grows with the data, use `Select`.
+- For a second-level choice inside a view, use `PopupSelect` as a quick filter after Search.
 - For filtering a list rather than switching between views, use `FilterMenu` or `RadioGroup`.
 
 ## Best practices
@@ -191,7 +191,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagi
 | Do | Don't |
 | --- | --- |
 | Use nouns that name the view: “Sessions”. | Use verbs or full sentences. |
-| Write labels in sentence case, one to two words. | Use Title Case or labels that wrap. |
+| Write labels in sentence case, one to two words. | Use Title Case or labels of three words or more. |
 | Keep the same labels across visits. | Rename a tab to show a count or status. |
 | Order tabs by how often people open them, most used first. | Hide the most used view in the last tab. |
 
