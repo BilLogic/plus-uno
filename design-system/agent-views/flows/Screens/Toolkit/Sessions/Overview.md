@@ -6,19 +6,19 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 ## Purpose
 
-Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot.
+Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot. The page and its open Modals follow the lists as they change: a slot that fills says so, and a session the school cancels can no longer be called off.
 
-**Summary:** main container `Frame`; 20 states; 5 parts.
+**Summary:** main container `Frame`; 21 states; 5 parts.
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 
 ## States
 
-OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen
+OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarCalledOff, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen
 
 ## Parts
 
-- **Sessions table:** The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.
+- **Sessions table:** The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week. A called-off session shows the same status in both, and its block goes quiet with its time struck out; a narrow column shows only the last word of a decision, or Pending.
 - **Sign-up modal:** Sign up for a weekly slot: one Modal, one step. It asks with the day ("Sign up for Tuesdays?"), names the slot as its Open to you row does, and lists When, Dates, Tutors, whether it fits the tutor's week ("Your Tuesdays") and that students and Zoom show after sign-up. Not now closes it and changes nothing; the primary Button, named for the day, signs the tutor up.
 - **Fill-in flag:** What a tutor sees when taking a fill-in: it goes straight through, then the result.
 - **Call-off modal:** Can’t make it? One 8-column Modal for a session the tutor cannot make, opened from the row's More actions. It names the session (its date, or "Today", the time, the school and teacher), asks What do you need? (Ask for a swap or Call off, each with one line on what happens; the menu item the tutor picked comes chosen) and a Reason. Under 12 hours before the session, read from `now`, a warning says the supervisor records Excused or Unexcused.
