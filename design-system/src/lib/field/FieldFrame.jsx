@@ -241,6 +241,9 @@ FieldCaption.propTypes = {
  * for `data-invalid`/`data-disabled` and control wiring (`useFieldControl`).
  * Choice controls (Checkbox, Radio) use this and never `FieldBox`, which is
  * chrome a choice control has none of.
+ *
+ * Other props and the ref go to its div, so a field can be its own agent layer
+ * (`useAgentLayer`).
  */
 export const FieldFrame = ({
     disabled = false,
@@ -252,11 +255,13 @@ export const FieldFrame = ({
     style,
     ref,
     children,
+    ...layer
 }) => {
     const [isDisabled, groupRef] = useDisabled(disabled);
     const setRoot = useCallback((node) => {
         groupRef(node);
-        ref?.(node);
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
     }, [groupRef, ref]);
 
     return (
@@ -265,6 +270,7 @@ export const FieldFrame = ({
             invalid={invalid}
             render={(
                 <div
+                    {...layer}
                     ref={setRoot}
                     className={`plus-field-stack${isDisabled ? ' plus-field-stack--disabled' : ''} ${className}`.trim()}
                     style={style}

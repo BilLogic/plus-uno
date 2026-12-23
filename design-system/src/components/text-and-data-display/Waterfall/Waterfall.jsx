@@ -13,7 +13,7 @@ import {
     WaterfallTick,
     visibleWaterfallRows,
 } from '@ui-sdk/react/waterfall';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { unlessDisabled, useDisabled } from '@/lib/disabled';
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
@@ -326,6 +326,8 @@ const Waterfall = ({
     return useAgentLayer(
         { name: 'waterfall-steps', state: { trace: label, steps: agentSteps, isLoading } },
         <div ref={groupRef} className={clsx('plus-waterfall', className)}>
+            {/* The trace's name, hidden: an agent lists the steps by it, and the trace already says it to a screen reader. */}
+            {label && <AgentLabel render={<span hidden>{label}</span>} />}
             {steps.length > 0 ? (
                 <WaterfallTrace
                     steps={steps}

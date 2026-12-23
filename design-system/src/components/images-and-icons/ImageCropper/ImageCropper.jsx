@@ -151,6 +151,8 @@ const ImageCropper = ({
         >
             {(state) => {
                 const ready = !disabled && !state.loading && !state.error;
+                // The icons beside the slider look as usable as it is.
+                const zoomIconColor = ready ? undefined : 'disabled';
                 return (
                     <>
                         <Sdk.ImageCropperViewport className="plus-image-cropper__viewport">
@@ -203,7 +205,7 @@ const ImageCropper = ({
                             <div className="plus-image-cropper__toolbar">
                                 {resolvedMode === 'frame' && (
                                     <>
-                                        <Icon name="magnifying-glass-minus" size={16} />
+                                        <Icon name="magnifying-glass-minus" size={16} color={zoomIconColor} />
                                         <Range
                                             aria-label="Zoom"
                                             min={1}
@@ -215,7 +217,7 @@ const ImageCropper = ({
                                             onValueChange={(zoom) => handle.setZoom(zoom, { reason: 'zoom-input' })}
                                             onValueCommit={commitZoom}
                                         />
-                                        <Icon name="magnifying-glass-plus" size={16} />
+                                        <Icon name="magnifying-glass-plus" size={16} color={zoomIconColor} />
                                         <IconButton
                                             appearance="subtle"
                                             icon="arrow-rotate-right"
