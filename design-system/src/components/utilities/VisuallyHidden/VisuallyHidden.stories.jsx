@@ -1,10 +1,9 @@
 import React from 'react';
-import { Button } from '@/components';
+import { Button, Icon } from '@/components';
 import { expect, within } from 'storybook/test';
 
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import VisuallyHidden from './VisuallyHidden';
-import { iconClass } from '../../../lib/icon';
 
 /**
  * `VisuallyHidden` -- text for assistive technology that is not drawn.
@@ -119,7 +118,7 @@ export const HiddenColumnHeaders = () => (
             <tr>
                 <td><input type="checkbox" aria-label="Select Ada" /></td>
                 <td>Ada</td>
-                <td><i className={iconClass('ellipsis')} aria-hidden="true" /></td>
+                <td><Icon name="ellipsis" /></td>
             </tr>
         </tbody>
     </table>

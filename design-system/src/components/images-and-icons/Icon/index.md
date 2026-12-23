@@ -12,7 +12,7 @@ One Font Awesome Free glyph, drawn from its name. - **name** is a Free name: reg
 
 **Source:** `design-system/src/components/images-and-icons/Icon/Icon.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/Icon/Icon.stories.jsx` — Names, Styles, Sizes, Colors, Inherited, Labeled, InAComponent, Interactive, Rest
+**Stories:** `design-system/src/components/images-and-icons/Icon/Icon.stories.jsx` — Names, Styles, Sizes, WideIcons, SweepFindsBrokenIcons, WidthsMatchTheFont, Colors, Inherited, Labeled, InAComponent, Interactive, Rest
 
 **Storybook page:** `design-system/src/components/images-and-icons/Icon/Icon.mdx`
 
