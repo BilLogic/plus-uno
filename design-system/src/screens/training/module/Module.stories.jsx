@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import OnboardingModuleView from '@/flows/training/onboarding/OnboardingModuleView.jsx';
 import OnboardingFlow from '@/flows/training/onboarding/OnboardingFlow.jsx';
@@ -28,10 +28,35 @@ const WRONG_THEN_RIGHT = {
     'late-student': { picks: ['you'], selected: 'you' },
 };
 
+/** Reads from Before you start through every section to the first quiz question, as a tutor does. */
+const readToQuiz = async (canvas) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Start module' }));
+    for (const { title } of HELPING_STUDENTS.sections) {
+        await canvas.findByRole('heading', { level: 2, name: title });
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    }
+    await canvas.findByText('Quiz · question 1 of 3');
+};
+
+/** Answers the quiz right, from its first question to Reflect. */
+const answerQuiz = async (canvas) => {
+    await userEvent.click(await canvas.findByText('Right away'));
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await userEvent.click(await canvas.findByText('Needs motivation'));
+    await userEvent.click(canvas.getByText('Needs content help'));
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await userEvent.click(await canvas.findByText('You do, if they are assigned to you'));
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await canvas.findByRole('heading', { level: 2, name: 'Quiz done' });
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await canvas.findByRole('heading', { level: 2, name: 'Reflect' });
+};
+
 /**
  * Training › Module: one onboarding module read inside the app, laid out like a
  * Lesson. The inner Sidebar lists the module's sections with Back to
- * Onboarding; the first step, Before you start, shows the module's cover and
+ * Onboarding; a step past the tutor's answers is off until the ones before it
+ * are done; the first step, Before you start, shows the module's cover and
  * what it covers; each reading section is built from content blocks: body
  * text, numbered steps, a note and a status glossary, and a block that depends
  * on the tutor's profile shows only the version that fits, with a line saying
@@ -85,11 +110,11 @@ export const BeforeYouStart = {
         await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 3, name: 'In this module' })).toBeInTheDocument();
 
-        // The sidebar lists every step, Reflect included
+        // The sidebar lists every step, Reflect included; the ones past the tutor's answers are off
         const rows = within(canvas.getByRole('list', { name: 'Module sections' }));
         await expect(rows.getByRole('button', { name: /Before you start/ })).toHaveAttribute('aria-current', 'page');
-        await expect(rows.getByRole('button', { name: /Quiz/ })).not.toHaveAttribute('aria-disabled');
-        await expect(rows.getByRole('button', { name: /Reflect/ })).not.toHaveAttribute('aria-disabled');
+        await expect(rows.getByRole('button', { name: /Quiz/ })).toHaveAttribute('aria-disabled', 'true');
+        await expect(rows.getByRole('button', { name: /Reflect/ })).toHaveAttribute('aria-disabled', 'true');
 
         // Footer: Save and exit and Start module, no Back
         await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
@@ -325,8 +350,11 @@ export const TestHandlers = {
         await userEvent.click(canvas.getByRole('button', { name: 'Onboarding' }));
         await expect(args.onExitToOnboarding).toHaveBeenCalledTimes(1);
 
+        // A step past the tutor's answers does nothing; one done opens
         await userEvent.click(canvas.getByRole('button', { name: /Tutoring/ }));
-        await expect(args.onOpenStep).toHaveBeenCalledWith('tutoring');
+        await expect(args.onOpenStep).not.toHaveBeenCalled();
+        await userEvent.click(canvas.getByRole('button', { name: /Before you start/ }));
+        await expect(args.onOpenStep).toHaveBeenCalledWith('before-you-start');
     },
 };
 
@@ -453,7 +481,7 @@ export const TestQuizThrough = {
     args: { onAnswer: fn() },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(await canvas.findByRole('button', { name: /^Quiz/ }));
+        await readToQuiz(canvas);
         await userEvent.click(await canvas.findByText('Only if the lead tutor asks'));
         await userEvent.click(canvas.getByText('Right away'));
         await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
@@ -593,7 +621,8 @@ export const TestFinishModule = {
     args: { currentStepId: undefined, doneIds: undefined },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(await canvas.findByRole('button', { name: /Reflect/ }));
+        await readToQuiz(canvas);
+        await answerQuiz(canvas);
         await expect(await canvas.findByRole('button', { name: 'Finish module' })).toBeDisabled();
         await userEvent.type(canvas.getByRole('textbox', { name: HELPING_STUDENTS.reflection }), 'I would check on quiet students first.');
         await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
@@ -614,11 +643,9 @@ export const TestFinishThenReopen = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
 
-        // Answer the first question, then write the reflection and finish
-        await userEvent.click(canvas.getByRole('button', { name: 'Start module' }));
-        await userEvent.click(await canvas.findByRole('button', { name: /^Quiz/ }));
-        await userEvent.click(await canvas.findByText('Right away'));
-        await userEvent.click(await canvas.findByRole('button', { name: /Reflect/ }));
+        // Read it, answer the quiz, then write the reflection and finish
+        await readToQuiz(canvas);
+        await answerQuiz(canvas);
         await userEvent.type(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection }), 'I would check on quiet students first.');
         await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
         await expect(await canvas.findByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
@@ -640,5 +667,59 @@ export const TestFinishThenReopen = {
         await userEvent.click(canvas.getByRole('button', { name: /Reflect/ }));
         await expect(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection })).toHaveValue('I would check on quiet students first.');
         await expect(canvas.queryByRole('button', { name: 'Finish module' })).toBeNull();
+    },
+};
+
+/** Steps past the tutor's answers are off, so a module can't be finished unread; a step done before stays open. */
+export const TestStepsPastAnswersAreOff = {
+    name: 'Test: steps past the tutor’s answers are off',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: { ...FLOW_ARGS, initialScreen: 'module' },
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 2, name: 'Before you start' });
+        const row = (name) => canvas.getByRole('button', { name });
+        for (const name of [/^Before students join/, /^Getting started/, /^Tutoring/, /^Tools for supporting students/, /^Quiz/, /^Reflect/]) {
+            await expect(row(name)).toHaveAttribute('aria-disabled', 'true');
+        }
+
+        // Off by mouse and by keyboard, and its tooltip says why
+        await userEvent.click(row(/^Reflect/));
+        row(/^Reflect/).focus();
+        await userEvent.keyboard('{Enter}');
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Before you start' })).toBeInTheDocument();
+        await expect(await within(document.body).findByText('Finish the earlier steps first.')).toBeInTheDocument();
+
+        // Next opens one step at a time, and going back closes none that was done
+        await userEvent.click(canvas.getByRole('button', { name: 'Start module' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Before students join' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Getting started' });
+        await userEvent.click(row(/^Before you start/));
+        await canvas.findByRole('heading', { level: 2, name: 'Before you start' });
+        await expect(row(/^Tutoring/)).toHaveAttribute('aria-disabled', 'true');
+        await userEvent.click(row(/^Getting started/));
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Getting started' })).toBeInTheDocument();
+    },
+};
+
+/** The same save fails twice: each failure is a new message, so a screen reader says it again. */
+export const TestSaveFailsTwice = {
+    name: 'Test: a second failed save is told again',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: { ...FLOW_ARGS, initialScreen: 'module', saveOutcome: 'failure' },
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const save = await canvas.findByRole('link', { name: 'Save and exit' });
+        await userEvent.click(save);
+        const first = await canvas.findByRole('alert');
+        await userEvent.click(save);
+        await waitFor(() => expect(canvas.getByRole('alert')).not.toBe(first));
+        await expect(canvas.getByRole('alert')).toHaveTextContent("Couldn't save your progress.");
+        await expect(canvas.queryByText('Saved')).toBeNull();
     },
 };

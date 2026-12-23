@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { useErrorRole } from '@/lib/errorRole';
 import useFieldId from '../useFieldId';
 import Icon from '../../images-and-icons/Icon';
 import './SettingRow.scss';
@@ -33,6 +34,7 @@ const SettingRow = ({
     const labelId = `${rowId}-label`;
     const descriptionId = description ? `${rowId}-description` : undefined;
     const errorId = error ? `${rowId}-error` : undefined;
+    const errorRole = useErrorRole(error);
 
     const controlElement = React.isValidElement(control) && control.type !== React.Fragment
         ? control
@@ -123,7 +125,7 @@ const SettingRow = ({
                     </div>
                 )}
                 {error && (
-                    <div id={errorId} className="plus-setting-row__error" role="alert">
+                    <div id={errorId} className="plus-setting-row__error" role={errorRole}>
                         <Icon name="circle-exclamation" />
                         <span>{error}</span>
                     </div>

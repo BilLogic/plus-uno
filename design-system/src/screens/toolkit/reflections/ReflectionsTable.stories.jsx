@@ -12,11 +12,12 @@ export const ANATOMY = [
     { label: 'View pills', selector: '[data-testid="reflections-table"] .plus-tabs', component: 'Tabs, pill', description: 'All, To write, Submitted', side: 'start', at: 'end' },
     { label: 'Header row', selector: '[data-testid="reflections-table"] thead tr', component: 'Table', description: 'Column names: Date, Time, School, Teacher, Students, Status, and a hidden Action', side: 'top', at: 'middle' },
     { label: 'Row', selector: '[data-testid="reflections-table"] tbody tr:first-child', component: 'DynamicTable', description: 'One session: date, time, school, teacher, students, status, action. Date in semibold, teacher and students in subtle text', side: 'start', at: 'middle', holds: true },
-    { label: 'Status', selector: '[data-testid="reflections-table"] tbody .plus-status', component: 'StatusTag', description: 'Due in 5 h (warning), Overdue (danger), Submitted (success)', side: 'end', at: 'middle' },
+    { label: 'Status', selector: '[data-testid="reflections-table"] tbody .plus-status', component: 'StatusTag', description: 'Due in 5 h (warning), Overdue (danger), Submitted (success). One tag a row; a closed escalation is in this one\'s tooltip', side: 'end', at: 'middle' },
     { label: 'Action', selector: '[data-testid="reflections-table"] tbody button', component: 'Button, compact', description: 'Write on an owed row, View on a submitted one', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
+    "Each row has one tag. A closed escalation adds no second one: its Submitted tag takes focus, and its tooltip gives the supervisor's note.",
     'A reflection is due 24 hours after the session ends: the nearest shows how long is left, the rest read Overdue.',
     "An owed row's Button names what the tutor owes: Write for a session that happened, Explain absence where the tutor was not marked present, Report what happened where no attendance was recorded. A submitted row's Button is View.",
 ];

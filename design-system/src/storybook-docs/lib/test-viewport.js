@@ -116,9 +116,12 @@ export const withTestViewport = async (width, height, run) => {
  *
  * @param {string} name the command's key in vite.config.js
  * @param {unknown[]} args
- * @returns {Promise<unknown>} what the command returned. Only inside the runner; a missing handle throws.
+ * @returns {Promise<unknown>} what the command answers, or true when it answers
+ *   nothing; false only in plain Storybook, where there is no runner to ask.
+ *   Inside the runner a missing handle throws.
  */
-const askBrowser = async (name, args) => {
+const runBrowserCommand = async (name, args) => {
+    if (!inTestRunner()) return false;
     const commands = window.__vitest_browser_runner__?.commands;
     if (!commands) {
         throw new Error(
@@ -126,14 +129,7 @@ const askBrowser = async (name, args) => {
             + 'is missing. Check it against the installed Vitest version.',
         );
     }
-    return commands.triggerCommand(name, args);
-};
-
-/** `askBrowser` for a command with nothing to return: false only in plain Storybook, where there is no runner to ask. */
-const runBrowserCommand = async (name, args) => {
-    if (!inTestRunner()) return false;
-    await askBrowser(name, args);
-    return true;
+    return (await commands.triggerCommand(name, args)) ?? true;
 };
 
 /**
@@ -141,7 +137,7 @@ const runBrowserCommand = async (name, args) => {
  * @returns {Promise<{ width: number, height: number, data: Uint8ClampedArray }>} RGBA, row by row. Only inside the runner.
  */
 export const pictureOfFrame = async () => {
-    const png = await askBrowser('pictureOfFrame', []);
+    const png = await runBrowserCommand('pictureOfFrame', []);
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
     const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
     context.drawImage(image, 0, 0);
@@ -218,3 +214,10 @@ export const holdKey = (key, ms) => runBrowserCommand('holdKey', [key, ms]);
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
 export const wheelAt = (x, y, deltaX, deltaY) => runBrowserCommand('wheelAt', [x, y, deltaX, deltaY]);
+
+/**
+ * Reads the focused element from the accessibility tree Chromium computes, the
+ * one a screen reader is given, then each element around it, inner to outer.
+ * @returns {Promise<{ role: string, name: string, description: string }[] | false>} false only in plain Storybook.
+ */
+export const readFocused = () => runBrowserCommand('readFocused', []);

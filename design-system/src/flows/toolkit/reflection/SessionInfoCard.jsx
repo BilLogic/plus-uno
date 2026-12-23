@@ -4,9 +4,6 @@ import PropTypes from 'prop-types';
 import { Avatar, Fieldset, Heading, Select, Tile, Card } from '@/components';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS } from '../fixtures.js';
-import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';
-
-const { avatarColors: AVATAR_COLORS } = SESSION_INFORMATION_FIXTURES;
 
 export const STUDENTS_TITLE_ID = 'session-information-students';
 
@@ -108,7 +105,7 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
                     return (
                         <div key={student.id} style={{ ...gridColumns, paddingBlock: 'var(--stack-sm)' }}>
                             <span data-testid="session-info-student" style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
-                                <Avatar initials={student.initials} size={32} color={AVATAR_COLORS[student.id]} />
+                                <Avatar initials={student.initials} size={32} />
                                 <span className="body-default" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{student.name}</span>
                             </span>
                             <Select

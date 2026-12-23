@@ -284,6 +284,22 @@ export default defineConfig({
                 await context.page.mouse.move(at.x, at.y);
                 await context.page.mouse.wheel(deltaX, deltaY);
                 await context.page.mouse.move(-1, -1);
+              },
+              // What Chromium tells a screen reader about the focused element,
+              // then about each element around it.
+              readFocused: async (context) => {
+                const session = await context.page.context().newCDPSession(context.page);
+                const { result } = await session.send('Runtime.evaluate', {
+                  expression: '(() => { let el = document.activeElement; while (el?.contentDocument) el = el.contentDocument.activeElement; return el; })()'
+                });
+                const { nodes } = await session.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: true });
+                await session.detach();
+                const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+                const chain = [];
+                for (let node = nodes[0]; node; node = byId.get(node.parentId)) {
+                  if (!node.ignored) chain.push({ role: node.role?.value ?? '', name: node.name?.value ?? '', description: node.description?.value ?? '' });
+                }
+                return chain;
               }
             }
           },
