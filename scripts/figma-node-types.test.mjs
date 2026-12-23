@@ -90,8 +90,8 @@ test('a registry and a recording that agree produce nothing', () => {
 test('patterns are mapped too, not only components', () => {
   const found = mappings({
     figmaFile: { fileKey: 'FILE' },
-    patterns: { 'Template/Card': { componentSetNodeId: '3:3' } },
+    patterns: { 'Container/Card': { componentSetNodeId: '3:3' } },
   });
-  assert.deepEqual(found.map((m) => m.component), ['pattern:Template/Card']);
+  assert.deepEqual(found.map((m) => m.component), ['pattern:Container/Card']);
   assert.equal(found[0].fileKey, 'FILE');
 });
