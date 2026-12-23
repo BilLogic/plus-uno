@@ -213,7 +213,7 @@ under the title) for a list of people or records.
 
 - Allowed: body text, short lists, links, small read-only groups of facts.
 - Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
-- If a form does put a required field in a section, don't leave it to the browser: a native `required` field in a closed section stops the submit and shows nothing. Set `noValidate` on the form, and on a submit with a gap open its section and call `showFirstField` from `useBlockedSubmit`, which moves focus to the first marked field, as the reflection's Wrap-up step does.
+- If a form does put a required field in a section, don't leave it to the browser: a native `required` field in a closed section stops the submit and shows nothing. Set `noValidate` on the form, and on a submit with a gap open its section and move focus to the first field left, as the reflection's Wrap-up step does.
 - Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
 - A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
 - A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
