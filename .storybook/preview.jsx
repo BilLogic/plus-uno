@@ -16,6 +16,7 @@ import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-d
 import { applyColorModes, COLOR_SCHEME_QUERY, followHostColorModes, ownGlobalsHandler } from '../design-system/src/storybook-docs/lib/color-modes.js';
 import { askPerson } from '../design-system/src/components/containers/Modal/askPerson.jsx';
 import { startAgentBridge } from '../design-system/src/lib/agentBridge.js';
+import { newPress } from '../design-system/src/storybook-docs/lib/new-press.js';
 import { reportAgentNames } from './agent-names.js';
 
 // Storybook and prototypes only: an agent can read and set ui-sdk components in the stories,
@@ -343,6 +344,8 @@ const preview = {
 
   // A demo shown in the docs stays inside its canvas: no modal, Blanket or
   // fixed Flag stack over the docs page (test-only `!dev` stories are exempt).
+  // One story's last press is no first half of the next one's.
+  beforeEach: () => newPress(),
   // Story animations settle before the a11y scan (afterEach runs in reverse order).
   afterEach: [
     assertContained,
