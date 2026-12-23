@@ -152,7 +152,7 @@ const reviewRow = (student, row, { onRecord, review, isNarrow }) => {
                 key: 'student',
                 content: (
                     <span style={inline} data-cell="student">
-                        {!isNarrow && <Avatar initials={student.initials} size={32} color={student.color} />}
+                        {!isNarrow && <Avatar initials={student.initials} size={32} />}
                         {change ? <ReviewName review={review} change={change} className="body-default" /> : <span className="body-default">{student.name}</span>}
                     </span>
                 ),
@@ -187,7 +187,7 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                 key: 'student',
                 content: (
                     <span style={inline} data-cell="student">
-                        <Avatar initials={student.initials} size={32} color={student.color} />
+                        <Avatar initials={student.initials} size={32} />
                         {student.tag ? (
                             // With a roster tag the name stays whole: the tag drops under it when the column is narrow.
                             <span style={nameAndTag}>
@@ -359,7 +359,6 @@ const studentShape = PropTypes.shape({
     id: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
     initials: PropTypes.string.isRequired,
-    color: PropTypes.string,
     goalStatus: PropTypes.oneOf(GOAL_STATUSES),
     /** A tag beside the name, such as Added today or Move pending: `{ text, appearance, tip }`, the tip its tooltip and description. */
     tag: PropTypes.shape({
@@ -370,7 +369,7 @@ const studentShape = PropTypes.shape({
 });
 
 StudentTable.propTypes = {
-    /** The session's roster, in its fixed order: `{ id, name, initials, color, goalStatus, tag }` each. */
+    /** The session's roster, in its fixed order: `{ id, name, initials, goalStatus, tag }` each. */
     students: PropTypes.arrayOf(studentShape),
     /** What is recorded so far, by student id: `{ attendance, engagement }`; a student left out is not set. */
     recorded: PropTypes.objectOf(recordedShape),
