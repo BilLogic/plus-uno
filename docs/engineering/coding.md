@@ -39,6 +39,10 @@ it does nothing: before reopening a menu, wait for the old menu's rows to
 leave. Tutor record's "Test: remove modal confirmation and dismissal" story
 shows the case.
 
+In the unit suite, `findBy*` and `waitFor` wait up to the time set once in
+`design-system/vitest.setup.js`, story plays included. Pass a `timeout` only for
+something that takes longer than that by design.
+
 A story proves a media preference (reduced motion, the OS color scheme and
 contrast, forced colors) inside its own document and leaves the page-wide
 setting alone, because that setting reaches every story file running beside
