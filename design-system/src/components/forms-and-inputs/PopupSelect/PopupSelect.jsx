@@ -1,4 +1,4 @@
-import React, { useCallback, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-sdk/react/combobox';
 import { Listbox } from '@ui-sdk/react/listbox';
@@ -85,20 +85,38 @@ const PopupSelect = ({
     });
     const keyboardOpen = useKeyboardOpen(isOpen);
 
-    // The search takes focus as the menu opens, but not when the page loads with it open. `autoFocus`
-    // would scroll the page to it before the popup is placed.
-    const openFromLoad = useRef(isOpen);
-    if (!isOpen) openFromLoad.current = false;
-    const focusSearch = useCallback((node) => {
-        if (!openFromLoad.current) node?.focus({ preventScroll: true });
-    }, []);
-
     const layer = useLayer({
         placement,
         container,
         anchor: triggerEl,
         open: isOpen,
         onOpenChange: (next, details) => setOpen(next, details),
+    });
+
+    // The search takes focus as the menu opens, but not when the page loads with it open. `autoFocus`
+    // would scroll the page to it before the popup is placed. It waits for `useLayer` to know the menu
+    // as a layer (its effect runs before this one), or a Popup around it would see focus leave, and close.
+    const searchRef = useRef(null);
+    const openFromLoad = useRef(isOpen);
+    if (!isOpen) openFromLoad.current = false;
+    useEffect(() => {
+        if (layer.open && layer.surfaceNode && !openFromLoad.current) searchRef.current?.focus({ preventScroll: true });
+    }, [layer.open, layer.surfaceNode]);
+
+    // The trigger takes focus back as the menu starts to close, not once it has faded: a key pressed
+    // meanwhile lands on it, and the Tab that closed the menu goes on from it. A person who has already
+    // moved to another control stays there. A press on plain text drops focus again, so it is given back
+    // once more when the menu is gone.
+    const returnFocus = () => {
+        const focused = document.activeElement;
+        if (!focused || focused === document.body || layer.surfaceNode?.contains(focused)) triggerEl?.focus({ preventScroll: true });
+    };
+    const wasOpen = useRef(layer.open);
+    useLayoutEffect(() => {
+        const closes = wasOpen.current && !layer.open;
+        wasOpen.current = layer.open;
+        // Without search, the Popup gives focus back itself.
+        if (closes && isSearchable) returnFocus();
     });
 
     const normalized = options.map((option) => normalizeOption(option));
@@ -129,12 +147,6 @@ const PopupSelect = ({
         onValueChange?.(next, option.source, details);
     };
 
-    /** Gives the trigger focus after a close, unless the person has already moved to another control. */
-    const returnFocus = () => {
-        const focused = document.activeElement;
-        if (!focused || focused === document.body || layer.surfaceNode?.contains(focused)) triggerEl?.focus();
-    };
-
     /** A pick asks to close with its own details: the value's have already been used. */
     const closeAfterPick = (event) => {
         const details = { reason: 'item-press', event, canceled: false, cancel: () => { details.canceled = true; } };
@@ -160,7 +172,7 @@ const PopupSelect = ({
                 <FieldLabel htmlFor={`${baseId}-search`} hidden>{searchLabel}</FieldLabel>
                 <FieldBox spacing="compact" elemBefore={<Icon name="magnifying-glass" />}>
                     <ComboboxInput
-                        ref={focusSearch}
+                        ref={searchRef}
                         id={`${baseId}-search`}
                         className="plus-field__control plus-text-field__control"
                         placeholder={searchPlaceholder}

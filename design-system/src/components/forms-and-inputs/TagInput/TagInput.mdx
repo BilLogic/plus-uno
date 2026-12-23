@@ -403,7 +403,8 @@ No blank line is drawn under the last row, and past its maximum height the field
 - **Removing a tag keeps focus in the field.** After a key, focus goes to the
   tag beside it. After a pointer press on a ×, it goes to the entry.
 - **Changes are announced.** Adding or removing a tag says so once, through
-  ui-sdk's announcer, such as "Music added".
+  ui-sdk's announcer, such as "Music added". When the page turns the change
+  down, it says "Music is not added" instead.
 - **Invalid is announced.** The message under the field has `role="alert"`,
   and the entry has `aria-invalid` and is described by it.
 - **Read-only and disabled leave nothing to press.** Neither draws a × or opens

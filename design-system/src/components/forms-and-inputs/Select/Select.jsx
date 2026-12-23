@@ -27,6 +27,9 @@ export const SELECT_SPACINGS = ['default', 'compact'];
 
 const LOAD_FAILED = "Couldn't load options";
 
+/** What ui-sdk says while the last load is a failure: it knows only that no rows came, and would say "No results". */
+const announceAfterFailure = (change) => (change.type === 'removed' ? `${change.label} removed` : null);
+
 const isEmpty = (value) => value === undefined || value === null || value === ''
     || (Array.isArray(value) && value.length === 0);
 
@@ -154,6 +157,10 @@ const Select = ({
     /* ---------- options: given, created, loaded ---------- */
     const source = useOptionSource({ options, loadOptions, filter, composing, shown });
     const { all, optionFor, textFor, paging } = source;
+
+    // A failed load is heard as it is seen, on every try, whether or not anything was typed.
+    const failure = shown && paging.failed ? `${LOAD_FAILED}.${paging.firstFailed ? ' Press Enter to try again.' : ''}` : null;
+    useEffect(() => { if (failure) announce(failure); }, [failure]);
 
     /* ---------- what the list shows ---------- */
     const {
@@ -567,6 +574,7 @@ const Select = ({
         onLoadMore: paging.loadMore,
         // ui-sdk marks the list busy and waits for the rows before it says how many there are.
         status: listLoading || paging.busy ? 'loading' : (paging.failed ? 'error' : 'idle'),
+        announcement: paging.failed ? announceAfterFailure : undefined,
         onHighlight: (_value, details) => optionListRef.current?.reveal(details.index),
         modal: false,
         loop: false,

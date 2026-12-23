@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce, isComposing } from '@ui-sdk/core';
 import * as Sdk from '@ui-sdk/react/color-picker';
@@ -11,6 +11,7 @@ import {
     useFieldsetDisabled,
 } from '@/lib/field';
 import useFieldId from '../useFieldId';
+import { notSaved, savedLate, useAnswer } from '../_internal/useHeldValue';
 import Button from '../../buttons/Button';
 import Icon from '../../images-and-icons/Icon';
 import Separator from '../../utilities/Separator';
@@ -65,6 +66,9 @@ function ColorPicker({
     const [isCustom, setIsCustom] = useState(false);
     const [rememberedValue, setRememberedValue] = useState(defaultValue ?? '#000000');
 
+    const shown = value ?? rememberedValue;
+    const listenFor = useAnswer(shown);
+
     const tone = invalid ? 'invalid' : 'help';
     const message = invalid ? (errorMessage || caption) : caption;
 
@@ -78,6 +82,10 @@ function ColorPicker({
         ? label
         : (ariaLabel || null);
 
+    // The press that may be a drag, and the last color it set that `onValueCommit` has not had.
+    const pressed = useRef(null);
+    const dragged = useRef(null);
+
     const handleValueChange = (next, details) => {
         if (details?.color && details.color.alpha < 1) {
             details.cancel?.();
@@ -86,6 +94,15 @@ function ColorPicker({
         onValueChange?.(next, details);
         if (details?.canceled) return;
         setRememberedValue(next);
+        if (pressed.current) dragged.current = [next, details];
+        // Focus stays where a color is typed or a preset is pressed. A drag says its color as it goes.
+        if (details?.reason === 'input-commit' || details?.reason === 'item-press') {
+            listenFor({
+                isKept: (now) => now.toLowerCase() === next.toLowerCase(),
+                late: savedLate(next),
+                refused: (now) => notSaved(next, `${colorName(now, presets)}, ${now}`),
+            });
+        }
     };
 
     const handleOpenChange = (next, details) => {
@@ -99,11 +116,28 @@ function ColorPicker({
         }
     };
 
+    const handleValueCommit = (next, details) => {
+        dragged.current = null;
+        onValueCommit?.(next, details);
+    };
+
+    // ui-sdk ends a drag when the picker goes or is locked, and this picker stays while its popup closes:
+    // without this the color would follow the pointer until it lifts. Ending it here keeps the last color
+    // and reports it to `onValueCommit`, as letting go does. A key pressed during a drag in the area, as
+    // Escape is, makes ui-sdk forget where the drag began, and then it reports nothing.
+    useLayoutEffect(() => {
+        if (isOpen || !pressed.current) return;
+        const { pointerId, pointerType } = pressed.current;
+        pressed.current = null;
+        document.dispatchEvent(new PointerEvent('pointercancel', { pointerId, pointerType }));
+        if (dragged.current) handleValueCommit(...dragged.current);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen]);
+
     const focusThumb = useCallback((node) => {
         node?.focus({ preventScroll: true });
     }, []);
 
-    const shown = value ?? rememberedValue;
     const resolvedDefaultValue = value === undefined ? (defaultValue ?? '#000000') : undefined;
 
     const picker = useAgentLayer(
@@ -126,7 +160,7 @@ function ColorPicker({
             defaultValue={resolvedDefaultValue}
             disabled={isDisabled}
             onValueChange={handleValueChange}
-            onValueCommit={onValueCommit}
+            onValueCommit={handleValueCommit}
             className="plus-color-picker__control"
             {...props}
             aria-labelledby={label ? labelId : undefined}
@@ -193,6 +227,12 @@ function ColorPicker({
                     <div
                         className="plus-color-picker__panel"
                         style={paint(state.value, pureHue)}
+                        onPointerDownCapture={(event) => {
+                            pressed.current = event;
+                            dragged.current = null;
+                        }}
+                        onPointerUpCapture={() => { pressed.current = null; }}
+                        onPointerCancelCapture={() => { pressed.current = null; }}
                     >
                         <Sdk.ColorPickerSwatches
                             aria-label="Preset colors"

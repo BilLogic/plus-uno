@@ -151,13 +151,13 @@ export const PreselectedPath = () => {
 
 export const SpacingDefault = () => (
     <div style={{ maxWidth: '400px' /* demo frame */ }}>
-        <Cascader id="cascader-default" label="Location" value={[]} options={sampleOptions} onValueChange={() => {}} />
+        <Cascader id="cascader-default" label="Location" options={sampleOptions} />
     </div>
 );
 
 export const SpacingCompact = () => (
     <div style={{ maxWidth: '400px' /* demo frame */ }}>
-        <Cascader id="cascader-compact" label="Location" spacing="compact" value={[]} options={sampleOptions} onValueChange={() => {}} />
+        <Cascader id="cascader-compact" label="Location" spacing="compact" options={sampleOptions} />
     </div>
 );
 
@@ -211,7 +211,7 @@ const controlOf = (canvasElement) => within(canvasElement).getByRole('combobox',
 const wrap = { maxWidth: '400px' /* demo frame */, minHeight: '40px' /* demo frame */ };
 
 export const Rest = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-rest" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-rest" label="Location" options={sampleOptions} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => {
         await expectRest(canvasElement, controlOf(canvasElement));
         await expect(px(getComputedStyle(canvasElement.querySelector('.plus-cascader-arrow')).fontSize), 'cascader caret is --icon-sm').toBe(tokenLength(canvasElement, '--icon-sm'));
@@ -219,22 +219,22 @@ export const Rest = {
 };
 
 export const Hovered = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-hover" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-hover" label="Location" options={sampleOptions} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => expectHovered(canvasElement, controlOf(canvasElement)),
 };
 
 export const Focused = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-focus" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-focus" label="Location" options={sampleOptions} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => expectFocused(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldDisabled = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-disabled" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" disabled /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-disabled" label="Location" options={sampleOptions} placeholder="Please select" disabled /></div>,
     play: async ({ canvasElement }) => expectDisabled(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldInvalid = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-invalid" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" invalid errorMessage="Pick a location." /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-invalid" label="Location" options={sampleOptions} placeholder="Please select" invalid errorMessage="Pick a location." /></div>,
     play: async ({ canvasElement }) => expectInvalid(canvasElement, controlOf(canvasElement)),
 };
 

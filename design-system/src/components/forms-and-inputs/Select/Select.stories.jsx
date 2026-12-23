@@ -556,6 +556,37 @@ export const AsyncFailed = {
     },
 };
 
+/** A failed load is heard as it is seen, each time, typed or not. It is never "No results". */
+export const AsyncFailedIsHeard = {
+    render: () => (
+        <div className="sb-select-interactive-override" style={{ pointerEvents: 'auto', maxWidth: '400px' /* demo frame */ }}>
+            <Select label="Student" loadOptions={() => Promise.reject(new Error('offline'))} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const { body } = canvasElement.ownerDocument;
+        const failure = "Couldn't load options. Press Enter to try again.";
+        const heard = [];
+        const read = () => body.querySelectorAll('[data-ui-sdk-announcer]').forEach(({ textContent }) => textContent && heard.push(textContent));
+        body.querySelectorAll('[data-ui-sdk-announcer]').forEach((region) => { region.textContent = ''; });
+        const observer = new MutationObserver(read);
+        observer.observe(body, { subtree: true, childList: true, characterData: true });
+        const hears = async (act) => {
+            heard.length = 0;
+            await act();
+            // Longer than ui-sdk waits before it counts the rows.
+            await new Promise((resolve) => { setTimeout(resolve, 900); });
+            await expect(heard.at(-1)).toBe(failure);
+            await expect(new Set(heard), 'nothing else is said').toEqual(new Set([failure]));
+        };
+
+        await hears(() => userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Student' })));
+        await hears(() => userEvent.keyboard('stu'));
+        await hears(() => userEvent.keyboard('{Enter}'));
+        observer.disconnect();
+    },
+};
+
 /** Overview — Single-select default for docs landing. */
 export const Overview = {
     render: () => (

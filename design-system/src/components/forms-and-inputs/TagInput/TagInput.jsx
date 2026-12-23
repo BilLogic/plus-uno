@@ -14,6 +14,8 @@ import { useAgentLayer } from '@/lib/agentLayer';
 import { dropLine, useSortable } from '@/lib/sortable';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import ListboxMessage from '../_internal/ListboxMessage';
+import listWords from '../_internal/listWords';
+import { useAnswer } from '../_internal/useHeldValue';
 import OptionList, { OptionListSurface, comboboxParts, listboxParts, toListItems } from '../_internal/OptionList';
 import Icon from '../../images-and-icons/Icon';
 import './TagInput.scss';
@@ -154,6 +156,7 @@ const TagInput = ({
     /** The latest list, for a create that settles after a re-render. */
     const latestTags = useRef(currentTags);
     latestTags.current = currentTags;
+    const listenFor = useAnswer(currentTags);
 
     const fieldId = useFieldId(id);
     const listId = `${fieldId}-listbox`;
@@ -354,7 +357,7 @@ const TagInput = ({
         if (hasTag(text) || (maxTags !== undefined && latestTags.current.length >= maxTags)) return false;
         commit([...latestTags.current, tag], details);
         if (onAdd) onAdd(tag);
-        announce(`${text} added`);
+        listenFor({ isKept: (now) => now.some((held) => same(textOf(held), text)), kept: `${text} added`, refused: `${text} is not added` });
         return true;
     };
 
@@ -402,12 +405,13 @@ const TagInput = ({
 
     const removeAt = (index, details = { reason: 'remove-press' }) => {
         if (!canRemove) return false;
-        const removed = latestTags.current[index];
+        const held = latestTags.current;
+        const removed = held[index];
         if (removed === undefined) return false;
         commit(latestTags.current.filter((_, i) => i !== index), details);
         if (onRemove) onRemove(index, removed);
-        // ui-sdk announces what its own keys remove.
-        if (!details.event) announce(`${textOf(removed)} removed`);
+        const others = held.filter((tag) => same(textOf(tag), textOf(removed))).length - 1;
+        listenFor({ isKept: (now) => now.filter((tag) => same(textOf(tag), textOf(removed))).length <= others, kept: `${textOf(removed)} removed`, refused: `${textOf(removed)} is not removed` });
         return true;
     };
 
@@ -963,6 +967,7 @@ const TagInput = ({
                 items={toListItems(listOptions)}
                 open={layer.open}
                 onOpenChange={layer.onOpenChange}
+                announcement={listWords}
                 onValueChange={handleComboboxValueChange}
                 onHighlight={(val, details) => {
                     setHighlightedValue(val ?? undefined);

@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import React, { useRef, useState } from 'react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { Button, InlineEdit, Modal, PanelContainer, PanelOverlay, Popup } from '@/components';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { FilterButton } from '../../buttons/FilterButton/FilterButton';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
+import { pressKey } from '@/storybook-docs/lib/test-viewport.js';
 import PopupSelect, { POPUP_SELECT_PLACEMENTS, POPUP_SELECT_SPACINGS } from './PopupSelect';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
@@ -242,6 +244,209 @@ export const Searchable = {
         await userEvent.keyboard('{Enter}');
         await menuClosed(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Site: Lincoln Middle' })).toBeInTheDocument();
+    },
+};
+
+/* ---------------------------------------------------------- opens anywhere */
+
+const Site = ({ value, onValueChange }) => {
+    const [own, setOwn] = useState('Oakwood');
+    return <PopupSelect label="Site" options={SITES} value={value ?? own} onValueChange={onValueChange ?? setOwn} />;
+};
+
+const InAPopup = () => (
+    <Popup trigger={<Button text="Session details" />} label="Session details" placement="bottom-start">
+        <Site />
+    </Popup>
+);
+
+/**
+ * Opens the list from inside `host`, then closes it in each way a person can. The list opens over what
+ * holds it, one close closes one thing, and focus is on the trigger the moment the list starts to go.
+ */
+const opensOver = async (host, { byEscape = true } = {}) => {
+    const { ownerDocument: doc } = host;
+    const isOpen = () => expect(host.isConnected && !host.closest('[inert]') && host.checkVisibility(), 'what holds it stays open').toBe(true);
+    const open = async (name) => {
+        const trigger = within(host).getByRole('button', { name });
+        await userEvent.click(trigger);
+        await waitFor(() => expect(within(doc.body).getByRole('combobox', { name: 'Search site' })).toHaveFocus());
+        isOpen();
+        return trigger;
+    };
+    const closed = async (trigger) => {
+        await expect(trigger, 'focus is back before the list has faded').toHaveFocus();
+        await waitFor(() => expect(doc.querySelector('.plus-popup-select')).toBeNull());
+        isOpen();
+        await expect(trigger).toHaveFocus();
+    };
+
+    // By keyboard: search, and take the first match.
+    let trigger = await open('Site: Oakwood');
+    await userEvent.keyboard('east{Enter}');
+    await expect(trigger).toHaveAccessibleName('Site: Eastside');
+    await closed(trigger);
+
+    // By pointer: a row.
+    trigger = await open('Site: Eastside');
+    await userEvent.click(within(doc.body).getByRole('option', { name: 'Lincoln High' }));
+    await expect(trigger).toHaveAccessibleName('Site: Lincoln High');
+    await closed(trigger);
+
+    // Escape closes the list alone.
+    if (!byEscape) return;
+    trigger = await open('Site: Lincoln High');
+    await userEvent.keyboard('{Escape}');
+    await expect(trigger).toHaveAccessibleName('Site: Lincoln High');
+    await closed(trigger);
+};
+
+/** With search, the list opens over a Popup that holds it, and closing it leaves the Popup open. */
+export const InsideAPopup = {
+    render: () => <div style={pad}><InAPopup /></div>,
+    play: async ({ canvasElement }) => {
+        const opener = within(canvasElement).getByRole('button', { name: 'Session details' });
+        await userEvent.click(opener);
+        const host = await within(canvasElement.ownerDocument.body).findByRole('dialog', { name: 'Session details' });
+        await opensOver(host);
+        // The next Escape is the Popup's.
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(host.isConnected).toBe(false));
+        await expect(opener).toHaveFocus();
+    },
+};
+
+/** The same in a Popup inside a Modal: three layers, and one close at a time. */
+export const InsideAPopupInAModal = {
+    render: () => {
+        const Demo = () => {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <>
+                    <Button text="Edit session" onClick={() => setIsOpen(true)} />
+                    <Modal title="Edit session" open={isOpen} onOpenChange={setIsOpen} primaryButton={{ text: 'Save', onClick: () => setIsOpen(false) }}>
+                        <InAPopup />
+                    </Modal>
+                </>
+            );
+        };
+        return <Demo />;
+    },
+    play: async ({ canvasElement }) => {
+        const body = within(canvasElement.ownerDocument.body);
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Edit session' }));
+        const modal = await body.findByRole('dialog', { name: 'Edit session' });
+        await userEvent.click(within(modal).getByRole('button', { name: 'Session details' }));
+        const host = await body.findByRole('dialog', { name: 'Session details' });
+        await opensOver(host);
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(host.isConnected).toBe(false));
+        await expect(modal).toBeVisible();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(modal.isConnected).toBe(false));
+    },
+};
+
+/** The same in a Panel over the page. */
+export const InsideAPanel = {
+    render: () => {
+        const Demo = () => {
+            const [isOpen, setIsOpen] = useState(false);
+            const opener = useRef(null);
+            return (
+                <div style={{ ...pad, position: 'relative' }}>
+                    <Button ref={opener} text="Open filters" onClick={() => setIsOpen(true)} />
+                    <PanelOverlay open={isOpen} onOpenChange={setIsOpen} placement="end" label="Filters" triggerRef={opener}>
+                        <PanelContainer><div style={{ padding: 'var(--pad-x-lg)' }}><Site /></div></PanelContainer>
+                    </PanelOverlay>
+                </div>
+            );
+        };
+        return <Demo />;
+    },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open filters' }));
+        const host = await within(canvasElement.ownerDocument.body).findByRole('complementary', { name: 'Filters' });
+        await waitFor(() => expect(host).toBeVisible());
+        await opensOver(host);
+    },
+};
+
+/** The same in an inline edit: the edit goes on while the list is open, and is saved once, on Confirm. */
+export const InsideAnInlineEdit = {
+    args: { onConfirm: fn() },
+    render: ({ onConfirm }) => {
+        const Demo = () => {
+            const [site, setSite] = useState('Oakwood');
+            return (
+                <div style={pad}>
+                    <InlineEdit
+                        label="Where"
+                        defaultValue={site}
+                        readView={() => site}
+                        onConfirm={(next) => { onConfirm(next); setSite(next); }}
+                        editView={({ value, onChange }) => <Site value={value} onValueChange={onChange} />}
+                    />
+                    <Button text="Next field" />
+                </div>
+            );
+        };
+        return <Demo />;
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Where Oakwood' }));
+        await expect(canvas.getByRole('button', { name: 'Site: Oakwood' }), 'the edit starts on its control').toHaveFocus();
+        // What Escape does there is the inline edit's own test.
+        await opensOver(canvasElement.querySelector('.plus-inline-edit'), { byEscape: false });
+        await expect(args.onConfirm).not.toHaveBeenCalled();
+        await userEvent.click(canvas.getByRole('button', { name: 'Confirm' }));
+        const read = await canvas.findByRole('button', { name: 'Where Lincoln High' });
+        await expect(args.onConfirm.mock.calls).toEqual([['Lincoln High']]);
+
+        // Leaving from the open list is leaving the edit, which saves it.
+        const searching = () => waitFor(() => expect(within(canvasElement.ownerDocument.body).getByRole('combobox', { name: 'Search site' })).toHaveFocus());
+        await userEvent.click(read);
+        await userEvent.click(canvas.getByRole('button', { name: 'Site: Lincoln High' }));
+        await searching();
+        await userEvent.keyboard('oak{Enter}');
+        await userEvent.click(canvas.getByRole('button', { name: 'Site: Oakwood' }));
+        await searching();
+        await userEvent.click(canvas.getByRole('button', { name: 'Next field' }));
+        await canvas.findByRole('button', { name: 'Where Oakwood' });
+        await expect(args.onConfirm.mock.calls).toEqual([['Lincoln High'], ['Oakwood']]);
+        await expect(canvas.getByRole('button', { name: 'Next field' })).toHaveFocus();
+    },
+};
+
+/** Tab from the open list goes on from the trigger, and Shift+Tab goes back from it: one press each. */
+export const TabGoesOn = {
+    render: () => (
+        <div style={{ ...pad, display: 'flex', gap: 'var(--inline-md)', alignItems: 'flex-start' }}>
+            <Button text="Before" />
+            <Site />
+            <Button text="After" />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const search = () => expect(within(canvasElement.ownerDocument.body).getByRole('combobox', { name: 'Search site' })).toHaveFocus();
+        const trigger = canvas.getByRole('button', { name: 'Site: Oakwood' });
+        // A real key: only the browser moves focus from where the close left it.
+        const tab = async (key) => { if (!await pressKey(key)) await userEvent.tab({ shift: key !== 'Tab' }); };
+
+        await userEvent.click(trigger);
+        await waitFor(search);
+        await tab('Tab');
+        await expect(canvas.getByRole('button', { name: 'After' })).toHaveFocus();
+        await menuClosed(canvasElement);
+        await expect(canvas.getByRole('button', { name: 'After' })).toHaveFocus();
+
+        await userEvent.click(trigger);
+        await waitFor(search);
+        await tab('Shift+Tab');
+        await expect(canvas.getByRole('button', { name: 'Before' })).toHaveFocus();
+        await menuClosed(canvasElement);
     },
 };
 

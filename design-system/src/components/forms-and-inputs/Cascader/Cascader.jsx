@@ -5,6 +5,7 @@ import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
 import useFieldId from '../useFieldId';
+import useHeldValue from '../_internal/useHeldValue';
 import OptionRow from '@/lib/menu/OptionRow';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import {
@@ -18,10 +19,7 @@ import Icon from '../../images-and-icons/Icon';
 import '../_internal/Listbox.scss';
 import './Cascader.scss';
 
-/**
- * The default `value`, one array for every render. A fresh `[]` each render
- * would re-run the value sync on every render, which never settles.
- */
+/** No choice. */
 const NO_PATH = [];
 
 /** Where focus goes on open: the first column's chosen row, or its first one. */
@@ -210,7 +208,7 @@ const Cascader = ({
     label,
     caption,
     info,
-    value = NO_PATH,
+    value,
     options = [],
     onValueChange,
     placeholder = 'Please select',
@@ -226,15 +224,16 @@ const Cascader = ({
 }) => {
 
     const [isOpen, setIsOpen] = useState(false);
-    const [path, setPath] = useState(value || []);
-    const [trail, setTrail] = useState(value || []);
+    const [held, keep] = useHeldValue(value === null ? NO_PATH : value, NO_PATH);
+    // A half path, while choosing. Without one the field shows the value it holds.
+    const [half, setHalf] = useState(null);
+    const path = half ?? held;
+    const [trail, setTrail] = useState(held);
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
     const focusRequest = useRef(null);
     const isOpenRef = useRef(isOpen);
     isOpenRef.current = isOpen;
-    // The last full choice. A half path set while choosing is not kept here.
-    const settledRef = useRef(value || []);
 
     const fieldId = useFieldId(id);
     const menuId = `${fieldId}-menu`;
@@ -243,13 +242,18 @@ const Cascader = ({
     // The field and its first column share a name.
     const labelledBy = props['aria-labelledby'] || labelId;
 
-    // Sync with value prop; when open, the visible columns follow too.
+    // A page that goes back to no value has cleared the field.
+    const wasGiven = useRef(false);
     useEffect(() => {
-        const next = value || [];
-        settledRef.current = next;
-        setPath(next);
-        if (isOpenRef.current) setTrail(next);
-    }, [value]);
+        if (value === undefined && wasGiven.current) keep(NO_PATH);
+        wasGiven.current = value !== undefined;
+    }, [value, keep]);
+
+    // A new value takes the place of a half path; when open, the visible columns follow too.
+    useEffect(() => {
+        setHalf(null);
+        if (isOpenRef.current) setTrail(held);
+    }, [held]);
 
     const columns = useMemo(() => columnsOf(options, trail), [options, trail]);
     const agentOptions = useMemo(() => flattenAgentOptions(options), [options]);
@@ -289,7 +293,7 @@ const Cascader = ({
 
     // Every close without a commit: a half path goes back to the last full choice.
     const dismiss = useCallback(() => {
-        setPath(settledRef.current);
+        setHalf(null);
         setIsOpen(false);
     }, []);
 
@@ -321,10 +325,10 @@ const Cascader = ({
     const commit = useCallback((next, details) => {
         onValueChange?.(next, details);
         if (details?.canceled) return;
-        settledRef.current = next;
-        setPath(next);
+        keep(next);
+        setHalf(null);
         setIsOpen(false);
-    }, [onValueChange]);
+    }, [onValueChange, keep]);
 
     const pressOption = useCallback((columnIndex, option, details) => {
         if (disabled || isOptionDisabled(option)) return;
@@ -336,7 +340,7 @@ const Cascader = ({
             if (details?.event?.type === 'keydown') {
                 focusRequest.current = { column: columnIndex + 1 };
             }
-            setPath(next);
+            setHalf(next);
             setTrail(next);
         } else {
             commit(next, details);
@@ -504,7 +508,7 @@ Cascader.propTypes = {
     caption: PropTypes.node,
     /** Text for the info tooltip beside the label. */
     info: PropTypes.node,
-    /** The chosen path, outermost value first. */
+    /** The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own. */
     value: PropTypes.arrayOf(
         PropTypes.oneOfType([PropTypes.string, PropTypes.number])
     ),
