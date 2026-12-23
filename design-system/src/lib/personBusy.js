@@ -1,7 +1,7 @@
 import { isAnythingOpen } from './overlay';
 
 /** Inputs nobody types in. */
-const NOT_TYPED_IN = 'button, checkbox, color, file, image, radio, range, reset, submit'.split(', ');
+const NOT_TYPED_IN = 'button, checkbox, color, file, hidden, image, radio, range, reset, submit'.split(', ');
 
 const isTypedIn = (el) => {
     if (!el) return false;
@@ -47,8 +47,12 @@ const isTyping = (field, { removes, covers }) => {
     return hasText(field) && (covers(field) || Date.now() - lastKeyAt < PAUSE);
 };
 
+/** A picked value, not something a person wrote: a Select's box, the hidden fields a form sends, a field that only shows. */
+const isPickedOrHidden = (field) => field.readOnly || field.matches('[role="combobox"]') || Boolean(field.closest('[hidden], [aria-hidden="true"]'));
+
 /** Whether a box holds text nobody has sent yet, in a field with focus or not. */
-export const hasDraft = (box) => [...box.querySelectorAll('input, textarea, [contenteditable]')].some((field) => isTypedIn(field) && hasText(field));
+export const hasDraft = (box) => [...box.querySelectorAll('input, textarea, [contenteditable]')]
+    .some((field) => isTypedIn(field) && !isPickedOrHidden(field) && hasText(field));
 
 /**
  * Whether a person is in the middle of something an agent must not disturb:

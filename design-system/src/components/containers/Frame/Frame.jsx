@@ -529,6 +529,7 @@ const Frame = ({
      */
     const handlePanelOpenChange = (next, details) => {
         if (next) return;
+        if (details?.source === 'agent') refuseAgentClose();
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
             if (openOverlayCount() > 0 || !frameRef.current?.contains(target)

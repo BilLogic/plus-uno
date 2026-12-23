@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isPersonBusy, oncePersonIsFree, watchTyping } from './personBusy';
+import { hasDraft, isPersonBusy, oncePersonIsFree, watchTyping } from './personBusy';
 
 const focus = (html) => {
     document.body.innerHTML = html;
@@ -101,5 +101,23 @@ describe('whether a person is busy', () => {
         expect(run).toHaveBeenCalledTimes(1);
         vi.advanceTimersByTime(1000);
         expect(run).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('text nobody has sent yet', () => {
+    it.each([
+        ['<textarea>Ben is</textarea>', true],
+        ['<input value="Ben is">', true],
+        ['<div contenteditable="true">Ben is</div>', true],
+        ['<textarea></textarea>', false],
+        ['<input type="hidden" value="x">', false],
+        ['<input readonly value="Ben is">', false],
+        ['<textarea readonly>Ben is</textarea>', false],
+        ['<input role="combobox" value="Fall 2026">', false],
+        ['<textarea aria-hidden="true">x</textarea>', false],
+        ['<div hidden><input value="x"></div>', false],
+    ])('%s: %s', (html, expected) => {
+        document.body.innerHTML = `<div>${html}</div>`;
+        expect(hasDraft(document.body)).toBe(expected);
     });
 });

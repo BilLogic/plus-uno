@@ -221,6 +221,14 @@ describe.each(['table', 'list'])('reviewing in the %s', (view) => {
         await hears('Nobody answered in time. Nothing was changed.');
     });
 
+    it('nobody answers in time: focus stays in a field that has it', async () => {
+        const { user } = await open({ view, timeout: 2600 });
+        await user.type(screen.getByLabelText('Note'), 'Ask Ben');
+        await waitFor(() => expect(finished()).toBeInTheDocument(), { timeout: 8000 });
+        await pause(400);
+        expect(screen.getByLabelText('Note')).toHaveFocus();
+    }, 12000);
+
     it('names the assistant', async () => {
         await open({ view, assistant: 'Claude' });
         expect(screen.getAllByText(/^4 changes from Claude\.?$/).length).toBeGreaterThan(0);
@@ -467,6 +475,24 @@ describe('focus as the table changes shape', () => {
         await waitFor(() => expect(button('Undo all')).toBeInTheDocument());
     }, 10000);
 
+    it('a waiting plan whose table comes back also waits for a field in it', async () => {
+        const agent = start();
+        const user = userEvent.setup();
+        const { rerender } = render(<Host view="list" />);
+        await user.click(button('More'));
+        await act(async () => { await propose(agent); });
+        rerender(<Host />);
+        await user.keyboard('{Escape}');
+        const field = document.createElement('input');
+        screen.getByRole('table', { name: 'Students' }).rows[1].cells[0].append(field);
+        act(() => field.focus());
+        await pause(900);
+        expect(screen.queryByRole('button', { name: 'Undo all' })).toBeNull();
+        expect(field).toHaveFocus();
+        act(() => { field.remove(); });
+        await waitFor(() => expect(button('Undo all')).toBeInTheDocument());
+    });
+
     it('goes to the first name when the control that had it is gone', async () => {
         const agent = start();
         render(<Host />);
@@ -563,17 +589,15 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
         expect(finished()).toHaveTextContent('4 changes saved.');
     });
 
-    it('a save that comes back different is said, and Undo leaves it', async () => {
+    it('a save that comes back different counts as changed since, and Undo leaves it', async () => {
         const server = (id, record, put) => put(id, id === 'dev' ? { attendance: 'Late', engagement: null } : record);
         const { user } = await open({ view, server });
         await user.click(button('Keep 2 Present'));
-        expect(screen.getByText('Saved as Late, not Present.')).toBeInTheDocument();
-        await hears('Dev Patel was saved as Late, not Present. 2 left.');
         await user.click(button('Undo the other 2'));
-        expect(finished()).toHaveTextContent('1 change saved. 1 saved with another value. 2 left as they were.');
+        expect(finished()).toHaveTextContent('1 change saved. 2 left as they were. 1 changed since.');
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
         expect([attendance('ana'), attendance('dev')]).toEqual([null, 'Late']);
-        expect(finished()).toHaveTextContent('1 change undone. 1 has another value and stays as it is.');
+        expect(finished()).toHaveTextContent('1 change undone. 1 changed since stays as it is.');
     });
 
     it('Undo works while a save is still on its way, and says so when it fails', async () => {
@@ -590,13 +614,62 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
         expect([attendance('ana'), attendance('dev')]).toEqual([null, null]);
     });
 
-    it('Undo before the page shows a save still puts it back', async () => {
-        const { user, onSave } = await open({ view, server: () => new Promise(() => {}) });
+    /** A server that answers when told to. `saved` is what it holds, in the order the answers came. */
+    const slowServer = () => {
+        const calls = [];
+        const saved = {};
+        const server = (id, record, put) => new Promise((done, reject) => {
+            calls.push({
+                id, record,
+                land: () => { saved[id] = record; put(id, record); done(); },
+                settle: done,
+                fail: () => reject(new Error('offline')),
+            });
+        });
+        return { server, calls, saved };
+    };
+
+    it('an Undo pressed while its save is on its way goes after it, so the old value is what stays', async () => {
+        const { server, calls, saved } = slowServer();
+        const { user, unmount } = await open({ view, server });
         await user.click(button('Keep 2 Present'));
         await user.click(button('Undo the other 2'));
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
-        expect(onSave.mock.calls.slice(2)).toEqual([['ana', { attendance: null, engagement: null }], ['dev', { attendance: null, engagement: null }]]);
         expect(finished()).toHaveTextContent('2 changes undone.');
+        expect(calls.map(({ id }) => id)).toEqual(['ana', 'dev']);
+        await act(async () => { calls[0].land(); });
+        expect(calls.slice(2).map(({ id, record }) => [id, record])).toEqual([['ana', { attendance: null, engagement: null }]]);
+        // Even once the page is gone: the person pressed it.
+        unmount();
+        await act(async () => { calls[1].land(); });
+        await act(async () => { calls.slice(2).forEach(({ land }) => land()); });
+        expect([saved.ana.attendance, saved.dev.attendance]).toEqual([null, null]);
+    });
+
+    it('a save that fails after its Undo is not reported, and there is nothing left to undo', async () => {
+        const { server, calls } = slowServer();
+        const { user } = await open({ view, server });
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        await act(async () => { calls.forEach(({ fail }) => fail()); });
+        await pause(300);
+        expect(screen.queryByText(/Could not/)).toBeNull();
+        expect(heard()).not.toContain('Could not');
+        expect(calls).toHaveLength(2);
+        expect(finished()).toHaveTextContent('2 changes undone.');
+    });
+
+    it('an edit made before a waiting Undo goes is kept', async () => {
+        const { server, calls } = slowServer();
+        const { user } = await open({ view, server });
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        act(() => page.put('ana', { attendance: 'Late' }));
+        await act(async () => { calls[0].settle(); calls[1].land(); });
+        expect(calls.slice(2).map(({ id }) => id)).toEqual(['dev']);
+        expect(attendance('ana')).toBe('Late');
     });
 
     it('a student who leaves the page mid-review takes the change along, and focus is not lost', async () => {
@@ -723,6 +796,44 @@ describe('the list in a Frame', () => {
         expect((await frameStep(agent, action, value)).ok).toBe(true);
     });
 
+    /** Runs every action an agent can see, with each value it might try, and says which one removed what a person needs. */
+    const tryEverything = async (agent, isThere) => {
+        const tried = [];
+        for (const { ref, component, label, actions = [] } of agent.snapshot()) {
+            // A page's own buttons act as the page wrote them.
+            if (label === 'Elsewhere') continue;
+            for (const action of actions) {
+                for (const args of [[false], [true], [], ['Close'], ['Undo'], [null], [false]]) {
+                    let result;
+                    await act(async () => { result = await agent.act({ steps: [{ ref, action, args }] }); });
+                    await act(async () => {});
+                    tried.push(`${component}.${action}`);
+                    expect(isThere(), `${component} "${label}" ${action}(${JSON.stringify(args)}) removed it: ${JSON.stringify(result)}`).toBe(true);
+                }
+            }
+        }
+        return tried;
+    };
+
+    it.each([1440, 390])('at %i, nothing an agent can do removes the review, or its result and Undo', async (width) => {
+        const { agent, user } = await openFramed(width);
+        expect(await tryEverything(agent, isReviewOpen)).toContain('dialog.setOpen');
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        const hasUndo = () => within(screen.queryByRole('group', { name: 'Review finished' }) ?? document.createElement('div')).queryByRole('button', { name: 'Undo' }) !== null;
+        expect(hasUndo()).toBe(true);
+        expect(await tryEverything(agent, hasUndo)).toContain('dialog.setOpen');
+    }, 20000);
+
+    it.each([1440, 390])('at %i, an agent that closes the Panel through its dialog is told why it may not', async (width) => {
+        const { agent } = await openFramed(width);
+        const { ref } = agent.snapshot().find((each) => each.component === 'dialog' && each.label === 'Side panel');
+        let result;
+        await act(async () => { result = await agent.act({ steps: [{ ref, action: 'setOpen', args: [false] }] }); });
+        expect(result.ok).toBe(false);
+        expect(JSON.stringify(result)).toMatch(/person is reviewing/i);
+    });
+
     it('a person closes it as before', async () => {
         const { user } = await openFramed(390);
         await user.click(button('Close'));
@@ -781,6 +892,48 @@ describe('what the page does by itself waits for the person too', () => {
         await user.keyboard('{Escape}');
         await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
         await waitFor(() => expect(heard()).toContain('Could not save Ben Okafor. 1 left.'));
+    });
+
+    /** Two saves on their way, and one of them fails while the person types, so it is not shown yet. */
+    const failUnseen = async () => {
+        const fails = {};
+        const result = await oneLeft({ server: (id) => new Promise((_, reject) => { fails[id] = reject; }) });
+        await result.user.click(button('Keep Late for Cleo Tran'));
+        await result.user.type(screen.getByLabelText('Note'), 'Ana');
+        await act(async () => { fails.ana(new Error('offline')); });
+        expect(screen.queryByRole('button', { name: 'Keep Present for Ana Reyes' })).toBeNull();
+        return { ...result, fails };
+    };
+
+    it('undoing the rest leaves out a change that came back unseen, and says it failed', async () => {
+        const { user } = await failUnseen();
+        await user.click(button('Undo Absent for Ben Okafor'));
+        await waitFor(() => expect(button('Keep Present for Ana Reyes')).toBeInTheDocument());
+        await hears('Could not save Ana Reyes. Left Ben Okafor as it was. 1 left.');
+    });
+
+    it('the one Undo covers a save that failed unseen, so it neither comes back nor is reported', async () => {
+        const fails = {};
+        const { user } = await oneLeft({ server: (id) => new Promise((_, reject) => { fails[id] = reject; }) });
+        await user.click(button('Undo the other 2'));
+        await user.type(screen.getByLabelText('Note'), 'Ana');
+        await act(async () => { fails.ana(new Error('offline')); });
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        await pause(300);
+        expect(finished()).toHaveTextContent('2 changes undone.');
+        expect(heard()).not.toContain('Could not');
+    });
+
+    it('a value set and put back while its save is on its way is a person\'s, so a failure does not offer it again', async () => {
+        const fails = {};
+        const { user } = await oneLeft({ server: (id) => new Promise((_, reject) => { fails[id] = reject; }) });
+        await user.click(button('Keep Late for Cleo Tran'));
+        act(() => page.put('cleo', { ...BEFORE.cleo, attendance: 'Absent' }));
+        act(() => page.put('cleo', BEFORE.cleo));
+        await act(async () => { fails.cleo(new Error('offline')); });
+        await pause(300);
+        expect(screen.queryByRole('button', { name: 'Keep Late for Cleo Tran' })).toBeNull();
+        expect(attendance('cleo')).toBe('Present');
     });
 
     it('a failure that came while they typed shows when they close the result, not after it is gone', async () => {
