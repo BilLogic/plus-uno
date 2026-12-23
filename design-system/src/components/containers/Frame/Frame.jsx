@@ -905,7 +905,7 @@ export const FrameToggle = () => {
 Frame.propTypes = {
     /** Id set on the frame element. */
     id: PropTypes.string,
-    /** Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. */
+    /** Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again. */
     areaKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The Page's header row, the top band (36 high, y 24 to 60), level with the logo row: the breadcrumb. While the Sidebar is closed it follows the toggle.
      * @ds-context Used in: Frame.header (ds guide frame)

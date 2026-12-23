@@ -186,7 +186,7 @@ export function scrollToSpot(scroller, targetEl, { reduced = false, holdMs = CAL
  * A `blockSize` in `style` reaches the area too, so a Frame inside keeps the
  * window's height.
  */
-export function AreaStage({ areaKey, head = null, headStays = false, className = '', style, children }) {
+export function AreaStage({ areaKey, head, headStays = false, className = '', style, children }) {
     const reduced = useMotionReduced();
     const stageRef = useRef(null);
     const viewRef = useRef(null);
@@ -216,7 +216,7 @@ export function AreaStage({ areaKey, head = null, headStays = false, className =
     useLayoutEffect(() => {
         const el = viewRef.current;
         if (!el) return undefined;
-        // The row fades with the page. One that stays put is held opaque by its style, so it can start or stop staying at any point of a fade.
+        // The row fades in step with the page. One that stays put is held opaque by its style, so it can start or stop staying at any point of a fade.
         const fading = [el, headRef.current].filter(Boolean);
         let active = true;
 
@@ -262,7 +262,8 @@ export function AreaStage({ areaKey, head = null, headStays = false, className =
             className={className}
             style={style}
         >
-            {liveHead ? <div ref={headRef} data-area-head={headStays ? 'stays' : 'fades'}>{liveHead}</div> : null}
+            {/* Drawn while empty too: `motion` carries an element's speed from one fade into the next, so only a box that has been through the same fades stays in step. */}
+            {head === undefined ? null : <div ref={headRef} data-area-head={headStays ? 'stays' : 'fades'}>{liveHead}</div>}
             <div ref={viewRef} data-area-view={shown.key} style={{ blockSize: style?.blockSize }}>
                 {liveContent}
             </div>
@@ -272,7 +273,7 @@ export function AreaStage({ areaKey, head = null, headStays = false, className =
 
 AreaStage.propTypes = {
     areaKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    /** A row above the page that fades with it, such as the Frame's header row. */
+    /** A row above the page that fades with it, such as the Frame's header row. Pass `null` while there is none. */
     head: PropTypes.node,
     /** The row stays put, and shows the new area's at once, while the page under it fades. It can change at any time without the page starting again. */
     headStays: PropTypes.bool,
