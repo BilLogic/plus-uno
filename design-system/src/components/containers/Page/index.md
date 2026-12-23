@@ -105,12 +105,6 @@ The rule and its reasons: the Navigation pattern. Page tabs name views of one su
 Do: Under page tabs the Section has no views row; Status is a quick filter after Search.
 Don't: Pill views under page tabs: two tab systems on one page.
 
-### Shrink the scrolled header to one sticky row. {#shrink-the-scrolled-header-to-one-sticky-row}
-
-**Checked:** Review
-
-The breadcrumb with the title at its end, then the page actions; page tabs stick under it. The Section header rows scroll away. This state is planned.
-
 ### Show one banner at a time, scrolling with the content. {#show-one-banner-at-a-time-scrolling-with-the-content}
 
 **Checked:** Review
@@ -181,7 +175,7 @@ title is a custom element already carrying its own heading semantics.
 - The breadcrumb is a `nav` named "Breadcrumb".
 - Page tabs are a tablist; the selected tab names its panel. Views swap in place and are announced.
 - The StatusTag is text, never color alone.
-- A title that truncates keeps its full text in a Tooltip on hover and focus.
+- A long title wraps, so its full text always shows: Overflow.
 - Text on a Page uses `--ds-text` at every level, in every color mode.
 
 ### Page header accessibility
@@ -268,10 +262,9 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 | `title` | The page's one h1, at the heading-xxl size, above the content. |
 | `children` | The Sections and other page content. Existing pages may still supply the header and banner here. |
 | `header` | One `PageHeader`: the h1 with `breadcrumbs` after a drill-in, `actions` and page tabs in `bottomBar`. Replaces `title`. A page that is one form has none, and its breadcrumb sits in the Frame's header row (Forms). |
-| `description` · `status` | Planned. `PageHeader` has neither slot yet, so the examples here compose both in its `title` block: the `Heading`, a StatusTag after it, then one description line. |
+| StatusTag and description | Both go inside the `PageHeader`'s `title`, with `disableTitleStyles`: the `Heading`, a StatusTag after it, then one description line. |
 | `banner` | One page `Banner`, below the header. Page separates the slots and content with `--page-stack-md`. |
 | Type | Set on the Frame's `width`: `default` (1232), `full` (no cap) or `reading` (864). |
-| Scrolled header | Planned. The sticky one-row header. |
 | `as` | The container element. |
 
 ## Sizes
@@ -295,7 +288,7 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 | One detail line: "Grade 8 · Math · Lincoln Middle School". | A paragraph under the title. |
 | Page tab labels of one or two words: "Overview", "Sessions". | Numbered tabs, or tabs that wrap. |
 | Name the page for what a person does or sees: "Session plans". | Use the product name or "Page" as the title. |
-| Keep the title to a few words. | Write a sentence with a verb and a full stop. |
+| Keep the title to a few words. | Write a sentence with a verb and a period. |
 | Put the one main action first in the actions. | Fill the actions with every command the page has. |
 
 ## Props
