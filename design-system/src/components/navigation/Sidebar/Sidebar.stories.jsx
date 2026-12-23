@@ -659,6 +659,33 @@ export const TabsMany = {
     },
 };
 
+/**
+ * Each tab draws its own piece of the thread, and the line is see-through: two
+ * pieces that overlap show as a darker dot, two that miss leave a gap.
+ */
+export const ThreadOneShade = {
+    name: 'Test: The thread is one line, with no dots and no gaps',
+    tags: ['!dev'],
+    args: { tabSet: 'many', activeId: 't-s1' },
+    play: async ({ canvasElement }) => {
+        const lists = within(nav(canvasElement)).getAllByRole('list', { name: /^Open/ });
+        await expect(lists.length).toBeGreaterThan(1);
+        for (const list of lists) {
+            const pieces = [...list.querySelectorAll(':scope > li')].map((tab) => {
+                const slot = tab.querySelector('.plus-container-sidebar__slot');
+                const line = getComputedStyle(slot, tab.matches('.plus-container-sidebar__tab--last') ? '::after' : '::before');
+                const top = rect(slot).top + px(line.top);
+                return { top, bottom: top + px(line.height) };
+            });
+            const row = list.parentElement.querySelector('.plus-container-sidebar__row');
+            const starts = [rect(row).bottom, ...pieces.slice(0, -1).map((piece) => piece.bottom)];
+            for (const [i, piece] of pieces.entries()) {
+                await expect(piece.top - starts[i], `piece ${i + 1} starts where the one above ends`).toBeCloseTo(0, 1);
+            }
+        }
+    },
+};
+
 /** Test: "Show n more" and "Show less" say how many tabs show, once a press, by keyboard, mouse and touch, and keep focus. */
 export const TabsManyHeard = {
     name: 'Test: Show n more says the count',
