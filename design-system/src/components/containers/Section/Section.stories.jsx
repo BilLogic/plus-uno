@@ -10,7 +10,8 @@ import { useOwnWidth } from '../Frame/useOwnWidth';
 import { PAST_SESSIONS, SessionsTable, STUDENT_SESSION_CARDS, UPCOMING_SESSIONS } from '../Page/pageDemo.jsx';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
-import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
+import { inEveryColorMode, inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
@@ -186,6 +187,49 @@ export const DetailIsSunkenCard = {
         await expect(style.backgroundColor, 'the detail is on the sunken surface').toBe(tokenColor(canvasElement, '--ds-surface-sunken'));
         await expect(style.borderTopLeftRadius, 'detail radius is 16').toBe('16px');
         await expect(getComputedStyle(detail.querySelector('.plus-container-card-inner')).paddingTop, 'detail pad is 16').toBe('16px');
+    },
+};
+
+/** Pointing at the detail's row lifts its Card as a clickable sunken Card lifts; pointing at the open detail does not. */
+export const DetailLifts = {
+    name: 'Detail lifts under the pointer',
+    render: () => (
+        <div style={col}>
+            <Section
+                title="Session reflections"
+                detail={<p style={{ margin: 0 }}>Two goals for next week.</p>}
+                detailTitle="Ava Thompson"
+                defaultDetailOpen
+            />
+            <Card title="Clickable" role="button" onClick={() => {}} />
+        </div>
+    ),
+    play: async ({ canvas, canvasElement }) => {
+        const detail = canvasElement.querySelector('.plus-container-section-detail');
+        const trigger = canvas.getByRole('button', { name: 'Ava Thompson' });
+        const card = canvas.getByRole('button', { name: 'Clickable' });
+        const text = canvas.getByText('Two goals for next week.');
+        const look = (el) => {
+            const { backgroundColor, boxShadow, borderTopColor } = getComputedStyle(el);
+            return { backgroundColor, boxShadow, borderTopColor };
+        };
+        const under = (target, pseudo, el) => withForcedPseudo(target, pseudo, () => look(el));
+
+        await inEveryColorModeOf(canvasElement, async (mode) => {
+            const rest = look(detail);
+            await expect(rest, `${mode}: at rest`).toEqual(look(card));
+            for (const pseudo of [':hover', ':active']) {
+                await expect(under(trigger, pseudo, detail), `${mode}: ${pseudo} on the row`).toEqual(under(card, pseudo, card));
+                await expect(under(trigger, pseudo, detail).boxShadow, `${mode}: ${pseudo} casts a shadow`).not.toBe('none');
+                await expect(under(text, pseudo, detail), `${mode}: ${pseudo} on the open detail`).toEqual(rest);
+            }
+        });
+
+        // The keyboard draws the ring on the row, and the Card stays down.
+        trigger.focus({ focusVisible: true });
+        await expect(getComputedStyle(trigger).outlineStyle).toBe('solid');
+        await expect(look(detail).boxShadow).toBe('none');
+        trigger.blur();
     },
 };
 
@@ -386,6 +430,11 @@ export const LoadingFullHeader = {
         expect(loading.innerText.trim()).toBe('Sessions');
         expect(within(loading).queryByRole('tab')).toBeNull();
         expect(within(loading).queryByRole('button')).toBeNull();
+        // Nor does a fill or an edge of a real control: every part of the shell is unseen.
+        const shell = loading.querySelector('.plus-container-section-loading__shell');
+        await waitFor(() => expect(shell.querySelector('.plus-segmented-control__indicator')).toHaveAttribute('data-visible'));
+        const showing = [...shell.querySelectorAll('*')].filter((el) => getComputedStyle(el).visibility !== 'hidden');
+        expect(showing.map((el) => el.className), 'parts that show through the placeholder').toEqual([]);
         // Each shape sits at the place of a loaded control.
         const loadedTabs = [...loaded.querySelectorAll('[role="tab"]')].map((el) => el.getBoundingClientRect());
         const rowTop = loading.getBoundingClientRect().top;

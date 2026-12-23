@@ -436,6 +436,11 @@ button.plus-container-sidebar__title {
     .plus-container-sidebar__slot {
         color: var(--ds-icon-subtlest);
     }
+
+    // A step past the answers has no lock beside it, so its text takes the disabled color, as a disabled tab's does.
+    &.plus-container-sidebar__row--text {
+        color: var(--ds-text-disabled);
+    }
 }
 
 /* ------------------------------------------------------------- rows with tabs */

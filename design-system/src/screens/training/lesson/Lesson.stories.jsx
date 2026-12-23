@@ -15,8 +15,13 @@ import {
     REVISED_ANSWER,
     SHORT_ANSWER,
 } from '@/flows/training/lessons/lessonFixtures.js';
+import { sectionsWithOff } from '@/flows/training/lessons/useLessonSession.js';
 
 const TEST = ['!dev'];
+
+/** The drawn lesson as the Lessons Flow hands it over on a section: the ones past the tutor's answers are off. */
+const lessonOn = (currentSectionId) => ({ ...DRAWN_LESSON, currentSectionId, sections: sectionsWithOff(DRAWN_LESSON.sections, currentSectionId) });
+const LESSON = lessonOn(DRAWN_LESSON.currentSectionId);
 
 /**
  * Interactive walk wrapper that holds controlled feedback state in memory.
@@ -80,8 +85,10 @@ const InteractiveLessonWalk = ({
 /**
  * Training › Lesson: the single-lesson view for tutors working through an
  * assigned training lesson. Shows the lesson's sections in the inner Sidebar,
- * the section's reading and scenario, a free-text answer with AI feedback to
- * rate, and footer actions. Answers live in memory.
+ * the ones past the tutor's answers off; the section's reading and scenario, a
+ * free-text answer with AI feedback to rate, and footer actions. A lesson left
+ * partway opens where the tutor left it, with their answers; one they finished
+ * opens read-only with their own words. Answers live in memory.
  *
  * Run: npx vitest run --project=storybook design-system/src/screens/training/lesson/Lesson.stories.jsx
  */
@@ -93,7 +100,7 @@ export default {
     // The shell fills its container, so the story gives it the window's height.
     decorators: [(Story) => <div style={{ blockSize: '100vh' }}><Story /></div>],
     args: {
-        lesson: DRAWN_LESSON,
+        lesson: LESSON,
         question: DRAWN_QUESTION,
         onAnswerChange: fn(),
         onGetFeedback: fn(),
@@ -502,7 +509,7 @@ export const SaveAndExitDidntSave = {
 export const CheckYourself = {
     name: 'Check yourself',
     args: {
-        lesson: DRAWN_LESSON,
+        lesson: LESSON,
         question: DRAWN_CHECK_YOURSELF_QUESTION,
         defaultAnswer: DRAWN_CHECK_YOURSELF_ANSWER,
         saved: true,
@@ -943,7 +950,7 @@ export const TestCheckYourselfRevealAndNext = {
     tags: TEST,
     render: (args) => <InteractiveLessonWalk {...args} initialAnswer="" />,
     args: {
-        lesson: DRAWN_LESSON,
+        lesson: LESSON,
         question: DRAWN_CHECK_YOURSELF_QUESTION,
         onAnswerChange: fn(),
         onNext: fn(),
@@ -1061,10 +1068,7 @@ export const TestLastSectionReadsFinish = {
     name: 'Test: last section reads Finish',
     tags: TEST,
     args: {
-        lesson: {
-            ...DRAWN_LESSON,
-            currentSectionId: 'wrap-up',
-        },
+        lesson: lessonOn('wrap-up'),
         question: {
             ...DRAWN_QUESTION,
             sectionTitle: 'Wrap-up',

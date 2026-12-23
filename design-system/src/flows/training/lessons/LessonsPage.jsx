@@ -119,7 +119,8 @@ export const LessonsPageBody = ({
         const inProgress = lessons.find((l) => l.status === 'in-progress' || (l.progress != null && l.progress > 0 && l.status !== 'done'));
         if (inProgress) {
             topLesson = { ...inProgress, eyebrow: 'Continue' };
-            tableLessons = assigned;
+            // The lesson on the top card is not listed a second time.
+            tableLessons = assigned.filter((l) => l.id !== inProgress.id);
         } else if (assigned && assigned.length > 0) {
             topLesson = assigned[0];
             tableLessons = assigned.slice(1);
@@ -352,7 +353,8 @@ export const deriveLessonsCount = ({ lessons = [], assigned = [], status = 'read
     } else if (everyLessonDone) {
         derivedLessonsCount = 0;
     } else if (assigned && assigned.length > 0) {
-        const inProgressCount = lessons.some((l) => l.status === 'in-progress') ? 1 : 0;
+        // An assigned lesson in progress is already counted.
+        const inProgressCount = lessons.some((l) => l.status === 'in-progress' && !assigned.some((a) => a.id === l.id)) ? 1 : 0;
         derivedLessonsCount = assigned.length + inProgressCount;
     }
     return derivedLessonsCount;
