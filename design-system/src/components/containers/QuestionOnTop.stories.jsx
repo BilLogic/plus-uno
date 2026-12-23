@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { expect, waitFor, within } from 'storybook/test';
-import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Modal, PanelBody, PanelContainer, PanelOverlay, Popup, Spotlight, Tooltip } from '@/components';
-import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Frame, Modal, PanelBody, PanelContainer, PanelOverlay, Popup, Spotlight, TextField, Tooltip } from '@/components';
+import { createAgent } from '@ui-sdk/react/agent';
+import { inTestRunner, pressAt, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * While an agent's question is up, nothing else opens: it waits, and opens once
@@ -19,6 +20,7 @@ const SURFACES = {
     Spotlight: '.plus-spotlight',
     popup: '.plus-popup:not(.question-pinned, .question-inner)',
     'pinned popup': '.question-pinned',
+    'pinned in the Modal': '.plus-modal-blanket .question-pinned',
     menu: '[role="menu"]',
     Panel: '.plus-panel-overlay',
     'popup in the Modal': '.question-inner',
@@ -68,7 +70,7 @@ const Screen = () => {
     );
 };
 
-const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]'));
+const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]') && getComputedStyle(el).visibility !== 'hidden');
 const centerOf = (el) => {
     const { left, top, width, height } = el.getBoundingClientRect();
     return [left + width / 2, top + height / 2];
@@ -141,7 +143,7 @@ const answerWith = async (key, label) => {
 const clear = async (label) => {
     asking.forEach((abort) => abort.abort());
     asking.clear();
-    set(null);
+    set?.(null);
     await waitFor(() => expect(Object.values(SURFACES).filter((selector) => document.querySelector(selector)), `${label}: cleared`).toEqual([]));
 };
 const row = async (label, check) => {
@@ -179,7 +181,7 @@ export const WaitsForAStepInAModal = waits(['Modal'], 'Escape');
 export const WaitsForAStepInAModalInPlace = waits(['Modal in place'], 'Escape', [...OPENED_BY_CODE, 'Modal']);
 export const WaitsWhileEnterAnswers = waits(['Modal'], 'Enter', ['Spotlight', 'pinned popup']);
 
-/** Open before the question: one on the page stays under it; one over the Modal that asks goes, and comes back. A popup that closes when focus leaves it does so. */
+/** Open before the question: one on the page stays under it; one over the Modal that asks goes, and comes back. */
 const wasOpen = (inside, names) => story(async () => {
     for (const name of names) {
         await row([...inside, name, 'question'].join(', then '), async (label) => {
@@ -194,7 +196,95 @@ const wasOpen = (inside, names) => story(async () => {
 });
 export const OpenBeforeAQuestion = wasOpen([], OPENED_BY_CODE);
 export const OpenBeforeAStepInAModal = wasOpen(['Modal'], ['Spotlight', 'popup', 'pinned popup', 'menu', 'tooltip', 'popup in the Modal']);
-export const OpenBeforeAStepInAModalInPlace = wasOpen(['Modal in place'], ['pinned popup', 'tooltip']);
+export const OpenBeforeAStepInAModalInPlace = wasOpen(['Modal in place'], ['Spotlight', 'popup', 'pinned popup', 'menu', 'tooltip']);
+
+/** An agent presses a marked button in a popup that is over the Modal, or opened from inside it; what a person typed there stays. */
+let ran;
+const Marked = () => (
+    <div style={{ width: '280px' }}>
+        <TextField label="Reason" />
+        <Button onClick={() => { ran += 1; }} data-agent-confirm="Removes Ben Carter from PLUS">Remove tutor</Button>
+    </div>
+);
+const TypedIn = () => {
+    const [open, setOpen] = useState({});
+    const target = useRef(null);
+    useEffect(() => { set = (name, next) => setOpen((now) => (name ? { ...now, [name]: next } : {})); }, []);
+    const from = <Popup trigger={<Button>Details</Button>} label="Session 14" className="question-inner" open={Boolean(open['popup in the Modal'])} onOpenChange={(next) => set('popup in the Modal', next)}><Marked /></Popup>;
+    return (
+        <div style={{ position: 'relative', height: '100vh' }}>
+            <span ref={target} style={{ position: 'fixed', top: '37%', left: '50%' }} />
+            <Modal open={Boolean(open.Modal)} width="4-col" title="Edit session" className="question-modal">{from}<Popup trigger={<Button>More</Button>} label="Session 15" rootClose={false} className="question-pinned" open={Boolean(open['pinned in the Modal'])}><Marked /></Popup></Modal>
+            <Modal inline open={Boolean(open['Modal in place'])} width="4-col" title="Edit session" className="question-modal-in-place">Notes</Modal>
+            <Popup anchor={target} placement="bottom" label="Session 13" rootClose={false} className="question-pinned" open={Boolean(open['pinned popup'])}><Marked /></Popup>
+        </div>
+    );
+};
+export const AnActionInAPopupRuns = {
+    render: () => <TypedIn />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        await withTestViewport(1200, 900, async () => {
+            const agent = createAgent({ allow: (step, { signal }) => askPerson(step, signal) });
+            try {
+                for (const names of [['Modal', 'pinned in the Modal'], ['Modal', 'popup in the Modal'], ['Modal in place', 'pinned popup']]) {
+                    for (const isAllowed of [true, false]) {
+                        await row(`${names.join(', then ')}, ${isAllowed ? 'Allow' : "Don't allow"}`, async (label) => {
+                            ran = 0;
+                            await open(names, label);
+                            const popup = surfaceOf(names[1]);
+                            const field = within(popup).getByRole('textbox', { name: 'Reason' });
+                            await userEvent.type(field, 'Moved away');
+                            const result = agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] }).then(({ ok }) => ok, () => false);
+                            await shows('question', label);
+                            await settled();
+                            for (const text of ["Don't allow", 'Allow']) expect(drawnAt(centerOf(button(text))), `${label}: on top at ${text}`).toBe('question');
+                            expect(document.activeElement, `${label}: focus is on the question`).toBe(button("Don't allow"));
+                            await pressAt(...centerOf(button(isAllowed ? 'Allow' : "Don't allow")));
+                            expect(await result, `${label}: what the agent is told`).toBe(isAllowed);
+                            expect(ran, `${label}: what ran`).toBe(isAllowed ? 1 : 0);
+                            await shows(names[1], label);
+                            expect(field.isConnected && field.value, `${label}: what was typed`).toBe('Moved away');
+                        });
+                    }
+                }
+            } finally { agent.destroy?.(); }
+        });
+    },
+};
+
+let openPanel;
+const PanelScreen = ({ kind }) => {
+    const [open, setOpen] = useState(false);
+    useEffect(() => { openPanel = setOpen; }, []);
+    return (
+        <div style={{ height: '100vh' }}>
+            <Frame panelKind={kind} panel={<PanelContainer><PanelBody><Button>In the Panel</Button></PanelBody></PanelContainer>} panelOpen={open} onPanelOpenChange={setOpen}>
+                <TextField label="Notes" />
+            </Frame>
+        </div>
+    );
+};
+const opensQuietly = (kind) => ({
+    render: () => <PanelScreen kind={kind} />,
+    play: async ({ canvas }) => {
+        if (!inTestRunner()) return;
+        await withTestViewport(1440, 900, () => row(`question, then a Panel of kind ${kind}`, async (label) => {
+            const field = canvas.getByRole('textbox', { name: 'Notes' });
+            field.focus();
+            await ask(label);
+            openPanel(true);
+            await settled();
+            expect(canvas.queryByRole('button', { name: 'In the Panel', hidden: true }), `${label}: it waits`).toBeNull();
+            await answerWith('Escape', label);
+            await canvas.findByRole('button', { name: 'In the Panel' });
+            await settled();
+            expect(document.activeElement, `${label}: focus is back in the field`).toBe(field);
+        }));
+    },
+});
+export const AFloatingPanelThatWaitedOpensQuietly = opensQuietly('details');
+export const ADockedPanelThatWaitedOpensQuietly = opensQuietly('ai');
 
 export const KeepsTheOrderAfterwards = story(async () => {
     await row('a popup under the Modal that asks stays under it', async (label) => {

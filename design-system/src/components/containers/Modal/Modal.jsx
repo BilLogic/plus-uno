@@ -58,7 +58,7 @@ const movedOutOf = (panel) => {
  * Answering brings the content back first, then focus, then reports the
  * answer, so an allowed action finds its control on screen.
  */
-const useStep = (canHost, panelRef) => {
+const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) => {
     const [step, setStep] = useState(null);
     const asked = useRef(null);
     const answered = useRef(null);
@@ -69,6 +69,9 @@ const useStep = (canHost, panelRef) => {
         setStep(null);
     }, []);
 
+    // A Modal of its own asks until it has left the page, so what waited does not open before focus is back.
+    // Before focus moves, so what the question hides does not take that as its cue to close.
+    useQuestion(isQuestion || (canHost && Boolean(step)), panel, openedAt, inPlace);
     useLayoutEffect(() => {
         if (step) {
             announce(`${step.title}. ${step.text}`);
@@ -187,8 +190,7 @@ const Modal = ({
     const blanketRef = useRef(null);
     useLayoutEffect(() => (inPlace && visible && blanketRef.current ? inertBehind(blanketRef.current) : undefined), [inPlace, visible]);
 
-    const [step, answerStep] = useStep(visible && !isPicture, panelRef);
-    useQuestion(visible && Boolean(step || dialogProps['data-agent-question']), panelNode, openedAt, inPlace);
+    const [step, answerStep] = useStep(visible && !isPicture, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && Boolean(dialogProps['data-agent-question']) });
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
     const requestClose = (details) => onOpenChange?.(false, details);
     const closeOnEscape = (event) => {

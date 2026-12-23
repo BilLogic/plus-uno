@@ -41,7 +41,7 @@ const SPOTLIGHT = [
 /** An agent's question is answered first, with a no, and leaves what was open as it was. */
 const QUESTION = [
     ...['menu', 'list', 'popup', 'Panel', 'Flag', 'Spotlight'].map((under) => ({ opens: [under, 'question'], closes: ['question'] })),
-    { name: 'a menu in the Modal gives way to it', opens: ['Modal', 'menu', 'question'], left: ['Modal', 'question'], closes: ['question', 'Modal'] },
+    { name: 'a menu in the Modal gives way to it', opens: ['Modal', 'menu', 'question'], left: ['Modal', 'question'], closes: ['question', 'menu', 'Modal'], opensAfter: ['menu'] },
 ];
 
 /** A press outside all of them. Under a Modal, what raised it stays. */
@@ -128,8 +128,8 @@ const SURFACES = {
     'bold Flag': '.overlay-order-bold',
     question: '[role="alertdialog"]',
 };
-/** One on its way out counts as closed. */
-const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]'));
+/** One on its way out, or hidden while a question is up, counts as closed. */
+const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]') && getComputedStyle(el).visibility !== 'hidden');
 const shown = () => Object.keys(SURFACES).filter(surfaceOf);
 /** The innermost open surface that has the controls in it, else the page. */
 const holder = (page) => within(['popup', 'Modal', 'Panel'].map(surfaceOf).find(Boolean) ?? page);

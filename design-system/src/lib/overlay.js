@@ -112,25 +112,39 @@ const onQuestion = (listener) => {
 let openings = 0;
 
 /**
- * Whether a surface is on screen. While an agent's question is up nothing else
- * opens: it waits, and opens once the question is answered. What was already
- * open under the question stays; what was over it waits too. What opens from the
- * question itself or from a Flag never waits.
+ * Whether a surface is open. While an agent's question is up nothing else opens:
+ * it waits, and opens once the question is answered. What was already open under
+ * the question stays. What was open over it stays mounted, with what a person
+ * typed in it, and is hidden. What opens from the question itself or from a Flag
+ * never waits.
  *
  * @param {boolean} open what the caller asks for
- * @param {{ owner?: Element | null, inline?: boolean }} [options] the control it opens from, and whether it is part of the page rather than in the top layer
- * @returns {[boolean, React.MutableRefObject<number>]} whether to show it, and its place in the order things opened, for `useQuestion`
+ * @param {{ owner?: Element | null, surface?: Element | null, inline?: boolean }} [options] the control it opens from, the element to hide, and whether it is part of the page rather than in the top layer
+ * @returns {[boolean, React.MutableRefObject<number>, () => boolean]} whether to show it, its place in the order things opened, for `useQuestion`, and whether it is hidden right now
  */
-export function useHeldOpen(open, { owner, inline = false } = {}) {
-    const asking = useSyncExternalStore(onQuestion, () => question, () => null);
+export function useHeldOpen(open, { owner, surface, inline = false } = {}) {
     const openedAt = useRef(0);
-    const isUnder = openedAt.current > 0 && (inline || (!asking?.inPlace && openedAt.current <= asking?.openedAt));
-    // A step hides the Modal's own content, so what opens from there is not part of the question.
-    const isFree = owner?.closest?.('.plus-flag-container') || (asking?.panel.contains(owner ?? null) && !owner.closest('[hidden]'));
-    const shown = open && (!asking || isUnder || Boolean(isFree));
+    const waitsFor = (asking) => {
+        if (!asking) return false;
+        const isUnder = openedAt.current > 0 && (inline || (!asking.inPlace && openedAt.current <= asking.openedAt));
+        // A step hides the Modal's own content, so what opens from there is not part of the question.
+        const isFree = owner?.closest?.('.plus-flag-container') || (owner && asking.panel.contains(owner) && !owner.closest('[hidden]'));
+        return !isUnder && !isFree;
+    };
+    const waits = waitsFor(useSyncExternalStore(onQuestion, () => question, () => null));
+    const shown = open && (openedAt.current > 0 || !waits);
     if (!shown) openedAt.current = 0;
     else if (!openedAt.current) openedAt.current = ++openings;
-    return [shown, openedAt];
+    const isHidden = useRef(null);
+    isHidden.current = () => shown && waitsFor(question);
+    useLayoutEffect(() => {
+        if (!shown || !surface) return undefined;
+        // At once, not on the next render: the answer gives focus back to a control that may be in here.
+        const update = () => { surface.style.visibility = isHidden.current() ? 'hidden' : ''; };
+        update();
+        return onQuestion(update);
+    }, [shown, surface]);
+    return [shown, openedAt, () => isHidden.current()];
 }
 
 /** Says that `panel` is asking an agent's question while `isAsking`. */
@@ -418,7 +432,7 @@ export function escapeIsTaken(event, surface) {
 
 /** Whether an open layer other than `skip` holds the event's target or was opened from inside `surface`. */
 function layerTakesEscape(event, surface, skip) {
-    return [...openDismissibleLayers].some((entry) => entry !== skip
+    return [...openDismissibleLayers].some((entry) => entry !== skip && !entry.isHidden?.()
         && !(entry.isHost && surface && entry.surface?.contains(surface))
         && ((event?.target && holds(entry, event.target))
             || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
@@ -641,11 +655,11 @@ export function useLayer({
 } = {}) {
     const anchorElement = useResolvedElement(anchor);
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
-    const [open] = useHeldOpen(asksToOpen, { owner: fromNode });
+    const [surfaceNode, setSurfaceNode] = useState(null);
+    const [open, , isHidden] = useHeldOpen(asksToOpen, { owner: fromNode, surface: surfaceNode });
     const gap = useMemo(() => (open ? readScreenGap() : SCREEN_GAP), [open]);
     const ownOffset = useMemo(() => (open ? readPopupOffset() : POPUP_OFFSET), [open]);
     const sideOffset = askedOffset ?? ownOffset;
-    const [surfaceNode, setSurfaceNode] = useState(null);
     const surfaceRef = useRef(null);
     const setSurfaceRef = useCallback((node) => {
         surfaceRef.current = node;
@@ -659,18 +673,11 @@ export function useLayer({
         : container;
     const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
 
-    // Opened from the Modal that now asks a question, it closes for good, as when focus leaves it. Anything else waits and comes back.
-    const wasShown = useRef(false);
-    useEffect(() => {
-        const isDropped = wasShown.current && asksToOpen && !open && dismissible && takesFocus && fromNode?.closest?.('.plus-modal-blanket');
-        wasShown.current = open;
-        if (isDropped) onOpenChange?.(false, changeDetails('focus-out'));
-    });
     useOpenSurface(open && takesFocus);
     const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;
-        const entry = { owner: fromNode, surface: surfaceNode, takesFocus, close: (details) => close.current(false, details) };
+        const entry = { owner: fromNode, surface: surfaceNode, takesFocus, isHidden: () => surfaceNode?.style.visibility === 'hidden', close: (details) => close.current(false, details) };
         openDismissibleLayers.add(entry);
         return () => { openDismissibleLayers.delete(entry); };
     }, [open, dismissible, fromNode, surfaceNode, takesFocus]);
@@ -678,7 +685,8 @@ export function useLayer({
     const handleOpenChange = (next, details) => {
         const owner = fromNode;
         if (!next) {
-            if (!dismissible && DISMISS_REASONS.has(details?.reason)) {
+            // Hidden while a question is up, it stays as it was: nothing the person does there is about it.
+            if (isHidden() || (!dismissible && DISMISS_REASONS.has(details?.reason))) {
                 if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);
                 details?.cancel?.();
                 return;

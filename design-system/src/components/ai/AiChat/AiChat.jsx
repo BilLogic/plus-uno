@@ -253,8 +253,8 @@ ChatSurface.propTypes = { presentation: PropTypes.oneOf(['popup', 'panel', 'full
 const ChatLayer = ({ open: asksToOpen, onClose, presentation }) => {
     const { title } = useAiChat();
     const fullscreen = presentation === 'fullscreen';
-    const [open] = useHeldOpen(asksToOpen, { inline: !fullscreen });
     const [node, setNode] = useState(null);
+    const [open] = useHeldOpen(asksToOpen, { surface: node, inline: !fullscreen });
     // Escape inside is nobody else's; a let-go press still reaches the chat.
     useSurfaceLayer({ open, surface: node, onEscape: onClose });
     return (
