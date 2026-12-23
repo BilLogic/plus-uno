@@ -5,6 +5,7 @@ import {
     createFileInputController,
     FileInput,
     FileInputDropzone,
+    FileInputList,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
 import { Label } from '@ui-sdk/react/label';
@@ -319,6 +320,8 @@ const FileUpload = ({
                     </div>
                 )}
 
+                {/* Read-only, no trigger carries the field's name to an agent, so this does. Hidden, so nothing is heard twice. */}
+                {readOnly && <FileInputList hidden aria-label={agentName} />}
                 {dropzone}
 
                 {children && (

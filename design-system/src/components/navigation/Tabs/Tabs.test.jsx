@@ -549,6 +549,24 @@ describe('Tabs — narrow', () => {
                 expect(screen.getByRole('tab', { name: 'Students' })).toBeInTheDocument();
             });
 
+            it("a Dialog with its own header names its tabs, as it names itself, by `ariaLabel`", () => {
+                atWidth(1280, <Dialog header={<p>Ana, Grade 7</p>} ariaLabel="Student" tabs={dialogTabs} defaultActiveTab="details" />);
+                expect(screen.getByRole('tablist', { name: 'Student' })).toBeInTheDocument();
+            });
+
+            it('the view menu keeps the name for an agent, with nothing more to hear', () => {
+                const agent = createAgent();
+                atWidth(600, (
+                    <Tabs appearance="pill" defaultValue="Active" aria-label="Views">
+                        {VIEWS.map((k) => <Tabs.Tab key={k} value={k}>{k}</Tabs.Tab>)}
+                    </Tabs>
+                ));
+                const entry = agent.snapshot().find((item) => item.component === 'tabs');
+                expect(entry.label).toBe('Views');
+                expect(entry.items.map((item) => item.label)).toEqual(VIEWS);
+                expect(screen.queryByRole('tablist')).toBeNull();
+            });
+
             it('a pill strip becomes the view menu inside a Frame under 768', () => {
                 atWidth(600, (
                     <Tabs appearance="pill" defaultValue="Active">

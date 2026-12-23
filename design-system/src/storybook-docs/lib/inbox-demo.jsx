@@ -205,6 +205,7 @@ export const NotificationsInboxPanel = ({
                 )}
             />
             <Tabs
+                aria-label="Inbox"
                 value={tab}
                 onValueChange={setTab}
                 style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, width: '100%' }}
