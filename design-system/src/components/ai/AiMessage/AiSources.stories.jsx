@@ -14,9 +14,9 @@ export default {
     component: AiSources,
     tags: ['!dev', '!autodocs'],
     argTypes: {
-        sources: { control: 'object', table: { category: 'Content' } },
-        target: { control: 'text', table: { category: 'Development' } },
-        defaultOpen: { control: 'boolean', table: { category: 'Behavior' } },
+        sources: { description: 'One `{ title, href, type }` per source the answer read; a repeated `href` shows once.', control: 'object', table: { category: 'Content' } },
+        target: { description: 'Where the source links open, such as `_top` from inside a frame. Without it, outside links open in a new window.', control: 'text', table: { category: 'Development' } },
+        defaultOpen: { description: 'Whether the list starts open. Closed by default.', control: 'boolean', table: { category: 'Behavior' } },
         className: { table: { disable: true } },
     },
 };

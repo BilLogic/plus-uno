@@ -7,7 +7,8 @@ import { Avatar, Button, IconButton, Tag, Tile } from '@/components';
 import { FREE_BRANDS_ICONS, FREE_SOLID_ICONS } from '@/lib/icon-free.generated';
 import { FREE_REGULAR_ICONS } from '@/lib/icon-regular.generated';
 import Icon, { ICON_COLORS, ICON_SIZES, ICON_STYLES } from './Icon';
-import { findBrokenIcons, glyphInBox, glyphOf, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { findBrokenIcons, glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { GRID, iconFaces, measureGlyphs } from '@/storybook-docs/lib/icon-font.mjs';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -145,7 +146,7 @@ export const WideIcons = () => (
 
 /** Every glyph is whole and centered. A wide one keeps its size alone and in a button, and shrinks to its square on a colored ground; one that fits is the same in both. */
 WideIcons.play = async ({ canvasElement }) => {
-    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    await expect(await iconFonts(), 'the icon fonts load; without them no story measured its icons').toBe(true);
     const size = tokenLength(canvasElement, '--icon-md');
     for (const [name, units] of Object.entries(WIDTHS)) {
         for (const host of canvasElement.querySelectorAll(`[data-full="${name}"], [data-fit="${name}"]`)) {
@@ -168,7 +169,7 @@ export const SweepFindsBrokenIcons = () => (
 );
 
 SweepFindsBrokenIcons.play = async ({ canvasElement }) => {
-    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    await expect(await iconFonts(), 'the icon fonts load; without them no story measured its icons').toBe(true);
     const canvas = within(canvasElement);
     const icon = canvas.getByTestId('swept');
     const holder = canvas.getByTestId('holder');
@@ -182,6 +183,12 @@ SweepFindsBrokenIcons.play = async ({ canvasElement }) => {
     await broken(holder, { overflow: 'hidden' }, /^cut off by 2\.0px/);
     await broken(icon, { justifyContent: 'flex-start' }, /^2\.0px too far right/);
     await broken(icon, { boxSizing: 'border-box', paddingInlineStart: 'var(--inline-md)' }, /squeezed by/);
+    // A mark: a small colored ground with an icon and no words, which has to say `icon-fit`, whichever icon it holds today.
+    const ground = { background: 'var(--ds-background-discovery)', padding: 'var(--inline-md)' };
+    await broken(holder, ground, /colored ground without icon-fit/);
+    icon.classList.replace('fa-robot', 'fa-check');
+    await broken(holder, ground, /colored ground without icon-fit/);
+    icon.classList.replace('fa-check', 'fa-robot');
     await expect(findBrokenIcons(canvasElement), 'put right again').toEqual([]);
 };
 
@@ -189,30 +196,19 @@ SweepFindsBrokenIcons.play = async ({ canvasElement }) => {
 export const WidthsMatchTheFont = () => <Tile icon="robot" data-testid="ground" />;
 
 WidthsMatchTheFont.play = async ({ canvasElement }) => {
-    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    await expect(await iconFonts(), 'the icon fonts load; without them no story measured its icons').toBe(true);
     const icon = within(canvasElement).getByTestId('ground').querySelector('i');
-    const pen = document.createElement('canvas').getContext('2d');
-    const styles = [
-        ['fa-solid', FREE_SOLID_ICONS, '900 512px "Font Awesome 7 Free"'],
-        ['fa-regular', FREE_REGULAR_ICONS, '400 512px "Font Awesome 7 Free"'],
-        ['fa-brands', FREE_BRANDS_ICONS, '400 512px "Font Awesome 7 Brands"'],
-    ];
+    const drawn = { solid: [...FREE_SOLID_ICONS], regular: [...FREE_REGULAR_ICONS], brands: [...FREE_BRANDS_ICONS] };
     const wrong = [];
     let wide = 0;
-    const glyphRules = [...document.styleSheets]
-        .filter((sheet) => sheet.href?.includes('fontawesome-free'))
-        .flatMap((sheet) => [...sheet.cssRules])
-        .filter((rule) => /--fa:/.test(rule.cssText) && rule.selectorText);
-    for (const rule of glyphRules) {
-        const names = [...rule.selectorText.matchAll(/\.fa-([a-z0-9-]+)/g)].map((m) => m[1]);
-        for (const [family, drawn, font] of styles.filter(([, list]) => names.some((name) => list.has(name)))) {
-            pen.font = font;
+    for (const { names, widths } of await measureGlyphs({ drawn, faces: iconFaces(`${GRID}px`) })) {
+        if (!Object.keys(widths).length) wrong.push(`${names[0]}: in the font and in no icon list`);
+        for (const [style, width] of Object.entries(widths)) {
             for (const name of names) {
-                icon.className = `${family} fa-${name}`;
-                const { width } = pen.measureText(glyphOf(icon));
+                icon.className = `fa-${style} fa-${name}`;
                 const scale = parseFloat(getComputedStyle(icon, '::before').scale) || 1;
-                if (width > 512) wide += 1;
-                if (Math.abs(scale - Math.min(512 / width, 1)) > 0.001) wrong.push(`${icon.className}: drawn ${width} wide, scaled ${scale}`);
+                if (width > GRID) wide += 1;
+                if (Math.abs(scale - Math.min(GRID / width, 1)) > 0.001) wrong.push(`${icon.className}: drawn ${width} wide, scaled ${scale}`);
             }
         }
     }

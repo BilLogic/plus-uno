@@ -1,3 +1,6 @@
+// The classes PLUS draws an icon with. `ICON_SELECTOR` in `lib/icon.js` is the same list, and `icon.test.js` holds the two together.
+$icon-classes: '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';
+
 // What an icon GLYPH is, defined once: the element that draws a Font Awesome
 // icon, in any of its styles, or an inline svg.
 //
@@ -49,7 +52,7 @@
 //         @include icon-fit;
 //     }
 @mixin icon-fit {
-    :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    :is(#{$icon-classes})::before {
         scale: var(--plus-icon-fit, none);
         // The part's tracking would sit after the glyph and push it off the middle.
         letter-spacing: 0;

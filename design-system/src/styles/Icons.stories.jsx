@@ -34,7 +34,7 @@ export const Sizes = () => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-xl) var(--inline-xl)' }}>
         {SIZES.map(([token, value, name, use]) => (
             <div key={token} style={col('var(--stack-md)')}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 'var(--image-xl)', height: 'var(--image-xl)', borderRadius: 'var(--radius-lg)', background: 'var(--ds-surface-sunken)' }}>
+                <span className="plus-icon-fit" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 'var(--image-xl)', height: 'var(--image-xl)', borderRadius: 'var(--radius-lg)', background: 'var(--ds-surface-sunken)' }}>
                     <Glyph name={name} size={token} color="--ds-icon" />
                 </span>
                 <span style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>{value} · <span style={code}>{token}</span></span>

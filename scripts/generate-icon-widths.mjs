@@ -11,7 +11,8 @@
  * The widths come from the icon font itself: a browser opens the stylesheet the
  * app loads (the pinned link in `.storybook/preview-head.html`) and measures
  * every glyph it names, old names included. Nothing is typed by hand. Which style
- * draws which name is read from the lists `generate:icon-lists` writes.
+ * draws which name is read from the lists `generate:icon-lists` writes, so the npm
+ * command runs that first, and this stops when the font has an icon they lack.
  *
  * The check needs no browser. It fails on a hand edit that breaks the generated
  * shape, and on a list read from another Font Awesome version than the pinned
@@ -25,15 +26,13 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { GRID, iconFaces, measureGlyphs } from '../design-system/src/storybook-docs/lib/icon-font.mjs';
 import { isEntry, main as runCheck } from './lib/findings.mjs';
 import { readIconLists } from './lib/icon-lists.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = 'design-system/src/styles/_icon-widths.generated.scss';
 export const PIN = '.storybook/preview-head.html';
-
-/** The height of Font Awesome's grid, and so the width of a glyph that fits its square. */
-const GRID = 512;
 
 /** The pinned Font Awesome stylesheet: its address and version. */
 export function pinned(html) {
@@ -57,6 +56,14 @@ export function rulesFor(glyphs) {
       ...(regular === width ? [] : [{ selector: `.fa-regular.fa-${name}`, width: regular }]),
     ]);
   });
+}
+
+/** A glyph no name list holds means the lists are older than the font, and its width would be left out without a word. */
+export function assertListed(glyphs) {
+  const unlisted = glyphs.filter(({ widths }) => !Object.keys(widths).length).map(({ names }) => names[0]);
+  if (unlisted.length) {
+    throw new Error(`Icons in the font and in no icon list: ${unlisted.length} (${unlisted.slice(0, 5).join(', ')}). Set FA_ICONS_JSON to the new version's metadata/icon-families.json and run \`npm run generate:icon-widths\` again: it writes the lists first.`);
+  }
 }
 
 /** The stylesheet for a version's rules. */
@@ -105,40 +112,6 @@ export function summary({ repoRoot = ROOT } = {}) {
   return `${rules.length} wide icon rules, measured on Font Awesome Free ${version}.`;
 }
 
-/**
- * Runs in the page: every glyph the stylesheet names, at the grid's size, in the
- * styles `drawn` lists for it. A style that lacks a glyph would answer with a
- * stand-in from some other font, so it is never asked.
- */
-async function measureGlyphs({ drawn, grid }) {
-  const fonts = {
-    solid: `900 ${grid}px "Font Awesome 7 Free"`,
-    regular: `400 ${grid}px "Font Awesome 7 Free"`,
-    brands: `400 ${grid}px "Font Awesome 7 Brands"`,
-  };
-  for (const font of Object.values(fonts)) {
-    if (!(await document.fonts.load(font)).length) throw new Error(`${font} did not load.`);
-  }
-  const pen = document.createElement('canvas').getContext('2d');
-  const probe = document.body.appendChild(document.createElement('i'));
-  const glyphs = [];
-  for (const sheet of document.styleSheets) {
-    for (const rule of sheet.cssRules) {
-      if (!rule.style?.getPropertyValue('--fa')) continue;
-      const names = [...rule.selectorText.matchAll(/\.fa-([a-z0-9-]+)/g)].map((m) => m[1]);
-      probe.className = `fa-solid fa-${names[0]}`;
-      const glyph = JSON.parse(getComputedStyle(probe, '::before').content.match(/"(?:[^"\\]|\\.)*"/)[0]);
-      const styles = Object.keys(fonts).filter((style) => names.some((name) => drawn[style].includes(name)));
-      const widths = Object.fromEntries(styles.map((style) => {
-        pen.font = fonts[style];
-        return [style, pen.measureText(glyph).width];
-      }));
-      if (styles.length) glyphs.push({ names, widths });
-    }
-  }
-  return glyphs;
-}
-
 async function generate() {
   const { chromium } = await import('playwright');
   const { url, version } = pinned(readFileSync(join(ROOT, PIN), 'utf8'));
@@ -152,7 +125,9 @@ async function generate() {
       document.head.append(link);
     }), url);
     const drawn = Object.fromEntries(Object.entries(readIconLists(ROOT)).map(([style, names]) => [style, [...names]]));
-    const rules = rulesFor(await page.evaluate(measureGlyphs, { drawn, grid: GRID }));
+    const glyphs = await page.evaluate(measureGlyphs, { drawn, faces: iconFaces(`${GRID}px`) });
+    assertListed(glyphs);
+    const rules = rulesFor(glyphs);
     writeFileSync(join(ROOT, OUT), render({ version, rules }));
     console.log(`icon-widths: ${OUT} written, ${rules.length} rules`);
   } finally {

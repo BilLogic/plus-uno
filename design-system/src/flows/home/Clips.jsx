@@ -80,6 +80,7 @@ const Clips = ({
                                         }}
                                     >
                                         <span
+                                            className="plus-icon-fit"
                                             style={{
                                                 inlineSize: 'var(--control-md)',
                                                 blockSize: 'var(--control-md)',

@@ -23,42 +23,6 @@ const DeleteFooter = () => (
     </FooterActions>
 );
 
-export const ConfirmNarrow = () => {
-    const [open, setOpen] = useState(false);
-    return (
-        <>
-            <Button text="Delete session" appearance="danger" onClick={() => setOpen(true)} />
-            <Modal
-                type="confirm"
-                open={open}
-                onOpenChange={(open) => !open && setOpen(false)}
-                width="4-col"
-                title="Delete session?"
-                body="This removes Thursday’s session for Ana and her tutor."
-                footer={<DeleteFooter />}
-            />
-        </>
-    );
-};
-
-export const ConfirmWide = () => {
-    const [open, setOpen] = useState(false);
-    return (
-        <>
-            <Button text="Delete session" appearance="danger" onClick={() => setOpen(true)} />
-            <Modal
-                type="confirm"
-                open={open}
-                onOpenChange={(open) => !open && setOpen(false)}
-                width="10-col"
-                title="Delete session?"
-                body="This removes Thursday’s session for Ana and her tutor."
-                footer={<DeleteFooter />}
-            />
-        </>
-    );
-};
-
 export const ConfirmsInside = () => {
     const [open, setOpen] = useState(false);
     const [isConfirming, setIsConfirming] = useState(false);

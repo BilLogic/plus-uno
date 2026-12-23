@@ -6,6 +6,7 @@
  */
 
 @use "sass:meta";
+@use "icon-glyph" as *;
 
 // CSS cascade layers: declares precedence once. `ui-sdk` is lowest: ui-sdk adds
 // the CSS its parts need in a layer of that name, and named first here it can
@@ -235,18 +236,18 @@ time {
 // A Font Awesome glyph's box is its font size: Free 7 draws every icon 1.25em
 // wide unless `--fa-width` says otherwise, so the icon sizes (`--icon-sm` 12,
 // `--icon-md` 16, and `--icon-lg` 24 inside Tile and Avatar) are the square the glyph sits in.
-.fa-solid,
-.fa-regular,
-.fa-brands,
-.fas,
-.far,
-.fab {
+#{$icon-classes} {
     --fa-width: 1em;
     // Font Awesome draws some glyphs wider than that square. Centered, a wide one
     // spills evenly to both sides instead of all to the right; its size stays.
     // A part that sets its icon on a colored ground adds `icon-fit`.
     --fa-display: inline-flex;
     justify-content: center;
+}
+
+// `icon-fit` for a colored ground drawn with inline styles.
+.plus-icon-fit {
+    @include icon-fit;
 }
 
 // The wide glyphs, and the share of its size at which each fits its square.
