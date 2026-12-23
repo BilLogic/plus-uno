@@ -51,9 +51,13 @@
     position: absolute;
     inset: 0;
     z-index: var(--layer-blanket);
+}
 
-    // A part of the page can be narrower than the Modal's width step: the Modal
-    // then stops at the Blanket's side pad.
+// A phone, or a part of the page, can be narrower than the Modal's width step:
+// the Modal then stops at the Blanket's side pad. The docs picture keeps its
+// stand-in screen's width.
+.plus-modal-blanket:not(.plus-modal-blanket-inline),
+.plus-modal-blanket-in-place {
     > .plus-modal {
         max-width: 100%;
     }

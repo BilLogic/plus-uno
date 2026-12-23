@@ -99,7 +99,7 @@ Between breakpoints the content width is fluid, so a card lands anywhere from it
 
 ## Modal widths
 
-A modal’s content area spans 4, 6, 8 or 10 screen-grid columns, and its pad (--modal-pad, 20) sits outside them on each side, so the box bleeds one pad past the columns. The tinted band is that pad, outside the columns. It grows with the screen between breakpoints, stops past a 1280 screen, never shrinks below its Medium width, and ignores the Sidebar, so it sits in the same place either way.
+A modal’s content area spans 4, 6, 8 or 10 screen-grid columns, and its pad (--modal-pad, 20) sits outside them on each side, so the box bleeds one pad past the columns. The tinted band is that pad, outside the columns. It grows with the screen between breakpoints, stops past a 1280 screen, never shrinks below its Medium width except to fit a phone, and ignores the Sidebar, so it sits in the same place either way.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
