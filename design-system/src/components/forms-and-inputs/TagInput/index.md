@@ -10,7 +10,7 @@ TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobo
 
 **Source:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, TabLeavesAnOpenList, PressOutsideCloses, HeldBackspaceKeepsTheTags, FailedSave, NotAdded, FailedSavesDroppedOrTypedAgain, SameTextTwice, EscapeInAModal, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
+**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, TabLeavesAnOpenList, PressOutsideCloses, ComingBackOpensTheList, HeldBackspaceKeepsTheTags, FailedSave, NotAdded, FailedSavesDroppedOrTypedAgain, SameTextTwice, EscapeInAModal, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.mdx`
 
@@ -76,8 +76,9 @@ does, the tag is saving and its `value` is a temporary id starting `new-`.
 
 If it rejects, `onValueChange` reports the list without the tag, and a form
 does not send it. The field keeps it for the person: the tag stays with a danger icon, and
-"Could not add" and the tag's text show under the field with Retry. What they are typing
+"Couldn't add" and the tag's text show under the field with Retry. What they are typing
 stays in the entry. Retry, or picking the tag in the list, calls `onCreate` again. The × drops it.
+Until then the tag counts toward `maxTags`.
 
 ```jsx
 <TagInput
@@ -145,7 +146,7 @@ No blank line is drawn under the last row, and past its maximum height the field
   tag beside it. After a pointer press on a ×, it goes to the entry.
 - **Changes are announced.** Adding or removing a tag says so once, through
   ui-sdk's announcer, such as "Music added".
-- **A failed save is announced.** "Could not add" and the tag has `role="alert"`,
+- **A failed save is announced.** "Couldn't add" and the tag has `role="alert"`,
   describes the entry, and names the icon on the tag. Retry is the next Tab stop after the field.
 - **Invalid is announced.** The message under the field has `role="alert"`,
   and the entry has `aria-invalid` and is described by it.
@@ -187,7 +188,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box; the tags wrap and the list opens. While a tag or button inside has keyboard focus, only it shows a ring. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade; every tag is disabled, with no × and no entry. |
 | Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
-| Not added | A created tag failed to save. The field draws its invalid edge and icon, the tag leads with a danger icon, and "Could not add" with the tag's text and Retry shows under the field, below any caption. |
+| Not added | A created tag failed to save. The field draws its invalid edge and icon, the tag leads with a danger icon, and "Couldn't add" with the tag's text and Retry shows under the field, below any caption. |
 | Read-only | The `--ds-background-neutral` fill at full contrast, no hover, in the tab order with `aria-readonly`, with no × and no list. An invalid read-only field keeps its danger edge and message but draws no danger icon. |
 
 ### Keyboard
@@ -268,7 +269,7 @@ The tags take Tag's own tokens.
 | `invalid` | bool | `false` | Draws the error state and shows `errorMessage` under the field. |
 | `errorMessage` | node | — | Shown under the field, and announced, while `invalid` is set. |
 | `maxLength` | number | — | The longest a new value can be. |
-| `maxTags` | number | — | The most tags the field holds. At the limit, Create hides and the list says so. |
+| `maxTags` | number | — | The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so. |
 | `onAdd` | func | — | `(tag)`: a tag was added, picked or created. |
 | `onCreate` | func | — | `({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves. After a rejection the tag is no longer in the value: the field shows it as not added, with a way to try again. |
 | `onRemove` | func | — | `(index, tag)`: a tag was removed. |

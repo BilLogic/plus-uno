@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { heard } from '@/lib/heard';
@@ -137,5 +137,44 @@ describe('TagInput in a form', () => {
         await user.click(screen.getByRole('button', { name: 'Reset' }));
         await waitFor(() => expect(sent()).toEqual(['prep', 'goals']));
         expect(entry()).toHaveValue('');
+    });
+});
+
+describe('TagInput, leaving the entry', () => {
+    it('keeps the typed text, and ui-sdk has nothing to warn about', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            const user = setup({ defaultValue: [] });
+            await user.type(entry(), 'goa');
+            await user.tab();
+            expect(entry()).toHaveValue('goa');
+            await waitFor(() => expect(entry()).toHaveAttribute('aria-expanded', 'false'));
+            expect(warn).not.toHaveBeenCalled();
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
+    it('stays closed when focus comes and goes at once', async () => {
+        render(<><TagInput label="Topics" options={OPTIONS} /><button type="button">Next</button></>);
+        await act(async () => {
+            entry().focus();
+            screen.getByRole('button', { name: 'Next' }).focus();
+        });
+        expect(entry()).toHaveAttribute('aria-expanded', 'false');
+    });
+});
+
+describe('TagInput, a tag that saves', () => {
+    it('keeps focus on the tag when its save finishes', async () => {
+        let save;
+        const onValueChange = vi.fn();
+        const user = setup({ defaultValue: [], onValueChange, onCreate: () => new Promise((resolve) => { save = resolve; }) });
+        await user.type(entry(), 'Ratios{Enter}');
+        await user.keyboard('{ArrowLeft}');
+        expect(tag('Ratios')).toHaveFocus();
+        await act(async () => save('topic-42'));
+        expect(onValueChange.mock.lastCall[0][0].value).toBe('topic-42');
+        expect(tag('Ratios')).toHaveFocus();
     });
 });

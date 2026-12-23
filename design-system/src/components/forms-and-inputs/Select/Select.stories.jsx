@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { holdFor } from '../_internal/heldKeyPlay';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid, expectReadOnly } from '../_internal/fieldStatePlays';
 import { computedShadow } from '@/storybook-docs/lib/style-probes.js';
 import Select from './Select';
@@ -11,7 +12,7 @@ import { Button, Skeleton } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept, expectFullTextReachable, expectReachableByFocus } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { readPopupOffset } from '@/lib/popupPlacement';
-import { holdKey, inTestRunner } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * Select — pick one value, or several, from a list. The field is `_Field`
@@ -982,9 +983,10 @@ export const HeldBackspaceKeepsThePicks = {
             };
             await userEvent.click(input);
             await userEvent.keyboard('zzz');
-            await holdKey('Backspace', 600);
+            // Three repeats at most clear the text, so the rest reach the empty entry.
+            await holdFor('Backspace', 6);
             await expect(await picked(), `${label}: held`).toBe(5);
-            await holdKey('Backspace', 600);
+            await holdFor('Backspace', 3);
             await expect(await picked(), `${label}: a new press`).toBe(4);
             await userEvent.keyboard('{Escape}');
         }

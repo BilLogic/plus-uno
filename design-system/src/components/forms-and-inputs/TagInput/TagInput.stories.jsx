@@ -3,9 +3,10 @@ import { Button, Modal, TextField } from '@/components';
 import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { holdFor } from '../_internal/heldKeyPlay';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid } from '../_internal/fieldStatePlays';
 import { heard } from '@/lib/heard';
-import { holdKey, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 import TagInput from './TagInput';
 import { MANY_TAGS, expectNoSilentClip, expectInsideWell, expectNoBlankLine } from '../../_internal/overflowPlays';
 
@@ -876,6 +877,12 @@ export const DragHandleRemovedMidDrag = {
 
 /** Long enough for a list that opens again by mistake to have done so. */
 const settle = () => new Promise((resolve) => { setTimeout(resolve, 200); });
+/** Waits until a list has left the page, then checks that it does not come back. */
+const expectGone = async (list, message) => {
+    await waitFor(() => expect(list(), message).not.toBeInTheDocument());
+    await settle();
+    await expect(list(), `${message}, and it stays closed`).not.toBeInTheDocument();
+};
 const listIn = (body) => body.queryByRole('listbox', { name: 'Topics options' });
 const tagTexts = (canvas) => tagsIn(canvas, 'Topics').getAllByRole('listitem').map((item) => item.querySelector('.plus-tag__label').textContent);
 
@@ -900,17 +907,16 @@ export const TabLeavesAnOpenList = {
         await userEvent.click(canvas.getByRole('combobox', { name: 'Plain' }));
         await body.findByRole('listbox', { name: 'Plain options' });
         await pressKey('Tab');
-        await settle();
+        await expectGone(() => body.queryByRole('listbox', { name: 'Plain options' }), 'from the entry');
         await expect(canvas.getByRole('button', { name: 'After plain' })).toHaveFocus();
-        await expect(body.queryByRole('listbox', { name: 'Plain options' })).not.toBeInTheDocument();
 
         await openMenuButton(canvasElement, 'Decision recall');
         for (const stop of ['Reorder Decision recall', 'Options for Decision recall', 'After topics']) {
             await pressKey('Tab');
-            await settle();
-            await expect(body.getByRole('button', { name: stop })).toHaveFocus();
+            await waitFor(() => expect(body.getByRole('button', { name: stop })).toHaveFocus());
         }
-        await expect(listIn(body)).not.toBeInTheDocument();
+        await expectGone(() => listIn(body), 'from a row');
+        await expect(body.getByRole('button', { name: 'After topics' })).toHaveFocus();
     },
 };
 
@@ -926,10 +932,34 @@ export const PressOutsideCloses = {
                 const more = await openMenuButton(canvasElement, 'Decision recall');
                 if (from === 'a row') more.focus();
                 await press(box.right - 8, box.bottom - 8);
-                await settle();
-                await expect(listIn(body), `${how}, from ${from}`).not.toBeInTheDocument();
+                await expectGone(() => listIn(body), `${how}, from ${from}`);
             }
         }
+    },
+};
+
+/** A press on another control from a row's button leaves the field, and coming back to it opens the list again. */
+export const ComingBackOpensTheList = {
+    render: () => (
+        <div style={stack}>
+            <Tidy />
+            <div style={{ blockSize: '400px' /* demo frame */ }} />
+            <Button>After topics</Button>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const canvas = within(canvasElement);
+        const body = bodyOf(canvasElement);
+        const after = canvas.getByRole('button', { name: 'After topics' });
+        (await openMenuButton(canvasElement, 'Decision recall')).focus();
+        const box = after.getBoundingClientRect();
+        await pressAt(box.left + box.width / 2, box.top + box.height / 2);
+        await expectGone(() => listIn(body), 'after a press on the button');
+        await expect(after).toHaveFocus();
+        await pressKey('Shift+Tab');
+        await expect(await body.findByRole('listbox', { name: 'Topics options' })).toBeInTheDocument();
+        await expect(canvas.getByRole('combobox', { name: 'Topics' })).toHaveFocus();
     },
 };
 
@@ -946,16 +976,17 @@ HeldBackspaceKeepsTheTags.play = async ({ canvasElement }) => {
     const input = canvas.getByRole('combobox', { name: 'Topics' });
     await userEvent.click(input);
     await userEvent.keyboard('abc');
-    await holdKey('Backspace', 600);
+    // Three repeats at most clear the text, so the rest reach the empty entry.
+    await holdFor('Backspace', 6);
     await expect(input).toHaveValue('');
     await expect(canvas.getAllByRole('button', { name: /^Remove/ }), 'held to clear the text').toHaveLength(4);
 
-    await holdKey('Backspace', 600);
+    await holdFor('Backspace', 3);
     await expect(tagTexts(canvas), 'one press, one tag').toEqual(['Session prep', 'Tutor coaching', 'Attendance']);
 
     // On a tag too, where focus moves to the next one.
     await userEvent.keyboard('{ArrowLeft}');
-    await holdKey('Delete', 600);
+    await holdFor('Delete', 3);
     await expect(tagTexts(canvas)).toEqual(['Session prep', 'Tutor coaching']);
     await expect(tagsIn(canvas, 'Topics').getByText('Tutor coaching').closest('.plus-tag')).toHaveFocus();
 };
@@ -997,18 +1028,18 @@ export const FailedSave = {
         await userEvent.keyboard('Ratios{Enter}Graph');
         saves[0].reject(new Error('offline'));
 
-        await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Could not add Ratios'));
+        await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Couldn\'t add Ratios'));
         await expect(input).toHaveValue('Graph');
         await expect(input).toHaveFocus();
         await expect(tagTexts(canvas)).toEqual(['Session prep', 'Ratios']);
-        await expect(canvas.getByRole('img', { name: 'Could not add' })).toBeVisible();
+        await expect(canvas.getByRole('img', { name: 'Couldn\'t add' })).toBeVisible();
         await expect(input).toHaveAttribute('aria-invalid', 'true');
         await expect(args.onValueChange.mock.lastCall[0]).toEqual(['Session prep']);
         await expect(new FormData(canvasElement.querySelector('form')).getAll('topics')).toEqual(['Session prep']);
 
         // Tab goes from the entry to Retry, and what is typed stays through it.
         await userEvent.tab();
-        await expect(canvas.getByRole('button', { name: 'Retry' })).toHaveFocus();
+        await expect(canvas.getByRole('button', { name: 'Retry adding Ratios' })).toHaveFocus();
         await userEvent.keyboard('{Enter}');
         await expect(args.onCreateSpy).toHaveBeenCalledTimes(2);
         await expect(input).toHaveFocus();
@@ -1045,9 +1076,9 @@ NotAdded.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('combobox', { name: 'Topics' }));
     await userEvent.keyboard('Ratios{Enter}');
-    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Could not add Ratios'), { timeout: 3000 });
+    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Couldn\'t add Ratios'), { timeout: 3000 });
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(canvas.getByRole('button', { name: 'Retry' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Retry adding Ratios' }));
     await expect(canvas.getByRole('combobox', { name: 'Topics' })).toHaveFocus();
     await waitFor(() => expect(canvas.queryByRole('alert')).not.toBeInTheDocument());
     await waitFor(() => expect(canvasElement.querySelector('.plus-tag--loading')).toBeNull(), { timeout: 3000 });
@@ -1065,7 +1096,7 @@ export const FailedSavesDroppedOrTypedAgain = {
         await userEvent.click(canvas.getByRole('combobox', { name: 'Topics' }));
         await userEvent.keyboard('Ratios{Enter}Graphs{Enter}');
         saves.forEach(({ reject }) => reject(new Error('offline')));
-        await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Could not add Ratios, Graphs'));
+        await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Couldn\'t add Ratios, Graphs'));
 
         await userEvent.keyboard('{Backspace}');
         await expect(tagTexts(canvas)).toEqual(['Session prep', 'Ratios']);
@@ -1145,8 +1176,7 @@ export const EscapeInAModal = {
             }
 
             await userEvent.keyboard('{Escape}');
-            await settle();
-            await expect(listIn(body), `the list, from ${from}`).not.toBeInTheDocument();
+            await expectGone(() => listIn(body), `the list, from ${from}`);
             await expect(body.getByRole('dialog', { name: 'Topics' })).toBeInTheDocument();
             await expect(entry()).toHaveFocus();
             await userEvent.keyboard('{Escape}');

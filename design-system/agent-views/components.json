@@ -21733,7 +21733,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The most tags the field holds. At the limit, Create hides and the list says so.",
+          "description": "The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so.",
           "deprecated": null
         },
         {
@@ -21865,6 +21865,7 @@
         "DragHandleRemovedMidDrag",
         "TabLeavesAnOpenList",
         "PressOutsideCloses",
+        "ComingBackOpensTheList",
         "HeldBackspaceKeepsTheTags",
         "FailedSave",
         "NotAdded",

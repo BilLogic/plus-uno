@@ -198,6 +198,8 @@ const TagInput = ({
         latestUnsaved.current = next;
         setUnsavedTags(next);
     };
+    /** Every tag in the field by its place: the picked ones, then the unsaved ones. */
+    const latestShown = () => [...latestTags.current, ...latestUnsaved.current];
     const shownTags = useMemo(() => [...currentTags, ...unsavedTags], [currentTags, unsavedTags]);
 
     const fieldId = useFieldId(id);
@@ -445,7 +447,7 @@ const TagInput = ({
     /** Removes the tag at this place in the field, where the unsaved ones come last. */
     const removeAt = (index, details = { reason: 'remove-press' }) => {
         if (!canRemove) return false;
-        const removed = [...latestTags.current, ...latestUnsaved.current][index];
+        const removed = latestShown()[index];
         if (removed === undefined) return false;
         if (latestUnsaved.current.includes(removed)) {
             // The caller never had it.
@@ -660,6 +662,7 @@ const TagInput = ({
         setFocused(false);
         // ui-sdk takes focus back when only `open` changes, and the entry would open the list again.
         controller.close();
+        // Focus that came and went at once asked to open, and there is no open list to close yet.
         setOpen(false);
     };
 
@@ -720,7 +723,7 @@ const TagInput = ({
         if (mayRemove) {
             removed.forEach((key) => {
                 removeAt(
-                    [...latestTags.current, ...latestUnsaved.current].indexOf(shownTags[comboboxValue.indexOf(key)]),
+                    latestShown().indexOf(shownTags[comboboxValue.indexOf(key)]),
                     byKey ? { reason: 'remove-press', event: details.event } : { reason: 'imperative' },
                 );
             });
@@ -742,7 +745,7 @@ const TagInput = ({
         if (details?.reason === 'input-change' || details?.reason === 'reset') {
             setFilter(text);
         } else if (details?.reason === 'imperative') {
-            // Closing the list asks for an empty entry; what the person typed stays.
+            // Closing the list asks for an empty entry. What the person typed stays, and ui-sdk warns unless it is told so.
             details.cancel?.();
         }
     };
@@ -871,6 +874,7 @@ const TagInput = ({
 
     /* ---------- validation and description ---------- */
     const isUnsaved = unsavedTags.length > 0;
+    const unsavedNames = unsavedTags.map((tag) => tag.text).join(', ');
     const tone = invalid ? 'invalid' : 'help';
     const boxTone = invalid || isUnsaved ? 'invalid' : 'help';
     const message = (invalid && errorMessage) || caption;
@@ -935,7 +939,7 @@ const TagInput = ({
                 },
                 removeTag(text) {
                     if (!canRemove || typeof text !== 'string') return false;
-                    const index = [...latestTags.current, ...latestUnsaved.current].findIndex(
+                    const index = latestShown().findIndex(
                         (tag) => same(textOf(tag), text) || String(valueOf(tag)) === text,
                     );
                     if (index === -1) return false;
@@ -1012,7 +1016,7 @@ const TagInput = ({
                                         color={tagColorOf(typeof tag === 'object' ? tag.color : undefined)}
                                         isRemovable={canRemove}
                                         elemBefore={index >= currentTags.length
-                                            ? <Icon name="circle-exclamation" color="danger" label="Could not add" />
+                                            ? <Icon name="circle-exclamation" color="danger" label="Couldn't add" />
                                             : undefined}
                                         isLoading={typeof tag === 'object' && Boolean(tag.pending)}
                                         onAfterRemoveAction={canRemove ? (_, event) => removeByButton(index, event) : undefined}
@@ -1119,11 +1123,12 @@ const TagInput = ({
                 tone="invalid"
                 message={isUnsaved && (
                     <>
-                        {`Could not add ${unsavedTags.map((tag) => tag.text).join(', ')} `}
+                        {`Couldn't add ${unsavedNames} `}
                         {editable && (
                             <Button
                                 appearance="link"
                                 spacing="compact"
+                                aria-label={`Retry adding ${unsavedNames}`}
                                 onClick={() => {
                                     // The button goes with the message.
                                     inputRef.current?.focus();
@@ -1258,7 +1263,7 @@ TagInput.propTypes = {
     errorMessage: PropTypes.node,
     /** The longest a new value can be. */
     maxLength: PropTypes.number,
-    /** The most tags the field holds. At the limit, Create hides and the list says so. */
+    /** The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so. */
     maxTags: PropTypes.number,
     /** `(tag)`: a tag was added, picked or created. */
     onAdd: PropTypes.func,
