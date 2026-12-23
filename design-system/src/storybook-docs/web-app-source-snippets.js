@@ -236,7 +236,7 @@ export const webAppSourceSnippets = {
         '  placeholder="Placeholder"',
         '  value=""',
         '  required',
-        '  elemAfterInput={<i className="fa-solid fa-icons" aria-hidden="true" />}',
+        '  elemAfterInput={<Icon name="icons" />}',
         '/>'
     ]),
     formTextArea: snippet([
@@ -385,7 +385,7 @@ export const webAppSourceSnippets = {
         '  label="Website"',
         '  placeholder="Placeholder"',
         '  elemBeforeInput="https://"',
-        '  elemAfterInput={<i className="fa-solid fa-link" aria-hidden="true" />}',
+        '  elemAfterInput={<Icon name="link" />}',
         '  value={value}',
         '  onChange={(e) => setValue(e.target.value)}',
         '/>'
