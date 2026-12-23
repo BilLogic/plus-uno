@@ -93,7 +93,6 @@ least by default; pass `sort={false}` to preserve input order.
 
 - **Area and labels carry the value.** Small slivers are hard to compare and may not fit a label, so rely on the tooltip for exact figures.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -105,7 +104,7 @@ least by default; pass `sort={false}` to preserve input order.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Tutoring hours could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Tutoring hours didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No hours yet" description="Hours appear after a session is logged." />
     : <TreemapChart data={data} />}
 ```

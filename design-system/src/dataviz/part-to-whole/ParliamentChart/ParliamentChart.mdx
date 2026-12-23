@@ -86,7 +86,6 @@ seat order stays intact; pass `sort` to order groups from most to least.
 - **Color by position.** Groups without `color` follow the [categorical order](?path=/docs/data-visualizations-color--docs) from slot 1. Past six groups, fold the smallest into "Other" so adjacent hues stay distinct.
 - **Keep labels and legend.** Because equal-sized dots differ only by hue in the arc, group labels and legend counts provide the non-color reading.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -98,7 +97,7 @@ seat order stays intact; pass `sort` to order groups from most to least.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>The cohort could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>The cohort didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No students yet" description="Students appear once they join the cohort." />
     : <ParliamentChart data={data} />}
 ```

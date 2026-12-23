@@ -92,7 +92,7 @@ precisely, use `BulletChart`. For a completion share with a centered label, use
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={300} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Attendance could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Attendance didn't load.</SectionMessage>
     : value == null ? <EmptyState spacing="compact" header="No sessions yet" description="Attendance appears after a session is logged." />
     : <GaugeChart value={value} label="Sessions attended (%)" />}
 ```

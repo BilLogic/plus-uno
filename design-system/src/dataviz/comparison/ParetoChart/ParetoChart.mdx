@@ -91,7 +91,6 @@ cumulative line automatically. `height` defaults to 400.
 - **Shape separates the series.** Columns and the line sit on separate axes and read without hue.
 - **Two axes, two units.** The left axis is a count and the right is a percentage; name the count in `yAxisLabel` to keep them distinct.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Because the legend names series only as `"Values"` and `"Cumulative"`, state what is counted in the surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -103,7 +102,7 @@ cumulative line automatically. `height` defaults to 400.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Missed sessions could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Missed sessions didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No missed sessions" description="Reasons appear when a session is marked missed." />
     : <ParetoChart categories={categories} data={data} yAxisLabel="Missed sessions" />}
 ```

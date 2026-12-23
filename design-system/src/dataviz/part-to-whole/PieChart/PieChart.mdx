@@ -88,7 +88,6 @@ order.
 - **Color by position.** Slices without `color` take the [categorical order](?path=/docs/data-visualizations-color--docs) starting at slot 1 (even for a single slice). Keep to five or fewer slices and group smaller parts into "Other" rather than reaching overflow slots 7 and 8.
 - **Labels compensate for angle.** Because angles are hard to compare closely, data labels print each slice's name and percentage so the chart reads without hue; switch to `BarChart` when ranking close shares. Never tilt the pie into 3D.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -100,7 +99,7 @@ order.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Sessions could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Sessions didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No sessions yet" description="The split appears after a session is logged." />
     : <PieChart data={data} />}
 ```

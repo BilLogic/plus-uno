@@ -96,7 +96,6 @@ to fill its container). `chartSpacing` is `[top, right, bottom, left]`.
 - **Name icon-only spokes nearby.** `categoryIcons` replaces text labels with icons, so name the categories in surrounding copy.
 - **Percent-only data labels.** `showDataLabels` appends `%` to every value; enable it only for percentages.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -108,7 +107,7 @@ to fill its container). `chartSpacing` is `[top, right, bottom, left]`.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Competencies could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Competencies didn't load.</SectionMessage>
     : series.length === 0 ? <EmptyState spacing="compact" header="No ratings yet" description="Competencies appear after a session is reviewed." />
     : <RadarChart categories={categories} series={series} />}
 ```

@@ -92,7 +92,6 @@ lands on the largest value. `height` defaults to 400.
 - **Height and width carry the values.** There is no width axis, so state what column width represents in the header or description.
 - **Ensure height × width is meaningful.** Readers naturally compare column areas, so use this chart only when the product of height and width makes sense.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -104,7 +103,7 @@ lands on the largest value. `height` defaults to 400.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="Scores appear after a session is logged." />
     : <VariwidthChart data={data} xAxisLabel="Subject" yAxisLabel="Average score" />}
 ```

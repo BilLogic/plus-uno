@@ -90,7 +90,6 @@ order categories from most to least by the first bar series).
 - **Automatic series color.** One series alone uses `--chart-brand`; two or more take [categorical slots](?path=/docs/data-visualizations-color--docs) in order across `barData` and then `lineData`.
 - **Shape and explicit axis labels.** Columns and lines stay distinct without hue, while multiple series of the same kind rely on color. Include units in `primaryAxisLabel`, `secondaryAxisLabel` and series names so each series maps clearly to its axis.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Series colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -102,7 +101,7 @@ order categories from most to least by the first bar series).
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={300} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Attendance could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Attendance didn't load.</SectionMessage>
     : categories.length === 0 ? <EmptyState spacing="compact" header="No sessions yet" description="Sessions and attendance appear once a week is logged." />
     : <ComboChart categories={categories} barData={barData} lineData={lineData} />}
 ```

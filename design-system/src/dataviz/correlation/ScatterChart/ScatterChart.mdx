@@ -89,7 +89,6 @@ automatically.
 - **Overlapping points.** Markers are solid with no transparency prop, so identical points stack into one dot; switch to `HeatmapChart` for dense data.
 - **No trend line.** The chart draws points only; state the relationship in the header or description when it is the takeaway.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -101,7 +100,7 @@ automatically.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={300} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="Scores appear after a session is logged." />
     : <ScatterChart data={data} xAxisLabel="Tutoring minutes per week" yAxisLabel="Score gain (points)" />}
 ```
