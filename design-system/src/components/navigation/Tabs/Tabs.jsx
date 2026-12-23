@@ -673,8 +673,9 @@ const Tabs = ({
                     )}
                 </SdkTabsList>
             )}
-            {/* A view menu has no strip to carry the name to an agent, so this empty, hidden one does. */}
-            {isMenu && <SdkTabsList hidden aria-label={stripLabel} aria-labelledby={stripLabelledBy} />}
+            {/* A view menu has no strip to name the tabs by, so an agent lists them by this empty, hidden one. The
+                menu goes by the strip's own name: with it here too, pressing "Views" would match both. */}
+            {isMenu && <SdkTabsList hidden aria-label="Tabs" />}
             {agentOnlyTabs.length > 0 && (
                 <div hidden data-slot="tabs-content">
                     {agentOnlyTabs.map((tab) => {

@@ -36,6 +36,37 @@ export function paintedOver(color, background) {
     return `rgb(${r}, ${g}, ${b})`;
 }
 
+/**
+ * The color painted behind an element: the first opaque background around it.
+ *
+ * @param {Element} element
+ * @returns {string}
+ */
+export function pageBehind(element) {
+    for (let el = element.parentElement; el; el = el.parentElement) {
+        const { backgroundColor } = getComputedStyle(el);
+        if (parseColor(backgroundColor)?.a === 1) return backgroundColor;
+    }
+    throw new Error('nothing opaque behind the element');
+}
+
+/**
+ * How a progress part reads: its track against the page, so what is left shows,
+ * and its fill against its track, so what is done shows.
+ *
+ * @param {Element} element  the bar, ring or pill
+ * @param {string} track  the track's computed color
+ * @param {string} fill  the fill's computed color
+ * @returns {{ trackOnPage: number, fillOnTrack: number }}
+ */
+export function progressContrast(element, track, fill) {
+    const page = pageBehind(element);
+    return { trackOnPage: contrastRatio(track, page), fillOnTrack: contrastRatio(fill, paintedOver(track, page)) };
+}
+
+/** The faintest a track may be: quiet, and still seen in light and dark. */
+export const TRACK_ON_PAGE = 1.3;
+
 /** Both colors parsed, the front one laid over the (opaque) back one. */
 function flatten(color, background) {
     const back = parseColor(background);

@@ -134,7 +134,7 @@ FieldBox.propTypes = {
     grow: PropTypes.bool,
     /** Draws a live state still, for documentation. Live hover and focus need nothing. */
     state: PropTypes.oneOf(['default', 'hover', 'focus']),
-    /** For content that scrolls sideways with nothing in it to Tab to: the role and name it has while it scrolls, when it is a tab stop. */
+    /** Pass it, `{}` included, when the content scrolls sideways: what the content also gets while it scrolls. With nothing in it to Tab to it is a tab stop then, so give it a role and a name. */
     scrollingProps: PropTypes.object,
     elemBefore: PropTypes.node,
     elemAfter: PropTypes.node,

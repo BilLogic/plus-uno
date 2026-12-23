@@ -2,9 +2,9 @@ import '@testing-library/jest-dom';
 import { configure } from '@testing-library/react';
 import { configure as configureStoryPlays } from 'storybook/test';
 
-// ui-sdk throws its warnings here instead of printing them, so a test fails on a
-// new one. What an app meant to happen, such as an action that failed, is a note
-// and never throws.
+// ui-sdk throws its warnings here instead of printing them, so a new one fails
+// the run. One thrown late, from a timer, shows as an unhandled error beside
+// tests that passed.
 globalThis.__UI_SDK_STRICT__ = true;
 
 // How long `findBy*` and `waitFor` keep looking before they fail. A page change

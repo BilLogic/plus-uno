@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { announce, isComposing } from '@ui-sdk/core';
 import { Combobox, ComboboxClear, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Select as SdkSelect, SelectClear, SelectTrigger } from '@ui-sdk/react/select';
-import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
+import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useFieldsetDisabled } from '@/lib/field';
 import { useLayer } from '@/lib/overlay';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
@@ -112,6 +112,7 @@ const Select = ({
     /* ---------- dependent field ---------- */
     const waiting = Boolean(dependsOn) && isEmpty(dependsOn.value);
     const disabled = disabledProp || waiting;
+    const fieldsetDisabled = useFieldsetDisabled();
     const live = !disabled && !readOnly;
 
     /* ---------- value, staged for `commitOnClose` ---------- */
@@ -450,8 +451,7 @@ const Select = ({
         </ClippedTooltip>
     ) : buildControl(null);
 
-    const hasTags = multi && hasValue;
-    const tags = hasTags ? (
+    const tags = multi && hasValue ? (
         <SelectTags
             displayMode={displayMode}
             values={current}
@@ -465,6 +465,13 @@ const Select = ({
             onOverflowClick={() => { openList(); controlRef.current?.focus(); }}
         />
     ) : null;
+
+    // One row of tags scrolls. Disabled, it holds nothing to Tab to, so the row itself is the tab stop and needs the field's name.
+    const isRow = multi && !lineWrap && !readOnly;
+    const rowName = disabled || fieldsetDisabled
+        ? { role: 'group', 'aria-labelledby': props['aria-labelledby'] || labelId, 'aria-label': props['aria-label'] || comboName }
+        : {};
+    const scrollingProps = isRow ? rowName : undefined;
 
     const Clear = typeable ? ComboboxClear : SelectClear;
     const trailing = (
@@ -621,10 +628,7 @@ const Select = ({
                     ref={setFieldEl}
                     spacing={spacing}
                     grow={(multi && lineWrap) || readOnly}
-                    // Disabled, one row of tags holds nothing to Tab to, so the row itself is the tab stop that scrolls it.
-                    scrollingProps={disabled && hasTags && !lineWrap && !readOnly
-                        ? { role: 'group', 'aria-labelledby': props['aria-labelledby'] || labelId, 'aria-label': props['aria-label'] || comboName }
-                        : undefined}
+                    scrollingProps={scrollingProps}
                     disabled={disabled}
                     readOnly={readOnly}
                     {...tones.field}

@@ -70,6 +70,7 @@ const story = (name, status, failureMessages = []) => ({
   title: name,
   status,
   failureMessages,
+  meta: { storyId: 'x', reports: [{ type: AGENT_REPORT, version: 1, result: { unnamed: [] }, status: 'passed' }] },
 });
 
 const file = (rel, assertionResults, extra = {}) => ({
@@ -452,7 +453,7 @@ test('a missing baseline is a failure with the one-off remedy, not a silent pass
   assert.match(printed(lines, 'err'), /no a11y baseline at scripts\/baselines\/a11y-baseline\.json/);
 });
 
-const withAgentReport = (test, unnamed) => ({ ...test, meta: { storyId: 'x', reports: [{ type: AGENT_REPORT, version: 1, result: { unnamed }, status: unnamed.length ? 'warning' : 'passed' }] } });
+const withAgentReport = (test, unnamed) => ({ ...test, meta: { storyId: 'x', reports: [{ type: AGENT_REPORT, version: 1, result: { unnamed }, status: unnamed.length ? 'failed' : 'passed' }] } });
 
 test('an unnamed control an agent lists fails the run, named by story and kind, and is never baselined', () => {
   const run = report([
@@ -500,5 +501,54 @@ test('the rendered agent check names each unnamed entry and skips what is not a 
     { ref: 'c9', component: 'select', disabled: true },
   ] };
   assert.deepEqual(unnamedEntries(agent), ['tabs c1', 'card c3', 'scroll-area c8', 'select c9']);
-  assert.deepEqual(unnamedEntries(undefined), []);
+});
+
+test('a story the agent check did not run on fails the run', () => {
+  assert.deepEqual(unnamedEntries(undefined), ['no-agent page']);
+  const { meta, ...unchecked } = story('Default', 'passed');
+  const { agent } = classify(report([file('a.stories.jsx', [unchecked, { ...unchecked, fullName: 'Broken', status: 'failed', failureMessages: ['x'] }])]), ROOT);
+  assert.ok(meta);
+  assert.deepEqual(agent, { 'a.stories.jsx::Default': ['no-report'] }, 'a failed story already blocks on its own');
+});
+
+/** A page of `total` controls, listed as ui-sdk does: those not hidden, 100 at a time, then how many are left. */
+const longPage = (total, { holds = () => false, unnamed = [] } = {}) => {
+  const els = Array.from({ length: total }, (_, i) => {
+    const marks = new Set();
+    return {
+      ref: `c${i}`,
+      hasAttribute: (name) => marks.has(name),
+      setAttribute: (name) => marks.add(name),
+      removeAttribute: (name) => marks.delete(name),
+      querySelector: () => (holds(i) ? {} : null),
+      isHidden: () => marks.size > 0,
+    };
+  });
+  const snapshot = () => {
+    const shown = els.filter((el) => !el.isHidden()).map(({ ref }) => ({ ref, component: 'button', label: unnamed.includes(ref) ? '' : ref }));
+    return shown.length > 100 ? [...shown.slice(0, 100), { ref: 'more', component: 'more', more: shown.length - 100 }] : shown;
+  };
+  return { els, agent: { snapshot }, find: (ref) => els.find((el) => el.ref === ref) };
+};
+
+test('a page of more than 100 controls is read to its end, and left as it was', () => {
+  const { els, agent, find } = longPage(250, { holds: (i) => i % 10 === 0, unnamed: ['c7', 'c130', 'c249'] });
+  assert.deepEqual(unnamedEntries(agent, find), ['button c7', 'button c130', 'button c249']);
+  assert.equal(els.some((el) => el.isHidden()), false);
+});
+
+test('a long page that cannot be read to its end fails, never passes in part', () => {
+  const stuck = longPage(150, { holds: () => true });
+  assert.deepEqual(unnamedEntries(stuck.agent, stuck.find), ['unread 50']);
+});
+
+test('a control that shares its element with one not listed yet is left, and that one is still read', () => {
+  const page = longPage(150, { unnamed: ['c140'] });
+  const [first] = page.els;
+  const twin = page.els[140];
+  const { setAttribute, removeAttribute } = first;
+  first.setAttribute = (name) => { setAttribute(name); twin.setAttribute(name); };
+  first.removeAttribute = (name) => { removeAttribute(name); twin.removeAttribute(name); };
+  assert.deepEqual(unnamedEntries(page.agent, page.find), ['button c140']);
+  assert.equal(page.els.some((el) => el.isHidden()), false);
 });

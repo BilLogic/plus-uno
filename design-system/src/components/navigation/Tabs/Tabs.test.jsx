@@ -554,7 +554,7 @@ describe('Tabs — narrow', () => {
                 expect(screen.getByRole('tablist', { name: 'Student' })).toBeInTheDocument();
             });
 
-            it('the view menu keeps the name for an agent, with nothing more to hear', () => {
+            it('an agent lists the tabs of a view menu by a name of their own, and still picks a view by the menu\'s name', async () => {
                 const agent = createAgent();
                 atWidth(600, (
                     <Tabs appearance="pill" defaultValue="Active" aria-label="Views">
@@ -562,9 +562,12 @@ describe('Tabs — narrow', () => {
                     </Tabs>
                 ));
                 const entry = agent.snapshot().find((item) => item.component === 'tabs');
-                expect(entry.label).toBe('Views');
+                expect(entry.label).toBe('Tabs');
                 expect(entry.items.map((item) => item.label)).toEqual(VIEWS);
                 expect(screen.queryByRole('tablist')).toBeNull();
+                const pick = await agent.act({ steps: [{ ref: 'Views', action: 'press', args: [VIEWS.at(-1)] }] });
+                expect(pick).toMatchObject({ ok: true });
+                await waitFor(() => expect(screen.getByRole('button', { name: `Views: ${VIEWS.at(-1)}` })).toBeInTheDocument());
             });
 
             it('a pill strip becomes the view menu inside a Frame under 768', () => {

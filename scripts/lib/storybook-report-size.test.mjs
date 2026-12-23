@@ -26,7 +26,7 @@ test('the attached reports are dropped and the rest of meta is kept', () => {
 });
 
 test('the rendered agent check\'s report is kept, for the gate to read', () => {
-  const agent = { type: 'agent-names', version: 1, status: 'warning', result: { unnamed: ['tabs c3'] } };
+  const agent = { type: 'agent-names', version: 1, status: 'failed', result: { unnamed: ['tabs c3'] } };
   const meta = storyMeta();
   meta.reports.push(agent);
   dropReports(meta);

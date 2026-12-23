@@ -86,10 +86,13 @@ export const A11Y_MARKER = 'to have no violations';
 /**
  * The kinds of control (`tabs`, `card`) a story's page listed to an agent with
  * no name, from the `agent-names` report `.storybook/agent-names.js` attaches.
- * Any story that lists one fails the run; there is no baseline for it.
+ * Any story that lists one fails the run; there is no baseline for it. A story
+ * that passed with no such report was never checked, so it fails as `no-report`.
  */
 const agentKinds = (test) => {
-  const unnamed = (test.meta?.reports ?? []).filter((r) => r?.type === AGENT_REPORT).flatMap((r) => r.result?.unnamed ?? []);
+  const reports = (test.meta?.reports ?? []).filter((r) => r?.type === AGENT_REPORT);
+  if (!reports.length) return test.status === 'passed' ? ['no-report'] : [];
+  const unnamed = reports.flatMap((r) => r.result?.unnamed ?? []);
   return [...new Set(unnamed.map((entry) => String(entry).split(/\s+/)[0]))].sort();
 };
 
@@ -440,6 +443,14 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
       for (const b of blocking) err(`\n  ✗ ${b.where}\n${b.message}`);
       return { status: 1, lines, recorded };
     }
+    if (unnamedStories) {
+      err(
+        `\n[storybook] ${unnamedStories} stor${unnamedStories === 1 ? 'y lists' : 'ies list'} a control an agent can't name.\n` +
+          '  -> The baseline does not cover names, so the gate will still fail on these.',
+      );
+      for (const [where, kinds] of Object.entries(agent)) err(`  ✗ ${where}: ${kinds.join(', ')}`);
+      return { status: 1, lines, recorded };
+    }
     return { status: 0, lines, recorded };
   }
 
@@ -483,7 +494,9 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
     for (const [where, kinds] of Object.entries(agent)) err(`  ✗ ${where}: ${kinds.join(', ')}`);
     err(
       '\n  -> Give each one the name a person already sees: its label, title or heading.\n' +
-        '     The story\'s `agent-names` report lists each entry as `component ref`.',
+        '     The story\'s `agent-names` report lists each entry as `component ref`.\n' +
+        '     `no-report` and `no-agent` mean the check did not run on that story, and `unread`\n' +
+        '     that it could not read the whole page: look at `.storybook/agent-names.js`.',
     );
   }
 
