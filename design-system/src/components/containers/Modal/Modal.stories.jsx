@@ -1056,7 +1056,7 @@ export const QuestionOnAPhone = {
         const { body, documentElement } = canvasElement.ownerDocument;
         const page = within(body);
         const checkEverySize = async (where) => {
-            const asked = askPerson({ label: 'Ana Ruiz', action: 'press', confirm: 'Removes Ana Ruiz from PLUS' }, new AbortController().signal);
+            const asked = askPerson({ label: 'Delete student', action: 'press', confirm: 'Deletes the student for everyone' }, new AbortController().signal);
             const refuse = await page.findByRole('button', { name: 'Don\'t allow' });
             await settleAnimations(body);
             for (const width of [320, 375, 390]) {
