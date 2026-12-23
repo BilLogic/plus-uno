@@ -50,7 +50,7 @@
 .plus-dot-rows__dot {
     box-sizing: border-box;
     block-size: var(--dot-rows-dot);
-    border: var(--chart-grid-width) solid var(--ds-border-bold);
+    border: var(--border-width-default) solid var(--ds-border-bold);
     border-radius: var(--radius-full);
     print-color-adjust: exact;
 }

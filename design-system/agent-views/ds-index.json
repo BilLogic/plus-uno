@@ -60719,9 +60719,9 @@
 				"Table"
 			],
 			"parts": [
-				"BarChart",
 				"Button",
 				"Card",
+				"DotRows",
 				"DynamicTable",
 				"EmptyState",
 				"Frame",
@@ -60857,7 +60857,7 @@
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflection due card\n",
 					"\n",
-					"2. Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.\n",
+					"2. Review the Past week charts (Session ratings, Goal progress, and Needs support) built from submitted reflections.\n",
 					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflection charts card\n",
@@ -60917,10 +60917,10 @@
 				"AiNoteCleanup",
 				"AiQuestionBlock",
 				"Avatar",
-				"BarChart",
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"DotRows",
 				"DynamicTable",
 				"EmptyState",
 				"Facts",
@@ -61198,10 +61198,10 @@
 				"AiNoteCleanup",
 				"AiQuestionBlock",
 				"Avatar",
-				"BarChart",
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"DotRows",
 				"DynamicTable",
 				"EmptyState",
 				"Facts",
@@ -62072,10 +62072,10 @@
 				"Table"
 			],
 			"parts": [
-				"BarChart",
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"DotRows",
 				"DynamicTable",
 				"EmptyState",
 				"FooterActions",
@@ -62282,9 +62282,9 @@
 				"Table"
 			],
 			"parts": [
-				"BarChart",
 				"Button",
 				"Card",
+				"DotRows",
 				"DynamicTable",
 				"EmptyState",
 				"FooterActions",
@@ -62810,10 +62810,10 @@
 				"AiNoteCleanup",
 				"AiQuestionBlock",
 				"Avatar",
-				"BarChart",
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"DotRows",
 				"DynamicTable",
 				"EmptyState",
 				"Facts",
@@ -70509,11 +70509,11 @@
 				"AiNoteCleanup",
 				"AiQuestionBlock",
 				"Avatar",
-				"BarChart",
 				"Button",
 				"Card",
 				"CheckboxGroup",
 				"CountTag",
+				"DotRows",
 				"DynamicTable",
 				"EmptyState",
 				"Facts",
@@ -72474,8 +72474,8 @@
 				"Table"
 			],
 			"components": [
-				"BarChart",
 				"Button",
+				"DotRows",
 				"DynamicTable",
 				"EmptyState",
 				"LineChart",
@@ -72580,7 +72580,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `PageHeader`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`\n"
+					"- **Components:** `Button`, `DotRows`, `DynamicTable`, `EmptyState`, `LineChart`, `PageHeader`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`\n"
 				]
 			}
 		},
@@ -73844,6 +73844,7 @@
 			"DependencyWheel",
 			"Dialog",
 			"DonutChart",
+			"DotRows",
 			"DrillStack",
 			"DropdownMenu",
 			"DropdownMenuSection",

@@ -220,6 +220,7 @@ export const DS_FACTS: BakedDsFacts = {
 "DependencyWheel",
 "Dialog",
 "DonutChart",
+"DotRows",
 "DrillStack",
 "DropdownMenu",
 "DropdownMenuSection",
