@@ -10,6 +10,7 @@ import {
 } from '@/flows/training/lessons/fixtures.js';
 import { JOURNEY_LESSON_CONTENT } from '@/flows/training/lessons/lessonFixtures.js';
 import AppFlow from '@/flows/app/AppFlow.jsx';
+import { expectSidebarInView } from '@/flows/app/AppFlow.play.js';
 import HomePage from '@/flows/home/HomePage.jsx';
 import SupervisorHomePage from '@/flows/home/SupervisorHomePage.jsx';
 import { DAY_TILE_REDLINE_ACCEPT } from './dayTileRedline.js';
@@ -980,6 +981,7 @@ export const TutorMenu = {
         expect(profileItem).toBeInTheDocument();
         expect(within(menu).getByText(/Jordan Diaz · Tutor/)).toBeInTheDocument();
         expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
+        await expectSidebarInView(canvasElement);
     },
 };
 
@@ -1013,6 +1015,7 @@ export const LeadMenu = {
         expect(profileItem).toBeInTheDocument();
         expect(within(menu).getByText(/Maya R. · Lead tutor/)).toBeInTheDocument();
         expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
+        await expectSidebarInView(canvasElement);
     },
 };
 
@@ -1330,5 +1333,6 @@ export const SupervisorMenu = {
         expect(profileItem).toBeInTheDocument();
         expect(within(menu).getByText(/Sam Rivera · Supervisor/)).toBeInTheDocument();
         expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
+        await expectSidebarInView(canvasElement);
     },
 };
