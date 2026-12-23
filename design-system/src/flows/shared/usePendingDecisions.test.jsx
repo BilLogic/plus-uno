@@ -78,7 +78,7 @@ describe('usePendingDecisions', () => {
 
     it('reports a failed send when a Flag’s time ends, and leaves the others waiting', () => {
         const failure = new Error('offline');
-        const onCommit = vi.fn(() => { throw failure; });
+        const onCommit = vi.fn((decision) => { if (decision === 'first') throw failure; });
         const { ids, result } = waitingOnThree({ onCommit });
         act(() => result.current.commit(ids[0]));
         expect(report.mock.calls).toEqual([[failure]]);
