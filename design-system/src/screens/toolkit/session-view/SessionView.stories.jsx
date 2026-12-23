@@ -15,6 +15,7 @@ import {
     WALK_IN,
     WORKING_RECORDED,
 } from '@/flows/toolkit/fixtures.js';
+import { alpha } from '@/storybook-docs/lib/style-probes.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flows/toolkit/session/studentRowsTesting.js';
@@ -805,6 +806,80 @@ export const TestGoalCheckinSaveRetry = {
         await expect(popup.getByRole('tab', { name: 'Goals' })).toHaveAttribute('aria-selected', 'true');
         await expect(popup.getByText('Checked').closest('.plus-status')).toHaveClass('plus-status--success');
         await waitFor(() => expect(popup.getByRole('button', { name: 'Edit goals' })).toHaveFocus());
+    },
+};
+
+/** The Blanket behind the pop-up: how opaque it is once it has faded in, and whether it covers the whole session view. */
+const blanketOf = (canvasElement, dialog) => {
+    const blanket = dialog.closest('.plus-modal-blanket');
+    const { backgroundColor, opacity } = getComputedStyle(blanket);
+    const box = blanket.getBoundingClientRect();
+    const view = canvasElement.querySelector('.plus-frame').getBoundingClientRect();
+    const isWhole = box.left <= view.left && box.top <= view.top && box.right >= view.right && box.bottom >= view.bottom;
+    return { opaque: alpha(backgroundColor) * Number(opacity) === 1, isWhole };
+};
+const COVERED = { opaque: true, isWhole: true };
+const SEEN_THROUGH = { opaque: false, isWhole: true };
+
+/**
+ * Test: the page and every classmate's name stay covered at each step of a
+ * check-in, whichever way it opens, and the Blanket is see-through again
+ * however the tutor leaves it.
+ */
+export const TestCheckinCoversPage = {
+    name: 'Test: a goal check-in covers the page',
+    tags: ['!dev'],
+    args: { ...POPUP_ARGS, fails: ['goal'] },
+    play: async ({ canvasElement }) => {
+        const named = (name) => page(canvasElement).findByRole('dialog', { name });
+        const expectBlanket = async (name, expected, when) => {
+            const dialog = await named(name);
+            // Read where there is layout (the browser run); jsdom draws nothing.
+            if (dialog.getBoundingClientRect().width) {
+                await waitFor(() => expect(blanketOf(canvasElement, dialog), when).toEqual(expected));
+            }
+            return dialog;
+        };
+        const start = async (name, text = 'Start goal check-in') => {
+            await press(await named(name), text);
+            const [first, last] = name.split(' ');
+            return expectBlanket(`${first} ${last[0]}.`, COVERED, `${text}: the first step`);
+        };
+
+        await openPopup(canvasElement, 'Iris Calloway');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'the pop-up before a check-in');
+        let checkin = await start('Iris Calloway');
+        await press(checkin, 'Next');
+        await expectBlanket('Iris C.', COVERED, 'the Effort step');
+        await press(checkin, 'Next');
+        await expect(currentStep(checkin)).toBe('Strategy');
+        await expectBlanket('Iris C.', COVERED, 'the Strategy step');
+        for (const step of ['Effort', 'Progress']) {
+            await press(checkin, 'Back');
+            await expect(currentStep(checkin)).toBe(step);
+        }
+        await press(checkin, 'Back');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Back on the first step');
+
+        await start('Iris Calloway');
+        await userEvent.keyboard('{Escape}');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Escape');
+
+        checkin = await start('Iris Calloway');
+        await press(checkin, 'Close check-in');
+        const popup = await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Close');
+        await press(popup, 'Close');
+        await waitFor(() => expect(page(canvasElement).queryByRole('dialog')).toBeNull());
+
+        await openPopup(canvasElement, 'Tobias Kerr');
+        checkin = await start('Tobias Kerr');
+        await press(checkin, 'Next');
+        await press(checkin, 'Finish goal check-in');
+        await within(checkin).findByText('Goal check-in didn’t save');
+        await expectBlanket('Tobias K.', COVERED, 'the save failed');
+        await press(checkin, 'Try again');
+        await expectBlanket('Tobias Kerr', SEEN_THROUGH, 'after Finish');
+        await start('Tobias Kerr', 'Edit goals');
     },
 };
 
