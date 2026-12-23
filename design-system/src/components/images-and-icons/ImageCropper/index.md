@@ -150,7 +150,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | `maxZoom` | number | `5` | How far a person can zoom in. In a box it also sets the smallest box: 5 allows a fifth of the picture. |
 | `showReset` | bool | `false` | Shows a Reset button in the toolbar that restores the starting crop. |
 | `controller` | object | — | External controller created with `createImageCropperController()` for imperative updates. |
-| `disabled` | bool | `false` | Disables dragging, resizing, zooming, rotating, and resetting. |
+| `disabled` | bool | — | Disables dragging, resizing, zooming, rotating, and resetting. |
 | `className` | string | `''` | Extra class on the root element, beside `plus-image-cropper`. |
 | `style` | object | — | Inline style on the root element. |
 | `testId` | string | — | Maps to `data-testid` on the root element. |

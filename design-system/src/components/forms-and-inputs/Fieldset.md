@@ -8,7 +8,7 @@ Also asked as: form layout, form section, field group.
 
 **Import:** `import { Fieldset } from '@/components';`
 
-**Governed by:** Forms (`ds guide forms`); Overflow (`ds guide overflow`)
+**Governed by:** Disabled (`ds guide disabled`); Forms (`ds guide forms`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/forms-and-inputs/Fieldset.jsx`
 
@@ -72,6 +72,7 @@ Don't: An instruction.
 - **A real `fieldset`, named by its legend.** The legend text is tied to the group with `aria-labelledby`, so a screen reader says the question on the way in.
 - **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there.
 - **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
+- **A disabled group keeps your place.** If focus was in a list or menu that closes because the group is disabled, it stays beside that field, so Tab goes on from there.
 
 ## Related
 
@@ -93,7 +94,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Required | `required` adds a visually hidden `"(required)"` to the legend's accessible name when no visible `labelMarker="required"` is shown; pass `labelMarker="required"` only when required fields are the minority in the form. |
 | Invalid | The error shows in `--ds-text-danger`, announced with `role="alert"` and linked with `aria-describedby`. |
-| Disabled | The native `disabled` attribute disables every field inside. |
+| Disabled | The native `disabled` attribute disables everything inside, for an agent too. An open list or menu closes and stays closed when the group is enabled again. |
 
 A fieldset has no hover, pressed or focus state of its own. The fields inside carry theirs.
 

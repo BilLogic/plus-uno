@@ -163,7 +163,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `isLoading` | bool | `false` | A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder. |
 | `onStop` | func | — | What the Stop button does while `isLoading`. |
 | `placeholder` | string | — | — |
-| `disabled` | bool | `false` | Disables the field, its buttons and the lists. |
+| `disabled` | bool | — | Disables the field, its buttons and the lists. |
 | `startSlot` | node | — | An extra control at the start of the toolbar. |
 | `attachments` | arrayOf | `NO_ITEMS` | Staged files, as `FileItem` props, shown above the text. Only `status="done"` files send. |
 | `onAddFiles` | func | — | Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button. |

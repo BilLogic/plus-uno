@@ -3148,7 +3148,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -5673,7 +5673,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disable the picker",
           "deprecated": null
@@ -5840,8 +5840,6 @@
           "react/calendar",
           "react/date",
           "react/date-picker",
-          "react/field",
-          "react/label",
           "react/popover",
           "react/radio"
         ],
@@ -6722,7 +6720,7 @@
       "import": "import { DropdownMenu } from '@/components';",
       "group": "buttons",
       "source": "design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx",
-      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
+      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). A trigger that is disabled or saving, or in a disabled group, does not open it, and closes it when it is open. The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
       "props": [
         {
           "name": "trigger",
@@ -8353,7 +8351,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
           "deprecated": null
@@ -10642,7 +10640,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables dragging, resizing, zooming, rotating, and resetting.",
           "deprecated": null
@@ -14669,7 +14667,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables the field, its buttons and the lists.",
           "deprecated": null
@@ -16101,7 +16099,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Prevents interaction, disables the toolbar and dims the editor.",
           "deprecated": null
@@ -16590,7 +16588,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Dims the field and blocks typing.",
           "deprecated": null
@@ -21694,7 +21692,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
@@ -23805,7 +23803,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every item in the tree.",
           "deprecated": null
@@ -23984,7 +23982,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null

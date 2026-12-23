@@ -19739,7 +19739,7 @@
   .plus-date-tag--menu[aria-expanded=true] {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
-  .plus-date-tag--menu:disabled:not(.plus-date-tag--loading), .plus-date-tag--menu[aria-disabled=true] {
+  .plus-date-tag--menu:is(:disabled, [aria-disabled=true]):not(.plus-date-tag--loading) {
     color: var(--ds-text-disabled);
     --plus-date-tag-edge: var(--ds-border-disabled);
     pointer-events: none;
@@ -20007,7 +20007,7 @@
     background-color: var(--plus-status-edge);
     color: var(--plus-status-pressed-text);
   }
-  .plus-status--menu:disabled:not(.plus-status--loading), .plus-status--menu[aria-disabled=true] {
+  .plus-status--menu:is(:disabled, [aria-disabled=true]):not(.plus-status--loading) {
     background-color: var(--ds-background-disabled);
     color: var(--ds-text-disabled);
     pointer-events: none;

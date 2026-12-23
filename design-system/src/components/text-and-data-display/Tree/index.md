@@ -140,7 +140,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `onCheckedChange` | func | — | Called with `(checked, details)` when checked items change. |
 | `loadChildren` | func | — | Called with `(value, { signal })` when an item with `children: []` expands. |
 | `loadingLabel` | string | `'Loading items'` | Text shown while a branch loads its children. |
-| `disabled` | bool | `false` | Disables every item in the tree. |
+| `disabled` | bool | — | Disables every item in the tree. |
 | `className` | string | `''` | Additional class name on the tree element. |
 | `ref` | func or object | — | Ref forwarded to the root tree element. |
 

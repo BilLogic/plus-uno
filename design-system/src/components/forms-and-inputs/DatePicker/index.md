@@ -169,7 +169,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `today` | string or instanceOf | — | The day that counts as today, for presets and `lookBack`. The calendar marks it, and Tab lands on it in the days until a day is picked. Defaults to the computer's own date. |
 | `lookBack` | bool | — | Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
-| `disabled` | bool | `false` | Disable the picker |
+| `disabled` | bool | — | Disable the picker |
 | `readOnly` | bool | `false` | Make read-only |
 | `invalid` | bool | — | Draw the field invalid |
 | `isValid` | bool | `false` | Draw the field valid |
@@ -195,7 +195,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/calendar`, `react/date`, `react/date-picker`, `react/field`, `react/label`, `react/popover`, `react/radio`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
+ui-sdk: `core`, `react/calendar`, `react/date`, `react/date-picker`, `react/popover`, `react/radio`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
 States: `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onFocus`, `onBlur`.
 

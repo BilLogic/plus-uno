@@ -83,9 +83,9 @@ const Bench = ({ group = 'Fieldset', startsDisabled = false }) => {
     const example = FIELDS[shown.name]?.render ?? CONTROLS[shown.name];
     return (
         <div ref={(node) => { if (node) node.bench = { changes, show: (next) => setShown((now) => ({ ...now, ...next })) }; }} data-bench="" style={{ minHeight: 480 }}>
-            <button type="button">Before</button>
+            <Button>Before</Button>
             {example && <Group key={`${shown.name} ${shown.group}`} disabled={shown.disabled}><div data-example={shown.name}>{example(() => changes.push(shown.name))}</div></Group>}
-            <button type="button">After</button>
+            <Button>After</Button>
         </div>
     );
 };

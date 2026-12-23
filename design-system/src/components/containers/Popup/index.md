@@ -12,7 +12,7 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 **Used in:** Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/containers/Popup/Popup.jsx`
 
@@ -288,7 +288,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 | Open | The surface sits offset from the trigger and stays inside the screen edge. |
 | Hovered, pressed | The popup does not react; the trigger keeps its own states. |
 | Focused | The trigger shows the focus ring. Opened by a click or a key, the popup takes focus: its first focusable element, or the popup itself, which shows no ring because it is not a control. |
-| Disabled | A popup has no disabled state. |
+| Disabled | A popup has no disabled state of its own. It closes when its trigger, or the group around it, is disabled, and stays closed after. |
 | Dismissed | A click away or Escape closes it, except with the manual trigger type. |
 
 #### Tokens

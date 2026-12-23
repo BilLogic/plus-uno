@@ -71,12 +71,12 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `command` | `CommandMenu` | |
 | `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
-| `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
 | `file-input` | `FileUpload`, `PromptInput` | |
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
-| `label` | `AiNoteCleanup`, `DateTimePicker`, `FileUpload`, `Rating`, `RichTextEditor`, `Switch` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Fieldset`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
+| `label` | `AiNoteCleanup`, `DateTimePicker`, `FileUpload`, `Rating`, `RichTextEditor`, `Switch` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `Fieldset`, `InlineEdit`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `SearchField`, `Select`, `TagInput`, `TextArea`, `TextField`, `TreeSelect` |
 | `listbox` | `Cascader`, `PopupSelect`, `TagInput` | `Select` |
 | `menu` | `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
 | `menubar` | `Menubar` | |

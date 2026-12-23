@@ -154,7 +154,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `validate` | func | — | Your own check on each file. Return a full sentence saying what to do and the file is turned away with it. |
 | `value` | array | — | The files, when you hold them. |
 | `defaultValue` | array | — | The files at first. A form reset returns to them. |
-| `disabled` | bool | `false` | Disables the picker controls and file input and dims the field and its FileItem rows. |
+| `disabled` | bool | — | Disables the picker controls and file input and dims the field and its FileItem rows. |
 | `readOnly` | bool | `false` | Shows the field and its files without a way to choose or remove files. |
 | `validation` | enum | `'none'` | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |
 | `validationMessage` | string | — | Message shown under the field for the `invalid` or `valid` state. Not shown when `validation` is `none`. |

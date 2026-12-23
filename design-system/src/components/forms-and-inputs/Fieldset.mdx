@@ -76,7 +76,7 @@ A fieldset groups related controls under one legend and one validation message.
 
 <ComponentExample of={FieldsetStories.Invalid} title="Invalid" description="One error message for the whole group, announced when it appears." />
 
-<ComponentExample of={FieldsetStories.Disabled} title="Disabled" description="Disables every field inside the group at once." />
+<ComponentExample of={FieldsetStories.Disabled} title="Disabled" description="Disables everything inside the group at once: fields, menus, tables and lists." />
 
 </div>
 
@@ -134,7 +134,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 <tbody>
 <tr><td>Required</td><td><code>required</code> adds a visually hidden <code>"(required)"</code> to the legend's accessible name when no visible <code>labelMarker="required"</code> is shown; pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
 <tr><td>Invalid</td><td>The error shows in <code>--ds-text-danger</code>, announced with <code>role="alert"</code> and linked with <code>aria-describedby</code>.</td></tr>
-<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables every field inside.</td></tr>
+<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables everything inside, for an agent too. An open list or menu closes and stays closed when the group is enabled again.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -241,6 +241,7 @@ The legend says what the fields are. The button says what to do with them.
 - **A real `fieldset`, named by its legend.** The legend text is tied to the group with `aria-labelledby`, so a screen reader says the question on the way in.
 - **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there.
 - **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
+- **A disabled group keeps your place.** If focus was in a list or menu that closes because the group is disabled, it stays beside that field, so Tab goes on from there.
 
 </div>
 

@@ -159,7 +159,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `defaultScope` | string | `ALL` | Starting scope when the field holds its own. `all` by default. |
 | `onScopeChange` | func | — | `(value)`: called when another scope is chosen. |
 | `spacing` | enum | `'default'` | `default` draws 40; `compact` draws 32. Bars pass `compact`. |
-| `disabled` | bool | `false` | Dims the field and blocks typing. |
+| `disabled` | bool | — | Dims the field and blocks typing. |
 | `clearLabel` | string | `'Clear search'` | The clear button's name. |
 | `panelLabel` | string | `'Suggestions'` | The focused panel's accessible name. |
 | `recentLabel` | string | `'Recent searches'` | The group heading over recent searches. |

@@ -188,6 +188,12 @@ Tutors see what training unlocks. The Toolkit's title shows a lock, a line under
 
 A disabled field takes the disabled color tokens and leaves the tab order; read-only stays readable at full contrast. The two are never swapped.
 
+### Disable a whole group at once with `Fieldset`.
+
+<RuleTag kind="automatic" />
+
+`disabled` on a `Fieldset`, or on a plain `<fieldset>`, disables everything inside it by mouse, touch and keyboard, and for an agent. Each field takes its disabled look, and a Fieldset inside another is disabled with it. A list, menu, popup or `+n` that is open closes without taking a pick, and stays closed when the group is enabled again. An agent reads `disabled: true` and is refused with a reason.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -215,6 +221,7 @@ A disabled field takes the disabled color tokens and leaves the tab order; read-
 - A disabled field, choice or button leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.
 - A disabled item in a set people move through stays reachable, so they can tell it exists: tabs, the toggles of a disabled Toggle group, Accordion headers, Progress tracker steps, Previous and Next in Pagination, and menu and Tree rows. It carries `aria-disabled`, is announced as unavailable, and does nothing when pressed.
 - A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.
+- When something open is disabled, focus stays beside it: Tab goes on from there, and Enter presses nothing.
 - The warning `SectionMessage` is announced when it appears.
 - Disabled controls take the disabled color tokens, never an opacity fade; the caption keeps full contrast, so the reason stays readable.
 

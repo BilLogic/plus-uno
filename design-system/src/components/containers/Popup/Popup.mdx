@@ -432,7 +432,7 @@ the keyboard appears at once.
 <tr><td>Open</td><td>The surface sits offset from the trigger and stays inside the screen edge.</td></tr>
 <tr><td>Hovered, pressed</td><td>The popup does not react; the trigger keeps its own states.</td></tr>
 <tr><td>Focused</td><td>The trigger shows the focus ring. Opened by a click or a key, the popup takes focus: its first focusable element, or the popup itself, which shows no ring because it is not a control.</td></tr>
-<tr><td>Disabled</td><td>A popup has no disabled state.</td></tr>
+<tr><td>Disabled</td><td>A popup has no disabled state of its own. It closes when its trigger, or the group around it, is disabled, and stays closed after.</td></tr>
 <tr><td>Dismissed</td><td>A click away or Escape closes it, except with the manual trigger type.</td></tr>
 </tbody>
 </DocsTable>

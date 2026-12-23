@@ -59,7 +59,7 @@ Don't: Folding most of a roster behind +n: link to the list instead.
 - **Name the group.** `label` names the group for assistive technology —
   "Session attendees" — the same way `Avatar`'s `label` names a person.
 - **The `+n` is a named button.** It announces the count of hidden people and
-  opens a menu of their names, reached with Tab and closed with Escape.
+  opens a menu of their names, reached with Tab and closed with Escape. In a disabled `Fieldset` it stays closed.
 - **Every shown avatar keeps its own name.** The group changes `size` and
   `shape`, never an avatar's accessible name.
 
