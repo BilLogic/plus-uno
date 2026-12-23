@@ -247,6 +247,9 @@ export const useFieldsetDisabled = () => useContext(FieldsetDisabledContext);
  * for `data-invalid`/`data-disabled` and control wiring (`useFieldControl`).
  * Choice controls (Checkbox, Radio) use this and never `FieldBox`, which is
  * chrome a choice control has none of.
+ *
+ * Other props and the ref go to its div, so a field can be its own agent layer
+ * (`useAgentLayer`).
  */
 export const FieldFrame = ({
     disabled = false,
@@ -257,6 +260,7 @@ export const FieldFrame = ({
     className = '',
     style,
     children,
+    ...layer
 }) => {
     const fieldsetDisabled = useFieldsetDisabled();
     const isDisabled = disabled || fieldsetDisabled;
@@ -267,6 +271,7 @@ export const FieldFrame = ({
             invalid={invalid}
             render={(
                 <div
+                    {...layer}
                     className={`plus-field-stack${isDisabled ? ' plus-field-stack--disabled' : ''} ${className}`.trim()}
                     style={style}
                     onClick={onClick}

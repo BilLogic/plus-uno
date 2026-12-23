@@ -36,6 +36,9 @@ import RosterChangesSection, { EMPTY_REPORT, PreferredNameEdit, reportErrors, re
 import GoalCheckInSection, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckInSection.jsx';
 import PastNotes from './PastNotes.jsx';
 
+/** The tips section's title, and what its list is called to an agent and a screen reader. */
+const TIPS = 'Tips';
+
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Errors', 'Forms', 'Overflow'];
 
@@ -705,7 +708,7 @@ const StudentModal = ({
         <div ref={tipsPanel} style={PANEL} data-panel="tips-and-notes">
             <Section
                 data-testid="student-popup-tips"
-                title="Tips"
+                title={TIPS}
                 description={hasTips ? (
                     <span style={AI_LINE} data-ai-summary>
                         <AiIcon name="generate" size={12} />
@@ -716,6 +719,7 @@ const StudentModal = ({
             >
                 {hasTips ? (
                     <Accordion
+                        label={ordered.length > 1 ? TIPS : undefined}
                         multiple
                         defaultValue={initialOpenTips}
                         items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}
