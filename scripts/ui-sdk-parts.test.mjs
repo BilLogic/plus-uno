@@ -19,6 +19,7 @@ const table = (page, header) => {
 const map = read('docs/engineering/ui-sdk-parts.md');
 const needs = table(map, 'The person needs to');
 const untold = table(map, 'ui-sdk component');
+const kept = table(map, 'Kept behavior');
 const isSdkName = (name) => /^[a-z]+(-[a-z]+)*$/.test(name);
 
 test('every PLUS name in the map is a real component', () => {
@@ -39,6 +40,21 @@ test('every component the installed ui-sdk ships has a twin or a row in the map,
   assert.deepEqual(placed.filter(isExport).filter((name) => !new RegExp(`\\b${name}\\b`).test(types)), []);
   const named = [...placed.filter((name) => !isExport(name)), ...needs.flatMap((row) => codes(row[1])).filter(isSdkName)];
   assert.deepEqual(named.filter((name) => !shipped.includes(name)), []);
+});
+
+test('every piece PLUS keeps says where it is and why, and that place is still there', () => {
+  assert.ok(kept.length > 20);
+  const components = new Set(JSON.parse(read('design-system/agent-views/components.json')).components.map((c) => c.name));
+  const isThere = (place) => (place.startsWith('@/')
+    ? ['.js', '.jsx'].some((ext) => fs.existsSync(path.join(ROOT, 'design-system/src', `${place.slice(2)}${ext}`)))
+    : components.has(place));
+  for (const [behavior, where, why] of kept) {
+    assert.ok(behavior, `a row with no behavior: ${where} | ${why}`);
+    // A reason is a sentence about ui-sdk, the browser or a PLUS rule, or the page that gives it.
+    assert.ok(why.split(/\s+/).length >= 5 && /ui-sdk|browser|PLUS|\.md`/.test(why), `${behavior}: "${why}" is no reason`);
+    assert.ok(codes(where).length, `${behavior}: names no place`);
+    assert.deepEqual(codes(where).filter((place) => !isThere(place)), [], `${behavior}: these are gone, so change or drop the row`);
+  }
 });
 
 test('every core behavior the map names is one the installed ui-sdk exports', () => {

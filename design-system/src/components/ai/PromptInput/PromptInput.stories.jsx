@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { expect, fireEvent, fn, userEvent, within, waitFor } from 'storybook/test';
+import { Icon } from '@/components';
 import PromptInput from './PromptInput';
 import { heard } from '@/lib/heard';
 import { keys, type } from '@/lib/trustedInput';
-import { iconClass } from '../../../lib/icon';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -197,9 +197,9 @@ export const WithSlots = () => (
         <PromptInput
             label="Message to AI chat"
             placeholder="Ask anything"
-            startSlot={<i className={iconClass('image')} aria-hidden="true" title="Add a picture" />}
+            startSlot={<Icon name="image" title="Add a picture" />}
             attachments={[{ name: 'session-notes.pdf', status: 'done' }]}
-            actions={<i className={iconClass('microphone')} aria-hidden="true" title="Dictate" />}
+            actions={<Icon name="microphone" title="Dictate" />}
             onSubmit={fn()}
         />
     </div>
