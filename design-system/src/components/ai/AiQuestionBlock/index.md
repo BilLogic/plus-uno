@@ -55,7 +55,7 @@ Don't: A failure dressed up as a question.
 - **The work is announced.** A polite status line that stays mounted, outside the `aria-busy` card body, says what is being read, that the question is ready, or that there is none.
 - **The question reads as one sentence**, even while its words fade in.
 - **The question labels the answer field**, "(optional)" included. The answer is never required.
-- **Empty has no alert role.** Nothing interrupts the person.
+- **Empty interrupts nobody.** Only the polite status line says there is no question.
 
 ## Related
 

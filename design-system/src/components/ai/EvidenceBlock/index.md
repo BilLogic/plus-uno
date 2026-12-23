@@ -27,8 +27,8 @@ Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim w
 
 ## Alternatives
 
-- For a reply's sources in a chat, use `AiSources`.
-- For a quote that is not evidence for a proposal, use a plain `Card`.
+- For a reply's sources in a chat, use `AiMessage`, which lists its `sources`.
+- For a quote that is not evidence for a proposal, use `Card`.
 
 ## Best practices
 
@@ -43,7 +43,7 @@ Don't: Every line highlighted, so none is the claim.
 
 Pass the span so the link opens the recording where the claim is.
 
-Do: Open recording at 4:09.
+Do: A link to the moment of the claim.
 Don't: A link to the start of the recording.
 
 ## Accessibility
@@ -55,8 +55,8 @@ Don't: A link to the start of the recording.
 
 ## Related
 
-- `Card`: a quote that is not evidence for a proposal.
-- `ProvenanceIndicator`: says who suggested the proposal the evidence supports.
+- `Card`: use when a quote is not evidence for a proposal.
+- `ProvenanceIndicator`: use when the proposal needs to say who suggested it.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 

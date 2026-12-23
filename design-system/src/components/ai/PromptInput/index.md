@@ -89,7 +89,7 @@ Don't: A disabled idle field blocks the next question.
   no visible label by default.
 - **Focus stays in the text after sending**, by Enter or the send button, and after Stop, so the next message can be typed at once. Your `onSubmit` can still move it.
 - **The lists keep focus in the text.** While one is open the text area points at the highlighted row, and the list is named "Skills" or "Mentions". Adding and removing a skill, added files and refused files are announced politely.
-- **Agents.** An agent can read the text, the picked skill, the files and whether it can send. It can draft the text and pick or remove a skill. Attaching and sending stay with the person.
+- **The person has the last word.** An agent may draft the text, but when it tries to send, a question asks the person first.
 - **Drop is never the only way in.** The attach button opens the file picker from the keyboard.
 - **Send and Stop are both labeled buttons**, each with its own
   `aria-label`, not just an icon.
@@ -109,7 +109,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 ## Parts
 
 1. **Attachments** (optional). Staged files as File item rows, inside the field above the text.
-2. **Skill tag** (optional). The one picked AI skill, as a removable skills tag.
+2. **Skills tag** (optional). The one picked AI skill, as a removable tag.
 3. **Text area.** Grows from one line to five, then scrolls. Named by `label`.
 4. **Tools** (optional). At the toolbar's start: the start slot, attach and Skills.
 5. **Actions** (optional). Extra controls beside the send button.
