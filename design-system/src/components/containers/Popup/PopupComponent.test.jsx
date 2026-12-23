@@ -221,6 +221,26 @@ describe('Popup', () => {
         expect(screen.getByRole('dialog', { name: 'Second popup' })).toBeInTheDocument();
     });
 
+    it('closes a popup and the popup it was opened from when focus moves from the inner one to the page', async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <Popup trigger={<Button text="Outer" />} title="Outer popup">
+                    <Popup trigger={<Button text="Inner" />} title="Inner popup">Body</Popup>
+                </Popup>
+                <button type="button">Page</button>
+            </>,
+        );
+        await user.click(screen.getByRole('button', { name: 'Outer' }));
+        await user.click(await screen.findByRole('button', { name: 'Inner' }));
+        const inner = await screen.findByRole('dialog', { name: 'Inner popup' });
+        await waitFor(() => expect(inner).toContainElement(document.activeElement));
+
+        screen.getByRole('button', { name: 'Page' }).focus();
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Inner popup' })).toBeNull());
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Outer popup' })).toBeNull());
+    });
+
     it('takes its name from the label when it has an anchor and no trigger', async () => {
         const anchor = document.createElement('button');
         document.body.append(anchor);
@@ -249,7 +269,8 @@ describe('Popup', () => {
         await screen.findByRole('dialog', { name: 'AI chat' });
         await user.click(screen.getByRole('button', { name: 'Clear chat' }));
         await screen.findByRole('dialog', { name: 'Confirm clear' });
-        expect(document.querySelector('.plus-popup')).toBeInTheDocument();
+        await user.click(screen.getByText('Are you sure?'));
+        expect(document.querySelector('.plus-popup'), 'a press in the Modal is not one outside the popup').toBeInTheDocument();
 
         await user.keyboard('{Escape}');
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Confirm clear' })).toBeNull());
