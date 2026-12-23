@@ -50349,7 +50349,7 @@
 					"\n",
 					"A confirm Modal may open over a Panel, a Popup or a multi-step task, and brings its own Blanket. A Modal never opens on another Modal: there is one Modal and one Blanket at a time, and a second confirmation is a step inside the same Modal.\n",
 					"\n",
-					"An agent's question follows the same rule. In an open Modal it takes the place of the content, and the answer brings the content back as it was, with focus on the button it was about. With no Modal open, it is a confirm of its own. Nothing else opens until the person answers; only a Flag still shows.\n",
+					"An agent's question follows the same rule. In an open Modal it takes the place of the content, and the answer brings the content back as it was, with focus on the button it was about. With no Modal open, it is a confirm of its own. Nothing else opens until the person answers; only a Flag still shows. Questions come one at a time, and each takes a press only after 0.7 seconds on screen, so a double press never answers two. What was under it takes no press for as long after the answer; typing goes through.\n",
 					"\n",
 					"## In-page Modal\n",
 					"\n",

@@ -20424,6 +20424,11 @@
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
     translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
   }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before,
+  .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    scale: var(--plus-icon-fit, none);
+    letter-spacing: 0;
+  }
   /* ------------------------------------------------------------ interactive */
   /* Selectable tag: the tag is the button. */
   .plus-tag--selectable {
