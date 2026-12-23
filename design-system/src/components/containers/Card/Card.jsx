@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
+import { isOwnPress } from '@/lib/pressTarget';
 import './Card.scss';
 
 /* A component of its own, because only a card that can be pressed has an agent layer. */
@@ -36,6 +37,9 @@ const CardAgent = ({ actions, children, ...props }) => useAgentLayer({ name: 'ca
  * - **Pressed as a whole**: `role="button"` with `onClick` draws the card as a
  *   native button, so it takes focus and answers Enter and Space by itself. It
  *   holds no other control.
+ * - **A larger press area**: `onClick` with no role, around a Button or link of
+ *   the card's own. A press on a control inside the card, or in a menu, Popup or
+ *   Modal opened from it, runs that control and never the card's `onClick`.
  * - The card hugs its content; in a row it stretches to the tallest card.
  * - **Elevation**: a clickable `sunken` or `default` card lifts to Raised on
  *   hover in place and settles to the raised shadow while pressed; a clickable
@@ -96,6 +100,7 @@ const Card = ({
             className={classes}
             style={cardStyle}
             {...props}
+            {...(props.onClick ? { onClick: (event) => { if (isOwnPress(event)) props.onClick(event); } } : {})}
             {...(isButton ? { type: 'button', role: undefined } : {})}
         >
             {image && <div className="plus-container-card-image">{image}</div>}
@@ -175,9 +180,10 @@ Card.propTypes = {
     /** Minimum width constraint (number of px or any CSS length) */
     minWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /**
-     * Click handler, passed to the card's root element. Its presence adds the
-     * clickable class: a pointer cursor and the hover lift. On its own it adds
-     * no way in by keyboard; pass `role="button"` for a card pressed as a whole.
+     * Runs on a press on the card itself, never on one on a control inside it
+     * or in a layer opened from it. Its presence adds the clickable class: a
+     * pointer cursor and the hover lift. On its own it adds no way in by
+     * keyboard; pass `role="button"` for a card pressed as a whole.
      */
     onClick: PropTypes.func,
     /**

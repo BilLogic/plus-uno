@@ -3,7 +3,8 @@ import { expect, within, waitFor, userEvent } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { Button, IconButton, Image, LinkButton, Skeleton } from '@/components';
+import { Button, ButtonItem, Checkbox, DropdownMenu, IconButton, Image, LinkButton, Modal, Popup, Skeleton } from '@/components';
+import { centerOf, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 import Card from './';
 import { CardJobs } from './CardCases.jsx';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
@@ -767,3 +768,82 @@ export const Overflow = {
         await expectNoSilentClip(card);
     },
 };
+
+/** A card with a larger press area, holding one of everything that takes a press of its own. */
+const CardWithControls = () => {
+    const [log, setLog] = React.useState([]);
+    const [asking, setAsking] = React.useState(false);
+    const [done, setDone] = React.useState(false);
+    const did = (what) => () => setLog((all) => [...all, what]);
+    return (
+        <>
+            <Card
+                title="Session with Ana"
+                description="Lincoln Middle · Thu 4:00 PM"
+                minWidth="var(--card-min-width-sm)"
+                onClick={did('card')}
+                actions={(
+                    <DropdownMenu trigger={<IconButton icon="ellipsis-vertical" appearance="default" spacing="compact" label="More actions" />}>
+                        <ButtonItem onClick={did('row')}>Remove</ButtonItem>
+                    </DropdownMenu>
+                )}
+                footer={(
+                    <>
+                        <LinkButton text="View session" href="#view-session" appearance="link" spacing="compact" onClick={(event) => { event.preventDefault(); did('link')(); }} />
+                        <Popup trigger={<Button text="Details" spacing="compact" />} title="Session 12"><Button text="Copy" onClick={did('in the popup')} /></Popup>
+                        <Button text="Reschedule" spacing="compact" onClick={() => setAsking(true)} />
+                    </>
+                )}
+            >
+                <Checkbox label="Prepared" checked={done} onCheckedChange={(next) => { setDone(next); did('checkbox')(); }} />
+                <Modal open={asking} onOpenChange={setAsking} width="4-col" title="Reschedule?" primaryButton={{ text: 'Move', onClick: () => { did('in the Modal')(); setAsking(false); } }}>Ana will be told.</Modal>
+            </Card>
+            <output>{log.join(', ')}</output>
+        </>
+    );
+};
+
+const pressesInside = (press) => ({
+    render: () => <CardWithControls />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const doc = canvasElement.ownerDocument;
+        const page = within(doc.body);
+        const log = canvasElement.querySelector('output');
+        let expected = [];
+        /** Presses the control once it has stopped moving, then reads what ran since the last one. */
+        const run = async (role, name, ...ran) => {
+            const control = await page.findByRole(role, { name });
+            await waitFor(() => expect(doc.getAnimations().filter((a) => a.effect.target?.contains(control))).toHaveLength(0));
+            await press(control);
+            expected = [...expected, ...ran];
+            await waitFor(() => expect(log.textContent, `after ${name}`).toBe(expected.join(', ')));
+        };
+        await run('button', 'More actions');
+        await run('menuitem', 'Remove', 'row');
+        await run('link', 'View session', 'link');
+        await run('checkbox', 'Prepared', 'checkbox');
+        await run('button', 'Details');
+        await run('button', 'Copy', 'in the popup');
+        await pressKey('Escape');
+        await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+        await run('button', 'Reschedule');
+        await run('button', 'Move', 'in the Modal');
+        await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+        await expect(log.textContent, 'the card never ran').not.toContain('card');
+        if (press === byKey) return;
+        await press(page.getByText('Lincoln Middle · Thu 4:00 PM'));
+        await waitFor(() => expect(log.textContent, 'a press on the card itself still runs it').toBe([...expected, 'card'].join(', ')));
+    },
+});
+const byMouse = (el) => pressAt(...centerOf(el));
+const byTouch = (el) => tapAt(...centerOf(el));
+const byKey = async (el) => {
+    el.focus();
+    await pressKey(el.getAttribute('role') === 'checkbox' || el.type === 'checkbox' ? 'Space' : 'Enter');
+};
+
+/** A press on a control in the card, or in a menu, Popup or Modal opened from it, runs that control alone. */
+export const PressInsideByMouse = pressesInside(byMouse);
+export const PressInsideByTouch = pressesInside(byTouch);
+export const PressInsideByKeyboard = pressesInside(byKey);

@@ -46,7 +46,7 @@ A single-link row for an update that arrived over time, shared by the Inbox, a H
 
 ## Actors and list
 
-<ComponentExample of={NotificationItemStories.Overview} title="Notification list" description={<>Each row is one link with who and what in <code>title</code>, context and relative time in <code>meta</code>, and a <code>Mark as read</code> button that swaps in for the unread dot on hover.</>} />
+<ComponentExample of={NotificationItemStories.Overview} title="Notification list" description={<>Each row is one link with who and what in <code>title</code>, context and relative time in <code>meta</code>, and a <code>Mark as read</code> button that swaps in for the unread dot on hover. A screen that can't hover shows the button all the time.</>} />
 
 <ComponentExample of={NotificationItemStories.Actors} title="Person and system actors" description={<>Pass an <code>Avatar</code> (<code>{'size={32}'}</code>) when a person triggered the update, or a <code>Tile</code> (<code>{'size={32}'}</code>) when the system sent it.</>} />
 
@@ -125,7 +125,7 @@ Use `NotificationItem` for updates that arrived over time: in the Inbox <a targe
 1. **Actor (`actor` at `start`).** A `32px` (`--image-md`) `Avatar` for a person or `Tile` for the system. Hidden from the link's accessible name because `title` already says who acted.
 2. **Title (`title` at `label`).** Who and what on `--body-default` in `--ds-text`, promoted to `--type-weight-medium` while `unread` is true.
 3. **Meta (`meta` at `description`).** Context and relative time separated by a middle dot (`"Sessions · 2m"`) on `--body-sm` in `--ds-text-subtle`.
-4. **Unread indicator and action (`end`).** An `8px` (`--count-tag-dot-size`) dot in `--ds-background-brand-bold` paired with visually hidden `"Unread"`, replaced on hover and keyboard focus by a compact `"Mark as read"` `IconButton` when `onMarkRead` is provided.
+4. **Unread indicator and action (`end`).** An `8px` (`--count-tag-dot-size`) dot in `--ds-background-brand-bold` paired with visually hidden `"Unread"`, replaced on hover and keyboard focus by a compact `"Mark as read"` `IconButton` when `onMarkRead` is provided. On a screen that can't hover, the button is there all the time and the dot never shows.
 
 ### States
 
@@ -137,6 +137,7 @@ Use `NotificationItem` for updates that arrived over time: in the Inbox <a targe
 <tr><td>Unread</td><td><code>--ds-background-selected</code> fill, <code>--type-weight-medium</code> title, <code>--ds-background-brand-bold</code> dot, and <code>Unread</code> announced in the link name.</td></tr>
 <tr><td>Read</td><td><code>--ds-background-neutral-subtle</code> fill, regular title weight, no dot and no <code>Mark as read</code> button.</td></tr>
 <tr><td>Hovered</td><td><code>--ds-background-selected-hovered</code> (unread) or <code>--ds-background-neutral-subtle-hovered</code> (read); on actionable unread rows the dot hides and <code>Mark as read</code> appears.</td></tr>
+<tr><td>On a screen that can't hover</td><td>On actionable unread rows <code>Mark as read</code> shows in place of the dot. A tap on it marks the update as read; a tap anywhere else on the row opens the update.</td></tr>
 <tr><td>Focused</td><td>2px <code>--ds-border-focused</code> ring on the row link, with <code>Mark as read</code> visible and reachable on the next Tab press.</td></tr>
 <tr><td>Pressed</td><td><code>--ds-background-selected-pressed</code> (unread) or <code>--ds-background-neutral-subtle-pressed</code> (read).</td></tr>
 </tbody>
@@ -244,7 +245,8 @@ Circles represent people; rounded squares represent tools, reminders and system 
 - **One link per row.** `NotificationItem` renders a single `<a>` element for the row and keeps the `"Mark as read"` `IconButton` as a sibling outside the link so interactive controls never nest.
 - **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
 - **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
-- **Keyboard-reachable Mark as read.** Focusing the row link triggers `:focus-within`, revealing `"Mark as read"` as the next Tab stop.
+- **Keyboard-reachable Mark as read.** Keyboard focus on the row link reveals `"Mark as read"` as the next Tab stop.
+- **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a device with both a mouse and a touch screen it waits for the mouse or the keyboard, and a tap anywhere on the row opens the update.
 
 </div>
 

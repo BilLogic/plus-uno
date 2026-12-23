@@ -504,6 +504,8 @@ export const CheckboxItem = (props) => {
         checked = false, onCheckedChange, elemBefore, elemAfter, description, isSelected, testId, className, children, ...others
     } = props;
     const row = resolveRow('CheckboxItem', others);
+    // ui-sdk tells checkbox rows apart by `value` alone: rows without one, or with the same one, act as a single row.
+    const value = useId();
     return (
         <SdkRow
             part="checkbox"
@@ -512,12 +514,15 @@ export const CheckboxItem = (props) => {
             elemAfter={elemAfter}
             description={description}
             agentState={{ checked, disabled: row.disabled }}
-            partProps={partPropsOf(row, {
-                checked,
-                onCheckedChange,
-                'data-testid': testId,
-                className: clsx('plus-menu-item', isSelected && 'plus-menu-item--selected', className),
-            })}
+            partProps={{
+                ...partPropsOf(row, {
+                    checked,
+                    onCheckedChange,
+                    'data-testid': testId,
+                    className: clsx('plus-menu-item', isSelected && 'plus-menu-item--selected', className),
+                }),
+                value,
+            }}
         >
             {children}
         </SdkRow>

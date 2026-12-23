@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { cannotHover } from '@/storybook-docs/lib/no-hover.js';
 import { probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { centerOf, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 import { Avatar, Tile } from '@/components';
 import NotificationItem from './NotificationItem';
 
@@ -20,7 +22,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'A single-link row for an update that arrived over time, with an Avatar or Tile actor, who and what in the title, context and time in meta, an unread dot and fill, and a Mark as read action on hover.',
+                    'A single-link row for an update that arrived over time, with an Avatar or Tile actor, who and what in the title, context and time in meta, an unread dot and fill, and a Mark as read action on hover, or all the time on a screen that can\'t hover.',
             },
         },
     },
@@ -320,4 +322,96 @@ export const Interactive = {
             />
         </div>
     ),
+};
+
+/** Two updates that say what a press on them did. */
+const PressedRows = () => {
+    const [log, setLog] = useState([]);
+    const did = (what) => setLog((all) => [...all, what]);
+    return (
+        <>
+            <div style={listStyle}>
+                {['Ana Ruiz', 'Ben Okafor'].map((name) => (
+                    <NotificationItem
+                        key={name}
+                        actor={<Avatar name={name} size={32} />}
+                        title={`${name} moved Thursday's session`}
+                        meta="Sessions · 2m"
+                        unread
+                        href="#pressed-row"
+                        onClick={(event) => { event.preventDefault(); did(`opened ${name}`); }}
+                        onMarkRead={() => did(`marked ${name}`)}
+                    />
+                ))}
+            </div>
+            <output>{log.join(', ')}</output>
+        </>
+    );
+};
+
+const pressedRows = (canvasElement) => {
+    const [first, second] = canvasElement.querySelectorAll('.plus-notification-item');
+    const of = (row) => ({
+        link: within(row).getByRole('link'),
+        button: within(row).getByRole('button', { name: 'Mark as read' }),
+        actions: row.querySelector('.plus-notification-item__actions'),
+        dot: row.querySelector('.plus-notification-item__dot'),
+    });
+    const log = canvasElement.querySelector('output');
+    return { first: of(first), second: of(second), did: (...what) => waitFor(() => expect(log).toHaveTextContent(new RegExp(`^${what.join(', ')}$`))) };
+};
+const expectButton = async ({ actions, dot }, shown, when) => {
+    await waitFor(() => expect(getComputedStyle(actions).opacity, `Mark as read ${when}`).toBe(shown ? '1' : '0'));
+    await waitFor(() => expect(getComputedStyle(dot).opacity, `the dot ${when}`).toBe(shown ? '0' : '1'));
+};
+
+/** On a screen that can't hover, Mark as read shows in place of the dot. A tap on it marks the update; a tap anywhere else opens it. */
+export const TouchScreen = {
+    render: () => <PressedRows />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const { first, second, did } = pressedRows(canvasElement);
+        const restore = await cannotHover(first.actions);
+        try {
+            await expectButton(first, true, 'at rest');
+            await expectButton(second, true, 'at rest');
+            await tapAt(...centerOf(first.button));
+            await did('marked Ana Ruiz');
+            const { right, top } = second.link.getBoundingClientRect();
+            const button = second.button.getBoundingClientRect();
+            await tapAt(...centerOf(second.link));
+            await did('marked Ana Ruiz', 'opened Ben Okafor');
+            await tapAt((button.right + right) / 2, (button.top + top) / 2);
+            await did('marked Ana Ruiz', 'opened Ben Okafor', 'opened Ben Okafor');
+        } finally {
+            restore();
+        }
+    },
+};
+
+/** With both a mouse and a touch screen, the button waits for the mouse or the keyboard, and a tap where it would be opens the update. */
+export const MouseAndTouch = {
+    render: () => <PressedRows />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const { first, second, did } = pressedRows(canvasElement);
+        await expectButton(first, false, 'at rest');
+        await tapAt(...centerOf(first.button), { withMouse: true });
+        await did('opened Ana Ruiz');
+        await expectButton(first, false, 'after a tap');
+        await tapAt(...centerOf(first.button), { withMouse: true });
+        await did('opened Ana Ruiz', 'opened Ana Ruiz');
+
+        await pressAt(...centerOf(second.button));
+        await did('opened Ana Ruiz', 'opened Ana Ruiz', 'marked Ben Okafor');
+
+        // Back from the pressed button: the second link, the first button, the first link.
+        for (let i = 0; i < 3; i += 1) await pressKey('Shift+Tab');
+        await waitFor(() => expect(first.link).toHaveFocus());
+        await expectButton(first, true, 'with keyboard focus');
+        await pressKey('Tab');
+        await expect(first.button).toHaveFocus();
+        await pressKey('Enter');
+        await did('opened Ana Ruiz', 'opened Ana Ruiz', 'marked Ben Okafor', 'marked Ana Ruiz');
+    },
 };

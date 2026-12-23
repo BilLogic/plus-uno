@@ -7,6 +7,7 @@ import { useAgentLayer } from '@/lib/agentLayer';
 import { escapeIsTaken, renderTrigger, useLayer } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
+import { isPlainClick } from '@/lib/plainClick';
 import Button from '../../buttons/Button';
 import IconButton from '../../buttons/IconButton';
 import LinkButton from '../../buttons/LinkButton';
@@ -126,7 +127,7 @@ const SmallMenu = ({ label, items }) => {
 
     const handleLinkClick = (event, link) => {
         link.onClick?.(event);
-        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        if (isPlainClick(event)) {
             setOpen(false);
             buttonRef.current?.focus();
         }

@@ -14,7 +14,9 @@ import './NotificationItem.scss';
  * the selected fill and an unread dot paired with the visually hidden word
  * "Unread" so assistive technology announces it. When `onMarkRead` is also
  * passed, a compact "Mark as read" `IconButton` sits as a sibling of the link
- * over the trailing slot and appears on hover and keyboard focus.
+ * over the trailing slot. It takes the dot's place on hover and keyboard focus,
+ * and all the time on a screen that can't hover. While it isn't showing it takes
+ * no press, so a press there opens the update.
  *
  * Anatomy (`__start`, `__body` [`__label`, `__description`], `__end`) matches
  * `FileItem` and `SettingRow` so all three can lift onto a shared row base.
@@ -37,6 +39,9 @@ const NotificationItem = ({
     ...rest
 }) => {
     const [hovered, setHovered] = useState(false);
+    // The last press on the row was a finger's. The browser then reports hover and focus on its way to the
+    // click, which would put Mark as read under the finger, so the styles leave both out until a mouse is back.
+    const [touched, setTouched] = useState(false);
     const actionable = Boolean(unread && onMarkRead);
     const resolvedHovered = dataHovered !== undefined ? dataHovered : (hovered ? '' : undefined);
 
@@ -95,8 +100,13 @@ const NotificationItem = ({
             id={id}
             data-testid={testId}
             data-hovered={resolvedHovered}
+            data-touched={touched ? '' : undefined}
+            onPointerDownCapture={(event) => setTouched(event.pointerType === 'touch')}
             onPointerEnter={(event) => {
-                setHovered(true);
+                if (event.pointerType !== 'touch') {
+                    setHovered(true);
+                    setTouched(false);
+                }
                 onPointerEnter?.(event);
             }}
             onPointerLeave={(event) => {
@@ -143,7 +153,7 @@ NotificationItem.propTypes = {
     unread: PropTypes.bool,
     /** Destination URL for the notification row. */
     href: PropTypes.string,
-    /** Called when the user activates the `"Mark as read"` button on an unread item. */
+    /** Called when the user activates the `"Mark as read"` button on an unread item. The button shows on hover and keyboard focus, and all the time on a screen that can't hover. */
     onMarkRead: PropTypes.func,
     /** Click handler forwarded to the row link. */
     onClick: PropTypes.func,

@@ -214,9 +214,12 @@ export default defineConfig({
               pressKey: async (context, key) => {
                 await context.page.keyboard.press(key);
               },
-              pressAt: async (context, x, y) => {
+              pressAt: async (context, x, y, { button = 'left', held } = {}) => {
                 const at = await pointInFrame(context, x, y);
-                await context.page.mouse.click(at.x, at.y);
+                const { keyboard, mouse } = context.page;
+                if (held) await keyboard.down(held);
+                await mouse.click(at.x, at.y, { button });
+                if (held) await keyboard.up(held);
                 // Off the frame, so the mouse hovers nothing in the next story.
                 await context.page.mouse.move(-1, -1);
               },
@@ -263,14 +266,16 @@ export default defineConfig({
                 }
                 await keyboard.up(key);
               },
-              // A finger's tap, which some layers hear only once it lifts.
-              tapAt: async (context, x, y) => {
+              // A finger's tap, which some layers hear only once it lifts. Touch emulation makes
+              // the page a screen that can't hover while it is on; a device with a mouse as well
+              // (`withMouse`) keeps `(hover: hover)`, so its tap goes without.
+              tapAt: async (context, x, y, { withMouse = false } = {}) => {
                 const session = await context.page.context().newCDPSession(context.page);
                 const at = await pointInFrame(context, x, y);
-                await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+                if (!withMouse) await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
                 await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
                 await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-                await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+                if (!withMouse) await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
                 await session.detach();
               },
               // A real wheel, which scrolls what the browser finds under the mouse.
