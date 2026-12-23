@@ -25,7 +25,7 @@
 | Command menu | Suggested, typing, no matches, loading, running, unavailable; long list; row hover and press | Good |
 | Link | Default, subtle, inverse; new window; hover, press, focus | Good |
 | Navigation menu | Closed, open, current page, disabled; long names; many links; small screen; hover, press, focus | Good |
-| Pagination | First, middle, last; icon and text; compact; phone width; focus | Good. Hover and press seen only on a disabled arrow |
+| Pagination | First, middle, last; icon and text; compact; phone width; hover, press, focus | Good |
 | Sidebar, with Sidebar tab | All roles; few, many and no tabs; long names; tasks; inner Sidebar; counts; hover, press, focus | 5, 8, 10 |
 | Tabs | Underline and pill; counts; disabled; overflow; scroll; hover, press, focus | 5 |
 
