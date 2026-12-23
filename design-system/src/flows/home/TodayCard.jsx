@@ -536,6 +536,7 @@ const TodayCard = ({
                         >
                             {/* Track container with horizontal inset to keep hour labels inside card padding */}
                             <div
+                                className="plus-today-timeline"
                                 style={{
                                     position: 'relative',
                                     marginInline: 'var(--inline-md)',
@@ -669,6 +670,7 @@ const TodayCard = ({
                                     return (
                                         <div
                                             key={h}
+                                            className="plus-today-hour"
                                             style={{
                                                 position: 'absolute',
                                                 left: `${pct}%`,

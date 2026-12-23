@@ -190,6 +190,7 @@ const DynamicTable = ({
     stickyHeader = false,
     maxHeight,
     isFrozen = false,
+    isEndFrozen = false,
     columnWidths: widthsProp,
     defaultColumnWidths = {},
     onColumnWidthsChange,
@@ -331,6 +332,7 @@ const DynamicTable = ({
     }[bodyState] : null;
 
     const narrow = useWindowNarrow();
+    const pinsEnd = isEndFrozen && narrow;
     const rangeText = `${total === 0 ? 0 : start + 1}–${Math.min(start + rowsPerPage, total)} of ${total}${noun ? ` ${noun}` : ''}`;
     // One page shows the count alone: a pager that does nothing is not drawn.
     const pageSizeSelect = rowsPerPageOptions && onRowsPerPageChange ? (
@@ -433,7 +435,9 @@ const DynamicTable = ({
                 hasRowKeys={visible.every((row) => row.key !== undefined)}
                 rowStart={start}
                 stickyHeader={stickyHeader}
-                stickyColumn={isFrozen}
+                // Two pinned columns leave a small screen no room between them, so there the last one stays and the first scrolls.
+                stickyColumn={isFrozen && !pinsEnd}
+                stickyEnd={pinsEnd}
                 maxHeight={maxHeight}
                 emptyState={emptyStateNode}
                 tableProps={{
@@ -691,6 +695,8 @@ DynamicTable.propTypes = {
     maxHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Pin the first column (the title column too, beside the checkboxes). */
     isFrozen: PropTypes.bool,
+    /** On a screen under 768, pin the last column, so each row's action stays in view while the rest scrolls sideways. There the first column scrolls, `isFrozen` or not. */
+    isEndFrozen: PropTypes.bool,
     /** The widths of the resizable columns in px by column key, owned by the page. */
     columnWidths: PropTypes.objectOf(PropTypes.number),
     /** The widths at first when the table holds its own. */

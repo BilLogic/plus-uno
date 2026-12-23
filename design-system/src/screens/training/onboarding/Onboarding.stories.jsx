@@ -2,6 +2,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { expectFillsWindow } from '../expectFillsWindow.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 
 import OnboardingPage from '@/flows/training/onboarding/OnboardingPage.jsx';
 
@@ -42,6 +43,7 @@ export default {
     parameters: {
         layout: 'fullscreen',
         fullPage: true,
+        redline: { phone: true },
     },
     args: {
         onOpenModule: fn(),
@@ -201,5 +203,30 @@ export const FinishedModule = {
         const open = within(modules).getByText('Tutoring Tools').closest('tr');
         await expect(within(open).getByText('In progress')).toBeInTheDocument();
         await expect(within(open).getByRole('button', { name: 'Continue module' })).toBeInTheDocument();
+    },
+};
+
+/** On a phone, nothing scrolls sideways and Continue module stays in view beside its module. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: ['!dev'],
+    args: { state: 'modules' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: 'Continue module' }),
+            ...canvas.getAllByRole('button', { name: 'Start' }),
+        ]);
+    },
+};
+
+/** On a phone, Pick your first session is in view once onboarding is done. */
+export const TestDoneFitsPhone = {
+    name: 'Test: done fits a phone',
+    tags: ['!dev'],
+    args: { state: 'done' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: 'Pick your first session' })]);
     },
 };

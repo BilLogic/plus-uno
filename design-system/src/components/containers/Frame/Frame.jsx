@@ -694,6 +694,7 @@ const Frame = ({
         'plus-frame',
         docked ? 'plus-frame--sidebar-docked' : '',
         hasSidebar ? 'plus-frame--with-sidebar' : '',
+        pageWidth.narrow ? 'plus-frame--narrow' : '',
         className,
     ].filter(Boolean).join(' ');
 

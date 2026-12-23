@@ -68,7 +68,7 @@ const LoadingGroups = () => (
         {[4, 2, 4].map((cards, g) => (
             // eslint-disable-next-line react/no-array-index-key
             <div key={g} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                <div data-skeleton-group-header style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                <div data-skeleton-group-header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-md)' }}>
                     <Skeleton shape="text" width="var(--width-1000)" height="var(--height-150)" />
                     <Skeleton shape="text" width="4%" height="var(--height-100)" />
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)', marginInlineStart: 'auto' }}>

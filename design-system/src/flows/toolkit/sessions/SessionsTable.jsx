@@ -631,6 +631,7 @@ const SessionsTable = ({
             <Table data-testid="sessions-open" title={<OpenTitle count={open.length} />}>
                 <DynamicTable
                     isFrozen
+                    isEndFrozen
                     label="Open to you"
                     head={OPEN_HEAD}
                     rows={open.map((row) => openRow(row, handlers, 'open'))}
@@ -685,6 +686,7 @@ const SessionsTable = ({
                     <DynamicTable
                         key="all"
                         isFrozen
+                        isEndFrozen
                         label="All sessions"
                         head={ALL_HEAD}
                         rows={all.map((row) => openRow(row, handlers, 'all'))}
@@ -698,6 +700,7 @@ const SessionsTable = ({
                     <DynamicTable
                         key="mine"
                         isFrozen
+                        isEndFrozen
                         label="Your sessions"
                         head={MINE_HEAD}
                         rows={mineRows}

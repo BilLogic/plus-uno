@@ -130,8 +130,16 @@
     background-color: var(--ds-utility-elevation-surface-current);
 }
 
+.plus-table-shell--sticky-end :is(th, td):last-child:not(.plus-table-message, [colspan]) {
+    position: sticky;
+    right: 0;
+    z-index: var(--table-shell-z-sticky);
+    background-color: var(--ds-utility-elevation-surface-current);
+}
+
 // The corner cell rides over both the sticky row and the sticky column.
-.plus-table-shell--sticky-header.plus-table-shell--sticky-column thead th:first-child {
+.plus-table-shell--sticky-header.plus-table-shell--sticky-column thead th:first-child,
+.plus-table-shell--sticky-header.plus-table-shell--sticky-end thead th:last-child {
     z-index: var(--table-shell-z-corner);
 }
 

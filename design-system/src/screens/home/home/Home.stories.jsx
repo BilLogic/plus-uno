@@ -14,6 +14,7 @@ import { expectSidebarInView } from '@/flows/app/AppFlow.play.js';
 import HomePage from '@/flows/home/HomePage.jsx';
 import SupervisorHomePage from '@/flows/home/SupervisorHomePage.jsx';
 import { DAY_TILE_REDLINE_ACCEPT } from './dayTileRedline.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import {
     ANA_SOTO,
     CERTIFICATE_EARNED_TODO_ITEMS,
@@ -63,6 +64,7 @@ export default {
     parameters: {
         layout: 'fullscreen',
         fullPage: true,
+        redline: { phone: true },
     },
     args: {
         now: DEFAULT_NOW,
@@ -1334,5 +1336,60 @@ export const SupervisorMenu = {
         expect(within(menu).getByText(/Sam Rivera · Supervisor/)).toBeInTheDocument();
         expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
         await expectSidebarInView(canvasElement);
+    },
+};
+
+/** On a phone, nothing scrolls sideways and Open session is in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: ['!dev'],
+    parameters: Tutor.parameters,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: /^Open session/ }),
+            canvas.getAllByRole('button', { name: /^Write reflection/ })[0],
+        ]);
+    },
+};
+
+/** On a phone, a new tutor's Continue is in view. */
+export const TestNewTutorFitsPhone = {
+    name: 'Test: a new tutor fits a phone',
+    tags: ['!dev'],
+    args: NewTutor.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: /^Continue/ })]);
+    },
+};
+
+/** On a phone, Sign up for sessions is in view once onboarding is done. */
+export const TestOnboardedFitsPhone = {
+    name: 'Test: onboarded fits a phone',
+    tags: ['!dev'],
+    args: Onboarded.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: /^Sign up for sessions/ })]);
+    },
+};
+
+/** On a phone, a supervisor's decisions are in view, and the words beside them have room. */
+export const TestSupervisorFitsPhone = {
+    ...Supervisor,
+    name: 'Test: a supervisor fits a phone',
+    tags: ['!dev'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: /^Prep debrief/ }),
+            ...canvas.getAllByRole('button', { name: /^(Excuse|Unexcused)/ }),
+        ]);
+        if (!window.__vitest_browser__) return;
+        await withTestViewport(375, 812, async () => {
+            const row = canvas.getByRole('button', { name: /^Prep debrief/ }).closest('[role="listitem"]');
+            await expect(row.querySelector('p').getBoundingClientRect().width, 'the words keep their room').toBeGreaterThan(120);
+        });
     },
 };

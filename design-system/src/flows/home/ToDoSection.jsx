@@ -91,6 +91,7 @@ const ToDoSection = ({
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
+                                    flexWrap: 'wrap',
                                     gap: 'var(--inline-md)',
                                     paddingBlock: 'var(--pad-y-sm)',
                                 }}
@@ -102,7 +103,9 @@ const ToDoSection = ({
                                         <Skeleton shape="text" width="var(--width-1000)" height="var(--height-100)" />
                                     </div>
                                 </div>
-                                <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" radius="element-radius-md" />
+                                <div style={{ marginInlineStart: 'auto' }}>
+                                    <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" radius="element-radius-md" />
+                                </div>
                             </div>
                             {i < 2 && (
                                 <div
@@ -211,6 +214,7 @@ const ToDoSection = ({
                             data-drill-row={item.id}
                             style={{
                                 display: 'flex',
+                                flexWrap: 'wrap',
                                 alignItems: 'center',
                                 gap: 'var(--inline-md)',
                                 paddingBlock: 'var(--stack-md)',
@@ -246,14 +250,14 @@ const ToDoSection = ({
                                 )}
                             </div>
 
-                            {/* Title and detail */}
+                            {/* Title and detail; with no room left for them, the action wraps under */}
                             <div
                                 style={{
                                     display: 'flex',
                                     flexDirection: 'column',
                                     gap: 'var(--stack-sm)',
-                                    flex: '1 1 auto',
-                                    minInlineSize: 0,
+                                    flex: '1 1 0',
+                                    minInlineSize: 'min(100% - var(--image-md) - var(--inline-md), var(--width-1000))',
                                 }}
                             >
                                 <span
@@ -261,9 +265,6 @@ const ToDoSection = ({
                                         font: 'var(--body-default)',
                                         fontWeight: 'var(--type-weight-medium)',
                                         color: 'var(--ds-text)',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        whiteSpace: 'nowrap',
                                     }}
                                 >
                                     {item.title}
@@ -273,9 +274,6 @@ const ToDoSection = ({
                                         style={{
                                             font: 'var(--body-sm)',
                                             color: 'var(--ds-text-subtle)',
-                                            overflow: 'hidden',
-                                            textOverflow: 'ellipsis',
-                                            whiteSpace: 'nowrap',
                                         }}
                                     >
                                         {item.detail}
@@ -285,7 +283,7 @@ const ToDoSection = ({
 
                             {/* Row Action */}
                             {!isDone && item.actionText && (
-                                <div style={{ flexShrink: 0 }}>
+                                <div style={{ flexShrink: 0, marginInlineStart: 'auto' }}>
                                     <Button
                                         appearance={isPrimaryAction ? 'primary' : 'default'}
                                         text={item.actionText}

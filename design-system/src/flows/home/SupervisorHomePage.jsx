@@ -353,15 +353,15 @@ export const SupervisorHomePageBody = ({
                     >
                         {isLoading ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 'var(--inline-md)' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
                                         <Skeleton shape="text" width="var(--width-1400)" height="var(--control-lg)" />
                                         <Skeleton shape="text" width="var(--width-3000)" height="var(--control-sm)" />
                                     </div>
                                     <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" />
                                 </div>
                                 <Skeleton shape="rect" width="100%" height="var(--height-300)" />
-                                <div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-md)' }}>
                                     <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-sm)" />
                                     <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-sm)" />
                                 </div>

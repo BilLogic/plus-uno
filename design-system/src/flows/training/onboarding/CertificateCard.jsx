@@ -27,9 +27,9 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
     <div data-testid="onboarding-certificate" style={stack}>
         <Card surface="raised">
             <HeadingContextProvider>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-xl)' }}>
                     <Tile size={48} icon="award" color="teal" />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: 1, minInlineSize: 0 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 0', minInlineSize: 'min(100%, var(--width-1000))' }}>
                         <span style={{ font: 'var(--body-sm)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)' }}>
                             Certificate of onboarding
                         </span>
@@ -38,7 +38,9 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
                             {certificate.detail}
                         </span>
                     </div>
-                    <Button appearance="primary" text={certificate.action} onClick={onPickFirstSession} />
+                    <span style={{ marginInlineStart: 'auto' }}>
+                        <Button appearance="primary" text={certificate.action} onClick={onPickFirstSession} />
+                    </span>
                 </div>
             </HeadingContextProvider>
         </Card>

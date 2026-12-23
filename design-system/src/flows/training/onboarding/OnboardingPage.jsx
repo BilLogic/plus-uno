@@ -74,13 +74,13 @@ const subtle = { font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' };
 /**
  * The two columns under the gate: the steps on two thirds, "Also before your
  * first session" on the rest. The steps column never narrows past the content
- * minimum, which a Dynamic table keeps, so where two thirds would be narrower
+ * minimum, which a Dynamic table keeps, unless the page itself is narrower, so where two thirds would be narrower
  * the side column gives up the difference, and where both cannot sit side by
  * side the side column moves under the steps.
  */
 const Columns = ({ children, side }) => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-xl)', alignItems: 'flex-start' }}>
-        <div style={{ ...column, flex: '2 1 0', minInlineSize: 'var(--content-min-width)' }}>{children}</div>
+        <div style={{ ...column, flex: '2 1 0', minInlineSize: 'min(100%, var(--content-min-width))' }}>{children}</div>
         <div style={{ ...column, flex: '1 1 0', minInlineSize: 'var(--width-1400)' }}>{side}</div>
     </div>
 );
@@ -194,7 +194,9 @@ const ProgressSkeleton = () => (
             <Skeleton shape="rect" width="100%" height={8} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
                 <Skeleton shape="rect" width={16} height={16} />
-                <Skeleton shape="text" width={460} height={16} />
+                <div style={{ flex: '1 1 0', minInlineSize: 0 }}>
+                    <Skeleton shape="text" width={460} height={16} />
+                </div>
             </div>
         </div>
     </Section>

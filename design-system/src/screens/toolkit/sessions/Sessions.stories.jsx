@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { findEscapes } from '@/storybook-docs/lib/contained-demos.js';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '@/flows/toolkit/fixtures.js';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
+
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 
 /**
  * Toolkit › Sessions: what is open to the tutor and their own schedule on one
@@ -57,7 +60,7 @@ export default {
     title: 'Screens/Toolkit/Sessions/Overview',
     component: SessionsPage,
     tags: ['!dev', '!autodocs'],
-    parameters: { layout: 'fullscreen', fullPage: true },
+    parameters: { layout: 'fullscreen', fullPage: true, redline: { phone: true } },
     args: {
         state: 'open',
         now: SESSIONS_DEFAULT_NOW,
@@ -1483,5 +1486,42 @@ export const TestCalendarSyncCloses = {
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull());
         await waitFor(() => expect(headerBtn).toHaveFocus());
+    },
+};
+
+/** On a phone, nothing scrolls sideways and every row's action stays in view while its table scrolls. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: 'Calendar sync' }),
+            ...canvas.getAllByRole('button', { name: /^(Take session|Sign up|Open session)/ }),
+        ]);
+    },
+};
+
+/** On a phone, the Calendar keeps its columns in its own box, and opens with today's session in view. */
+export const TestCalendarFitsPhone = {
+    name: 'Test: the Calendar fits a phone',
+    tags: TEST,
+    args: { defaultFormat: 'calendar' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        if (!window.__vitest_browser__) return;
+        for (const width of [375, 320]) {
+            await withTestViewport(width, 812, async () => {
+                // The week opens on today, so each width opens it afresh.
+                await userEvent.click(canvas.getByRole('radio', { name: 'List' }));
+                await userEvent.click(canvas.getByRole('radio', { name: 'Calendar' }));
+                const page = canvasElement.querySelector('.plus-frame__surface');
+                await waitFor(() => expect(page.scrollWidth, `the page scrolls sideways at ${width}`).toBeLessThanOrEqual(page.clientWidth));
+                const open = canvas.getByRole('button', { name: /^Open session/ });
+                const box = open.closest('.plus-scrollbar').getBoundingClientRect();
+                await expect(open.getBoundingClientRect().left, `Open session starts in view at ${width}`).toBeGreaterThanOrEqual(box.left);
+                await expect(open.getBoundingClientRect().right, `Open session ends in view at ${width}`).toBeLessThanOrEqual(box.right);
+            });
+        }
     },
 };

@@ -136,12 +136,13 @@ const HomeStageRow = ({
             style={{
                 display: 'flex',
                 alignItems: 'center',
+                flexWrap: 'wrap',
                 justifyContent: 'space-between',
                 gap: 'var(--inline-md)',
                 ...style,
             }}
         >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flex: '1 1 0', minInlineSize: 'min(100%, var(--width-1000))' }}>
                 {beforeNode}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
                     <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
@@ -154,7 +155,7 @@ const HomeStageRow = ({
                     ) : null}
                 </div>
             </div>
-            {trailingNode}
+            {trailingNode ? <span style={{ marginInlineStart: 'auto' }}>{trailingNode}</span> : null}
         </div>
     );
 };

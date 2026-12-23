@@ -38,6 +38,10 @@ const CASES = {
       good: [nav, el({ parent: nav.id, selected: true }), el({ parent: nav.id })],
     };
   },
+  'page-fits': () => {
+    const page = (props) => part('frameSurface', { pageFit: { room: 375, content: 375, widest: null, hidden: [], ...props } });
+    return { bad: [page({ content: 768, widest: { selector: 'div.steps', label: 'Steps' }, hidden: [{ selector: 'button.go', label: 'Continue', cut: 40 }] })], good: [page()] };
+  },
   'tabular-numbers': () => ({
     bad: [el({ classes: [PART_CLASSES.countTag], fontVariantNumeric: 'normal' })],
     good: [el({ classes: [PART_CLASSES.countTag], fontVariantNumeric: 'tabular-nums' })],
