@@ -16,10 +16,14 @@ const dist = path.join(here, '.bench-dist');
 const { chromium } = createRequire(import.meta.url)('playwright');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
+/** Builds the bench once; delete `.bench-dist` after a product change to build it again. */
+export const build = () => {
+    if (existsSync(path.join(dist, 'index.html'))) return;
+    execFileSync('npx', ['vite', 'build', '--config', path.join(here, 'bench/vite.config.mjs')], { cwd: root, stdio: 'ignore' });
+};
+
 const serve = async () => {
-    if (!existsSync(path.join(dist, 'index.html'))) {
-        execFileSync('npx', ['vite', 'build', '--logLevel', 'error', '--config', path.join(here, 'bench/vite.config.mjs')], { cwd: root, stdio: 'inherit' });
-    }
+    build();
     const server = http.createServer((req, res) => {
         const file = path.join(dist, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
         if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404).end(); return; }
@@ -46,9 +50,9 @@ export const consoleSeen = new Map();
 const noise = /fonts\.g|jsdelivr|net::ERR|Failed to load resource|Download the React DevTools/;
 
 /** The page with the helpers the scripts read by. `person: true` says somebody is there, so a marked agent step asks. */
-export const open = async (query, { width = 1440, height = 900, touch = false, person = false, reduced = false } = {}) => {
+export const open = async (query, { width = 1440, height = 900, touch = false, mobile = touch, person = false, reduced = false } = {}) => {
     const { browser, url } = await start();
-    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: mobile, reducedMotion: reduced ? 'reduce' : 'no-preference' });
     if (person) await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
     const page = await context.newPage();
     page.setDefaultTimeout(4000);
@@ -91,25 +95,34 @@ export const open = async (query, { width = 1440, height = 900, touch = false, p
     });
 };
 
-export const expect = (ok, message) => { if (!ok) throw new Error(message); };
+/** A wrong behavior, kept apart from a script that could not run: only this counts as a failure. */
+class Wrong extends Error {}
+export const expect = (ok, message) => { if (!ok) throw new Wrong(message); };
 
 const tests = [];
 export const test = (name, fn) => tests.push({ name, fn });
 
-/** Runs the file's tests `RUNS` times each (1 unless set) and exits 1 when any failed. */
+/** Runs the file's tests `RUNS` times each (1 unless set). FAIL: the behavior is wrong. BROKE: the script could not tell. */
 export const run = async () => {
     const runs = Number(process.env.RUNS ?? 1);
-    let failed = 0;
+    let bad = 0;
     for (const { name, fn } of tests) {
-        let bad = 0;
+        let wrong = 0;
+        let broke = 0;
         let why = '';
         for (let i = 0; i < runs; i += 1) {
-            try { await fn(); } catch (error) { bad += 1; why = error.message.split('\n')[0]; }
+            try { await fn(); } catch (error) {
+                if (error instanceof Wrong) wrong += 1; else broke += 1;
+                why = error.message.split('\n')[0];
+            }
+            // Pages a test left open would slow the next one.
+            if (shared) for (const context of shared.browser.contexts()) await context.close();
         }
-        if (bad) failed += 1;
-        console.log(`${bad ? 'FAIL' : 'pass'}  ${name}${runs > 1 ? `  (failed ${bad} of ${runs})` : ''}${bad ? `\n      ${why}` : ''}`);
+        if (wrong || broke) bad += 1;
+        const count = runs > 1 ? `  (wrong ${wrong}, broke ${broke}, of ${runs})` : '';
+        console.log(`${broke ? 'BROKE' : wrong ? 'FAIL ' : 'pass '} ${name}${count}${why ? `\n        ${why}` : ''}`);
     }
     if (process.env.CONSOLE) for (const [text, count] of consoleSeen) console.log(`console ×${count}  ${text}`);
     await stop();
-    process.exit(failed ? 1 : 0);
+    process.exit(bad ? 1 : 0);
 };

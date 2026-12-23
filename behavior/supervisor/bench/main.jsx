@@ -6,7 +6,9 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../../design-system/src/styles/main.scss';
-import { AiChat, Button, Modal, Sidebar } from '@/components';
+import { Button as SdkButton } from '@ui-sdk/react/button';
+import { Input } from '@ui-sdk/react/input';
+import { AiChat, Button, Modal, Sidebar, TextField } from '@/components';
 import { askPerson } from '@/components/containers/Modal/askPerson.jsx';
 import { startAgentBridge } from '@/lib/agentBridge.js';
 import AppFlow from '@/flows/app/AppFlow.jsx';
@@ -114,6 +116,30 @@ const Chat = () => {
     );
 };
 
-const SCENARIOS = { app: App, tutors: Tutors, sessions: Sessions, coaching: Coaching, home: Home, saving: Saving, chat: Chat };
+/** The same words into a plain input, ui-sdk's own Input and our TextField, on a page that takes `busy` ms to draw. */
+const Typing = () => {
+    const [text, setText] = useState({ plain: '', sdk: '', sdkChange: '', plus: '', plusChange: '' });
+    const set = (key) => (value) => setText((prev) => ({ ...prev, [key]: value }));
+    for (const end = performance.now() + Number(q.busy ?? 8); performance.now() < end;);
+    return (
+        <main>
+            <h1>Typing</h1>
+            <input aria-label="Plain" value={text.plain} onChange={(e) => set('plain')(e.target.value)} />
+            <Input aria-label="ui-sdk" value={text.sdk} onValueChange={set('sdk')} />
+            <Input aria-label="ui-sdk with onChange" value={text.sdkChange} onChange={(e) => set('sdkChange')(e.target.value)} />
+            <TextField label="PLUS" value={text.plus} onValueChange={set('plus')} />
+            <TextField label="PLUS with onChange" value={text.plusChange} onChange={(e) => set('plusChange')(e.target.value)} />
+        </main>
+    );
+};
+
+/** ui-sdk alone: a marked button that leaves the page while the person is still being asked about it. */
+const Gone = () => {
+    const [here, setHere] = useState(true);
+    useEffect(() => { window.__drop = () => setHere(false); }, []);
+    return <main><h1>Gone</h1>{here && <SdkButton data-agent-confirm="Excuses the call-off" onClick={on('excuse')}>Excuse</SdkButton>}</main>;
+};
+
+const SCENARIOS = { gone: Gone, typing: Typing, app: App, tutors: Tutors, sessions: Sessions, coaching: Coaching, home: Home, saving: Saving, chat: Chat };
 const Scenario = SCENARIOS[q.s ?? 'app'];
 createRoot(document.getElementById('root')).render(<Scenario />);

@@ -9,9 +9,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const { test, build, ...rest } = base;
 export default {
     ...rest,
+    logLevel: 'error',
+    css: { preprocessorOptions: { scss: { ...base.css.preprocessorOptions.scss, quietDeps: true, silenceDeprecations: ['import', 'legacy-js-api', 'global-builtin', 'color-functions', 'if-function'] } } },
     mode: 'development',
     root: here,
     base: './',
     publicDir: false,
-    build: { outDir: process.env.BENCH_OUT ?? path.join(here, '../.bench-dist'), emptyOutDir: true, minify: false, chunkSizeWarningLimit: 9000 },
+    build: { outDir: process.env.BENCH_OUT ?? path.join(here, '../.bench-dist'), emptyOutDir: true, minify: false, sourcemap: false, chunkSizeWarningLimit: 9000 },
 };
