@@ -37,6 +37,7 @@
 // The control is 32 (`--control-md`); the track draws inside it,
 // centered, so the thumb has room and the hit area is the row.
 .plus-form-range-control {
+    print-color-adjust: exact;
     display: flex;
     align-items: center;
     width: 100%;

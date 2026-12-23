@@ -10,6 +10,7 @@
 // longest label and can outgrow the parent. Capping it at the parent's width lets
 // the steps shrink and a long label truncate instead.
 .plus-progress-tracker {
+    print-color-adjust: exact;
     max-inline-size: 100%;
     min-inline-size: 0;
 }

@@ -86,7 +86,7 @@ const SessionsPage = ({
     const toDecide = waiting.filter((c) => c.isMine).length;
 
     return (
-        <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', minBlockSize: '100%' }}>
+        <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', blockSize: '100%' }}>
             <div style={{ blockSize: '100%' }}>
                 <Frame
                     sidebarDocked

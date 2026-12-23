@@ -20,15 +20,18 @@
     }
 }
 
-:is([data-color-mode="dark"]) .plus-image--light {
-    display: none;
+// Paper is white, so print keeps the light picture.
+@media screen {
+    :is([data-color-mode="dark"]) .plus-image--light {
+        display: none;
+    }
+
+    :is([data-color-mode="dark"]) .plus-image--dark {
+        display: block;
+    }
 }
 
-:is([data-color-mode="dark"]) .plus-image--dark {
-    display: block;
-}
-
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
     :is([data-color-mode="auto"]) .plus-image--light {
         display: none;
     }

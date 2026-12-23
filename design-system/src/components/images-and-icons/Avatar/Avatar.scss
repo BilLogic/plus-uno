@@ -28,6 +28,7 @@ $avatar-colors: (
 );
 
 .plus-avatar {
+    print-color-adjust: exact;
     position: relative;
     display: inline-flex;
     flex: none;

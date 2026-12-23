@@ -54,7 +54,7 @@ Pick the role for the intention, then the emphasis. Never pick a role by how the
 | `success` | `--ds-background-success-bold` | `--ds-text-success` | A completed or favorable outcome, such as a booked session. |
 | `warning` | `--ds-background-warning-bold` | `--ds-text-warning` | Caution before a mistake happens. Bold warning uses --ds-text-warning-inverse. |
 | `danger` | `--ds-background-danger-bold` | `--ds-text-danger` | Errors or destructive actions, such as a failed payment. |
-| `discovery` | `--ds-background-discovery-bold` | `--ds-text-discovery` | New features, onboarding or a Suggestion. |
+| `discovery` | `--ds-background-discovery-bold` | `--ds-text-discovery` | New features, onboarding, a Suggestion, or an AI’s changes waiting for a person’s decision. |
 | `accent` | `--ds-background-accent-teal-subtle` | `--ds-text-accent-teal` | Categorization without status meaning. |
 | `inverse` | — | `--ds-text-inverse` | Text, icons and borders on bold backgrounds. |
 | `input` | `--ds-background-input` | `--ds-text` | Form fields. |

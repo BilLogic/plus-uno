@@ -58,6 +58,7 @@
 // Rating Item (Circular Background with Star): a 32 control (`--control-md`)
 // drawing a 16 icon (`--icon-md`).
 .plus-rating-item {
+    print-color-adjust: exact;
     width: var(--control-md);
     height: var(--control-md);
     border-radius: var(--radius-full);

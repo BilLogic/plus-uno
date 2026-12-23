@@ -72,60 +72,46 @@ describe('TagInput - agent layer', () => {
     expect(entry.required).toBe(false);
     expect(entry.maxTags).toBe(3);
 
-    await act(() =>
-      agent.act({
-        steps: [{ ref: entry.ref, action: 'addTag', args: ['Decision recall'] }],
-      }),
-    );
+    await agent.act({
+      steps: [{ ref: entry.ref, action: 'addTag', args: ['Decision recall'] }],
+    });
     expect(getEntry().value).toHaveLength(2);
     expect(onValueChange).toHaveBeenCalled();
 
-    await act(() =>
-      agent.act({
-        steps: [{ ref: entry.ref, action: 'addTag', args: ['Music'] }],
-      }),
-    );
+    await agent.act({
+      steps: [{ ref: entry.ref, action: 'addTag', args: ['Music'] }],
+    });
     expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ value: 'Music' }));
     expect(getEntry().value).toHaveLength(3);
 
     // At maxTags, addTag refuses to add more.
-    const overLimit = await act(() =>
-      agent.act({
-        steps: [{ ref: entry.ref, action: 'addTag', args: ['Design system taxonomy'] }],
-      }),
-    );
+    const overLimit = await agent.act({
+      steps: [{ ref: entry.ref, action: 'addTag', args: ['Design system taxonomy'] }],
+    });
     expect(overLimit.ok).toBe(false);
 
-    await act(() =>
-      agent.act({
-        steps: [{ ref: entry.ref, action: 'removeTag', args: ['Music'] }],
-      }),
-    );
+    await agent.act({
+      steps: [{ ref: entry.ref, action: 'removeTag', args: ['Music'] }],
+    });
     expect(getEntry().value.map((t) => t.text)).toEqual([
       'Design judgment',
       'Decision recall',
     ]);
 
-    await act(() =>
-      agent.act({
-        steps: [{ ref: entry.ref, action: 'renameOption', args: ['decision-recall', 'Recall'] }],
-      }),
-    );
+    await agent.act({
+      steps: [{ ref: entry.ref, action: 'renameOption', args: ['decision-recall', 'Recall'] }],
+    });
     expect(getEntry().options[1].text).toBe('Recall');
     expect(getEntry().value[1].text).toBe('Recall');
 
-    await act(() =>
-      agent.act({
-        steps: [{ ref: entry.ref, action: 'changeOptionColor', args: ['decision-recall', 'teal'] }],
-      }),
-    );
+    await agent.act({
+      steps: [{ ref: entry.ref, action: 'changeOptionColor', args: ['decision-recall', 'teal'] }],
+    });
     expect(getEntry().options[1].color).toBe('teal');
 
-    await act(() =>
-      agent.act({
-        steps: [{ ref: entry.ref, action: 'moveOption', args: ['design-taxonomy', 1] }],
-      }),
-    );
+    await agent.act({
+      steps: [{ ref: entry.ref, action: 'moveOption', args: ['design-taxonomy', 1] }],
+    });
     expect(getEntry().options.map((o) => o.value)).toEqual([
       'design-taxonomy',
       'design-judgment',
@@ -133,11 +119,9 @@ describe('TagInput - agent layer', () => {
       'Music',
     ]);
 
-    const deleted = await act(() =>
-      agent.act({
-        steps: [{ ref: entry.ref, action: 'deleteOption', args: ['decision-recall'] }],
-      }),
-    );
+    const deleted = await agent.act({
+      steps: [{ ref: entry.ref, action: 'deleteOption', args: ['decision-recall'] }],
+    });
     expect(deleted.ok).toBe(false);
     expect(getEntry().options.some((o) => o.value === 'decision-recall')).toBe(true);
     expect(getEntry().value.some((t) => t.value === 'decision-recall')).toBe(true);
@@ -177,9 +161,7 @@ describe('TagInput - agent layer', () => {
     render(<TagInput label="Topics" options={TOPICS} defaultValue={[TOPICS[0], TOPICS[1]]} onRemove={onRemove} />);
     const list = agent.snapshot().find((e) => e.component === 'combobox');
 
-    await act(() =>
-      agent.act({ steps: [{ ref: list.ref, action: 'setValue', args: [['Decision recall']] }] }),
-    );
+    await agent.act({ steps: [{ ref: list.ref, action: 'setValue', args: [['Decision recall']] }] });
     expect(onRemove).toHaveBeenCalledTimes(1);
     expect(agent.snapshot().find((e) => e.component === 'tag-input').value.map((tag) => tag.text)).toEqual([
       'Decision recall',
