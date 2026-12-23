@@ -48,7 +48,6 @@ Use Overflow when a value may exceed its space. Choose by element so it behaves 
 | Menu item, custom row and Popup row | Truncate at the end | Tooltip on hover and focus when clipped |
 | Button label | Truncate at the end, no Tooltip | Shorten the label; the full label stays in the accessible name |
 | File name | Truncate mid-line, keeping the extension | Tooltip on hover and focus when clipped |
-| Id | Planned: truncate mid-line | Tooltip when clipped |
 | A list of items, tags or notes | "Show n more", "Show less" from a Button | Expanded in place |
 
 ### Fields and inputs
@@ -85,7 +84,6 @@ A field answers a value longer than its room with one of four rules, chosen by w
 - A clipped element is a tab stop so a keyboard user can reach the Tooltip; an unclipped one is not.
 - The +n button of a Tag group names how many tags it holds, "+3 more tags", and opens a menu the arrow keys move through.
 - The breadcrumb's "…" button is named "Show hidden levels".
-- "Show n more" announces the new count when the list expands .
 
 ## Parts
 
@@ -130,7 +128,7 @@ Don't: A clipped Section title: the one thing that names the content is the one 
 
 **Checked:** Automatic
 
-An ellipsis stands for three or more characters. A cell stays one line. Mid-line truncation is only for file names and ids, where the end tells them apart; a file name does it today in the File item, and an id is Planned . Truncating from the front is not used.
+An ellipsis stands for three or more characters. A cell stays one line. Mid-line truncation is only for file names, where the end tells them apart; the File item does it. Truncating from the front is not used.
 
 ### Open the full text in a Tooltip only when it is clipped. {#open-the-full-text-in-a-tooltip-only-when-it-is-clipped}
 

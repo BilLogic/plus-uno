@@ -205,11 +205,11 @@ export const Overflow = {
 
 const DEEP_TRAIL = [
     { text: 'Cohorts', href: '/cohorts' },
-    { text: 'Autumn 2026', href: '/cohorts/a26' },
-    { text: 'Lincoln Middle School', href: '/cohorts/a26/lincoln' },
-    { text: 'Grade 7 math', href: '/cohorts/a26/lincoln/g7' },
-    { text: 'Maya Chen', href: '/cohorts/a26/lincoln/g7/maya' },
-    { text: 'Sessions', href: '/cohorts/a26/lincoln/g7/maya/sessions' },
+    { text: 'Fall 2026', href: '/cohorts/f26' },
+    { text: 'Lincoln Middle School', href: '/cohorts/f26/lincoln' },
+    { text: 'Grade 7 math', href: '/cohorts/f26/lincoln/g7' },
+    { text: 'Maya Chen', href: '/cohorts/f26/lincoln/g7/maya' },
+    { text: 'Sessions', href: '/cohorts/f26/lincoln/g7/maya/sessions' },
 ];
 
 /** Fold: with five or more levels the root and the last two stay, and the middle folds behind a "…" button that opens the hidden levels as links, in order. */
@@ -221,15 +221,15 @@ export const FoldedLevels = {
         await expect(canvas.getByRole('link', { name: 'Cohorts' })).toBeVisible();
         await expect(canvas.getByRole('link', { name: 'Maya Chen' })).toBeVisible();
         await expect(canvas.getByRole('link', { name: 'Sessions' })).toBeVisible();
-        for (const name of ['Autumn 2026', 'Lincoln Middle School', 'Grade 7 math']) {
+        for (const name of ['Fall 2026', 'Lincoln Middle School', 'Grade 7 math']) {
             await expect(canvas.queryByRole('link', { name }), `${name} is folded`).toBeNull();
         }
         const fold = canvas.getByRole('button', { name: 'Show hidden levels' });
         await expect(fold).toHaveTextContent('');
         await userEvent.click(fold);
         const items = await body.findAllByRole('menuitem');
-        await expect(items.map((i) => i.textContent)).toEqual(['Autumn 2026', 'Lincoln Middle School', 'Grade 7 math']);
-        await expect(items.map((i) => i.getAttribute('href'))).toEqual(['/cohorts/a26', '/cohorts/a26/lincoln', '/cohorts/a26/lincoln/g7']);
+        await expect(items.map((i) => i.textContent)).toEqual(['Fall 2026', 'Lincoln Middle School', 'Grade 7 math']);
+        await expect(items.map((i) => i.getAttribute('href'))).toEqual(['/cohorts/f26', '/cohorts/f26/lincoln', '/cohorts/f26/lincoln/g7']);
         const menu = items[0].closest('.plus-dropdown-menu');
         await expectMenuFade(menu, 'enter');
         await waitFor(() => expect(body.getByRole('menuitem', { name: 'Lincoln Middle School' })).toBeVisible());
@@ -239,13 +239,13 @@ export const FoldedLevels = {
         // The same menu opens from the keyboard, with focus on the first hidden level.
         fold.focus();
         await userEvent.keyboard('{Enter}');
-        const first = await body.findByRole('menuitem', { name: 'Autumn 2026' });
+        const first = await body.findByRole('menuitem', { name: 'Fall 2026' });
         await waitFor(() => expect(first).toHaveFocus());
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(first.isConnected).toBe(false));
         fold.focus();
         await userEvent.keyboard('{ArrowDown}');
-        const again = await body.findByRole('menuitem', { name: 'Autumn 2026' });
+        const again = await body.findByRole('menuitem', { name: 'Fall 2026' });
         await waitFor(() => expect(again).toHaveFocus());
         await userEvent.keyboard('{Escape}');
     },

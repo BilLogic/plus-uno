@@ -79,7 +79,7 @@ A choice grid asks one question of several things at once, as a matrix of radios
 
 <ComponentExample of={ChoiceGridStories.Layout} title="Rows" description="Several rows against the same column headers." />
 
-<ComponentExample of={ChoiceGridStories.Size} title="Size" description="`size` sets the option-label font (12, 14 or 16) and the control width that goes with it (10, 12 or 12). Unset keeps the default." />
+<ComponentExample of={ChoiceGridStories.Size} title="Size" description={<><code>size</code> sets the option-label font (12, 14 or 16) and the control width that goes with it (10, 12 or 12). Unset keeps the default.</>} />
 
 </div>
 
@@ -192,7 +192,7 @@ It is fully controlled: `value` is `{ rowId: columnId }` in `radio` mode and `{ 
 <tbody>
 <tr><td>Surface</td><td><code>--ds-surface-sunken</code> on the table, headers, labels and cells.</td></tr>
 <tr><td>Padding</td><td><code>--pad-y-md</code> and <code>--pad-x-md</code> on headers, labels and cells.</td></tr>
-<tr><td>Corner</td><td><code>--radius-md</code>.</td></tr>
+<tr><td>Corner</td><td><code>--table-radius</code>.</td></tr>
 <tr><td>Text</td><td><code>--ds-text</code>, body default, or the label font <code>size</code> picks.</td></tr>
 <tr><td>Control</td><td><code>--checkbox-control-size</code>, or <code>--choice-grid-control-size-10</code> and <code>-12</code> through <code>size</code>.</td></tr>
 </tbody>
@@ -224,7 +224,7 @@ Selecting a column always sets it; there is no path back to "not answered". If t
 
 ### Keep the grid small.
 
-Every cell is a control, so a six-by-five grid is thirty tab stops. Past that, ask the questions one at a time with Radio group.
+Every checkbox is a tab stop, so a six-by-five checkbox grid is thirty of them; a radio row is one. Past that size, ask the questions one at a time with `CheckboxGroup` or `RadioGroup`.
 
 ### Give the grid a question above it.
 
@@ -263,9 +263,9 @@ Mixed control sizes make a grid hard to scan. `size` is set per grid, so grids t
 
 <DoDontPair
     doExample={<FigureStack><ChoiceGrid type="radio" size={14} rows={sessionRows} columns={sessionColumns} value={{ monday: 'morning' }} onValueChange={() => {}} /><ChoiceGrid type="radio" size={14} rows={scaleRows} columns={scaleColumns} value={{ punctuality: 'often' }} onValueChange={() => {}} /></FigureStack>}
-    doCaption="One size (`size={14}`) across both grids."
+    doCaption={<>One size (<code>{'size={14}'}</code>) across both grids.</>}
     dontExample={<FigureStack><ChoiceGrid type="radio" size={14} rows={sessionRows} columns={sessionColumns} value={{ monday: 'morning' }} onValueChange={() => {}} /><ChoiceGrid type="radio" size={12} rows={scaleRows} columns={scaleColumns} value={{ punctuality: 'often' }} onValueChange={() => {}} /></FigureStack>}
-    dontCaption="A `size={12}` grid under a `size={14}` grid."
+    dontCaption={<>A <code>{'size={12}'}</code> grid under a <code>{'size={14}'}</code> grid.</>}
 />
 
 ### Let a `ChoiceGrid` row label longer than its column wrap.
@@ -296,12 +296,12 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 
 ## Accessibility
 
-- **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Agree" rather than as an unnamed radio in a table.
+- **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Often" rather than as an unnamed radio in a table.
 - **Every cell is the real control.** Cells render Checkbox and Radio, so focus, states and read-only behave as they do anywhere else.
 - **Radio rows are grouped per row.** Each row's inputs share a `name` built from the grid's id and the row's id, which makes one answer per row and arrow-key movement along it. With no `id` or `name` the grid generates its own base, so two grids on a page never share ids or radio groups.
 - **The grid itself has no name.** There is no caption and no `aria-label` on the table. Put the question above it as a heading, and describe the scale in the column headers.
 - **The row-header column is empty on purpose.** It carries a visually hidden "Row" so the header row is not a blank cell.
-- **On a narrow screen this is a wide table.** Put it in a horizontal scroll area rather than letting the columns crush.
+- **On a narrow screen this is a wide table.** The grid scrolls sideways inside itself when its columns need more room than the screen has.
 
 </div>
 

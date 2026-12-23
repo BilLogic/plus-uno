@@ -147,7 +147,7 @@ An Active Modal at 8-col with a short form. Every part once; the pad is 20 on ev
 
 ## Widths
 
-A width is a step of the screen grid plus 20 on each side: 4, 6, 8 and 10 columns, here at 1024. It grows with the window and never shrinks; the Sidebar never changes it.
+A width is a step of the screen grid plus 20 on each side: 4, 6, 8 and 10 columns, here at 1024. It grows with the window, and on a phone it stops 16 from each side; the Sidebar never changes it.
 
 <ComponentExample of={ModalStories.WidthStrip} title="4 · 6 · 8 · 10-col" description="Each Modal measured against the screen grid at 1024." />
 
@@ -157,7 +157,7 @@ A width is a step of the screen grid plus 20 on each side: 4, 6, 8 and 10 column
 
 ## Width behavior
 
-Drag the screen's width. The Modal grows with it and never shrinks.
+Drag the screen's width. The Modal grows with it. Where the screen, or an in-page Modal's part of the page, is narrower than the Modal, it stops 16 from each side.
 
 <DocsInteractivePlayground of={ModalStories.ResponsiveWidth} description="The width control sets the screen's width." />
 
@@ -305,7 +305,7 @@ The Blanket carries the screen grid; page frames carry the content grid. Height,
 
 ### States
 
-The Blanket is shown while the Modal is open and gone when it closes. `blanket` decides whether a press on the Blanket outside the Dialog closes the Modal (`true` by default; `static` or `false` keeps it open). A confirm stays open whatever `blanket` says.
+The Blanket is shown while the Modal is open and gone when it closes. `blanket` decides whether a press on the Blanket outside the Dialog closes the Modal (`true` by default; `static` or `false` keeps it open). With a menu, list or popup open in the Modal, the first press closes only that. A confirm stays open whatever `blanket` says.
 
 ### Tokens
 

@@ -19,6 +19,7 @@
 }
 
 .plus-field--disabled .plus-date-picker__icon {
+    color: var(--ds-icon-disabled);
     cursor: default;
 }
 

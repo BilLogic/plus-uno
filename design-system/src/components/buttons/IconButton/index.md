@@ -111,7 +111,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 1. **Container.** A square, 32 at default spacing and 24 at compact. `shape="circle"` rounds it for top navigation.
 2. **Icon.** A Font Awesome Free glyph at 16. Use an existing system glyph; do not draw custom icons.
-3. **Label.** Not drawn. It is the accessible name and the tooltip on hover and focus. `isTooltipDisabled` turns that tooltip off when the surface already makes the control obvious, such as the close button in a Modal or Spotlight.
+3. **Label.** Not drawn. It is the accessible name and the browser's own tooltip, which opens on hover. Pass `tooltip` for a PLUS Tooltip, which also opens on focus. `isTooltipDisabled` turns either off when the surface already makes the control obvious, such as the close button in a Modal or Spotlight.
 4. **Spinner** (loading only). Replaces the icon while the button is busy.
 5. **Count** (filter triggers only). `trailingMetric`, the number of filters applied, after the icon. The button keeps its height and the icon keeps its place; the count widens it.
 
@@ -135,7 +135,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Disabled | The disabled fill and icon. Avoid disabling icon buttons. |
 | Selected and disabled | The disabled fill and icon, with a 1px `--ds-border-bold` edge. Default and subtle look the same. |
 | Loading | A spinner replaces the icon. The container keeps its fill, blocks interaction and sets `aria-busy`. |
-| Count changes | The first count opens the button to its width; set at the end of a toolbar, the right edge stays put and it grows left. Each new count fades in; it never counts up. With reduced motion both are instant. |
+| Count changes | The first count opens the button to its width; set at the end of a toolbar, the right edge stays put and it grows left. Each new count fades in; it never counts up. With reduced motion the button takes its new width at once and the count still fades. |
 
 ### Tokens
 
@@ -148,7 +148,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Focus ring | `--ds-border-focused`, 2px, 2px offset. |
 | Size | 32: `--control-md`. 24: `--control-sm`. Square, except with a count. |
 | Count | `--ds-text-subtlest`, or the selected text color when selected. `--inline-sm` after the icon. Motion: `--ds-motion-appearance-default` to open, `--ds-motion-appearance-fast` to fade in. |
-| Radius | 6: `--button-radius-default`. Compact 4: `--button-radius-compact`. Circle 50%. |
+| Radius | 6: `--button-radius-default`. Compact 4: `--button-radius-compact`. Circle: `--radius-full`. |
 
 ## Content guidelines
 

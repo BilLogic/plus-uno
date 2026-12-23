@@ -63,24 +63,31 @@ export const titleOf = ({ changes, left, routine, assistant }) => {
 /** "all" would seem to reach what is already kept, so once there is a decision it says how many others. */
 export const undoAllLabelOf = (changes, left) => {
     if (left.length < 2) return null;
-    const isDecided = changes.some((change) => change.state === 'kept' || change.state === 'undone' || change.state === 'restored');
+    const isDecided = changes.some((change) => change.state === 'kept' || change.state === 'undone' || change.state === 'undoing' || change.state === 'restored');
     return isDecided ? `Undo the other ${left.length}` : 'Undo all';
 };
+
+/** The one answer to whether an Undo still waits for its save: the result and the Flag both read it. */
+export const isUndoDue = (change) => change.state === 'undoing' && !change.isSent;
 
 const NOT_HERE = 'no longer on this page';
 
 /** Saved, but the page holds another value now: a person's edit since, or what the server made of it. */
 const isChangedSince = (change) => change.state === 'outdated' || (change.state === 'kept' && change.isEdited);
 
+/** Undone by the person, but not yet sent or not yet on the page. */
+const waitingText = (undone, undoing) => undoing > 0 && (undone ? `${undoing} ${undoing === 1 ? 'is' : 'are'} waiting.` : `Undoing ${plural(undoing)}…`);
+
 /** What a finished review says. */
 export const resultOf = (changes) => {
-    const [undone, left, gone] = ['restored', 'undone', 'gone'].map((state) => count(changes, state));
+    const [undone, undoing, left, gone] = ['restored', 'undoing', 'undone', 'gone'].map((state) => count(changes, state));
     const stale = changes.filter(isChangedSince).length;
     const saved = count(changes, 'kept') - changes.filter((change) => change.state === 'kept' && change.isEdited).length;
-    if (!saved && !undone && !stale && !gone) return 'Nothing was changed.';
+    if (!saved && !undone && !undoing && !stale && !gone) return 'Nothing was changed.';
     return [
-        saved ? `${plural(saved)} saved.` : (!undone && 'No changes saved.'),
+        saved ? `${plural(saved)} saved.` : (!undone && !undoing && 'No changes saved.'),
         undone && `${undone} undone.`,
+        waitingText(undone, undoing),
         left && `${left} left as ${left === 1 ? 'it was' : 'they were'}.`,
         stale && `${stale} changed since.`,
         gone && `${gone} ${NOT_HERE}.`,
@@ -89,9 +96,10 @@ export const resultOf = (changes) => {
 
 /** What a finished review says once it has been undone. */
 export const undoneText = (changes) => {
-    const [undone, edited, gone] = [count(changes, 'restored'), count(changes, 'kept'), count(changes, 'gone')];
+    const [undone, undoing, edited, gone] = ['restored', 'undoing', 'kept', 'gone'].map((state) => count(changes, state));
     return [
-        undone ? `${plural(undone)} undone.` : 'Nothing to undo.',
+        undone ? `${plural(undone)} undone.` : (!undoing && 'Nothing to undo.'),
+        waitingText(undone, undoing),
         edited && `${edited} changed since ${edited === 1 ? 'stays as it is' : 'stay as they are'}.`,
         gone && `${gone} ${NOT_HERE}.`,
     ].filter(Boolean).join(' ');
@@ -105,6 +113,9 @@ export const FAILURES = {
 };
 /** Those that turned so since the plan was last drawn. */
 export const unseen = (test, was, changes) => changes.filter((change, index) => test(change) && !test(was[index]));
+
+/** Changes a plan opened without, because an earlier save of the same records has had no answer. */
+export const leftOutText = (names) => (names.length ? `New changes for ${names.join(', ')} were left out.` : '');
 
 /** What the page did to the plan since it was last drawn. */
 export const newsOf = (was, changes) => {

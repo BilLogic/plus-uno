@@ -7,7 +7,7 @@ import * as OverflowStories from './Overflow.stories.jsx';
 import { FOLD_STAGE, NARROW, TABLE_STAGE } from './overflowDemo.jsx';
 import { CODE, ClippedCellNoTextCase, ClippedCellOpensTextCase, ClippedSectionTitleCase, FadedListCase, ShowMoreWithCountCase, WrappedSectionTitleCase } from './OverflowCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 <Meta title="Patterns/States/Overflow" tags={['manifest']} />
@@ -118,7 +118,6 @@ Use Overflow when a value may exceed its space. Choose by element so it behaves 
 <tr><td>Menu item, custom row and Popup row</td><td>Truncate at the end</td><td>Tooltip on hover and focus when clipped</td></tr>
 <tr><td>Button label</td><td>Truncate at the end, no Tooltip</td><td>Shorten the label; the full label stays in the accessible name</td></tr>
 <tr><td>File name</td><td>Truncate mid-line, keeping the extension</td><td>Tooltip on hover and focus when clipped</td></tr>
-<tr><td>Id <PlannedTag /></td><td>Planned: truncate mid-line</td><td>Tooltip when clipped</td></tr>
 <tr><td>A list of items, tags or notes</td><td>"Show n more", "Show less" from a Button</td><td>Expanded in place</td></tr>
 </tbody>
 </DocsTable>
@@ -176,7 +175,7 @@ They must be read whole, so they take more lines. Nothing that tells a person wh
 
 <RuleTag kind="automatic" />
 
-An ellipsis stands for three or more characters. A cell stays one line. Mid-line truncation is only for file names and ids, where the end tells them apart; a file name does it today in the File item, and an id is Planned <PlannedTag />. Truncating from the front is not used.
+An ellipsis stands for three or more characters. A cell stays one line. Mid-line truncation is only for file names, where the end tells them apart; the File item does it. Truncating from the front is not used.
 
 ### Open the full text in a Tooltip only when it is clipped.
 
@@ -255,7 +254,6 @@ A "…" that stands for hidden items, such as the breadcrumb middle, is a button
 - A clipped element is a tab stop so a keyboard user can reach the Tooltip; an unclipped one is not.
 - The +n button of a Tag group names how many tags it holds, "+3 more tags", and opens a menu the arrow keys move through.
 - The breadcrumb's "…" button is named "Show hidden levels".
-- "Show n more" announces the new count when the list expands <PlannedTag />.
 
 </div>
 

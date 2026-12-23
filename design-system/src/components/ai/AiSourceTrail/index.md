@@ -28,7 +28,7 @@ AiSourceTrail reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For the records a finished reply read, use `AiSources`.
+- For the records a finished reply read, use `AiMessage`, which lists its `sources`.
 - For the lines a suggestion rests on, use `EvidenceBlock`.
 - For a wait with nothing to show, use `Spinner`.
 

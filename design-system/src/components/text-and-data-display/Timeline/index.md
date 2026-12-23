@@ -20,10 +20,8 @@ No PLUS screen uses `Timeline` yet. It fits a chronological record for one perso
 
 ## Alternatives
 
-- Looking for a chart of numbers over time? See [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs).
-- Use `ProgressTracker` for steps a person has to finish in sequence.
-- Use `TimelineChart` for events plotted on a time axis.
-- Use `DynamicTable` when people sort, filter, or compare many records.
+- For steps a person has to finish in sequence, use `ProgressTracker`.
+- For many records people sort or filter or compare, use `DynamicTable`.
 
 ## Best practices
 
@@ -60,13 +58,12 @@ Pass events newest first (`Timeline` renders items in the order given and never 
 - **One tab stop with keyboard navigation.** `Tab` enters the list on the `current` event (or the first event if none is current). `Up Arrow` and `Down Arrow` move between events and wrap at the ends. `Home` and `End` jump to the first and last events. `Tab` moves from an event to links inside its description, and arrow keys on a link stay on that link.
 - **Current event announcement.** Setting `status` to `current` adds `aria-current="step"` so screen readers announce which event is latest.
 - **Feed mode.** Set `feed` when older events load on scroll. The list becomes a `feed` of `article` items with position in set, adds `Page Up` and `Page Down` navigation, and sets `aria-busy` while `isLoading` is true. The loading row sits outside the list as a `status` region.
-- **Agents.** The `timeline-events` agent entry exposes the list label, every event with its `id`, `title`, `date`, `dateTime`, and `status`, and `isLoading`. There are no actions to change.
 
 ## Related
 
-- `ProgressTracker`: for steps a person has to finish.
-- `TimelineChart`: for events plotted on a time axis.
-- `DynamicTable`: when people sort or compare many records.
+- `ProgressTracker`: use when a person has steps to finish.
+- [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs): use when events are plotted on a time axis.
+- `DynamicTable`: use when people sort or compare many records.
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Tree` · `TreeTable` · `Waterfall`
 

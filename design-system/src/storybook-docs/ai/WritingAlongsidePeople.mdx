@@ -9,7 +9,7 @@ import {
     Section,
 } from '@/components';
 import * as ModeStories from './AiModeDemos.stories.jsx';
-import { ComponentExample, DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
+import { ComponentExample, DocsTable, DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
 <Meta title="AI UI/AI and people write together" />
@@ -78,12 +78,17 @@ Items from a supervisor use the same item structure as AI items, so the tutor re
 
 Four marks cover every item. Pick the one that is true, and keep it after the item is read, rated or acted on.
 
-| Mark | When |
-| --- | --- |
-| **AI** | The AI wrote it and no person has looked at it. A screen reader hears "Suggested by AI". |
-| **Supervisor** | A supervisor wrote it. A screen reader hears "Suggested by your supervisor". |
-| **AI** with **Supervisor approved** | The AI wrote it and a supervisor checked it as written. |
-| **AI** with **Supervisor edited** | The AI wrote it and a supervisor changed it. The AI origin stays. |
+<DocsTable>
+<thead>
+<tr><th>Mark</th><th>When</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>AI</strong></td><td>The AI wrote it and no person has looked at it. A screen reader hears "Suggested by AI".</td></tr>
+<tr><td><strong>Supervisor</strong></td><td>A supervisor wrote it. A screen reader hears "Suggested by your supervisor".</td></tr>
+<tr><td><strong>AI</strong> with <strong>Supervisor approved</strong></td><td>The AI wrote it and a supervisor checked it as written.</td></tr>
+<tr><td><strong>AI</strong> with <strong>Supervisor edited</strong></td><td>The AI wrote it and a supervisor changed it. The AI origin stays.</td></tr>
+</tbody>
+</DocsTable>
 
 A supervisor comment on an AI item shows as a note under the item. It never replaces the mark.
 

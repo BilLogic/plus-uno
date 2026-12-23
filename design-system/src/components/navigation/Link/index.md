@@ -42,8 +42,8 @@ Link reads these motion tokens and no literal duration or curve.
 
 ### Pick the appearance for the surface it sits on, not for emphasis. {#pick-the-appearance-for-the-surface-it-sits-on-not-for-emphasis}
 
-`default` is for a link on the page's own background, `subtle` for one on a
-muted surface where less contrast reads better, and `inverse` for a link on a
+`default` is for a link on the page's own background, `subtle` for one
+inside secondary text, where brand color would pull the eye, and `inverse` for a link on a
 dark or colored fill. None of the three changes the link's meaning.
 
 ### Make the link text name the destination. {#make-the-link-text-name-the-destination}
@@ -74,7 +74,6 @@ Don't: A standalone action dressed as a link; use a button.
   reader announces the behavior before it happens.
 - **`children` is required.** A link always needs visible or accessible text
   — there is no icon-only mode.
-- **Agents.** Reads `href` and `opensInNewTab` on the anchor and presses the link.
 
 ## Related
 

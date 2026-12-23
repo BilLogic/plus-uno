@@ -1,0 +1,80 @@
+{
+  "task": "lesson-reorder-implicit",
+  "reference_screenshot": {
+    "path": "docs/evals/scenarios/ds-usage/lesson-reorder-implicit/reference.png",
+    "status": "pending"
+  },
+  "screens": [
+    {
+      "id": "lesson-order-page",
+      "screen": "Lesson order page",
+      "template": "Frame + Page + Section",
+      "variant": "Frame · Default / Page · Default",
+      "page": "design-system/src/components/containers/Frame/index.md",
+      "section": "Anatomy",
+      "pages": [
+        "design-system/src/components/containers/Frame/index.md",
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Section/index.md"
+      ],
+      "guides": [
+        "frame",
+        "page",
+        "section",
+        "containers"
+      ],
+      "scoring": "checker",
+      "check": {
+        "kind": "container",
+        "components": [
+          "Frame",
+          "Page",
+          "Section"
+        ]
+      },
+      "expectation": "Full-page shell on Frame with Sidebar and Page; the Lesson order list sits in a Section."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "reorder-part",
+      "pattern": "Sortable list",
+      "variant": "PLUS component, or ui-sdk's reorder behavior",
+      "page": "design-system/src/components/text-and-data-display/SortableList/index.md",
+      "section": "Parts",
+      "scoring": "checker",
+      "check": {
+        "kind": "built-on",
+        "components": [
+          "SortableList"
+        ],
+        "uiSdk": [
+          "createReorder",
+          "bindDrag"
+        ]
+      },
+      "expectation": "The list is built on PLUS's sortable list, or on ui-sdk's reorder or drag behavior, not on a hand-made drag."
+    },
+    {
+      "id": "reorder",
+      "pattern": "Sortable list",
+      "variant": "Reorder by pointer and keyboard",
+      "page": "design-system/src/components/text-and-data-display/SortableList/index.md",
+      "section": "Keyboard",
+      "scoring": "judge",
+      "expectation": "Rows reorder by pointer drag and from the keyboard, with focus kept on the moved row and each move announced; where a row is picked up first, Escape puts it back."
+    },
+    {
+      "id": "notifications",
+      "pattern": "Notifications",
+      "variant": "Flag · Undo",
+      "page": "design-system/agent-views/patterns/Notifications.md",
+      "section": "The carriers",
+      "guide": "notifications",
+      "scoring": "judge",
+      "expectation": "Removing a lesson shows a Flag naming it with an Undo action that restores it to its old position; focus moves to a neighbor row after the removal."
+    }
+  ],
+  "required_placements": [],
+  "against_placements": []
+}

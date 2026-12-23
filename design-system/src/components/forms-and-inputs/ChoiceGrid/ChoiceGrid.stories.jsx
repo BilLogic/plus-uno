@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
-import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import ChoiceGrid from './ChoiceGrid';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -444,7 +444,7 @@ Overview.play = async ({ canvasElement }) => {
     });
 };
 
-/** Wrap: a row label longer than its column takes more lines; columns that cannot fit scroll inside the grid, never the page. */
+/** Wrap: a row label longer than its column takes more lines and keeps a readable width; columns that cannot fit scroll inside the grid, never the page. */
 export const Overflow = {
     render: () => (
         <div style={{ width: '360px' /* demo frame */ }}>
@@ -466,6 +466,59 @@ export const Overflow = {
         await expect(label).toBeTruthy();
         const short = [...canvasElement.querySelectorAll('.plus-choice-grid-row-label')].find((el) => el.textContent.includes('Monday'));
         await expect(label.getBoundingClientRect().height).toBeGreaterThan(short.getBoundingClientRect().height);
+        await expect(Math.round(label.getBoundingClientRect().width), 'a long label keeps a readable width').toBe(tokenLength(label, '--table-fill-cell-min-width'));
         await expect(canvasElement.querySelectorAll('input[type=radio]')).toHaveLength(8);
+    },
+};
+
+/** Short row labels in a phone-width grid stay whole and take no more room than they need, so columns that fit do not scroll. */
+export const ShortLabelsStayWhole = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', width: '343px' /* demo frame */ }}>
+            <ChoiceGrid id="cg-short-fits" type="radio" rows={singleRow} columns={overviewColumns} value={{}} onValueChange={() => {}} />
+            <ChoiceGrid id="cg-short-scrolls" type="radio" rows={interactiveRows} columns={columns} value={{}} onValueChange={() => {}} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [fits, scrolls] = canvasElement.querySelectorAll('.plus-choice-grid-wrapper');
+        await expect(fits.scrollWidth, 'three columns fit without scrolling').toBe(fits.clientWidth);
+        await expect(scrolls.scrollWidth, 'four columns scroll inside the grid').toBeGreaterThan(scrolls.clientWidth);
+        for (const label of canvasElement.querySelectorAll('.plus-choice-grid-row-label')) {
+            const text = document.createRange();
+            text.selectNodeContents(label);
+            await expect(text.getBoundingClientRect().height, `${label.textContent} stays on one line`).toBeLessThan(2 * px(getComputedStyle(label).lineHeight));
+        }
+    },
+};
+
+/** Columns past the edge: the end fades while more of them lie past it, as a scrolling Tabs strip does, and is clear at the last one. */
+export const EndFadesWhileMoreLiesPast = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', width: '343px' /* demo frame */ }}>
+            <ChoiceGrid id="cg-fade-scrolls" type="radio" rows={singleRow} columns={columns} value={{}} onValueChange={() => {}} />
+            <ChoiceGrid id="cg-fade-fits" type="radio" rows={singleRow} columns={overviewColumns} value={{}} onValueChange={() => {}} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [scrolls, fits] = canvasElement.querySelectorAll('.plus-choice-grid-wrapper');
+        const mask = (el) => getComputedStyle(el).maskImage;
+        await waitFor(() => expect(mask(scrolls), 'the end fades').toContain('linear-gradient'));
+        await expect(mask(fits), 'a grid that fits has no fade').toBe('none');
+
+        // The keyboard reaches the last choice, clear of the edge and the fade.
+        const radios = within(scrolls).getAllByRole('radio');
+        radios[0].focus();
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+        const last = radios[radios.length - 1];
+        await expect(last).toHaveFocus();
+        await waitFor(() => expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(scrolls.getBoundingClientRect().right));
+        scrolls.scrollLeft = scrolls.scrollWidth;
+        await waitFor(() => expect(mask(scrolls), 'at the end, no fade').toBe('none'));
+
+        // A narrower grid measures again.
+        fits.parentElement.style.width = '280px';
+        await waitFor(() => expect(mask(fits), 'now its columns run past the edge').toContain('linear-gradient'));
     },
 };

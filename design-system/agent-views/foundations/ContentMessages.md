@@ -68,4 +68,13 @@ One line, under the field, phrased as what to do.
 Do: An instruction, with the unit.
 Don't: Correct, but reads like a rule, and drops the unit.
 
+## Accessibility
+
+The component decides whether a screen reader reads a message aloud when it appears, and how soon.
+
+- **Interrupts:** Section message, a field error and an urgent Flag. A Section message interrupts whatever its type, information included.
+- **Waits its turn:** Banner and every other Flag.
+- **Moves focus:** a Modal, which is announced by its title as it opens.
+- **Stays silent:** Inline message and Empty state. They are read in place, in page order.
+
 ## Related

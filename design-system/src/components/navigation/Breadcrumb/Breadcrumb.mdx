@@ -182,7 +182,7 @@ item: the `PageHeader` title names it.
 // names it, so the trail repeats it.
 <Breadcrumb items={[
     { text: 'Cohorts', href: '/cohorts' },
-    { text: 'Autumn 2026' },
+    { text: 'Fall 2026' },
 ]} />
 
 // Correct — every item is a parent the person can climb to.
@@ -198,14 +198,14 @@ item: the `PageHeader` title names it.
 // and its onClick is never attached: nothing happens on click.
 <Breadcrumb items={[
     { text: 'Cohorts', onClick: goToCohorts },
-    { text: 'Autumn 2026', href: '/cohorts/a26' },
+    { text: 'Fall 2026', href: '/cohorts/f26' },
 ]} />
 
 // Correct — the href makes it a real, focusable link; onClick intercepts it
 // for the router. The component calls preventDefault for you.
 <Breadcrumb items={[
     { text: 'Cohorts', href: '/cohorts', onClick: goToCohorts },
-    { text: 'Autumn 2026', href: '/cohorts/a26' },
+    { text: 'Fall 2026', href: '/cohorts/f26' },
 ]} />
 ```
 
@@ -217,9 +217,9 @@ for you and works; a React element is stringified by CSS and disappears. Pass
 `'/'`, `'›'`, `'—'`.
 
 <DoDontPair
-    doExample={<Breadcrumb separator="›" items={[{ text: 'Cohorts', href: '#' }, { text: 'Autumn 2026', href: '#' }]} />}
+    doExample={<Breadcrumb separator="›" items={[{ text: 'Cohorts', href: '#' }, { text: 'Fall 2026', href: '#' }]} />}
     doCaption="A string separator is quoted for you."
-    dontExample={<Breadcrumb separator={<span>›</span>} items={[{ text: 'Cohorts', href: '#' }, { text: 'Autumn 2026', href: '#' }]} />}
+    dontExample={<Breadcrumb separator={<span>›</span>} items={[{ text: 'Cohorts', href: '#' }, { text: 'Fall 2026', href: '#' }]} />}
     dontCaption="A React element is stringified by CSS and disappears."
 />
 
@@ -228,9 +228,9 @@ for you and works; a React element is stringified by CSS and disappears. Pass
 A trail that starts mid-hierarchy leaves people unsure where they are. List every parent from the top down to the page's own parent, and let a level too long end in an ellipsis rather than dropping it. A trail of five or more levels folds its middle levels into the menu, never drops them.
 
 <DoDontPair
-    doExample={<Breadcrumb items={[{ text: 'Cohorts', href: '#' }, { text: 'Autumn 2026', href: '#' }, { text: 'Lincoln Middle School', href: '#' }]} />}
+    doExample={<Breadcrumb items={[{ text: 'Cohorts', href: '#' }, { text: 'Fall 2026', href: '#' }, { text: 'Lincoln Middle School', href: '#' }]} />}
     doCaption="Every parent from the root down."
-    dontExample={<Breadcrumb items={[{ text: 'Autumn 2026', href: '#' }, { text: 'Lincoln Middle School', href: '#' }]} />}
+    dontExample={<Breadcrumb items={[{ text: 'Fall 2026', href: '#' }, { text: 'Lincoln Middle School', href: '#' }]} />}
     dontCaption="The trail starts mid-hierarchy, so the top is missing."
 />
 
@@ -247,7 +247,7 @@ A breadcrumb shows where a page sits in the hierarchy, never the pages the perso
 Use the page's own title, not a direction or a pointer.
 
 <DoDontPair
-    doExample={<Breadcrumb items={[{ text: 'Cohorts', href: '#' }, { text: 'Autumn 2026', href: '#' }]} />}
+    doExample={<Breadcrumb items={[{ text: 'Cohorts', href: '#' }, { text: 'Fall 2026', href: '#' }]} />}
     doCaption="Short, literal names that match the page titles."
     dontExample={<Breadcrumb items={[{ text: 'Back', href: '#' }, { text: 'here', href: '#' }]} />}
     dontCaption="Names that mean nothing out of context."
@@ -267,7 +267,7 @@ Use the page's own title, not a direction or a pointer.
 <tr><td>Name each level as the page is titled, in sentence case.</td><td>Abbreviate or invent a shorter name that appears nowhere else.</td></tr>
 <tr><td>Keep each name to a few words so the trail fits on one line.</td><td>Repeat the full page title when it runs long.</td></tr>
 <tr><td>List parents only; the page title names the current record.</td><td>Add the current record, a trailing arrow or the word “current”.</td></tr>
-<tr><td>Use real nouns: “Autumn 2026”, “Lessons”.</td><td>Use “here”, “back” or “click”.</td></tr>
+<tr><td>Use real nouns: “Fall 2026”, “Lessons”.</td><td>Use “here”, “back” or “click”.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -283,13 +283,12 @@ Use the page's own title, not a direction or a pointer.
 - **Every breadcrumb is named "breadcrumb" unless you say otherwise.** Pass
   `label` to name the landmark when more than one breadcrumb appears on a page.
 - **Keep `text` short and literal.** It is the whole accessible name of the
-  link. "Autumn 2026" navigates; "here" does not.
+  link. "Fall 2026" navigates; "here" does not.
 - **The separator is generated content.** It is a `::before` on each item after
   the first, not text in the list; the `ol` structure is what states the
   nesting.
 - **`id` lands on the last item.** Not on the `nav`. If you need to point an
   `aria-describedby` or a test at the trail as a whole, use `className`.
-- **Agents.** Reads `levels` and `current` on the trail and opens any level by label via `open(text)`.
 
 </div>
 

@@ -71,8 +71,7 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
 - **The field states the full path**, not just the deepest choice, so its
   accessible value matches what's visibly shown.
 - **Without a visible label, name the field explicitly** with `aria-label`
-  or `aria-labelledby`. The first column takes the same name,
-  and an agent finds one entry by it: the field.
+  or `aria-labelledby`. The first column takes the same name.
 - **Keyboard:** Down, Enter or Space on the field opens it; Up, Down, Home, End
   and typing a letter move in a column; Right or Enter opens the next column;
   Left goes back; Enter or Space picks; Tab moves between columns; Escape
@@ -87,9 +86,6 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   outside, Tab or scrolling away before finishing a choice restores the last
   complete choice (or the empty placeholder). `onValueChange` is not
   called for it.
-- **Agents:** an agent can read the path, the options and whether it is open
-  while the field is closed, and can open, close and set it. If the person is
-  using another control, focus stays there.
 
 ## Related
 
@@ -126,7 +122,7 @@ Same group: `Calendar` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Side padding | `--pad-x-md`. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`, error `--ds-text-danger`. |
-| Menu | `--ds-surface-overlay` with a `--ds-border` edge, `--popup-radius` and `--ds-shadow-overlay`. |
+| Menu | `--ds-surface-overlay`, `--popup-radius` and `--ds-shadow-overlay`. No visible edge. |
 | Column rule | `--border-width-default` in `--ds-border` between columns. |
 | Option | `--control-md` high; hovered `--ds-background-neutral-subtle-hovered`, chosen `--ds-background-selected` with `--ds-text-selected`. |
 

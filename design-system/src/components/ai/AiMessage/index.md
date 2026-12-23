@@ -82,9 +82,8 @@ Don't: A finished answer with no way to rate it.
 - **Busy while arriving.** A streaming message is marked `aria-busy`, so a
   screen reader waits for the finished text. A typed-out reply carries its full
   text for assistive technology and hides the character-by-character copy.
-- **Announced thinking.** The line "AI is writing" is a status;
-  its visual marks are hidden from assistive technology.
-- **Reduced motion.** The caret and progress indicator stop animating, and typed-out text
+- **Announced thinking.** The line "AI is writing" is a status.
+- **Reduced motion.** The caret and the AI icon stop animating, and typed-out text
   shows at once.
 
 ## Related
@@ -100,7 +99,7 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 1. **AI icon.** The small AI icon at 16, named "AI", centered on the first line, so no answer reads as a person's.
 2. **Text.** The body style, keeping the reply's line breaks. With `parts`, text parts and other parts in order; `renderPart` draws a part that is not text.
 3. **Caret.** Streaming only: a thin bar after the last character, blinking.
-4. **Progress indicator.** Thinking only: three pulsing marks in place of the text.
+4. **Status line.** Thinking only: "AI is writing" in place of the text, beside the pulsing icon.
 5. **Sources** (optional). Complete only: a counted "Sources" toggle, closed by default, with linked titles and types inside.
 6. **Feedback** (optional). Complete only, with `onFeedback`: thumbs up and down and a quiet thanks beside them.
 
@@ -111,7 +110,7 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 | Complete | The text, then the sources and the thumbs when they are passed. With `typeOut`, the text types out character by character (`TypingText` takes `speed`, in milliseconds per character, and `onComplete`). `linkTarget` sets where links open, such as `_top` from inside a frame, and `resolveHref` rewrites a link's address. |
 | Streaming | A caret follows the last character, and the message carries `aria-busy`. No sources and no thumbs yet. |
 | Thinking | The pulsing AI icon and the status line "AI is writing", in place of the text. |
-| Reduced motion | The caret and progress indicator stop animating, and typed-out text shows at once. |
+| Reduced motion | The caret and the AI icon stop animating, and typed-out text shows at once. |
 
 ### Tokens
 
@@ -121,10 +120,9 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 | Icon | `--ds-icon` at `--icon-md`. |
 | Icon to text | `--inline-md`; the icon centers on the first line against `--icon-md`. |
 | Between parts | `--stack-md`. |
-| Progress indicator | `--ds-text-subtle`, `--radius-full`, `--stack-sm` apart. |
-| Caret and progress indicator motion | `--ds-motion-loop`, with its three marks offset by a quarter and a half cycle. |
-| Sources | Toggle in `--ds-text-subtle`, pulled in by `--pad-x-sm` to align with the text; type `--body-sm` in `--ds-text-subtle`; rows `--stack-sm` apart. |
-| Feedback | Thanks `--body-sm` in `--ds-text-subtle`; buttons `--inline-sm` apart. |
+| Thinking | Status line in `--ds-text-discovery`, icon in `--ds-icon-discovery`. |
+| Caret and pulsing icon | One cycle is two `--ds-motion-loop-duration`. The icon pulses on `--ds-motion-loop`; the caret blinks with no fade. |
+| Sources and feedback | See AI sources and AI feedback. |
 
 ## Content guidelines
 

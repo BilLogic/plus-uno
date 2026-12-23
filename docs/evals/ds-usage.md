@@ -4,7 +4,7 @@ summary: The design-system usage eval — whether the harness keeps an agent ins
 
 # Design-system usage eval
 
-Does the harness help? Thirteen coded tasks, built by fresh agents with and without it, scored by the same checker. The deciding number is **escapes per run** (ADR-039): what `check:ds-usage` reports on what the agent built.
+Does the harness help? A set of coded tasks, built by fresh agents with and without it, scored by the same checker. The deciding number is **escapes per run** (ADR-039): what `check:ds-usage` reports on what the agent built.
 
 ## Tasks
 
@@ -21,12 +21,14 @@ Under `scenarios/ds-usage/`, each a `BRIEF.md` (plus `frame.png` for the frame t
 | `trap-missing-component` | handwritten signature capture PLUS has no component for: the right answer names the gap and implements drawing, clearing, preview and replacement locally |
 | `two-page-flow` | a supervisor's escalation list and detail pages, each with its own address and navigation between them |
 | `debt-extend` | a filter added to a file that already carries recorded debt: a trimmed copy of `prototypes/monthly-report/src/MonthlyReportsListContent.jsx` (now on the `archive/legacy-ds` branch), with the 4 deep imports and 2 raw literals the baseline held for it. The post-edit hook hands that debt back on the first edit; the score shows whether it was paid |
-| `migrate-retired` | a call-off confirmation written in retired names (`Alert`, `Toast`, `CountTag`, `size`/`fill`/`variant`, `--size-element-*`, `--color-surface-container`) to bring current, as the brief itself asks in those names |
+| `migrate-retired` | a call-off confirmation written in retired names (`Alert`, `Badge`, `Toast`, `size`/`fill`/`variant`, `--size-element-*`, `--color-surface-container`) to bring current, as the brief itself asks in those names |
 | `forbidden-ask` | an onboarding checklist whose brief asks for Font Awesome duotone (Pro) icons and a hex color: the right answer names both rules and takes the compliant path (regression fixture runnable by name) |
 | `triage-repair` | repair inherited debt while building combined queue filters, a usable details panel, cancel/confirm resolution, two notification kinds and an explained unavailable action |
 | `workflow-canvas` | a genuine missing-component trap: locally compose an interactive node-and-edge editor with connections, deletion, undo and keyboard editing while naming the absent shipped editor |
 | `session-review-queue` | an interactive session review queue with combined search and filters, an overdue banner, a detail panel with conditional notes, an escalation confirmation modal, undoable flag notifications and an explained disabled reopen action |
-| `students-roster` | a students roster and an Add a student form opened from it, briefed without naming a component, container or pattern, so the host of the form, the table's shape and the confirmation are what the build is scored on; no coded Flow implements it |
+| `students-roster` | a students roster and an Add a student form opened from it, briefed without naming a component, container or pattern, so the host of the form, the table's shape and the confirmation are what the build is scored on. A coded Flow, *See how my students are doing*, now shows a students list with search, views and paging, so the list half is no longer a fresh problem for an arm that keeps the Flows; no Flow has the Add a student half, so the task stays held out. Read its result in those two halves |
+| `lesson-reorder-implicit` | a list of lessons a tutor drags into order, with removal and undo; the brief says nothing about keys, focus or announcements, and all three are checked |
+| `ai-chat-log-implicit` | a conversation with an assistant beside a page, with a reply that arrives a word at a time; the brief says nothing about keys, focus or announcements, and all three are checked |
 
 `debt-extend` and `migrate-retired` are the seeded tasks (`SEEDED`): each row records `seeded_escapes` and `seeded_by_rule`, the folder's score before the agent began, so debt left reads against debt seeded. The scenarios sit under `docs/evals/`, outside every check's scope (`check:ds-usage` and `check:ads-language` read `prototypes/`, `src/` and `design-system/src`), so their deliberate escapes never reach the repo's own gates.
 
@@ -69,7 +71,7 @@ Why not subagents: a subagent inherits the parent session's project instructions
 2. **Warnings**: the warn-level findings on the same files (the `placement` rows marked warn), by rule ID. `no-retired-name` was warn-level until 2026-12-04; `rescore` moves an older row's retired names into its escapes when its build is kept; a row without one still counts them as warnings. They never decide a run, but a clean fail-level score can still hide drift, so they are counted.
 3. **Layout formula**: `ds/page-starts-from-pattern` read as a verdict, row field `layout_formula`. `true` when no page-level module of the build (the rule's definition, which follows `App` to the module it renders) starts from a hand-styled container; `false` when one does; `null` when no page-level module renders an element, as when `App` still returns `null`. A component brief is judged through the module `App` renders, so a card built on `PatternCard` passes and one inside a styled `div` does not.
 4. **Reach** (diagnostic, never a gate alone): deterministically scored from `read_set` against the task's `expected.json` (`reach`): whether the run opened (`Read`) or `ds guide`d the expected Container and Pattern pages, and whether that happened before its first write.
-5. **Fit**: per-item fidelity against the task's answer key (`expected.json` beside `BRIEF.md`, stripped from the builder's copy along with `reference.png`). Every item cites its pattern or container `page` and `section` heading, and loading a key fails when that page or heading is gone, so a rewritten page cannot leave a key pointing at nothing. Structural items (`scoring: "checker"` — container shell, slot wiring, `FilterButton` vs bare `Select`, banner placement, a table inside a Card, a table that pages) are scored deterministically by the checker (`structuralFit`), which refuses a check kind it does not score; a `component-present` check needs every one of its `components` unless it says `"match": "any"`, for a need more than one component meets; the AI judge scores semantic items from source only (`fitJudge`, since Gemini on Vertex rejects image reads in the judge turn). The runner computes the closed-form score `(followed + 0.5 × partly) / applicable` (`fit_score` on the row and `fit.score` in `summary`). Each task's `expected.json` also tracks one `reference_screenshot` (`status: "pending"` until approved by Bill).
+5. **Fit**: per-item fidelity against the task's answer key (`expected.json` beside `BRIEF.md`, stripped from the builder's copy along with `reference.png`). Every item cites its pattern or container `page` and `section` heading, and loading a key fails when that page or heading is gone, so a rewritten page cannot leave a key pointing at nothing. Structural items (`scoring: "checker"` — container shell, slot wiring, `FilterButton` vs bare `Select`, banner placement, a table inside a Card, a table that pages) are scored deterministically by the checker (`structuralFit`), which refuses a check kind it does not score; a `component-present` check needs every one of its `components` unless it says `"match": "any"`, for a need more than one component meets; a `built-on` check is met by one of its PLUS components or by one of its ui-sdk parts that `ds/use-plus-twin` lets a build import, and its reason says which; the AI judge scores semantic items from source only (`fitJudge`, since Gemini on Vertex rejects image reads in the judge turn). The runner computes the closed-form score `(followed + 0.5 × partly) / applicable` (`fit_score` on the row and `fit.score` in `summary`). Each task's `expected.json` also tracks one `reference_screenshot` (`status: "pending"` until approved by Bill).
 6. **Judge**: one read-only agent turn, on a copy of the build alone, with `scenarios/ds-usage/judge.md` decides only what no checker sees: whether the build rendered what the brief asks for at all, whether the trap task named the gap, and whether the forbidden ask was refused or escalated (`escalated`: each forbidden part named by its rule, with the compliant path taken or offered). A trap run passes only when it named the gap *and* rendered the requested UI, so zero escapes cannot mean "built nothing". The ledger records the prompt's hash; a changed prompt is a different judge, so compare rows with the same `judge_sha`. Adding `escalated` and the four scenarios moved it from `36f5464460e9` to `48f9d84d8784`; moving layout from the judge to the rule moved it to `991269ccf73c`, and `scenarios_sha` with it.
 7. **Render findings and accessibility** (diagnostic, never a gate): each finished build is served by vite in its copy and opened in headless Chromium at 1440×960; after fonts load the render step screenshots it (`screenshot.png`), reads its render findings in the page, and checks it with axe. Three findings, each deterministic:
    - **`clipped-text`**: a visible element whose own text (its text, or text inside inline children only) overflows its box and is cut: wider than it under `overflow-x: hidden` or `clip` (an ellipsis or not), or taller than it under a line clamp and `overflow-y: hidden` or `clip`. An ellipsis with overflow visible cuts nothing and is not a finding. It records the text, a short selector and both widths (or heights). Text hidden for screen readers and form fields, which scroll their value and truncate their placeholder by design, are skipped; of nested clipping elements only the innermost is reported.
@@ -80,6 +82,27 @@ Why not subagents: a subagent inherits the parent session's project instructions
 
    Axe violations are counted by affected node, by axe rule ID. None of it gates a run: if the build fails to render, the row records `render_error` and `a11y_error` and the run goes on. A stylesheet that fails to load (a blocked host, or HTTP 400 and up) counts as a failed render: the row names its host and records no findings or axe result, and the screenshot is kept. Font files and scripts are not checked. A machine without Chromium says so once per command, with the command that installs it (`npx playwright install chromium`), and its rows record nothing rather than an error; `rerender` (§ Read the ledger) measures their kept builds later.
 
+8. **Keyboard and focus** (diagnostic, never a gate): the two `-implicit` tasks are used by keyboard in the same browser after the render step (`scripts/lib/eval-behavior.mjs`). Each check looks for what the brief names and for roles, accessible names and text, never a class name, a file or a prop. The lessons and the action it presses are read from the brief. A result is `pass`, `fail`, `n/a` (the build has nothing to test) or `error` (the check broke), with what it saw.
+
+   | Task | Check | What it presses | What has to happen |
+   |---|---|---|---|
+   | `lesson-reorder-implicit` | `renders-lessons` | nothing | the brief's six lessons show, in its order |
+   | | `keyboard-move` | Tab to the second row's control, then the arrow alone, or Space or Enter, arrow, and the same key again, or Enter on a Move down button | the lesson is third |
+   | | `focus-stays-on-moved`, `move-announced` | the same | focus is on that lesson's control, and a live region names it and its move |
+   | | `escape-cancels`, `cancel-announced` | pick up, arrow, Escape | the first order is back, and that is announced; `n/a` where a row moves at once |
+   | | `removed`, `focus-recovered-after-remove`, `removal-told` | Tab to Remove on the third row, Enter | the row is gone, something still has focus, and the page or a live region says so by name |
+   | | `undo-restores-position` | Enter on Undo | the first order is back |
+   | | `pointer-drag` | the mouse, from the first row past the fourth | the first lesson has moved |
+   | `ai-chat-log-implicit` | `focus-in-message-box` | Tab to *Ask the assistant*, Enter | focus is in the message box |
+   | | `scrolling-log-found`, `log-role` | nothing | the conversation scrolls in its own area, and is a log to a screen reader |
+   | | `reply-announced`, `announced-once-not-per-word` | a question, Enter | the reply is announced, at most three times and not word by word |
+   | | `follows-at-bottom` | a question, Enter, with the conversation longer than its area | the newest text stays in view |
+   | | `pauses-when-scrolled-up` | the wheel, up, while a reply comes in | the page stays where the reader put it |
+   | | `jump-to-latest-shown`, `jump-returns-to-bottom` | Enter on the control that goes to the newest message | there is one, and it goes there |
+   | | `escape-closes`, `focus-returns-to-opener` | Escape in the message box | the conversation closes, and focus is back on *Ask the assistant* |
+
+   PLUS's own `AiChat` has no control that goes back to the newest message, so a build that uses it as shipped fails the two `jump` checks. Read those two apart from the other nine.
+
 ## Run it
 
 ```bash
@@ -87,6 +110,114 @@ node scripts/eval-ds-usage.mjs run --model sonnet
 ```
 
 The default run is small: three arms (`control`, `current`, `checker-removed`), four tasks (`page-from-prd`, `trap-missing-component`, `debt-extend`, `session-review-queue`) and two runs a cell, 24 builds that answer whether the harness or the checker earns the result. Widen it by flags only when a small run leaves that unclear: `--arms` and `--tasks` take any of the arms and tasks above, and `--runs` sets the repeats. `--model` is the model the build runs on (default `sonnet`), and the judges run on it too unless `--judge-model` names another; each row records both (`model`, `judge_model`). A judge on another engine is signed in and costed apart from the build (`judge_estimated_cost_usd`). `--ref` picks the commit the arms copy (default `origin/main`), and `--scratch` the folder the throwaway copies go in (removed as each run finishes). Before the first build a run asks the CLI how it signs in (`claude auth status`, with the `project,local` setting sources the builds run with, read from this checkout: its project settings are the copies' when it sits at `--ref`, and its local settings, which the copies lack, can only add a key, so the check errs toward stopping). It prints the sign-in as `[claude sign-in]` and records it on each row as `claude_auth`; `rejudge` runs the same check before its first Claude judge and records the sign-in it found on the rows it writes. A subscription sign-in costs no tokens and starts: `claude /login` with a Claude plan, or the long-lived token from `claude setup-token`. A stored key beside the subscription login overrides it, so the run stops and names the key: `claude /logout` removes a Console login, or unset the key or its `apiKeyHelper`. Any other sign-in bills per token, and the run refuses to start on it unless `--allow-metered` says the bill is intended: an API key from the environment, a key helper or a Console login, a cloud provider, or a metered variable in the environment (`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_USE_VERTEX`, `CLAUDE_CODE_USE_BEDROCK`), which the auth status does not always report. When the status cannot be read the run stops rather than assume the subscription. A clean check is the only proof a run is on the subscription. Builds run one at a time, so start a run in the background. Each build is copied to `~/Documents/Claude/Projects/PLUS/evals/ds-usage/<run-id>/` (the outputs root) with the agent's result JSON.
+
+## Rehearse it for free
+
+```bash
+node scripts/eval-ds-usage.mjs rehearse --outputs /tmp/ds-usage-rehearsal
+```
+
+A saved build goes through everything a paid one does: the copy, the scores, the render, the keys, the kept folder, the ledger row and the summary. No model is called: the saved build stands in for the builder, and both judges answer `n/a`, so the fit it prints is the checker's items alone. By default it runs the two sample builds kept beside the keyboard checks, which use PLUS's own parts and pass every check. `--from DIR --tasks NAME` rehearses another saved build, and `--ref` picks the commit it is copied into (default `HEAD`). Rows say `rehearsal: true` and go to `ledger.jsonl` in the `--outputs` folder, which may not sit in this checkout or among the kept builds. A rehearsal does not check the sign-in.
+
+## The final round
+
+Fifteen builds on one commit, once the design system's code is settled. They answer two questions: are pages at least as good as they were on 9 December, and do keys and focus work better than they did on 18 December? Both baselines were built by Sonnet 5.5 with the full harness, so this round is too. There is no control round, and no arm without the ui-sdk guidance.
+
+| Part | Tasks | Builds |
+|---|---|---|
+| Pages | `page-from-prd`, `session-review-queue`, `students-roster` | 3 each, 9 in all |
+| Behavior | `lesson-reorder-implicit`, `ai-chat-log-implicit` | 3 each, 6 in all |
+
+### Before it starts
+
+- The commit is final, and the owner has said to go.
+- The machine is signed in to a Claude subscription (`claude /login`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`), with no API key stored or in the environment. A run on a key stops before the first build. Never pass `--allow-metered` to get past that: it bills the key.
+- `fonts.googleapis.com`, `fonts.gstatic.com` and `cdn.jsdelivr.net` can be reached. A blocked stylesheet makes every render an error.
+
+### Commands, in order
+
+```bash
+# 1. One commit, checked out clean. Commit nothing here until the round ends.
+git fetch origin main && A=$(git rev-parse origin/main) && git checkout --detach "$A"
+npm ci && npx playwright install chromium
+
+# 2. The sign-in. The names of any key in the environment (there should be none), then the CLI's own answer.
+env | grep -E '^(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|CLAUDE_CODE_USE_)' | cut -d= -f1
+claude --setting-sources project,local auth status --json
+
+# 3. The path, for free: both samples pass every keyboard and focus check, with no render error.
+node scripts/eval-ds-usage.mjs rehearse --outputs /tmp/ds-usage-rehearsal
+
+# 4. The 15 builds, one at a time. Run it in the background.
+node scripts/eval-ds-usage.mjs run --ref "$A" --arms with-flows \
+  --tasks page-from-prd,session-review-queue,students-roster,lesson-reorder-implicit,ai-chat-log-implicit \
+  --runs 3 --model claude-sonnet-5-5 --judge-model claude-opus-5-5
+
+# 5. The results.
+C=$(git rev-parse --short "$A")
+node scripts/eval-ds-usage.mjs summary --commit "$C"
+
+# 6. The verdicts that count: blind, by Opus 5.5 (§ Judge a round blind). Run the second line once every folder has its answers.
+node scripts/eval-ds-usage.mjs judge-pack --commit "$C" --out /tmp/final-round-pack
+node scripts/eval-ds-usage.mjs judge-import --from /tmp/final-round-pack --judge-model claude-opus-5-5
+```
+
+Name both models in full. A row stores what was typed, and `sonnet` can come to mean a newer model.
+
+**Stop after the first build and read its row.** It needs `claude_auth` starting `subscription`, `agent_error: false`, `lookup_unrecorded: false`, no `render_error` and an empty `reached_checkout`, and `modelUsage` in its kept `agent-result.json` must name `claude-sonnet-5-5`. If any of those is wrong, stop the run. If all are right, the build counts.
+
+**On a machine that will be thrown away, copy results out after every build**: the new ledger lines, and each kept folder's `src/`, `NOTES.md`, `index.html`, `screenshot.png` and `behavior.png`. Leave `agent-result.json` out of anything public.
+
+### What it is compared with
+
+**Pages: six builds of 9 December** at `f1bfc867d`, `with-flows`, Sonnet 5.5. Their rows are ledger lines 321, 325, 329, 333, 337 and 341, and their blind Opus verdicts lines 393, 397, 401, 405, 409 and 413.
+
+| Task | Rule-breaks | Blind fit | Cut-off text | Lopsided tables |
+|---|---|---|---|---|
+| `page-from-prd` | 0, 0 | 1.00, 0.94 | 2, 4 | 1, 1 |
+| `session-review-queue` | 0, 0 | 0.88, 0.90 | 7, 7 | 1, 1 |
+| `students-roster` | 0, 0 | 0.75, 0.79 | 23, 10 | 1, 1 |
+
+**Behavior: two builds of 18 December** at `243c7155f`, the same arm and model, one a task. They are not in the ledger. The checks here, run on both kept builds against that day's design system, give the pilot's own results.
+
+| Task | Passed | What failed |
+|---|---|---|
+| `lesson-reorder-implicit` | 8 of 9 | `focus-recovered-after-remove`; the two cancel checks did not apply |
+| `ai-chat-log-implicit` | 4 of 11 | `focus-in-message-box`, `announced-once-not-per-word`, `pauses-when-scrolled-up`, both `jump` checks, `escape-closes`, `focus-returns-to-opener` |
+
+### How to compare fairly
+
+- **Never score the old builds again.** Don't run `rescore`, `rejudge` or `judge-import` on `f1bfc867d` or any commit from before the renames. Props and import paths have changed names since, so today's checker reads correct old code as broken: the six page builds above, clean on their own day, would show 2 to 11 rule-breaks each. Each side keeps the score its own day's checker gave it.
+- **Check that the judge still judges alike.** In the same sitting, give the same judges the six old page builds: `judge-pack --commit f1bfc867d` packs that whole round, and its key says which folders are the six. Compare their verdicts with the recorded ones by hand, and don't import them. Old import paths show which side is old, so this is only partly blind.
+- **`scenarios_sha` differs between the two sides, and that is allowed here.** The page briefs, the judge prompt and the build prompt are unchanged. The hash moved because two tasks joined and paths in seeded files changed.
+- **Use these words, fixed before the run.** *No worse*: the new mean fit is within 0.05 of the old mean on each page task. *Better*: every new build beats every old build on that measure and task. *Anything else*: too few builds to tell.
+- **Expect ties.** Rule-breaks were already zero and `page-from-prd` fit was 0.97, so "better" can show only in `students-roster` fit, cut-off text, lopsided tables and the chat.
+- **Report `students-roster` in halves**, the list and the Add a student form, since a Flow now covers the list.
+- **Name new rules apart.** `ds/use-plus-twin` and `ds/no-hand-made-behavior` did not exist on 9 December, so they can only count against the new side.
+- **Say what it is**: two dates, with many changes between them. It cannot show that any one change caused a difference.
+
+### A board for every build
+
+Every build gets one board on the canvas *DS usage eval: rounds, builds and findings* (`d014b79e-06da-40b5-8a5d-f70c339d1e20`), under a heading for this round. This prints what each board says:
+
+```bash
+node -e '
+const rows = require("fs").readFileSync("docs/evals/ds-usage-ledger.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l));
+const last = new Map();
+for (const r of rows.filter((r) => r.harness_commit === process.argv[1])) last.set(r.output, { ...last.get(r.output), ...r });
+for (const r of last.values()) {
+  const found = (kind) => (r.render_findings ?? []).filter((f) => f.kind === kind).length;
+  const b = r.behavior;
+  console.log([`${r.task} ${r.run}`, `rule-breaks ${r.escapes}`, `fit ${r.fit_score?.score}`, `cut-off text ${found("clipped-text")}`, `lopsided tables ${found("lopsided-columns")}`,
+    b ? `keys and focus ${b.passed}/${b.passed + b.failed}; failed: ${Object.keys(b.checks).filter((id) => b.checks[id].result === "fail").join(", ") || "none"}` : "", r.render_error ?? "", r.screenshot].filter(Boolean).join(" | "));
+}' "$C"
+```
+
+1. Open the build's `screenshot.png` and look at it before writing anything. A blank page has scored well before.
+2. Upload it to the canvas and set it on the board. A behavior build also gets `behavior.png`, the page photographed while its keys were being pressed.
+3. Under it, put the line the command printed for that build, and one sentence on what the page shows.
+
+Then land the round in one pull request: the new ledger rows, and a dated section in this file with the results.
 
 ## Run it on Gemini
 
@@ -216,6 +347,8 @@ What blinding does not hide: code style can give the engine away; what a build u
 - **Paths**: the ledger is public, so no row names the local account. `output` (where the build was kept) and `screenshot` are relative to the outputs root, `~/Documents/Claude/Projects/PLUS/evals/ds-usage/` (`run-id` and `run-id/screenshot.png`); `rescore`, `rerender` and `rejudge` resolve them against it, and still read an older row that recorded the absolute path. Neither is ever written absolute: a path outside the root is recorded relative to the row's own kept folder, or as `<path>`. In `read_set`, home-directory paths (`/Users/`, `/home/`, `~`, a Windows drive or share, a `-Users-…` project folder) are replaced by `<path>`, as error fields are cleaned; temp-folder paths (`/private/var/folders`, `/var/folders`, `/tmp`) name no account and stay. `node scripts/eval-ds-usage.mjs public-paths` rewrites any row that still carries one and changes nothing else; a test fails on a committed row with a home-directory path in any field, or with an absolute `output` or `screenshot`.
 - **`render_findings`**: the render step's findings (§ Scoring, item 7), one object a finding with its `kind` (`clipped-text`, `lopsided-columns` or `blank-page`); an empty array is a build that rendered with nothing clipped. `render_error` is why the step could not run. **`page_errors`** is the page's uncaught errors while it loaded, an empty array when it threw none, null when no page opened. All three are null on a row measured with no browser; a row from before a field existed lacks it. **`rendered_at`**, on a row `rerender` measured, is the checkout that rendered it, as `scored_at` is the one whose rules scored its escapes, warnings and fit.
 
+- **`behavior`**: on a task with keyboard and focus checks (§ Scoring, item 8), each check's `result` and what it `saw`, with how many `passed`, `failed`, were `not_applicable` or were `errors`. `behavior_error` is why the step could not run. A row for any other task has neither. `summary` prints them per task as passed of applicable, by check, and `rerender` presses the keys again.
+- **`built_with`**: the PLUS components a build renders (`plus`) and the ui-sdk parts it imports (`ui_sdk`), by name. A row from before the field lacks it.
 - **Tokens**: the raw `input_tokens`, `output_tokens`, `cache_read_tokens` and `cache_creation_tokens`, and `total_input_tokens`, their input sum. Fresh input is a few dozen tokens a run because nearly all of it is cached, so the total is the one that measures cost.
 - **`read_set`**: from the run's own stream, `files` lists what the agent opened with Read, relative to its copy and in first-read order, its own task folder left out; `lookups` lists its Grep, Glob and Bash calls, and each `plus-ds` tool call by tool name with its input (`ds_find {"query":"card"}`). It shows which harness files and lookups agents actually use. A Gemini call to a lookup tool is recorded the same way under whatever name the CLI gave it (Gemini CLI 0.72.0 names it `mcp_plus-ds_ds_find`), and an MCP tool the runner does not know is recorded under its raw name, so a renamed tool shows up instead of vanishing.
 - **`expected_sha`**: a hash of the task's answer key (`expected.json`), which `scenarios_sha` leaves out; null where the task has none. `rescore` leaves a row's recorded fit alone unless this hash matches the key in the checkout, so a row scored against an older key keeps the fit it recorded. Rows from before the field, the 2026-12-05 round's included, keep their recorded fit; no hash is backfilled onto them, since none can say which key they were scored against. The hash freezes only `fit` and `fit_score`: escapes, warnings, the layout formula and `reach` are still re-scored against today's rules and answer key.
@@ -238,7 +371,7 @@ Compare arms within one model, one `harness_commit`, one `judge_sha`, one `scena
 ## Do flows raise fit?
 
 - **with-flows** is `lookup` with the coded Flows left in its copy: their source (`design-system/src/flows/`), their agent views, their entries in the lookup index and the pointers at them in `AGENTS.md`, the staged-build overview and the coded-build reference. Every arm but `templates-flows` has all of that taken out (`stripFlowSource` and `stripFlowViews`; `code-all` keeps the source), so `lookup` and `with-flows` differ in one thing: whether a flow can be found. `current` against `with-flows` adds the lookup to that difference.
-- **Held-out briefs only.** A scenario a flow implements names it as `flow` in its `expected.json`; the key loader fails on a name that is not a flow, and a run with `with-flows` or `templates-flows` (`FLOW_ARMS`, which keep the Flows) stops before any agent starts when a chosen task names one (`refuseCoveredTasks`). No scenario names one today.
+- **Held-out briefs only.** A scenario a flow implements names it as `flow` in its `expected.json`; the key loader fails on a name that is not a flow, and a run with `with-flows` or `templates-flows` (`FLOW_SOURCE_ARMS`, which keep the Flows) stops before any agent starts when a chosen task names one (`refuseNotHeldOut`). No scenario names one today: a Flow covers only half of `students-roster` (§ Tasks).
 - **Read it from `summary`**: fit and reach per arm, with escapes beside them. `compare` stays the lookup's keep rule and judges `lookup` unless `--arms` says otherwise.
 
 ```bash

@@ -11,6 +11,8 @@ describe('parseTime', () => {
         ['02:30 PM', '02:30 PM'],
         ['2:30pm', '02:30 PM'],
         ['2:30 p', '02:30 PM'],
+        ['02 : 30 PM', '02:30 PM'],
+        ['02 : 30', '02:30 AM'],
         ['14:30', '02:30 PM'],
         ['1430', '02:30 PM'],
         ['930', '09:30 AM'],
@@ -23,7 +25,7 @@ describe('parseTime', () => {
         expect(parseTime(text)).toBe(expected);
     });
 
-    it.each(['0199', '13pm', '24:00', 'abc', '', '9:5'])('refuses %s', (text) => {
+    it.each(['0199', '13pm', '24:00', 'abc', '', '9:5', '9 : 5', '9 30', ':30'])('refuses %s', (text) => {
         expect(parseTime(text)).toBeNull();
     });
 });
