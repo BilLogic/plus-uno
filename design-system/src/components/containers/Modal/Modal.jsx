@@ -67,6 +67,7 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
     const [step, setStep] = useState(null);
     const asked = useRef(null);
     const answered = useRef(null);
+    const cameFrom = useRef(null);
     const answer = useCallback((isAllowed) => {
         if (!asked.current) return;
         answered.current = { step: asked.current, isAllowed };
@@ -88,15 +89,22 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
         if (!last) return;
         // A person who went to a Flag meanwhile stays there.
         const at = document.activeElement;
-        if (at === document.body || panelRef.current?.contains(at)) last.step.returnFocus?.focus?.();
+        if (at === document.body || panelRef.current?.contains(at)) {
+            // The control it was about, else where the person was. Never the page, which what opens next would give focus back to.
+            const panel = panelRef.current;
+            [last.step.returnFocus, cameFrom.current, panel?.querySelector('.plus-dialog-close-btn'), panel]
+                .find((el) => { el?.focus?.(); return el && document.activeElement === el; });
+        }
         last.step.onAnswer(last.isAllowed);
     }, [step, panelRef]);
 
     useEffect(() => {
         if (!canHost) return undefined;
         const withdraw = hostModalStep((next) => {
+            const wasAsking = Boolean(asked.current);
             answer(false);
             asked.current = next;
+            if (!wasAsking) cameFrom.current = panelRef.current?.contains(document.activeElement) ? document.activeElement : null;
             setStep({ ...next, onAnswer: answer });
             return () => { if (asked.current === next) answer(false); };
         });
@@ -109,7 +117,7 @@ const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion }) =>
             setStep(null);
             left?.onAnswer(false);
         };
-    }, [canHost, answer]);
+    }, [canHost, answer, panelRef]);
 
     return [step, answer];
 };

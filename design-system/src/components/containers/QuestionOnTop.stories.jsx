@@ -58,7 +58,7 @@ const Screen = () => {
             <Modal open={is('Modal')} onOpenChange={change('Modal')} width="4-col" title="Edit session" className="question-modal">
                 <Popup trigger={<Button>Details</Button>} placement="bottom" label="Session 14" rootClose={false} className="question-inner" open={is('popup in the Modal')}>{tall}</Popup>
             </Modal>
-            <Modal inline open={is('Modal in place')} onOpenChange={change('Modal in place')} width="4-col" title="Edit session" className="question-modal-in-place">Notes</Modal>
+            <Modal inline open={is('Modal in place')} onOpenChange={change('Modal in place')} width="4-col" title="Edit session" className="question-modal-in-place"><Button>Details</Button></Modal>
             <PanelOverlay open={is('Panel')} onOpenChange={change('Panel')} label="Session 12" width="100%"><PanelContainer><PanelBody><Button>Open</Button></PanelBody></PanelContainer></PanelOverlay>
             <FlagGroup>
                 {is('Flag') && (
@@ -109,10 +109,10 @@ const shows = (name, label) => waitFor(() => expect(Boolean(surfaceOf(name)), `$
 
 let answers;
 const asking = new Set();
-const ask = async (label) => {
+const ask = async (label, confirm = 'Removes Ben Carter from PLUS') => {
     const abort = new AbortController();
     asking.add(abort);
-    askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS' }, abort.signal).then((isAllowed) => answers.push(isAllowed));
+    askPerson({ label: 'Ben Carter', action: 'press', confirm }, abort.signal).then((isAllowed) => answers.push(isAllowed));
     await shows('question', label);
 };
 const open = async (names, label) => {
@@ -187,6 +187,30 @@ export const WaitsForAStepInAModal = waits(['Modal'], 'Escape');
 export const WaitsForAStepInAModalInPlace = waits(['Modal in place'], 'Escape', [...OPENED_BY_CODE, 'Modal']);
 export const WaitsWhileEnterAnswers = waits(['Modal'], 'Enter', ['Spotlight', 'pinned popup']);
 
+/** What waited gives focus back to where the person was in the Modal, or to the Modal. */
+export const FocusGoesBackToTheModal = story(async () => {
+    for (const modal of ['Modal', 'Modal in place']) {
+        for (const isOnDetails of [true, false]) {
+            await row(`${modal}, then question, then Spotlight, ${isOnDetails ? 'from Details' : 'from nowhere'}`, async (label) => {
+                await open([modal], label);
+                const details = within(surfaceOf(modal)).getByRole('button', { name: 'Details' });
+                if (isOnDetails) details.focus();
+                else document.activeElement.blur();
+                await ask(label);
+                set('Spotlight', true);
+                await answerWith('Escape', label);
+                await shows('Spotlight', label);
+                await settled();
+                await pressKey('Escape');
+                await waitFor(() => expect(surfaceOf('Spotlight'), `${label}: it closes`).toBeUndefined());
+                await settled();
+                if (isOnDetails) expect(document.activeElement, `${label}: focus is back on Details`).toBe(details);
+                else expect(surfaceOf(modal).contains(document.activeElement), `${label}: focus is in the Modal`).toBe(true);
+            });
+        }
+    }
+});
+
 /** Open before the question: one on the page stays under it; one over the Modal that asks goes, and comes back. */
 const wasOpen = (inside, names) => story(async () => {
     for (const name of names) {
@@ -260,18 +284,18 @@ export const AnActionInAPopupRuns = {
 };
 
 const MenuInAModal = () => {
-    const [isFlagged, setFlagged] = useState(false);
-    useEffect(() => { set = (name, next) => setFlagged(Boolean(name && next)); }, []);
+    const [is, setIs] = useState({});
+    useEffect(() => { set = (name, next) => setIs((now) => (name ? { ...now, [name]: next } : {})); }, []);
     return (
         <>
             <Modal open width="4-col" title="Edit session" className="question-modal">
                 <DropdownMenu trigger={<Button>Menu</Button>}>
                     <ButtonItem>Copy link</ButtonItem>
-                    <ButtonItem>Edit session</ButtonItem>
+                    {!is.short && <ButtonItem>Edit session</ButtonItem>}
                     <ButtonItem onClick={() => { ran += 1; }} data-agent-confirm="Removes Ben Carter from PLUS">Remove tutor</ButtonItem>
                 </DropdownMenu>
             </Modal>
-            <FlagGroup>{isFlagged && <Flag title="Notes saved" autohide={false}>Saved a moment ago.</Flag>}</FlagGroup>
+            <FlagGroup>{is.Flag && <Flag title="Notes saved" autohide={false}>Saved a moment ago.</Flag>}</FlagGroup>
         </>
     );
 };
@@ -295,6 +319,19 @@ export const AMenuComesBackAsItWas = {
         await waitFor(() => expect(document.activeElement, 'focus is back on the item').toBe(item('Edit session')));
         await pressKey('ArrowDown');
         await waitFor(() => expect(document.activeElement, 'the arrow keys work').toBe(item('Remove tutor')));
+
+        // On the menu itself, when the item has gone meanwhile.
+        item('Edit session').focus();
+        await ask('menu', 'Sends 2 reminders');
+        set('short', true);
+        await answerWith('Escape', 'menu');
+        await shows('menu', 'menu');
+        await settled();
+        expect(document.activeElement, 'focus is on the menu').toBe(surfaceOf('menu'));
+        await pressKey('ArrowDown');
+        await waitFor(() => expect(document.activeElement, 'the arrow keys work').toBe(item('Copy link')));
+        set('short', false);
+        await waitFor(() => item('Edit session'));
 
         // Unless the person went to a Flag.
         await ask('menu');
