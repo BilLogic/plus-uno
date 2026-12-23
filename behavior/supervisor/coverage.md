@@ -48,7 +48,7 @@ Every Flow went through kind 1, both ways (`tests/walks.mjs`). "Also" is what el
 | Screen | Kinds | Result |
 |---|---|---|
 | Home / Overview (supervisor) | 1, 2, 4, 5, 9, 10 | 05, 12, 26 |
-| Admin / Sessions / Overview | 1 to 10 | 02, 03, 06, 12, 13, 15, 20, 22 |
+| Admin / Sessions / Overview | 1 to 4, 6 to 10 | 02, 03, 06, 12, 13, 15, 20, 22 |
 | Admin / Coaching / Overview | 1, 2, 3, 7, 8 | 12, 13, 24 |
 | Admin / Tutors / Overview | 1 to 6, 8, 10 | 01, 04, 05, 08, 10, 11, 12, 15, 19, 23 |
 | Admin / Tutors / Detail | 1 to 10 | 01, 07, 09, 10, 12, 18, 25 |
@@ -67,9 +67,9 @@ Every Flow went through kind 1, both ways (`tests/walks.mjs`). "Also" is what el
 
 | Part | Kinds | Result |
 |---|---|---|
-| Approvals table | 1 to 10 | 02, 03, 06, 12, 13, 15, 20, 22 |
+| Approvals table | 1 to 4, 6 to 10 | 02, 03, 06, 12, 13, 15, 20, 22 |
 | Flags table | 1, 2, 3, 7, 8 | 12, 13 |
-| Attendance strip | 1 | held up: it has nothing to press |
+| Attendance strip | 1, 2, 3 | held up: one Tab stop with a name; its Tooltip shows on focus and Escape closes it |
 | To do section (Supervisor) | 1, 2, 4, 5, 9, 10 | 05, 12, 26 |
 
 ## What held up

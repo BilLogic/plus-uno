@@ -24,6 +24,6 @@ test('"Profile saved" stays with the tutor it is about', async () => {
     await p.settle(300);
     await toBen(p);
     const said = await p.getByText('Preferred name is now “Ben.”').count();
-    expect(!said, 'Ben Carter’s record says his profile was saved; it was Amelia’s');
+    expect(!said, 'Ben Carter’s record says the profile was saved; it was Amelia’s');
 });
 await run();

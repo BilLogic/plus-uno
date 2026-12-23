@@ -259,7 +259,7 @@ node behavior/supervisor/run-all.mjs 03
 - **Steps:** Type into a TextField that listens with `onChange`, with no gap between keys.
 - **Should:** Every letter arrives, as it does in the same TextField with `onValueChange` and in ui-sdk's own Input.
 - **Instead:** About a third of the letters are lost.
-- **How often:** {25}. At 10 ms apart, about 1 try in 4. None at 15 ms or more, even with the computer slowed 4 to 6 times. People don't type that fast; a tool that types for someone can.
+- **How often:** 10 of 10 with no gap between keys, 9 of 10 at 5 ms. At 10 ms apart, about 1 try in 4. None at 15 ms or more, even with the computer slowed 4 to 6 times. People don't type that fast; a tool that types for someone can.
 - **Cause:** `components/forms-and-inputs/TextField/TextField.jsx:134`: `setMissing(false)` runs on every key, so the field can be drawn again with the old value before `onChange` arrives.
 
 ### 26. Two buttons with one name
@@ -290,7 +290,14 @@ What these Parts and Screens build themselves that a PLUS component or ui-sdk al
 
 ## Console errors and ui-sdk warnings
 
-{console}
+Seen across the whole run: every script ten times, and every Flow both ways. No crash and no other error. Warnings are only printed in a development build, which the bench is.
+
+| Message | Where | What it means |
+|---|---|---|
+| React: "Encountered two children with the same key… ben-carter" | Tutors, after adding a second Ben Carter | 04 |
+| ui-sdk: `DynamicTable`: "two "row" parts share the key "ben-carter"" | the same | 04 |
+| ui-sdk: "The listbox has no accessible name" | The Scope and Status pickers in Coaching, and View in Tutors | The open list has no name, though its button does. `flows/admin/coaching/FlagsTable.jsx:276` and `TutorsPage.jsx:629` onwards don't pass `label` to `PopupSelect`; `ApprovalsTable.jsx:933` does. Not an entry of its own: unnamed controls are already in hand in #4094 |
+| React: "Each child in a list should have a unique "key" prop" | Add tutors at 375, on Multiple tutors | A list drawn by `AddTutorsModal.jsx` has no keys. Nothing visible breaks |
 
 ## Left out, because it's settled
 
