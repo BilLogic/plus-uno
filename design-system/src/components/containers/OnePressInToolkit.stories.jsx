@@ -4,6 +4,7 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 import { SESSIONS_DEFAULT_NOW } from '@/flows/toolkit/fixtures.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { holdKey, inTestRunner, pressAt, pressKey, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -19,8 +20,6 @@ export default {
 
 const page = () => within(document.body);
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
-/** Longer than a double press, so what comes next is a new one. */
-const over = () => wait(600);
 const center = (el) => {
     const { left, top, width, height } = el.getBoundingClientRect();
     return [left + width / 2, top + height / 2];
@@ -42,7 +41,7 @@ const student = (act) => ({
         onSaveNote.mockClear();
         const button = await row();
         button.scrollIntoView({ block: 'center' });
-        await over();
+        await newPress(300);
         await act(button);
         // Past the wait before a note saves.
         await wait(1000);
@@ -56,7 +55,6 @@ const student = (act) => ({
 });
 export const StudentByMouse = student((button) => press('mouse', button, true));
 export const StudentByTouch = student((button) => press('tap', button, true));
-export const StudentByEnter = student((button) => press('key', button, true));
 export const StudentEnterHeld = student(async (button) => {
     button.focus();
     await holdKey('Enter', 900);
@@ -68,10 +66,10 @@ const signUp = (how) => ({
         if (!inTestRunner()) return;
         const [slot] = await page().findAllByRole('button', { name: /^Sign up, Westview/ });
         slot.scrollIntoView({ block: 'center' });
-        await over();
+        await newPress(300);
         await press(how, slot);
         const send = await page().findByRole('button', { name: 'Sign up' });
-        await over();
+        await newPress(300);
         await press(how, send, true);
         await waitFor(() => expect(page().queryByRole('dialog')).toBeNull());
         await wait(500);

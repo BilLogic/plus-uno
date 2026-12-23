@@ -36,6 +36,15 @@ const pointInFrame = async (context, x, y) => {
   return { x: box.x + x * scale, y: box.y + y * scale };
 };
 
+// Real fingers: `touch(type, ...points)` names the ones that are down after it.
+const withTouch = async (context, run) => {
+  const session = await context.page.context().newCDPSession(context.page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await run((type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints }));
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await session.detach();
+};
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [react()],
@@ -255,6 +264,42 @@ export default defineConfig({
                 } else {
                   await mouse.move(-1, -1);
                 }
+              },
+              pressThenDragAt: async (context, how, gap, x, y, toX, toY) => {
+                const { mouse } = context.page;
+                const from = await pointInFrame(context, x, y);
+                const to = await pointInFrame(context, toX, toY);
+                const pause = () => new Promise((resolve) => { setTimeout(resolve, gap); });
+                if (how === 'mouse') {
+                  await mouse.click(from.x, from.y);
+                  await pause();
+                  await mouse.down();
+                  await mouse.move(to.x, to.y, { steps: 5 });
+                  await mouse.up();
+                  await mouse.move(-1, -1);
+                  return;
+                }
+                await withTouch(context, async (touch) => {
+                  await touch('touchStart', from);
+                  await touch('touchEnd');
+                  await pause();
+                  await touch('touchStart', from);
+                  for (let i = 1; i <= 5; i += 1) await touch('touchMove', { x: from.x + (to.x - from.x) * i / 5, y: from.y + (to.y - from.y) * i / 5 });
+                  await touch('touchEnd');
+                });
+              },
+              twoFingers: async (context, x, y, otherX, otherY) => {
+                const one = { ...await pointInFrame(context, x, y), id: 1 };
+                const two = { ...await pointInFrame(context, otherX, otherY), id: 2 };
+                await withTouch(context, async (touch) => {
+                  await touch('touchStart', one);
+                  await touch('touchEnd');
+                  await new Promise((resolve) => { setTimeout(resolve, 100); });
+                  await touch('touchStart', one);
+                  await touch('touchStart', one, two);
+                  await touch('touchEnd', one);
+                  await touch('touchEnd');
+                });
               },
               // Holds a key down, repeating as a keyboard does.
               holdKey: async (context, key, ms) => {

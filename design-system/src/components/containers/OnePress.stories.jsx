@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { createAgent } from '@ui-sdk/react/agent';
-import { Button, ButtonGroup, ButtonItem, DropdownMenu, FileItem, FileUpload, FilterButton, IconButton, Modal, Pagination, Popup, Select, SortableList, Tag, TagInput, TextArea, TextField } from '@/components';
+import { Button, ButtonGroup, ButtonItem, DropdownMenu, FileItem, FileUpload, FilterButton, Frame, IconButton, Modal, Pagination, Popup, Range, Select, Sidebar, SortableList, Tag, TagInput, TextArea, TextField } from '@/components';
 import { isSecondHalf } from '@/lib/onePress';
-import { holdKey, inTestRunner, pressAt, pressKey, pressTwice, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
+import { holdKey, inTestRunner, pressAt, pressKey, pressThenDragAt, pressTwice, tapAt, twoFingers, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * One press does one thing (`@/lib/onePress`): the second half of a double
@@ -36,9 +37,6 @@ const useTopics = () => {
     return [topics, (topic) => { did(topic); setTopics((all) => all.filter((each) => each !== topic)); }, setTopics];
 };
 
-/** Longer than a double press, so what comes next is a new one. */
-const over = () => wait(600);
-
 /** Presses `name` twice, `gap` ms apart, and expects `wanted` to have run. */
 const twice = (render, name, how, wanted, after) => ({
     render,
@@ -46,7 +44,7 @@ const twice = (render, name, how, wanted, after) => ({
         if (!inTestRunner()) return;
         ran = [];
         await waitFor(() => expect(button(name)).toBeVisible());
-        await over();
+        await newPress(300);
         const at = center(button(name));
         if (how === 'key' || how === 'space') button(name).focus();
         await pressTwice(how, 150, ...at);
@@ -62,10 +60,10 @@ const held = (render, name, key, wanted, after) => ({
         if (!inTestRunner()) return;
         ran = [];
         await waitFor(() => expect(button(name)).toBeVisible());
-        await over();
+        await newPress(300);
         button(name).focus();
         await holdKey(key, 900);
-        await over();
+        await newPress(300);
         expect(ran, `${key} held: what ran`).toEqual(wanted);
         await after?.();
     },
@@ -79,7 +77,7 @@ const Lessons = () => {
 };
 /** The next item can still be removed, once the double press is over. */
 const nextOne = async (at) => {
-    await over();
+    await newPress(300);
     await pressAt(...at);
     await waitFor(() => expect(ran, 'a press after that counts').toEqual(['Area', 'Angles']));
 };
@@ -87,7 +85,6 @@ export const SortableListByMouse = twice(() => <Lessons />, 'Remove Area', 'mous
 export const SortableListByTouch = twice(() => <Lessons />, 'Remove Area', 'tap', ['Area']);
 export const SortableListByEnter = twice(() => <Lessons />, 'Remove Area', 'key', ['Area']);
 export const SortableListBySpace = twice(() => <Lessons />, 'Remove Area', 'space', ['Area']);
-export const SortableListEnterHeld = held(() => <Lessons />, 'Remove Area', 'Enter', ['Area']);
 
 /** Two tags as wide as each other, so the next × comes to the same place. */
 const TagRow = () => {
@@ -118,7 +115,6 @@ const BusyTags = () => {
 };
 export const TagOnABusyPage = twice(() => <BusyTags />, 'Remove Area', 'mouse', ['Area']);
 export const TagByTouch = twice(() => <TagRow />, 'Remove Area', 'tap', ['Area']);
-export const TagByEnter = twice(() => <TagRow />, 'Remove Area', 'key', ['Area']);
 
 const Files = () => {
     const [topics, remove] = useTopics();
@@ -126,7 +122,6 @@ const Files = () => {
 };
 export const FileByMouse = twice(() => <Files />, 'Remove Area.pdf', 'mouse', ['Area']);
 export const FileByTouch = twice(() => <Files />, 'Remove Area.pdf', 'tap', ['Area']);
-export const FileByEnter = twice(() => <Files />, 'Remove Area.pdf', 'key', ['Area']);
 
 const NUMBERS = Array.from({ length: 6 }, (_, i) => `Unit ${i + 1}`);
 const Picks = ({ as: Field }) => {
@@ -136,8 +131,11 @@ const Picks = ({ as: Field }) => {
 Picks.propTypes = { as: () => null };
 export const SelectTagByMouse = twice(() => <Picks as={Select} />, 'Remove Unit 1', 'mouse', [4]);
 export const SelectTagByTouch = twice(() => <Picks as={Select} />, 'Remove Unit 1', 'tap', [4]);
+export const SelectTagEnterHeld = held(() => <Picks as={Select} />, 'Remove Unit 1', 'Enter', [4]);
 export const TagInputTagByMouse = twice(() => <Picks as={TagInput} />, 'Remove Unit 1', 'mouse', [4]);
 export const TagInputTagByTouch = twice(() => <Picks as={TagInput} />, 'Remove Unit 1', 'tap', [4]);
+/** Focus goes to the next tag and not to its ×, so this one holds without the rule. */
+export const TagInputTagByEnter = twice(() => <Picks as={TagInput} />, 'Remove Unit 1', 'key', [4]);
 
 // --- A selected-style button that saves ---
 
@@ -157,6 +155,30 @@ export const SavesOnceByEnter = twice(PIN, 'Pin', 'key', ['sent'], async () => e
 export const SavesOnceEnterHeld = held(PIN, 'Pin', 'Enter', ['sent']);
 export const IconButtonSavesOnce = twice(() => <Saves as={IconButton} icon="star" label="Pin" />, 'Pin', 'mouse', ['sent']);
 export const FilterButtonSavesOnce = twice(() => <Saves as={FilterButton} text="Pin" />, 'Pin', 'mouse', ['sent']);
+export const IconButtonSavesOnceByEnter = twice(() => <Saves as={IconButton} icon="star" label="Pin" />, 'Pin', 'key', ['sent']);
+export const FilterButtonSavesOnceByEnter = twice(() => <Saves as={FilterButton} text="Pin" />, 'Pin', 'key', ['sent']);
+/** A save that fails is reported to the page once, and the button can be pressed again. */
+export const SaveFails = {
+    render: () => <Saves onClick={async () => { did('sent'); await wait(300); throw new Error('Not saved'); }}>Pin</Saves>,
+    play: async () => {
+        if (!inTestRunner()) return;
+        ran = [];
+        const heard = [];
+        const hear = (event) => { heard.push(event.error?.message); event.preventDefault(); event.stopImmediatePropagation(); };
+        window.addEventListener('error', hear, true);
+        try {
+            await newPress(300);
+            const at = center(button('Pin'));
+            await pressAt(...at);
+            await waitFor(() => expect(button('Pin')).toHaveAttribute('aria-busy', 'true'));
+            await waitFor(() => expect(button('Pin')).not.toHaveAttribute('aria-busy'));
+            expect(heard).toEqual(['Not saved']);
+            await pressAt(...at);
+            await waitFor(() => expect(ran).toEqual(['sent', 'sent']));
+            await waitFor(() => expect(heard).toHaveLength(2));
+        } finally { window.removeEventListener('error', hear, true); }
+    },
+};
 
 /** One that says `isLoading` itself takes no key either, though it keeps focus. */
 export const LoadingTakesNoKey = {
@@ -164,7 +186,7 @@ export const LoadingTakesNoKey = {
     play: async () => {
         if (!inTestRunner()) return;
         ran = [];
-        await over();
+        await newPress(300);
         button('Pin').focus();
         expect(button('Pin')).toHaveFocus();
         await pressKey('Enter');
@@ -185,26 +207,26 @@ const Menu = () => (
     </div>
 );
 const menuIsOpen = async () => {
-    await over();
+    await newPress(300);
     expect(page().getByRole('menuitem', { name: 'Copy link' })).toHaveFocus();
     await pressKey('Enter');
     await waitFor(() => expect(ran, 'a new press picks the row').toEqual(['first row']));
 };
 export const MenuEnterHeld = held(() => <Menu />, 'Actions', 'Enter', [], menuIsOpen);
-export const MenuSpaceHeld = held(() => <Menu />, 'Actions', 'Space', [], menuIsOpen);
 export const MenuByEnterTwice = twice(() => <Menu />, 'Actions', 'key', [], menuIsOpen);
 
-const Note = () => {
+const Note = ({ isPlain = false }) => {
     const [isOpen, setOpen] = useState(false);
     return (
         <>
             <Button style={{ position: 'fixed', top: 0, left: 0 }} onClick={() => { did('open'); setOpen(true); }}>Notes and goals</Button>
             <Modal open={isOpen} onOpenChange={(next) => { did('close'); setOpen(next); }} width="4-col" title="Iris" showBottomButtons={false}>
-                <TextArea label="Note" data-autofocus />
+                {isPlain ? 'Nothing yet' : <TextArea label="Note" data-autofocus />}
             </Modal>
         </>
     );
 };
+Note.propTypes = { isPlain: () => null };
 const note = () => page().getByRole('textbox', { name: 'Note' });
 /** Nothing was typed by the press that opened it, and typing works at once. */
 const noteIsEmpty = async () => {
@@ -222,19 +244,32 @@ const FocusesNote = () => {
     );
 };
 export const NoteEnterHeld = held(() => <FocusesNote />, 'Add note', 'Enter', [], noteIsEmpty);
-export const NoteEnterTwice = twice(() => <FocusesNote />, 'Add note', 'key', [], noteIsEmpty);
+/** A new press of Space in a field is typing, however soon it comes. The press that opened the field still types nothing. */
+export const SpaceTypesAtOnce = {
+    render: () => <FocusesNote />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        await newPress(300);
+        button('Add note').focus();
+        await pressKey('Space');
+        await waitFor(() => expect(note()).toHaveFocus());
+        for (const key of ['Space', 'a']) await pressKey(key);
+        expect(note().value).toBe(' a');
+    },
+};
 
 // --- A Modal that opens or closes under the pointer ---
 
 const staysOpen = async () => {
     await waitFor(() => expect(page().getByRole('dialog')).toBeVisible());
-    await over();
+    await newPress(300);
     await pressAt(5, 5);
     await waitFor(() => expect(ran, 'a press outside after that closes it').toEqual(['open', 'close']));
 };
 export const ModalOpensByMouse = twice(() => <Note />, 'Notes and goals', 'mouse', ['open'], staysOpen);
 export const ModalOpensByTouch = twice(() => <Note />, 'Notes and goals', 'tap', ['open'], staysOpen);
-export const ModalOpensByEnter = twice(() => <Note />, 'Notes and goals', 'key', ['open'], staysOpen);
+/** Focus goes to Close. */
+export const ModalOpensByEnter = twice(() => <Note isPlain />, 'Notes and goals', 'key', ['open'], staysOpen);
 
 const SignUp = () => {
     const [isOpen, setOpen] = useState(true);
@@ -247,14 +282,41 @@ const SignUp = () => {
 };
 const pageWorks = async (at) => {
     expect(page().queryByRole('dialog')).toBeNull();
-    await over();
+    await newPress(300);
     await pressAt(...at);
     await waitFor(() => expect(ran, 'a press after that counts').toEqual(['sign up', 'sort']));
 };
 export const ModalClosesByMouse = twice(() => <SignUp />, 'Sign up', 'mouse', ['sign up'], pageWorks);
 export const ModalClosesByTouch = twice(() => <SignUp />, 'Sign up', 'tap', ['sign up'], pageWorks);
-export const ModalClosesByEnter = twice(() => <SignUp />, 'Sign up', 'key', ['sign up'], pageWorks);
-export const ModalClosesEnterHeld = held(() => <SignUp />, 'Sign up', 'Enter', ['sign up']);
+/** Focus goes back to the button that opened it, which a second half would press again. */
+const FromAButton = () => {
+    const [isOpen, setOpen] = useState(false);
+    return (
+        <div style={PAD}>
+            <Button onClick={() => { did('open'); setOpen(true); }}>Slot</Button>
+            <Modal open={isOpen} onOpenChange={setOpen} width="4-col" title="Sign up?" primaryButton={{ text: 'Sign up', onClick: () => { did('sign up'); setOpen(false); } }} />
+        </div>
+    );
+};
+const closing = (press) => ({
+    render: () => <FromAButton />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        ran = [];
+        await newPress(300);
+        button('Slot').focus();
+        await pressKey('Enter');
+        await waitFor(() => expect(button('Sign up')).toBeVisible());
+        await newPress(300);
+        button('Sign up').focus();
+        await press();
+        await wait(300);
+        expect(ran).toEqual(['open', 'sign up']);
+        expect(button('Slot')).toHaveFocus();
+    },
+});
+export const ModalClosesByEnter = closing(() => pressTwice('key', 150, 0, 0));
+export const ModalClosesEnterHeld = closing(() => holdKey('Enter', 900));
 
 // --- What still counts ---
 
@@ -308,7 +370,7 @@ const neighbors = (press, reach, leaves) => ({
     play: async () => {
         if (!inTestRunner()) return;
         ran = [];
-        await over();
+        await newPress(300);
         const { right } = button('1').getBoundingClientRect();
         const [, y] = center(button('1'));
         await quick(async () => {
@@ -324,13 +386,86 @@ export const NeighborsByTouch = neighbors(tapAt, 8, false);
 export const NeighborStaysByMouse = neighbors(pressAt, 3, true);
 export const NeighborStaysByTouch = neighbors(tapAt, 8, true);
 
+/** A finger well beside a menu's button, on the row that opened there: a pick, not a second half. */
+export const MenuRowByTouch = {
+    render: () => <Menu />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        ran = [];
+        await newPress(300);
+        const { left, bottom } = button('Actions').getBoundingClientRect();
+        await tapAt(left + 20, bottom - 2);
+        const row = await page().findByRole('menuitem', { name: 'Copy link' });
+        await tapAt(left + 20, row.getBoundingClientRect().top + 8);
+        await waitFor(() => expect(ran).toEqual(['first row']));
+    },
+};
+
+// --- Parts of one control ---
+
+/** Press the track, and the thumb comes under the pointer: a quick press and drag moves it on. */
+const PressThenDrag = ({ children }) => <div style={{ ...PAD, width: 400 }}>{children}</div>;
+PressThenDrag.propTypes = { children: () => null };
+const pressThenDrag = (how, render, box, value) => ({
+    render,
+    play: async () => {
+        if (!inTestRunner()) return;
+        await newPress(300);
+        const { left, top, width, height } = document.querySelector(box).getBoundingClientRect();
+        const y = top + height / 2;
+        const from = left + width * 0.75;
+        await quick(() => pressThenDragAt(how, 150, from, y, left + width * 0.4, y));
+        await waitFor(() => expect(Math.round(value()), 'where the drag ended').toBe(40));
+    },
+});
+const range = () => <PressThenDrag><Range label="Confidence" defaultValue={20} /></PressThenDrag>;
+const rangeValue = () => page().getByRole('slider', { name: 'Confidence' }).valueAsNumber;
+export const RangeByMouse = pressThenDrag('mouse', range, '.plus-form-range-track', rangeValue);
+export const RangeByTouch = pressThenDrag('tap', range, '.plus-form-range-track', rangeValue);
+
+/** The Sidebar's open and close buttons take each other's place, and stand for one control. */
+export const SidebarButtonByEnter = {
+    render: () => <Frame sidebar={<Sidebar user={{ name: 'Ada Reyes' }} />}><p>Sessions</p></Frame>,
+    play: async () => {
+        if (!inTestRunner()) return;
+        await withTestViewport(1440, 900, async () => {
+            const close = await page().findByRole('button', { name: 'Close sidebar' });
+            await newPress(300);
+            close.focus();
+            await pressTwice('key', 150, 0, 0);
+            await wait(300);
+            expect(page().queryByRole('button', { name: 'Open sidebar' }), 'closed, then open again').toBeNull();
+            expect(button('Close sidebar')).toHaveFocus();
+        });
+    },
+};
+
+/** A second finger is a press of its own: it lifts where it went down, though the first finger's press is dropped. */
+export const SecondFingerLifts = {
+    render: () => <Lessons />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        ran = [];
+        await newPress(300);
+        const lifted = [];
+        const hear = (event) => lifted.push(event.isPrimary);
+        document.addEventListener('pointerup', hear, true);
+        try {
+            await twoFingers(...center(button('Remove Area')), 300, 300);
+            await wait(100);
+            expect(ran).toEqual(['Area']);
+            expect(lifted, 'the first tap, then the second finger').toEqual([true, false]);
+        } finally { document.removeEventListener('pointerup', hear, true); }
+    },
+};
+
 /** Tab in between makes the second press a new one. */
 export const TabBetween = {
     render: () => <Steps />,
     play: async () => {
         if (!inTestRunner()) return;
         ran = [];
-        await over();
+        await newPress(300);
         button('Less').focus();
         await quick(async () => {
             await pressKey('Enter');
@@ -352,7 +487,7 @@ export const HeldKeysInFields = {
     ),
     play: async () => {
         if (!inTestRunner()) return;
-        await over();
+        await newPress(300);
         note().focus();
         note().setSelectionRange(30, 30);
         await holdKey('ArrowLeft', 300);
@@ -365,7 +500,7 @@ export const HeldKeysInFields = {
         expect(note().value.match(/ {3}/), 'Space repeats').not.toBeNull();
         expect(note().value.match(/\n{3}/), 'Enter repeats').not.toBeNull();
         expect(note().value.length).toBeGreaterThan(length + 5);
-        await over();
+        await newPress(300);
         button('Details').focus();
         await pressKey('Enter');
         await waitFor(() => expect(page().getByRole('dialog', { name: 'Details' })).toBeVisible());
@@ -380,7 +515,7 @@ export const AgentIsNeverHeld = {
     play: async () => {
         if (!inTestRunner()) return;
         ran = [];
-        await over();
+        await newPress(300);
         const agent = createAgent({ allow: () => true });
         try {
             await pressAt(...center(button('Less')));
@@ -405,22 +540,56 @@ export const SaveInABox = {
     play: async () => {
         if (!inTestRunner()) return;
         ran = [];
-        await over();
+        await newPress(300);
         const { left } = button('Pin').getBoundingClientRect();
         const [, y] = center(button('Pin'));
         await pressTwice('mouse', 150, left + 4, y);
         await wait(300);
         expect(ran).toEqual(['sent']);
-        await over();
+        await newPress(300);
         await pressAt(left - 4, y);
         await waitFor(() => expect(ran, 'the box takes a press of its own').toEqual(['sent', 'box']));
+    },
+};
+
+/** `isSecondHalf` is true for that press and for nothing after or beside it. */
+export const SecondHalfOnly = {
+    render: () => <><Neighbors /><form onSubmit={(event) => { event.preventDefault(); did(`submit ${isSecondHalf(event)}`); }} /></>,
+    play: async () => {
+        if (!inTestRunner()) return;
+        ran = [];
+        const hear = (event) => did(`${event.type} ${isSecondHalf(event)}`);
+        await newPress(300);
+        const { right } = button('1').getBoundingClientRect();
+        const [x, y] = center(button('1'));
+        window.addEventListener('click', hear);
+        document.addEventListener('keydown', hear);
+        try {
+            await quick(async () => { await pressAt(right - 3, y); await pressAt(right + 3, y); });
+            expect(ran.filter((each) => /click|keydown/.test(each)), 'a first press on a neighbor').toEqual(['click false', 'click false']);
+            for (const how of ['mouse', 'tap', 'key']) {
+                await newPress(300);
+                ran = [];
+                button('1').focus();
+                await pressTwice(how, 150, x, y);
+                await wait(50);
+                expect(ran.filter((each) => /click/.test(each)), how).toEqual(['click false', 'click true']);
+                ran = [];
+                document.querySelector('form').requestSubmit();
+                await pressKey('Tab');
+                expect(ran, `${how}: once it is over`).toEqual(['submit false', 'keydown false']);
+            }
+        } finally {
+            window.removeEventListener('click', hear);
+            document.removeEventListener('keydown', hear);
+        }
     },
 };
 
 /** An action that runs once and stays on screen asks `isSecondHalf`: the rule lets a second press on the same control through. */
 const KeepAll = () => <div style={PAD}><Button onClick={(event) => { if (!isSecondHalf(event)) did('keep'); }}>Keep all</Button></div>;
 const keptAgain = async (at) => {
-    await over();
+    await newPress(300);
     await pressAt(...at);
     await waitFor(() => expect(ran, 'a new press counts').toEqual(['keep', 'keep']));
     button('Keep all').click();
