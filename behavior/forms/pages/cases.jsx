@@ -4,12 +4,30 @@ import {
     InlineEditableTextfield, OneTimeCode, PopupSelect, RadioGroup, Range, Rating, RichTextEditor, SearchField, SegmentedControl, Select,
     Switch, TagInput, TextArea, TextField, TimePicker, TreeSelect,
 } from '@/components';
+import { Combobox, ComboboxChip, ComboboxChipRemove, ComboboxChips, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList, ComboboxValue } from '@ui-sdk/react/combobox';
+import { ColorPicker as SdkColorPicker, ColorPickerArea, ColorPickerAreaThumb } from '@ui-sdk/react/color-picker';
 import { SUBJECTS, TREE } from './components.jsx';
 
 const later = (ms, value) => new Promise((resolve) => { setTimeout(() => resolve(value), ms); });
 const many = (n) => Array.from({ length: n }, (_, i) => ({ value: `s${i}`, label: `Student ${i}` }));
 
 export const cases = {
+    // ui-sdk alone, with nothing of PLUS's: the smallest page for failures 13 and 27.
+    sdkChips: ({ on }) => (
+        <Combobox multiple defaultValue={['one', 'two', 'three']} onValueChange={(v) => on('change')(v)}>
+            <ComboboxLabel>Numbers</ComboboxLabel>
+            <ComboboxChips>
+                <ComboboxValue>{(state) => state.value.map((v) => <ComboboxChip key={v} value={v}>{v}<ComboboxChipRemove aria-label={`Remove ${v}`}>x</ComboboxChipRemove></ComboboxChip>)}</ComboboxValue>
+                <ComboboxInput />
+            </ComboboxChips>
+            <ComboboxContent><ComboboxList>{['one', 'two', 'three', 'four'].map((v) => <ComboboxItem key={v} value={v}>{v}</ComboboxItem>)}</ComboboxList></ComboboxContent>
+        </Combobox>
+    ),
+    sdkColor: ({ on }) => {
+        const [shown, setShown] = useState(true);
+        window.hide = () => setShown(false);
+        return <SdkColorPicker aria-label="Color" defaultValue="#0055cc" onValueChange={(v) => on('change')(v)}>{shown && <ColorPickerArea style={{ position: 'relative', width: 200, height: 200, background: 'gray' }}><ColorPickerAreaThumb /></ColorPickerArea>}</SdkColorPicker>;
+    },
     // A save that takes `ms`; `fail=1` makes the first one fail.
     slowInline: ({ on, params }) => {
         const [value, setValue] = useState('Ada Moss');

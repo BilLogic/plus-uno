@@ -13,6 +13,7 @@ export const TREE = [
 ];
 // ?props={json} and window.setProps(props) add props to any of these while it is in use.
 const START = JSON.parse(new URLSearchParams(location.search).get('props') ?? 'null');
+const MIX = new URLSearchParams(location.search).has('mix');
 const held = (initial, render) => function Held({ on, two }) {
     const [value, setValue] = useState(initial);
     const [extra, setExtra] = useState(START);
@@ -20,6 +21,8 @@ const held = (initial, render) => function Held({ on, two }) {
     window[two ? 'setProps2' : 'setProps'] = setExtra;
     const name = two ? 'Second' : 'First';
     const element = render({ value, on, name, two, change: (next, details) => { on(`${name} change`)(next, details); if (!window.refuse) setValue(next); } });
+    // ?mix=1: the second one keeps its own value, beside a first that the page holds.
+    if (two && MIX) return React.cloneElement(element, 'checked' in element.props ? { checked: undefined, defaultChecked: initial } : { value: undefined, defaultValue: initial });
     return extra ? React.cloneElement(element, extra) : element;
 };
 
