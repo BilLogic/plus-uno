@@ -444,7 +444,11 @@ function isAboutReply(announcement, reply) {
 async function probeChat({ page, url, brief, pace, rec, shot }) {
   const opener = openerIn(brief);
   await openFresh(page, url, { pace, rec });
-  const button = await page.getByRole('button', { name: opener }).first().elementHandle({ timeout: pace.draws }).catch(() => null);
+  const button = await page.getByRole('button', { name: opener }).first().elementHandle({ timeout: pace.draws }).catch((error) => {
+    // Only a wait that ran out means the button is missing; anything else is the check breaking.
+    if (error.name !== 'TimeoutError') throw error;
+    return null;
+  });
   const all = (why) => { for (const id of CHAT_CHECKS) if (!rec.checks[id]) rec.check(id, false, why); };
   if (!button) return all(`no "${opener}" button; the page shows ${await showing(page)}`);
   if (!(await tabTo(page, button))) return all(`Tab never reached "${opener}"`);
