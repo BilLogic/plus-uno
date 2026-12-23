@@ -12087,6 +12087,7 @@
   .plus-frame__surface:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(var(--focus-ring-width) * -1);
+    border-radius: 0;
   }
   .plus-frame__surface .plus-container-page {
     padding: 0;

@@ -100,7 +100,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Rest | `--ds-background-input` fill with a `--ds-border-input` border. |
 | Hovered | The border takes `--ds-border-focused`. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the box. On a button inside, the ring hugs the button. |
+| Focused | A 2px ring in `--ds-border-focused`, 2px off the box. |
 | Invalid | The border takes `--ds-border-danger`, and a danger icon sits before the angle. |
 | Valid | With `isValid`, the border takes `--ds-border-success`. |
 | Read-only | The box takes `--ds-background-neutral`, at full contrast with no hover. The angle is not drawn and a press opens no list. |

@@ -125,7 +125,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Rest | `--ds-background-input` fill with a `--ds-border-input` border. |
 | Hovered | The border takes `--ds-border-focused`. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the box. On a button inside, the ring hugs the button. |
+| Focused | A 2px ring in `--ds-border-focused`, 2px off the box. |
 | Invalid | The border takes `--ds-border-danger`, a danger icon sits first in the trailing icons (before the clear button and the calendar icon), and the input sets `aria-invalid`. A read-only field keeps the danger border but draws no icon. |
 | Valid | With `isValid`, the border takes `--ds-border-success`. |
 | Read-only | The box takes `--ds-background-neutral`, at full contrast with no hover. The clear button and calendar icon are not drawn and a press opens no calendar (nor does a read-only filter trigger). The date can be read, selected and copied. |

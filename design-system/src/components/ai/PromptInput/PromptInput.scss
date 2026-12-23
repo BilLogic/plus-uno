@@ -79,7 +79,8 @@
     }
 
     // Send's fill is the ring's own color, so the field shows between them, inside the button:
-    // through its clear border, then for the rest of the gap.
+    // through its clear border, then for the rest of the gap. The outline lines repeat the rule
+    // above because `check:focus-ring` reads each ring rule on its own.
     .plus-btn--primary:focus-visible {
         outline: var(--focus-ring-width) solid var(--ds-border-focused);
         outline-offset: 0;
