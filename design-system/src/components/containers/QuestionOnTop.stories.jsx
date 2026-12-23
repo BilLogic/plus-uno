@@ -76,7 +76,11 @@ const centerOf = (el) => {
     const { left, top, width, height } = el.getBoundingClientRect();
     return [left + width / 2, top + height / 2];
 };
-/** What is drawn on top at a point. An inert surface or a Tooltip is drawn but never hit, so both count for the length of the read. */
+/**
+ * What is drawn on top at a point. An inert surface or a Tooltip is drawn but never hit, so both count for the length
+ * of the read. Never call it in `waitFor`: that checks again on every change to the page, and this makes some, so a
+ * check that fails would run for ever and hang the tab.
+ */
 const drawnAt = (point) => {
     const inert = [...document.querySelectorAll('[inert]')];
     const style = document.createElement('style');
@@ -126,7 +130,8 @@ const expectInCharge = async (label, others = []) => {
         const point = centerOf(part);
         for (const name of others) expect(covers(surfaceOf(name), point), `${label}: ${name} is at ${part.textContent} too`).toBe(true);
         // One that gives way to the question may still be fading out.
-        await waitFor(() => expect(drawnAt(point), `${label}: on top at ${part.textContent}`).toBe('question'));
+        for (let i = 0; i < 60 && drawnAt(point) !== 'question'; i += 1) await frames(1);
+        expect(drawnAt(point), `${label}: on top at ${part.textContent}`).toBe('question');
     }
     expect(document.activeElement, `${label}: focus stays`).toBe(button("Don't allow"));
     await pressKey('Tab');
