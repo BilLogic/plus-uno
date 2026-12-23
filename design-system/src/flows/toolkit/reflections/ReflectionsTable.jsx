@@ -120,6 +120,7 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
         >
             <DynamicTable
                 label="Reflections, owed first"
+                isEndFrozen
                 head={HEAD}
                 rows={shown.map((row) => tableRow(row, onOpen))}
                 defaultSortKey="status"

@@ -36,7 +36,7 @@ export default {
     title: 'Screens/Toolkit/Reflections/Overview',
     component: ReflectionsPage,
     tags: ['!dev', '!autodocs'],
-    parameters: { layout: 'fullscreen', fullPage: true },
+    parameters: { layout: 'fullscreen', fullPage: true, redline: { phone: true } },
     args: { state: 'owed', onOpen: fn(), onWriteReflection: fn(), onInbox: fn(), onViewChange: fn() },
     render: (args) => (
         <div style={{ blockSize: '100vh' }}>
@@ -322,14 +322,17 @@ export const Owed = {
     },
 };
 
-/** On a phone, nothing scrolls sideways and the card's Write reflection is in view. */
+/** On a phone, nothing scrolls sideways, and the card's Write reflection and each row's button are in view. */
 export const TestFitsPhone = {
     name: 'Test: fits a phone',
     tags: TEST,
     args: Owed.args,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expectFitsPhone(canvasElement, () => [canvas.getByTestId('due-banner-write-button')]);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByTestId('due-banner-write-button'),
+            ...canvas.getAllByRole('button', { name: /^(Write|View) the reflection for/ }).slice(0, 3),
+        ]);
     },
 };
 

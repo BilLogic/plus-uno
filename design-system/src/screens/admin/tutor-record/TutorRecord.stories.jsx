@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
 import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from '@/flows/admin/tutors/fixtures.js';
 
@@ -56,6 +58,22 @@ export const Record = {
         await expect(canvas.getByText('13 of 16')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
         await expect(canvas.getByText('ben.carter@example.edu')).toBeInTheDocument();
+    },
+};
+
+/** On a phone, the summary card and the profile stack, so no fact is cut. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    args: Record.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: 'Edit' })]);
+        if (!window.__vitest_browser__) return;
+        await withTestViewport(320, 812, async () => {
+            const summary = canvas.getByText('Attended this term').closest('.plus-container-card');
+            await waitFor(() => expect(summary.scrollWidth, 'the summary card shows its numbers whole').toBeLessThanOrEqual(summary.clientWidth + 1));
+        });
     },
 };
 
