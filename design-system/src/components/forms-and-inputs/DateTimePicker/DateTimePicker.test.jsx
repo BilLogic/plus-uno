@@ -35,6 +35,30 @@ describe('DateTimePicker, in a form', () => {
     });
 });
 
+describe('DateTimePicker, the hints', () => {
+    it('takes a date typed the way its hint shows, and shows it the same way', async () => {
+        const user = userEvent.setup();
+        render(<DateTimePicker label="Session start" />);
+        const date = screen.getByRole('combobox', { name: /Date/ });
+        const typed = date.placeholder.replace('MM', '10').replace('DD', '21').replace('YYYY', '2026').replace('YY', '26');
+        await user.type(date, `${typed}{Enter}`);
+        expect(date).not.toHaveAttribute('aria-invalid', 'true');
+        expect(date).toHaveValue(typed);
+    });
+
+    it('takes a time typed the way its hint shows, spaces included', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        render(<DateTimePicker label="Session start" onValueChange={onValueChange} />);
+        const time = screen.getByRole('combobox', { name: /Time/ });
+        const typed = time.placeholder.replace('__', '10').replace('__', '45');
+        await user.type(time, `${typed}{Enter}`);
+        expect(time).not.toHaveAttribute('aria-invalid', 'true');
+        expect(time).toHaveValue('10:45 AM');
+        expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ time: '10:45 AM' }));
+    });
+});
+
 describe('DateTimePicker, prop names', () => {
     it('passes disabled and invalid to both halves', () => {
         const { rerender } = render(<DateTimePicker label="Start" disabled />);

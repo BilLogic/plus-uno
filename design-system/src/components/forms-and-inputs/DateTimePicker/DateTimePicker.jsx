@@ -68,7 +68,7 @@ required = false,
 isLabelHidden = false,
 showSectionLabels = true,
 showDate = true,
-datePlaceholder = 'MM/DD/YY',
+datePlaceholder = 'MM/DD/YYYY',
 timePlaceholder = '__ : __',
 dateValue,
 timeValue,
@@ -288,7 +288,7 @@ DateTimePicker.propTypes = {
     /** Shows the Date and Time labels above each input. Defaults to `true`. */
     showSectionLabels: PropTypes.bool,
     showDate: PropTypes.bool,
-    /** Hint text shown while the date input is empty. Defaults to `MM/DD/YY`. */
+    /** Hint text shown while the date input is empty. Defaults to `MM/DD/YYYY`, the way the input reads and shows a date. */
     datePlaceholder: PropTypes.string,
     /** Hint text shown while the time input is empty. Defaults to `__ : __`. */
     timePlaceholder: PropTypes.string,

@@ -82,6 +82,18 @@
     overflow-wrap: anywhere;
 }
 
+// A long label keeps the minimum a Table's first column has, padding included;
+// a shorter one keeps its own width, so columns that fit do not scroll. It sits
+// inside the cell because `calc-size` has no effect on a table cell. A browser
+// without `calc-size` gives every label the minimum.
+.plus-choice-grid-row-text {
+    --_choice-grid-row-text-min: calc(var(--table-fill-cell-min-width) - 2 * var(--pad-x-md));
+
+    display: block;
+    min-width: var(--_choice-grid-row-text-min);
+    min-width: #{'calc-size(max-content, min(size, var(--_choice-grid-row-text-min)))'};
+}
+
 // Grid cells
 .plus-choice-grid-cell {
     padding: var(--pad-y-md) var(--pad-x-md);

@@ -158,7 +158,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `isLabelHidden` | bool | `false` | — |
 | `showSectionLabels` | bool | `true` | Show or hide the Date/Time section labels above each input |
 | `showDate` | bool | `true` | — |
-| `datePlaceholder` | string | `'MM/DD/YY'` | Placeholder text for the date input |
+| `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |
 | `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
 | `dateValue` | string | — | — |
 | `timeValue` | string | — | — |

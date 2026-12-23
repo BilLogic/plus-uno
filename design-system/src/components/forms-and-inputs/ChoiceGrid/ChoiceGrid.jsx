@@ -136,7 +136,7 @@ const ChoiceGrid = ({
 
                         const rowLabelCell = (
                             <td id={rowLabelId} className="plus-choice-grid-row-label">
-                                {row.label}
+                                <span className="plus-choice-grid-row-text">{row.label}</span>
                             </td>
                         );
 
