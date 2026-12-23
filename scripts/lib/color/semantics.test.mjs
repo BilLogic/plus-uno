@@ -50,6 +50,13 @@ test('surface-container tokens are retired and dark raised equals dark surface',
   assert.equal(hex('A', 'elevation.surface.raised', 'dark'), '#191919');
 });
 
+test('a disabled fill is the neutral fill in every mode, so it is never the brightest', () => {
+  for (const key of ['A', 'B']) {
+    assert.deepEqual(refs(key, 'color.background.disabled'), refs(key, 'color.background.neutral'), `Plan ${key}`);
+    assert.deepEqual(refs(key, 'color.background.disabled'), ['neutralAlpha.200', 'darkNeutralAlpha.200', 'neutralAlpha.200', 'darkNeutralAlpha.200'], `Plan ${key}`);
+  }
+});
+
 test("Atlassian's neutrals and hues resolve onto PLUS steps", () => {
   assert.deepEqual(refs('A', 'color.text'), ['neutral.1000', 'darkNeutral.1000', 'neutral.1100', 'darkNeutral.1100']);
   assert.deepEqual(refs('A', 'elevation.surface.sunken'), ['neutral.100', 'darkNeutral.0', 'neutral.0', 'darkNeutral.0']);

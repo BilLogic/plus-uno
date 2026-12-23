@@ -6271,7 +6271,7 @@
       "SHAPE_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Backgrounds of elements in a disabled state",
+     "description": "Backgrounds of elements in a disabled state PLUS: In dark, the same fill as neutral, so a control you can't use is never the brightest. Atlassian uses 16%, twice its neutral; in light the two already match. Increased contrast follows.",
      "values": {
       "Light": {
        "alias": "color / primitives",
@@ -6279,7 +6279,7 @@
       },
       "Dark": {
        "alias": "color / primitives",
-       "name": "darkNeutralAlpha/700"
+       "name": "darkNeutralAlpha/200"
       },
       "Light IC": {
        "alias": "color / primitives",
@@ -6287,7 +6287,7 @@
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "darkNeutralAlpha/700"
+       "name": "darkNeutralAlpha/200"
       }
      }
     },
