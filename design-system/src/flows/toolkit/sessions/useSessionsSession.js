@@ -4,7 +4,7 @@ import { useFlagQueue } from '@/components';
 
 import { SUPERVISOR, TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from '../fixtures.js';
 import { actionLabel } from './SessionsTable.jsx';
-import { isLate } from './callOff.js';
+import { isDecided, isLate } from './callOff.js';
 import {
     dateLabel as labelOf, dateOf, mondayOf, toDate, weekLabel as bandOf, weekdayOf, weekdaysOf,
 } from './slotDates.js';
@@ -65,8 +65,11 @@ export const withTaken = (mine, taken) => {
     }));
 };
 
+/** Whether two moments, each a string or a Date, are the same. */
+const sameMoment = (a, b) => Number(toDate(a)) === Number(toDate(b));
+
 /** Whether two decisions on a call-off are the same one. */
-const sameDecision = (a, b) => a.outcome === b?.outcome && Number(toDate(a.at)) === Number(toDate(b.at));
+const sameDecision = (a, b) => a.outcome === b?.outcome && sameMoment(a.at, b.at);
 
 /** The row nearest after `row` in `rows` that has an action, else the nearest before it; null when there is none. */
 const neighborOf = (rows, row) => {
@@ -93,7 +96,8 @@ const neighborOf = (rows, row) => {
  *   tutor took first leaves Open to you and All sessions, with a warning Flag.
  *   Returns the Flag's id and the row now in the taken one's place.
  * - `undo(flagId)`: gives that Flag's fill-in back and takes its Flag away. A
- *   call-off on it goes too, with its Flag, so taking it again starts fresh.
+ *   call-off on it goes too, with its Flag, and `onWithdrawCallOff` hears it
+ *   unless it was decided, so taking it again starts fresh.
  * - `dismiss(flagId)`: the Flag's ×, or its countdown ending; a take stays.
  * - `signUp(row, { from })`: signs the tutor up for a weekly slot, unless it
  *   filled meanwhile (`full`, or `alreadyFull`). Signed up, the slot leaves Open to you,
@@ -103,7 +107,8 @@ const neighborOf = (rows, row) => {
  *   `onSlotFilled` hears it instead. Returns the result, `signedUp` with the
  *   Flag's id, or `filled`.
  * - `markFull(row, { from })`: a slot found full leaves Open to you and reads
- *   "Weekly · Full" in All sessions. Returns the row now in its place.
+ *   "Weekly · Full" in All sessions. Returns the row now in its place, or
+ *   null when a refreshed list had already dropped it from Open to you.
  *
  * - `callOff(row, { mode, reason, at })`: sends a call-off (or a swap, by
  *   `mode`) for one of the tutor's sessions at `at`, the page's "now". Under
@@ -123,7 +128,9 @@ const neighborOf = (rows, row) => {
  * read on every render, so a decision the host records after mount shows at
  * once), with those sent this visit added and those withdrawn this visit
  * taken out. Where the host holds a call-off sent this visit, the host's
- * record wins, and a decision the host records on a withdrawn one shows.
+ * record wins. Withdrawing hides that one record: a decision the host then
+ * records on it shows, and so does a new call-off. A record on a take that was
+ * undone stays hidden, decided or not.
  *
  * `week` is the tutor's weekly sessions as they stand now: their own
  * (`TUTOR_WEEKLY` unless another is given) and every slot they signed up for
@@ -136,7 +143,7 @@ export const useSessionsSession = (data, {
     // The rows taken and signed up for, as they were when pressed: a refreshed list may no longer hold them.
     const [takenRows, setTakenRows] = useState([]);
     // This visit's call-offs, kept apart from the host's so its later records still show: sent, by session id, and
-    // withdrawn, each with the decision it had then, or null.
+    // withdrawn, the record taken back (`undone` when its take was undone).
     const [sent, setSent] = useState({});
     const [withdrawn, setWithdrawn] = useState({});
     // The Flag each call-off sent this visit left, by session id, so Withdraw or Undo takes it away.
@@ -180,17 +187,24 @@ export const useSessionsSession = (data, {
         ...data.earlier,
         rows: data.earlier.rows.map((row) => (reflected.includes(row.id) ? { ...row, reflection: 'reflected' } : row)),
     };
-    const callOffs = Object.fromEntries(Object.entries({ ...sent, ...heldCallOffs })
-        .filter(([id, { decision }]) => !(id in withdrawn) || (decision && !sameDecision(decision, withdrawn[id]))));
+    const isWithdrawn = (id, record) => {
+        const was = withdrawn[id];
+        return Boolean(was) && sameMoment(record.sentAt, was.sentAt) && (was.undone || !record.decision || sameDecision(record.decision, was.decision));
+    };
+    // A host may clear a call-off to null.
+    const callOffs = {
+        ...sent,
+        ...Object.fromEntries(Object.entries(heldCallOffs).filter(([id, record]) => record && !isWithdrawn(id, record))),
+    };
     const add = (setList, id) => setList((list) => (list.includes(id) ? list : [...list, id]));
     const addRow = (setRows, row) => setRows((rows) => (rows.some((r) => r.id === row.id) ? rows : [...rows, row]));
 
     // A call-off taken back, with the Flag it left.
-    const forgetCallOff = (id) => {
+    const forgetCallOff = (id, { undone = false } = {}) => {
         const flagId = callOffFlags.current[id];
         delete callOffFlags.current[id];
         setSent((all) => Object.fromEntries(Object.entries(all).filter(([other]) => other !== id)));
-        setWithdrawn((was) => ({ ...was, [id]: callOffs[id]?.decision ?? null }));
+        if (callOffs[id]) setWithdrawn((was) => ({ ...was, [id]: { ...callOffs[id], undone } }));
         if (flagId) queue.dismiss(flagId);
     };
 
@@ -211,8 +225,14 @@ export const useSessionsSession = (data, {
     const undo = (flagId) => {
         const flag = flagById(flagId);
         if (!flag) return null;
-        setTakenRows((rows) => rows.filter((row) => row.id !== flag.session.id));
-        if (callOffs[flag.session.id]) forgetCallOff(flag.session.id);
+        const { id } = flag.session;
+        const record = callOffs[id];
+        setTakenRows((rows) => rows.filter((row) => row.id !== id));
+        if (record) {
+            forgetCallOff(id, { undone: true });
+            // A decided call-off can no longer be withdrawn.
+            if (!isDecided(record)) onWithdrawCallOff?.(takenFillIn(byId.get(id) ?? flag.session));
+        }
         queue.dismiss(flagId);
         onUndoTake?.(flag.session, { from: flag.from });
         return flag;

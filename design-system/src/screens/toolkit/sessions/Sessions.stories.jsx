@@ -5,6 +5,7 @@ import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '@/flows/toolkit/fixtures.js';
 import SessionsPage, { useSessionsSession } from '@/flows/toolkit/sessions/SessionsPage.jsx';
+import { sessionsOfSlot } from '@/flows/toolkit/sessions/useSessionsSession.js';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
 
 /**
@@ -1601,7 +1602,11 @@ const withMyRow = (id, change) => (data) => ({
     }))])),
 });
 
-const noModal = (canvasElement) => waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole(/^(alert)?dialog$/)).toBeNull());
+const noModal = (canvasElement) => waitFor(() => {
+    const body = within(canvasElement.ownerDocument.body);
+    expect(body.queryByRole('dialog')).toBeNull();
+    expect(body.queryByRole('alertdialog')).toBeNull();
+});
 const openToYouTitle = (canvasElement) => canvasElement.querySelector('[data-testid="sessions-open-title"]');
 
 /** Opens the call-off Modal on Monday's session, with a reason picked, ready to send. */
@@ -1762,7 +1767,7 @@ export const TestCalendarSyncStaysOpen = liveStory({
         await userEvent.click(await canvas.findByRole('button', { name: 'Calendar sync' }));
         const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
         host.refresh(withOpenRow(LINCOLN_FRI_20, () => null));
-        await waitFor(() => expect(canvasElement).toHaveTextContent(/Open to you.*6/));
+        await waitFor(() => expect(openToYouTitle(canvasElement)).toHaveTextContent(/^Open to you\s*6/));
         await waitFor(() => expect(dialog).toBeVisible());
     },
 });
@@ -1815,5 +1820,107 @@ export const TestDecisionAfterWithdraw = liveStory({
         await waitFor(() => expect(monday()).toHaveTextContent('Moved from 2:15 PM'));
         host.hold({ [OKAFOR_MON_23]: callOffAt('2026-11-23T05:00:00', 'unexcused', '2026-11-23T05:30:00') });
         await waitFor(() => expect(monday()).toHaveTextContent('Called off · Unexcused'));
+    },
+});
+
+/** The list already has the tutor on the slot while its Modal is open: it closes, no one is signed up twice, and focus is on the Open to you title. */
+export const TestSlotIsTheirsUnderTheModal = liveStory({
+    name: 'Test: the tutor is put on a slot while its Modal is open',
+    play: async ({ canvasElement, args, host }) => {
+        const signedUp = args.onSignUp.mock.calls.length;
+        await openWestviewSignUp(canvasElement);
+        host.refresh(withOpenRow(WESTVIEW_TUESDAYS, (row) => ({ ...row, kind: 'signed' })));
+        await noModal(canvasElement);
+        await waitFor(() => expect(openToYouTitle(canvasElement)).toHaveFocus());
+        await expect(args.onSignUp.mock.calls.length, 'no one is signed up again').toBe(signedUp);
+    },
+});
+
+/** The school moves one session of a slot the tutor just signed up for: the Calendar shows it once, still New, at its new time. */
+export const TestMovedSessionShowsOnce = liveStory({
+    name: 'Test: a new session the school moves shows once in the Calendar',
+    play: async ({ canvasElement, host }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openWestviewSignUp(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
+        const flag = await flagOf(canvas, SIGNED_UP);
+        const slot = SESSIONS_PAGE.open.open.find((row) => row.id === WESTVIEW_TUESDAYS);
+        const [first] = sessionsOfSlot(slot);
+        host.refresh((data) => ({
+            ...data,
+            mine: { ...data.mine, semester: [...data.mine.semester, { band: 'Moved', rows: [{ ...first, start: '10:00', time: '10:00 to 11:00' }] }] },
+        }));
+        await noModal(canvasElement);
+        await userEvent.click(within(flag).getByRole('button', { name: 'View in schedule' }));
+        const tuesday = within(await canvas.findByRole('group', { name: 'Calendar, Nov 30 to Dec 4' })).getByRole('list', { name: 'Tue, Dec 1' });
+        const blocks = await waitFor(() => {
+            const found = within(tuesday).getAllByRole('listitem').filter((item) => within(item).queryByText('Ms. Adeyemi'));
+            expect(found).toHaveLength(1);
+            return found;
+        });
+        await expect(blocks[0]).toHaveTextContent(/10:00–11:00 AM.*New/);
+        await waitFor(() => expect(within(blocks[0]).getByRole('button', { name: 'Westview K-8, Tue, Dec 1' })).toHaveFocus());
+    },
+});
+
+/** A withdrawn call-off is gone, and a new one sent somewhere else shows: an open call-off Modal closes and does not send a second. */
+export const TestNewCallOffAfterWithdraw = liveStory({
+    name: 'Test: a call-off sent elsewhere after a withdrawal shows',
+    args: { ...CALL_OFF_ARGS, callOffs: { [OKAFOR_MON_23]: callOffAt('2026-11-19T09:00:00') } },
+    play: async ({ canvasElement, args, host }) => {
+        const canvas = within(canvasElement);
+        const sent = args.onCallOff.mock.calls.length;
+        await pickFromMenu(canvasElement, 'Withdraw call-off');
+        await waitFor(() => expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Moved from 2:15 PM'));
+        host.hold({});
+        await readyToCallOffMonday(canvasElement);
+        host.hold({ [OKAFOR_MON_23]: callOffAt('2026-11-19T13:47:00') });
+        await noModal(canvasElement);
+        await canvas.findByRole('table', { name: 'Your sessions' });
+        await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Called off · Auto');
+        await expect(args.onCallOff.mock.calls.length, 'nothing is sent').toBe(sent);
+    },
+});
+
+/** Called off, then canceled by the school: the List and the Calendar both say the school canceled it. */
+export const TestCanceledWinsOverCalledOff = liveStory({
+    name: 'Test: a called-off session the school then cancels reads canceled',
+    args: { ...CALL_OFF_ARGS, callOffs: { [OKAFOR_MON_23]: callOffAt('2026-11-19T09:00:00') } },
+    play: async ({ canvasElement, host }) => {
+        const canvas = within(canvasElement);
+        const monday = () => rowFor(canvas, 'Your sessions', 'Mon, Nov 23');
+        await expect(monday()).toHaveTextContent('Called off · Auto');
+        host.refresh(withMyRow(OKAFOR_MON_23, (row) => ({ ...row, canceled: 'No need to call off. It does not count against you.' })));
+        await waitFor(() => expect(monday()).toHaveTextContent('Canceled by the school'));
+        await expect(monday()).not.toHaveTextContent('Called off');
+        await userEvent.type(canvas.getByRole('searchbox', { name: 'Search sessions' }), 'canceled by');
+        await waitFor(() => expect(bodyRows(canvas, 'Your sessions').map((row) => row.cells[0].textContent)).toContain('Mon, Nov 23'));
+        await userEvent.click(canvas.getByRole('radio', { name: 'Calendar' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Next week' }));
+        const day = (label) => within(calendarOf(canvas)).getByRole('list', { name: label });
+        await expect(day('All day, Mon, Nov 23')).toHaveTextContent('Canceled by the school');
+        await expect(day('Mon, Nov 23')).not.toHaveTextContent('Westview K-8');
+    },
+});
+
+/** A New tag's tip works by mouse: the tag sits over the block's own target. */
+export const TestNewTagTip = calendarStory({
+    name: 'Test: the New tag shows its tip on hover',
+    tags: [...TEST, 'measures-layout'],
+    args: { view: 'all', week: '2026-11-30' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('group', { name: /^Calendar, / });
+        await userEvent.click(within(calendarOf(canvas)).getByRole('button', { name: SIGN_UP_WESTVIEW }));
+        const dialog = await confirmNamed(canvasElement, 'Sign up for Tuesdays?');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
+        await noModal(canvasElement);
+        const tag = (await within(calendarOf(canvas)).findAllByText('New'))[0].closest('[tabindex="0"]');
+        tag.scrollIntoView({ block: 'center' });
+        const box = tag.getBoundingClientRect();
+        const under = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        await expect(tag.contains(under), 'the pointer meets the tag, not the block').toBe(true);
+        await userEvent.click(under);
+        await expect(args.onOpenSession).not.toHaveBeenCalled();
     },
 });

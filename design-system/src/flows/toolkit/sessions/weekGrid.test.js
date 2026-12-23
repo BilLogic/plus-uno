@@ -95,6 +95,25 @@ describe('weekOf', () => {
         expect(lists([{ ...taken, canceled: 'Closed.' }, { ...first, canceled: 'Closed.' }], {})).toEqual([]);
     });
 
+    it('draws a session the school moved once, where Mine has it', () => {
+        const { all } = SESSIONS_PAGE.open;
+        const fillIn = all.find((row) => row.kind === 'fill-in');
+        const slot = all.find((row) => row.kind === 'weekly');
+        const moved = { start: '10:00', time: '10:00 to 11:00' };
+        const taken = { ...takenFillIn(fillIn), ...moved };
+        const [session] = sessionsOfSlot(slot);
+        const first = { ...session, ...moved, day: '2026-12-03' };
+        const lists = (callOffs) => scheduleOf({
+            mine: { week: [{ band: '', rows: [taken, first] }] },
+            all: [{ ...fillIn, kind: 'took' }, { ...slot, kind: 'signed' }],
+            today: '2026-11-19',
+            callOffs,
+        }).blocks.filter((b) => [taken.day, session.day, first.day].includes(b.day)).map((b) => [b.day, b.start, b.row.time, b.kind]);
+        expect(lists({})).toEqual([[taken.day, 10, '10:00 to 11:00', 'mine'], [first.day, 10, '10:00 to 11:00', 'new']]);
+        const callOff = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T09:00:00' };
+        expect(lists({ [taken.id]: callOff, [first.id]: callOff }).map(([,,, kind]) => kind)).toEqual(['calledOff', 'calledOff']);
+    });
+
     it('notes Thanksgiving on both days it closes schools', () => {
         const next = weekOf(schedule, '2026-11-23', 'all');
         expect(next.days.map((d) => d.notes.map((n) => n.text))).toEqual([[], [], [], ['Thanksgiving'], ['Thanksgiving']]);

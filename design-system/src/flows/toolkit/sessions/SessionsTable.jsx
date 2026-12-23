@@ -218,7 +218,7 @@ const openRow = (row, handlers, from) => {
 /** The words a Mine row is found by: what it shows, its tag (or its call-off's) included. */
 const mineSearchText = (row, callOff) => [
     row.date, formatRowTime(row), row.school, row.period, row.students,
-    row.canceled ? 'Canceled by the school' : '', (callOff ?? row.tag)?.text,
+    row.canceled ? 'Canceled by the school' : (callOff ?? row.tag)?.text,
 ].join(' ');
 
 /**
@@ -238,12 +238,13 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
     const calledOff = callOffTag(row, callOff, supervisor);
     let status;
     let statusKey;
-    if (calledOff) {
-        status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
-        statusKey = calledOff.text;
-    } else if (canceled) {
+    if (canceled) {
+        // First, over a call-off too: the school's own cancellation needs none.
         status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
         statusKey = 'Canceled by the school';
+    } else if (calledOff) {
+        status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
+        statusKey = calledOff.text;
     } else if (row.tag) {
         // A tag with something more to say takes focus for its tip; a fill-in's Fill-in tag says it all.
         status = row.tag.tip

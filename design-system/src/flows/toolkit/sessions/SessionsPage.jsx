@@ -116,7 +116,8 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * lands on that Flag's Undo, and after a sign-up on its View in schedule;
  * after Undo, on the row's Take session again; after a fill-in was taken
  * first, a slot found full, or when the tutor closes a Flag, on the action of
- * the row now in its place; after View in schedule, on the first new session.
+ * the row now in its place, or, when a refresh had already dropped it, on the
+ * table's first action; after View in schedule, on the first new session.
  * Every chain ends on the Open to you title, outside the Flags, so focus
  * never rests on a Flag that is leaving or a row that is gone. Take session
  * and Sign up in the Calendar do what they do in the lists, and focus comes
@@ -257,7 +258,8 @@ const SessionsPageContent = ({
     const openSignUp = (row, { from = 'open' } = {}) => setSigning({ row, from, filled: false, open: true, opener: document.activeElement });
 
     // Not now, Close, Escape, or See other slots. Focus goes back to the row's Sign up once the page is live
-    // again; a slot found full has left Open to you by then, so focus goes to the row now in its place.
+    // again. A slot found full has left Open to you by then, so focus goes to the row now in its place, or to the
+    // table's first action when a refresh dropped the slot before it closed.
     const closeSignUp = () => {
         if (!signing?.open) return;
         if (slotFilled) {
@@ -305,7 +307,7 @@ const SessionsPageContent = ({
         focusAfterRender.current = () => {
             const schedule = byTestId(TABLE_OF.all);
             const first = [...(schedule?.querySelectorAll('[data-block-kind="new"]') ?? [])]
-                .find((block) => block.dataset.rowId === flag.session.id);
+                .find((block) => block.dataset.rowId.startsWith(flag.session.id));
             return focusFirst(first?.querySelector('button'), openTitle());
         };
     };

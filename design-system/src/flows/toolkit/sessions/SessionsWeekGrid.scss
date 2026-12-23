@@ -58,11 +58,6 @@
     .plus-week-block__time {
         text-decoration: line-through;
     }
-
-    // Over the block's own target, so its tip shows on hover and on a tap.
-    .plus-week-block__tag {
-        position: relative;
-    }
 }
 
 .plus-week-block__body {
@@ -83,6 +78,11 @@
 .plus-week-block__action,
 .plus-week-block__tag {
     margin-block-start: auto;
+}
+
+// A tag sits over the block's own target, so its tip shows on hover and on a tap.
+.plus-week-block__tag {
+    position: relative;
 }
 
 .plus-week-block__school,

@@ -1987,7 +1987,7 @@ describe('useSessionsSession, when the lists refresh', () => {
     const start = SESSIONS_PAGE.open;
     const fillIn = start.open.find((row) => row.kind === 'fill-in');
     const slot = start.open.find((row) => row.kind === 'weekly');
-    const open = (data = start, callOffs = {}) => renderHook((props) => useSessionsSession(props.data, { callOffs: props.callOffs }), { initialProps: { data, callOffs } });
+    const open = (data = start, callOffs = {}, handlers = {}) => renderHook((props) => useSessionsSession(props.data, { ...handlers, callOffs: props.callOffs }), { initialProps: { data, callOffs } });
     const withRow = (id, change) => ({ ...start, all: start.all.map((row) => (row.id === id ? { ...row, ...change } : row)) });
     const inAll = (hook, id) => hook.result.current.all.filter((row) => row.id === id);
 
@@ -2029,5 +2029,39 @@ describe('useSessionsSession, when the lists refresh', () => {
         act(() => { hook.result.current.undo(flagId); });
         act(() => { hook.result.current.take(fillIn); });
         expect(hook.result.current.callOffs).not.toHaveProperty(fillIn.id);
+    });
+    it('tells the host an undone take took its call-off back, once, and an old decision does not follow a retake', () => {
+        const onWithdrawCallOff = vi.fn();
+        const onUndoTake = vi.fn();
+        const hook = open(start, {}, { onWithdrawCallOff, onUndoTake });
+        const at = '2026-11-19T13:52:00';
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        act(() => { hook.result.current.callOff(takenFillIn(fillIn), { mode: 'calloff', reason: 'illness', at }); });
+        act(() => { hook.result.current.undo(flagId); });
+        expect(onWithdrawCallOff).toHaveBeenCalledTimes(1);
+        expect(onWithdrawCallOff).toHaveBeenCalledWith(expect.objectContaining({ id: fillIn.id, day: '2026-11-20' }));
+        expect(onUndoTake).toHaveBeenCalledTimes(1);
+        act(() => { hook.result.current.take(fillIn); });
+        const decision = { outcome: 'unexcused', at: '2026-11-19T14:00:00' };
+        hook.rerender({ data: start, callOffs: { [fillIn.id]: { mode: 'calloff', reason: 'illness', sentAt: at, decision } } });
+        expect(hook.result.current.callOffs).not.toHaveProperty(fillIn.id);
+        // Called off again, the decision on that one shows.
+        act(() => { hook.result.current.callOff(takenFillIn(fillIn), { mode: 'calloff', reason: 'illness', at }); });
+        expect(hook.result.current.callOffs[fillIn.id].decision).toEqual(decision);
+    });
+
+    it('says nothing of a call-off when an undone take had none', () => {
+        const onWithdrawCallOff = vi.fn();
+        const hook = open(start, {}, { onWithdrawCallOff });
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        act(() => { hook.result.current.undo(flagId); });
+        expect(onWithdrawCallOff).not.toHaveBeenCalled();
+    });
+
+    it('takes a call-off the host cleared to null as none', () => {
+        const hook = open(start, { [fillIn.id]: null });
+        expect(hook.result.current.callOffs).toEqual({});
     });
 });

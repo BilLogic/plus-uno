@@ -28,7 +28,7 @@ const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inlin
 const bare = { listStyle: 'none', margin: 0, padding: 0 };
 const columns = { display: 'grid', gridTemplateColumns: `${AXIS} repeat(5, minmax(0, 1fr))` };
 
-/** The id a block's tips hang on, from its day, start and school. */
+/** The id a block's tips hang on, from its session. */
 const idOf = (block) => `week-${block.key.replace(/[^a-z0-9]+/gi, '-')}`;
 
 /**
@@ -182,8 +182,9 @@ WeekNav.propTypes = {
  * for canceled days and closed schools, and hour lines that span the week's
  * sessions. Each session is a block placed by its day and hours, read as
  * drawn: past, today, the tutor's own, new, called off (quiet, with its
- * status), an open fill-in (dashed) and a weekly slot with a spot left (dashed). A line marks now on today, named for the time. Mine
- * shows the tutor's sessions; All sessions adds the fill-ins and weekly slots.
+ * status), an open fill-in (dashed) and a weekly slot with a spot left
+ * (dashed). A line marks now on today, named for the time. Mine shows the
+ * tutor's sessions; All sessions adds the fill-ins and weekly slots.
  */
 const SessionsWeekGrid = ({
     schedule, monday, view = 'mine', today, now, onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection,
