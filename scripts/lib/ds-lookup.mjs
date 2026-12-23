@@ -475,7 +475,7 @@ export function buildDsIndex(root) {
   }
   const patternFigma = new Map();
   for (const [key, entry] of Object.entries(registry.patterns ?? {})) {
-    const bare = key.replace(/^(?:Template|Pattern)\//, '').replace(/\s+(\w)/g, (_, c) => c.toUpperCase());
+    const bare = key.replace(/^(?:Container|Component|Pattern)\//, '').replace(/\s+(\w)/g, (_, c) => c.toUpperCase());
     // A set is named for its container; the pattern name it shipped under still answers until the old name is retired.
     for (const name of [bare, `Pattern${bare}`].filter((n) => facts.lookup(n).status === 'exists')) {
       figmaAliases.push({ alias: key, name });

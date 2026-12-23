@@ -12,8 +12,9 @@ import { ThemeProvider, ensure, themes } from "storybook/theming/emotion";
 import { Button, Dialog, DynamicTable, ProgressTracker, PromptStarters, Section } from "@/components";
 // A deep import on purpose: the Popup cases are docs staging, not part of a public barrel.
 import { FormInPopupCase } from "@/components/containers/Popup/PopupCases.jsx";
-import { AGENT_VIEW_MARKDOWN } from "./docs-tabs.jsx";
+import { AGENT_VIEW_MARKDOWN } from "./generated-props.jsx";
 import { DoDontPair, FigureScreen } from "./ds-docs-layout.jsx";
+import { RuleTag, VoiceTag } from "./rule-tag.jsx";
 
 export default {
   // A test harness, not a page: `!dev` keeps it out of the sidebar while the
@@ -54,9 +55,9 @@ export const DoDontCodeStaysInItsCard = {
   ),
   play: async ({ canvasElement }) => {
     const column = canvasElement.querySelector('[data-testid="column"]');
-    canvasElement.querySelectorAll("details").forEach((details) => {
-      details.open = true;
-    });
+    const folds = within(canvasElement).getAllByRole("button", { name: "Show code" });
+    await expect(folds, "one fold per card").toHaveLength(2);
+    for (const fold of folds) await userEvent.click(fold);
     // The highlighter loads after the first paint; wait for the code itself.
     await waitFor(() =>
       expect(canvasElement.querySelectorAll(".sb-ds-dodont-card__code pre")).toHaveLength(2),
@@ -78,6 +79,34 @@ export const DoDontCodeStaysInItsCard = {
       column.scrollWidth,
       "nothing pushes the column wide",
     ).toBeLessThanOrEqual(column.clientWidth + 1);
+  },
+};
+
+/** A tag on its own line in a section is as wide as its word, on every kind of section. */
+export const TagsKeepTheirOwnWidth = {
+  render: () => (
+    <div className="sbdocs">
+      {["sb-ds-doc-section", "sb-docs-section", "sb-docs-subsection"].map((section) => (
+        <div key={section} className={section}>
+          <h3>Keep the title to one line.</h3>
+          <RuleTag kind="review" />
+          <VoiceTag word="helpful" />
+          <p>The rule in full.</p>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const tags = canvasElement.querySelectorAll(".plus-tag");
+    await expect(tags).toHaveLength(6);
+    for (const tag of tags) {
+      const words = document.createRange();
+      words.selectNodeContents(tag);
+      await expect(
+        tag.getBoundingClientRect().width,
+        `${tag.textContent} hugs its word`,
+      ).toBeLessThan(words.getBoundingClientRect().width + 24);
+    }
   },
 };
 
