@@ -118,9 +118,9 @@ const WholeSessionSection = ({
 
     const marked = (isMissing) => (showErrors && isMissing ? MISSING_ANY : undefined);
 
-    const otherField = (id, value, key) => (
+    // No fixed ids here or below: the section can be on a page more than once, and each label must reach its own field.
+    const otherField = (value, key) => (
         <TextArea
-            id={id}
             label="Other, please specify"
             rows={1}
             value={value}
@@ -139,12 +139,11 @@ const WholeSessionSection = ({
     const workedQuestion = (
         <CheckboxGroup
             key="worked"
-            id="wrap-up-worked"
             data-testid="whole-session-followup"
             legend={multiLegend('What worked?')}
             appearance="soft"
             orientation="inline"
-            options={options(WORKED_OPTIONS, otherField('wrap-up-worked-other', a.workedOther, 'workedOther'))}
+            options={options(WORKED_OPTIONS, otherField(a.workedOther, 'workedOther'))}
             value={a.worked}
             onValueChange={(worked) => pickInSession({ worked })}
             error={followUpMissing && a.rating !== 3 && !a.worked.length ? MISSING_ANY : undefined}
@@ -154,12 +153,11 @@ const WholeSessionSection = ({
     const betterQuestion = (
         <CheckboxGroup
             key="better"
-            id="wrap-up-better"
             data-testid="whole-session-followup"
             legend={multiLegend('What could be better?')}
             appearance="soft"
             orientation="inline"
-            options={options(BETTER_OPTIONS, otherField('wrap-up-better-other', a.betterOther, 'betterOther'))}
+            options={options(BETTER_OPTIONS, otherField(a.betterOther, 'betterOther'))}
             value={a.better}
             onValueChange={(better) => pickInSession({ better })}
             error={followUpMissing && !a.better.length ? MISSING_ANY : undefined}
@@ -197,9 +195,8 @@ const WholeSessionSection = ({
             {...props}
         >
             <div style={questions}>
-                <Fieldset id="wrap-up-rating" legend="How did it go?" error={showErrors && !a.rating ? MISSING_ONE : undefined}>
+                <Fieldset legend="How did it go?" error={showErrors && !a.rating ? MISSING_ONE : undefined}>
                     <Rating
-                        id="wrap-up-rating-stars"
                         data-testid="whole-session-rating"
                         value={a.rating}
                         onValueChange={(rating) => pickInSession({ rating: rating ?? 0 })}
@@ -220,7 +217,6 @@ const WholeSessionSection = ({
                 ) : null}
                 <div data-testid="whole-session-concern" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                     <CheckboxGroup
-                        id="wrap-up-concern"
                         legend={multiLegend('Anything your supervisor should know about this session?')}
                         appearance="soft"
                         orientation="inline"
@@ -231,7 +227,6 @@ const WholeSessionSection = ({
                     />
                     {concernNeedsDescription(a) ? (
                         <TextArea
-                            id="wrap-up-concern-description"
                             label="What happened?"
                             value={a.concern.description}
                             onChange={(event) => change({ concern: { ...a.concern, description: event.target.value } })}
