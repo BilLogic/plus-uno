@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { Button, Image, Modal } from '@/components';
 import tutor from '@/assets/images/lessons/banners/prompting-students-to-explain.webp';
 import lesson from '@/assets/images/lessons/banners/generating-trust.webp';
@@ -36,8 +35,8 @@ const expectZoomIcons = async (canvasElement, { disabled }) => {
     await waitFor(() => (disabled ? expect(slider).toBeDisabled() : expect(slider).toBeEnabled()));
     const icons = canvasElement.querySelectorAll('.plus-image-cropper__toolbar > .plus-icon');
     await expect(icons).toHaveLength(2);
-    await inEveryColorMode(async (mode) => {
-        const color = tokenColor(canvasElement, disabled ? '--ds-icon-disabled' : '--ds-icon-subtle');
+    await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        const color = token(disabled ? '--ds-icon-disabled' : '--ds-icon-subtle');
         for (const icon of icons) await expect(getComputedStyle(icon).color, `${mode}: zoom icon`).toBe(color);
     });
 };
