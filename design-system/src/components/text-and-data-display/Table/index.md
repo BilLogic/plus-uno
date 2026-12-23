@@ -374,7 +374,7 @@ Row states are layered over each cell's fill, never swapped for it.
 ### Dynamic table parts
 
 1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
-2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted. It follows the name, and comes before it in a number column, so the name lines up with its cells either way.
+2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted. An unsorted column shows both directions; a sorted one shows the arrow for its direction, centered on the name. It follows the name, and comes before it in a number column, so the name lines up with its cells either way.
 3. **Row.** Cells in a band, with hover and selected grounds.
 4. **Footer.** States the range on a table that pages.
 5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.

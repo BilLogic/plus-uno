@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { animate } from 'motion/react';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
+import { useShowMore } from '@/lib/useShowMore';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
@@ -90,6 +91,44 @@ ItemWithTabs.propTypes = {
     /** The item has open tabs. */
     parent: PropTypes.bool,
     children: PropTypes.node,
+};
+
+/** The "Show n more" row under an item's first tabs, and its "Show less". */
+const MoreTabs = ({ open, onToggle, listId, more, shown, total }) => {
+    const { buttonRef, press } = useShowMore({ shown, total, noun: 'tabs', open });
+    return (
+        <Collapsible
+            render={<li />}
+            className="plus-container-sidebar__tab plus-container-sidebar__tab--last plus-container-sidebar__tab--more"
+            open={open}
+            onOpenChange={press(onToggle)}
+        >
+            <ControlsTrigger
+                ref={buttonRef}
+                className="plus-container-sidebar__row"
+                data-redline="sidebar.row"
+                // The extra tabs are rows of the list this row sits in, so it points at that list, not at a panel of its own.
+                controls={listId}
+            >
+                <span className="plus-container-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
+                <span className="plus-container-sidebar__label" data-redline="sidebar.label">{open ? 'Show less' : `Show ${more} more`}</span>
+            </ControlsTrigger>
+        </Collapsible>
+    );
+};
+
+MoreTabs.propTypes = {
+    /** Every tab shows. */
+    open: PropTypes.bool.isRequired,
+    onToggle: PropTypes.func.isRequired,
+    /** The id of the tab list the row sits in. */
+    listId: PropTypes.string.isRequired,
+    /** How many tabs the label counts. */
+    more: PropTypes.number.isRequired,
+    /** How many tabs show now: the first ones, and the selected tab when it is past them. */
+    shown: PropTypes.number.isRequired,
+    /** How many tabs are open. */
+    total: PropTypes.number.isRequired,
 };
 
 /**
@@ -739,22 +778,14 @@ const Sidebar = ({
                     >
                         {shown.map((tab, index) => tabRow(item, tab, more <= 0 && index === shown.length - 1))}
                         {more > 0 ? (
-                            <Collapsible
-                                render={<li />}
-                                className="plus-container-sidebar__tab plus-container-sidebar__tab--last plus-container-sidebar__tab--more"
+                            <MoreTabs
                                 open={all}
-                                onOpenChange={() => flip(setShowingAll, item.id)}
-                            >
-                                <ControlsTrigger
-                                    className="plus-container-sidebar__row"
-                                    data-redline="sidebar.row"
-                                    // The extra tabs are rows of the list this row sits in, so it points at that list, not at a panel of its own.
-                                    controls={listId}
-                                >
-                                    <span className="plus-container-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
-                                    <span className="plus-container-sidebar__label" data-redline="sidebar.label">{all ? 'Show less' : `Show ${more} more`}</span>
-                                </ControlsTrigger>
-                            </Collapsible>
+                                onToggle={() => flip(setShowingAll, item.id)}
+                                listId={listId}
+                                more={more}
+                                shown={shown.length}
+                                total={own.length}
+                            />
                         ) : null}
                     </CollapsiblePanel>
                 </Collapsible>
@@ -1073,7 +1104,7 @@ Sidebar.propTypes = {
             done: PropTypes.bool,
             /** The tick's accessible name; defaults to "Done" */
             doneLabel: PropTypes.string,
-            /** A step the person has not reached: dimmed and not pressable */
+            /** A step the person has not reached: in the disabled color and not pressable */
             disabled: PropTypes.bool,
             /** Why a disabled step waits, shown in a tooltip */
             disabledText: PropTypes.string,

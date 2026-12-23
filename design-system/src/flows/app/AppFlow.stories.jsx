@@ -760,6 +760,43 @@ export const TestDrillLessonResumeToFinish = {
     },
 };
 
+/** Test walk: a lesson left partway keeps the tutor's answer while they go to Home and back; Log out clears it. */
+export const TestLessonKeepsWorkAcrossAreas = {
+    name: 'Test: a lesson keeps its answer across areas until Log out',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'lessons',
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const mine = 'I would ask which sport she likes, then find the fractions in it.';
+        const resume = async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Resume' }));
+            return canvas.findByRole('textbox');
+        };
+        const box = await resume();
+        await userEvent.clear(box);
+        await userEvent.type(box, mine);
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await waitFor(() => expect(canvas.queryByRole('textbox')).toBeNull());
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Home' }));
+        await waitFor(() => expect(canvas.queryByRole('heading', { level: 1, name: 'Lessons' })).toBeNull());
+        await userEvent.click(canvas.getByRole('button', { name: /^Lessons/ }));
+        await expect(await resume()).toHaveValue(mine);
+
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await waitFor(() => expect(canvas.queryByRole('textbox')).toBeNull());
+        await logOut(canvasElement, args);
+        await userEvent.click(canvas.getByRole('button', { name: 'Continue with Google' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await userEvent.click(canvas.getByRole('button', { name: /^Lessons/ }));
+        await expect(await resume()).toHaveValue(DRAWN_ANSWER);
+    },
+};
+
 /** Test walk: Open a Done lesson read-only, advance sections, Next leaves and focus returns to opener card. */
 export const TestDrillLessonDoneReadOnly = {
     name: 'Test: open a Done lesson read-only',

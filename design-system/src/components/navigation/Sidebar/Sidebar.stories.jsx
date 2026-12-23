@@ -9,6 +9,7 @@ import Sidebar, {
 } from './index';
 import { computedShadow, onTop, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
+import { expectShowMoreHeard } from '@/storybook-docs/lib/show-more-play.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { inTestRunner, pressKey, tapAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
@@ -658,6 +659,20 @@ export const TabsMany = {
     },
 };
 
+/** Test: "Show n more" and "Show less" say how many tabs show, once a press, by keyboard, mouse and touch, and keep focus. */
+export const TabsManyHeard = {
+    name: 'Test: Show n more says the count',
+    tags: ['!dev'],
+    args: { tabSet: 'many', activeId: 'home' },
+    play: async ({ canvasElement }) => {
+        const list = within(nav(canvasElement)).getByRole('list', { name: 'Open Sessions' });
+        await expectShowMoreHeard(within(list).getByRole('button', { name: 'Show 4 more' }), {
+            open: 'Showing 7 of 7 tabs',
+            close: 'Showing 3 of 7 tabs',
+        });
+    },
+};
+
 /**
  * Truncate: a tab whose label is clipped shows the full text in a tooltip, on hover and
  * on focus. The row is already a button, so it takes no second tab stop, and a
@@ -1219,7 +1234,7 @@ export const StudentBreadcrumb = {
     },
 };
 
-/** A task's steps: done ones tick and stay pressable; steps past the answers are dimmed, explain why, and do nothing. */
+/** A task's steps: done ones tick and stay pressable; steps past the answers take the disabled color, explain why, and do nothing. */
 export const InnerStepsDoneAndOff = {
     render: () => {
         const [step, setStep] = useState('step-availability');
@@ -1229,7 +1244,7 @@ export const InnerStepsDoneAndOff = {
             ...row,
             done: i < at,
             disabled: i > at,
-            disabledText: 'Answer the steps before it first.',
+            disabledText: 'Finish the earlier steps first.',
         }));
         return (
             <Box height={520}>
@@ -1253,6 +1268,19 @@ export const InnerStepsDoneAndOff = {
         await expect(rowOf('Your profile'), 'and stays pressable').not.toHaveAttribute('aria-disabled');
         await expect(rowOf('Availability'), 'the current step is marked').toHaveAttribute('aria-current', 'page');
         await expect(rowOf('Agreements'), 'a step past the answers is off').toHaveAttribute('aria-disabled', 'true');
+        const colorOf = (token) => {
+            const probe = canvasElement.ownerDocument.createElement('span');
+            probe.style.color = `var(${token})`;
+            canvasElement.append(probe);
+            const { color } = getComputedStyle(probe);
+            probe.remove();
+            return color;
+        };
+        await expect(getComputedStyle(rowOf('Agreements')).color, 'in the disabled text color, unlike an open row').toBe(colorOf('--ds-text-disabled'));
+        rowOf('Availability').focus();
+        await userEvent.tab();
+        await expect(rowOf('Agreements'), 'an off step stays in the tab order').toHaveFocus();
+        await expect(await within(document.body).findByText('Finish the earlier steps first.'), 'and says why on focus').toBeInTheDocument();
         await userEvent.click(rowOf('Agreements'));
         await expect(rowOf('Availability'), 'pressing an off step does nothing').toHaveAttribute('aria-current', 'page');
         await userEvent.click(rowOf('Your profile'));

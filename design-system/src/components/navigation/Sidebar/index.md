@@ -14,7 +14,7 @@ Also asked as: left nav, side nav, side navigation.
 
 **Source:** `design-system/src/components/navigation/Sidebar/Sidebar.jsx`
 
-**Stories:** `design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx` — Overview, Geometry, KeyboardDisclosure, Tutor, DefaultRole, PrototypeAreas, OnboardingInProgress, OnboardingInProgressDark, OnboardingInAFrame, OnboardingDone, SectionsOpen, SectionsCollapsed, TabsNone, TabsFew, TabsMany, Overflow, TabRest, TabHover, TabFocus, TabSelected, TabsCollapsedWithSelection, ClosingTabs, AccountHug, AccountRow, InboxCount, SidebarOpen, SidebarClosed, SidebarFloating, InnerSidebar, InnerNoAccountRow, RowsRoundEight, InnerSwapInAndBack, InnerTaskOpenRow, StudentBreadcrumb, InnerStepsDoneAndOff, InnerKeyboard, InnerSwapMotion, InnerSwapReducedMotion, Interactive, Light, Dark
+**Stories:** `design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx` — Overview, Geometry, KeyboardDisclosure, Tutor, DefaultRole, PrototypeAreas, OnboardingInProgress, OnboardingInProgressDark, OnboardingInAFrame, OnboardingDone, SectionsOpen, SectionsCollapsed, TabsNone, TabsFew, TabsMany, TabsManyHeard, Overflow, TabRest, TabHover, TabFocus, TabSelected, TabsCollapsedWithSelection, ClosingTabs, AccountHug, AccountRow, InboxCount, SidebarOpen, SidebarClosed, SidebarFloating, InnerSidebar, InnerNoAccountRow, RowsRoundEight, InnerSwapInAndBack, InnerTaskOpenRow, StudentBreadcrumb, InnerStepsDoneAndOff, InnerKeyboard, InnerSwapMotion, InnerSwapReducedMotion, Interactive, Light, Dark
 
 **Storybook page:** `design-system/src/components/navigation/Sidebar/Sidebar.mdx`
 
@@ -94,6 +94,7 @@ Don't: Everything in the label, and the time is cut off.
 - The Sidebar is a `nav` named by `label`, Main by default. A titled group is a `group` named by its title.
 - The selected row or tab carries `aria-current="page"`, so selection never rests on the fill alone.
 - A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does "Show n more"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.
+- "Show n more" and "Show less" announce how many tabs show, "Showing 7 of 7 tabs", and keep focus.
 - A locked group is described by its line, "Complete your assigned training to unlock the Toolkit", so the reason belongs to the group and no row repeats it. The lock is named "Locked" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.
 - Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row. A key held down closes one tab.
 - The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
@@ -129,7 +130,7 @@ Every part sits on one grid: icon centers on x `32`, labels start on x `48`, tra
 | Hovered | The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its live dot for Close. |
 | Pressed | The neutral pressed fill. |
 | Focused | Shows the focus ring inside the row's edge and the same swaps as hover; see Border. |
-| Disabled | Not used. A row the person cannot reach yet is locked instead. |
+| Disabled | A step past the person's answers, in `--ds-text-disabled`, with no hover and no press. It stays in the tab order, and its tooltip says why. Main rows are never disabled: one the person cannot reach yet is locked instead. |
 | Selected | The selected fill, ink text and icon and the medium weight, with `aria-current="page"`. A selected tab takes the fill and its row goes to ink without it. |
 | Locked | While `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock, a line under its title that says what unlocks it, and its rows in the subtlest text, with no hover and no press. It never collapses, so the line always shows. |
 | Collapsed | A collapsed section hides its rows and turns its angle right. Collapsed sections are remembered per person under `storageKey`. |
@@ -148,6 +149,7 @@ The Sidebar's width, 240, belongs to the Frame: see Frame.
 | Hovered, pressed | `--ds-background-neutral-subtle-hovered`, `-pressed`. |
 | Selected | `--ds-background-selected` with hovered and pressed steps; `--ds-text-selected`, `--ds-icon-selected`. |
 | Section title and locked rows | `--ds-text-subtlest`, `--ds-icon-subtlest`; titles at `--body-sm`. |
+| Step past the answers | `--ds-text-disabled`. |
 | Line under a locked title | `--ds-text-subtle` at `--body-sm`, so it reads at full contrast; 6 below: `--pad-y-md`. |
 | Focus ring | `--ds-border-focused`, `--focus-ring-width`, inside the row. |
 | Account row | 8 above: `--stack-md`; 12 below and at the start: `--frame-sidebar-pad`; 16 at the end: `--pad-x-lg`. |
@@ -218,7 +220,7 @@ Events: `onSelect`, `onHomeClick`, `onTabClick`, `onOpenTabSelect`, `onSelectTab
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--frame-head-band` · `--frame-sidebar-group-gap` · `--frame-sidebar-pad` · `--frame-sidebar-row-gap` · `--frame-sidebar-row-radius` · `--frame-sidebar-title-gap` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--inline-lg` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--pad-y-sm` · `--page-pad` · `--plus-count-min` · `--radius-sm` · `--stack-md` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--frame-head-band` · `--frame-sidebar-group-gap` · `--frame-sidebar-pad` · `--frame-sidebar-row-gap` · `--frame-sidebar-row-radius` · `--frame-sidebar-title-gap` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--inline-lg` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--pad-y-sm` · `--page-pad` · `--plus-count-min` · `--radius-sm` · `--stack-md` · `--type-weight-medium`
 
 From `design-system/src/components/navigation/Sidebar/Sidebar.scss`. Override these through the token layer, never with a literal.
 

@@ -122,7 +122,7 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 | --- | --- |
 | Stroke width | `--progress-ring-stroke` across all sizes. |
 | Size | `--icon-md` for `16`, `--icon-lg` for `24`. |
-| Default | Track `--ds-background-neutral`, fill `--ds-background-brand-bold`. |
+| Default | Track `--ds-background-neutral-hovered`, fill `--ds-background-brand-bold`. |
 | Inverse | Track `--ds-background-inverse-subtle`, fill `--ds-icon-inverse`. |
 
 ## Content guidelines
@@ -153,7 +153,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--ds-background-brand-bold` · `--ds-background-inverse-subtle` · `--ds-background-neutral` · `--ds-icon-inverse` · `--ds-motion-linear` · `--ds-motion-spatial-fast-duration` · `--icon-lg` · `--icon-md` · `--progress-ring-stroke`
+`--ds-background-brand-bold` · `--ds-background-inverse-subtle` · `--ds-background-neutral-hovered` · `--ds-icon-inverse` · `--ds-motion-linear` · `--ds-motion-spatial-fast-duration` · `--icon-lg` · `--icon-md` · `--progress-ring-stroke`
 
 From `design-system/src/components/progress-and-loading/ProgressRing/ProgressRing.scss`. Override these through the token layer, never with a literal.
 

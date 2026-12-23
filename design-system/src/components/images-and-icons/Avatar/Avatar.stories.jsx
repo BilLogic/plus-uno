@@ -5,11 +5,13 @@ import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
-import Avatar, { AVATAR_SIZES, AVATAR_STATUSES, initialsOf } from './Avatar';
+import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
+import Avatar, { AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from './Avatar';
 
 /**
- * `Avatar` and `AvatarGroup`: a person or an agent as a picture, initials or icon.
+ * `Avatar` and `AvatarGroup`: a person, an agent or a team as a picture, initials or icon.
  *
  * THE TEST SEAM IS THIS FILE. Story `play:` functions run by `check:storybook`
  * in a real browser, and assert what a person could observe: the rendered
@@ -27,7 +29,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'A person or an agent as a picture, initials or an icon, from 16 to 128, '
+                    'A person, an agent or a team as a picture, initials or an icon, from 16 to 128, '
                     + 'with an optional presence dot. AvatarGroup overlaps a row of them and folds the rest into `+n`.',
             },
         },
@@ -105,13 +107,84 @@ DefaultSize.play = async ({ canvasElement }) => {
     await expect(box(within(canvasElement).getByTestId('avatar'))).toEqual({ width: 32, height: 32 });
 };
 
+/* ---------------------------------------------------------------- types */
+
+const NAMES = { person: 'Jane Park', agent: 'Study coach', team: 'Math team' };
+
+export const Types = () => (
+    <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>
+        {AVATAR_TYPES.map((type) => (
+            <div key={type} style={row}>
+                {AVATAR_SIZES.map((size) => <Avatar key={size} type={type} size={size} name={NAMES[type]} data-testid={`${type}-${size}`} />)}
+                <Avatar type={type} size={40} data-testid={`${type}-bare`} />
+                <Avatar type={type} size={40} src={PHOTO} name={NAMES[type]} data-testid={`${type}-photo`} />
+            </div>
+        ))}
+    </div>
+);
+
+/**
+ * One shape and one color per type: a person is round and blue, an agent square
+ * and purple, a team square and teal. An agent with no picture is a robot, in the
+ * middle of its square at every size; a person or a team keeps its letters.
+ */
+Types.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const looks = { person: ['circle', 'blue'], agent: ['square', 'purple'], team: ['square', 'teal'] };
+    await inEveryColorMode(async (mode) => {
+        for (const [type, [, color]] of Object.entries(looks)) {
+            const { backgroundColor, color: ink } = getComputedStyle(canvas.getByTestId(`${type}-32`));
+            await expect(backgroundColor, `${mode} ${type} ground`).toBe(tokenColor(canvasElement, `--ds-background-accent-${color}-subtler`));
+            await expect(ink, `${mode} ${type} ink`).toBe(tokenColor(canvasElement, `--ds-text-accent-${color}`));
+            await expect(contrastRatio(ink, backgroundColor), `${mode} ${type} reads`).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    for (const size of AVATAR_SIZES) {
+        const corner = (type) => px(getComputedStyle(canvas.getByTestId(`${type}-${size}`)).borderTopLeftRadius);
+        await expect(corner('person'), `a person is round at ${size}`).toBeGreaterThanOrEqual(size / 2);
+        for (const type of ['agent', 'team']) await expect(corner(type), `${type} is square at ${size}`).toBe(Math.min(size / 4, 16));
+
+        const agent = canvas.getByTestId(`agent-${size}`);
+        await expect(agent, 'the robot is decoration, the name is said').toHaveAccessibleName('Study coach');
+        await expect(agent.textContent, 'no letters').toBe('');
+        const robot = inkInBox(agent.querySelector('.fa-robot'), agent);
+        await expect(Math.abs(robot.x), `the robot is centered across at ${size}`).toBeLessThanOrEqual(0.1);
+        await expect(Math.abs(robot.y), `the robot is centered down at ${size}`).toBeLessThanOrEqual(0.1);
+        await expect(canvas.getByTestId(`person-${size}`).textContent).toBe(size === 16 ? 'J' : 'JP');
+        await expect(canvas.getByTestId(`team-${size}`).textContent).toBe(size === 16 ? 'M' : 'MT');
+    }
+    for (const [type, icon] of [['person', 'user'], ['agent', 'robot'], ['team', 'user-group']]) {
+        await expect(canvas.getByTestId(`${type}-bare`).querySelector(`.fa-${icon}`), `a ${type} with no name`).not.toBeNull();
+        await waitFor(() => expect(canvas.getByTestId(`${type}-photo`).querySelector('img'), `a ${type}'s picture`).toBeVisible());
+    }
+};
+
+/** A shape, a color, letters or an icon set by hand wins over the type's own. */
+export const TypeSetByHand = () => (
+    <div style={row}>
+        <Avatar type="agent" size={40} color="green" shape="circle" data-testid="look" />
+        <Avatar type="agent" size={40} initials="SC" label="Study coach" data-testid="letters" />
+        <Avatar type="agent" size={40} icon="comment" label="Study coach" data-testid="icon" />
+    </div>
+);
+
+TypeSetByHand.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const look = getComputedStyle(canvas.getByTestId('look'));
+    await expect(look.backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-accent-green-subtler'));
+    await expect(px(look.borderTopLeftRadius)).toBeGreaterThanOrEqual(20);
+    await expect(canvas.getByTestId('letters').textContent).toBe('SC');
+    await expect(canvas.getByTestId('icon').querySelector('.fa-comment')).not.toBeNull();
+};
+
 /* --------------------------------------------------------------- shapes */
 
 export const Shapes = () => (
     <div style={row}>
         <Avatar size={40} name="Jane Park" data-testid="circle" />
-        <Avatar size={40} shape="square" icon="robot" label="Study bot" data-testid="square" />
-        <Avatar size={128} shape="square" name="Study team" data-testid="square-128" />
+        <Avatar size={40} type="agent" name="Study bot" data-testid="square" />
+        <Avatar size={128} type="team" name="Study team" data-testid="square-128" />
     </div>
 );
 
@@ -130,14 +203,14 @@ export const Fallbacks = () => (
     <div style={row}>
         <Avatar size={40} src={PHOTO} name="Jane Park" data-testid="photo" />
         <Avatar size={40} src="data:image/png;base64,broken" name="Jane Park" data-testid="broken" />
-        <Avatar size={40} icon="robot" label="Study bot" data-testid="icon" />
+        <Avatar size={40} type="agent" name="Study bot" data-testid="icon" />
         <Avatar size={40} label="Someone" data-testid="bare" />
     </div>
 );
 
 /**
  * The picture covers the frame when it loads. When it fails, the initials
- * show; with no name, the icon; with neither, a plain person glyph.
+ * show; an agent shows its robot; with no name, its type's icon.
  */
 Fallbacks.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -266,9 +339,8 @@ Naming.play = async ({ canvasElement }) => {
 export const Interactive = (args) => <Avatar {...args} />;
 Interactive.args = {
     name: 'Jane Park',
+    type: 'person',
     size: 40,
-    shape: 'circle',
-    color: 'blue',
 };
 Interactive.argTypes = {
     size: { control: 'select', options: AVATAR_SIZES },

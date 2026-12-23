@@ -83,7 +83,7 @@ const studentRow = (student, onOpenStudent) => {
         cells: [
             {
                 key: student.name,
-                elemBefore: <Avatar initials={student.initials} color={student.color} size={24} />,
+                elemBefore: <Avatar initials={student.initials} size={24} />,
                 content: student.name,
             },
             {
@@ -228,14 +228,13 @@ const studentShape = PropTypes.shape({
     id: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
     initials: PropTypes.string.isRequired,
-    color: PropTypes.string,
     status: PropTypes.oneOf(['needs', 'reward', null]),
     last: PropTypes.string.isRequired,
     lastSort: PropTypes.number.isRequired,
 });
 
 StudentsTable.propTypes = {
-    /** Everyone tutored this semester: `{ id, name, initials, color, status, last, lastSort }`, `status` being `needs`, `reward` or `null` (On track). */
+    /** Everyone tutored this semester: `{ id, name, initials, status, last, lastSort }`, `status` being `needs`, `reward` or `null` (On track). */
     students: PropTypes.arrayOf(studentShape),
     /** The list is on its way: skeleton rows under the column heads. */
     isLoading: PropTypes.bool,

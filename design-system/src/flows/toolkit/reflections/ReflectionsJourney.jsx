@@ -9,23 +9,23 @@ import ReportFlow from '../report/ReportFlow.jsx';
 import ReflectionsPage, { BANNER } from './ReflectionsPage.jsx';
 
 /**
- * Toolkit › Reflections as one journey: the list, and the form each row's
- * Button opens for that row's session (`row.session`; a row without one
+ * Toolkit › Reflections as one journey: the list, and the form each row
+ * opens for that row's session (`row.session`; a row without one
  * opens its form's own sample session). Which screen shows is in-memory
  * state here: nothing changes the URL, and a reload starts on the list.
  *
  * A form opens with focus on its page title. Every way out of it (its
  * Sidebar back arrow, Save and exit, or its confirmation's Back to
- * reflections) returns to the list as drawn, with focus on the Button that
- * opened it. The Due banner's Write reflection opens the first owed row, in
+ * reflections) returns to the list as drawn, with focus on the name
+ * of the row that opened it, or on the banner's Button. The Due banner's Write reflection opens the first owed row, in
  * list order, with that row's own action. What the list shows after a form is
  * sent is not drawn, so the list does not change.
  */
 const ReflectionsJourney = ({ state = 'owed' }) => {
     const rows = REFLECTIONS_PAGE[state].reflections;
-    // The open form: the row and the action its Button named, or null for the list.
+    // The open form: the row and what it opens, or null for the list.
     const [open, setOpen] = useState(null);
-    // The Button that takes focus back on the list: a row's id, or the banner's.
+    // What takes focus back on the list: a row's id for its name, or the banner's Button.
     const [returnTo, setReturnTo] = useState(null);
     const formRoot = useRef(null);
 
@@ -78,8 +78,8 @@ const ReflectionsJourney = ({ state = 'owed' }) => {
 };
 
 ReflectionsJourney.propTypes = {
-    /** Which drawn state the list opens in: `owed` (board 1.1) or `caughtUp` (board 1.2). */
-    state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
+    /** Which drawn state the list opens in: `owed` (board 1.1) or `caughtUp` (board 1.2), the two with reflections to open. */
+    state: PropTypes.oneOf(['owed', 'caughtUp']),
 };
 
 export default ReflectionsJourney;

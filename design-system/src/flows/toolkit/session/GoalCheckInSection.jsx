@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -9,6 +9,7 @@ import {
     SectionMessage,
     Select,
     TextField,
+    useBlockedSubmit,
 } from '@/components';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -161,6 +162,8 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     const [isSaving, setIsSaving] = useState(false);
     const step = steps[Math.min(at, steps.length - 1)];
     const isLast = at >= steps.length - 1;
+    const form = useRef(null);
+    const { showFirstField, showMessage } = useBlockedSubmit(form);
     // A check keeps the student's goals; any other cycle saves the ones chosen here.
     const kept = cycle === 'check' ? goals : held;
 
@@ -190,6 +193,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
         const strategy = steps.includes('strategy') ? strategyOf(draft) : goals.strategy;
         if (steps.includes('strategy') && !isComplete(strategy)) {
             setTried(true);
+            showFirstField();
             return;
         }
         setSaveFailed(false);
@@ -202,6 +206,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
             });
         } catch {
             setSaveFailed(true);
+            showMessage();
         } finally {
             setIsSaving(false);
         }
@@ -218,6 +223,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     return {
         start,
         props: {
+            formRef: form,
             firstName,
             goals,
             cycle,
@@ -320,6 +326,9 @@ CheckStep.propTypes = {
 
 const toOptions = (list) => list.map((text) => ({ value: text, label: text }));
 
+/** What the Strategy step asks, in order. */
+const ANSWERS = ['if', 'ifOwn', 'then', 'thenOwn'];
+
 /** The Strategy step: "If I…" and "Then I will…", Other opening Write your own, and the plan read back once both are chosen. */
 const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
     const strategy = strategyOf(draft);
@@ -331,8 +340,13 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
         then: tried && !draft.then,
         thenOwn: tried && draft.then === OTHER && !strategy.then,
     };
-    const lastMissing = ['thenOwn', 'then', 'ifOwn', 'if'].find((key) => missing[key]);
+    const firstMissing = ANSWERS.find((key) => missing[key]);
+    const lastMissing = ANSWERS.findLast((key) => missing[key]);
     const errorOf = (key) => (key === lastMissing ? STRATEGY_CAPTION : undefined);
+    // Finish focuses the first of them, which reads the one error even when it is drawn under the last.
+    const ids = useId();
+    const fieldId = (key) => `${ids}-${key}`;
+    const errorFor = (key) => (key === firstMissing && key !== lastMissing ? `${fieldId(lastMissing)}-message` : undefined);
     return (
         <div style={STEP} data-step="strategy">
             <Heading ref={headingRef} as="h2" size="lg">How will you reach your goals?</Heading>
@@ -345,6 +359,8 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                 clearable={false}
                 invalid={missing.if}
                 errorMessage={errorOf('if')}
+                id={fieldId('if')}
+                aria-describedby={errorFor('if')}
                 defaultOpen={listOpen === 'if'}
                 onValueChange={(value) => onChange({ if: value ?? '' })}
             />
@@ -356,6 +372,8 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                     value={draft.ifOwn}
                     invalid={missing.ifOwn}
                     errorMessage={errorOf('ifOwn')}
+                    id={fieldId('ifOwn')}
+                    aria-describedby={errorFor('ifOwn')}
                     onChange={(event) => onChange({ ifOwn: event.target.value })}
                 />
             ) : null}
@@ -369,6 +387,8 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                 caption={complete || lastMissing ? undefined : STRATEGY_CAPTION}
                 invalid={missing.then}
                 errorMessage={errorOf('then')}
+                id={fieldId('then')}
+                aria-describedby={errorFor('then')}
                 defaultOpen={listOpen === 'then'}
                 onValueChange={(value) => onChange({ then: value ?? '' })}
             />
@@ -380,6 +400,7 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                     value={draft.thenOwn}
                     invalid={missing.thenOwn}
                     errorMessage={errorOf('thenOwn')}
+                    id={fieldId('thenOwn')}
                     onChange={(event) => onChange({ thenOwn: event.target.value })}
                 />
             ) : null}
@@ -426,6 +447,7 @@ const GoalCheckInSection = ({
     onStepChange,
     onDraftChange,
     onHideShare,
+    formRef,
 }) => {
     const heading = useRef(null);
     const drawn = useRef(false);
@@ -493,7 +515,7 @@ const GoalCheckInSection = ({
     }
 
     return (
-        <div style={COLUMN} data-goal-checkin>
+        <div ref={formRef} style={COLUMN} data-goal-checkin>
             {failed && isLast ? (
                 <SectionMessage
                     appearance="danger"
@@ -575,6 +597,8 @@ GoalCheckInSection.propTypes = {
     onDraftChange: PropTypes.func,
     /** Don't show again, on the share message. */
     onHideShare: PropTypes.func,
+    /** The ref `useGoalCheckin` returns, on the view: Finish brings a missing choice or a failed save into view inside it. */
+    formRef: PropTypes.shape({ current: PropTypes.any }),
 };
 
 export { GoalCheckInSection, GoalCheckInSection as GoalCheckin };

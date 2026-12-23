@@ -11,7 +11,7 @@ Feedback item: one Doing well or Try next item. Closed, it is one line: the sent
 ## Built from
 
 - **Containers:** none
-- **Components:** `Accordion`, `AiIcon`, `Avatar`, `Button`, `Comment`, `EvidenceBlock`, `FeedbackRating`, `Heading`, `Icon`, `StatusTag`, `Tag`, `TextArea`
+- **Components:** `Accordion`, `Avatar`, `Button`, `Comment`, `EvidenceBlock`, `FeedbackRating`, `Heading`, `Icon`, `StatusTag`, `Tag`, `TextArea`
 - **Patterns:** `Forms`, `Indicators`, `Overflow`
 
 ## Where used

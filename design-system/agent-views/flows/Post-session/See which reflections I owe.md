@@ -11,7 +11,7 @@ As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, 
 
 ## Steps
 
-1. Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button.
+1. Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button. Before a first session there is no card: the page says "No reflections yet", when the first one is due, and links to the Help Center.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflection due card
@@ -21,12 +21,12 @@ As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, 
    - **State:** `Owed`
    - **Parts:** Reflection charts card
 
-3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain or Report where missed or unrecorded), or click a submitted row to read it.
+3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain or Report where missed or unrecorded), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag's tooltip.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflections table
 
-4. Once all owed reflections are submitted, the top card reads "You're caught up" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.
+4. Once all owed reflections are submitted, the top card reads "You're caught up" alone, with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Submitted`
    - **Parts:** Reflection due card, Reflection charts card, Reflections table

@@ -62,6 +62,8 @@ place without wiring a ref by hand.
 
 <ComponentExample of={SpotlightStories.WithMedia} title="With media" description="media adds an image or illustration above the body." />
 
+<ComponentExample of={SpotlightStories.Dismissible} title="No footer" description="With no step count and no action, the spotlight ends under the body." />
+
 <ComponentExample of={SpotlightStories.PrimaryAction} title="Primary action" description="SpotlightAction appearance primary: the overlay surface on the brand ground." />
 
 <ComponentExample of={SpotlightStories.SecondaryAction} title="Secondary action" description="SpotlightAction appearance secondary: an inverse outline." />
@@ -144,6 +146,8 @@ short, explicit sequence with a `stepCount`, not an ongoing help system.
 6. **Step count.** A short label like "1 of 3".
 7. **Actions.** A secondary and a primary `SpotlightAction`, the secondary first. Each takes `onClick`, or `href` to render a link.
 
+The step count and the actions share a footer. With neither, there is no footer and the spotlight ends at the pad under the body.
+
 ### States
 
 <DocsTable>
@@ -174,7 +178,7 @@ short, explicit sequence with a `stepCount`, not an ongoing help system.
 <tr><td>Secondary action</td><td><code>--ds-text-inverse</code> text and <code>--border-width-default</code> edge; <code>--ds-interaction-inverse-hovered</code> and <code>-pressed</code> under the pointer</td></tr>
 <tr><td>Actions</td><td><code>--inline-lg</code> between</td></tr>
 <tr><td>Media</td><td><code>--radius-lg</code>, <code>--spotlight-media-height</code> (fixed height of the media area)</td></tr>
-<tr><td>Footer</td><td><code>--spotlight-footer-stack</code> (vertical gap above the footer)</td></tr>
+<tr><td>Footer</td><td><code>--spotlight-footer-stack</code> (vertical gap above the footer, which is drawn only with a step count or an action)</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused-inverse</code></td></tr>
 </tbody>
 </DocsTable>

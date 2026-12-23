@@ -25,7 +25,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button.',
+            text: 'Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button. Before a first session there is no card: the page says "No reflections yet", when the first one is due, and links to the Help Center.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflection due card'],
@@ -39,14 +39,14 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 3,
-            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain or Report where missed or unrecorded), or click a submitted row to read it.',
+            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain or Report where missed or unrecorded), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
         },
         {
             number: 4,
-            text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.',
+            text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" alone, with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Submitted',
             parts: ['Reflection due card', 'Reflection charts card', 'Reflections table'],
@@ -661,21 +661,21 @@ export const TAKE_A_LESSON = {
     steps: [
         {
             number: 1,
-            text: 'Choose Resume or Start on Lessons to open the lesson.',
+            text: 'Choose Resume or Start on Lessons to open the lesson. A lesson left partway opens where you left it, with your answers, feedback and finished sections kept.',
             screen: 'Training/Lessons/Overview',
             state: 'Lessons',
             parts: [],
         },
         {
             number: 2,
-            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question).',
+            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.',
             screen: 'Training/Lessons/Detail',
             state: 'Lesson',
             parts: [],
         },
         {
             number: 3,
-            text: 'While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled.',
+            text: 'While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled. You can go to another section: the feedback is there when you come back. If you leave the lesson and open it again before the feedback comes, your answer is ready to edit and nothing was used.',
             screen: 'Training/Lessons/Detail',
             state: 'ReadingTheAnswer',
             parts: [],
@@ -756,7 +756,7 @@ export const TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE = {
         },
         {
             number: 2,
-            text: 'When saving fails, a warning SectionMessage says Couldn\'t save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again.',
+            text: 'When saving fails, a warning SectionMessage says Couldn\'t save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again. If it fails again, the message is announced again.',
             screen: 'Training/Lessons/Detail',
             state: 'SaveAndExitDidntSave',
             parts: [],
@@ -786,7 +786,7 @@ export const REVIEW_A_LESSON_I_FINISHED = {
         },
         {
             number: 2,
-            text: 'Read sections, scenario, locked answer as text, and AI feedback with its submitted rating in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).',
+            text: 'Read sections, scenario, your own answer as text, and the AI feedback you got on that answer, with its rating if you sent one, in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).',
             screen: 'Training/Lessons/Detail',
             state: 'DoneLessonReopened',
             parts: [],
