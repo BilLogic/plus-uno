@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import Highcharts from './highchartsModules';
 import HistogramChart from './distribution/HistogramChart/HistogramChart';
 import NetworkGraph from './flow-and-relationships/NetworkGraph/NetworkGraph';
+import LineChart from './temporal/LineChart/LineChart';
 import PieChart from './part-to-whole/PieChart/PieChart';
 
 const h = React.createElement;
@@ -76,6 +77,15 @@ describe('Arrow key on an empty chart', () => {
         }).not.toThrow();
     });
 
+    it.each([[true, 'first'], [false, 'last']])('starts from the nearest point when the %s series is empty', (next) => {
+        const empty = { name: 'None yet', data: [] };
+        const full = { name: 'Sessions', data: [3, 5] };
+        render(h(LineChart, { categories: ['Mon', 'Tue'], data: next ? [empty, full] : [full, empty] }));
+        const chart = lastChart();
+        chart.highlightAdjacentPoint(next);
+        expect(chart.highlightedPoint.y).toBe(next ? 3 : 5);
+    });
+
     it('still walks points when the chart has data', () => {
         render(h(PieChart, { data: [{ name: 'A', y: 10 }, { name: 'B', y: 20 }], sort: false }));
         const chart = lastChart();
@@ -100,7 +110,8 @@ const EMPTY_PROPS_BY_NAME = {
 // Every chart, exported from the barrel or not: `<family>/<Name>/<Name>.jsx`.
 const CHARTS = Object.entries(import.meta.glob('./*/*/*.jsx', { eager: true }))
     .map(([path, module]) => [path.split('/').at(-1).replace('.jsx', ''), path.split('/').at(-2), module.default])
-    .filter(([file, folder]) => file === folder);
+    // Dot rows is drawn in HTML, not by Highcharts, so none of this applies to it.
+    .filter(([file, folder]) => file === folder && file !== 'DotRows');
 
 describe('Every chart with no data', () => {
     it('finds all the charts', () => {

@@ -105,11 +105,11 @@ export const EmptyKeyboardNavigation = {
 
         // Tab 1: focus the empty chart
         await userEvent.tab();
-        // ArrowRight and ArrowLeft on empty chart do nothing and throw no errors
-        await userEvent.keyboard('{ArrowRight}');
-        await userEvent.keyboard('{ArrowLeft}');
+        await expect(containers[0].parentElement, 'Tab reaches the empty chart').toContainElement(document.activeElement);
+        const focused = document.activeElement;
         containers[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', keyCode: 39, bubbles: true }));
         containers[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', keyCode: 37, bubbles: true }));
+        await expect(document.activeElement, 'an arrow key leaves focus where it was').toBe(focused);
 
         // Tab into the chart with data
         await userEvent.tab();

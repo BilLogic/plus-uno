@@ -2,21 +2,30 @@
  * Highcharts expects at least one point in three places, and throws when a
  * chart has none. Each is wrapped here, once, for every chart:
  *
- * - An arrow key looks for a first point to go to. With none, it does nothing.
+ * - An arrow key starts from the first point of the first series, or the last
+ *   of the last. When that series is empty it starts from the nearest one that
+ *   isn't. With no points at all the key does nothing, and focus stays.
  * - A histogram with no data sets itself empty with a redraw, which starts the
  *   same update again without end. It sets itself empty with no redraw.
  * - A network graph with no nodes never makes its list of nodes, and the next
  *   update reads that list. It starts with an empty one.
  */
-const hasPoints = (chart) => chart.series.some((series) => series.points?.length > 0);
+const pointsOf = (chart) => chart.series.flatMap((series) => series.points ?? []);
 
 export function allowEmptyData(Highcharts) {
     const { Chart, seriesTypes, wrap } = Highcharts;
 
-    ['highlightAdjacentPoint', 'highlightAdjacentPointVertical'].forEach((method) => {
-        wrap(Chart.prototype, method, function whenThereArePoints(proceed, ...args) {
-            return hasPoints(this) ? proceed.apply(this, args) : false;
-        });
+    // `true` tells Highcharts the key was handled; `false` would send focus out of the chart.
+    wrap(Chart.prototype, 'highlightAdjacentPoint', function fromAPointThatExists(proceed, next) {
+        const points = pointsOf(this);
+        if (!points.length) return true;
+        const startsEmpty = !this.series.at(next ? 0 : -1).points?.length;
+        if (!this.highlightedPoint && startsEmpty) return points.at(next ? 0 : -1).highlight();
+        return proceed.call(this, next);
+    });
+
+    wrap(Chart.prototype, 'highlightAdjacentPointVertical', function whenThereArePoints(proceed, down) {
+        return pointsOf(this).length ? proceed.call(this, down) : true;
     });
 
     wrap(seriesTypes.histogram.prototype, 'setDerivedData', function withoutARedraw(proceed, ...args) {
