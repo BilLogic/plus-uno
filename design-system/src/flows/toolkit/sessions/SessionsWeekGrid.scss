@@ -3,6 +3,7 @@
 @use '../../../styles/state' as *;
 
 .plus-week-block {
+    print-color-adjust: exact;
     --week-block-fill: var(--ds-background-brand-subtlest);
 
     position: absolute;

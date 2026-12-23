@@ -14,6 +14,7 @@
   --ds-opacity-chart-inactive: 0.3;
 }
 
+@media screen {
 [data-color-mode="dark"] {
   --ds-shadow-raised: 0px 0px 0px 1px rgb(247 246 245 / 0.102), 0px 1px 1px rgb(20 20 19 / 0.502), 0px 0px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-overlay: 0px 0px 0px 1px rgb(247 246 245 / 0.122), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);
@@ -27,8 +28,9 @@
   --ds-opacity-chart-overlap: 0.7;
   --ds-opacity-chart-inactive: 0.3;
 }
+}
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   [data-color-mode="auto"] {
   --ds-shadow-raised: 0px 0px 0px 1px rgb(247 246 245 / 0.102), 0px 1px 1px rgb(20 20 19 / 0.502), 0px 0px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-overlay: 0px 0px 0px 1px rgb(247 246 245 / 0.122), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);
@@ -71,26 +73,28 @@
 }
 }
 
+@media screen {
 [data-color-mode="dark"][data-contrast-mode="more"] {
   --ds-shadow-raised: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 1px 1px rgb(20 20 19 / 0.502), 0px 0px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-overlay: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-blocking: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);
 }
-@media (prefers-contrast: more) {
+}
+@media screen and (prefers-contrast: more) {
   [data-color-mode="dark"][data-contrast-mode="auto"] {
   --ds-shadow-raised: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 1px 1px rgb(20 20 19 / 0.502), 0px 0px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-overlay: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-blocking: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);
 }
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   [data-color-mode="auto"][data-contrast-mode="more"] {
   --ds-shadow-raised: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 1px 1px rgb(20 20 19 / 0.502), 0px 0px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-overlay: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-blocking: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);
 }
 }
-@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+@media screen and (prefers-color-scheme: dark) and (prefers-contrast: more) {
   [data-color-mode="auto"][data-contrast-mode="auto"] {
   --ds-shadow-raised: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 1px 1px rgb(20 20 19 / 0.502), 0px 0px 1px rgb(20 20 19 / 0.502);
   --ds-shadow-overlay: 0px 0px 0px 1px rgb(247 246 245 / 0.502), 0px 8px 12px rgb(20 20 19 / 0.361), 0px 0px 1px 1px rgb(20 20 19 / 0.502);

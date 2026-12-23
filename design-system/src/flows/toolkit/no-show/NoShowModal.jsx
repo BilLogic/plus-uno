@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useId } from 'react';
 import PropTypes from 'prop-types';
 
 import { Heading, Select, TextArea } from '@/components';
@@ -28,8 +28,20 @@ const NoShowModal = ({
     onLeave,
     showHeader = true,
     reasonOpen = false,
+    focus = null,
+    onFocused,
 }) => {
     const supervisor = supervisorProp ?? session?.supervisor?.name ?? 'Sam R.';
+    // Each copy's own ids: on the docs page the modal is drawn several times, and each label must reach its own field.
+    const copy = useId();
+    const fieldId = (key) => `${key}-${copy}`;
+
+    // Submit with gaps sends focus here, by the field's key, once its mark is drawn.
+    useEffect(() => {
+        if (!focus) return;
+        document.getElementById(`${focus}-${copy}`)?.focus();
+        onFocused?.();
+    }, [focus, onFocused, copy]);
     const isOther = answers.reason === OTHER;
 
     const set = (patch) => {
@@ -43,7 +55,7 @@ const NoShowModal = ({
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                 <Select
-                    id={REASON_ID}
+                    id={fieldId(REASON_ID)}
                     label="Reason"
                     options={REASON_OPTIONS}
                     value={answers.reason || null}
@@ -59,7 +71,7 @@ const NoShowModal = ({
                 />
                 {isOther ? (
                     <TextArea
-                        id={WHAT_HAPPENED_ID}
+                        id={fieldId(WHAT_HAPPENED_ID)}
                         label="What happened?"
                         required
                         rows={2}
@@ -70,7 +82,7 @@ const NoShowModal = ({
                     />
                 ) : null}
                 <TextArea
-                    id={NOTES_ID}
+                    id={fieldId(NOTES_ID)}
                     label="Anything to add?"
                     labelMarker="optional"
                     rows={3}
@@ -109,6 +121,10 @@ const NoShowModal = ({
 };
 
 NoShowModal.propTypes = {
+    /** The key of the field to focus, such as `REASON_ID`; `onFocused` is called once it has focus. */
+    focus: PropTypes.string,
+    /** Called after `focus` has moved focus to its field. */
+    onFocused: PropTypes.func,
     session: PropTypes.shape({
         school: PropTypes.string,
         teacher: PropTypes.string,
