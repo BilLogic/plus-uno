@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { Sidebar } from '@/components';
+import { heard } from '@/lib/heard';
 
 const groups = [
     { id: 'home', items: [{ id: 'home', text: 'Home', icon: 'house' }] },
@@ -18,7 +19,7 @@ const groups = [
 
 const sessions = ['One', 'Two', 'Three', 'Four', 'Five'].map((label) => ({ id: `t-${label}`, label }));
 
-const renderSidebar = () => render(
+const renderSidebar = (props) => render(
     <Sidebar
         storageKey={null}
         groups={groups}
@@ -28,6 +29,7 @@ const renderSidebar = () => render(
         onSelectTab={() => {}}
         onToggle={() => {}}
         account={{ id: 'a1', name: 'Mara Lindqvist', role: 'Tutor' }}
+        {...props}
     />,
 );
 
@@ -80,6 +82,22 @@ describe('Sidebar disclosures', () => {
         await user.click(screen.getByRole('button', { name: 'Show Sessions tabs' }));
         const less = screen.getByRole('button', { name: 'Show less' });
         expect(less.getAttribute('aria-controls')).toBe(screen.getByRole('list', { name: 'Open Sessions' }).id);
+    });
+
+    it('counts every tab that shows, the selected one past the first three included', async () => {
+        const user = userEvent.setup();
+        renderSidebar({ activeId: 't-Five' });
+        await user.click(screen.getByRole('button', { name: 'Show 2 more' }));
+        await waitFor(() => expect(heard()).toBe('Showing 5 of 5 tabs'));
+        await user.click(screen.getByRole('button', { name: 'Show less' }));
+        await waitFor(() => expect(heard()).toBe('Showing 4 of 5 tabs'));
+    });
+
+    it('says the count when the selected tab is the only one past the first three, so no tab is added', async () => {
+        const user = userEvent.setup();
+        renderSidebar({ activeId: 't-Four', tabs: { sessions: sessions.slice(0, 4) } });
+        await user.click(screen.getByRole('button', { name: 'Show 1 more' }));
+        await waitFor(() => expect(heard()).toBe('Showing 4 of 4 tabs'));
     });
 
     it('opens the account menu from the keyboard and renders the items of each group in a list', async () => {
