@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { heard } from '@/lib/heard';
+import { createAgent } from '@ui-sdk/react/agent';
 import TagInput from './TagInput';
 
 const OPTIONS = [
@@ -51,5 +52,12 @@ describe('TagInput, the name in the "…" menu', () => {
         render(<TagInput label="Topics" options={OPTIONS} onRename={vi.fn()} />);
         const name = await openMenu();
         expect(fireEvent.mouseDown(name)).toBe(true);
+    });
+
+    it("lists an option's menu to an agent by the option it changes", async () => {
+        const agent = createAgent();
+        render(<TagInput label="Topics" options={OPTIONS} onRename={() => {}} />);
+        await openMenu();
+        await waitFor(() => expect(agent.snapshot().find((entry) => entry.component === 'popover' && /^Options for /.test(entry.label))).toBeDefined());
     });
 });

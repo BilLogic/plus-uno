@@ -455,7 +455,6 @@ const Cascader = ({
 
                 {/* The listbox surface; its body holds one column per level. */}
                 <AnchoredListboxSurface
-                    agentName={(typeof label === 'string' && label) || props['aria-label']}
                     open={isOpen}
                     anchorRef={wrapperRef}
                     onClose={dismiss}

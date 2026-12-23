@@ -81,8 +81,9 @@ const revealInside = (surface, node) => {
  *
  * Without `controlRef` the popup never moves focus.
  *
- * `agentName`, the field's name, is what an agent lists the popup by. It is a
- * hidden title: the surface has no role, so a screen reader hears nothing new.
+ * `agentName`, the field's name, is what an agent lists the popup by. It is the
+ * `aria-label` of a hidden title, so the field's words are not on the page
+ * twice, and the surface has no role, so a screen reader hears nothing new.
  */
 export default function AnchoredListboxSurface({
     open,
@@ -169,7 +170,7 @@ export default function AnchoredListboxSurface({
             {...props}
         >
             {/* The field's name, hidden: an agent lists the popup by it. The surface has no role, so nothing is heard. */}
-            {agentName && <PopoverTitle hidden>{agentName}</PopoverTitle>}
+            {agentName && <PopoverTitle hidden aria-label={agentName} />}
             {children}
         </AnchoredPopover>
     );

@@ -724,7 +724,7 @@ const Frame = ({
                 onPointerLeave={isRaised && !leaving ? leave : undefined}
             >
                 {/* Hidden, and the box has no role, so a screen reader hears nothing new. */}
-                {isRaised && !leaving && raisedName && <DialogTitle hidden>{raisedName}</DialogTitle>}
+                {isRaised && !leaving && raisedName && <DialogTitle hidden aria-label={raisedName} />}
                 {sidebar}
             </div>
         );

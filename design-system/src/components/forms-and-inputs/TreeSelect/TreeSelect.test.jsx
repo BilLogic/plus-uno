@@ -363,5 +363,7 @@ describe('TreeSelect popup, to an agent', () => {
         await screen.findByRole('tree');
         await waitFor(() => expect(agent.snapshot().find((entry) => entry.component === 'popover')?.label).toBe('School'));
         expect(screen.queryByRole('dialog')).toBeNull();
+        // The name is an attribute, so the page holds the label's words once at most.
+        expect(screen.queryAllByText('School').length).toBeLessThanOrEqual(1);
     });
 });
