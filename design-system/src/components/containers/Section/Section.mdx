@@ -13,7 +13,7 @@ import {
     DoDontPair,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
-import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import {
     ActionsInTitleRow,
@@ -170,7 +170,7 @@ Every control in a header row is 32: Buttons, Icon buttons and Filter buttons at
 
 <ComponentExample of={SectionStories.FilterSideAtStart} title="Filter side at the start" description={'When filtering is the main job: "Reset filters" at the top and a count beside each category. The tiers are the Filtering pattern.'} />
 
-<PlannedTag /> The Section does not place a side at its start yet, so this example composes it.
+The Section's `side` sits at the end, so a filter side at the start is set inside the body, as here.
 
 <ComponentExample of={SectionStories.Detail} title="Detail" description="An inline expand: the disclosure row opens in place inside the Section and pushes the content below it down. Queue pages open a floating Panel over the list instead." />
 
@@ -180,7 +180,7 @@ Every control in a header row is 32: Buttons, Icon buttons and Filter buttons at
 
 ## Width behavior
 
-Drag the width through 960 and 768. <PlannedTag /> From 960 the filter side sits at the start; the Section does not build that placement or the takeover below yet, so the example composes them. Below it the side hides and the Filter button returns with its count; pressing it gives the filters the Section's whole width, and "Show results" goes back. The title row and the header rows stay separate rows at every width.
+Drag the width through 960 and 768. From 960 the filter side sits at the start. Below it the side hides and the Filter button returns with its count; pressing it gives the filters the Section's whole width, and "Show results" goes back. The screen that sets the side does this; the Section does not do it for you. The title row and the header rows stay separate rows at every width.
 
 <DocsInteractivePlayground of={SectionStories.ResponsiveWidth} description="The width control sets the Section's own width." />
 
@@ -266,7 +266,6 @@ Loading, errors and the search field follow their patterns and components: Loadi
 <tr><td><code>spacing</code></td><td><code>compact</code>, <code>default</code> or <code>spacious</code>: the space between the header, the body and the footer.</td></tr>
 <tr><td><code>children</code></td><td>The body: a Table, a card grid, a list, a form or subsections.</td></tr>
 <tr><td><code>layout="split"</code> · <code>side</code></td><td>A second column at the end, for a summary.</td></tr>
-<tr><td><code>sidePlacement</code> <PlannedTag /></td><td>Planned. <code>start</code> puts the side first, for a filter side or a step rail.</td></tr>
 <tr><td><code>detail</code> · <code>detailTitle</code> · <code>detailDescription</code> · <code>detailFooter</code></td><td>An inline expand that opens in place inside the Section and pushes the content below it down. Never use it for a queue page, which opens a floating <code>Panel</code>.</td></tr>
 <tr><td><code>detailOpen</code> · <code>defaultDetailOpen</code> · <code>onDetailOpenChange</code></td><td>Open state of the inline detail expand.</td></tr>
 <tr><td><code>footer</code></td><td>Paging or "View all".</td></tr>
@@ -385,7 +384,7 @@ The part-ticked select-all, the count of selected rows, then the actions, all at
 
 <RuleTag kind="review" />
 
-Each control has one home. The Filter button returns with its count once the side hides, below `SECTION_DETAIL_FLOOR`. <PlannedTag /> The Section does not build this takeover yet.
+Each control has one home. The Filter button returns with its count once the side hides, below `SECTION_DETAIL_FLOOR`. Your screen hides the side and brings the button back; the Section does not.
 
 ### Use a Section detail as an inline expand, never on a queue page.
 

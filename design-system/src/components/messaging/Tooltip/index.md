@@ -8,7 +8,7 @@ Also asked as: hover hint, hover text, hint.
 
 **Import:** `import { Tooltip } from '@/components';`
 
-**Used in:** Popup (`ds guide popup`); Section (`ds guide section`)
+**Used in:** Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +1 more
 
