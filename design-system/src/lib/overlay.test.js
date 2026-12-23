@@ -18,7 +18,6 @@ import {
     useSurfaceLayer,
     useOverlaySlot,
     useTooltipEscapeClaim,
-    isPressInRaisedOverlay,
     isOverlayRaisedOver,
 } from './overlay';
 
@@ -214,44 +213,6 @@ describe('useOverlaySlot', () => {
     });
 });
 
-describe('isPressInRaisedOverlay', () => {
-    const build = () => {
-        document.body.innerHTML = `
-            <button id="chat"></button>
-            <div id="popup"><span id="popup-text"></span></div>
-            <div class="plus-modal-blanket" id="blanket">
-                <div role="dialog"><p id="modal-text"></p><button id="inner"></button></div>
-            </div>
-            <main id="page"></main>`;
-        const el = (id) => document.getElementById(id);
-        return el;
-    };
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    it('is true for a press in a Modal the owner sits outside of', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('modal-text'), el('chat'))).toBe(true);
-        expect(isPressInRaisedOverlay(el('blanket'), el('popup'))).toBe(true);
-    });
-
-    it('is false for a press on the page or in the popup itself', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('page'), el('chat'))).toBe(false);
-        expect(isPressInRaisedOverlay(el('popup-text'), el('chat'))).toBe(false);
-    });
-
-    it('is false when the owner sits inside that same Modal', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(el('modal-text'), el('inner'))).toBe(false);
-    });
-
-    it('is false without a target, and true in a Modal when there is no owner', () => {
-        const el = build();
-        expect(isPressInRaisedOverlay(null, el('chat'))).toBe(false);
-        expect(isPressInRaisedOverlay(el('modal-text'), null)).toBe(true);
-    });
-});
-
 describe('isOverlayRaisedOver', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
@@ -323,6 +284,18 @@ describe('useLayer and escapeIsTaken', () => {
         expect(cancel).toHaveBeenCalledTimes(1);
         expect(onOpenChange).not.toHaveBeenCalled();
         expect(escapeIsTaken(keyEvent, modalSurface)).toBe(false);
+    });
+
+    it.each([
+        ['stops the Escape that closed it, so a page\'s own handler does not close something else', () => {}, 1],
+        ['lets the Escape go on when the caller keeps it open', (_open, details) => details.cancel(), 0],
+    ])('%s', (_, onOpenChange, stops) => {
+        const { result } = renderHook(() => useLayer({ open: true, onOpenChange }));
+        const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        const stop = vi.spyOn(event, 'stopPropagation');
+        const details = { reason: 'escape-key', event, canceled: false, cancel() { details.canceled = true; } };
+        result.current.onOpenChange(false, details);
+        expect(stop).toHaveBeenCalledTimes(stops);
     });
 
     it('reports escapeIsTaken true when a dismissible layer opened inside surface is still open, and false when pinned', () => {
