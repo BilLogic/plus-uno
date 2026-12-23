@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
 import {
@@ -103,6 +103,15 @@ const FileUpload = ({
     // What names the field: the caller's own reference, else the caller's words, else the visible label.
     const namedBy = labelledBy ?? (label && !ariaLabel ? labelId : undefined);
     const actionId = `${fieldId}-action`;
+    // The words a caller's `aria-labelledby` points to, read once they are on the page, so an agent lists the field by them too.
+    const [referencedName, setReferencedName] = useState(null);
+    useLayoutEffect(() => {
+        const words = (labelledBy ?? '').split(/\s+/).filter(Boolean)
+            .map((ref) => document.getElementById(ref)?.textContent?.trim())
+            .filter(Boolean)
+            .join(' ');
+        setReferencedName(words || null);
+    }, [labelledBy]);
     const action = allowFolders ? 'Choose files' : buttonText;
     const descriptionId = descriptionText ? `${fieldId}-description` : undefined;
     const requiredId = required ? `${fieldId}-required` : undefined;
@@ -245,7 +254,8 @@ const FileUpload = ({
         {
             name: 'file-upload',
             state: {
-                label: typeof label === 'string' ? label : ariaLabel ?? null,
+                // The name the field already has: its label, its words or its reference, else the drop area's own name.
+                label: (typeof label === 'string' && label) || ariaLabel || referencedName || 'File upload',
                 accept: types.length ? types.join(', ') : null,
                 required,
                 invalid: state === 'invalid',

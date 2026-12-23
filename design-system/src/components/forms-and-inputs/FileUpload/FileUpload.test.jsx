@@ -1,7 +1,8 @@
 import React from 'react';
-import { act, render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { createFileInputController } from '@ui-sdk/react/file-input';
+import { createAgent } from '@ui-sdk/react/agent';
 import FileUpload from './FileUpload';
 import FileItem from '../FileItem';
 
@@ -355,5 +356,26 @@ describe('FileUpload', () => {
             fireEvent.drop(zoneOf(container), drag(file('a.csv')));
             expect(onValueChange).not.toHaveBeenCalled();
         });
+    });
+});
+
+describe('FileUpload agent name', () => {
+    const entry = (agent) => agent.snapshot().find((item) => item.component === 'file-upload');
+
+    it('takes the words its aria-labelledby points to', async () => {
+        const agent = createAgent();
+        render(
+            <>
+                <h2 id="recording-title">Zoom recording</h2>
+                <FileUpload aria-labelledby="recording-title" />
+            </>,
+        );
+        await waitFor(() => expect(entry(agent)?.label).toBe('Zoom recording'));
+    });
+
+    it('falls back to the name its drop area already uses', () => {
+        const agent = createAgent();
+        render(<FileUpload />);
+        expect(entry(agent)?.label).toBe('File upload');
     });
 });
