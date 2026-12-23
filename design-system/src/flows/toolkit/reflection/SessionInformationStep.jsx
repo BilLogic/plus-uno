@@ -150,8 +150,14 @@ const SessionInformationStep = {
         recording: { state: session.recording.state, percent: 0 },
     }),
     Screen: SessionInformationScreen,
-    /** "I did not record this session" hides the files, so they are not sent. */
-    sent: (answers) => (answers.recording?.state === NOT_RECORDED.state ? { ...answers, recording: NOT_RECORDED } : answers),
+    /** Not sent: the files "I did not record this session" hides, and the engagement an Absent student keeps. */
+    sent: ({ attendance, ...answers }) => ({
+        ...answers,
+        ...(attendance && {
+            attendance: Object.fromEntries(Object.entries(attendance).map(([id, { kept, ...row }]) => [id, row])),
+        }),
+        ...(answers.recording?.state === NOT_RECORDED.state && { recording: NOT_RECORDED }),
+    }),
     /** Blank attendance or engagement, then a recording that is neither added nor declined. */
     validate: (answers = {}, { session, submitTried } = {}) => {
         const gaps = [];

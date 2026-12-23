@@ -934,6 +934,17 @@ export const KeepsReflections = {
         await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
         await canvas.findByRole('heading', { level: 1, name: 'Session information' });
         await expect(canvas.getByRole('switch', { name: 'I did not record this session' })).toBeChecked();
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+        await canvas.findByRole('heading', { level: 1, name: title });
+        await answerStudents(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Wrap-up' });
+        await answerWrapUp(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        const confirmation = await canvas.findByRole('dialog', { name: 'Reflection submitted' });
+        await userEvent.click(within(confirmation).getByRole('button', { name: 'Back to reflections' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
     },
 };
 

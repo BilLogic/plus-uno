@@ -312,6 +312,22 @@ export const SessionInformationMissingValuesThenMarked = {
     },
 };
 
+/** Absent turns engagement off; marked back, the student has the tutor's own pick again. */
+export const SessionInformationKeepsEngagement = {
+    name: 'Test: engagement comes back after Absent',
+    tags: ['!dev'],
+    args: { initialScreen: 'session-information' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const engagement = () => canvas.getByRole('combobox', { name: 'Engagement for Iris Calloway' });
+        await choose(canvasElement, 'Engagement for Iris Calloway', 'Not engaged');
+        await choose(canvasElement, 'Attendance for Iris Calloway', 'Absent');
+        await expect(engagement()).toHaveAttribute('aria-disabled', 'true');
+        await choose(canvasElement, 'Attendance for Iris Calloway', 'Present');
+        await expect(engagement()).toHaveTextContent('Not engaged');
+    },
+};
+
 /** 2.6 reached in the flow: the tutor takes Wren's attendance back to "Select", adds the recording, and Next marks the gap. */
 export const SessionInformationMissingValuesInFlow = {
     args: { initialScreen: "session-information" },
