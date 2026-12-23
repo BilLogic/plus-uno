@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
+import { expectHovered, expectPressed, expectFocusRing, expectOverlayFocusWithoutRing } from '@/storybook-docs/lib/button-states.js';
 import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
@@ -269,6 +269,31 @@ export const Focused = {
         await expect(parseFloat(style.outlineWidth)).toBe(2);
         await expect(style.outlineColor).toBe(tokenColor(dismiss, '--ds-border-focused-inverse'));
         dismiss.blur();
+    },
+};
+
+const TextOnlySpotlight = () => {
+    const [open, setOpen] = useState(false);
+    return (
+        <SpotlightProvider>
+            <div style={calloutCanvas}>
+                <SpotlightTarget><Button text="Show tip" onClick={() => setOpen((value) => !value)} /></SpotlightTarget>
+                <Spotlight open={open} onOpenChange={setOpen} headline="Text only: create a new board" dismissible={false}>
+                    Start a new board from here.
+                </Spotlight>
+            </div>
+        </SpotlightProvider>
+    );
+};
+
+/** Holding only text, the spotlight takes focus itself and draws no ring: it is not a control. */
+export const TextOnlyFocus = {
+    render: () => <TextOnlySpotlight />,
+    play: async ({ canvasElement }) => {
+        const find = () => [...document.querySelectorAll('.plus-spotlight')].find((el) => el.textContent.includes('Text only')) ?? null;
+        const trigger = within(canvasElement).getByRole('button', { name: 'Show tip' });
+        // Not dismissible, so only its trigger closes it.
+        await expectOverlayFocusWithoutRing(trigger, find, 'spotlight', () => userEvent.click(trigger));
     },
 };
 

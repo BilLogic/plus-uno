@@ -202,6 +202,17 @@
     box-shadow: none #{$bang};
 }
 
+// For an overlay that takes focus itself because nothing inside can, so a
+// screen reader starts there (Popup, Spotlight, the floating Panel). It is not
+// a control, so it draws no ring. The reset clears `box-shadow` too, which is
+// where an overlay's elevation lives, so this puts it back.
+@mixin plus-overlay-ring-reset {
+    &:focus {
+        @include plus-ring-reset;
+        box-shadow: var(--ds-shadow-overlay);
+    }
+}
+
 /// Applies a map of CSS declarations as-is; the mixin's own helper, not meant
 /// to be called on its own.
 @mixin plus-state-apply($rules) {
