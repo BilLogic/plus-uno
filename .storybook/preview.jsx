@@ -30,6 +30,7 @@ import { addons } from 'storybook/preview-api';
 import { GLOBALS_UPDATED, SET_GLOBALS, STORY_CHANGED } from 'storybook/internal/core-events';
 import { BACKGROUND_OPTIONS, DEFAULT_BACKGROUND } from './backgrounds.js';
 import { assertContained } from '../design-system/src/storybook-docs/lib/contained-demos';
+import { assertIconsWhole } from '../design-system/src/storybook-docs/lib/drawn-glyph.js';
 import { settleAnimations } from '../design-system/src/storybook-docs/lib/overlay-motion-plays';
 
 // ---- Docs floating button (AI agent, Marketplace, Uno Blueprint) -----------------------
@@ -345,6 +346,8 @@ const preview = {
   // Story animations settle before the a11y scan (afterEach runs in reverse order).
   afterEach: [
     assertContained,
+    // Every icon in every story is drawn whole and centered.
+    assertIconsWhole,
     reportAgentNames,
     // A story that draws its own BrowserWindow is a full page already: the toolbar chrome would make two windows.
     async ({ canvasElement }) => {

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import Spinner from '../../progress-and-loading/Spinner/Spinner';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
-import { iconClass } from '../../../lib/icon';
+import Icon from '../../images-and-icons/Icon';
 import './SearchField.scss';
 
 /** The box SearchField and CommandMenu both draw: a search icon or spinner, the input, and a clear button. */
@@ -28,7 +28,7 @@ const SearchBox = ({
             disabled={disabled}
             elemBefore={loading
                 ? <Spinner size={16} label={loadingLabel} className="plus-search-field__spinner" />
-                : <i className={iconClass('magnifying-glass')} aria-hidden="true" />}
+                : <Icon name="magnifying-glass" />}
             elemAfter={hasText && !disabled ? (
                 <IconButton
                     icon="xmark"
