@@ -91,6 +91,8 @@ const run = async ({ random, script }, steps) => {
     const shownAt = {};
     const wrong = [];
     let lastLost = [];
+    let lastHeard = '';
+    const undoneAt = {};
     let lastKeyAt = -Infinity;
     const shown = (id) => page.records[id]?.mark ?? null;
     const show = (id, mark) => page.setRecords((all) => ({ ...all, [id]: { mark } }));
@@ -116,7 +118,12 @@ const run = async ({ random, script }, steps) => {
     const checkFailures = () => {
         // The message stays until the person closes it, so each is checked as it comes.
         const lost = failuresIn(hook.lost);
-        const said = announce.mock.calls.splice(0).flatMap(([text]) => failuresIn(text));
+        const heard = announce.mock.calls.splice(0).map(([text]) => text);
+        heard.forEach((text) => {
+            if (/undone|Undoing/.test(text) && !failuresIn(text).length) expect(text, 'said twice').not.toBe(lastHeard);
+            lastHeard = text;
+        });
+        const said = heard.flatMap(failuresIn);
         [...hook.unsure.matchAll(/Changes for ([a-z, ]+) may not have saved/g)].flatMap(([, list]) => list.split(', ')).forEach((id) => {
             expect(calls.some((call) => call.id === id), `said ${id} may not have saved, though that is known`).toBe(true);
         });
@@ -147,6 +154,14 @@ const run = async ({ random, script }, steps) => {
         if (before.review.canUndo && !isPress && planOf(hook) !== null) expect(planOf(hook), `${name} replaced a review that could still be undone`).toBe(planOf(before.review));
         expect(wrong.join('; ')).toBe('');
         checkFailures();
+        // It says "undone" only of what was sent and shows. A person's edit or an older value the page shows late may come after.
+        hook.changes.forEach((change) => {
+            const was = before.review.changes.find((each) => each.id === change.id && each.why === change.why);
+            if (change.state !== 'restored' || was?.state === 'restored') return;
+            const id = change.record;
+            expect(allowed.some((each) => each.id === id && each.isNeeded), `"${hook.result}", but the Undo of ${id} has not been sent`).toBe(false);
+            if (Math.max(touchedAt[id] ?? -1, shownAt[id] ?? -1) < (undoneAt[id] ?? 0)) expect([id, shown(id)], `"${hook.result}", but the page shows otherwise`).toEqual([id, change.from]);
+        });
     };
     const wait = async (ms) => { for (let t = 0; t < ms; t += 200) await step('time', false, () => vi.advanceTimersByTime(200)); };
     /** The page catches up with the server: the oldest value it has not shown yet. */
@@ -229,9 +244,9 @@ const run = async ({ random, script }, steps) => {
         'undo saved': () => {
             if (!hook.canUndo) return null;
             // One undone before, whose failure is not shown yet, goes again with the rest.
-            const kept = hook.changes.filter(({ state }) => state === 'kept' || state === 'restored');
+            const kept = hook.changes.filter(({ state }) => ['kept', 'undoing', 'restored'].includes(state));
             const undos = kept.map((change) => ({ id: change.record, mark: change.from, verb: 'undo', from: change.to, since: keptAt[change.record], pressedAt: clock + 1, isNeeded: isSaved.has(change.record) && !calls.some((call) => call.id === change.record && call.verb === 'undo') }));
-            return press('undo saved', 'result', undos, () => { decided(kept); hook.undoSaved(); });
+            return press('undo saved', 'result', undos, () => { decided(kept); kept.forEach(({ record }) => { undoneAt[record] = clock; }); hook.undoSaved(); });
         },
         'got it': () => (hook.lost || hook.unsure) && press('got it', 'note', [], () => {
             failuresIn(hook.lost).forEach((key) => may.delete(key));
@@ -324,6 +339,9 @@ const run = async ({ random, script }, steps) => {
     }
     const dropped = allowed.filter((each) => each.isNeeded && page.ids.includes(each.id) && !((touchedAt[each.id] ?? -1) >= each.since));
     expect(dropped.map(({ id }) => id), 'an Undo that never reached the server').toEqual([]);
+    // A person who set the same new value by hand can't be told from the page showing the save.
+    const stuck = hook.changes.filter(({ state, record, to }) => state === 'undoing' && !(touchedAt[record] >= keptAt[record] && shown(record) === to));
+    expect(stuck.map(({ record }) => record), 'still "Undoing" once all is settled').toEqual([]);
     page.ids.forEach((id) => expect(server[id] ?? null, `the server and the page differ on ${id}`).toBe(shown(id)));
     // One whose save failed may show the new value still: that is the page's to put back.
     hook.left.filter((change) => !(change.hasFailed && shown(change.record) === change.to)).forEach((change) => expect([change.record, shown(change.record)], 'an open change is behind the page').toEqual([change.record, change.from]));

@@ -635,7 +635,7 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
         await user.click(button('Keep 2 Present'));
         await user.click(button('Undo the other 2'));
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
-        expect(finished()).toHaveTextContent('2 changes undone.');
+        expect(finished()).toHaveTextContent('Undoing 2 changes…');
         expect(calls.map(({ id }) => id)).toEqual(['ana', 'dev']);
         await act(async () => { calls[0].land(); });
         expect(calls.slice(2).map(({ id, record }) => [id, record])).toEqual([['ana', { attendance: null, engagement: null }]]);
@@ -644,6 +644,61 @@ describe.each(['table', 'list'])('what can go wrong during a review in the %s', 
         await act(async () => { calls[1].land(); });
         await act(async () => { calls.slice(2).forEach(({ land }) => land()); });
         expect([saved.ana.attendance, saved.dev.attendance]).toEqual([null, null]);
+    });
+
+    it('the result says a change is undone only once the page shows it, and each step is said once', async () => {
+        const { server, calls } = slowServer();
+        const { user } = await open({ view, server });
+        const said = [];
+        const listen = new MutationObserver(() => { const text = heard(); if (/undo/i.test(text) && said.at(-1) !== text) said.push(text); });
+        listen.observe(document.body, { subtree: true, childList: true, characterData: true });
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        await act(async () => { calls[0].land(); });
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        expect(finished()).toHaveTextContent('Undoing 2 changes…');
+        await hears('Undoing 2 changes…');
+        await act(async () => { calls[2].land(); });
+        expect(attendance('ana')).toBeNull();
+        expect(finished()).toHaveTextContent('1 change undone. 1 is waiting.');
+        await hears('1 change undone. 1 is waiting.');
+        await act(async () => { calls[1].land(); });
+        expect(finished(), 'its save has only just landed').toHaveTextContent('1 is waiting.');
+        await act(async () => { calls[3].land(); });
+        expect(finished()).toHaveTextContent('2 changes undone.');
+        await hears('2 changes undone.');
+        await pause(400);
+        listen.disconnect();
+        expect(said).toEqual(['Undoing 2 changes…', '1 change undone. 1 is waiting.', '2 changes undone.']);
+    });
+
+    it('an Undo that shows at once is said once, as done', async () => {
+        const { user } = await open({ view });
+        const said = [];
+        const listen = new MutationObserver(() => { if (/undo/i.test(heard()) && said.at(-1) !== heard()) said.push(heard()); });
+        listen.observe(document.body, { subtree: true, childList: true, characterData: true });
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        expect(finished()).toHaveTextContent('2 changes undone.');
+        await hears('2 changes undone.');
+        await pause(400);
+        listen.disconnect();
+        expect(said).toEqual(['2 changes undone.']);
+    });
+
+    it('an Undo that can no longer be sent says why', async () => {
+        const { server, calls } = slowServer();
+        const { user } = await open({ view, server });
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        act(() => page.setStudents((all) => all.filter((s) => s.id !== 'ana')));
+        await act(async () => { calls[0].land(); calls[1].land(); });
+        await act(async () => { calls[2].fail(); });
+        expect(finished()).toHaveTextContent('1 change saved.');
+        expect(finished()).toHaveTextContent('1 no longer on this page.');
+        await hears('Could not undo Dev Patel.');
     });
 
     it('a save that fails after its Undo is not reported, and there is nothing left to undo', async () => {
@@ -920,7 +975,7 @@ describe('what the page does by itself waits for the person too', () => {
         await act(async () => { fails.ana(new Error('offline')); });
         await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
         await pause(300);
-        expect(finished()).toHaveTextContent('2 changes undone.');
+        expect(finished()).toHaveTextContent('1 change undone. 1 is waiting.');
         expect(heard()).not.toContain('Could not');
     });
 

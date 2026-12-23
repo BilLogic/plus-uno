@@ -82,7 +82,7 @@ An agent sometimes wants to change many records, such as attendance for a whole 
 - **A change that could not be saved comes back to decide**, and says so. If the review has closed by then, a Flag says it. A save with no answer after 30 seconds gets a warning Flag instead: it may not have saved, and the next plan leaves that student out until it has.
 - **An edit on the page wins.** When a value changes during the review, the agent's change is marked out of date.
 - **Closing the review, or 5 minutes without a decision, saves nothing more.** What was already kept stays.
-- **One Undo afterward** puts back every value the review saved, except any changed since. A value still being saved is put back once that save is done. The result stays until the person closes it, or for 5 minutes.
+- **One Undo afterward** puts back every value the review saved, except any changed since. A value still being saved is put back once that save is done, and the result says “Undoing 1 change…” until the page shows it. The result stays until the person closes it, or for 5 minutes.
 - **An agent can't close or replace the review.** It can't close the list, and its next plan is refused while there is something to undo.
 
 One change on its own opens a question with Allow and Cancel instead. So does an action that can't be undone or that affects someone else, such as sending a message: it is always asked alone, never inside a review.
