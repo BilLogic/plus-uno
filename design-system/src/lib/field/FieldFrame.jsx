@@ -4,6 +4,7 @@ import { Field } from '@ui-sdk/react/field';
 import { Label } from '@ui-sdk/react/label';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
+import { useErrorRole } from '@/lib/errorRole';
 // Folder paths, not the `@/components` barrel: the barrel loads TextField, PromptInput and the rest,
 // which import this file, so a barrel import here is a cycle that reads a component before it exists.
 import Tooltip from '@/components/messaging/Tooltip';
@@ -165,7 +166,8 @@ const CAPTION_ICON = {
  * The caption under a field: a message on the left and a character count on
  * the right, together, so neither replaces the other.
  *
- * An error renders with `role="alert"`, so it is announced when it appears.
+ * An error renders with `role="alert"`, so it is announced when it appears,
+ * unless a blocked submit drew it: `useErrorRole` says why.
  * A confirmation and standing help are only described.
  */
 export const FieldCaption = ({
@@ -180,6 +182,7 @@ export const FieldCaption = ({
     const counted = Boolean(countId && maxLength !== undefined);
     const hasContent = Boolean(message) || counted;
     const over = counted && count > maxLength;
+    const errorRole = useErrorRole(tone === 'invalid' ? message : undefined);
     const mountedOnceRef = useRef(false);
     const lastActiveToneRef = useRef(hasContent ? tone : 'help');
     useEffect(() => {
@@ -213,7 +216,7 @@ export const FieldCaption = ({
                         <div
                             id={messageId}
                             className={`plus-field-caption__message plus-field-caption__message--${tone}`}
-                            role={announced && tone === 'invalid' ? 'alert' : undefined}
+                            role={announced ? errorRole : undefined}
                         >
                             {CAPTION_ICON[tone] && <Icon name={CAPTION_ICON[tone]} />}
                             <span>{message}</span>
@@ -236,7 +239,7 @@ export const FieldCaption = ({
 FieldCaption.propTypes = {
     messageId: PropTypes.string,
     message: PropTypes.node,
-    /** `invalid` is announced; `warning`, `success` and `help` are described. */
+    /** `invalid` is announced, or read with the field a blocked submit focuses; `warning`, `success` and `help` are described. */
     tone: PropTypes.oneOf(['help', 'invalid', 'warning', 'success']),
     countId: PropTypes.string,
     count: PropTypes.number,

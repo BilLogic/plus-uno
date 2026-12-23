@@ -239,7 +239,7 @@ The legend says what the fields are. The button says what to do with them.
 ## Accessibility
 
 - **A real `fieldset`, named by its legend.** The legend text is tied to the group with `aria-labelledby`, so a screen reader says the question on the way in.
-- **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there.
+- **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there. A blocked submit moves focus to a control in the group instead. While that control has focus the message describes it rather than the group, so it is read once and not announced as well: [Forms](?path=/docs/patterns-forms--docs).
 - **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
 
 </div>

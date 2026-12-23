@@ -32,7 +32,7 @@ const ScenarioBlock = ({
                     gap: 'var(--inline-md)',
                 }}
             >
-                <Avatar size={32} name={student.name} color="yellow" />
+                <Avatar size={32} name={student.name} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
                     <figcaption className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
                         {[student.name, student.grade, student.medium].filter(Boolean).join(' · ')}

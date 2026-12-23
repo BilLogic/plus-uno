@@ -11,7 +11,7 @@ As a tutor, I want to see when Google authentication fails and dismiss the notic
 
 ## Steps
 
-1. Google authentication fails; a warning SectionMessage ("Login didn't complete. Try again.") displays on the Log in card, dismissible by the user.
+1. Google authentication fails; a warning SectionMessage ("Login didn't complete. Try again.") displays on the Log in card, dismissible by the user. If it fails again, the message is announced again.
    - **Screen:** Login/Overview
    - **State:** `LoginFailed`
    - **Parts:** Login card

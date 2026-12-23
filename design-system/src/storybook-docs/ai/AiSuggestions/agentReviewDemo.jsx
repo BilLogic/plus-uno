@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 
-import { Page, Section } from '@/components';
+import { AiChat, Page, Section, Sidebar } from '@/components';
 import { useAgentReview } from '@/lib/agentReview';
 import { ATTENDANCE_REVIEW } from '@/flows/toolkit/session/attendanceReview.js';
 import StudentTable from '@/flows/toolkit/session/StudentTable.jsx';
 import { AgentReviewStatus, ReviewList } from '@/flows/shared/agentReview/AgentReview.jsx';
-import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
+import { ACCOUNT, InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 
 /**
  * The page's two live examples of reviewing several of an agent's changes: the
@@ -13,16 +13,16 @@ import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
  * once across two sessions, so beside the page. Everything on them works.
  */
 
-const student = (id, name, color, goalStatus) => ({ id, name, initials: name.split(' ').map((word) => word[0]).join(''), color, goalStatus });
+const student = (id, name, goalStatus) => ({ id, name, initials: name.split(' ').map((word) => word[0]).join(''), goalStatus });
 const STUDENTS = [
-    student('ana', 'Ana Reyes', 'blue', 'Checked'),
-    student('ben', 'Ben Okafor', 'purple', 'Check due'),
-    student('dev', 'Dev Patel', 'teal', 'Checked'),
-    student('eli', 'Eli Novak', 'orange', 'To set'),
-    student('cleo', 'Cleo Tran', 'green', 'Update due'),
-    student('fay', 'Fay Lindqvist', 'magenta', 'Checked'),
-    student('gus', 'Gus Moreno', 'blue', 'Check due'),
-    student('hana', 'Hana Sato', 'purple', 'Checked'),
+    student('ana', 'Ana Reyes', 'Checked'),
+    student('ben', 'Ben Okafor', 'Check due'),
+    student('dev', 'Dev Patel', 'Checked'),
+    student('eli', 'Eli Novak', 'To set'),
+    student('cleo', 'Cleo Tran', 'Update due'),
+    student('fay', 'Fay Lindqvist', 'Checked'),
+    student('gus', 'Gus Moreno', 'Check due'),
+    student('hana', 'Hana Sato', 'Checked'),
 ];
 
 const BEFORE = { cleo: { attendance: 'Present', engagement: null } };
@@ -85,5 +85,49 @@ export const BesideThePage = ({ initialChanges = CHANGES, proposeRef, chat }) =>
                 </Section>
             </Page>
         </InAppFrame>
+    );
+};
+
+// A reply longer than the chat is tall.
+const THIS_WEEK = STUDENTS.flatMap(({ name }) => [`${name} joined Monday’s session.`, `${name} worked on fractions.`, `${name} has a goal check next week.`]).join('\n\n');
+
+/** The person asks in the page's own AI chat, open full screen, which covers the page the review is on. `isAcross` puts the review in the list. */
+export const FromTheChat = ({ isAcross = false, proposeRef }) => {
+    const { records, save, review } = useDemo({
+        subjects: isAcross ? ACROSS : STUDENTS, tableIds: isAcross ? PERIOD_3.map(({ id }) => id) : ALL, initialChanges: null,
+    });
+    if (proposeRef) proposeRef.current = review.propose;
+    const respond = async (text) => {
+        if (!/attendance/i.test(text)) return THIS_WEEK;
+        review.propose(CHANGES);
+        return 'I read the Zoom call and suggested attendance for all 8 students. You decide what to keep.';
+    };
+    const list = review.view === 'list' && {
+        panel: <ReviewList review={review} />,
+        panelLabel: 'Changes to review',
+        panelOpen: true,
+        onPanelOpenChange: (isOpen) => { if (!isOpen) review.close(); },
+        panelTakesFocus: review.takesFocus,
+    };
+    return (
+        <div style={{ height: '100vh' }}>
+            <AiChat
+                sidebar={<Sidebar user="tutor" activeTabId="toolkit" account={ACCOUNT} />}
+                defaultMode="fullscreen"
+                defaultOpen
+                storageKey={null}
+                panelStorageKey={null}
+                respond={respond}
+                pageNotice={review.notice}
+                {...list}
+            >
+                <Page title="Work with students">
+                    <Section title="Period 3">
+                        <AgentReviewStatus review={review} />
+                        <StudentTable students={isAcross ? PERIOD_3 : STUDENTS} recorded={records} onRecord={save} review={review} />
+                    </Section>
+                </Page>
+            </AiChat>
+        </div>
     );
 };

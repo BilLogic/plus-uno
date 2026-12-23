@@ -28,8 +28,10 @@ const renderScreenDocs = () => (
 /**
  * Training › Lesson: the single-lesson view for tutors working through an
  * assigned training lesson. Shows the lesson's sections in the inner Sidebar,
- * the section's reading and scenario, a free-text answer with AI feedback to
- * rate, and footer actions. Answers live in memory.
+ * the ones past the tutor's answers off; the section's reading and scenario, a
+ * free-text answer with AI feedback to rate, and footer actions. A lesson left
+ * partway opens where the tutor left it, with their answers; one they finished
+ * opens read-only with their own words. Answers live in memory.
  */
 export default {
     title: 'Screens/Training/Lessons/Detail',

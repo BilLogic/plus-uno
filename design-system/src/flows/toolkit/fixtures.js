@@ -317,21 +317,24 @@ const CAUGHT_UP_REFLECTIONS = [
 ];
 
 /**
- * The tutor's Toolkit › Reflections page in its two drawn states, `owed`
- * (four reflections to write) and `caughtUp` (none, all nine submitted). Each holds:
+ * The tutor's Toolkit › Reflections page in its states: `owed` (four
+ * reflections to write), `caughtUp` (none, all nine submitted), `new` (a new
+ * tutor, before the first session), `loading` and `error`. The first two hold:
  *
  * - `onTime`: reflections written within 24 hours of the session ending, of all.
- * - `oldestOwed`: the oldest owed session and its school, or null.
+ * - `oldestOwed`: the oldest owed session, or null.
  * - `pastWeek`: the charts' data, from the tutor's own submitted answers only:
  *   `ratings` (the 1 to 5 answer to "How did it go?" per session), `goals`
  *   (one "Goal progress this week" answer per student) and `needsSupport`
  *   (each student's sessions answered "Needs support", of their sessions).
  * - `reflections`: the rows, owed first, then submitted newest first.
+ *
+ * `new` holds only `isNew`, and `loading` and `error` only their `status`.
  */
 export const REFLECTIONS_PAGE = {
     owed: {
         onTime: { written: 4, of: 8 },
-        oldestOwed: { date: 'Tue, Nov 3', school: 'Lincoln Middle' },
+        oldestOwed: { date: 'Tue, Nov 3' },
         pastWeek: {
             range: 'Nov 10 to Nov 17',
             reflectionCount: 5,
@@ -372,6 +375,9 @@ export const REFLECTIONS_PAGE = {
         },
         reflections: CAUGHT_UP_REFLECTIONS,
     },
+    new: { isNew: true },
+    loading: { status: 'loading' },
+    error: { status: 'error' },
 };
 
 /**
@@ -716,9 +722,9 @@ export const MATCH_RECORDS = [
  * recorded for them.
  */
 export const WALK_IN = (() => {
-    const { id, name, initials, color } = TUTOR_STUDENTS.find((s) => s.id === 'ana-silva');
+    const { id, name, initials } = TUTOR_STUDENTS.find((s) => s.id === 'ana-silva');
     return {
-        student: { id, name, firstName: name.split(' ')[0], initials, color, attendance: null, engagement: null, goalStatus: 'To set' },
+        student: { id, name, firstName: name.split(' ')[0], initials, attendance: null, engagement: null, goalStatus: 'To set' },
         addedBy: TUTOR.name.split(' ')[0],
         at: '3:41 PM',
         recorded: { attendance: 'Present', engagement: 'Fully engaged' },
@@ -748,26 +754,16 @@ const GOAL_STATUS_OF = {
     'omar-aziz': 'Check due',
 };
 
-/** Each student's avatar tint, following the boards' roster tints; a student left out takes the default. */
-const TINT_OF = {
-    'iris-calloway': 'purple',
-    'mateo-brandt': 'teal',
-    'wren-haddad': 'yellow',
-    'tobias-kerr': 'green',
-    'lena-duarte': 'blue',
-};
-
 /**
  * A session's roster as Work with students lists it before anything is
- * recorded: the session's students, each with their tint and goal status,
+ * recorded: the session's students, each with their goal status,
  * and attendance and engagement not set.
  */
-export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials, color }) => ({
+export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials }) => ({
     id,
     name,
     firstName,
     initials,
-    color: color ?? TINT_OF[id] ?? 'blue',
     attendance: null,
     engagement: null,
     goalStatus: GOAL_STATUS_OF[id] ?? null,
@@ -801,12 +797,11 @@ const PEAK_EXTRA = [
 /** The peak: eleven students, today's five first. */
 export const PEAK_ROSTER = [
     ...PRE_SESSION_ROSTER,
-    ...PEAK_EXTRA.map(({ student: { id, name, initials, color }, goalStatus }) => ({
+    ...PEAK_EXTRA.map(({ student: { id, name, initials }, goalStatus }) => ({
         id,
         name,
         firstName: name.split(' ')[0],
         initials,
-        color,
         attendance: null,
         engagement: null,
         goalStatus,
