@@ -215,6 +215,8 @@ const goToTheReview = (name) => async ({ canvasElement }) => {
     const again = await page.findByRole('dialog', { name: 'AI chat' });
     await expect(within(again).getByRole('textbox', { name: 'Message to AI chat' })).toHaveValue('Also');
     await expect(within(again).getByRole('log')).toHaveTextContent('Mark attendance from the Zoom call');
+    await userEvent.click(within(again).getByRole('button', { name: 'Close chat' }));
+    await waitFor(() => expect(page.queryByRole('dialog', { name: 'AI chat' })).toBeNull());
 };
 
 export const FromFullScreenChat = {

@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import { askPerson, Button, ButtonItem, Frame, Modal, DropdownMenu, PromptInput, TextField } from '@/components';
+import { AiChat, askPerson, Button, ButtonItem, Frame, Modal, DropdownMenu, PromptInput, TextField } from '@/components';
 import { startAgentBridge } from '@/lib/agentBridge';
 import { useAgentReview } from '@/lib/agentReview';
 import { heard } from '@/lib/heard';
@@ -1207,4 +1207,152 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await user.click(button('Got it'));
         await waitFor(() => expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull());
     });
+});
+
+/** A page whose own AI chat is open full screen, over everything a review draws in. */
+const Chatted = ({ view, chatMode = 'fullscreen', server, onSave = () => {}, ...options }) => {
+    const [records, setRecords] = useState(BEFORE);
+    const [students, setStudents] = useState(STUDENTS);
+    const put = (id, record) => setRecords((all) => ({ ...all, [id]: record }));
+    page = { put, setStudents };
+    const save = (id, record) => { onSave(id, record); return server ? server(id, record, put) : put(id, record); };
+    const review = useAgentReview({
+        fields: ATTENDANCE_REVIEW, subjects: students, records, onSave: save, assistant: 'the AI assistant',
+        tableIds: view === 'table' ? students.map((s) => s.id) : [], ...options,
+    });
+    const list = review.view === 'list' && {
+        panel: <ReviewList review={review} />,
+        panelLabel: 'Changes to review',
+        panelOpen: true,
+        onPanelOpenChange: (isOpen) => { if (!isOpen) review.close(); },
+        panelTakesFocus: review.takesFocus,
+    };
+    return (
+        <AiChat sidebar={<div>Nav</div>} defaultMode={chatMode} defaultOpen storageKey={null} panelStorageKey={null} respond={async () => 'Done'} pageNotice={review.notice} {...list}>
+            <AgentReviewStatus review={review} />
+            <StudentTable students={students} recorded={records} onRecord={save} review={review} />
+        </AiChat>
+    );
+};
+
+describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])('asked from the full-screen chat, for a review in the %s at %i', (view, width) => {
+    afterEach(() => { setWidth(usualWidth); vi.restoreAllMocks(); });
+    const chat = () => screen.queryByRole('dialog', { name: 'AI chat' });
+    const prompt = () => within(chat()).getByRole('textbox', { name: 'Message to AI chat' });
+    const isDrawn = () => document.querySelector('.plus-agent-review-name') !== null;
+    const go = () => screen.queryByRole('button', { name: 'Review changes' });
+    const says = (text) => waitFor(() => expect(within(chat()).getByText(text)).toBeInTheDocument());
+    const ask = async (props) => {
+        setWidth(width);
+        // jsdom lays nothing out, so ui-sdk would find no element visible enough to focus.
+        vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}]);
+        // Clear chat asks first, and here the person says no.
+        const agent = start({ ask: async () => false });
+        const user = userEvent.setup();
+        render(<Chatted view={view} {...props} />);
+        await waitFor(() => expect(prompt()).toHaveFocus());
+        await user.type(prompt(), 'Mark attendance{Enter}');
+        await within(chat()).findByText('Done', { selector: '[role="log"] *' });
+        await user.type(prompt(), 'Also');
+        let handed;
+        await act(async () => { handed = await propose(agent); });
+        expect(handed.ok, JSON.stringify(handed)).toBe(true);
+        return { agent, user };
+    };
+
+    it('the plan waits, the chat says so once, and focus stays in the prompt', async () => {
+        const said = [];
+        const watch = new MutationObserver(() => { if (heard() && said.at(-1) !== heard()) said.push(heard()); });
+        watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+        await ask();
+        await says('4 changes to check on the page.');
+        await pause(2800);
+        watch.disconnect();
+        expect(isDrawn()).toBe(false);
+        expect(prompt()).toHaveFocus();
+        expect(prompt()).toHaveValue('Also');
+        expect(said.filter((text) => text.includes('to check'))).toEqual(['4 changes to check on the page.']);
+        expect(heard('assertive')).toBe('');
+    });
+
+    it('goes to the review on a press, and the chat comes back with its conversation and the unsent message', async () => {
+        const { user } = await ask();
+        await user.click(go());
+        await waitFor(() => expect(isDrawn()).toBe(true));
+        expect(chat()).toBeNull();
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
+        await user.click(button('Undo all'));
+        await user.click(button(view === 'table' ? 'Dismiss message' : 'Close'));
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        expect(prompt()).toHaveValue('Also');
+        expect(within(chat()).getByRole('log')).toHaveTextContent('Mark attendance');
+        expect(go()).toBeNull();
+    });
+
+    it('counts what is left as the page changes, and goes when nothing is', async () => {
+        await ask();
+        await says('4 changes to check on the page.');
+        act(() => page.put('ana', { attendance: 'Late' }));
+        await says('3 changes to check on the page.');
+        act(() => page.setStudents((all) => all.filter(({ id }) => id !== 'dev' && id !== 'cleo')));
+        await says('1 change to check on the page.');
+        go().focus();
+        act(() => page.put('ben', { attendance: 'Late' }));
+        await waitFor(() => expect(go()).toBeNull());
+        await waitFor(() => expect(prompt()).toHaveFocus());
+    });
+
+    it('an agent can neither press it nor move the chat to get past it', async () => {
+        const { agent } = await ask();
+        await says('4 changes to check on the page.');
+        expect(JSON.stringify(agent.snapshot())).not.toContain('Review changes');
+        const tried = [];
+        expect(agent.snapshot().map(({ label }) => label)).not.toEqual(expect.arrayContaining(['Close chat']));
+        // The table under the chat is not reached in a browser, and moves no chat.
+        const isTable = ({ component, label }) => component === 'DynamicTable' || Object.values(NAMES).some((name) => label?.includes(name));
+        for (const { ref, component, label, actions = [] } of agent.snapshot().filter((each) => !isTable(each))) {
+            for (const action of actions) {
+                for (const args of [[false], [true], ['popup'], ['panel'], ['Review changes']]) {
+                    await act(async () => { await agent.act({ steps: [{ ref, action, args }] }); });
+                    tried.push(`${component}.${action}`);
+                    expect(chat(), `${component} "${label}" ${action}(${JSON.stringify(args)}) moved the chat`).not.toBeNull();
+                    expect(isDrawn()).toBe(false);
+                }
+            }
+        }
+        expect(tried).toEqual(expect.arrayContaining(['dialog.setOpen', 'ai-chat.setMode']));
+        const { ref } = agent.snapshot().find((each) => each.component === 'ai-chat');
+        let refused;
+        await act(async () => { refused = await agent.act({ steps: [{ ref, action: 'setMode', args: ['panel'] }] }); });
+        expect(JSON.stringify(refused)).toMatch(/4 changes to check on the page\. Leave the chat as it is/);
+    }, 20000);
+});
+
+describe('a review asked from the chat popup, then covered with the full-screen chat', () => {
+    afterEach(() => { setWidth(usualWidth); });
+
+    it('waits and says so in the popup too, and does not run out of time while it is covered', async () => {
+        setWidth(1440);
+        const agent = start();
+        const user = userEvent.setup();
+        render(<Chatted view="table" chatMode="popup" timeout={1500} />);
+        await act(async () => { await propose(agent); });
+        expect(await screen.findByText('4 changes to check on the page.')).toBeInTheDocument();
+        await user.click(button('Review changes'));
+        await waitFor(() => expect(button('Undo all')).toBeInTheDocument());
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
+        await user.click(button('AI chat'));
+        await user.click(await screen.findByRole('button', { name: 'Full screen' }));
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Review changes' })).toBeInTheDocument());
+        // The page changes underneath, and the count follows it.
+        act(() => page.put('ana', { attendance: 'Late' }));
+        await waitFor(() => expect(screen.getByText('3 changes to check on the page.')).toBeInTheDocument());
+        await pause(2200);
+        await user.click(button('Review changes'));
+        await pause(900);
+        expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/);
+        expect(button('Undo all')).toBeInTheDocument();
+        await waitFor(() => expect(finished()).toBeInTheDocument(), { timeout: 4000 });
+    }, 12000);
 });

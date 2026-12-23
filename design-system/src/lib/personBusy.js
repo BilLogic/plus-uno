@@ -1,4 +1,4 @@
-import { isAnythingOpen } from './overlay';
+import { isAnythingOpen, isPageCovered } from './overlay';
 
 /** Inputs nobody types in. */
 const NOT_TYPED_IN = 'button, checkbox, color, file, hidden, image, radio, range, reset, submit'.split(', ');
@@ -72,6 +72,9 @@ export const isPersonBusy = ({ removes = never, covers = never, except } = {}) =
     || isTyping(document.activeElement, { removes, covers })
     || document.documentElement.matches(':active')
 );
+
+/** Whether the person can't see the page: a Modal or the full-screen AI chat is over it, or its tab is not on screen. */
+export const isPageOutOfSight = () => document.visibilityState === 'hidden' || isPageCovered();
 
 /** Whether focus is on nothing, so moving it takes it from nobody. */
 export const isFocusNowhere = () => !document.activeElement || document.activeElement === document.body;

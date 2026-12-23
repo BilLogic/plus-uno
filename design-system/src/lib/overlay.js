@@ -83,18 +83,21 @@ export const openOverlayCount = () => count;
 // A Tooltip, a docked Panel and an AI chat that stays open beside the page are not.
 const openSurfaces = new Set();
 
-/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal calls it, since it takes no Modal slot. */
-export function useOpenSurface(isOpen, node) {
+/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal and the full-screen AI chat call it, since they take no Modal slot. `coversPage` says it hides the page. */
+export function useOpenSurface(isOpen, node, coversPage = false) {
     useEffect(() => {
         if (!isOpen) return undefined;
-        const surface = { node };
+        const surface = { node, coversPage };
         openSurfaces.add(surface);
         return () => { openSurfaces.delete(surface); };
-    }, [isOpen, node]);
+    }, [isOpen, node, coversPage]);
 }
 
 /** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page, other than the Panel `except`. */
 export const isAnythingOpen = (except) => count > 0 || [...openSurfaces].some(({ node }) => !except || node !== except);
+
+/** Whether a Modal or the full-screen AI chat is over the page. */
+export const isPageCovered = () => count > 0 || [...openSurfaces].some(({ coversPage }) => coversPage);
 
 let stepHost = null;
 

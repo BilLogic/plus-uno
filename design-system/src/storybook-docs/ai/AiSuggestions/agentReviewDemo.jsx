@@ -95,6 +95,7 @@ export const FromTheChat = ({ isAcross = false }) => {
     });
     const list = review.view === 'list' && {
         panel: <ReviewList review={review} />,
+        panelLabel: 'Changes to review',
         panelOpen: true,
         onPanelOpenChange: (isOpen) => { if (!isOpen) review.close(); },
         panelTakesFocus: review.takesFocus,
@@ -108,6 +109,7 @@ export const FromTheChat = ({ isAcross = false }) => {
                 storageKey={null}
                 panelStorageKey={null}
                 respond={async () => { review.propose(CHANGES); return 'I read the Zoom call and suggested attendance for all 8 students. You decide what to keep.'; }}
+                pageNotice={review.notice}
                 {...list}
             >
                 <Page title="Work with students">
