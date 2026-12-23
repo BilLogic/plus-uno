@@ -87,7 +87,7 @@ Fieldset.propTypes = {
     disabled: PropTypes.bool,
     /** Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** One error for the group, announced when it appears, or read with the group when a blocked submit focuses it. */
+    /** One error for the group, announced when it appears, or read with the focused control when a blocked submit focuses the group. */
     error: PropTypes.node,
     /** The fields the legend groups. */
     children: PropTypes.node,

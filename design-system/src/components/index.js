@@ -150,4 +150,5 @@ export { SwapInPlace } from '@/lib/swapMotion';
 export { LoadThenReveal, LoadRevealSlot } from '@/lib/loadRevealMotion';
 export { PresenceSlot } from '@/lib/listMotion';
 export { useMotionReduced } from '@/lib/motionPreference';
+export { useBlockedSubmit } from '@/lib/blockedSubmit';
 export { SPRINGS } from '@/tokens/ladder/springs.generated';

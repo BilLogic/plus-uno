@@ -506,6 +506,7 @@ export const DS_FACTS: BakedDsFacts = {
 "trainingCount",
 "unlockAudio",
 "useAiChat",
+"useBlockedSubmit",
 "useDrillStack",
 "useFlagQueue",
 "useHeadingLevel",

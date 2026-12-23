@@ -9,8 +9,8 @@ import {
     SectionMessage,
     VisuallyHidden,
     Card,
+    useBlockedSubmit,
 } from '@/components';
-import { useBlockedSubmit } from '@/lib/blockedSubmit';
 import LoginPage from './LoginPage.jsx';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -38,9 +38,9 @@ const BeforeYouStartPage = ({
     const formRef = useRef(null);
     const { showFirstField, showMessage } = useBlockedSubmit(formRef);
     const submitRef = useRef(null);
-    const agreementsId = useId();
     // One report per save: a second press before the caller answers reports nothing.
     const reported = useRef(false);
+    const agreementsId = useId();
 
     // A failed save dismissed once shows again the next time a save fails.
     useEffect(() => {

@@ -1,6 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { quietErrors, speakErrors } from './errorRole';
+import { announce } from '@ui-sdk/core';
+import { quietErrors } from './errorRole';
+import { canFocus, isShown } from './focusable';
+import { ERROR, readGroupError } from './groupError';
 import { useMotionReduced } from './motionPreference';
+import { glideScroll } from './navigationMotion';
+import { focusShownField } from './shownField';
 
 /** How long to look for the field or message: a section that holds it may still be opening. */
 const LOOK_MS = 1000;
@@ -18,32 +23,35 @@ const FIELD = 'input:not([type="hidden"], [type="file"]), select, textarea, [con
 const NAMES = 'label, .plus-fieldset-legend';
 const REFUSAL = '.plus-section-message.danger';
 
-const isShown = (el) => !el.closest('[inert], [aria-hidden="true"], [hidden]') && (el.checkVisibility?.({ visibilityProperty: true }) ?? true);
-const canFocus = (el) => isShown(el)
-    && !el.matches(':disabled, [aria-disabled="true"]')
+/** The keys that scroll. A person who presses one while the page scrolls for them takes over. */
+const SCROLL_KEYS = ['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'];
+
+const isRead = (el) => isShown(el) && !el.closest('[aria-hidden="true"]');
+const canAnswer = (el) => canFocus(el) && isRead(el)
+    && !el.matches('[aria-disabled="true"]')
     // A radio out of the tab order still takes focus, and brings the group's tab stop with it.
     && (el.matches('[role="radio"]') || el.getAttribute('tabindex') !== '-1');
 
-const firstIn = (root, selector) => [...root.querySelectorAll(selector)].find(canFocus);
+const firstIn = (root, selector) => [...root.querySelectorAll(selector)].find(canAnswer);
 
 /** What a marked group focuses: the answer that needs changing, the first row or field left blank, else its first control. */
 const controlIn = (group) => {
     const chosen = group.matches('[role="radiogroup"]') || !group.querySelector('[role="radiogroup"]')
         ? null
-        : [...group.querySelectorAll('[role="radiogroup"]')].find((row) => isShown(row) && !row.querySelector('[aria-checked="true"]'));
+        : [...group.querySelectorAll('[role="radiogroup"]')].find((row) => isRead(row) && !row.querySelector('[aria-checked="true"]'));
     if (chosen) return firstIn(chosen, '[role="radio"]');
     return [
         ...group.querySelectorAll('[role="radio"][aria-checked="true"]'),
         ...[...group.querySelectorAll('[aria-invalid="true"]')].filter((el) => !el.matches(GROUP)),
         ...group.querySelectorAll(FIELD),
         ...group.querySelectorAll('button'),
-    ].find((el) => canFocus(el) && !el.closest(NAMES));
+    ].find((el) => canAnswer(el) && !el.closest(NAMES));
 };
 
 /** The first field in the form that is marked, in the order the page draws them, and the control in it to focus. */
 const firstMarked = (root) => {
     for (const el of root.querySelectorAll(MARKED)) {
-        const control = isShown(el) && (el.matches(GROUP) ? controlIn(el) : canFocus(el) && el);
+        const control = isRead(el) && (el.matches(GROUP) ? controlIn(el) : canAnswer(el) && el);
         if (control) return control;
     }
     return null;
@@ -62,15 +70,20 @@ const named = (root, el, attribute) => (el.getAttribute(attribute) ?? '').split(
 
 const partsOf = (root, el) => [el, ...(el.labels ?? []), ...named(root, el, 'aria-labelledby'), ...named(root, el, 'aria-describedby')];
 
-/** What has to be seen, widest first: the group a control belongs to, the control with its label and message, the control. */
-const rangesOf = (root, element, isField) => {
-    if (!isField) return [boxOf([element])].filter(Boolean);
-    const own = partsOf(root, element);
+/** The groups around a control that its message or label may belong to. Read before the message moves to the control. */
+const groupsOf = (root, element) => {
     const groups = [];
     for (let el = element.parentElement; el && root.contains(el); el = el.parentElement) {
-        if (el.matches('.plus-fieldset-invalid') || (el.matches(GROUP) && el.hasAttribute('aria-describedby'))) groups.push(...partsOf(root, el));
+        if (el.matches('.plus-fieldset-invalid') || (el.matches(GROUP) && el.hasAttribute('aria-describedby'))) groups.push(el);
     }
-    return [boxOf([...own, ...groups]), boxOf(own), boxOf([element])].filter(Boolean);
+    return groups;
+};
+
+/** What has to be seen, widest first: the groups a control belongs to, the control with its label and message, the control. */
+const rangesOf = (root, element, groups) => {
+    if (!groups) return [boxOf([element])].filter(Boolean);
+    const own = partsOf(root, element);
+    return [boxOf([...own, ...groups.flatMap((group) => partsOf(root, group))]), boxOf(own), boxOf([element])].filter(Boolean);
 };
 
 /** The widest range that fits, else the widest one's top when the control shows with it. */
@@ -136,8 +149,8 @@ const clearEdge = (element, box, x, isTop) => {
 };
 
 /** Scrolls only the boxes that hide some of the field or message, each as little as it takes. Says whether anything has to move. */
-const bringIntoView = (root, element, { isField, reduced, across }) => {
-    const ranges = rangesOf(root, element, isField);
+const bringIntoView = (root, element, { groups, across, scroll }) => {
+    const ranges = rangesOf(root, element, groups);
     if (!ranges.length) return false;
     const rect = element.getBoundingClientRect();
     let moved = false;
@@ -155,13 +168,13 @@ const bringIntoView = (root, element, { isField, reduced, across }) => {
             ? limit(el.scrollTop, distance(range.top - shift, range.bottom - shift, low, high), el.scrollHeight - el.clientHeight)
             : el.scrollTop;
         // Sideways, only the control has to show, as in a wide grid of choices: its start, when it is wider than the box.
-        const left = across && scroller.across && isField
+        const left = across && scroller.across && groups
             ? limit(el.scrollLeft, distance(rect.left, Math.min(rect.right, rect.left + box.right - box.left), box.left, box.right), el.scrollWidth - el.clientWidth)
             : el.scrollLeft;
         if (Math.abs(top - el.scrollTop) < 1 && Math.abs(left - el.scrollLeft) < 1) continue;
         shift += top - el.scrollTop;
         moved = true;
-        el.scrollTo({ top, left, behavior: reduced ? 'instant' : 'smooth' });
+        scroll(el, { top, left });
     }
     return moved;
 };
@@ -169,14 +182,16 @@ const bringIntoView = (root, element, { isField, reduced, across }) => {
 /**
  * Focuses the field, then keeps it in view until the page settles: its message
  * makes room for itself as it appears. A person who scrolls, presses or moves
- * on meanwhile is left alone. Returns a stop.
+ * on meanwhile takes over, and the page stops where it is. Returns that stop.
  */
-const show = (root, { kind, target }, reduced) => {
+const show = (root, { kind, target, speakErrors }, reduced) => {
     const win = root.ownerDocument.defaultView;
     const isField = kind === 'field';
     const started = performance.now();
-    const given = ['wheel', 'touchmove', 'pointerdown'];
+    const given = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+    const glides = new Set();
     let element = null;
+    let groups = null;
     let frame = 0;
     let last = '';
     let still = 0;
@@ -184,45 +199,78 @@ const show = (root, { kind, target }, reduced) => {
 
     const end = () => {
         win.cancelAnimationFrame(frame);
-        given.forEach((type) => win.removeEventListener(type, end, true));
+        glides.forEach((glide) => glide.cancel());
+        given.forEach((type) => win.removeEventListener(type, onGiven, true));
+        element?.removeEventListener('blur', onBlur);
         speakErrors();
+    };
+    function onGiven(event) {
+        if (event.type !== 'keydown' || SCROLL_KEYS.includes(event.key)) end();
+    }
+    function onBlur() {
+        // The browser window went away, not focus: it comes back to this field.
+        if (root.ownerDocument.activeElement !== element) end();
+    }
+
+    const scroll = (el, to) => {
+        if (reduced) { el.scrollTo({ ...to, behavior: 'instant' }); return; }
+        const glide = glideScroll(el, to);
+        glides.add(glide);
+        glide.finished.then(() => glides.delete(glide));
+    };
+
+    /** Focuses the field, which reads its message. One that has focus already reads nothing, so its message is announced. */
+    const focusField = () => {
+        groups = groupsOf(root, element);
+        const hadFocus = root.ownerDocument.activeElement === element;
+        readGroupError(root, element);
+        if (hadFocus) {
+            const described = named(root, element, 'aria-describedby');
+            announce((described.find((el) => el.matches(ERROR)) ?? described.at(-1))?.textContent.trim(), { priority: 'assertive' });
+        } else {
+            focusShownField(element);
+        }
+        element.addEventListener('blur', onBlur);
     };
 
     const find = () => {
-        const found = target ?? (isField ? firstMarked(root) : [...root.querySelectorAll(REFUSAL)].find(isShown));
+        const found = target ?? (isField ? firstMarked(root) : [...root.querySelectorAll(REFUSAL)].find(isRead));
         if (!found?.isConnected) return;
         // A radio group that has only just been drawn has no tab stop yet, and would lose it to an early focus.
         const group = isField && found.closest('[role="radiogroup"]');
         if (group && !group.querySelector('[tabindex="0"]') && performance.now() - started < LOOK_MS / 2) return;
         element = found;
-        if (isField) element.focus({ preventScroll: true });
+        if (isField) focusField();
     };
 
     const step = () => {
         const waited = performance.now() - started;
-        if (element && !element.isConnected && !target) element = null;
+        if (element && !element.isConnected && !target) {
+            element.removeEventListener('blur', onBlur);
+            element = null;
+        }
         if (!element) find();
         if (waited > (element ? MOVE_MS : LOOK_MS)) { end(); return; }
         if (element) {
             if (isField && root.ownerDocument.activeElement !== element) { end(); return; }
             const { top, left } = element.getBoundingClientRect();
-            const now = JSON.stringify([top, left, rangesOf(root, element, isField)]);
+            const now = JSON.stringify([top, left, rangesOf(root, element, groups)]);
             const before = last && JSON.parse(last);
-            still = now === last ? still + 1 : 0;
+            still = now === last && !glides.size ? still + 1 : 0;
             last = now;
             if (still >= STILL_FRAMES) {
-                if (!bringIntoView(root, element, { isField, reduced, across: true })) { end(); return; }
+                if (!bringIntoView(root, element, { groups, scroll, across: true })) { end(); return; }
                 still = 0;
             } else if (isFirstLook && before) {
                 // Starts at once, unless the field itself is still sliding or opening into place.
                 isFirstLook = false;
-                if (before[0] === top && before[1] === left) bringIntoView(root, element, { isField, reduced, across: false });
+                if (before[0] === top && before[1] === left) bringIntoView(root, element, { groups, scroll, across: false });
             }
         }
         frame = win.requestAnimationFrame(step);
     };
 
-    given.forEach((type) => win.addEventListener(type, end, { capture: true, passive: true }));
+    given.forEach((type) => win.addEventListener(type, onGiven, { capture: true, passive: true }));
     find();
     frame = win.requestAnimationFrame(step);
     return end;
@@ -235,7 +283,9 @@ const show = (root, { kind, target }, reduced) => {
  * - `showFirstField()` once the submit found something missing: focus goes to
  *   the first marked field in the form, in the order the page draws them, and
  *   the field comes fully into view with its label and message, clear of a
- *   pinned header or footer. Its message is read with the field, once.
+ *   pinned header or footer. Its message is read with the field, once: a
+ *   group's message describes the focused choice until focus leaves it, and a
+ *   choice's tip stays shut on this focus, because it would cover the question.
  * - `showField(element)` does the same for a field the form names, such as one
  *   held by a warning, which marks nothing as invalid.
  * - `showMessage()` once the server refused: the danger SectionMessage at the
@@ -243,8 +293,9 @@ const show = (root, { kind, target }, reduced) => {
  *   announces itself.
  *
  * Call one in the same handler that marks the fields or sets the message. It
- * scrolls smoothly, or at once with reduced motion, and leaves a page alone
- * when everything already shows.
+ * scrolls on `spatial.slow`, or at once with reduced motion, stops when the
+ * person scrolls or moves on, and leaves a page alone when everything already
+ * shows.
  *
  * @param {import('react').RefObject<HTMLElement | null>} formRef an element
  *   that holds this form and no other, message included
@@ -257,13 +308,13 @@ export function useBlockedSubmit(formRef) {
 
     useLayoutEffect(() => {
         if (!ask) return undefined;
-        if (!formRef.current) { speakErrors(); return undefined; }
+        if (!formRef.current) { ask.speakErrors(); return undefined; }
         return show(formRef.current, ask, isReduced.current);
     }, [ask, formRef]);
 
     return useMemo(() => ({
-        showFirstField: () => { quietErrors(); setAsk({ kind: 'field' }); },
-        showField: (target) => { quietErrors(); setAsk({ kind: 'field', target }); },
-        showMessage: () => setAsk({ kind: 'message' }),
+        showFirstField: () => setAsk({ kind: 'field', speakErrors: quietErrors() }),
+        showField: (target) => setAsk({ kind: 'field', target, speakErrors: quietErrors() }),
+        showMessage: () => setAsk({ kind: 'message', speakErrors: () => {} }),
     }), []);
 }

@@ -26,8 +26,8 @@ import {
     Illustration,
     Modal,
     Section,
+    useBlockedSubmit,
 } from '@/components';
-import { useBlockedSubmit } from '@/lib/blockedSubmit';
 
 import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
 import { DescribedText } from '@/flows/shared/describedControls.jsx';

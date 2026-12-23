@@ -2,13 +2,20 @@ import { useRef } from 'react';
 
 /** The longest a blocked submit keeps error messages quiet, in ms. It ends sooner, once the field is in view. */
 const QUIET_MS = 3000;
-let quietUntil = 0;
+let quiet = null;
 
-/** Error messages drawn from here on are not announced: a blocked submit focuses the first field, which reads its own. */
-export const quietErrors = () => { quietUntil = performance.now() + QUIET_MS; };
+/**
+ * Error messages drawn from here on are not announced: a blocked submit
+ * focuses the first field, which reads its own. Returns what ends it. A later
+ * blocked submit takes over, so ending an earlier one changes nothing.
+ */
+export const quietErrors = () => {
+    const mine = { until: performance.now() + QUIET_MS };
+    quiet = mine;
+    return () => { if (quiet === mine) quiet = null; };
+};
 
-/** Error messages are announced again as they appear. */
-export const speakErrors = () => { quietUntil = 0; };
+const isQuiet = () => Boolean(quiet && performance.now() < quiet.until);
 
 /**
  * The role of a field's error message: `alert`, so it is announced when it
@@ -24,7 +31,7 @@ export function useErrorRole(message) {
     const words = typeof message === 'string' || typeof message === 'number' ? message : Boolean(message);
     const chosen = useRef({ words: false, role: undefined });
     if (chosen.current.words !== words) {
-        chosen.current = { words, role: words && performance.now() >= quietUntil ? 'alert' : undefined };
+        chosen.current = { words, role: words && !isQuiet() ? 'alert' : undefined };
     }
     return chosen.current.role;
 }

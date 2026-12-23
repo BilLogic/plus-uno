@@ -17,8 +17,8 @@ import {
     TextField,
     VisuallyHidden,
     Modal,
+    useBlockedSubmit,
 } from '@/components';
-import { useBlockedSubmit } from '@/lib/blockedSubmit';
 
 import {
     CSV_INITIAL_ATTENTION_ROWS,

@@ -15,8 +15,8 @@ import {
     StatusTag,
     Tag,
     TextArea,
+    useBlockedSubmit,
 } from '@/components';
-import { useBlockedSubmit } from '@/lib/blockedSubmit';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Forms', 'Indicators', 'Overflow'];

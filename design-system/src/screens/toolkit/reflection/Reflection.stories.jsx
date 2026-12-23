@@ -956,7 +956,9 @@ export const WrapUpFormFeedbackUnansweredOnSubmit = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        await expect(await canvas.findByRole('radiogroup', { name: 'On a scale from 1–5, how intuitive did you find the reflection form?' })).toHaveAccessibleDescription('Choose one');
+        const scale = await canvas.findByRole('radiogroup', { name: 'On a scale from 1–5, how intuitive did you find the reflection form?' });
+        await waitFor(() => expect(scale).toContainElement(document.activeElement));
+        await expect(document.activeElement, 'the focused choice reads the group error').toHaveAccessibleDescription('Choose one');
         await expect(canvas.queryByText(/^Fix \d+ things? to continue$/), 'no summary for a gap marked in place only').toBeNull();
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
     },

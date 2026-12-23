@@ -29,7 +29,7 @@ There is no Form component or container. A form is a `Fieldset` of fields inside
 
 - **Blocked submit in a Modal.** The Modal stays open, marks the field, scrolls its body to the first one and says what to fix inline. Never a second dialog.
 
-- **Rejected by the server.** A danger SectionMessage at the top of the form, scrolled into view, plus the field errors it names.
+- **Rejected by the server.** A danger SectionMessage at the top of the form, plus the field errors it names.
 
 - **Sending.** After Save session is pressed the button swaps its label for a spinner in place and keeps its width. Only that button disables; Discard stays live.
 
@@ -134,7 +134,7 @@ A disabled submit gives no direction and leaves the tab order. Pressing it marks
 
 **Checked:** Automatic
 
-The field comes into view with its label and message, and takes focus. `useBlockedSubmit` from `@/lib/blockedSubmit` does this for every form, so no screen moves focus or scrolls on its own. Give it a ref to the element that holds the form, and call it in the handler that marks the fields:
+The field comes into view with its label and message, and takes focus. `useBlockedSubmit` from `@/components` does this for every form, so no screen moves focus or scrolls on its own. Give it a ref to the element that holds the form, and call it in the handler that marks the fields:
 
 ```jsx
 const form = useRef(null);
@@ -150,7 +150,7 @@ const submit = async () => {
 - `showMessage()` scrolls the danger message at the top of the form into view. Focus stays on the button.
 - `showField(element)` is for one field the form names itself, such as an answer held back by a warning.
 
-It scrolls smoothly, or at once with reduced motion, and a field that already shows stays where it is. When fields sit in sections that fold, open the first section with a gap in the same update. A field marks itself with `invalid`; a group, a choice grid or a rich text field takes the message from its `Fieldset` as `error`.
+It scrolls on `spatial.slow`, or at once with reduced motion, and stops when the person scrolls or moves on. A field that already shows stays where it is. A choice's tip stays shut until the person moves, so it covers no question. When fields sit in sections that fold, open the first section with a gap in the same update. A field marks itself with `invalid`; a group, a choice grid or a rich text field takes the message from its `Fieldset` as `error`.
 
 ### Keep a blocked submit in the same Modal. {#keep-a-blocked-submit-in-the-same-modal}
 
@@ -240,28 +240,29 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Forms`.
 
 ```jsx
 import { useRef, useState } from 'react';
-import { Button, Fieldset, Sidebar, TextField, Frame, Page, Section } from '@/components';
+import { Button, Fieldset, Sidebar, TextField, Frame, Page, Section, useBlockedSubmit } from '@/components';
 import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 
 function FormExample() {
     const [name, setName] = useState('');
     const [error, setError] = useState(null);
-    const input = useRef(null);
+    const form = useRef(null);
+    const { showFirstField } = useBlockedSubmit(form);
     const check = (value) => (value.trim() ? null : 'Enter the student’s name.');
     const submit = (event) => {
         event.preventDefault();
         const problem = check(name);
         setError(problem);
-        if (problem) input.current?.focus();
+        if (problem) showFirstField();
     };
     // A page that is one form: the page-level Section header is its title, with no PageHeader.
     return (
         <Frame sidebar={<Sidebar user="tutor" activeId="students" account={ACCOUNT} />}>
             <Page>
                 <Section level="page" title="Add a student">
-                    <form noValidate onSubmit={submit}>
+                    <form ref={form} noValidate onSubmit={submit}>
                         <Fieldset legend="Student details">
-                            <TextField label="Student name" value={name} inputRef={input} required
+                            <TextField label="Student name" value={name} required
                                 invalid={Boolean(error)} errorMessage={error}
                                 onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
                                 onBlur={() => setError(check(name))}

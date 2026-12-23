@@ -1,0 +1,64 @@
+/** An error message a field draws: a group's, or one field's own. */
+export const ERROR = '.plus-fieldset-error, .plus-field-caption__message--invalid';
+
+const ATTRIBUTE = 'aria-describedby';
+const idsOf = (el) => (el.getAttribute(ATTRIBUTE) ?? '').split(/\s+/).filter(Boolean);
+/** Writes only a change, so watching the attribute cannot go round in a circle. */
+const setIds = (el, ids) => {
+    if (ids.join(' ') === idsOf(el).join(' ')) return;
+    if (ids.length) el.setAttribute(ATTRIBUTE, ids.join(' '));
+    else el.removeAttribute(ATTRIBUTE);
+};
+const without = (ids, id) => ids.filter((each) => each !== id);
+
+/**
+ * Lets the control that has focus read its group's error. Many screen readers
+ * read a control's own description and skip its group's, so while the control
+ * has focus the message describes it and not the group, and it is read once.
+ * When focus leaves, it describes the group again.
+ *
+ * React writes both attributes too, so they are watched and put right after
+ * any change: whatever else describes the control or the group stays, and a
+ * message that clears leaves neither pointing at it.
+ *
+ * @param {HTMLElement} form the form the control is in
+ * @param {HTMLElement} control the control, before it is focused
+ * @returns {() => void} hands the message back and stops
+ */
+export const readGroupError = (form, control) => {
+    const find = (id) => form.querySelector(`#${CSS.escape(id)}`);
+    const errorOf = (el) => idsOf(el).find((id) => find(id)?.matches(ERROR));
+    // A control with an error of its own already reads one.
+    if (errorOf(control)) return () => {};
+    let group = control.parentElement;
+    while (group && form.contains(group) && !errorOf(group)) group = group.parentElement;
+    if (!group || !form.contains(group)) return () => {};
+
+    const id = errorOf(group);
+    let isReading = true;
+    const watcher = new MutationObserver(() => sync());
+    const sync = () => {
+        const hasMessage = Boolean(find(id));
+        const own = without(idsOf(control), id);
+        const groups = without(idsOf(group), id);
+        setIds(control, isReading && hasMessage ? [...own, id] : own);
+        setIds(group, !isReading && hasMessage ? [...groups, id] : groups);
+    };
+    const stop = () => {
+        if (!isReading) return;
+        isReading = false;
+        watcher.disconnect();
+        control.removeEventListener('blur', leave);
+        sync();
+    };
+    function leave() {
+        // The browser window went away, not focus: it comes back to this control.
+        if (control.ownerDocument.activeElement !== control) stop();
+    }
+
+    sync();
+    control.addEventListener('blur', leave);
+    watcher.observe(control, { attributes: true, attributeFilter: [ATTRIBUTE] });
+    watcher.observe(group, { attributes: true, attributeFilter: [ATTRIBUTE], childList: true, subtree: true });
+    return stop;
+};

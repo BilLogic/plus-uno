@@ -3,10 +3,9 @@ import { expect, waitFor, within } from 'storybook/test';
 
 import {
     Button, CheckboxGroup, ChoiceGrid, DatePicker, DateTimePicker, Fieldset, FileUpload, FooterActions, Modal,
-    PageHeader, PanelBody, PanelContainer, PanelFooter, PanelHeader, RadioGroup, Rating, RichTextEditor, SectionMessage,
-    Select, Sidebar, TextArea, TextField,
+    PageHeader, PanelBody, PanelContainer, PanelFooter, PanelHeader, PanelOverlay, RadioGroup, Rating, RichTextEditor,
+    SectionMessage, Select, Sidebar, TextArea, TextField, useBlockedSubmit,
 } from '@/components';
-import { useBlockedSubmit } from '@/lib/blockedSubmit';
 import FlowShell from '@/flows/shared/FlowShell.jsx';
 import AddTutorsModal from '@/flows/admin/tutors/AddTutorsModal.jsx';
 import ReflectionFlow from '@/flows/toolkit/reflection/ReflectionFlow.jsx';
@@ -14,7 +13,7 @@ import { SUBMITTED_REFLECTION_ANSWERS } from '@/flows/toolkit/reflection/Reflect
 import ReportFlow from '@/flows/toolkit/report/ReportFlow.jsx';
 import NoShowFlow from '@/flows/toolkit/no-show/NoShowFlow.jsx';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
-import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressKey, readFocused, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * What a blocked submit does in every place a form lives (`useBlockedSubmit`):
@@ -95,6 +94,20 @@ const InPanel = (props) => {
     );
 };
 
+/** The Panel floating over the page, which stays put behind it. */
+const InPanelOverlay = (props) => {
+    const { fields, send } = useLongForm(props);
+    return (
+        <PanelOverlay open placement="end" label="How it went" onOpenChange={() => {}}>
+            <PanelContainer width="min(100%, var(--panel-width-default))">
+                <PanelHeader title="How it went" />
+                <PanelBody>{fields}</PanelBody>
+                <PanelFooter><FooterActions><Send onClick={send} /></FooterActions></PanelFooter>
+            </PanelContainer>
+        </PanelOverlay>
+    );
+};
+
 const InTask = (props) => {
     const { fields, send } = useLongForm(props);
     return (
@@ -123,15 +136,22 @@ const settle = async (el) => {
     if (still < 12) throw new Error('the page never came to rest');
 };
 
-/** Fails unless the whole of `el` is on top at its first and last lines: not clipped, and under no header or footer. */
+/** Whether two rectangles share any room. */
+const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+
+/** Fails unless the whole of `el` is on top, first line to last and side to side: not clipped, and under no header, footer or tip. */
 const expectSeen = async (el, what) => {
     const rect = el.getBoundingClientRect();
     const at = `${what}, from ${Math.round(rect.left)}: ${Math.round(rect.top)} to ${Math.round(rect.bottom)} of ${window.innerHeight}`;
     await expect(rect.height, at).toBeGreaterThan(1);
-    const x = rect.left + Math.min(rect.width / 2, 12);
-    for (const y of [rect.top + 1, rect.bottom - 1]) {
-        const top = document.elementFromPoint(x, y);
-        await expect(Boolean(top && (el.contains(top) || top.contains(el))), `${at}, covered at ${Math.round(y)} by ${top?.className || top?.tagName || 'the edge of the screen'}`).toBe(true);
+    // A tip lets the mouse through, so the browser does not count it as on top.
+    const tip = [...document.querySelectorAll('[role="tooltip"]')].find((each) => overlaps(each.getBoundingClientRect(), rect));
+    await expect(tip?.textContent, `${at}, covered by a tip`).toBeUndefined();
+    for (const y of [rect.top + 1, rect.top + rect.height / 2, rect.bottom - 1]) {
+        for (const x of [0.02, 0.25, 0.5, 0.75, 0.98].map((part) => rect.left + rect.width * part)) {
+            const top = document.elementFromPoint(x, y);
+            await expect(Boolean(top && (el.contains(top) || top.contains(el))), `${at}, covered at ${Math.round(x)}, ${Math.round(y)} by ${top?.className || top?.tagName || 'the edge of the screen'}`).toBe(true);
+        }
         // A clipped element still counts a point its own scrolling parent owns, so the box that scrolls has to hold it too.
         for (let box = el.parentElement; box; box = box.parentElement) {
             if (/auto|scroll|hidden|clip/.test(getComputedStyle(box).overflowY) && box !== document.body && box !== document.documentElement) {
@@ -148,15 +168,17 @@ const press = async (button, key = 'Enter') => {
 };
 
 const sendButton = () => within(document.body).getByRole('button', { name: 'Send' });
-const words = (ids) => (ids ?? '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+const timesIn = (text, message) => text.split(message).length - 1;
 
-/** The message is said once: by one description on the way to the control that has focus, and by nothing that announces itself. */
+/**
+ * The message is said once, as Chromium tells it to a screen reader: in the
+ * description of the control that has focus, in no description around it, and
+ * by nothing that announces itself.
+ */
 const expectHeardOnce = async (message) => {
-    const saying = [];
-    for (let el = document.activeElement; el; el = el.parentElement) {
-        if (words(el.getAttribute('aria-describedby')).includes(message)) saying.push(el);
-    }
-    await expect(saying.length, `"${message}" is in one description, from ${document.activeElement.outerHTML.slice(0, 200)}`).toBe(1);
+    const [control, ...around] = await readFocused();
+    await expect(timesIn(control.description, message), `"${message}" describes the ${control.role} "${control.name}", which says "${control.description}"`).toBe(1);
+    await expect(around.filter(({ description }) => description.includes(message)), `"${message}" describes nothing around it`).toEqual([]);
     const live = [...document.querySelectorAll('[role="alert"], [role="status"], [role="log"], [aria-live]:not([aria-live="off"])')]
         .filter((el) => el.textContent.includes(message));
     await expect(live, `"${message}" is not announced as well`).toEqual([]);
@@ -200,6 +222,8 @@ export const ModalDesktop = place(InModal, SIZES[0]);
 export const ModalPhone = place(InModal, SIZES[1]);
 export const PanelDesktop = place(InPanel, SIZES[0]);
 export const PanelPhone = place(InPanel, SIZES[1]);
+export const PanelOverlayDesktop = place(InPanelOverlay, SIZES[0]);
+export const PanelOverlayPhone = place(InPanelOverlay, SIZES[1]);
 export const TaskDesktop = place(InTask, SIZES[0]);
 export const TaskPhone = place(InTask, SIZES[1]);
 
@@ -253,10 +277,12 @@ const watchScroll = async (reduced) => {
     const tops = [];
     const lefts = new Set();
     let isWatching = true;
+    let wasGliding = false;
     const watch = () => {
         const rect = field.getBoundingClientRect();
         tops.push(Math.round(rect.top));
         lefts.add(Math.round(rect.left));
+        wasGliding ||= Boolean(document.querySelector('[data-scroll-phase="scrolling"]'));
         if (isWatching) requestAnimationFrame(watch);
     };
     watch();
@@ -266,6 +292,9 @@ const watchScroll = async (reduced) => {
     isWatching = false;
     await expect([...lefts], 'nothing shakes').toEqual([Math.round(start.left)]);
     const seen = new Set(tops).size;
+    // Every scroll the page makes for a person runs on one spring, and says so while it runs.
+    await expect(wasGliding, 'on the spring of a scroll to a spot').toBe(!reduced);
+    await expect(document.querySelector('[data-scroll-phase]'), 'and stops').toBeNull();
     if (reduced) await expect(seen, `where the field was seen: ${[...new Set(tops)]}`).toBeLessThanOrEqual(3);
     else await expect(seen, 'it glides').toBeGreaterThan(3);
 };
@@ -283,6 +312,92 @@ export const MotionGlides = {
     play: async () => {
         if (!inTestRunner()) return;
         await withTestViewport(375, 667, () => watchScroll(false));
+    },
+};
+
+/** A person who scrolls while the page does is left alone: `move` goes up, away from the field, and the page stays there. */
+const yields = (move) => ({
+    render: () => <InModal missing={['Question 14']} />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        await withTestViewport(375, 667, async () => {
+            const field = within(document.body).getByRole('textbox', { name: 'Question 14' });
+            await settle(field);
+            const start = field.getBoundingClientRect().top;
+            await press(sendButton());
+            await waitFor(() => expect(field.getBoundingClientRect().top, 'the page is on its way').toBeLessThan(start));
+            await move(field);
+            await settle(field);
+            await expect(field.getBoundingClientRect().top, 'the field is still below the screen').toBeGreaterThan(window.innerHeight);
+            await expect(field).toHaveFocus();
+        });
+    },
+});
+export const YieldsToTheWheel = yields(() => wheelAt(187, 300, 0, -2000));
+export const YieldsToAKey = yields(() => pressKey('PageUp'));
+
+/** Enter in the first missing field itself: focus has nowhere to go, so the message is announced, once a press. */
+export const EnterInTheField = {
+    render: () => {
+        const OneLine = () => {
+            const form = useRef(null);
+            const { showFirstField } = useBlockedSubmit(form);
+            const [tried, setTried] = useState(false);
+            return (
+                <form ref={form} noValidate style={{ ...stack, padding: 'var(--page-pad)' }} onSubmit={(event) => { event.preventDefault(); setTried(true); showFirstField(); }}>
+                    <TextField label="Email" invalid={tried} errorMessage={tried ? MESSAGE : undefined} onBlur={() => { document.body.dataset.left = 'yes'; }} />
+                    <Button text="Send" type="submit" />
+                </form>
+            );
+        };
+        return <OneLine />;
+    },
+    play: async ({ canvas }) => {
+        if (!inTestRunner()) return;
+        const said = [];
+        const listen = new MutationObserver((changes) => {
+            for (const { target, addedNodes } of changes) {
+                const el = target.closest?.('[role="alert"], [aria-live]') ?? [...addedNodes].find((node) => node.querySelector?.('[role="alert"]'));
+                if (el?.textContent.includes(MESSAGE)) said.push(el.textContent);
+            }
+        });
+        delete document.body.dataset.left;
+        const field = canvas.getByRole('textbox', { name: 'Email' });
+        field.focus();
+        listen.observe(document.body, { childList: true, subtree: true });
+        await pressKey('Enter');
+        await waitFor(() => expect(said, 'the first press is heard').toHaveLength(1));
+        await pressKey('Enter');
+        await waitFor(() => expect(said, 'and the second').toHaveLength(2));
+        listen.disconnect();
+        // The announcement stays a few seconds: gone, so the next story hears only its own.
+        document.querySelectorAll('[data-ui-sdk-announcer]').forEach((region) => region.remove());
+        await expect(field).toHaveFocus();
+        await expect(document.body.dataset.left, 'the field never lost focus').toBeUndefined();
+    },
+};
+
+/** An option's tip stays shut on the focus a blocked submit makes, still describes the option, and opens on the next focus. */
+export const TipStaysShut = {
+    render: () => <OneField draw={(error) => <RadioGroup legend="How it went" error={error} options={OPTIONS.map((label) => ({ value: label, label, tooltip: `More about ${label}` }))} />} />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        await withTestViewport(375, 667, async () => {
+            const body = within(document.body);
+            const field = document.querySelector('[data-the-field]');
+            await settle(field);
+            await press(sendButton());
+            await waitFor(() => expect(body.getByRole('radio', { name: 'Going well' })).toHaveFocus());
+            await settle(field);
+            await expect(body.queryByRole('tooltip')).toBeNull();
+            const [control] = await readFocused();
+            await expect(control.description).toContain('More about Going well');
+            await expectHeardOnce(MESSAGE);
+            await pressKey('ArrowDown');
+            await waitFor(() => expect(body.getByRole('tooltip')).toHaveTextContent('More about Some trouble'));
+            await pressKey('ArrowUp');
+            await waitFor(() => expect(body.getByRole('tooltip')).toHaveTextContent('More about Going well'));
+        });
     },
 };
 
@@ -424,12 +539,12 @@ export const TallGroup = {
 
 /* -------------------------------------------------------- in the real Flows */
 
-/** A real Flow at 375 wide: `prepare` gets it to the press, then the control, its label and its message have to show. */
-const inFlow = (render, { button, prepare, control, label, message }) => ({
+/** A real Flow, at 375 wide unless given a size: `prepare` gets it to the press, then the control, its label and its message have to show. */
+const inFlow = (render, { button, prepare, control, label, message, size = SIZES[1] }) => ({
     render,
     play: async () => {
         if (!inTestRunner()) return;
-        await withTestViewport(375, 667, async () => {
+        await withTestViewport(...size, async () => {
             const body = within(document.body);
             await waitFor(() => expect(body.getByRole('button', { name: button })).toBeInTheDocument());
             await settle(body.getByRole('button', { name: button }));
@@ -442,7 +557,8 @@ const inFlow = (render, { button, prepare, control, label, message }) => ({
             // A soft choice hides its circle, so its row is what shows.
             await expectSeen(control(body).closest('.plus-radio-group-item') ?? control(body), 'the control');
             await expectSeen(label(body), 'the label');
-            await expectSeen(body.getByText(message), 'the message');
+            // Every gap says it at once: the first is the one shown.
+            await expectSeen(body.getAllByText(message)[0], 'the message');
             await expectHeardOnce(message);
         });
     },
@@ -485,3 +601,24 @@ export const ReflectWithASectionClosed = inFlow(
         message: 'Choose one',
     },
 );
+
+/** The first question's choices have tips, which open over their labels: none may cover the question. */
+const reportWithNoAnswers = (size) => inFlow(() => <ReportFlow />, {
+    size,
+    button: 'Submit',
+    control: (body) => within(body.getAllByRole('group')[0]).getAllByRole('checkbox')[0],
+    label: (body) => body.getAllByRole('group')[0].querySelector('.plus-fieldset-legend'),
+    message: 'Select at least one option.',
+});
+export const ReportWithNoAnswersDesktop = reportWithNoAnswers(SIZES[0]);
+export const ReportWithNoAnswersPhone = reportWithNoAnswers(SIZES[1]);
+
+const reflectOnStudents = (size) => inFlow(() => <ReflectionFlow initialScreen="students" />, {
+    size,
+    button: 'Next: Wrap-up',
+    control: (body) => within(body.getAllByRole('radiogroup', { name: 'Goal progress this week' })[0]).getAllByRole('radio')[0],
+    label: (body) => body.getAllByText('Goal progress this week')[0],
+    message: 'Choose one',
+});
+export const ReflectOnStudentsDesktop = reflectOnStudents(SIZES[0]);
+export const ReflectOnStudentsPhone = reflectOnStudents(SIZES[1]);

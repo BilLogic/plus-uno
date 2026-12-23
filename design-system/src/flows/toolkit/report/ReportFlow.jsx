@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Link, PageHeader, SectionMessage, Sidebar } from '@/components';
-import { useBlockedSubmit } from '@/lib/blockedSubmit';
+import { Button, Link, PageHeader, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';

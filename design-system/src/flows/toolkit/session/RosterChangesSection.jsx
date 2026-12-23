@@ -215,8 +215,8 @@ export const RecordMatcher = ({ records, value, error, onChange }) => (
         appearance="card"
         value={value}
         error={error}
-        data-record-matcher
         onValueChange={onChange}
+        data-record-matcher
         options={records.map((record) => ({
             value: record.id,
             // The detail goes in the label, under the name and beside the avatar; the radio's own caption would start under the avatar.

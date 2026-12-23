@@ -1,10 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { Button, RadioGroup, SectionMessage, TextField } from '@/components';
-import { useBlockedSubmit } from './blockedSubmit';
+import { Button, Fieldset, RadioGroup, SectionMessage, TextField, useBlockedSubmit } from '@/components';
 
 /**
  * Which field a blocked submit goes to, and what is announced. Where things
@@ -47,7 +46,8 @@ describe('useBlockedSubmit', () => {
         render(<Form onSend={first}>{(tried) => <RadioGroup legend="Format" options={['One', 'Two']} error={tried ? 'Choose one' : undefined} />}</Form>);
         await send(user);
         expect(screen.getByRole('radio', { name: 'One' })).toHaveFocus();
-        expect(screen.getByRole('radiogroup', { name: 'Format' })).toHaveAccessibleDescription('Choose one');
+        expect(screen.getByRole('radio', { name: 'One' })).toHaveAccessibleDescription('Choose one');
+        expect(screen.getByRole('radiogroup', { name: 'Format' })).not.toHaveAccessibleDescription();
         expect(screen.queryByRole('group')).toBeNull();
     });
 
@@ -72,6 +72,63 @@ describe('useBlockedSubmit', () => {
         expect(second.getByRole('textbox')).toHaveFocus();
     });
 
+    it('keeps a second press quiet while a field is still being drawn', async () => {
+        const user = userEvent.setup();
+        const Late = ({ presses }) => {
+            const [open, setOpen] = useState(false);
+            React.useEffect(() => { if (presses === 2) setTimeout(() => setOpen(true), 60); }, [presses]);
+            return open ? field('Inside', true) : null;
+        };
+        const Twice = () => {
+            const form = useRef(null);
+            const { showFirstField } = useBlockedSubmit(form);
+            const [presses, setPresses] = useState(0);
+            return <section ref={form}><Late presses={presses} /><Button text="Send" onClick={() => { setPresses((n) => n + 1); showFirstField(); }} /></section>;
+        };
+        render(<Twice />);
+        await send(user);
+        await send(user);
+        await waitFor(() => expect(screen.getByRole('textbox', { name: 'Inside' })).toHaveFocus());
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('moves a group error to the focused choice, keeps it through re-renders, and gives it back', async () => {
+        const user = userEvent.setup();
+        const Group = ({ tried }) => {
+            const [step, setStep] = useState(0);
+            const options = [{ value: 'one', label: 'One', description: step ? 'Changed help' : 'Help' }, { value: 'two', label: 'Two' }];
+            return (
+                <Fieldset legend="Format" aria-describedby={step ? 'about more' : 'about'} error={tried && step < 2 ? 'Choose one' : undefined}>
+                    <p id="about">About it.</p><p id="more">More.</p>
+                    <RadioGroup aria-label="Format choices" options={options} />
+                    <button type="button" onFocus={() => {}} onClick={() => setStep((n) => n + 1)}>Step</button>
+                </Fieldset>
+            );
+        };
+        render(<Form onSend={first}>{(tried) => <Group tried={tried} />}</Form>);
+        await send(user);
+        const choice = screen.getByRole('radio', { name: 'One' });
+        const group = screen.getByRole('group', { name: 'Format' });
+        const step = () => act(() => screen.getByRole('button', { name: 'Step' }).click());
+        expect(choice).toHaveFocus();
+        expect(choice).toHaveAccessibleDescription(/^Help.*Choose one$/);
+        expect(group).toHaveAccessibleDescription('About it.');
+
+        await step();
+        await waitFor(() => expect(group).toHaveAccessibleDescription('About it. More.'));
+        expect(choice).toHaveAccessibleDescription(/^Changed help.*Choose one$/);
+
+        await user.tab();
+        expect(choice).toHaveAccessibleDescription('Changed help');
+        expect(group).toHaveAccessibleDescription('About it. More. Choose one');
+
+        await send(user);
+        expect(choice).toHaveAccessibleDescription(/Choose one$/);
+        await step();
+        await waitFor(() => expect(choice).toHaveAccessibleDescription('Changed help'));
+        expect(group).toHaveAccessibleDescription('About it. More.');
+    });
+
     it('announces a message again once the person has moved on', async () => {
         const user = userEvent.setup();
         const Words = ({ tried }) => {
@@ -81,7 +138,6 @@ describe('useBlockedSubmit', () => {
         render(<Form onSend={first}>{(tried) => <Words tried={tried} />}</Form>);
         await send(user);
         expect(screen.queryByRole('alert')).toBeNull();
-        await new Promise((resolve) => { setTimeout(resolve, 200); });
         await user.tab();
         expect(await screen.findByRole('alert')).toHaveTextContent('Enter a full email');
     });

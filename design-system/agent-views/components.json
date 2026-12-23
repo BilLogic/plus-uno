@@ -7886,7 +7886,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "One error for the group, announced when it appears, or read with the group when a blocked submit focuses it.",
+          "description": "One error for the group, announced when it appears, or read with the focused control when a blocked submit focuses the group.",
           "deprecated": null
         },
         {

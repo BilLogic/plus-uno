@@ -23,7 +23,7 @@ Give each failure one home near its cause. Key cases shows the two submit failur
 
 - **Blocked submit.** Missing fields keep the Modal open, and the first comes into view with focus on it. Fill Student and Site, then click Save session to clear them.
 
-- **Rejected submit.** A server refusal sits in a danger SectionMessage above the fields, scrolled into view. Edit and click Save session to retry.
+- **Rejected submit.** A server refusal sits in a danger SectionMessage above the fields. Edit and click Save session to retry.
 
 - **A Section that could not load.** Click Try again or switch view tabs; the rest of the page stays live.
 

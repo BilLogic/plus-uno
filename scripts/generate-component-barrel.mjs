@@ -174,6 +174,7 @@ export function artifacts(repoRoot = REPO_ROOT) {
   content += `export { LoadThenReveal, LoadRevealSlot } from '@/lib/loadRevealMotion';\n`;
   content += `export { PresenceSlot } from '@/lib/listMotion';\n`;
   content += `export { useMotionReduced } from '@/lib/motionPreference';\n`;
+  content += `export { useBlockedSubmit } from '@/lib/blockedSubmit';\n`;
   content += `export { SPRINGS } from '@/tokens/ladder/springs.generated';\n`;
 
   return [{ file: OUT, content, counts: { groups: groups.length } }];

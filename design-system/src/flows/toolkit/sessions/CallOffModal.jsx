@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { CloseButton, RadioGroup, SectionMessage, Select, Modal } from '@/components';
-import { useBlockedSubmit } from '@/lib/blockedSubmit';
+import { CloseButton, RadioGroup, SectionMessage, Select, Modal, useBlockedSubmit } from '@/components';
 
 import { SUPERVISOR } from '../fixtures.js';
 import { CALL_OFF_MODES, isLate, sessionLine } from './callOff.js';

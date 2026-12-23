@@ -15,8 +15,8 @@ import {
     PanelContainer,
     PanelFooter,
     PanelHeader,
+    useBlockedSubmit,
 } from '@/components';
-import { useBlockedSubmit } from '@/lib/blockedSubmit';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
 import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
