@@ -1136,11 +1136,15 @@ Overflow.play = async ({ canvasElement }) => {
 
     await expect(long.scrollWidth).toBeGreaterThan(long.clientWidth);
     await expect(getComputedStyle(long).textOverflow).toBe('ellipsis');
-    await expect(long.parentElement.getBoundingClientRect().width).toBeLessThanOrEqual(180);
+    const { width } = long.parentElement.getBoundingClientRect();
+    await expect(width).toBeLessThanOrEqual(180);
 
     await userEvent.tab();
     await expect(long, 'a clipped label is reachable by keyboard').toHaveFocus();
-    await expectWholeRing(canvasElement, long, 'a clipped label', { radius: 4 });
+    await expectWholeRing(canvasElement, long, 'a clipped label', { offset: 0, radius: 4 });
+    const tag = long.parentElement.getBoundingClientRect();
+    await expect(ringBox(long).bottom - ringBox(long).top, 'the ring is as tall as the tag').toBeCloseTo(tag.height, 0);
+    await expect(tag.width, 'the tag keeps its width').toBeCloseTo(width, 1);
     const tip = await page.findByRole('tooltip', {}, { timeout: 2000 });
     await expect(tip).toHaveTextContent('Social-Emotional Learning and Advocacy for Every Student');
 

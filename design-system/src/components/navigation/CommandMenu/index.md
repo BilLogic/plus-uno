@@ -8,7 +8,7 @@ Search for an action and run it from the keyboard. Opens inside `Modal` with a s
 
 **Source:** `design-system/src/components/navigation/CommandMenu/CommandMenu.jsx`
 
-**Stories:** `design-system/src/components/navigation/CommandMenu/CommandMenu.stories.jsx` — InUse, Suggested, Typing, NoMatches, Loading, Running, Unavailable, Shortcuts, LongList, Narrow, Interactive
+**Stories:** `design-system/src/components/navigation/CommandMenu/CommandMenu.stories.jsx` — InUse, Suggested, Typing, NoMatches, Loading, Running, Unavailable, Shortcuts, LongList, TypedListFocus, Narrow, Interactive
 
 **Storybook page:** `design-system/src/components/navigation/CommandMenu/CommandMenu.mdx`
 

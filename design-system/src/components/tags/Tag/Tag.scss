@@ -432,6 +432,18 @@ $tag-colors: (
     border-radius: var(--radius-full);
 }
 
+/*
+ * Focus on a clipped label: the ring takes the tag's own height, so a field
+ * around the tag never cuts it. It reaches 2 past the text on each side, and
+ * the margin gives that room back, so nothing moves.
+ */
+.plus-tag__label:focus-visible {
+    margin-inline: calc(-1 * var(--focus-ring-width));
+    padding-inline: var(--focus-ring-width);
+
+    @include plus-ring-hug;
+}
+
 /* Focus: a 2px Focus Ring that hugs the ×, clear of the name beside it, and no fill. */
 .plus-tag__remove:focus-visible {
     @include plus-ring-hug;

@@ -235,12 +235,14 @@ ButtonInsideAField.play = async ({ canvasElement }) => {
 
 /**
  * Keyboard focus is the PLUS ring even on an element that draws none: a plain
- * link, a part that takes focus from script, a tab's content. It is never the
+ * link, a heading or section that takes focus from script, a tab's content. It is never the
  * browser's black or white ring.
  */
 export const NeverTheBrowsersRing = () => (
     <div style={stack}>
         <p>See the <a href="#guide">guide</a>.</p>
+        <h3 tabIndex={-1}>Step 2</h3>
+        <div role="group" aria-label="Missed weeks" tabIndex={0}>None yet</div>
         <Section title="Escalation" tabIndex={-1}>Nothing yet.</Section>
         <Tabs aria-label="Student pages" defaultValue="1">
             <Tabs.Tab value="1">Overview</Tabs.Tab>
@@ -253,6 +255,8 @@ NeverTheBrowsersRing.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const stops = [
         [canvas.getByRole('link', { name: 'guide' }), 'a plain link', 2],
+        [canvas.getByRole('heading', { name: 'Step 2' }), 'a heading moved to', 2],
+        [canvas.getByRole('group', { name: 'Missed weeks' }), 'a named group', 2],
         [canvasElement.querySelector('.plus-container-section'), 'a section moved to', 2],
         [canvas.getByRole('tabpanel'), 'a tab\'s content', 1],
     ];

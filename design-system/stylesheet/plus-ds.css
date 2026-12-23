@@ -120,8 +120,8 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  /* A link has no corner of its own for the ring to follow. */
-  a:focus-visible {
+  /* A link, a heading focus moves to and a named group have no corner of their own for the ring to follow. */
+  :is(a, h1, h2, h3, h4, h5, h6, [role=group]):focus-visible {
     border-radius: var(--radius-md);
   }
   input,
@@ -20564,6 +20564,17 @@
   /* Round on a person tag, as its host is. */
   .plus-tag--person .plus-tag__remove {
     border-radius: var(--radius-full);
+  }
+  /*
+   * Focus on a clipped label: the ring takes the tag's own height, so a field
+   * around the tag never cuts it. It reaches 2 past the text on each side, and
+   * the margin gives that room back, so nothing moves.
+   */
+  .plus-tag__label:focus-visible {
+    margin-inline: calc(-1 * var(--focus-ring-width));
+    padding-inline: var(--focus-ring-width);
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
   }
   /* Focus: a 2px Focus Ring that hugs the ×, clear of the name beside it, and no fill. */
   .plus-tag__remove:focus-visible {

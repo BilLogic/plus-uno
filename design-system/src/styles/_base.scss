@@ -125,8 +125,8 @@ button:focus:not(:focus-visible) {
     @include plus-ring;
 }
 
-/* A link has no corner of its own for the ring to follow. */
-a:focus-visible {
+/* A link, a heading focus moves to and a named group have no corner of their own for the ring to follow. */
+:is(a, h1, h2, h3, h4, h5, h6, [role='group']):focus-visible {
     @include plus-ring-corner;
 }
 

@@ -372,14 +372,21 @@ export const LongList = {
 
         list.focus({ focusVisible: true });
         await expectWholeRing(canvasElement, list, 'the list', { offset: -2, radius: 4 });
+    },
+};
 
-        // While someone types, the hints go and the list ends on the Modal's round corners.
-        await userEvent.type(input, 'action');
+/** While someone types, the hints go and the list ends on the Modal's round corners. Its focus ring turns with them. */
+export const TypedListFocus = {
+    parameters: { docs: { disable: true } },
+    render: LongList.render,
+    play: async ({ canvasElement }) => {
+        await userEvent.type(within(canvasElement).getByRole('combobox', { name: 'Search actions and pages' }), 'action');
         await waitFor(() => expect(canvasElement.querySelector('.plus-command-menu__hints')).toBeNull());
-        const typed = canvasElement.querySelector('.plus-command-menu__list');
-        typed.focus({ focusVisible: true });
-        await expect(getComputedStyle(typed).borderBottomLeftRadius, 'the ring turns with the Modal').toBe(getComputedStyle(typed.closest('.plus-modal')).borderBottomLeftRadius);
-        typed.blur();
+        const list = canvasElement.querySelector('.plus-command-menu__list');
+        list.focus({ focusVisible: true });
+        const modal = getComputedStyle(list.closest('.plus-modal'));
+        await expect(getComputedStyle(list).borderBottomLeftRadius, 'the ring turns with the Modal').toBe(modal.borderBottomLeftRadius);
+        list.blur();
     },
 };
 
