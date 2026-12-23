@@ -4,7 +4,7 @@ import * as SdkCode from '@ui-sdk/react/otp-input';
 import { FieldCaption, FieldFrame, FieldLabel, fieldDescription, toneProps } from '@/lib/field';
 import useFieldId from '../useFieldId';
 import Spinner from '../../progress-and-loading/Spinner';
-import { useAgentLayer } from '../../../lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '../../../lib/agentLayer';
 import './OneTimeCode.scss';
 
 /** How many digits show: ui-sdk drops anything else, and what does not fit. */
@@ -87,18 +87,7 @@ const OneTimeCode = ({
         ? label
         : (props['aria-label'] || null);
 
-    const boxes = useAgentLayer(
-        {
-            name: 'one-time-code',
-            state: {
-                field,
-                length: maxLength,
-                entered,
-                required,
-                invalid: tone === 'invalid',
-                isLoading,
-            },
-        },
+    const boxes = (
         <SdkCode.OTPInput
             id={fieldId}
             name={name}
@@ -123,6 +112,8 @@ const OneTimeCode = ({
             }}
             {...toneProps(tone).control}
         >
+            {/* An `aria-label` names the input over the visible label, so an agent lists the code by it too, in a hidden copy. */}
+            {props['aria-label'] && <AgentLabel render={<span hidden>{props['aria-label']}</span>} />}
             {groups.map((slots, groupIndex) => (
                 <React.Fragment key={groupIndex}>
                     {groupIndex > 0 && (
@@ -139,10 +130,22 @@ const OneTimeCode = ({
                     </SdkCode.OTPInputGroup>
                 </React.Fragment>
             ))}
-        </SdkCode.OTPInput>,
+        </SdkCode.OTPInput>
     );
 
-    return (
+    // The layer is the whole field, so the visible label is the name an agent lists it by.
+    return useAgentLayer(
+        {
+            name: 'one-time-code',
+            state: {
+                field,
+                length: maxLength,
+                entered,
+                required,
+                invalid: tone === 'invalid',
+                isLoading,
+            },
+        },
         <FieldFrame
             disabled={disabled}
             invalid={tone === 'invalid'}
@@ -154,9 +157,10 @@ const OneTimeCode = ({
                 labelMarker={labelMarker}
                 required={required}
                 info={info}
+                name={typeof label === 'string' ? label : undefined}
                 hidden={isLabelHidden}
             >
-                {label}
+                {label && (props['aria-label'] ? label : <AgentLabel render={<span>{label}</span>} />)}
             </FieldLabel>
             <div className="plus-one-time-code__row">
                 {boxes}
@@ -172,7 +176,7 @@ const OneTimeCode = ({
                 </div>
             </div>
             <FieldCaption messageId={messageId} message={message} tone={tone} />
-        </FieldFrame>
+        </FieldFrame>,
     );
 };
 

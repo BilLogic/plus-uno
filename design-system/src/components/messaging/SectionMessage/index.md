@@ -195,7 +195,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 No ui-sdk component of its own, agent layer only. Composes: `CloseButton`, `Icon`.
-Agent layer `section-message`: state `label`, `appearance`, `choices`, `dismissible`; actions `choose`, `dismiss`.
+Agent layer `section-message`: state `appearance`, `choices`, `dismissible`; actions `choose`, `dismiss`.
 Events: `onDismiss`.
 
 ## Tokens touched
