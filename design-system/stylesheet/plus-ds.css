@@ -6632,10 +6632,10 @@
   }
   @keyframes plus-carousel-bar {
     from {
-      transform: scaleX(0);
+      transform: translateX(var(--progress-indicator-fill-empty));
     }
     to {
-      transform: scaleX(1);
+      transform: translateX(0);
     }
   }
   .plus-carousel-ring-progress {
@@ -6704,22 +6704,22 @@
   /*
    * ProgressBar — a determinate (or indeterminate) track and fill.
    *
-   * THE TRACK AND FILL. `background.neutral` for the track, `background.brand.
-   * bold` for the default fill, `background.success.bold` for success (the
-   * pattern-row rule). `inverse` reads on a
-   * bold or colored page background, so both steps move to the inverse-subtle
-   * pair instead: `background.inverse.subtle` for the track (the inverse pair is
-   * for elements on a bold background) and its pressed step for the
-   * fill, which needs the extra contrast since it carries the value.
+   * THE TRACK AND FILL. `background.neutral.hovered` for the track, the one track
+   * color ProgressRing and ProgressIndicator's timed pill share, `background.
+   * brand.bold` for the default fill, `background.success.bold` for success (the
+   * pattern-row rule). `inverse` reads on a bold or colored page background:
+   * `background.inverse.subtle` for the track and `icon.inverse` for the fill,
+   * as on ProgressRing.
    *
-   * THE HEIGHT. 8px (`--progress-bar-height`), full pill radius.
+   * THE HEIGHT. 8px (`--progress-bar-height`), full pill radius. Above 0 the fill
+   * is never shorter than it is tall, so its round end is whole from the start.
    */
   .plus-progressbar {
     print-color-adjust: exact;
     display: flex;
     height: var(--progress-bar-height);
     width: 100%;
-    background-color: var(--ds-background-neutral);
+    background-color: var(--ds-background-neutral-hovered);
     border-radius: var(--radius-full);
     overflow: hidden;
     /* Component-scoped override: a caller drawing several same-appearance
@@ -6729,9 +6729,13 @@
   }
   .plus-progressbar-fill {
     height: 100%;
+    min-width: var(--progress-bar-height);
     background-color: var(--plus-progressbar-fill-color);
     border-radius: var(--radius-full);
     transition: width var(--ds-motion-spatial-fast-duration) var(--ds-motion-linear);
+  }
+  .plus-progressbar--empty .plus-progressbar-fill {
+    min-width: 0;
   }
   .plus-progressbar--success .plus-progressbar-fill {
     background-color: var(--ds-background-success-bold);
@@ -6740,7 +6744,7 @@
     background-color: var(--ds-background-inverse-subtle);
   }
   .plus-progressbar--inverse .plus-progressbar-fill {
-    background-color: var(--ds-background-inverse-subtle-pressed);
+    background-color: var(--ds-icon-inverse);
   }
   /* ------------------------------------------------------------ indeterminate */
   .plus-progressbar--indeterminate .plus-progressbar-fill {
@@ -18786,8 +18790,9 @@
    * lighter than an icon and still 3:1 against the surface.
    *
    * With `progress` the pill draws a bar: its ground turns to the track and the
-   * fill grows from the start edge to `--progress-indicator-progress`, which the
-   * component writes on the fill. Timed or not, the pill is the same length.
+   * fill slides in from the start edge to `--progress-indicator-progress`, which
+   * the component writes on the fill. It slides at its full length, never
+   * stretched, so its end stays round. Timed or not, the pill is the same length.
    */
   .plus-progress-indicator {
     print-color-adjust: exact;
@@ -18864,7 +18869,7 @@
     background-color: var(--ds-background-inverse-subtle-pressed);
   }
   .plus-progress-indicator--timed .plus-progress-indicator__dot--selected {
-    background-color: var(--ds-border-bold);
+    background-color: var(--ds-background-neutral-hovered);
     --progress-indicator-fill: var(--ds-background-brand-bold);
   }
   .plus-progress-indicator--timed.plus-progress-indicator--help .plus-progress-indicator__dot--selected {
@@ -18885,11 +18890,11 @@
     inset: 0;
     border-radius: inherit;
     background-color: var(--progress-indicator-fill);
-    transform: scaleX(var(--progress-indicator-progress, 1));
-    transform-origin: left center;
+    --progress-indicator-fill-empty: -100%;
+    transform: translateX(calc(var(--progress-indicator-fill-empty) * (1 - var(--progress-indicator-progress, 1))));
   }
   [dir=rtl] .plus-progress-indicator__fill {
-    transform-origin: right center;
+    --progress-indicator-fill-empty: 100%;
   }
   @media (prefers-reduced-motion: reduce) {
     .plus-progress-indicator__fill {
@@ -18907,7 +18912,7 @@
   /*
    * ProgressRing — a determinate ring for a known amount of progress.
    *
-   * THE TRACK AND FILL. `--ds-background-neutral` for the track,
+   * THE TRACK AND FILL. `--ds-background-neutral-hovered` for the track,
    * `--ds-background-brand-bold` for the default fill. `inverse` sits on a bold
    * or colored ground: `--ds-background-inverse-subtle` for the track and
    * `--ds-icon-inverse` for the fill.
@@ -18943,7 +18948,7 @@
     stroke-width: var(--progress-ring-stroke);
   }
   .plus-progress-ring__track {
-    stroke: var(--ds-background-neutral);
+    stroke: var(--ds-background-neutral-hovered);
   }
   .plus-progress-ring__fill {
     stroke: var(--ds-background-brand-bold);
@@ -18977,7 +18982,7 @@
    * ProgressTracker styles. Horizontal lays items in a row connected by a rule;
    * vertical stacks them as a side-nav-style list (no connecting rule — the
    * list order alone carries the sequence). `spacing` sets the gap between
-   * items in either orientation.
+   * items in either orientation, and the rule keeps that gap on both sides.
    */
   .plus-progress-tracker {
     print-color-adjust: exact;
@@ -18986,6 +18991,7 @@
   }
   .plus-progress-tracker__list {
     display: flex;
+    gap: var(--progress-tracker-gap);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -18998,14 +19004,14 @@
     flex-direction: column;
     align-items: stretch;
   }
-  .plus-progress-tracker--spacious .plus-progress-tracker__list {
-    gap: var(--stack-lg);
+  .plus-progress-tracker--spacious {
+    --progress-tracker-gap: var(--stack-lg);
   }
-  .plus-progress-tracker--default .plus-progress-tracker__list {
-    gap: var(--stack-md);
+  .plus-progress-tracker--default {
+    --progress-tracker-gap: var(--stack-md);
   }
-  .plus-progress-tracker--compact .plus-progress-tracker__list {
-    gap: var(--stack-sm);
+  .plus-progress-tracker--compact {
+    --progress-tracker-gap: var(--stack-sm);
   }
   .plus-progress-tracker__item-wrap {
     display: flex;
@@ -19017,7 +19023,7 @@
     width: var(--progress-tracker-connector-width);
     height: var(--border-width-default);
     background-color: var(--ds-border);
-    margin-inline: var(--inline-sm);
+    margin-inline-start: var(--progress-tracker-gap);
   }
   .plus-progress-tracker__item {
     display: inline-flex;
@@ -19054,6 +19060,7 @@
     flex-shrink: 0;
     width: var(--progress-tracker-dot-size);
     height: var(--progress-tracker-dot-size);
+    margin-inline: calc((var(--icon-sm) - var(--progress-tracker-dot-size)) / 2);
     border-radius: var(--radius-full);
     border: var(--border-width-default) solid var(--ds-icon-subtle);
   }
