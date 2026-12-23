@@ -8,7 +8,7 @@ Also asked as: path, navigation trail.
 
 **Import:** `import { Breadcrumb } from '@/components';`
 
-**Used in:** Frame (`ds guide frame`); Page (`ds guide page`)
+**Used in:** Frame (`ds guide frame`); Frame (`ds guide frame`); Frame (`ds guide frame`); Page (`ds guide page`)
 
 **Governed by:** Disabled (`ds guide disabled`); Navigation (`ds guide navigation`); Overflow (`ds guide overflow`)
 

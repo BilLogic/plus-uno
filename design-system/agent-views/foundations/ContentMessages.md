@@ -10,11 +10,11 @@ What to say when something happens.
 
 ## Anatomy
 
-Every message has the same three parts.
+Every message, card notice and Inbox update has the same three parts. Names, counts and scope come from what was acted on, never typed in.
 
 | Part | What it says | Length |
 | --- | --- | --- |
-| Title | What happened. | 2 to 5 words |
+| Title | What happened; a date goes in the body. | 2 to 5 words |
 | Body | Why, and what it means for the reader. | 1 or 2 sentences |
 | Action | A verb that says what the button does. | One verb |
 
@@ -35,7 +35,7 @@ Pick by what the reader needs. Each type has a home component.
 
 ### Errors: reassure, then fix
 
-Say what broke, what’s safe, and the next step.
+Say what didn’t happen, what’s safe, and the next step. “Sessions didn’t load”, in every place that can fail.
 
 Do: Answers the first worry: did I lose my work?
 Don't: Polite and short, but the tutor still wonders if the notes are gone.
@@ -49,7 +49,7 @@ Don't: Clear action, but it hides the people it touches.
 
 ### Success: say what’s next
 
-Name what finished, then what happens with it.
+Name what finished, then what happens with it. When several things were sent, name each one.
 
 Do: The tutor knows their work lands somewhere.
 Don't: Warm, but the tutor doesn’t know who reads it.

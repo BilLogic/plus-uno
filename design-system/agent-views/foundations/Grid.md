@@ -16,7 +16,7 @@ The content grid: 24 Page pad, 12 columns, 16 gutters, two cards spanning six co
 
 ## Breakpoints
 
-Each breakpoint is a minimum width with its own mode. Columns stay 12 and the gutter 16 at every width. The Sidebar opens over the page below 1024 and docks from 1024.
+Each breakpoint is a minimum width with its own mode. Columns stay 12 and the gutter 16 at every width. Crossing a breakpoint moves things with CSS and mounts nothing again, so choices, text and focus stay. The Sidebar opens over the page below 1024 and docks from 1024.
 
 | Mode | From | Code | Sidebar | Page pad | Content | Column |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ No breakpoint sits above 1440 or below 768, and 768 is the narrowest width to de
 
 ### Below 768
 
-Some components still change form below 768, so a small window or a zoomed page stays usable. They do this themselves; there is no phone layout to draw.
+There is no phone layout to draw, and every page still works down to 320, on a phone or zoomed in: side by side becomes one column, text is read whole, the main action is in view, and only a table or tabs scroll sideways, inside their own box. The containers and components do this:
 
 | Component | Below 768 |
 | --- | --- |
@@ -37,6 +37,8 @@ Some components still change form below 768, so a small window or a zoomed page 
 | Tabs | Page tabs scroll sideways; pill views become one menu |
 | Section | A Primary with an icon shows the icon alone; two or more filters fold into one Filter button |
 | Pagination | The page numbers become words: “Page 1 of 10” |
+| Progress tracker | Stacks its steps when the page sets `orientation="vertical"`; in a row, long labels end in an ellipsis |
+| Flag | Fills the width of the window |
 
 ## Two grids
 
@@ -74,7 +76,7 @@ Page content stops growing at a cap. Pick the cap by what the page holds.
 | Fixed-wide (default) | 1232 | `--content-max-width` | Dashboards, directories, tables |
 | Fixed-narrow | 864 | `--content-max-width-reading` | Long-form reading |
 | Fluid | no cap | — | Canvases, boards, timelines |
-| Minimum | 720 | `--content-min-width` | Narrower than this, the page scrolls sideways |
+| Minimum | 720 | `--content-min-width` | The narrowest content gets from 768 up |
 
 ## The frame
 
@@ -156,7 +158,7 @@ Don't: Design a phone layout on 2 columns.
 - Content never sits under the Sidebar. Below 1024 the Sidebar opens over the page, closes on an outside click or Escape, and returns focus to its toggle.
 - Cap long-form text at 864, so a line stays readable.
 - Keep DOM order the same as visual order on the grid.
-- Content holds a 720 minimum; narrower than that, the page scrolls sideways instead of squeezing columns. Page content does not reflow to a single column at 400% zoom, a known exception to WCAG 1.4.10 Reflow; the components listed under [Breakpoints](#foundation-breakpoints) do adapt.
+- At 400% zoom a page is 320 wide, so [Below 768](#foundation-breakpoints) is also what keeps it readable without scrolling sideways (WCAG 1.4.10 Reflow).
 
 ## Related
 

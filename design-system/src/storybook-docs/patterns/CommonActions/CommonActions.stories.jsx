@@ -172,9 +172,9 @@ export const PlacementMultiStep = {
         await expect(rect(save).top, 'one line: Save and exit and Back share a top').toBeCloseTo(rect(back).top, 0);
         await expect(rect(bar).height, 'the bar is 52 high under its hairline').toBeCloseTo(tokenLength(canvasElement, TASK_BAR_TOKEN), 0);
         await userEvent.click(back);
-        await waitFor(() => expect(back, 'Back disables on the first step').toBeDisabled());
-        await userEvent.click(next);
-        await waitFor(() => expect(back, 'Next re-enables Back on step 2').toBeEnabled());
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Back' }), 'the first step has no Back').toBeNull());
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Back' }), 'Back is there from step 2').toBeEnabled());
         await fitsCanvas(canvasElement);
     },
 };

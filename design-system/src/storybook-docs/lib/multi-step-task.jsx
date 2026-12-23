@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { Button, FooterActions, LinkButton, Sidebar, Skeleton, Frame } from '@/components';
 import { StepStage } from '@/lib/navigationMotion';
@@ -12,7 +12,7 @@ import { ACCOUNT } from './docs-demo-parts.jsx';
  * task in the Frame's inner sidebar. Its steps are the rows (done ones tick and
  * stay pressable; steps past the answers are off), the Page holds the task's
  * name and the step's body, and the footer along the bottom holds Save and exit
- * as a link at the left edge, with Back and Next (Finish on the last step) in
+ * as a link at the left edge, with Back (from the second step) and Next (Finish on the last step) in
  * tracks 3 and 4: FooterActions' filled buttons at default spacing, 32 high,
  * in a 52 bar under its hairline.
  */
@@ -65,9 +65,16 @@ export const MultiStepTask = ({
     const [at, setAt] = useState(start);
     const [furthest, setFurthest] = useState(start);
     const last = at === labels.length - 1;
+    const titleRef = useRef(null);
     const go = (index) => {
         setAt(index);
         setFurthest((f) => Math.max(f, index));
+    };
+    // A new step opens at its top, with focus on the title.
+    const move = (index) => {
+        go(index);
+        titleRef.current?.focus();
+        titleRef.current?.scrollIntoView({ block: 'nearest' });
     };
     return (
         <div style={{ blockSize: '100%' }}>
@@ -101,7 +108,7 @@ export const MultiStepTask = ({
                         }}
                     >
                         <div style={{ maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}>
-                            <h1 style={{ margin: 0, marginBlockEnd: 'var(--stack-md)', ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>{title}</h1>
+                            <h1 ref={titleRef} tabIndex={-1} style={{ margin: 0, marginBlockEnd: 'var(--stack-md)', ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>{title}</h1>
                             <StepStage step={at} axis="down" maxSteps={labels.length} labels={labels}>
                                 {(typeof children === 'function' ? children(at) : children) ?? <Skeleton preset="text" lines={4} />}
                             </StepStage>
@@ -127,8 +134,9 @@ export const MultiStepTask = ({
                             style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
                             leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" onClick={(event) => { event.preventDefault(); onSaveAndExit?.(); }} />}
                         >
-                            <Button text="Back" spacing="default" disabled={at === 0} onClick={() => go(at - 1)} />
-                            <Button text={last ? 'Finish' : 'Next'} appearance="primary" spacing="default" onClick={() => go(Math.min(at + 1, labels.length - 1))} />
+                            {at > 0 && <Button text="Back" spacing="default" onClick={() => move(at - 1)} />}
+                            {/* Its own key per step, so the rest of a double press reaches nothing. */}
+                            <Button key={`next-${at}`} text={last ? 'Finish' : 'Next'} appearance="primary" spacing="default" onClick={() => !last && move(at + 1)} />
                         </FooterActions>
                     </div>
                 </div>

@@ -89,9 +89,7 @@ defaults to 500; `splitSeries` defaults to `true`.
 - **Automatic group color.** One group uses `--chart-brand`; two or more follow the [categorical order](?path=/docs/data-visualizations-color--docs) from slot 1. Past six groups, fold the smallest into "Other".
 - **Area is a rough encoding.** Readers can spot the largest bubble but cannot judge exact ratios; pair with a table or `BarChart` when exact numbers matter.
 - **Thresholded labels.** Bubbles at 50 or under carry no label, so their names appear only in the tooltip.
-- **Adaptive label ink.** Each bubble label picks `--ds-text` or `--ds-text-inverse` for contrast against its fill and updates when color mode or contrast changes.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Series colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
+- **Adaptive label ink.** Each label takes the ink that reads better on its bubble, and updates with the color mode and contrast.
 
 </div>
 
@@ -103,7 +101,7 @@ defaults to 500; `splitSeries` defaults to `true`.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={500} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No enrollment yet" description="Courses appear once students enroll." />
     : <PackedBubbleChart data={data} />}
 ```

@@ -198,7 +198,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 </thead>
 <tbody>
 <tr><td><code>--popup-min-width</code>, <code>--popup-max-width</code></td><td>160, 320</td><td>The auto range.</td></tr>
-<tr><td><code>--popup-offset</code>, <code>--popup-gap-screen</code></td><td>4, 8</td><td>Below the trigger; from the screen edge.</td></tr>
+<tr><td><code>--popup-offset</code>, <code>--popup-gap-screen</code></td><td>4, 8</td><td>Below the trigger; from the screen edge. A layer opened from a field that keeps focus starts at least 8 away, clear of the field's ring.</td></tr>
 <tr><td><code>--popup-pad</code>, <code>--popup-radius</code></td><td>16, 12</td><td>The layer's pad and its corner radius (12, <code>--popup-radius</code>).</td></tr>
 <tr><td><code>--dropdown-menu-max-height</code></td><td>320</td><td>A menu's rows scroll past this height.</td></tr>
 <tr><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code></td><td>pair</td><td>The layer's fill and its one edge, the shadow's ring.</td></tr>
@@ -553,6 +553,8 @@ Start with the verb: "Reschedule", "Export notes". An option that waits on somet
 When a list applies, and the words Clear and Reset filters: <DocsLink id="patterns-filtering">Filtering</DocsLink>.
 
 ### Let Popup dismissal work by default unless you drive `open` manually.
+
+A Popup never opens by itself, where it could cover what the person hasn't answered. With `manual`, your code also closes it on Escape and on an outside press.
 
 ```jsx
 // A click away and Escape both close it — `rootClose` defaults to true for

@@ -66,6 +66,8 @@ Use `DynamicTable` for a table of sessions or records where people act on the
 data: sort a column, filter or search the rows, select some for a bulk action,
 or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
 
+It opens sorted, with the arrow showing, by what people come to find: a list of work by what needs action first, a list of people by name.
+
 `head` is one object with `cells`, never a list of columns:
 
 ```jsx
@@ -155,6 +157,8 @@ Don't: A hierarchy faked with expandable rows: the classes and students lose the
 ### Right-align numbers. {#right-align-numbers}
 
 **Checked:** Review
+
+A column's heading and its cells share one alignment, numbers and row actions included.
 
 Do: Numbers align by their digits, so the amounts line up.
 Don't: Left-aligned numbers do not line up.

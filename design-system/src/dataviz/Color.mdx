@@ -46,7 +46,7 @@ Lightness alternates across the categorical sequence, so the order still holds w
 
 <FoundationSection title="Separators">
 
-Lightness alternation identifies *which series* a mark belongs to; a separator (a gap or <C>--ds-border-inverse</C> stroke between touching marks) shows *where one mark ends and the next begins*. Include both so marks stay distinct without hue or across close tones.
+Lightness alternation identifies *which series* a mark belongs to; a separator (a gap or <C>--ds-border-inverse</C> stroke where marks touch or cross) shows *where one mark ends and the next begins*. Include both so marks stay distinct without hue or across close tones.
 
 <Canvas of={ColorStories.SeparatorCompare} sourceState="none" />
 
@@ -60,7 +60,7 @@ Lightness alternation identifies *which series* a mark belongs to; a separator (
         ['Identity', 'Which series', <>The categorical order above (<C>--chart-categorical-1</C> through <C>-8</C>), or one of the five SMART subject colors (<C>--chart-smart-*</C>)</>],
         ['Magnitude', 'How much', <>One hue's 4-step sequential ramp, light to strong (<C>--ds-background-accent-&lt;hue&gt;-subtler</C> to <C>--chart-&lt;hue&gt;-boldest</C>)</>],
         ['Polarity', 'Which side of a baseline', <>Two hues around <C>--ds-background-accent-gray-subtler</C>, orange and blue by default. Never pair red with green.</>],
-        ['State', 'On track, at risk, off track', <>Success, warning, danger, information or discovery (<C>--chart-*</C>), each with a <C>-bold</C> step for extreme cases</>],
+        ['State', 'On track, at risk, off track', <>One fixed color per state, whatever its count: success, warning, danger, information or discovery (<C>--chart-*</C>), each with a <C>-bold</C> step for extreme cases</>],
     ]}
 />
 
@@ -76,7 +76,7 @@ Never mix categorical and state colors in one chart; two categorical hues share 
         ['One color by default', <>Single-series charts use <C>--chart-brand</C>, never a categorical slot. De-emphasized comparison or reference lines use <C>--chart-neutral</C>.</>],
         ['Five or six series maximum', 'Past six series, fold the smallest categories into "Other" rather than reaching for overflow slots 7 and 8.'],
         ['Never color alone', 'Pair every series or state with a shape, pattern, direct label or table.'],
-        ['No text on a chart color', <>Place labels beside marks, never on top of them. When a label must sit on a fill, such as a heatmap cell, use <C>--ds-text</C> or <C>--ds-text-inverse</C>.</>],
+        ['Labels beside marks', <>Place labels beside marks. For a name that must sit on a fill, such as a heatmap cell, <a href="?path=/docs/foundations-visual-color--docs">Color</a> gives the ink.</>],
     ]}
 />
 

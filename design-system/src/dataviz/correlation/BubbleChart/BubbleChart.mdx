@@ -91,8 +91,6 @@ defaults to 400. Omit `color` to assign one automatically.
 - **Position and size carry the values.** Color only separates series. Because readers can rank bubble areas but cannot judge exact ratios, rely on the tooltip (`zAxisLabel`) for exact values.
 - **No size legend.** State what bubble size represents in the header or description.
 - **Overlap.** The 70% fill shows overlapping bubbles, and drag-to-zoom separates dense clusters, but many large bubbles still occlude each other.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -104,7 +102,7 @@ defaults to 400. Omit `color` to assign one automatically.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Tutor stats could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Tutor stats didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No tutor stats yet" description="Stats appear after a tutor's first week of sessions." />
     : <BubbleChart data={data} xAxisLabel="Sessions per week" yAxisLabel="Average rating" zAxisLabel="Students" />}
 ```

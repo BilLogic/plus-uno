@@ -109,7 +109,7 @@ A `Select` wraps to show its full value; a `TextArea` grows with its text to 10 
 
 **Checked:** Review
 
-A field promises an input. A value nobody changes here is a label and a value in a details Section.
+A field promises an input. A value nobody changes here is a label and a value in a details Section. A form that was submitted shows all its answers this way, in one Facts list with short labels.
 
 Do: A value nobody changes here is plain text.
 Don't: A field for a value that was never editable: it promises an input.

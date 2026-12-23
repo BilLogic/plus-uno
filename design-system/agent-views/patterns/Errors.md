@@ -44,6 +44,8 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 | One field's value | On the field, after blur | The rule is met | What to fix |
 | A submit with fields missing | On each field; the first comes into view with focus on it; a Modal stays open | The fields are fixed | What to fix |
 | A submit the server rejected | Danger `SectionMessage` at the top of the form, plus field errors | Dismissed or fixed | What happened, what to do |
+| A save or submit that never arrived, with no connection | The same message, scrolled into view | It is sent | Try again, and where the work is kept, if it is |
+| A save from an open pop-up | In the pop-up, which stays open; a danger `Flag` once it is closed | Try again resolves it | Try again |
 | A view's content could not load | The empty-state slot | It loads | Try again |
 | This person has no access | The empty-state slot | Access changes | Who can help |
 | A job in the background | Danger `Flag`, top right, no autohide | Try again resolves it | Try again |
@@ -54,34 +56,30 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 
 - For a caution before something goes wrong, use a warning `SectionMessage`; see Disabled.
 - For a view that is simply empty, follow the Empty pattern; it holds the slot a load failure takes.
-- For a decision the person must make before going on, use Modal, not an error.
 
 ## Content guidelines
 
 | Do | Don't |
 | --- | --- |
 | Field: "Enter a full email, like name@school.org". | "Invalid", "Required field", "Error 422". |
-| Rejected: "Couldn't add the student. Check the fields below and try again." | "Something went wrong." |
-| Load: "Couldn't load this week's sessions." with "Try again". | "Failed to fetch /sessions". |
+| Rejected: "The student wasn't added. Check the fields below and try again." | "Something went wrong." |
+| Load: "This week's sessions didn't load." with "Try again". | "Failed to fetch /sessions". |
 | No access: "Only Lincoln's supervisor can open these notes." | "403 Forbidden", "You don't have permission". |
-| Flag: "Couldn't save your session note." with "Try again". | "Save failed!" |
+| Flag: "Your session note didn't save." with "Try again". | "Save failed!" |
 | Own it: "We lost the connection." | "The connection was lost by the user." |
 
 ## Accessibility
 
-- A field error sets `aria-invalid` and is announced when it appears, unless a blocked submit drew it: then the first field reads its own as focus lands. A group's one error is read once.
+- How a field error and a blocked submit are read out: Forms.
 - A `SectionMessage` announces assertively when it appears; a danger `Flag` is announced as an urgent message. A `Banner` is a status.
-- When a submit is blocked, focus goes to the first field that needs fixing, in view with its label and message.
-- The error icon is decorative; the words say "couldn't", "missing" or "failed".
+- The error icon is decorative; the words carry the failure.
+- After Try again, focus stays in the region while it loads. It then goes to what loaded, to the field that was saved, or back to Try again.
 
 ## Related
 
 - Forms: use for when a field is checked.
 - Empty: use for the slot a load failure takes.
 - Notifications: use for the Flag and Banner tiers.
-- Loading: use for a menu's Loading row before it fails.
-- Disabled: use for a caution before something goes wrong.
-- `SectionMessage`, `Flag`, `Banner`, `EmptyState`, `TextField`: the components.
 
 ## Motion
 
@@ -95,17 +93,11 @@ Errors reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Validate a field when it loses focus and clear the error once the rule is met. {#validate-a-field-when-it-loses-focus-and-clear-the-error-once-the-rule-is-met}
-
-**Checked:** Automatic
-
-The error sits on the field and says what to fix. Forms holds when a field is checked.
-
 ### Say what to fix on the field, in words. {#say-what-to-fix-on-the-field-in-words}
 
 **Checked:** Automatic
 
-The message sits right under the invalid field and names the fix. The red border supports the words and never replaces them.
+The message sits right under the invalid field and names the fix. The red border supports the words and never replaces them, and a tooltip is absent on touch. When a field is checked: Forms.
 
 Do: Say what to fix, on the field, in words.
 Don't: A red border alone, with its words in a tooltip.
@@ -147,13 +139,13 @@ An outage, a lost connection, an account-wide block: one Banner at its tier, dan
 
 **Checked:** Review
 
-Own the problem: "Couldn't add the student. Check the fields below and try again." The words carry the severity, because the icon is hidden from screen readers and color never carries the meaning alone.
+Own the problem, and say what "didn't" happen: "The student wasn't added. Check the fields below and try again." The words carry the severity, because the icon is hidden from screen readers and color never carries the meaning alone.
 
-### Keep every error in visible text where the cause is. {#keep-every-error-in-visible-text-where-the-cause-is}
+### Let the same button try again. {#let-the-same-button-try-again}
 
-**Checked:** Automatic
+**Checked:** Review
 
-A tooltip is absent on touch and gone on blur. An error is text on the page, next to what failed.
+After a failure the words are still there, and the button that failed works again with nothing to change first. A failure never shows as an empty view, or as done. Each failed try is announced, also when its message is already on the page.
 
 ## In code
 

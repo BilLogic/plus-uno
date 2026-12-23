@@ -64,7 +64,7 @@ Don't: All caps with a period.
 
 ### Keep each label to one line. {#keep-each-label-to-one-line}
 
-A short label sits level with the box. A long one wraps, and the box centers on the whole label, away from its first line.
+A short label is read at a glance. A long one wraps, and the box stays level with its first line.
 
 Do: One short line.
 Don't: A label that wraps into a paragraph.
@@ -104,7 +104,7 @@ The underlying value is still checked or unchecked. Clicking a mixed box resolve
 
 ### Let a `Checkbox` label longer than its line wrap. {#let-a-checkbox-label-longer-than-its-line-wrap}
 
-The box keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The box keeps its size, level with the first line, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 

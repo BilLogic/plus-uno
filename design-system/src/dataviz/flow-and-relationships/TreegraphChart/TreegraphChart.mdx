@@ -50,7 +50,7 @@ cycles, use `NetworkGraph`.
         ['Nodes', <>One rounded box per item in <C>data</C>, sized in height by <C>--size-200</C> and rounded by <C>--radius-lg</C>.</>],
         ['Levels', <>Level 0 uses <C>--chart-categorical-1</C>, level 1 <C>--chart-categorical-2</C>, level 2 <C>--chart-categorical-3</C>, and deeper levels take no fill.</>],
         ['Links', <>Lines to each node's <C>parent</C> in <C>--ds-border-bold</C>.</>],
-        ['Labels', <>Always shown in <C>--ds-text</C> from each node's <C>name</C>.</>],
+        ['Labels', <>Always shown, from each node's <C>name</C>, in the ink that reads better on its fill.</>],
         ['Tooltip', <>Shows the node's <C>name</C>.</>],
         ['Height', <>Pixel height from <C>height</C> (default 500).</>],
     ]}
@@ -84,10 +84,7 @@ cycles, use `NetworkGraph`.
 ## Color and accessibility
 
 - **Depth-based color.** Colors mark tree depth rather than individual nodes; levels, links and labels carry the hierarchy without hue.
-- **Check label legibility across modes.** Node labels use `--ds-text` without an outline on colored fills, so verify legibility in both light and dark modes.
 - **Avoid wide crowding.** Many siblings at one level squeeze labels; collapse branches or split the tree.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -99,7 +96,7 @@ cycles, use `NetworkGraph`.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={500} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Topic tree could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Topic tree didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No topics yet" description="Topics appear once a subject's lessons are added." />
     : <TreegraphChart data={data} />}
 ```

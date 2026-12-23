@@ -6,7 +6,7 @@ Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar
 
 **Import:** `import { Calendar } from '@/components';`
 
-**Governed by:** Navigation (`ds guide navigation`); Read-only (`ds guide read-only`)
+**Governed by:** Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Read-only (`ds guide read-only`)
 
 **Source:** `design-system/src/components/forms-and-inputs/Calendar/Calendar.jsx`
 

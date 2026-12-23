@@ -2282,7 +2282,7 @@ export const LayoutMultiStepTask = {
         const row = (name) => within(steps()).getByRole('button', { name: new RegExp(`^${name}`) });
         const bar = canvasElement.querySelector('[data-probe="bar"]');
         const column = canvasElement.querySelector('[data-probe="bar-column"]');
-        const back = canvas.getByRole('button', { name: 'Back' });
+        const back = () => canvas.queryByRole('button', { name: 'Back' });
         const next = canvas.getByRole('button', { name: 'Next' });
         const save = canvas.getByRole('link', { name: 'Save and exit' });
 
@@ -2297,25 +2297,27 @@ export const LayoutMultiStepTask = {
         const tracks = footerTracks(column);
         await expect(rect(bar).height, 'the footer is 52 high under its hairline').toBeCloseTo(tokenLength(canvasElement, TASK_BAR_TOKEN), 0);
         await expect(within(bar).queryByRole('button', { name: 'Cancel' }), 'no Cancel in footers').toBeNull();
-        for (const button of [save, back, next]) {
-            await expect(rect(button).height, 'each action is 32 high').toBeCloseTo(tokenLength(canvasElement, '--control-md'), 0);
-            await expect(rect(button).top, 'on one line').toBeCloseTo(rect(save).top, 0);
-        }
+        await expect(back(), 'the first step has no Back').toBeNull();
         await expect(rect(save).left, 'Save and exit hugs the left edge').toBeCloseTo(tracks.box.left, 0);
-        await expect(rect(back).left, 'Back starts on track 3').toBeCloseTo(tracks.track(3).left, 0);
         await expect(rect(next).right, 'Next ends on track 4').toBeCloseTo(tracks.track(4).right, 0);
-        await expect(back, 'Back is disabled on the first step').toBeDisabled();
 
         // Next answers a step: it ticks and the one after opens.
         await userEvent.click(next);
         await expect(within(row('Student')).getByText('Done'), 'the answered step ticks').toBeInTheDocument();
         await expect(row('Schedule'), 'the next step is current').toHaveAttribute('aria-current', 'page');
         await expect(row('Goals'), 'the one after is still off').toHaveAttribute('aria-disabled', 'true');
-        await expect(back, 'Back works from the second step').not.toHaveAttribute('aria-disabled');
+        await expect(next.isConnected, 'this step has a Next of its own').toBe(false);
+        await expect(canvas.getByRole('heading', { level: 1 }), 'a new step opens with focus on the title').toHaveFocus();
+        for (const button of [save, back(), canvas.getByRole('button', { name: 'Next' })]) {
+            await expect(rect(button).height, 'each action is 32 high').toBeCloseTo(tokenLength(canvasElement, '--control-md'), 0);
+            await expect(rect(button).top, 'on one line').toBeCloseTo(rect(save).top, 0);
+        }
+        await expect(rect(back()).left, 'from the second step, Back starts on track 3').toBeCloseTo(tracks.track(3).left, 0);
 
         // Back keeps the answer; a done step is pressable and so is the one still waiting after it.
-        await userEvent.click(back);
+        await userEvent.click(back());
         await expect(row('Student')).toHaveAttribute('aria-current', 'page');
+        await expect(canvas.getByRole('heading', { level: 1 }), 'and so does the step before').toHaveFocus();
         await expect(row('Schedule'), 'the step answered stays reachable').not.toHaveAttribute('aria-disabled');
         await userEvent.click(row('Schedule'));
         await expect(row('Schedule')).toHaveAttribute('aria-current', 'page');
@@ -3542,9 +3544,7 @@ const footerAt = (width) => ({
         await expect(rect(bar).height, 'the footer is 52 under its hairline').toBeCloseTo(tokenLength(frame, '--frame-footer-height'), 0);
         await expect(px(getComputedStyle(body).borderBottomWidth), 'the hairline is the body\'s bottom edge').toBeCloseTo(hairline, 1);
         await expect(rect(body).bottom, 'the footer starts under the hairline').toBeCloseTo(rect(bar).top, 0);
-        for (const name of ['Back', 'Next']) {
-            await expect(rect(within(bar).getByRole('button', { name })).height, `${name} is 32 high`).toBeCloseTo(tokenLength(frame, '--control-md'), 0);
-        }
+        await expect(rect(within(bar).getByRole('button', { name: 'Next' })).height, 'Next is 32 high').toBeCloseTo(tokenLength(frame, '--control-md'), 0);
     }),
 });
 

@@ -95,7 +95,7 @@ The words say the state; the fill repeats it. A state that must be told apart at
 
 **Checked:** Review
 
-Neutral is not started, info is in progress, success is done, warning needs attention, danger failed or missed, discovery is new. Success never labels a problem. There is no color prop; a category with a color is a Tag.
+Neutral is not started, info is in progress, success is done, warning needs attention, danger failed or missed, discovery is new. Success never labels a problem, and warning never sits beside good news. One status keeps one appearance on every page: Unexcused is warning in a table, a panel and a calendar. There is no color prop; a category with a color is a Tag.
 
 Do: Danger on a missed session: the word and the fill agree.
 Don't: Success on a missed session: the fill says good about bad news.
@@ -110,7 +110,7 @@ Two statuses force people to decide which is true. A roll-up shows the worst chi
 
 **Checked:** Review
 
-A status is read at a glance; a sentence belongs in the row text. A Status tag truncates at 200, its `maxWidth` default, with its full text in a Tooltip.
+A status is read at a glance; a sentence belongs in the row text. In a narrow cell it takes its shortest word, "Canceled", with the details on the line above.
 
 ### Keep most counts quiet and show nothing at zero. {#keep-most-counts-quiet-and-show-nothing-at-zero}
 
