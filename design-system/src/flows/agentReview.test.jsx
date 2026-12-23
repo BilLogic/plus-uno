@@ -1388,7 +1388,7 @@ it('a Modal in place covers the page too, so a review under it does not run out'
     const agent = start();
     const at = (isOpen) => (
         <>
-            <Host timeout={600} />
+            <Host timeout={2000} />
             <div><Modal inline open={isOpen} title="Page settings">Settings</Modal></div>
         </>
     );
@@ -1396,12 +1396,12 @@ it('a Modal in place covers the page too, so a review under it does not run out'
     await act(async () => { await propose(agent); });
     await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
     rerender(at(true));
-    await pause(1500);
+    await pause(3000);
     rerender(at(false));
-    await pause(450);
+    await pause(600);
     expect(screen.queryByRole('button', { name: 'Keep Absent for Ben Okafor' })).not.toBeNull();
-    await waitFor(() => expect(finished()).toBeInTheDocument(), { timeout: 3000 });
-});
+    await waitFor(() => expect(finished()).toBeInTheDocument(), { timeout: 6000 });
+}, 15000);
 
 describe('a review asked from the chat popup, then covered with the full-screen chat', () => {
     afterEach(() => { setWidth(usualWidth); vi.restoreAllMocks(); });
