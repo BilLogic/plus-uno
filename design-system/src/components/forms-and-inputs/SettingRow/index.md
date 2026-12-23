@@ -89,7 +89,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | State | What changes |
 | --- | --- |
 | Rest | `--body-default` medium label in `--ds-text`, `--body-sm` description in `--ds-text-subtle`, and control at the end. |
-| Saving | `Switch` sets `isLoading`, showing its saving spinner and `aria-busy="true"` while the request completes. |
+| Saving | `Switch` sets `isLoading`, showing its saving spinner before the switch, which stays where it is, and `aria-busy="true"` while the request completes. |
 | Saved | Change takes effect immediately and confirms via a `Flag` in `FlagGroup`. |
 | Error | `error` renders under `description` with `role="alert"` in `--ds-text-danger` and sets `aria-invalid="true"` on the control. |
 | Disabled | Label dims to `--ds-text-disabled` and the control disables; `description` keeps `--ds-text-subtle` so the reason stays readable. |

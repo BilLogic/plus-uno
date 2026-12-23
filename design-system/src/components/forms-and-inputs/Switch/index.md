@@ -113,7 +113,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the track, for keyboard focus only. |
 | Disabled | `--ds-background-disabled` track, `--ds-icon-disabled` thumb, in both positions. Out of the tab order. |
 | Read-only | Full contrast, in the tab order, no hover, `aria-readonly`. Not changeable. |
-| Loading | A spinner sits between the track and the label; input is ignored. |
+| Loading | A spinner sits between the track and the label; input is ignored. In a `SettingRow` it sits before the track, so the switch does not move. |
 
 ### Tokens
 

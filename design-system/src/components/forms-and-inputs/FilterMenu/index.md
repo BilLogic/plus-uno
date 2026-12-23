@@ -107,6 +107,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Pad, and the gap above the footer | 16: `--popup-pad`. |
 | Gap between categories | `--inline-lg` across, `--stack-lg` down. |
 | Height of the categories | Scroll past 320: `--dropdown-menu-max-height`. |
+| Width side by side | As wide as its columns, up to 6 columns of the grid and never past `--popup-gap-screen` from either side of the screen. Then the labels wrap. |
 | Gap to the trigger | 4: `--popup-offset`. |
 
 ## Content guidelines
@@ -157,7 +158,7 @@ Events: `onApply`, `onOpenChange`.
 
 ## Tokens touched
 
-`--dropdown-menu-max-height` · `--grid-gutter` · `--heading-xs` · `--heading-xs-tracking` · `--inline-lg` · `--inline-md` · `--plus-filter-menu-columns` · `--plus-overlay-column` · `--plus-overlay-span` · `--popup-pad` · `--stack-lg`
+`--dropdown-menu-max-height` · `--grid-gutter` · `--heading-xs` · `--heading-xs-tracking` · `--inline-lg` · `--inline-md` · `--plus-filter-menu-columns` · `--plus-filter-menu-screen` · `--plus-overlay-column` · `--plus-overlay-span` · `--popup-gap-screen` · `--popup-pad` · `--stack-lg`
 
 From `design-system/src/components/forms-and-inputs/FilterMenu/FilterMenu.scss`. Override these through the token layer, never with a literal.
 

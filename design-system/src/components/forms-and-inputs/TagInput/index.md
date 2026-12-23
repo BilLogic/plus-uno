@@ -221,7 +221,7 @@ On a row's handle and in its menu:
 | Entry text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | List | `--ds-surface-overlay`, `--popup-radius` and `--ds-shadow-overlay`. No visible edge. |
 | List hint | `--body-sm` in `--ds-text-subtle`, `--pad-x-xs` top and bottom, `--pad-x-md` either side. |
-| Row handle | `--ds-icon-subtle`. |
+| Row handle | `--icon-sm` in `--ds-icon-subtle`, one size on every row, `--pad-x-md` from the row's edge and `--inline-md` from the tag. |
 | Option menu | `--option-menu-width` wide; the name field `--pad-x-xs` top and bottom, `--pad-x-sm` either side; a `--border-width-default` rule in `--ds-border` above the colors. |
 
 The tags take Tag's own tokens.
@@ -286,7 +286,7 @@ Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onRename`, `onDelete`
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--focus-ring-width` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--plus-tag-input-ring-room` · `--stack-md`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--plus-tag-input-ring-room` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/TagInput/TagInput.scss`. Override these through the token layer, never with a literal.
 

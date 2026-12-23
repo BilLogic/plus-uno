@@ -136,7 +136,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |
 | Height | At least `--field-min-height-sm` (80). A subtle one is as tall as its text, from two lines (64), or one line (44) with `rows={1}`. |
 | Radius | 10: `--radius-control-lg`, including compact. A compact text area is taller than 40. |
-| Padding | `--pad-x-md` on every side. |
+| Padding | `--pad-x-md` on every side. Above and below it scrolls with the text, so a long note reaches the edge of its box. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`; the count `--ds-text-subtle`, over the limit `--ds-text-danger`. |
 | Save and Cancel | `--stack-sm` apart, aligned to the end. |
