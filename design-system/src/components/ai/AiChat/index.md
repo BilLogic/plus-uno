@@ -12,11 +12,11 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
-**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
+**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, LongConversation, LongConversationFullscreen, LongConversationAt375, ShortConversation, LongPromptGrowsTheBox, LongPromptOverAChatThatFits, ArrowFromTheKeyboard, KeyboardFocusIsNeverCovered, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
 
 **Storybook page:** `design-system/src/components/ai/AiChat/AiChat.mdx`
 
-**Motion:** enter `appearance.fast` · exit `appearance.fast` · docked-enter `spatial.slow` + `appearance.fast` · docked-exit `spatial.default`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
+**Motion:** enter `appearance.fast` · exit `appearance.fast` · to-newest `appearance.fast` · docked-enter `spatial.slow` + `appearance.fast` · docked-exit `spatial.default`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
 ## Usage
 
@@ -54,6 +54,7 @@ AiChat reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | enter | Open and close an overlay | `--ds-motion-appearance-fast` | Opens as a Popup: a fade in place. |
 | exit | Open and close an overlay | `--ds-motion-appearance-fast` | Fades. |
+| to-newest | Update a value or state | `--ds-motion-appearance-fast` | The arrow back to the newest message fades in place as the person scrolls up, and fades out at the end. |
 | docked-enter | Dock and undock a panel | `--ds-motion-spatial-slow` · `--ds-motion-appearance-fast` | As a Frame panel (`panelKind="ai"`), the AI panel slides in from its edge while the page makes room; its content fades in once the page is about 90% done. A docked panel never has a Blanket. |
 | docked-exit | Dock and undock a panel | `--ds-motion-spatial-default` | Reverses and stays at the edge. |
 
@@ -96,6 +97,8 @@ Don't: An answer from records with nothing to check it against.
 
 - The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
+- "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
+- A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
 - An answer is announced once, when it is finished, in plain words.
 - Escape leaves full screen. On a screen narrower than 768 it closes the chat.
 - Every reply carries one AI icon named "AI", so no answer reads as a person's to a screen reader.
@@ -117,11 +120,12 @@ Same group: `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 
 1. **Button.** A primary circle Icon button with the AI icon at 16, at the bottom right of the Page. It is the one way in, and it hides while chat is open in the Panel or full screen.
 2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
-3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs.
+3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs. It runs on behind the message box, and at the newest message nothing is covered.
 4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
 5. **Page notice** (optional). A Button under the newest message, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
-6. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
-7. **Fallibility line.** One line under the prompt input.
+6. **Go to newest message.** A round arrow that floats above the message box while the person is scrolled up.
+7. **Message box.** The prompt input, floating over the end of the conversation. While a reply is coming, its send button becomes Stop.
+8. **Fallibility line.** One line under the message box.
 
 The same surface fills every mode; the mode only changes which header controls show and where the surface sits.
 
@@ -133,6 +137,8 @@ The same surface fills every mode; the mode only changes which header controls s
 | Popup | The popup opens anchored to the button, over the Page. The button stays. |
 | Panel | Chat docks in the Frame's Panel (only the AI panel docks), or floats over the Page. The button hides. |
 | Full screen | Chat covers the window, in a column capped at the reading width. The button hides. |
+| Scrolled up | Messages pass behind the message box, and the arrow shows. A new reply does not move the conversation. |
+| Long prompt | The message box grows upward to five lines, and the newest message stays whole above it. |
 | Replying | A thinking line stands in for the reply, and the prompt input's send button becomes Stop. |
 
 Hover, pressed, focus and disabled belong to the Icon buttons in the header and the button, and are described on the Icon button page. Clear chat is disabled while the conversation is empty.
@@ -148,6 +154,8 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | Header AI icon | `--ds-icon`, so it reads as an icon, not as the title beside it. |
 | Conversation | `--stack-md` between messages, `--body-default` in `--ds-text`. |
 | The person's message | `--ds-surface-sunken`, `--pad-y-sm` by `--pad-x-md`, `--radius-md`. |
+| Message box | `--ds-shadow-overlay`. The conversation runs `--stack-2xl` behind it, and the newest message rests `--panel-pad` above it. |
+| Go to newest message | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--stack-xl` above the message box. |
 | Empty state and fallibility line | `--ds-text-subtle`; the line at `--body-sm`. |
 | Footer | `--stack-sm` between the starters, the input and the line. |
 
@@ -200,7 +208,7 @@ Events: `onModeChange`, `onFeedback`.
 
 ## Tokens touched
 
-`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--ds-icon` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--popup-radius` · `--radius-md` · `--stack-lg` · `--stack-md` · `--stack-sm`
+`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--control-md` · `--ds-icon` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-overlay-hovered` · `--ds-surface-overlay-pressed` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--panel-pad` · `--popup-radius` · `--radius-md` · `--stack-2xl` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/ai/AiChat/AiChat.scss`. Override these through the token layer, never with a literal.
 

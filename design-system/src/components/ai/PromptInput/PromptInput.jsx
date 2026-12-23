@@ -173,12 +173,16 @@ const PromptInput = ({
         setRefusal(describeRejection(rejected, fileRules));
     };
 
-    // The text area is as tall as its text, up to the max-height the stylesheet sets.
+    // The text area is as tall as its text, up to the max-height the stylesheet sets. The whole input keeps its height
+    // while it is measured: a conversation above it would be moved by the shorter box, and lose its place at the end.
     useLayoutEffect(() => {
         const control = controlRef.current;
-        if (!control) return;
+        const root = rootRef.current;
+        if (!control || !root) return;
+        root.style.height = `${root.offsetHeight}px`;
         control.style.height = 'auto';
         control.style.height = `${control.scrollHeight}px`;
+        root.style.height = '';
     }, [text]);
 
     const submit = () => {

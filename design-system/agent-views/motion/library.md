@@ -89,6 +89,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Accordion | component | change | Expand and collapse | `--ds-motion-spatial-fast` |  |
 | AiChat | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | AiChat | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| AiChat | component | to-newest | Update a value or state | `--ds-motion-appearance-fast` |  |
 | AiChat | component | docked-enter | Dock and undock a panel | `--ds-motion-spatial-slow` · `--ds-motion-appearance-fast` |  |
 | AiChat | component | docked-exit | Dock and undock a panel | `--ds-motion-spatial-default` |  |
 | AiMessage | component | change | Load content | `--ds-motion-appearance-fast` |  |
