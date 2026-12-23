@@ -58,12 +58,13 @@ const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded, names, reports
  * The session as Reflect opens it: each student with what Work with students
  * recorded, and a student not marked there left unset. Each student's
  * Session note is the Today's note the view keeps, handed over as an answer,
- * so the session carries none of its own.
+ * so the session carries none of its own. The legal name goes along, so a
+ * student shown by a preferred name keeps their color.
  */
 const reflectedSession = (session, roster, recorded, rosterChanges) => ({
     ...session,
     rosterChanges,
-    students: roster.map(({ goalStatus: _goal, tag: _tag, legalName: _legal, ...student }) => ({
+    students: roster.map(({ goalStatus: _goal, tag: _tag, ...student }) => ({
         attendanceReason: '',
         ...session.students.find((s) => s.id === student.id),
         ...student,

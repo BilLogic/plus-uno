@@ -152,7 +152,7 @@ const reviewRow = (student, row, { onRecord, review, isNarrow }) => {
                 key: 'student',
                 content: (
                     <span style={inline} data-cell="student">
-                        {!isNarrow && <Avatar initials={student.initials} colorFrom={student.name} size={32} />}
+                        {!isNarrow && <Avatar initials={student.initials} colorFrom={student.legalName ?? student.name} size={32} />}
                         {change ? <ReviewName review={review} change={change} className="body-default" /> : <span className="body-default">{student.name}</span>}
                     </span>
                 ),
@@ -187,7 +187,7 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                 key: 'student',
                 content: (
                     <span style={inline} data-cell="student">
-                        <Avatar initials={student.initials} colorFrom={student.name} size={32} />
+                        <Avatar initials={student.initials} colorFrom={student.legalName ?? student.name} size={32} />
                         {student.tag ? (
                             // With a roster tag the name stays whole: the tag drops under it when the column is narrow.
                             <span style={nameAndTag}>
