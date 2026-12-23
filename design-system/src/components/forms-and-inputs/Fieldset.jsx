@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { FieldSet, FieldLegend } from '@ui-sdk/react/field';
 import useFieldId from './useFieldId';
 import { LabelMarker, FieldsetDisabledProvider, useFieldsetDisabled } from '@/lib/field';
+import { useErrorRole } from '@/lib/errorRole';
 import './Fieldset.scss';
 
 /**
@@ -11,7 +12,9 @@ import './Fieldset.scss';
  * A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the
  * `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to
  * `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on
- * this.
+ * this. With `role="presentation"`, which `RadioGroup` passes, the fieldset
+ * draws and disables but is no group of its own: the legend and the error go
+ * to the group inside it, so each is read once.
  */
 const Fieldset = ({
     id,
@@ -31,6 +34,11 @@ const Fieldset = ({
     const isDisabled = disabled || fieldsetDisabled;
     const fieldId = useFieldId(id);
     const errorId = error ? `${fieldId}-error` : undefined;
+    const errorRole = useErrorRole(error);
+
+    const isGroup = props.role !== 'presentation';
+    // ui-sdk's legend names the fieldset, which a presentational one may not have.
+    const Legend = isGroup ? FieldLegend : 'div';
 
     const classes = [
         'plus-fieldset',
@@ -44,22 +52,22 @@ const Fieldset = ({
             className={classes}
             style={style}
             disabled={isDisabled}
-            aria-labelledby={props['aria-labelledby'] ?? (legend ? `${fieldId}-legend` : undefined)}
-            aria-describedby={[describedBy, errorId].filter(Boolean).join(' ') || undefined}
+            aria-labelledby={isGroup && legend ? `${fieldId}-legend` : undefined}
+            aria-describedby={(isGroup && [describedBy, errorId].filter(Boolean).join(' ')) || undefined}
             {...props}
         >
             <FieldsetDisabledProvider value={isDisabled}>
                 {legend && (
-                    <FieldLegend render={<div />} id={`${fieldId}-legend`} className="plus-fieldset-legend">
+                    <Legend {...(isGroup && { render: <div /> })} id={`${fieldId}-legend`} className="plus-fieldset-legend">
                         {legend}<LabelMarker marker={labelMarker} />
                         {required && labelMarker !== 'required' && (
                             <>{' '}<span className="visually-hidden">(required)</span></>
                         )}
-                    </FieldLegend>
+                    </Legend>
                 )}
                 {children}
                 {error && (
-                    <div id={errorId} className="plus-fieldset-error" role="alert">
+                    <div id={errorId} className="plus-fieldset-error" role={errorRole}>
                         {error}
                     </div>
                 )}
@@ -79,7 +87,7 @@ Fieldset.propTypes = {
     disabled: PropTypes.bool,
     /** Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** One error for the group, announced when it appears. */
+    /** One error for the group, announced when it appears, or read with the group when a blocked submit focuses it. */
     error: PropTypes.node,
     /** The fields the legend groups. */
     children: PropTypes.node,

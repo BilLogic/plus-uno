@@ -11,6 +11,7 @@ import {
     Sidebar,
     StepStage,
 } from '@/components';
+import { useBlockedSubmit } from '@/lib/blockedSubmit';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
@@ -25,9 +26,6 @@ const ENTRIES = {
     reflections: { backLabel: 'Reflections', leaveLabel: 'Back to reflections' },
     home: { backLabel: 'Home', leaveLabel: 'Back to Home' },
 };
-
-/** The gap summary's id, for focus. */
-const GAPS_ID = 'reflection-gaps';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Notifications', 'Common actions', 'Navigation'];
@@ -71,6 +69,9 @@ export const ReflectionFlowBody = ({
     const [inView, setInView] = useState(reopened);
     const root = useRef(null);
     const submitButton = useRef(null);
+    const { showFirstField } = useBlockedSubmit(root);
+    // Counts the presses the gaps held back, so a step can open the section that holds the first one, each time.
+    const [blocked, setBlocked] = useState(0);
 
     const entry = ENTRIES[from] ?? ENTRIES.sessions;
     const step = REFLECTION_STEPS[at];
@@ -112,25 +113,13 @@ export const ReflectionFlowBody = ({
             return;
         }
         // Submit found a gap: from here on, steps may list their gaps in the summary.
-        const nextSubmitTried = submitTried || isLast;
         if (isLast) setSubmitTried(true);
         // Gaps here come first; otherwise go to the step the first gap names.
         const target = gaps.some((gap) => (gap.step ?? step.id) === step.id) ? step.id : gaps[0].step;
-        const targetStep = REFLECTION_STEPS[indexOfStep(target)];
-        const targetGaps = targetStep.validate(answers[target], {
-            session,
-            flowAnswers: answers,
-            submitTried: nextSubmitTried,
-        }).filter((gap) => (gap.step ?? target) === target);
-        const targetSummaryGaps = targetGaps.filter((gap) => gap.summary !== false);
-
         setTried((t) => ({ ...t, [target]: true }));
         if (target !== step.id) setAt(indexOfStep(target));
-        if (targetSummaryGaps.length > 0) {
-            setFocusTarget({ kind: 'id', id: GAPS_ID });
-        } else if (targetGaps.length > 0) {
-            setFocusTarget({ kind: 'id', id: targetGaps[0].id });
-        }
+        setBlocked(blocked + 1);
+        showFirstField();
     };
 
     const editSubmitted = () => {
@@ -247,8 +236,6 @@ export const ReflectionFlowBody = ({
             ) : null}
             {summaryGaps.length ? (
                 <SectionMessage
-                    id={GAPS_ID}
-                    tabIndex={-1}
                     appearance="danger"
                     dismissible={false}
                     title={`Fix ${summaryGaps.length} thing${summaryGaps.length === 1 ? '' : 's'} to continue`}
@@ -278,6 +265,7 @@ export const ReflectionFlowBody = ({
                     onAnswersChange={(next) => setAnswers((all) => ({ ...all, [step.id]: next }))}
                     flowAnswers={answers}
                     showErrors={Boolean(tried[step.id])}
+                    blocked={blocked}
                 />
             </StepStage>
         </FlowShell>

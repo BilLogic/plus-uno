@@ -104,7 +104,7 @@ export const WholeFlow = {
 
 
 /** The one-line error a section shows under its fields. */
-const fieldError = (canvas, text) => canvas.queryByText(text, { selector: '[role="alert"]' });
+const fieldError = (canvas, text) => canvas.queryByText(text, { selector: '.plus-fieldset-error' });
 
 /** True when `later` comes after `earlier` in the page. */
 const follows = (earlier, later) => Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -301,7 +301,7 @@ export const SessionInformationMissingValuesThenMarked = {
         await pressNextOnMissingWren(canvas);
 
         await choose(canvasElement, 'Attendance for Wren Haddad', 'Present');
-        await canvas.findByText('Mark engagement for Wren.', { selector: '[role="alert"]' });
+        await canvas.findByText('Mark engagement for Wren.', { selector: '.plus-fieldset-error' });
         await expect(canvas.getByText('3 present · 1 late · 1 absent')).toBeInTheDocument();
 
         await choose(canvasElement, 'Engagement for Wren Haddad', 'Fully engaged');
@@ -956,7 +956,7 @@ export const WrapUpFormFeedbackUnansweredOnSubmit = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        await expect(await group(canvas, 'On a scale from 1–5, how intuitive did you find the reflection form?')).toHaveTextContent('Choose one');
+        await expect(await canvas.findByRole('radiogroup', { name: 'On a scale from 1–5, how intuitive did you find the reflection form?' })).toHaveAccessibleDescription('Choose one');
         await expect(canvas.queryByText(/^Fix \d+ things? to continue$/), 'no summary for a gap marked in place only').toBeNull();
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
     },

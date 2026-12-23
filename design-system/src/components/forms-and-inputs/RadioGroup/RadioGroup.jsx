@@ -19,8 +19,8 @@ const normalize = (option) => (
  * A `Fieldset` (legend plus grouped fields) holding one real ui-sdk
  * `RadioGroup`, which carries the `role="radiogroup"`, the keyboard roving
  * tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset
- * stays plain grouping and the legend, which the group inherits as its own
- * accessible name. Lays them out stacked or inline, can put scale ends
+ * only draws the legend and the error, which name and describe the group: it
+ * is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends
  * either side (`leadingText`, `trailingText` — see the "Linear scale"
  * story), and shows one error for the group. `disabled` on the group
  * overrides every `Radio`'s own.
@@ -52,6 +52,7 @@ const RadioGroup = ({
     style,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
     ...props
 }) => {
 
@@ -117,10 +118,10 @@ const RadioGroup = ({
     };
 
     // Fieldset computes this same id internally for the error it renders;
-    // repeated here so the real `role="radiogroup"` — now the inner ui-sdk
-    // group, not the `<fieldset>` — points at it too.
+    // repeated here so the real `role="radiogroup"`, the inner ui-sdk group
+    // and not the `<fieldset>`, points at it.
     const errorId = error ? `${fieldId}-error` : undefined;
-    const describedBy = [leadingId, trailingId, errorId].filter(Boolean).join(' ') || undefined;
+    const describedBy = [ariaDescribedBy, leadingId, trailingId, errorId].filter(Boolean).join(' ') || undefined;
 
     const legendId = legend ? `${fieldId}-legend` : undefined;
     const groupLabelledBy = ariaLabelledBy ?? (ariaLabel ? undefined : legendId);
@@ -146,6 +147,7 @@ const RadioGroup = ({
 
     return (
         <Fieldset
+            role="presentation"
             id={fieldId}
             legend={legend}
             labelMarker={labelMarker}

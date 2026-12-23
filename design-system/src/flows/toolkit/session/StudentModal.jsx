@@ -27,6 +27,7 @@ import {
     Modal,
     Section,
 } from '@/components';
+import { useBlockedSubmit } from '@/lib/blockedSubmit';
 
 import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
 import { DescribedText } from '@/flows/shared/describedControls.jsx';
@@ -564,10 +565,10 @@ const StudentModal = ({
     const [tried, setTried] = useState(false);
     const errors = tried ? reportErrors(report) : NO_ERRORS;
     const reportBody = useRef(null);
+    const reportProblem = useBlockedSubmit(reportBody);
     const sublineId = `${idPrefix}-report-subline`;
-    const firstRadio = (selector = '') => reportBody.current?.querySelector(`${selector} [role="radio"]`);
     // The choice the group's tab stop is on: the one picked, or the first.
-    const changeRadio = () => reportBody.current?.querySelector('[role="radio"][aria-checked="true"]') ?? firstRadio();
+    const changeRadio = () => reportBody.current?.querySelector('[role="radio"][aria-checked="true"]') ?? reportBody.current?.querySelector('[role="radio"]');
     // The draft holds while the pop-up is open, so Not now and back finds it as it was; a pop-up opens fresh.
     const startReport = () => {
         setEditingName(false);
@@ -581,15 +582,12 @@ const StudentModal = ({
         setReportFailed(false);
         setView('main');
     };
-    // Sent with something missing, the form stays and focus goes to the field to fix.
+    // Sent with something missing, the form stays and comes to the first field to fix.
     const send = async () => {
         if (isSendingReport) return;
-        const missing = reportErrors(report);
-        if (missing.change) firstRadio()?.focus();
-        else if (missing.detail) reportBody.current?.querySelector('[data-report-detail]')?.focus();
-        else if (missing.match) firstRadio('[data-record-matcher]')?.focus();
-        if (Object.keys(missing).length) {
+        if (Object.keys(reportErrors(report)).length) {
             setTried(true);
+            reportProblem.showFirstField();
             return;
         }
         setReportFailed(false);
@@ -598,6 +596,7 @@ const StudentModal = ({
             await onSendReport?.(student.id, reportToSend(report));
         } catch {
             setReportFailed(true);
+            reportProblem.showMessage();
         } finally {
             setIsSendingReport(false);
         }

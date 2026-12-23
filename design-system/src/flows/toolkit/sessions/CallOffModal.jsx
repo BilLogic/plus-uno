@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { CloseButton, RadioGroup, SectionMessage, Select, Modal } from '@/components';
+import { useBlockedSubmit } from '@/lib/blockedSubmit';
 
 import { SUPERVISOR } from '../fixtures.js';
 import { CALL_OFF_MODES, isLate, sessionLine } from './callOff.js';
@@ -59,6 +60,7 @@ const CallOffModal = ({
     const [reason, setReason] = useState(defaultReason);
     const [reasonError, setReasonError] = useState(null);
     const body = useRef(null);
+    const { showFirstField } = useBlockedSubmit(body);
     const sessionId = session?.id;
 
     // Each opening starts from the menu item the tutor picked, with no reason yet.
@@ -87,7 +89,7 @@ const CallOffModal = ({
     const send = () => {
         if (!reason) {
             setReasonError(REASON_ERROR);
-            body.current?.querySelector('[role="combobox"]')?.focus();
+            showFirstField();
             return;
         }
         onSend?.({ mode, reason });

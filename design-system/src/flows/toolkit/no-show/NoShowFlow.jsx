@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types';
 
 import { Button, Heading, PageHeader, Select, Sidebar, TextArea } from '@/components';
+import { useBlockedSubmit } from '@/lib/blockedSubmit';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
@@ -47,8 +48,8 @@ export const NoShowFlowBody = ({
     // a mark clears once its field is filled, and Other opened blank is marked at once.
     const [tried, setTried] = useState(initialTried);
     const [sent, setSent] = useState(initialScreen === 'sent');
-    const [focusId, setFocusId] = useState(null);
     const root = useRef(null);
+    const { showFirstField } = useBlockedSubmit(root);
 
     const supervisor = session.supervisor?.name ?? 'your supervisor';
     const leave = useCallback(() => onLeave?.(), [onLeave]);
@@ -57,18 +58,10 @@ export const NoShowFlowBody = ({
     const gaps = tried ? gapsOf(answers) : [];
     const isOther = answers.reason === OTHER;
 
-    // Focus follows Submit to the first blank field, once it is marked.
-    useEffect(() => {
-        if (!focusId) return;
-        root.current?.ownerDocument.getElementById(focusId)?.focus();
-        setFocusId(null);
-    }, [focusId]);
-
     const submit = () => {
-        const blank = gapsOf(answers);
-        if (blank.length) {
+        if (gapsOf(answers).length) {
             setTried(true);
-            setFocusId(blank[0]);
+            showFirstField();
             return;
         }
         setSent(true);

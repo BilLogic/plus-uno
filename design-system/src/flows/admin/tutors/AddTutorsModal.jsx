@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -18,6 +18,7 @@ import {
     VisuallyHidden,
     Modal,
 } from '@/components';
+import { useBlockedSubmit } from '@/lib/blockedSubmit';
 
 import {
     CSV_INITIAL_ATTENTION_ROWS,
@@ -79,6 +80,8 @@ export default function AddTutorsModal({
     const [email, setEmail] = useState(initialValues?.email ?? '');
     const [tried, setTried] = useState(defaultTried ?? initialTried);
     const [isFailed, setIsFailed] = useState(defaultFailed ?? failed);
+    const individualForm = useRef(null);
+    const { showFirstField } = useBlockedSubmit(individualForm);
 
     // Multiple tutors review state (driven from fixtures)
     const [attentionRows, setAttentionRows] = useState(CSV_INITIAL_ATTENTION_ROWS);
@@ -195,6 +198,7 @@ export default function AddTutorsModal({
             }
             setTried(true);
             if (!firstName.trim() || !lastName.trim() || !email.trim() || isDuplicateEmail) {
+                showFirstField();
                 return;
             }
             onSuccess?.({
@@ -226,7 +230,7 @@ export default function AddTutorsModal({
 
     // Individual Tab Content
     const renderIndividualTab = () => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
+        <div ref={individualForm} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
             {flags.length > 0 && (
                 <FlagGroup
                     position="top-end"

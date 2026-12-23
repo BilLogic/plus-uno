@@ -10,6 +10,7 @@ import {
     VisuallyHidden,
     Card,
 } from '@/components';
+import { useBlockedSubmit } from '@/lib/blockedSubmit';
 import LoginPage from './LoginPage.jsx';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -34,17 +35,25 @@ const BeforeYouStartPage = ({
     const [hasError, setHasError] = useState(false);
     const [dismissedFailed, setDismissedFailed] = useState(false);
 
-    const acceptRef = useRef(null);
+    const formRef = useRef(null);
+    const { showFirstField, showMessage } = useBlockedSubmit(formRef);
     const submitRef = useRef(null);
+    const agreementsId = useId();
     // One report per save: a second press before the caller answers reports nothing.
     const reported = useRef(false);
-    const agreementsId = useId();
 
     // A failed save dismissed once shows again the next time a save fails.
     useEffect(() => {
         setDismissedFailed(false);
         if (status !== 'saving') reported.current = false;
     }, [status]);
+
+    // A save that fails brings its message into view; a page that opens on one already shows it.
+    const lastStatus = useRef(status);
+    useEffect(() => {
+        if (status === 'failed' && lastStatus.current !== 'failed') showMessage();
+        lastStatus.current = status;
+    }, [status, showMessage]);
 
     const hrefs = { ...DEFAULT_DOCUMENT_HREFS, ...documentHrefs };
     const isFailedVisible = status === 'failed' && !dismissedFailed;
@@ -60,7 +69,7 @@ const BeforeYouStartPage = ({
         if (status === 'saving' || reported.current) return;
         if (!accepted) {
             setHasError(true);
-            acceptRef.current?.focus();
+            showFirstField();
             return;
         }
         reported.current = true;
@@ -75,6 +84,7 @@ const BeforeYouStartPage = ({
         >
             <Card surface="raised" gap="md">
                 <form
+                    ref={formRef}
                     noValidate
                     onSubmit={handleSubmit}
                     style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}
@@ -84,13 +94,14 @@ const BeforeYouStartPage = ({
                             Couldn't save your agreements. Try again.
                         </SectionMessage>
                     )}
+                    {/* No group of its own: the box holds the name and the error, so each is read once. */}
                     <Fieldset
+                        role="presentation"
                         id={agreementsId}
                         legend={<VisuallyHidden>Agreements</VisuallyHidden>}
                         error={hasError ? 'Accept the Terms of use and tutor agreements to continue.' : undefined}
                     >
                         <Checkbox
-                            ref={acceptRef}
                             name="accept"
                             label={
                                 <>

@@ -16,6 +16,7 @@ import {
     PanelFooter,
     PanelHeader,
 } from '@/components';
+import { useBlockedSubmit } from '@/lib/blockedSubmit';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
 import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
@@ -49,7 +50,7 @@ const SITES = [
 ];
 
 /** The form's fields, the same in every host. `errors` marks a field; `values` and `onChange` make it live. */
-export const FormFields = ({ values, onChange, errors = {}, onBlurField, subjectWaits = false, setRef }) => (
+export const FormFields = ({ values, onChange, errors = {}, onBlurField, subjectWaits = false }) => (
     <Fieldset legend="Session">
         <TextField
             label="Student"
@@ -60,7 +61,6 @@ export const FormFields = ({ values, onChange, errors = {}, onBlurField, subject
             invalid={Boolean(errors.student)}
             errorMessage={errors.student}
             caption="First and last name, as on the roster."
-            inputRef={setRef?.('student')}
         />
         <Select
             label="Site"
@@ -143,8 +143,8 @@ const useFormState = ({ initial = EMPTY, sendingForever = false, server = false,
     const [errors, setErrors] = useState(() => (marked ? marksFor(initial, marked) : {}));
     const [sending, setSending] = useState(sendingNow);
     const [serverError, setServerError] = useState(server);
-    const refs = useRef({});
-    const setRef = (name) => (el) => { refs.current[name] = el; };
+    const form = useRef(null);
+    const { showFirstField } = useBlockedSubmit(form);
     const setValues = (nextValues) => {
         setValuesState(nextValues);
         // Once a field is marked invalid, recheck while typing so it clears the moment it is fixed.
@@ -163,12 +163,11 @@ const useFormState = ({ initial = EMPTY, sendingForever = false, server = false,
     const submit = () => {
         const found = missing(values);
         setErrors(found);
-        const first = Object.keys(found)[0];
-        if (first) { refs.current[first]?.focus(); return false; }
+        if (Object.keys(found).length) { showFirstField(); return false; }
         if (sendingForever) setSending(true);
         return true;
     };
-    return { values, setValues, errors, sending, serverError, setServerError, setRef, onBlurField, submit };
+    return { values, setValues, errors, sending, serverError, setServerError, form, onBlurField, submit };
 };
 
 /**
@@ -180,19 +179,21 @@ const useFormState = ({ initial = EMPTY, sendingForever = false, server = false,
 export const FormInPage = ({ initial, server, subjectWaits, sendingForever, marked, sending }) => {
     const f = useFormState({ initial, server, sendingForever, marked, sending });
     return (
-        <BrowserWindow address="app.plus.org/sessions/new" height={PAGE_HEIGHT}>
-            <InAppFrame height="100%" activeTabId="sessions" panelStorageKey={null}>
-                <Page>
-                    <Section level="page" title="Log a session">
-                        <PresenceSlot show={Boolean(f.serverError)}>
-                            <FormMessage>{SERVER_MESSAGE}</FormMessage>
-                        </PresenceSlot>
-                        <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} subjectWaits={subjectWaits} setRef={f.setRef} />
-                        <PageFooter sending={f.sending} onSave={f.submit} />
-                    </Section>
-                </Page>
-            </InAppFrame>
-        </BrowserWindow>
+        <div ref={f.form}>
+            <BrowserWindow address="app.plus.org/sessions/new" height={PAGE_HEIGHT}>
+                <InAppFrame height="100%" activeTabId="sessions" panelStorageKey={null}>
+                    <Page>
+                        <Section level="page" title="Log a session">
+                            <PresenceSlot show={Boolean(f.serverError)}>
+                                <FormMessage>{SERVER_MESSAGE}</FormMessage>
+                            </PresenceSlot>
+                            <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} subjectWaits={subjectWaits} />
+                            <PageFooter sending={f.sending} onSave={f.submit} />
+                        </Section>
+                    </Page>
+                </InAppFrame>
+            </BrowserWindow>
+        </div>
     );
 };
 
@@ -201,12 +202,12 @@ export const FormInPanel = () => {
     const f = useFormState();
     return (
         <BrowserWindow address="app.plus.org/students" height={WINDOW_HEIGHT}>
-            <div style={{ display: 'flex', blockSize: '100%', background: 'var(--ds-surface)' }}>
+            <div ref={f.form} style={{ display: 'flex', blockSize: '100%', background: 'var(--ds-surface)' }}>
                 <div style={{ flex: '1 1 auto', minInlineSize: 0, padding: 'var(--page-pad)' }}><Behind /></div>
                 <PanelContainer width="var(--panel-width-default)">
                     <PanelHeader title="Ana Ruiz" actions={<PanelCloseAction onClick={() => {}} />} />
                     <PanelBody data-probe="body">
-                        <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} setRef={f.setRef} />
+                        <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} />
                     </PanelBody>
                     <PanelFooter>
                         <FullBleedFooter onSave={f.submit} onCancel={() => {}} primary="Save" />
@@ -229,7 +230,7 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
     const close = () => { if (dirty) setConfirming(true); };
     return (
         // A Modal with no page behind it is not a website, so it sits bare in a stage, not in a browser window.
-        <div style={{ position: 'relative', overflow: 'hidden', blockSize: stageHeight }}>
+        <div ref={f.form} style={{ position: 'relative', overflow: 'hidden', blockSize: stageHeight }}>
             {confirming ? (
                 <Modal
                     type="confirm"
@@ -266,7 +267,7 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
                     <PresenceSlot show={Boolean(f.serverError)}>
                         <FormMessage>{SERVER_MESSAGE}</FormMessage>
                     </PresenceSlot>
-                    <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} setRef={f.setRef} />
+                    <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} />
                 </Modal>
             )}
         </div>
@@ -281,7 +282,7 @@ export const FormInSteps = ({ start = 0 }) => {
         <MultiStepTaskType address="app.plus.org/sessions/new" labels={['Student', 'Schedule', 'Notes', 'Review']} start={start} title="Log a session">
             {(stepIndex) => {
                 if (stepIndex === 0) {
-                    return <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} setRef={f.setRef} />;
+                    return <FormFields values={f.values} onChange={f.setValues} errors={f.errors} onBlurField={f.onBlurField} />;
                 }
                 if (stepIndex === 1) {
                     return (
