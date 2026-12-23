@@ -36,15 +36,15 @@ import { PageHeader, Sidebar, Frame, Page } from '@/components';
 </Frame>
 ```
 
-The Frame decides what docks from its own width, not the window's, through one layout resolver, so the content never drops under 720:
+The Frame lays itself out from its own width, not the window's, through one layout resolver:
 
-- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on an outside press or Escape. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
-- **AI panel and Details Panel.** The Panel area opens from anything inside the Frame through `usePanelControl()`. Only the AI panel (`panelKind="ai"`) docks: both dock when the Sidebar, the panel and the content minimum fit, otherwise a Sidebar left open by default collapses and comes back when the panel closes, and below that the AI panel floats on the overlay fill and shadow with no Blanket. A Details Panel (`panelKind="details"`, the default) always floats over the Page on the overlay fill and shadow at every width, with no Blanket, while the Page and Sidebar keep their full width. From 768 up a floating Details Panel stays non-modal so the Page and Sidebar remain usable.
+- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
+- **Panel area.** It opens from anything inside the Frame through `usePanelControl()`. What docks there, and at which widths: Panel › What docks and what floats.
 - **Page width.** Everything inside the Frame, overlays included, reads the page's width through `usePageNarrow()` from `@/lib/pageWidth`: true under 768, false outside a Frame. Tabs takes its narrow form from it.
 - **Narrow Frames** hold one layer open at a time: opening the Sidebar closes the panel, and opening the panel closes the Sidebar.
 - **Modals.** Opening a Modal closes a peeking or floating Sidebar, and a docked Sidebar stays. While a Modal is open the Sidebar does not peek, and Escape closes the Modal only. A Modal leaves the panel open under its Blanket.
 
-Docked, the panel meets the Page at a hairline. Its splitter resizes it from 320 to 640, but never past what keeps 720 beside a docked Sidebar. Escape cancels a resize and leaves the panel open. The width and whether the panel is open are kept for the tab.
+A docked panel meets the Page at a hairline. From 1024 up a splitter resizes the panel from 320 to 640; a docked one stops where the content would drop under 720. Escape cancels a resize and leaves the panel open. The width and whether the panel is open are kept for the tab.
 
 ## Motion
 
@@ -70,7 +70,7 @@ Frame reads these motion tokens and no literal duration or curve.
 
 **Checked:** Review
 
-The steps are the Sidebar's rows, so the Page holds only the task. Done steps tick and stay pressable; steps past your answers are off. The page places the footer along the bottom today; the Frame's `bar` slot is Planned.
+The steps are the Sidebar's rows, so the Page holds only the task. Done steps tick and stay pressable; steps past your answers are off. The page places the footer along the bottom.
 
 Do: The steps as rows in the inner sidebar; the Page holds only the task.
 Don't: The steps drawn again inside the Page: two lists for one task.
@@ -83,12 +83,6 @@ The footer is fixed along the bottom, one row high, with its buttons on one line
 
 Do: Save and exit as a link at the left edge; Back and the primary Next in the right half, on one line.
 Don't: Cancel repeated in the footer beside Save and exit: two ways out of one task.
-
-### Dock the AI panel where there is room, and float it beside narrow layouts. {#dock-the-ai-panel-where-there-is-room-and-float-it-beside-narrow-layouts}
-
-**Checked:** Review
-
-Only the AI panel (`panelKind="ai"`) docks as a region of the Frame, so it stays put as a person moves between pages (Details Panels always float over the Page with no Blanket). The Page makes room for the AI panel while the Frame is wide enough to keep the Page above its floor. Where the Frame is not, the AI panel floats over the Page and the Sidebar, with no Blanket. The widths are under Width behavior.
 
 ### Keep a bare Frame to one column. {#keep-a-bare-frame-to-one-column}
 
@@ -111,11 +105,12 @@ Elevation and fills follow Elevation.
 
 - The Page is the `main` landmark, and the `nav` inside the Sidebar is the navigation landmark. Pass `contentAs="div"` when the page supplies its own `main`.
 - The toggle is a button. Open, it ends the Sidebar's logo row as "Close sidebar"; closed, it sits at the Page's top left as "Open sidebar". It reports whether the Sidebar is showing and announces its shortcut, Ctrl+[ (Cmd+[ on a Mac).
-- A peeking or floating Sidebar closes on Escape, and focus returns to the toggle. An overlay Panel closes on Escape too; focus returns to what opened it if focus was in the Panel or nowhere, and otherwise stays where it is. A docked AI panel takes focus when it opens and closes on Escape from inside it; it leaves the Page's own Escape alone, and focus returns to what opened it. One press is enough while a Tooltip inside the Frame shows: a press from inside the Panel closes the Panel, any other closes the Sidebar, or the Panel when no Sidebar floats. A menu, popup or inline detail the user opened closes on the first press, and the Sidebar or Panel on the next.
-- Docked, the AI panel is a complementary landmark named by `panelLabel`, after the Page in reading order. It takes focus when it opens, in its prompt field first, except when it was already open as the Frame mounted. Below `FRAME_LAYOUT.dockMin` it is a Modal-style layer: focus moves to its first control, Tab stays inside it, the Page and the Sidebar under it are inert, and closing returns focus to what opened it.
+- A peeking or floating Sidebar closes on Escape, and focus returns to the toggle. A Tooltip showing in it doesn't use up the press. A menu, popup or inline detail the user opened closes on the first press, and the Sidebar or Panel on the next.
+- Escape from inside the Panel closes the Panel. Anywhere else it closes a floating Sidebar, or a floating Panel when no Sidebar floats.
+- The Panel is a landmark named by `panelLabel`, after the Page in reading order. The AI panel focuses its prompt field when it opens, except when it was already open as the Frame mounted. Where focus goes, and when a Panel keeps Tab inside it: Panel › Accessibility.
 - A page that scrolls but holds nothing to focus is itself a tab stop, so a keyboard can scroll it. It draws the focus ring inside its edge, and gives the stop up as soon as the page holds a control.
 - The splitter is a vertical separator named "Resize panel" that reports its width. The left arrow widens the panel by 16 and the right arrow narrows it, 64 with Shift; Home and End go to the narrowest and the widest. Escape during a drag, or while one of these keys is held, puts the width back and keeps the panel open. Once the pointer or key is up, the width stays and Escape closes the panel.
-- A multi-step task's steps are a list named "Steps" in the Sidebar's navigation; the current step is marked, a done step is named "Done", and an off step is not pressable. The footer's buttons follow the body in the tab order.
+- A multi-step task's steps are a list named "Steps" in the Sidebar's navigation; the current step is marked, a done step is named "Done", and an off step takes focus but can't be pressed. The footer's buttons follow the body in the tab order.
 
 ## Related
 
@@ -130,7 +125,7 @@ Same group: `Card` · `Modal` · `Page` · `Panel` · `Popup` · `Section`
 
 ## Types
 
-Choose one of two Frame types for every app page, shown here in browser windows. Browser chrome frames full pages only: a Frame-rooted screen draws in a browser window, and a Section, Card, Table or any other block draws bare. See Containers and patterns for how filled Frames become Screens and Flows, documented with the flows.
+Choose one of two Frame types for every app page, shown here in browser windows. Browser chrome frames full pages only: a Frame-rooted screen draws in a browser window, and a Section, Card, Table or any other block draws bare. See Containers and patterns for how filled Frames become Screens and Flows.
 
 - **Default.** Pages people move among: the Sidebar, the Page, and the AI panel as its own region on the right.
 - **Bare.** Sign-in, errors and welcome: one centered column, with no Sidebar and no header row.
@@ -144,19 +139,19 @@ The default type at 1440 with the AI panel docked.
 1. **Sidebar.** 240 wide, docked from 1024, with the toggle ending its logo row.
 2. **Header row.** The Page's first row, the top band (36 high, y 24 to 60) the Sidebar's logo row shares, so both centers sit at y 42: the breadcrumb, once a person has drilled into a record.
 3. **Content.** The Page's content box: no corner radius, a 24 pad, and a 12-column grid capped at 1232 (864 at reading width, no cap at full width).
-4. **Panel area.** A Frame region on the right, 320 to 640 and opening at 400, with its splitter on the left hairline. Only the AI panel (`panelKind="ai"`) docks — from 1168 with a 400 panel, from 1408 beside an open Sidebar, floating over the Page under that; a Details Panel (`panelKind="details"`, the default) always floats over the Page with no Blanket.
+4. **Panel area.** A Frame region on the right, 320 to 640 and opening at 400, with its splitter on the left hairline. It holds the AI panel or a Details Panel: Panel › What docks and what floats.
 
 ## Width behavior
 
-The Frame decides what docks from its own width, so the content never drops under 720. Only the AI panel (`panelKind="ai"`) docks; Details Panels (`panelKind="details"`, the default) always float over the Page at every width with no Blanket. Drag the width: the Sidebar and an open AI panel both dock from 1408 with a 400 panel; from 1168 the AI panel docks alone and the Sidebar collapses; below that, and under 1024, it floats over the Page with no Blanket. Under 768 any panel is full width. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it.
+The Frame lays itself out from its own width, so the content never drops under 720. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it. Drag the width to see the Sidebar and the AI panel dock, close and float. The panel's widths: Panel › What docks and what floats.
 
 ## Key states
 
 - **AI panel collapses the Sidebar, 1200.** The Sidebar, a 400 AI panel and 720 of content cannot all fit, so the Sidebar collapses and the toggle moves to the Page's top left. It comes back when the panel closes.
 
-- **Under 1024.** The Sidebar never docks: opened by hand it floats over the Page. The panel floats over the Page with no Blanket, and one layer is open at a time.
+- **Under 1024.** The Sidebar never docks: opened by hand it floats over the Page. The panel floats too, and one layer is open at a time.
 
-A system banner, when one is needed, spans the whole width above the Sidebar and the Page: Notifications.
+The Frame has no banner slot. Where a system banner goes: Notifications.
 
 ## Slots
 
@@ -165,13 +160,11 @@ A system banner, when one is needed, spans the whole width above the Sidebar and
 | `sidebar` | The Sidebar, with `user` and `activeId`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type). |
 | `header` | The Page's header row: the breadcrumb. |
 | `children` | The content: Sections in a 12-column grid. `width` sets the Page type: `default` caps it at 1232, `full` has no cap, `reading` caps it at 864. |
-| `panel` · `panelKind` · `panelLabel` · `panelOpen` | The Panel area at the right, named for its content, filled with the Panel parts. `panelKind` is `'details'` (default, always floats over the Page with no Blanket) or `'ai'` (opts in to dock where there is room). |
-| `panelTakesFocus` | On by default: the Panel takes focus as it opens. Turn it off when the page opens a docked Panel by itself while a person is on something else. A Panel that covers the Page always takes focus. |
-| `data-agent-keeps-open` | Put it on the Panel's content, with the reason as its value, while a person is not done there. An agent that asks the Frame to close the Panel is refused with that reason. A person still closes it. |
+| `panel` · `panelKind` · `panelLabel` · `panelOpen` | The Panel area at the right, named for its content, filled with the Panel parts. `panelKind` is `'details'`, the default, or `'ai'`. It sets what docks: Panel › What docks and what floats. |
+| `panelTakesFocus` | On by default: the Panel takes focus as it opens. Turn it off when the page opens a docked Panel by itself while a person is on something else. A floating Panel always takes focus. |
+| `data-agent-keeps-open` | On the Panel's content while a person is not done there. An agent can't close the Panel then, and is told the reason given as the value. A person still can. |
 | `surfaceDirect` | Children go straight into the Page with no content box, for a bare column or a full-bleed view. |
 | `toggleInPage` | The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page whose band runs to the Frame's edges. |
-| `bar` | Planned. The multi-step footer, 52 high with 32-high buttons holding Save and exit, Back and Next. Today the page places the footer. |
-| `banner` | Planned. System news across the whole width above the Sidebar and the Page. |
 
 ## Sizes
 

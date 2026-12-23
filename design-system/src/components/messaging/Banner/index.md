@@ -8,7 +8,7 @@ Also asked as: announcement, top of page, system message, outage.
 
 **Import:** `import { Banner } from '@/components';`
 
-**Used in:** Frame (`ds guide frame`); Page (`ds guide page`)
+**Used in:** Page (`ds guide page`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Errors (`ds guide errors`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
 
