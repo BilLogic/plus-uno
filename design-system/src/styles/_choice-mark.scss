@@ -14,7 +14,8 @@
 //
 // A part that draws its marks at another size sets `--plus-choice-mark-size` and
 // `--plus-choice-mark-dot` around them. Both are even, so the ring, the gap and the
-// dot are whole pixels and the dot is in the middle.
+// dot are whole pixels and the dot is in the middle. A row whose pressed fill is too
+// close to the input edge sets `--plus-choice-mark-edge` while it is pressed.
 @use 'sass:map';
 @use './state' as *;
 
@@ -31,14 +32,16 @@ $dash: -stroke('M4 8h8');
     $circle: $shape == circle;
     $on: if($mixed, ':is(#{$selected}, #{$mixed})', $selected);
 
+    $size: var(--plus-choice-mark-size, if($circle, var(--radio-control-size), var(--checkbox-control-size)));
+
     position: relative;
     box-sizing: border-box;
     flex-shrink: 0;
-    width: var(--plus-choice-mark-size, var(--choice-control-size));
-    height: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-width: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-height: var(--plus-choice-mark-size, var(--choice-control-size));
-    border: var(--border-width-default) solid var(--ds-border-input);
+    width: $size;
+    height: $size;
+    min-width: $size;
+    min-height: $size;
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: if($circle, var(--radius-full), var(--radius-md));
     background-color: var(--ds-background-input);
     print-color-adjust: exact;
@@ -143,7 +146,7 @@ $dash: -stroke('M4 8h8');
     );
 
     // Read-only: the neutral fill wherever the inside of the mark shows.
-    &[data-readonly]#{if($circle, '', ':not(#{$on})')} {
+    &[data-readonly]:not([data-disabled])#{if($circle, '', ':not(#{$on})')} {
         background-color: var(--ds-background-neutral);
     }
 

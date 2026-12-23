@@ -20674,6 +20674,7 @@
         "--ds-background-warning-bold",
         "--ds-border",
         "--ds-border-bold",
+        "--ds-border-brand",
         "--ds-border-focused",
         "--ds-text",
         "--ds-text-danger",

@@ -1,6 +1,6 @@
 import { expect, within } from 'storybook/test';
 
-import { Checkbox, ChoiceGrid, Radio } from '@/components';
+import { Checkbox, ChoiceGrid, DynamicTable, Radio } from '@/components';
 import OptionRow from '@/lib/menu/OptionRow.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes';
 import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast';
@@ -182,18 +182,27 @@ export const SeenOnEveryGround = () => (
         <div role="listbox" aria-label="Marks">
             <OptionRow label="Row ring" elemBefore={<OptionRow.Radio checked={false} />} />
         </div>
+        <DynamicTable
+            label="Students"
+            isSelectable
+            head={{ cells: [{ key: 'name', content: 'Name' }] }}
+            rows={[{ key: 'row', cells: [{ key: 'name', content: 'Row' }] }]}
+        />
     </div>
 );
 SeenOnEveryGround.play = async ({ canvasElement }) => {
     const radio = (name) => within(canvasElement).getByRole('radio', { name });
     const edge = (el) => getComputedStyle(el).borderTopColor;
     const row = within(canvasElement).getByRole('option', { name: 'Row ring' });
+    const tableBox = canvasElement.querySelector('tbody [role="checkbox"]');
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
         const dot = inkOf(radio('Ring, selected')).style.backgroundColor;
         const pressed = withForcedPseudo(row, ':active', () => edge(menuMark(canvasElement, 'Row ring')));
+        const pressedInTable = withForcedPseudo(tableBox.closest('tr'), ':active', () => edge(tableBox));
         const cases = [
             ['an unselected edge', edge(radio('Ring')), AT_REST],
             ['an unselected edge in a pressed row', pressed, ['--ds-background-neutral-subtle-pressed']],
+            ['an unselected edge in a pressed table row', pressedInTable, ['--ds-background-neutral-subtle-pressed']],
             ['an invalid edge', edge(radio('Ring, invalid')), AT_REST],
             ['the ring', edge(radio('Ring, selected')), [...AT_REST, ...PICKED]],
             ['the dot', dot, [...AT_REST, ...PICKED]],
@@ -258,4 +267,20 @@ KeptInForcedColors.play = async ({ canvasElement }) => {
     await expect(forced('Ring, selected')).toEqual(['highlight', 'canvas', 'highlight']);
     await expect(forced('Box, disabled')).toEqual(['graytext', 'canvas', 'graytext']);
     await expect(forced('Ring, disabled')).toEqual(['graytext', 'canvas', 'graytext']);
+};
+
+/** Disabled wins over read-only, selected or not. */
+export const DisabledAndReadOnly = () => (
+    <div>
+        <Radio name="mark-both-1" label="Ring" disabled readOnly />
+        <Radio name="mark-both-2" label="Ring, selected" defaultChecked disabled readOnly />
+        <Checkbox label="Box" disabled readOnly />
+    </div>
+);
+DisabledAndReadOnly.play = async ({ canvasElement }) => {
+    await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        for (const mark of canvasElement.querySelectorAll('[role="radio"], [role="checkbox"]')) {
+            await expect(getComputedStyle(mark).backgroundColor, mode).toBe(token('--ds-background-disabled'));
+        }
+    });
 };

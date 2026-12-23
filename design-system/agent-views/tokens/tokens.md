@@ -170,6 +170,7 @@ Tokens one component (including containers) owns, named for it.
 --modal-width-8-col  /* Width of a default Modal, such as a short form. */
 --option-menu-width  /* Width of a fixed-width option menu. */
 --option-row-control-gap  /* Horizontal gap between an option row's control and its label. */
+--option-row-dot-size  /* Do not use. The dot of a radio in a row is --choice-dot-size. */
 --option-row-indent-step  /* Indent added for each level of a nested option row. */
 --page-border-width  /* Width of the edge drawn around a Page frame. */
 --page-header-gap  /* Horizontal gap between a PageHeader title and its actions. */
@@ -219,6 +220,7 @@ Tokens one component (including containers) owns, named for it.
 --rich-text-editor-max-width  /* Maximum width of a RichTextEditor unless fullWidth is set. */
 --scroll-bar-max-height  /* Maximum height of a scrolling area that shows a scroll bar. */
 --scroll-bar-size  /* Thickness of a scroll bar. */
+--select-check-size  /* Do not use. The box in a Select option is --choice-control-size. */
 --setting-row-end-min-height  /* Minimum height of a SettingRow end slot so compact controls align with the first line of the label. */
 --setting-row-pad-y  /* Vertical padding of a SettingRow. */
 --setting-row-select-min-width  /* Minimum width of a compact Select inside a SettingRow end slot. */

@@ -969,6 +969,13 @@
           }
         },
         {
+          "name": "Option/row-dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--option-row-dot-size)"
+          }
+        },
+        {
           "name": "Field/gap",
           "resolvedType": "FLOAT",
           "codeSyntax": {

@@ -5504,6 +5504,7 @@
     /* Forms and inputs / Option row */
     --option-row-indent-step: var(--space-125);
     --option-row-control-gap: var(--space-0625);
+    --option-row-dot-size: var(--choice-dot-size); /* kept while Figma still names it */
     /* Forms and inputs / Field */
     --field-gap: var(--space-0625);
     /* Forms and inputs / Radio group */
@@ -5522,6 +5523,8 @@
     --picker-track-height: var(--space-075);
     --picker-chip-radius: var(--radius-sm);
     --picker-thumb-size: var(--space-100);
+    /* Forms and inputs / Select */
+    --select-check-size: var(--choice-control-size); /* kept while Figma still names it */
     /* Images and icons / Image cropper */
     --cropper-edge: var(--space-075);
     --cropper-frame-pad: var(--space-125);
@@ -7976,6 +7979,7 @@
   }
   .plus-table-hover tbody tr:active, .plus-table tbody tr.plus-table-row--clickable:active {
     background-color: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-table tbody tr.plus-table-row--clickable {
     cursor: pointer;
@@ -13026,11 +13030,11 @@
     position: relative;
     box-sizing: border-box;
     flex-shrink: 0;
-    width: var(--plus-choice-mark-size, var(--choice-control-size));
-    height: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-width: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-height: var(--plus-choice-mark-size, var(--choice-control-size));
-    border: var(--border-width-default) solid var(--ds-border-input);
+    width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: var(--radius-md);
     background-color: var(--ds-background-input);
     print-color-adjust: exact;
@@ -13095,7 +13099,7 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  .plus-form-checkbox[data-readonly]:not(:is([data-checked], [data-indeterminate])) {
+  .plus-form-checkbox[data-readonly]:not([data-disabled]):not(:is([data-checked], [data-indeterminate])) {
     background-color: var(--ds-background-neutral);
   }
   .plus-form-checkbox[aria-invalid=true]:not(:is([data-checked], [data-indeterminate])):not([data-disabled]) {
@@ -14503,11 +14507,11 @@
     position: relative;
     box-sizing: border-box;
     flex-shrink: 0;
-    width: var(--plus-choice-mark-size, var(--choice-control-size));
-    height: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-width: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-height: var(--plus-choice-mark-size, var(--choice-control-size));
-    border: var(--border-width-default) solid var(--ds-border-input);
+    width: var(--plus-choice-mark-size, var(--radio-control-size));
+    height: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-width: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-height: var(--plus-choice-mark-size, var(--radio-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: var(--radius-full);
     background-color: var(--ds-background-input);
     print-color-adjust: exact;
@@ -14572,7 +14576,7 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  .plus-form-radio[data-readonly] {
+  .plus-form-radio[data-readonly]:not([data-disabled]) {
     background-color: var(--ds-background-neutral);
   }
   .plus-form-radio[aria-invalid=true]:not([data-checked]):not([data-disabled]) {
@@ -21364,6 +21368,7 @@
   }
   .plus-table-shell-table tbody tr:active {
     --plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-table-shell-table {
     /*
@@ -22506,6 +22511,7 @@
   }
   .plus-option-row:active:not(.is-disabled) {
     background-color: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-option-row {
     /* Selection is neutral ink; the check in Trailing is its non-color cue. */
@@ -22664,11 +22670,11 @@
     position: relative;
     box-sizing: border-box;
     flex-shrink: 0;
-    width: var(--plus-choice-mark-size, var(--choice-control-size));
-    height: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-width: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-height: var(--plus-choice-mark-size, var(--choice-control-size));
-    border: var(--border-width-default) solid var(--ds-border-input);
+    width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: var(--radius-md);
     background-color: var(--ds-background-input);
     print-color-adjust: exact;
@@ -22719,11 +22725,11 @@
     position: relative;
     box-sizing: border-box;
     flex-shrink: 0;
-    width: var(--plus-choice-mark-size, var(--choice-control-size));
-    height: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-width: var(--plus-choice-mark-size, var(--choice-control-size));
-    min-height: var(--plus-choice-mark-size, var(--choice-control-size));
-    border: var(--border-width-default) solid var(--ds-border-input);
+    width: var(--plus-choice-mark-size, var(--radio-control-size));
+    height: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-width: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-height: var(--plus-choice-mark-size, var(--radio-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: var(--radius-full);
     background-color: var(--ds-background-input);
     print-color-adjust: exact;
@@ -22769,10 +22775,6 @@
     .is-disabled .plus-option-row-check--radio::before {
       background-color: GrayText;
     }
-  }
-  /* The input edge is too faint on a pressed row, so it takes the brand edge a pressed control has. */
-  .plus-option-row:active:not(.is-disabled) .plus-option-row-check:not(.is-checked, .is-indeterminate) {
-    border-color: var(--ds-border-brand);
   }
   /*
    * Forced colors repaint every fill from the system palette, so a highlighted

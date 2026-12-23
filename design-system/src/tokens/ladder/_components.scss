@@ -138,6 +138,7 @@
     /* Forms and inputs / Option row */
     --option-row-indent-step: var(--space-125);
     --option-row-control-gap: var(--space-0625);
+    --option-row-dot-size: var(--choice-dot-size); /* kept while Figma still names it */
 
     /* Forms and inputs / Field */
     --field-gap: var(--space-0625);
@@ -162,6 +163,9 @@
     --picker-track-height: var(--space-075);
     --picker-chip-radius: var(--radius-sm);
     --picker-thumb-size: var(--space-100);
+
+    /* Forms and inputs / Select */
+    --select-check-size: var(--choice-control-size); /* kept while Figma still names it */
 
     /* Images and icons / Image cropper */
     --cropper-edge: var(--space-075);

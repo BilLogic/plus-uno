@@ -32678,7 +32678,7 @@
 					"| Disabled | `--ds-background-disabled` fill and `--ds-icon-disabled` icon. Out of the tab order, still announced. |\n",
 					"| Invalid, read-only | Not drawn. Validate the answer in the form and explain the error beside the rating. |\n",
 					"\n",
-					"The selected fill is the bold brand step because an item is a small filled control, the same ground Checkbox, Radio, Switch, Range and Select draw when checked. The soft tint is for larger choice surfaces.\n",
+					"The selected fill is the bold brand step because an item is a small filled control, the same ground Checkbox, Switch, Range and Select draw when checked. The soft tint is for larger choice surfaces.\n",
 					"\n",
 					"### Tokens\n",
 					"\n",
@@ -41985,7 +41985,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`\n",
+					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-brand` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`\n",
 					"\n",
 					"From `design-system/src/components/text-and-data-display/Table/Table.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -81223,6 +81223,13 @@
 			"intent": "Horizontal gap between an option row's control and its label."
 		},
 		{
+			"name": "--option-row-dot-size",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "var(--choice-dot-size)",
+			"intent": "Do not use. The dot of a radio in a row is --choice-dot-size."
+		},
+		{
 			"name": "--option-row-indent-step",
 			"tier": "component",
 			"group": "Ladder Components",
@@ -83134,6 +83141,13 @@
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-050)",
 			"intent": "Vertical gap between a section header and its content."
+		},
+		{
+			"name": "--select-check-size",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "var(--choice-control-size)",
+			"intent": "Do not use. The box in a Select option is --choice-control-size."
 		},
 		{
 			"name": "--setting-row-end-min-height",
@@ -93971,7 +93985,7 @@
 				"\n",
 				"## Tokens touched\n",
 				"\n",
-				"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`\n",
+				"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-brand` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`\n",
 				"\n",
 				"From `design-system/src/components/text-and-data-display/Table/Table.scss`. Override these through the token layer, never with a literal."
 			]

@@ -230,6 +230,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Option menu | `--option-menu-width` |  |
 | Forms and inputs | Option row | `--option-row-indent-step` |  |
 | Forms and inputs | Option row | `--option-row-control-gap` |  |
+| Forms and inputs | Option row | `--option-row-dot-size` | kept while Figma still names it |
 | Forms and inputs | Field | `--field-gap` |  |
 | Forms and inputs | Radio group | `--radio-group-inline-gap` |  |
 | Forms and inputs | Rating | `--rating-gap` |  |
@@ -242,6 +243,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Color picker | `--picker-track-height` |  |
 | Forms and inputs | Color picker | `--picker-chip-radius` |  |
 | Forms and inputs | Color picker | `--picker-thumb-size` |  |
+| Forms and inputs | Select | `--select-check-size` | kept while Figma still names it |
 | Images and icons | Image cropper | `--cropper-edge` |  |
 | Images and icons | Image cropper | `--cropper-frame-pad` |  |
 | Images and icons | Image cropper | `--cropper-handle-radius` |  |

@@ -25,7 +25,7 @@
     @include plus-state(
         $states: (
             hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
-            pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
+            pressed: (background-color: var(--ds-background-neutral-subtle-pressed), --plus-choice-mark-edge: var(--ds-border-brand)),
         ),
         $ring: false,
         $hovered-selector: '&:hover:not(.is-disabled), &.is-highlighted:not(.is-disabled)',
@@ -219,17 +219,6 @@
 
 .plus-option-row-check--radio {
     @include choice-mark(circle, $selected: '.is-checked', $disabled: '.is-disabled &');
-}
-
-/* The input edge is too faint on a pressed row, so it takes the brand edge a pressed control has. */
-.plus-option-row {
-    @include plus-state(
-        $states: (
-            pressed: (border-color: var(--ds-border-brand)),
-        ),
-        $ring: false,
-        $pressed-selector: '&:active:not(.is-disabled) .plus-option-row-check:not(.is-checked, .is-indeterminate)'
-    );
 }
 
 /*

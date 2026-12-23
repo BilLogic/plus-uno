@@ -374,6 +374,7 @@ export const TOKEN_LADDER = [
   // ─── Components / sizes once written with primitives ─────────────────
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-indent-step', old: null, ref: 'var(--space-125)', use: 'Indent added for each level of a nested option row.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-control-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between an option row\'s control and its label.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-dot-size', old: null, ref: 'var(--choice-dot-size)', note: 'kept while Figma still names it', use: 'Do not use. The dot of a radio in a row is --choice-dot-size.' },
 
   // ─── Components / Forms and inputs / Field ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Field', new: '--field-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between slots inside a field.' },
@@ -398,6 +399,9 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-track-height', old: null, ref: 'var(--space-075)', use: 'Height of the hue slider in a Color picker.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-chip-radius', old: null, ref: 'var(--radius-sm)', use: 'Corner rounding of the small square that shows the chosen color in a Color picker.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-thumb-size', old: null, ref: 'var(--space-100)', use: 'Diameter of the dot that marks the color in a Color picker\'s area and hue slider.' },
+
+  // ─── Components / Forms and inputs / Select ───
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Select', new: '--select-check-size', old: null, codeOnly: true, ref: 'var(--choice-control-size)', note: 'kept while Figma still names it', use: 'Do not use. The box in a Select option is --choice-control-size.' },
 
   // ─── Components / Images and icons / Image cropper ───
   { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-edge', old: null, ref: 'var(--space-075)', use: 'Room around the picture in an Image cropper, so a handle at its edge shows whole.' },
