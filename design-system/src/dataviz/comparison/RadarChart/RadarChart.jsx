@@ -120,6 +120,7 @@ const RadarChart = ({
                     const iconColor = Array.isArray(orderedColors)
                         ? orderedColors[categoryIndex]
                         : orderedColors?.[category] || orderedColors?.[categoryIndex];
+                    // hand-drawn-icon: Highcharts takes a label as an HTML string, so no component can render here.
                     return `<i class="${iconClass(glyph.replace(/^fa-/, ''))}" style="font-size: var(--icon-md); color: ${iconColor || 'var(--ds-icon-subtle)'};" aria-hidden="true"></i>`;
                 }
                 return this.value ?? '';

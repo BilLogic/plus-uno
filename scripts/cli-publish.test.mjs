@@ -48,6 +48,11 @@ test('the workflow publishes over OIDC with provenance, public, and no token sec
   assert.match(live, /steps\.prepare\.outputs\.publish == 'true'/, 'an existing version skips the publish step');
 });
 
+test('the publish step bakes with the release tag, so the links in the package open the release', () => {
+  const step = live.match(/- name: Publish\n[\s\S]*?npm publish --provenance/)?.[0] ?? '';
+  assert.match(step, /RELEASE_TAG: \$\{\{ github\.event\.release\.tag_name \|\| inputs\.tag \}\}/);
+});
+
 test('the publish job runs only on a release, never on the pull request dry run', () => {
   const dry = live.match(/dry-run:[\s\S]*?(?=\n  publish:)/)?.[0] ?? '';
   const publish = live.match(/\n  publish:[\s\S]*$/)?.[0] ?? '';

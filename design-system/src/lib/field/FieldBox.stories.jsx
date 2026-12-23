@@ -3,8 +3,8 @@ import { expect, userEvent, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { FieldBox } from './index';
 import IconButton from '@/components/buttons/IconButton';
+import Icon from '@/components/images-and-icons/Icon';
 import Tag from '@/components/tags/Tag';
-import { iconClass } from '../icon';
 
 /**
  * _FieldBox — the part behind Text field and Text area.
@@ -41,8 +41,8 @@ const px = (value) => Math.round(parseFloat(value));
 export const Anatomy = () => (
     <div style={row}>
         <FieldBox
-            elemBefore={<i className={iconClass('magnifying-glass')} aria-hidden="true" />}
-            elemAfter={<i className="fa-solid fa-angle-down" aria-hidden="true" />}
+            elemBefore={<Icon name="magnifying-glass" />}
+            elemAfter={<Icon name="angle-down" />}
         >
             {control('Search tutors')}
         </FieldBox>
@@ -145,7 +145,7 @@ States.play = async ({ canvasElement }) => {
  */
 export const DisabledColors = () => (
     <div style={row}>
-        <FieldBox disabled data-testid="filled" elemBefore={<i className={iconClass('magnifying-glass')} aria-hidden="true" />}>
+        <FieldBox disabled data-testid="filled" elemBefore={<Icon name="magnifying-glass" />}>
             {control('disabled with a value', { disabled: true, defaultValue: 'Bill Guo' })}
         </FieldBox>
         <FieldBox disabled data-testid="empty">
@@ -224,7 +224,7 @@ export const Subtle = () => (
                     subtle
                     {...props}
                     data-testid={name}
-                    elemAfter={<i className="fa-solid fa-angle-down" aria-hidden="true" />}
+                    elemAfter={<Icon name="angle-down" />}
                 >
                     {control(`Grade level, ${name}`, { defaultValue: '8th grade' })}
                 </FieldBox>
