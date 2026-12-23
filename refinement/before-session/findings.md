@@ -115,7 +115,7 @@ Size: **S** is a value, a prop or a few words. **M** is one or two files and the
 - **Kind:** bug
 - **Who it helps:** everyone who opens Home. To do and Clips sit 12 under the card above and 8 over their own content, so each heading reads as part of the card before it.
 - **Evidence:** the craft rules put `--page-stack-*` between sections, and its smallest step is 16. Other pages set the line under the title close to it.
-- **Change:** `--page-stack-md`, 24, between sections. The date sits under the greeting. "See all" lines up with the card's edge.
+- **Change:** `--page-stack-md`, 24, between sections. The date sits under the greeting. "See all" over Clips lines up with the card's edge, as picture 17 shows.
 - **Also touches:** every stage of Home, the supervisor's included: `HomePage.jsx`, `HomeColumns.scss`, `Clips.jsx`. Home gets a little taller.
 
 ## 10. Idea: call off or swap from the Calendar
