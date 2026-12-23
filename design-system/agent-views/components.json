@@ -6916,6 +6916,7 @@
         "BulkBarColumnWidths",
         "StickyHeaderAndFrozenColumn",
         "SortableHeadCells",
+        "SortableNameOnTextEdge",
         "Rest",
         "Hovered",
         "Pressed",
