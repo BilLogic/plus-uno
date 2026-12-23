@@ -6,7 +6,7 @@ import * as ReadOnlyStories from './ReadOnly.stories.jsx';
 import { CARD_STAGE } from './readOnlyDemo.jsx';
 import { CODE, FadedNoReasonCase, FieldForFixedValueCase, PlainValueCase, ReadableWithReasonCase } from './ReadOnlyCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -59,7 +59,7 @@ The third case is <a target="_top" href="./?path=/docs/patterns-states-disabled-
 
 <ComponentExample of={ReadOnlyStories.KeyOwnedForm} title="A whole form someone else owns" description="A tutor reads a session the supervisor set: the title is the page's h1 and the fields sit straight on the Page, every one read-only, one caption on the group, no Save." />
 
-<ComponentExample of={ReadOnlyStories.KeyLongValue} title="A long value" description={<>A read-only value is shown whole. A TextArea does not size itself to its value yet, so set its rows to show all of it. Growing to fit is Planned <PlannedTag />.</>} />
+<ComponentExample of={ReadOnlyStories.KeyLongValue} title="A long value" description="A read-only value is shown whole. A TextArea grows with its text to 10 lines; for a longer value, set its rows to show all of it." />
 
 <ComponentExample of={ReadOnlyStories.CasePlainText} title="Plain text" description="Static details sit in a definition list inside a details Section, with no input border or tab stop." />
 
@@ -145,7 +145,7 @@ It can be reached, read, selected and copied. `readOnly` sets `aria-readonly` on
 
 <RuleTag kind="review" />
 
-A `Select` wraps to show its full value; for a `TextArea`, set `rows` to show it all. Automatic TextArea growth is Planned <PlannedTag />.
+A `Select` wraps to show its full value; a `TextArea` grows with its text to 10 lines, then scrolls. For a longer value, set `rows` to show it all.
 
 ### Show never-editable content as plain text.
 
@@ -166,7 +166,7 @@ A field promises an input. A value nobody changes here is a label and a value in
 
 <RuleTag kind="automatic" />
 
-Disabled is for a prerequisite fixable on this screen and leaves the tab order. Read-only is for content people must read.
+Disabled is for a prerequisite fixable on this screen, and a disabled field leaves the tab order. Read-only is for content people must read.
 
 </div>
 

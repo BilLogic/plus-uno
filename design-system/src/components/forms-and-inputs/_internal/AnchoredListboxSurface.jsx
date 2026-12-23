@@ -165,7 +165,7 @@ export default function AnchoredListboxSurface({
     const { ref: layerRef, ...contentProps } = layer.contentProps;
     return (
         <AnchoredPopover
-            {...{ open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style }}
+            {...{ open: layer.open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style }}
             {...props}
         >
             {/* The field's name, hidden: an agent lists the popup by it. The surface has no role, so nothing is heard. */}

@@ -151,7 +151,7 @@ const Popup = ({
     if (isLinkPreview) {
         return (
             <HoverCard
-                open={isOpen}
+                open={layer.open}
                 onOpenChange={layer.onOpenChange}
                 delay={300}
                 container={layer.container}
@@ -173,7 +173,7 @@ const Popup = ({
 
     return (
         <Popover
-            open={isOpen}
+            open={layer.open}
             onOpenChange={layer.onOpenChange}
             onDismissAttempt={layer.onDismissAttempt}
             openOnHover={hasHoverOrFocus}

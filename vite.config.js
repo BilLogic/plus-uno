@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'module';
 import { nodeModulesDirFrom } from './scripts/node-modules-dir.mjs';
+import { uiSdkModules } from './scripts/lib/ui-sdk-modules.mjs';
 import { TOKEN_DIR } from './design-system/src/lib/tokens-node.mjs';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -26,6 +27,14 @@ try {
   storybookTest = null;
   playwright = null;
 }
+
+// A point of the story frame, in the page's own coordinates. From the frame's box, so a scrolled page or a scaled frame does not move it.
+const pointInFrame = async (context, x, y) => {
+  const frame = await context.frame();
+  const box = await (await frame.frameElement()).boundingBox();
+  const scale = box.width / await frame.evaluate(() => window.innerWidth);
+  return { x: box.x + x * scale, y: box.y + y * scale };
+};
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
@@ -149,62 +158,10 @@ export default defineConfig({
             '@storybook/addon-vitest/internal/setup-file',
             '@storybook/addon-vitest/internal/test-utils',
             '@storybook/react-vite',
-            '@ui-sdk/core',
-            '@ui-sdk/core/testing',
-            '@ui-sdk/core/text-match',
-            '@ui-sdk/core/toast',
-            '@ui-sdk/core/tree',
-            '@ui-sdk/react/accordion',
-            '@ui-sdk/react/agent',
-            '@ui-sdk/react/autocomplete',
-            '@ui-sdk/react/avatar',
-            '@ui-sdk/react/button',
-            '@ui-sdk/react/carousel',
-            '@ui-sdk/react/checkbox',
-            '@ui-sdk/react/collapsible',
-            '@ui-sdk/react/color',
-            '@ui-sdk/react/color-picker',
-            '@ui-sdk/react/combobox',
-            '@ui-sdk/react/command',
-            '@ui-sdk/react/dialog',
-            '@ui-sdk/react/field',
-            '@ui-sdk/react/hover-card',
-            '@ui-sdk/react/image',
-            '@ui-sdk/react/image-cropper',
-            '@ui-sdk/react/input',
-            '@ui-sdk/react/label',
-            '@ui-sdk/react/listbox',
-            '@ui-sdk/react/menu',
-            '@ui-sdk/react/menubar',
-            '@ui-sdk/react/meter',
-            '@ui-sdk/react/navigation-menu',
-            '@ui-sdk/react/number-input',
-            '@ui-sdk/react/otp-input',
-            '@ui-sdk/react/pagination',
-            '@ui-sdk/react/password-input',
-            '@ui-sdk/react/popover',
-            '@ui-sdk/react/primitive',
-            '@ui-sdk/react/progress',
-            '@ui-sdk/react/radio',
-            '@ui-sdk/react/rating',
-            '@ui-sdk/react/resizable',
-            '@ui-sdk/react/scroll-area',
-            '@ui-sdk/react/segmented-control',
-            '@ui-sdk/react/select',
-            '@ui-sdk/react/separator',
-            '@ui-sdk/react/shortcuts',
-            '@ui-sdk/react/slider',
-            '@ui-sdk/react/stepper',
-            '@ui-sdk/react/switch',
-            '@ui-sdk/react/tabs',
-            '@ui-sdk/react/textarea',
-            '@ui-sdk/react/timeline',
-            '@ui-sdk/react/toggle',
-            '@ui-sdk/react/toolbar',
-            '@ui-sdk/react/tooltip',
-            '@ui-sdk/react/tree',
-            '@ui-sdk/react/trigger-menu',
-            '@ui-sdk/react/waterfall',
+            // Every ui-sdk module the source imports, read from it at load. A
+            // new import changes this list, which makes Vite rebuild its cache
+            // before the run; off the list, a warm cache finds it mid-run.
+            ...uiSdkModules(dirname),
             'axe-core',
             'motion/react',
             'prop-types',
@@ -258,13 +215,36 @@ export default defineConfig({
                 await context.page.keyboard.press(key);
               },
               pressAt: async (context, x, y) => {
-                // From the frame's own box, so a scrolled page or a scaled frame does not move the point.
-                const frame = await context.frame();
-                const box = await (await frame.frameElement()).boundingBox();
-                const scale = box.width / await frame.evaluate(() => window.innerWidth);
-                await context.page.mouse.click(box.x + x * scale, box.y + y * scale);
+                const at = await pointInFrame(context, x, y);
+                await context.page.mouse.click(at.x, at.y);
                 // Off the frame, so the mouse hovers nothing in the next story.
-                await context.page.mouse.move(0, 0);
+                await context.page.mouse.move(-1, -1);
+              },
+              dragTo: async (context, x, y, toX, toY) => {
+                const from = await pointInFrame(context, x, y);
+                const to = await pointInFrame(context, toX, toY);
+                await context.page.mouse.move(from.x, from.y);
+                await context.page.mouse.down();
+                await context.page.mouse.move(to.x, to.y, { steps: 5 });
+                await context.page.mouse.up();
+                await context.page.mouse.move(-1, -1);
+              },
+              // A finger's tap, which some layers hear only once it lifts.
+              tapAt: async (context, x, y) => {
+                const session = await context.page.context().newCDPSession(context.page);
+                const at = await pointInFrame(context, x, y);
+                await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+                await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+                await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+                await session.detach();
+              },
+              // A real wheel, which scrolls what the browser finds under the mouse.
+              wheelAt: async (context, x, y, deltaX, deltaY) => {
+                const at = await pointInFrame(context, x, y);
+                await context.page.mouse.move(at.x, at.y);
+                await context.page.mouse.wheel(deltaX, deltaY);
+                await context.page.mouse.move(-1, -1);
               }
             }
           },

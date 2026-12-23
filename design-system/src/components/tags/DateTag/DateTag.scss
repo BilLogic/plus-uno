@@ -18,6 +18,7 @@
 @use '../../../styles/state' as *;
 
 .plus-date-tag {
+    print-color-adjust: exact;
     --plus-date-tag-height: #{label.$status-height};
     --plus-date-tag-icon-box: var(--image-xs);
 

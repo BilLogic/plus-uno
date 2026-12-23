@@ -29,6 +29,7 @@
 }
 
 .plus-form-radio {
+    print-color-adjust: exact;
     appearance: none;
     // ui-sdk draws the control as a button; inline-block keeps its width and
     // height whenever no flex parent blockifies it.

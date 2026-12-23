@@ -69,10 +69,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--ds-text);
 
+    // The value takes the box's text color, disabled included; only the
+    // placeholder has one of its own.
     &.plus-select-placeholder {
         color: var(--ds-text-subtlest);
+
+        .plus-field--disabled & {
+            color: var(--ds-text-disabled);
+        }
     }
 }
 
@@ -119,6 +124,13 @@
     color: var(--ds-icon-subtle);
     font-size: var(--icon-sm);
     cursor: pointer;
+}
+
+// Its own color outranks what the box hands its icons, so it takes the
+// disabled one by name.
+.plus-field--disabled .plus-select-caret {
+    color: var(--ds-icon-disabled);
+    cursor: not-allowed;
 }
 
 // ── "Select all" in the list, and the list's search-first hint ──

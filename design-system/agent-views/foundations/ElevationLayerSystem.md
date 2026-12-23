@@ -69,6 +69,8 @@ The Modal, and nothing else.
 - **A confirm Modal may open over a Panel or a Popup,** with its own Blanket.
 - **Popups and Tooltips open over a Modal.**
 - **The last one opened is on top,** and Escape closes that one first.
+- **One press outside closes one layer.** What is open in a Modal or a Panel goes first; the next press closes the Modal or Panel. A press on another control closes the menu and still works the control.
+- **Nothing else opens while an agent's question is up.** It waits for the answer. Only a Flag still shows.
 - **`--layer-*` tokens are for what stays in the page,** and are set in code. The `layers` collection in Figma records the same numbers. Components name the token, never a number.
 
 #### Stacking
@@ -115,4 +117,6 @@ The one card a view is about, a clickable card on hover, a grabbed control.
 
 ### By container
 
-How a Section, its side and its detail sit on the page is in Containers › Section; the table and its empty box are in Containers › Table; the Card and its three surfaces are in Containers › Card. Elevation sets only their surface: a Section takes none.
+How a Section, its side and its detail sit on the page is in Containers › Section; the table and its empty box are in Components › Table; the Card and its three surfaces are in Containers › Card. Elevation sets only their surface: a Section takes none.
+
+## Related

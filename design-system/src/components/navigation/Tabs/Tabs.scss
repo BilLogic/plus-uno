@@ -1,3 +1,4 @@
+@use '../../../styles/end-fade' as *;
 @use '../../../styles/state' as *;
 
 /*
@@ -53,6 +54,7 @@
         // Sits on the bottom edge of the tab row; y tracks the tab's top, so margin-top places it at the baseline.
         height: var(--border-width-selected);
         background-color: var(--ds-border-selected);
+        print-color-adjust: exact;
         z-index: 2;
     }
 
@@ -138,7 +140,7 @@
     }
 
     &[data-overflow-end] > .plus-tabs-list {
-        mask-image: linear-gradient(to right, black calc(100% - var(--tabs-edge-fade)), transparent);
+        @include end-fade(var(--tabs-edge-fade));
     }
 }
 
@@ -345,6 +347,7 @@
 
 .plus-tabs--appearance-pill > .plus-tab,
 .plus-tabs--appearance-pill > :not(.plus-tabs-panel) .plus-tab {
+    print-color-adjust: exact;
     border-radius: var(--radius-full);
 
     @include plus-state((

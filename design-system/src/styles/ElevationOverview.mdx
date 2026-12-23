@@ -4,6 +4,7 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import {
     DocsLink,
     FoundationSection,
+    FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
 import * as ElevationStories from './Elevation.stories.jsx';
 
@@ -91,5 +92,18 @@ Used together, they make one layer read the same way everywhere.
 10. A control’s boundary meets 3:1.
 
 Each rule is drawn as a Do and a Don’t under Usage.
+
+</FoundationSection>
+
+<FoundationSection title="Related">
+
+<FoundationRelated
+    items={[
+        { title: 'Layer system', description: 'The five layers and the three page surfaces.', href: '?path=/docs/foundations-visual-elevation-layer-system--docs' },
+        { title: 'Usage', description: 'Which elevation to choose, and each rule as a Do and a Don’t.', href: '?path=/docs/foundations-visual-elevation-usage--docs' },
+        { title: 'Shadow ramp', description: 'The four shadows and what uses each.', href: '?path=/docs/foundations-visual-elevation-shadow-ramp--docs' },
+        { title: 'Containers', description: 'How each container takes its surface.', href: '?path=/docs/components-containers-overview--docs' },
+    ]}
+/>
 
 </FoundationSection>

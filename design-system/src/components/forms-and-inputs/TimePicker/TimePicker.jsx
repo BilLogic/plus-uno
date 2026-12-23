@@ -11,7 +11,7 @@ export const DEFAULT_TIMES = Array.from({ length: 48 }, (_, i) => {
 
 /**
  * Reads a time in any of the shapes people type or callers pass: "02:30 PM",
- * "2:30pm", "2:30 p", "14:30", "1430", "930", "9". A time with AM or PM takes
+ * "2:30pm", "2:30 p", "02 : 30 PM", "14:30", "1430", "930", "9". A time with AM or PM takes
  * an hour 1–12; one without is read as 24-hour, 0–23. Returns the canonical
  * 12-hour value this control reports, "02:30 PM", or null for anything that
  * is not a real time.
@@ -24,7 +24,8 @@ export const parseTime = (text) => {
     const raw = String(text).trim().toLowerCase();
     const periodMatch = raw.match(/([ap])\.?\s*m?\.?$/);
     const period = periodMatch ? periodMatch[1] : null;
-    const body = periodMatch ? raw.slice(0, periodMatch.index).trim() : raw;
+    // The hint shows spaces around the colon, so a time typed that way reads too.
+    const body = (periodMatch ? raw.slice(0, periodMatch.index).trim() : raw).replace(/\s*:\s*/, ':');
     if (!/^\d{1,2}(:?\d{2})?$/.test(body)) return null;
 
     const digits = body.replace(':', '');

@@ -46,7 +46,7 @@ A file item shows one chosen file or folder as a fixed-height row with its uploa
 
 ## List
 
-<ComponentExample of={FileItemStories.Overview} title="Bordered file list" description="Adjacent rows inside a list container share one border and divide cleanly, holding a constant `--file-item-height` in every state." />
+<ComponentExample of={FileItemStories.Overview} title="Bordered file list" description={<>Adjacent rows inside a list container share one border and divide cleanly, holding a constant <code>--file-item-height</code> in every state.</>} />
 
 </div>
 
@@ -54,23 +54,23 @@ A file item shows one chosen file or folder as a fixed-height row with its uploa
 
 ## State matrix
 
-<ComponentExample of={FileItemStories.Queued} title="Queued" description="A subtle clock icon and `Waiting` tell the user the file is in line rather than stalled." />
+<ComponentExample of={FileItemStories.Queued} title="Queued" description={<>A subtle clock icon and <code>Waiting</code> tell the user the file is in line rather than stalled.</>} />
 
-<ComponentExample of={FileItemStories.Uploading0} title="Uploading (0%)" description="`ProgressRing` at zero percent and `Uploading · 0%` as the transfer begins." />
+<ComponentExample of={FileItemStories.Uploading0} title="Uploading (0%)" description={<><code>ProgressRing</code> at zero percent and <code>Uploading · 0%</code> as the transfer begins.</>} />
 
-<ComponentExample of={FileItemStories.Uploading40} title="Uploading (40%)" description="`ProgressRing` and `Uploading · 40%` advance together." />
+<ComponentExample of={FileItemStories.Uploading40} title="Uploading (40%)" description={<><code>ProgressRing</code> and <code>Uploading · 40%</code> advance together.</>} />
 
-<ComponentExample of={FileItemStories.Uploading80} title="Uploading (80%)" description="`ProgressRing` nears twelve o'clock with `Uploading · 80%`." />
+<ComponentExample of={FileItemStories.Uploading80} title="Uploading (80%)" description={<><code>ProgressRing</code> nears twelve o'clock with <code>Uploading · 80%</code>.</>} />
 
 <ComponentExample of={FileItemStories.DoneRemove} title="Done (remove)" description="File-type icon, size metadata, optional link to open the file, and a compact X button for an unsaved form." />
 
-<ComponentExample of={FileItemStories.DoneDelete} title="Done (delete)" description="Saved attachments use a trash icon and ask to confirm in a `Popup` before calling `onRemove`." />
+<ComponentExample of={FileItemStories.DoneDelete} title="Done (delete)" description={<>Saved attachments use a trash icon and ask to confirm in a <code>Popup</code> before calling <code>onRemove</code>.</>} />
 
-<ComponentExample of={FileItemStories.ErrorWithRetry} title="Error with Retry" description="Danger icon, cause and fix in danger text, and a compact `Retry` button before the X control." />
+<ComponentExample of={FileItemStories.ErrorWithRetry} title="Error with Retry" description={<>Danger icon, cause and fix in danger text, and a compact <code>Retry</code> button before the X control.</>} />
 
-<ComponentExample of={FileItemStories.FolderUploading} title="Folder uploading" description="One row represents the whole folder, pairing `ProgressRing` with the folder's file count." />
+<ComponentExample of={FileItemStories.FolderUploading} title="Folder uploading" description={<>One row represents the whole folder, pairing <code>ProgressRing</code> with the folder's file count.</>} />
 
-<ComponentExample of={FileItemStories.FolderDone} title="Folder done" description="Folder icon and total file count in `meta` once the folder finishes." />
+<ComponentExample of={FileItemStories.FolderDone} title="Folder done" description={<>Folder icon and total file count in <code>meta</code> once the folder finishes.</>} />
 
 <ComponentExample of={FileItemStories.ReadOnly} title="Read-only" description="Full contrast and openable link, with no end action." />
 
@@ -244,8 +244,8 @@ The name keeps its start and its extension, and the full name opens in a Tooltip
 - **Full file name stays accessible.** Visually truncated names expose a single unbroken accessible text node for screen readers and Links, and reveal the full name in a `Tooltip` on hover or focus.
 - **Determinate upload progress.** While `status="uploading"`, `ProgressRing` announces `role="progressbar"` with `aria-label="Uploading <name>"` and `aria-valuenow`.
 - **Named per-file actions.** Cancel, Remove, and Delete `IconButton` controls include the file name in their accessible label (`"Remove zoom_0.mp4"`, `"Delete signed_consent.pdf"`) so screen-reader users can distinguish rows in a batch.
-- **Keyboard-accessible delete confirmation.** `removal="delete"` opens a `Popup` dialog that traps Escape and outside clicks to cancel cleanly and returns focus to the trigger.
-- **Agents.** Reads `label`, `status`, `progress`, `error`, `href`, `confirming`, `disabled`, and `readOnly`, and runs `remove` (which opens confirmation for `delete`) and `retry`.
+- **Keyboard-accessible delete confirmation.** `removal="delete"` opens a `Popup` dialog with focus on Cancel. Cancel, Escape or a press outside closes it, deletes nothing and returns focus to the trash button.
+- **Delete is a person's press.** An AI assistant can open the confirmation, and only a person can press Delete in it.
 
 </div>
 

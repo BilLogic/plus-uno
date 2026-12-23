@@ -29,7 +29,7 @@ Use `ProvenanceIndicator` on any item a person did not write alone and may need 
 ## Alternatives
 
 - For a category the item belongs to, use `Tag`.
-- For the condition an item is in, such as a decision on its own, use `StatusTag`.
+- For the condition an item is in, use `StatusTag`.
 - For a value the system proposes into a field, use `Suggestion`.
 
 ## Best practices
@@ -50,15 +50,15 @@ Don't: A supervisor's name on a Research-team item that was edited.
 
 ## Accessibility
 
-- **Announced in full.** The short visible label is hidden from assistive technology, and the whole phrase is read once: "Suggested by AI", "Suggested by the Research team", "Suggested by your supervisor" or "Suggested by ".
+- **Announced in full.** The short visible label is hidden from assistive technology, and the whole phrase is read once: "Suggested by AI", "Suggested by the Research team", "Suggested by your supervisor" or "Suggested by" and the `name`.
 - **The note is read.** "Supervisor approved" and "Supervisor edited" are plain text beside the source.
 - **Not a control.** It takes no focus.
 
 ## Related
 
-- `Tag`: the source is a Tag.
-- `StatusTag`: the note is a Status tag.
-- `AiIcon`: leads the AI source.
+- `Tag`: use when an item needs its category, not its source.
+- `StatusTag`: use when an item shows a decision or condition with no source.
+- `AiIcon`: use when marking an AI action or a reply, not a suggested item.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `Suggestion`
 

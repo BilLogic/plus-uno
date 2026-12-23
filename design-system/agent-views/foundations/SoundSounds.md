@@ -38,9 +38,6 @@ playSound('done.step');
 
 `playSound` plays nothing until the first tap or key press on the page, and nothing while the switch is off. Mount `SoundProvider` once at the app root to unlock audio on that first gesture.
 
+The sound sheet is read from `design-system/src/sound/spec.generated.js`, generated from `scripts/lib/tokens/sound-plan.mjs`; `check:sound-spec` fails when it is stale.
+
 ## Related
-
-## References
-
-- ADR-043 records why sound is synthesized in the browser and how it is tokened.
-- The sheet is read from `design-system/src/sound/spec.generated.js`, generated from `scripts/lib/tokens/sound-plan.mjs`; `check:sound-spec` fails when it is stale.

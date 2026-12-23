@@ -6,7 +6,8 @@
  *   _elevation.scss        --ds-shadow-* and --ds-opacity-* per mode
  *
  * Mode selectors: `data-color-mode` is light, dark or auto (no attribute means light);
- * `data-contrast-mode` is more or auto. Alphas are written `rgb(r g b / a)`, which the
+ * `data-contrast-mode` is more or auto. Dark is for screens: paper is white, so print takes the
+ * light values in every mode. Alphas are written `rgb(r g b / a)`, which the
  * repo's token parser reads; 8-digit hex does not parse there.
  */
 
@@ -46,13 +47,16 @@ const LIGHT_OR_UNSET = ':is([data-color-mode="light"], :not([data-color-mode]))'
 const DARK = '[data-color-mode="dark"]';
 const AUTO = '[data-color-mode="auto"]';
 
+/** Dark never reaches paper: its blocks apply on screens alone. */
+const onScreen = (css) => `@media screen {\n${css}}\n`;
+
 /**
  * Dark under `data-color-mode="auto"` when the OS prefers dark. `_semantic.scss` indents the
  * declarations inside the query and the other files do not, as the reference generator writes them.
  */
 const autoDark = (lines, { indent = false } = {}) => {
   const inner = block(`  ${AUTO}`, lines);
-  return `@media (prefers-color-scheme: dark) {\n${indent ? inner.replaceAll('\n  ', '\n    ').replaceAll('\n}', '\n  }') : inner}}\n`;
+  return `@media screen and (prefers-color-scheme: dark) {\n${indent ? inner.replaceAll('\n  ', '\n    ').replaceAll('\n}', '\n  }') : inner}}\n`;
 };
 
 /**
@@ -63,12 +67,15 @@ const autoDark = (lines, { indent = false } = {}) => {
  */
 function contrastBlocks(lines, scheme) {
   if (!lines.length) return '';
-  const explicit = scheme === 'light' ? LIGHT_OR_UNSET : DARK;
+  const isDark = scheme === 'dark';
+  const explicit = isDark ? DARK : LIGHT_OR_UNSET;
+  const more = block(`${explicit}[data-contrast-mode="more"]`, lines);
+  const screen = isDark ? 'screen and ' : '';
   return (
-    `\n${block(`${explicit}[data-contrast-mode="more"]`, lines)}` +
-    `@media (prefers-contrast: more) {\n${block(`  ${explicit}[data-contrast-mode="auto"]`, lines)}}\n` +
-    `@media (prefers-color-scheme: ${scheme}) {\n${block(`  ${AUTO}[data-contrast-mode="more"]`, lines)}}\n` +
-    `@media (prefers-color-scheme: ${scheme}) and (prefers-contrast: more) {\n${block(`  ${AUTO}[data-contrast-mode="auto"]`, lines)}}\n`
+    `\n${isDark ? onScreen(more) : more}` +
+    `@media ${screen}(prefers-contrast: more) {\n${block(`  ${explicit}[data-contrast-mode="auto"]`, lines)}}\n` +
+    `@media ${screen}(prefers-color-scheme: ${scheme}) {\n${block(`  ${AUTO}[data-contrast-mode="more"]`, lines)}}\n` +
+    `@media ${screen}(prefers-color-scheme: ${scheme}) and (prefers-contrast: more) {\n${block(`  ${AUTO}[data-contrast-mode="auto"]`, lines)}}\n`
   );
 }
 
@@ -114,7 +121,7 @@ export function emitScss({ rows, shadows, opacity, palette }, header) {
   const lic = rows.filter((r) => r.light_ic_ref !== r.light_ref).map(decl('light_ic'));
   const dic = rows.filter((r) => r.dark_ic_ref !== r.dark_ref).map(decl('dark_ic'));
   files['_semantic.scss'] =
-    `${header}${block(LIGHT, rows.map(decl('light')))}\n${block(DARK, ['color-scheme: dark;', ...dark])}` +
+    `${header}${block(LIGHT, rows.map(decl('light')))}\n${onScreen(block(DARK, ['color-scheme: dark;', ...dark]))}` +
     `\n${autoDark(['color-scheme: dark;', ...dark], { indent: true })}` +
     contrastBlocks(lic, 'light') +
     contrastBlocks(dic, 'dark') +
@@ -128,7 +135,7 @@ export function emitScss({ rows, shadows, opacity, palette }, header) {
   const changedShadows = (k, base) => shadows.filter((s) => s[k] !== s[base]).map((s) => `${dsName(s.name)}: ${shadowCss(s[k])};`);
   files['_elevation.scss'] =
     header +
-    [block(LIGHT, elevationLines('light')), block(DARK, elevationLines('dark')), autoDark(elevationLines('dark'))].join('\n') +
+    [block(LIGHT, elevationLines('light')), onScreen(block(DARK, elevationLines('dark'))), autoDark(elevationLines('dark'))].join('\n') +
     contrastBlocks(changedShadows('light_ic', 'light'), 'light') +
     contrastBlocks(changedShadows('dark_ic', 'dark'), 'dark');
 

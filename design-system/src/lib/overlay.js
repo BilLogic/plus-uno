@@ -1,4 +1,4 @@
-import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { isComposing } from '@ui-sdk/core';
 
@@ -20,6 +20,10 @@ import { isComposing } from '@ui-sdk/core';
  *   top layer: the last one opened is on top, and Flags stay above them all. A floating Panel, a
  *   raised Sidebar and an in-place Modal are ui-sdk's `inline`: parts of the page on the
  *   `--layer-*` scale, under everything in the top layer. So is a surface given a `container`.
+ * - **Nothing else opens while an agent's question is up.** It waits, and opens once the question
+ *   is answered (`useHeldOpen`). Only a Flag, and what opens from it, shows at once.
+ * - **One press outside closes one layer.** What is open over a Modal, a Panel or a raised Sidebar
+ *   goes first, and the next press closes that (`isPressSpent`).
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
  *   A question about a control in the open Modal is a step inside it
@@ -95,6 +99,82 @@ export function useOpenSurface(isOpen, node) {
 
 /** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page, other than the Panel `except`. */
 export const isAnythingOpen = (except) => count > 0 || [...openSurfaces].some(({ node }) => !except || node !== except);
+
+// The agent's question that is up: its panel, when the Modal it is asked in opened, and whether that Modal is in place.
+let question = null;
+const questionListeners = new Set();
+const setQuestion = (next) => {
+    question = next;
+    questionListeners.forEach((listener) => listener());
+};
+const onQuestion = (listener) => {
+    questionListeners.add(listener);
+    return () => questionListeners.delete(listener);
+};
+let openings = 0;
+
+/**
+ * Whether a surface is open. While an agent's question is up nothing else opens:
+ * it waits, and opens once the question is answered. What was already open under
+ * the question stays. What was open over it stays mounted, with what a person
+ * typed in it, and is hidden. What opens from the question itself or from a Flag
+ * never waits.
+ *
+ * @param {boolean} open what the caller asks for
+ * @param {{ owner?: Element | null, surface?: Element | null, inline?: boolean }} [options] the control it opens from, the element to hide, and whether it is part of the page rather than in the top layer
+ * @returns {[boolean, React.MutableRefObject<number>, () => boolean]} whether to show it, its place in the order things opened, for `useQuestion`, and whether it is hidden right now
+ */
+export function useHeldOpen(open, { owner, surface, inline = false } = {}) {
+    const openedAt = useRef(0);
+    const waitsFor = (asking) => {
+        if (!asking) return false;
+        const isUnder = openedAt.current > 0 && (inline || (!asking.inPlace && openedAt.current <= asking.openedAt));
+        // A step hides the Modal's own content, so what opens from there is not part of the question.
+        const isFree = owner?.closest?.('.plus-flag-container') || (owner && asking.panel.contains(owner) && !owner.closest('[hidden]'));
+        return !isUnder && !isFree;
+    };
+    const waits = waitsFor(useSyncExternalStore(onQuestion, () => question, () => null));
+    const shown = open && (openedAt.current > 0 || !waits);
+    if (!shown) openedAt.current = 0;
+    else if (!openedAt.current) openedAt.current = ++openings;
+    const isHidden = useRef(null);
+    isHidden.current = () => shown && waitsFor(question);
+    useLayoutEffect(() => {
+        if (!shown || !surface) return undefined;
+        // At once, not on the next render: the answer gives focus back to a control that may be in here.
+        let focused = null;
+        let panel = null;
+        const update = () => {
+            const at = document.activeElement;
+            if (!isHidden.current()) {
+                // Focus goes back where it was in here, after the question has given it back, unless the person went elsewhere.
+                const was = focused;
+                if (was && (at === document.body || panel.contains(at))) queueMicrotask(() => {
+                    was.focus({ preventScroll: true });
+                    // It may have gone while it was hidden.
+                    if (!surface.contains(document.activeElement)) surface.focus({ preventScroll: true });
+                });
+                focused = null;
+            } else if (!surface.hasAttribute('data-waits')) {
+                focused = surface.contains(at) ? at : null;
+                panel = question.panel;
+            }
+            surface.toggleAttribute('data-waits', isHidden.current());
+        };
+        update();
+        return onQuestion(update);
+    }, [shown, surface]);
+    return [shown, openedAt, () => isHidden.current()];
+}
+
+/** Says that `panel` is asking an agent's question while `isAsking`. */
+export function useQuestion(isAsking, panel, openedAt, inPlace) {
+    useLayoutEffect(() => {
+        if (!isAsking || !panel) return undefined;
+        setQuestion({ panel, openedAt: openedAt.current, inPlace });
+        return () => setQuestion(null);
+    }, [isAsking, panel, openedAt, inPlace]);
+}
 
 let stepHost = null;
 
@@ -348,6 +428,32 @@ const BOUNDED_COLLISION_PADDING = -10000;
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
 // kept itself open and let the press go to enclosing surfaces.
 const letGoEscapes = new WeakSet();
+// The latest press, from when it goes down, and whether it closed a layer. ui-sdk's `modal="pointer"` would
+// stop the press at the layer too, but it also keeps it from the control it landed on, so moving on to the
+// next field would take two presses.
+let press = { event: null, isSpent: false };
+const pressOf = (event) => {
+    if (event?.type === 'pointerdown' && event !== press.event) press = { event, isSpent: false };
+    return press;
+};
+const PRESS_REASONS = new Set(['outside-press', 'focus-out']);
+let hearsPresses = false;
+const hearPresses = () => {
+    if (hearsPresses) return;
+    hearsPresses = true;
+    window.addEventListener('pointerdown', pressOf, { capture: true, passive: true });
+};
+
+/**
+ * True when this press already closed something open over the Modal, Panel or
+ * Sidebar asking, so it closes nothing more. ui-sdk tells the newest layer first.
+ * A finger's press closes some layers by moving focus, before the click that
+ * ui-sdk reports as outside, so the whole press counts and not one event.
+ * A Tooltip does not count: it goes with whatever is pressed.
+ * @param {Event} [event]
+ * @returns {boolean}
+ */
+export const isPressSpent = (event) => pressOf(event).isSpent;
 // Open dismissible ui-sdk layers ({ owner, surface, takesFocus, escape }) so a Section
 // and the Sidebar know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
@@ -372,7 +478,7 @@ export function escapeIsTaken(event, surface) {
 
 /** Whether an open layer other than `skip` holds the event's target or was opened from inside `surface`. */
 function layerTakesEscape(event, surface, skip) {
-    return [...openDismissibleLayers].some((entry) => entry !== skip
+    return [...openDismissibleLayers].some((entry) => entry !== skip && !entry.isHidden?.()
         && !(entry.isHost && surface && entry.surface?.contains(surface))
         && ((event?.target && holds(entry, event.target))
             || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
@@ -577,7 +683,7 @@ export function useResolvedElement(value) {
 
 /**
  * Shared floating layer hook for ui-sdk Popup, Tooltip, Spotlight, and later
- * movers. Returns `container`, `contentProps` for the ui-sdk content part, a
+ * movers. Returns `open` for the ui-sdk root (false while it waits for an agent's question), `container`, `contentProps` for the ui-sdk content part, a
  * guarded `onOpenChange`, and `onDismissAttempt` for a root that can be pinned.
  * `takesFocus={false}` is for a layer focus never enters, such as a Tooltip.
  */
@@ -590,22 +696,22 @@ export function useLayer({
     dismissible = true,
     takesFocus = true,
     flip = true,
-    open = false,
+    open: asksToOpen = false,
     onOpenChange,
 } = {}) {
+    const anchorElement = useResolvedElement(anchor);
+    const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
+    const [surfaceNode, setSurfaceNode] = useState(null);
+    const [open, , isHidden] = useHeldOpen(asksToOpen, { owner: fromNode, surface: surfaceNode });
     const gap = useMemo(() => (open ? readScreenGap() : SCREEN_GAP), [open]);
     const ownOffset = useMemo(() => (open ? readPopupOffset() : POPUP_OFFSET), [open]);
     const sideOffset = askedOffset ?? ownOffset;
-    const [surfaceNode, setSurfaceNode] = useState(null);
     const surfaceRef = useRef(null);
     const setSurfaceRef = useCallback((node) => {
         surfaceRef.current = node;
         setSurfaceNode(node);
     }, []);
 
-    const anchorElement = useResolvedElement(anchor);
-
-    const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const staysInContainer = useContext(OverlayContainerContext) !== undefined || Boolean(container);
     const bounded = useBoundedOverlay({ container, fromNode });
     const explicitContainer = container && typeof container === 'object' && 'current' in container
@@ -614,10 +720,15 @@ export function useLayer({
     const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
 
     useOpenSurface(open && takesFocus);
+    const askedBy = useRef(null);
+    useEffect(() => {
+        hearPresses();
+        if (!open) askedBy.current = null;
+    }, [open]);
     const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;
-        const entry = { owner: fromNode, surface: surfaceNode, takesFocus, close: (details) => close.current(false, details) };
+        const entry = { owner: fromNode, surface: surfaceNode, takesFocus, isHidden: () => surfaceNode?.hasAttribute('data-waits'), close: (details) => close.current(false, details) };
         openDismissibleLayers.add(entry);
         return () => { openDismissibleLayers.delete(entry); };
     }, [open, dismissible, fromNode, surfaceNode, takesFocus]);
@@ -625,7 +736,8 @@ export function useLayer({
     const handleOpenChange = (next, details) => {
         const owner = fromNode;
         if (!next) {
-            if (!dismissible && DISMISS_REASONS.has(details?.reason)) {
+            // Hidden while a question is up, it stays as it was: nothing the person does there is about it.
+            if (isHidden() || (!dismissible && DISMISS_REASONS.has(details?.reason))) {
                 if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);
                 details?.cancel?.();
                 return;
@@ -653,6 +765,12 @@ export function useLayer({
             }
         }
         onOpenChange?.(next, details);
+        if (!next && takesFocus && PRESS_REASONS.has(details?.reason) && !details.canceled) {
+            const now = pressOf(details.event);
+            // Asked by an earlier press and still open, so the page keeps it open: it uses up no more presses.
+            askedBy.current ??= now;
+            if (askedBy.current === now) now.isSpent = true;
+        }
         if (!next && details?.reason === 'escape-key') {
             if (details.canceled) {
                 if (details.event) letGoEscapes.add(details.event);
@@ -697,6 +815,7 @@ export function useLayer({
     };
 
     return {
+        open,
         container: resolvedContainer,
         surfaceNode,
         contentProps,

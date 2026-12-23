@@ -98,8 +98,8 @@ reach the tooltip holding the full date.
 ## Related
 
 - `DatePicker`: use when the person picks or edits a date in a form field.
-- `Calendar`: the usual content of the popup the tag opens.
-- `Popup`: the popup the tag opens.
+- `Calendar`: use when the tag opens a popup for picking the date.
+- `Popup`: use when the tag opens something, such as a `Calendar`.
 - `StatusTag`: use when showing the workflow state of a dated item.
 
 Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `StatusTag` · `Tag` · `TagGroup`

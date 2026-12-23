@@ -466,6 +466,9 @@
 .plus-table-head-cell.plus-table-cell--align-number {
     .plus-table-head-cell-inner,
     .plus-table-head-cell-button { justify-content: flex-end; }
+
+    // The sort arrow goes before the name, so the name ends where the numbers end.
+    .plus-table-head-cell-sort { order: -1; }
 }
 
 .plus-table-head-cell.plus-table-cell--align-icon {

@@ -139,7 +139,7 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 | State | What changes |
 | --- | --- |
 | Rest | The fill shimmers. |
-| Not shimmering | `isShimmering=` is a flat fill, which is also what reduced motion gets. |
+| Not shimmering | `isShimmering={false}` is a flat fill, which is also what reduced motion gets. |
 | Hovered | None. It ignores the pointer. |
 | Pressed | None. |
 | Focused | None. It never takes focus. |

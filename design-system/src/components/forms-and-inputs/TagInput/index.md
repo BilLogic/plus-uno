@@ -152,7 +152,7 @@ No blank line is drawn under the last row, and past its maximum height the field
   each say the row and its position through ui-sdk's live region, such as "Dropped Design judgment at position 3 of 4.".
 - **The menu takes focus and gives it back.** Opening it moves focus to the
   name field, and arrow keys move real focus into the list. Closing it returns focus to the "…".
-- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, and `moveOption` actions. Deleting an option is not one of them: it goes through the option's menu, where an agent is refused Delete because a person presses it. `data-agent-confirm` on the field refuses every change to it.
+- **Deleting an option is a person's press.** An AI assistant can add, remove, rename and recolor tags, and only a person can press Delete in an option's menu.
 
 ## Related
 
@@ -219,7 +219,7 @@ On a row's handle and in its menu:
 | Radius | 10: `--radius-control-lg`. Compact 8: `--radius-control-md`. |
 | Tags and entry | `--stack-md` between them; with focus, up to three rows of tags before the content scrolls. |
 | Entry text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
-| List | `--ds-surface-overlay` with a `--ds-border` edge, `--popup-radius` and `--ds-shadow-overlay`. |
+| List | `--ds-surface-overlay`, `--popup-radius` and `--ds-shadow-overlay`. No visible edge. |
 | List hint | `--body-sm` in `--ds-text-subtle`, `--pad-x-xs` top and bottom, `--pad-x-md` either side. |
 | Row handle | `--ds-icon-subtle`. |
 | Option menu | `--option-menu-width` wide; the name field `--pad-x-xs` top and bottom, `--pad-x-sm` either side; a `--border-width-default` rule in `--ds-border` above the colors. |
@@ -247,7 +247,7 @@ The tags take Tag's own tokens.
 | `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the field. A validation message takes its place. |
 | `placeholder` | string | `'Select or create a tag'` | Shown in the entry while there are no tags. |
-| `options` | arrayOf (required) | `[]` | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it. |
+| `options` | arrayOf | — | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. With none, a person can still type new tags. The caller owns the list and adds what `onCreate` reports to it. |
 | `value` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` with it. |
 | `defaultValue` | arrayOf | — | The picked tags at first, uncontrolled. |
 | `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |

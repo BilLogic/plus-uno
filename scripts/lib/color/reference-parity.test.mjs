@@ -5,7 +5,7 @@
 // Point COLOR_REFERENCE_DIR at the folder that holds `generator/` and `out/` to
 // run it from another checkout.
 //
-// Seven departures from the reference are deliberate, and the comparison is
+// Nine departures from the reference are deliberate, and the comparison is
 // shaped around them:
 // - PLUS adds tokens the reference never had: `opacity.chart.*`, `color.background.smart.<subject>.subtle`,
 //   the mid-strength SMART fill for illustration bodies. They are dropped from
@@ -33,6 +33,10 @@
 // - Surface elevation moved after the reference was cut: `elevation.surface.container*`
 //   was retired, and dark `elevation.surface.raised` moved to the page tone
 //   (`darkNeutral.100`), held by `semantics.test.mjs` and `check:color-system`.
+// - Chart colors are published in Figma; the reference hides them. `figma.test.mjs` holds
+//   which variables are hidden, so the flag is dropped from chart variables here.
+// - Dark blocks are for screens alone, so print takes the light values. The `screen` query is
+//   dropped before comparing; `emit.test.mjs` holds it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -60,6 +64,7 @@ const PLUS_ONLY_TOKEN = /^color[./]background[./]competency[./][a-z-]+[./]subtle
 const PLUS_ONLY_SCSS_DECL = /^ +--(?:palette-(?:white|overlay)-alpha-\d+|palette-[a-z]+-\d+-a9[25]|ds-(?:background-competency-[a-z-]+-subtle|ai-background-bold[a-z-]*|logo-[a-z0-9-]+|opacity-chart-[a-z]+|surface-material-[a-z]+|background-[a-z]+-material-bold|border-material)): [^\n]*\n/gm;
 /** The material's reduced-transparency and forced-colors blocks, which the reference has no counterpart for. */
 const MATERIAL_FALLBACKS = /\n?@media \((?:prefers-reduced-transparency: reduce|forced-colors: active)\) \{[\s\S]*?\n\}\n/g;
+const withoutScreen = (css) => css.replace(/@media screen \{\n([\s\S]*?\n\}\n)\}\n/g, '$1').replaceAll('@media screen and ', '@media ');
 const withoutPlusOnly = (spec) => ({
   ...spec,
   collections: spec.collections.map((c) => ({ ...c, variables: c.variables.filter((v) => !PLUS_ONLY_TOKEN.test(v.name)) })),
@@ -75,7 +80,9 @@ const keptSpec = (spec) => ({
   ...spec,
   collections: spec.collections.map((c) => ({
     ...c,
-    variables: c.variables.filter((v) => !isDeparture(v.name.replace(/\/default$/, '').replaceAll('/', '.'))),
+    variables: c.variables
+      .filter((v) => !isDeparture(v.name.replace(/\/default$/, '').replaceAll('/', '.')))
+      .map((v) => (v.name.startsWith('color/chart/') ? { ...v, hiddenFromPublishing: undefined } : v)),
   })),
 });
 /** Elevation 2.0 shadows, held by `emit.test.mjs` instead. */
@@ -154,13 +161,13 @@ for (const key of ['A', 'B']) {
   test(`Plan ${key}: palette and semantic SCSS match byte for byte below the header`, { skip }, () => {
     const files = renderPlan(key, 'scripts/generate-color-tokens.mjs');
     for (const file of ['_palette.scss', '_semantic.scss']) {
-      assert.equal(keptCss(body(files[file]).replace(MATERIAL_FALLBACKS, '').replace(PLUS_ONLY_SCSS_DECL, '')), keptCss(body(lagoonSwap(key)(readFileSync(join(REF, `out/${key}/${file}`), 'utf8')))), file);
+      assert.equal(keptCss(withoutScreen(body(files[file])).replace(MATERIAL_FALLBACKS, '').replace(PLUS_ONLY_SCSS_DECL, '')), keptCss(body(lagoonSwap(key)(readFileSync(join(REF, `out/${key}/${file}`), 'utf8')))), file);
     }
   });
 
   test(`Plan ${key}: elevation SCSS keeps every reference block`, { skip }, () => {
     const files = renderPlan(key, 'scripts/generate-color-tokens.mjs');
-    const ours = blocks(withoutElevation2Lines(body(files['_elevation.scss']).replace(PLUS_ONLY_SCSS_DECL, '')));
+    const ours = blocks(withoutElevation2Lines(withoutScreen(body(files['_elevation.scss'])).replace(PLUS_ONLY_SCSS_DECL, '')));
     for (const b of blocks(withoutElevation2Lines(body(readFileSync(join(REF, `out/${key}/_elevation.scss`), 'utf8'))))) assert.ok(ours.includes(b), `_elevation.scss: ${b.split('\n')[0]}`);
   });
 }

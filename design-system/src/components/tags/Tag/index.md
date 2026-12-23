@@ -170,11 +170,11 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
   technology; an avatar image has empty alt text. The tag's words name the
   person, agent or team, so the initials are never read out or folded into the
   ×'s name.
-- **Agents.** A selectable, link or removable tag tells an agent its `text`, `selected`, `href`, `loading` and `disabled`. An agent can press it, and `remove` one that has a ×; a link with a × is one entry that does both. A read-only tag is not listed. Put `data-agent-confirm` on a tag whose removal affects someone else or can't be undone, and only a person can remove it.
+- **Some removals ask first.** Put `data-agent-confirm` on a tag whose removal affects someone else or can't be undone: when an agent tries to remove it, a question asks the person first.
 
 ## Related
 
-- A tag that names what the AI can do? See also [Skills tag](?path=/docs/ai-ui-components-skills-tag--docs).
+- [Skills tag](?path=/docs/ai-ui-components-skills-tag--docs): use when the tag names what the AI can do.
 - `TagGroup`: use when laying out a set of tags with shared spacing, alignment and overflow.
 - `CompetencyTag`: use when tagging one of the five competency areas.
 - `Suggestion`: use when offering proposed tags for the person to accept.
@@ -192,7 +192,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 
 | State | What changes |
 | --- | --- |
-| Rest | Outlined, clear ground, the hue on the border. |
+| Rest | Outlined, clear ground, the hue on the border. A person, an agent or a team keeps a gray border and puts the hue in its avatar. |
 | Hovered, pressed | A link or a selectable tag takes the accent's subtlest and subtlest pressed steps; a link's words underline. On a removable tag only the × reacts. |
 | Selected | The subtler ground with a full-hue border, held under hover and press. |
 | Focused | Shows the focus ring on the tag or on the ×; see Border. |
@@ -202,7 +202,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 
 | Part | Token |
 | --- | --- |
-| Rest edge | `--ds-border-accent-blue-subtle`, and the same step for each hue. |
+| Rest edge | `--ds-border-accent-blue-subtle`, and the same step for each hue; gray for a person, an agent or a team. |
 | Hovered, pressed | `--ds-background-accent-blue-subtlest` and `--ds-background-accent-blue-subtlest-pressed`. |
 | Selected | `--ds-background-accent-blue-subtler` with a `--ds-border-accent-blue` edge. |
 | Words | `--ds-text` on every hue. |

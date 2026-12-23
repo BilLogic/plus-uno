@@ -184,6 +184,7 @@
 
     &--selected {
         background-color: var(--ds-background-selected-bold);
+        print-color-adjust: exact;
         color: var(--ds-text-inverse);
     }
 

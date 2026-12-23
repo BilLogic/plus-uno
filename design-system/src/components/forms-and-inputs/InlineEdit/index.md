@@ -34,8 +34,7 @@ InlineEdit reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
-- For a note or anything longer than a line, edited in place, use `TextArea` with `appearance="subtle"`: it grows with its text, and Enter starts a new line.
-- For several lines edited in a form, use `TextArea`.
+- For several lines, use `TextArea`: `appearance="subtle"` edits them in place, grows with the text, and Enter starts a new line.
 
 ## Best practices
 
@@ -92,12 +91,11 @@ else, and keep the buttons so there is a clear way out.
   `role="alert"`, and the field is `aria-invalid`.
 - **The buttons are named.** The check and the cross are icon-only, named by
   `confirmLabel` and `cancelLabel`.
-- **Agents.** Finds it by its label, reads `label`, `value`, `draft`, `editing`, `saving`, and `error`, and drives the flow with `edit`, `change`, `confirm`, and `cancel`.
 
 ## Related
 
 - `TextField`: use when configuring the text input inside `InlineEditableTextfield` or editing in place with `appearance="subtle"`.
-- `TextArea`: use for a longer note, with `appearance="subtle"` to edit it in place.
+- `TextArea`: use when a longer note is edited in place, with `appearance="subtle"`.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 

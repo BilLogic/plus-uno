@@ -25,16 +25,17 @@ test('every file carries the generated header', () => {
 const L = ':is([data-color-mode="light"], :not([data-color-mode]))';
 const MODE_SELECTORS = [
     '[data-color-mode="light"]', // after ":root,"
-    '[data-color-mode="dark"]',
-    '@media (prefers-color-scheme: dark)', '[data-color-mode="auto"]',
+    '@media screen', '[data-color-mode="dark"]',
+    '@media screen and (prefers-color-scheme: dark)', '[data-color-mode="auto"]',
     `${L}[data-contrast-mode="more"]`,
     '@media (prefers-contrast: more)', `${L}[data-contrast-mode="auto"]`,
     '@media (prefers-color-scheme: light)', '[data-color-mode="auto"][data-contrast-mode="more"]',
     '@media (prefers-color-scheme: light) and (prefers-contrast: more)', '[data-color-mode="auto"][data-contrast-mode="auto"]',
+    '@media screen',
     '[data-color-mode="dark"][data-contrast-mode="more"]',
-    '@media (prefers-contrast: more)', '[data-color-mode="dark"][data-contrast-mode="auto"]',
-    '@media (prefers-color-scheme: dark)', '[data-color-mode="auto"][data-contrast-mode="more"]',
-    '@media (prefers-color-scheme: dark) and (prefers-contrast: more)', '[data-color-mode="auto"][data-contrast-mode="auto"]',
+    '@media screen and (prefers-contrast: more)', '[data-color-mode="dark"][data-contrast-mode="auto"]',
+    '@media screen and (prefers-color-scheme: dark)', '[data-color-mode="auto"][data-contrast-mode="more"]',
+    '@media screen and (prefers-color-scheme: dark) and (prefers-contrast: more)', '[data-color-mode="auto"][data-contrast-mode="auto"]',
 ];
 const MATERIAL_SELECTORS = ['@media (prefers-reduced-transparency: reduce)', '[data-color-mode][data-color-mode][data-color-mode]', '@media (forced-colors: active)', '[data-color-mode][data-color-mode][data-color-mode]'];
 
@@ -61,6 +62,14 @@ test('alphas are rgb() with a slash, never 8-digit hex', () => {
 
 test('_elevation.scss follows the same switches as _semantic.scss', () => {
   assert.deepEqual(selectors(files['_elevation.scss']), MODE_SELECTORS);
+});
+
+test('print takes the light values: every dark block is for screens alone', () => {
+  for (const file of ['_semantic.scss', '_elevation.scss']) {
+    const onPaper = files[file].replace(/@media screen[^{]*\{\n[\s\S]*?\n\s*\}\n\}\n/g, '');
+    assert.doesNotMatch(onPaper, /color-mode="dark"|color-mode="auto"\] \{|scheme: dark/, file);
+    assert.match(onPaper, /\[data-color-mode="light"\]/, file);
+  }
 });
 
 // ---- elevation: raised carries a key layer, blocking is its own token ----

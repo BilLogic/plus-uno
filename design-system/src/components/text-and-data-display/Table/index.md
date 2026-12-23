@@ -125,9 +125,9 @@ Table reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a few objects people scan one by one, use `Card`.
-- For a table people sort or filter or page, use `Table`.
-- For a fixed grid people only read or a nested hierarchy, use `Table`.
-- For a flat grid people read or sort or page, use `Table`.
+- For the labels and values of one record, use `Facts`.
+- For rows people put in order by dragging, use `SortableList`.
+- For nested items with no columns of data, use `Tree`.
 
 ## Best practices
 
@@ -263,14 +263,12 @@ Don't: A link in the row, where a press means two things.
 - **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
 - **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
 - **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
-- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (64 and 960 px). Each change is announced, like "Student column, 240 wide."
-- **An agent reads and acts on the table.** It finds the table by its name (the `label` or the caption) and reads the selected rows, sort, page and column widths. It can set each of them too, through the same handlers as a person, so `onSelectionChange`, `onSort`, `onPageChange` and `onColumnWidthsChange` hear it.
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Each change is announced, like "Student column, 240 wide."
 
 ### Tree table accessibility
 
 - **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
 - **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
-- **An agent can open and close rows.** It finds the table by its name, reads which rows show and which are open, and runs `expand` and `collapse` with a row's id.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.
 
@@ -281,15 +279,14 @@ Don't: A link in the row, where a press means two things.
 - Card: use when showing a few objects people scan; a table never sits inside a card.
 - `StatusTag`: use when showing a record's condition inside a cell.
 - `CountTag`: use when showing a numeric count inside a cell.
-- Table: use when choosing between Static, Dynamic and Tree tables.
-- `DynamicTable`: use when sorting, selecting or paging flat rows on the same table shell.
+- `Facts`: use when showing the labels and values of one record.
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 
 1. **Head row.** Names the columns. Its rule is the bold border.
-2. **Rows.** The data you pass as `tbody`. Each draws a thin rule, and there is no zebra striping.
+2. **Rows.** The data you pass as `rows`, or as `items` on a Tree table. Each draws a thin rule. Only a Static table can stripe its rows, with `striped`.
 3. **Footer** (optional). The `footer` slot under the rows, aligned to the end: the range, the page-size Select and Pagination. The Table draws no default footer: the slot is the contract. On a narrow screen its parts wrap onto lines of their own, and the pager stays at the end. It hides while the empty state shows. A Dynamic or Tree table draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` are for a Static table.
 4. **Empty state.** The `emptyState` slot, which replaces the whole table (head row, caption and footer included) when `empty` is true; with `empty` and no `emptyState`, the table renders normally.
 
@@ -359,7 +356,7 @@ Row states are layered over each cell's fill, never swapped for it.
 ### Dynamic table parts
 
 1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
-2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted.
+2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted. It follows the name, and comes before it in a number column, so the name lines up with its cells either way.
 3. **Row.** Cells in a band, with hover and selected grounds.
 4. **Footer.** States the range on a table that pages.
 5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
@@ -419,7 +416,7 @@ Row states are layered over each cell's fill, never swapped for it.
 | Indent per level | `--table-indent` |
 | Chevron, hit area | `--icon-sm`, `--control-sm` |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
-| Row height | `--row-height-md` |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
 | Hairlines | `--ds-border` |
 
 ## Content guidelines
@@ -466,6 +463,8 @@ Row states are layered over each cell's fill, never swapped for it.
 | `hasNoMatches` | bool | — | Hides the header's "Reset filters" while the empty state shows its own; passed to the Section |
 | `isTitleHidden` | bool | — | Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section |
 | `level` | enum | — | `page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section |
+
+It also passes these on to `Section`, whose page describes them: `id` · `header` · `type` · `onOpenFilters` · `isLoading` · `layout` · `side` · `detail` · `detailTitle` · `detailDescription` · `detailFooter` · `detailOpen` · `defaultDetailOpen` · `onDetailOpenChange` · `spacing` · `named`
 
 ## Variants
 
