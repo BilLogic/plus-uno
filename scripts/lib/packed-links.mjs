@@ -15,9 +15,9 @@ import path from 'node:path';
 
 import { PACKAGE_NAME } from '../../packages/cli/src/constants.mjs';
 import { SITE_URL } from './llms-txt.mjs';
+import { REPO_URL, repoUrl } from './repo-url.mjs';
 import { BAKED, SDK_SKILL } from './ui-sdk-skill.mjs';
 
-const REPO_URL = 'https://github.com/BilLogic/plus-uno';
 const { posix } = path;
 
 /** Names a reader's own project has too: a page that says them is not sending anyone to this repo. */
@@ -42,12 +42,6 @@ const isFolder = (root, rel) => fs.statSync(path.join(root, rel), { throwIfNoEnt
 
 /** The git ref the package's links open: the tag being released, else `main`. */
 export const releaseRef = () => process.env.RELEASE_TAG || 'main';
-
-/** A repo path's page on GitHub. */
-export function repoUrl(rel, { ref = 'main', folder = rel.endsWith('/') } = {}) {
-  const [file, anchor] = rel.replace(/\/$/, '').split('#');
-  return `${REPO_URL}/${folder ? 'tree' : 'blob'}/${ref}/${encodeURI(file)}${anchor ? `#${anchor}` : ''}`;
-}
 
 /**
  * `text` with every link, path and command a package reader can follow.

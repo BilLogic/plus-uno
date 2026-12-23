@@ -63,7 +63,7 @@ import { readIconLists } from './icon-lists.mjs';
 import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn, nearest } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
-import { repoUrl } from './packed-links.mjs';
+import { repoUrl } from './repo-url.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
 import { PLUS_PAGES, guideUiSdk } from './ui-sdk-skill.mjs';
 import { buildFlows, flowForGoal, flowIndexEntries, nearestFlow, renderPhaseFlowView, screenIndexEntries } from './flows.mjs';
@@ -629,9 +629,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   const sdk = features.uiSdk ? index.uiSdk ?? null : null;
   /** Whether a word an example call uses ("filter", "layout") resolves to a guide topic the index has. */
   const hasTopic = (word) => !!index.topics?.[TOPIC_ALIASES[word] ?? word];
-  const repoRef = JSON.parse(readIf(path.join(root, 'package.json')) ?? '{}').repoRef;
   /** A repo path a reader can open: as it is where this tree has it, on GitHub where a copy left it out. */
-  const openable = (rel) => (!rel || fs.existsSync(path.join(root, rel.replace(/#.*$/, ''))) ? rel : repoUrl(rel, { ref: repoRef }));
+  const openable = (rel) => (!rel || fs.existsSync(path.join(root, rel.replace(/#.*$/, ''))) ? rel : repoUrl(rel, { ref: JSON.parse(readIf(path.join(root, 'package.json')) ?? '{}').repoRef }));
   const records = index.entries;
   const flows = (index.flows ?? []).filter((record) => record.type !== 'screen');
   const screens = (index.flows ?? []).filter((record) => record.type === 'screen');
