@@ -6,7 +6,7 @@ import * as ErrorsStories from './Errors.stories.jsx';
 import { PLACE_STAGE } from './errorsDemo.jsx';
 import { BorderAndTooltipCase, CODE, FailureInModal, FailureInSlot, MessageOnFieldCase } from './ErrorsCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -55,9 +55,9 @@ Give each failure one home near its cause. Key cases shows the two submit failur
 
 ## Key cases
 
-<ComponentExample of={ErrorsStories.KeyBlockedSubmit} title="Blocked submit" description={<>Missing fields keep the Modal open and focus the first error. Fill Student and Site, then click Save session to clear them. A single shake is Planned <PlannedTag />.</>} />
+<ComponentExample of={ErrorsStories.KeyBlockedSubmit} title="Blocked submit" description="Missing fields keep the Modal open and focus the first error. Fill Student and Site, then click Save session to clear them." />
 
-<ComponentExample of={ErrorsStories.KeyRejectedSubmit} title="Rejected submit" description={<>A server refusal sits in a danger SectionMessage above the fields. Edit and click Save session to retry. Scrolling it into view is Planned <PlannedTag />.</>} />
+<ComponentExample of={ErrorsStories.KeyRejectedSubmit} title="Rejected submit" description="A server refusal sits in a danger SectionMessage above the fields. Edit and click Save session to retry." />
 
 <ComponentExample of={ErrorsStories.KeySectionFailed} title="A Section that could not load" description="Click Try again or switch view tabs; the rest of the page stays live." />
 
@@ -150,13 +150,13 @@ The message sits right under the invalid field and names the fix. The red border
 
 <RuleTag kind="automatic" />
 
-Mark the field and move focus to it; never a second dialog for the error. A single shake is Planned <PlannedTag />. <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a> holds the whole rule.
+Mark the field and move focus to it; never a second dialog for the error. <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a> holds the whole rule.
 
 ### Show a rejected submit as a danger SectionMessage at the top of the form.
 
 <RuleTag kind="automatic" />
 
-It says what happened and what to do, and the field errors it names sit on their fields. It is announced when it appears. Scrolling it into view is Planned <PlannedTag />.
+It says what happened and what to do, and the field errors it names sit on their fields. It is announced when it appears.
 
 ### Put a load failure in the empty-state slot with Try again.
 

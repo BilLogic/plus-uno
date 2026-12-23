@@ -39,7 +39,7 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 - For a due or event date, use `DateTag`.
 - For a competency area, use `CompetencyTag`.
 - For something the AI proposes for a person to decide, use AI suggests, you decide; for a proposed value in a field, use `Suggestion`.
-- For setup or compliance steps left to finish, use the Checklist on the Page container.
+- For setup or compliance steps left to finish, use the Checklist, which is a Card.
 
 ## Content guidelines
 
@@ -52,7 +52,7 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 
 ## Accessibility
 
-- A tag is read as its text; nothing suggests it can be pressed. A clipped tag becomes a tab stop so the Tooltip opens on focus.
+- A tag without a menu is read as its text; nothing suggests it can be pressed. A clipped one becomes a tab stop so the Tooltip opens on focus.
 - A count's meaning is in the label it sits on: "Inbox, 3 unread". A bare number announces nothing useful.
 - A Change tag's arrow and value are hidden from assistive technology and its words read the direction and the comparison.
 - A Status tag, Tag and Change tag keep an inside border, so a pale fill stays visible on any background and in forced colors.
@@ -61,7 +61,7 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 
 | Part | Component | Notes |
 | --- | --- | --- |
-| State | Status tag | Six appearances; `trailingMetric` nests a count inside it. |
+| State | Status tag | Six appearances; `trailingMetric` nests a count inside it; `menu` lets a person change it in place. |
 | How many | Count tag | `max` caps it, `isBold` asks for action, `label` names it for a screen reader. |
 | How much it moved | Change tag | `goodDirection` sets the tone; `comparison` names what it is measured against. |
 | Category | Tag | Not an indicator: a subject, a person or a category. |
@@ -127,11 +127,11 @@ The sign gives the direction; the good direction gives the tone: up, down or non
 Do: A rise in absences in danger: the good direction is down.
 Don't: A rise in absences in success: the color says good about bad news.
 
-### Edit a status in the field, not on the label. {#edit-a-status-in-the-field-not-on-the-label}
+### Give a Status tag a menu only where a person changes the status in place. {#give-a-status-tag-a-menu-only-where-a-person-changes-the-status-in-place}
 
 **Checked:** Review
 
-A Status tag never opens a menu. Where a status can be changed, the field around it becomes an inline Select.
+A Status tag is a label until it has a `menu`. With one, it is a button that opens the other statuses, for a value people mostly read and sometimes change, such as attendance in a row. Everywhere else it stays a label. A status in a form that Save submits is a `Select`.
 
 ### Nest a count in a status instead of placing one beside it. {#nest-a-count-in-a-status-instead-of-placing-one-beside-it}
 

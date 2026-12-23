@@ -877,6 +877,50 @@ export const SortableHeadCells = {
     }
 };
 
+const EDGE_SIZES = [32, 40, 48];
+
+/** The box around an element's own text, without the padding or icons beside it. */
+const textBox = (element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect();
+};
+
+/** Name on the text edge: a sortable column's name lines up with its cells' text at every size, at the start of a text column and at the end of a number column. */
+export const SortableNameOnTextEdge = {
+    args: {
+        head: { cells: [...head.cells, { key: 'missed', content: 'Missed sessions this term', isSortable: true, align: 'number' }] },
+        rows: rows.slice(0, 2).map((row) => ({ ...row, cells: [...row.cells, { key: 1, content: '1' }] })),
+    },
+    render: (args) => (
+        <div style={{ display: 'grid', gap: 'var(--stack-2xl)' }}>
+            {EDGE_SIZES.map((size) => <DynamicTable key={size} {...args} size={size} label={`Students at ${size}`} />)}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await document.fonts.ready;
+        for (const size of EDGE_SIZES) {
+            const table = canvas.getByRole('table', { name: `Students at ${size}` });
+            for (const th of within(table).getAllByRole('columnheader')) {
+                const label = th.querySelector('.plus-table-head-cell-label');
+                const at = `${label.textContent} at ${size}`;
+                const edge = th.classList.contains('plus-table-cell--align-number') ? 'right' : 'left';
+                const name = textBox(label)[edge];
+                for (const row of table.querySelectorAll('tbody tr')) {
+                    const text = textBox(row.cells[th.cellIndex].querySelector('.plus-table-cell-text'))[edge];
+                    await expect(Math.abs(name - text), `${at}: the name's ${edge} edge is its cells' text edge`).toBeLessThanOrEqual(0.5);
+                }
+                const cell = th.getBoundingClientRect();
+                const button = within(th).getByRole('button').getBoundingClientRect();
+                for (const side of ['left', 'right', 'top', 'bottom']) {
+                    await expect(Math.abs(button[side] - cell[side]), `${at}: the sort button reaches the cell's ${side} edge`).toBeLessThanOrEqual(0.5);
+                }
+            }
+        }
+    },
+};
+
 const sortButton = (canvasElement) => within(within(canvasElement).getByRole('columnheader', { name: /Student/ })).getByRole('button');
 
 /** Rest: a sortable head cell is clear, with its arrow hidden until the cell is hovered or focused. */

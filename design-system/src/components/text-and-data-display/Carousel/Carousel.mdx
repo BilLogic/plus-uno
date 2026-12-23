@@ -222,6 +222,24 @@ Autoplay moves on whether or not a person finished. Turn it off with `autoplay={
 
 <div className="sb-ds-doc-section">
 
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name the carousel for what it holds, in <code>aria-label</code>: "New this month".</td><td>"Carousel" or "Slides"; a screen reader already says it is a carousel.</td></tr>
+<tr><td>Title each slide in a few words, in sentence case: "Track a goal".</td><td>A number in the title; each step is already named "Slide 1 of 3".</td></tr>
+<tr><td>Write the description as one short line that adds something.</td><td>A description that repeats the title.</td></tr>
+<tr><td>Describe a picture in <code>alt</code> when it shows more than the title says.</td><td>Leaving <code>alt</code> out of such a picture; it falls back to the title.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Accessibility
 
 - **The region needs a name.** It is a `region` announced as a carousel; pass

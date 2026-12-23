@@ -72,7 +72,6 @@ Don't: A link in the row, where a press means two things.
 
 - **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
 - **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
-- **An agent can open and close rows.** It finds the table by its name, reads which rows show and which are open, and runs `expand` and `collapse` with a row's id.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.
 
@@ -105,7 +104,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | Indent per level | `--table-indent` |
 | Chevron, hit area | `--icon-sm`, `--control-sm` |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
-| Row height | `--row-height-md` |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
 | Hairlines | `--ds-border` |
 
 ## Props

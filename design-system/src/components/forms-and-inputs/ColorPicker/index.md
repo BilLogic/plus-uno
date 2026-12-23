@@ -30,9 +30,8 @@ ColorPicker reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- `TagInput`: a tag's color is chosen in `TagInput`'s own option menu, from the ten named tag colors, so never put a `ColorPicker` there.
-- `Select` or `RadioGroup`: use when the choice is a named category that happens to have a color.
-- `ColorPicker`: use when the color itself is the data and any color may be right.
+- For a tag's color, use `TagInput`, whose option menu offers the ten named tag colors.
+- For a named category that happens to have a color, use `Select` or `RadioGroup`.
 
 ## Best practices
 
@@ -71,42 +70,41 @@ const [color, setColor] = useState('#2a6fb0');
 - **Larger steps and jumps.** Holding Shift makes bigger steps, and Page Up, Page Down, Home, and End jump further or to the ends.
 - **Escape behavior.** Pressing Escape in Hex puts the previous valid text back; pressing Escape again closes the popup and returns focus to the field.
 - **Invalid entry announcement.** Text that is not an opaque color reverts to the last valid color, and ui-sdk's announcer says so.
-- **Agent readable and controllable.** Exposes the field name, hex value, color name, presets, open state, disabled state, and invalid state to agents, and lets agents set the color directly.
 
 ## Related
 
-- `TagInput`: manages tags and their built-in color choices.
+- `TagInput`: use when tags need a color from the built-in set.
 - `Select`: use when choosing from a fixed list of named categories.
-- `TextField`: use for general text or codes that are not colors.
+- `TextField`: use when the value is text or a code that is not a color.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 
 ## Parts
 
-1. **Field.** A button showing the color chip, uppercase hex text, and a chevron.
+1. **Field.** A button showing the color swatch, uppercase hex text, and a chevron.
 2. **Presets** (`presets`). A row or grid of color swatches shown at the top of the popup.
 3. **Custom color.** A button below the presets that reveals the custom color controls.
 4. **Area.** A two-dimensional surface for picking saturation and brightness.
 5. **Hue.** A horizontal slider for picking the base hue.
-6. **Hex.** A text field with a live color chip for typing or copying a hex code.
+6. **Hex.** A text field with a live color swatch for typing or copying a hex code.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Standard field border and fill with the current color in the chip. |
+| Rest | Standard field border and fill with the current color in the swatch. |
 | Open | The field shows the focus state and the popup opens below with preset swatches. |
 | Custom | Pressing Custom color replaces the button with the area, hue slider, and Hex input. |
-| Invalid | Danger border, focus ring, and alert icon on the field with the error message below. |
-| Disabled | Dimmed field and chip; clicks do not open the popup and forms omit the value. |
+| Invalid | Danger border, focus ring, and danger icon on the field with the error message below. |
+| Disabled | The field and swatch take the disabled colors; clicks do not open the popup and forms omit the value. |
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
 | Field value gap | `--field-gap` |
-| Color chip | `--icon-md`, `--picker-chip-radius`, `--border-width-default`, `--ds-border` |
-| Disabled chip | `--ds-background-disabled`, `--ds-border-disabled` |
+| Color swatch | `--icon-md`, `--picker-chip-radius`, `--border-width-default`, `--ds-border` |
+| Disabled swatch | `--ds-background-disabled`, `--ds-border-disabled` |
 | Popup width | `--field-width-md`, `--field-width-xl`, `--popup-gap-screen` |
 | Panel spacing | `--stack-lg` |
 | Preset swatch | `--control-sm`, `--radius-control-sm`, `--ds-border`, `--ds-border-input` |

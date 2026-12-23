@@ -166,9 +166,9 @@ Use `CloseButton` wherever a surface closes as a whole, such as the corner of a 
 The close button anchors the top-right corner of the modal, panel or message it closes.
 
 <DoDontPair
-    doExample={<FigureBox tone="surface" arrange="between"><span>Your session moved to 4 pm.</span><CloseButton label="Dismiss update" /></FigureBox>}
+    doExample={<FigureBox tone="surface" arrange="between"><span>Your session moved to 4 PM.</span><CloseButton label="Dismiss update" /></FigureBox>}
     doCaption="Top-right of the message."
-    dontExample={<FigureBox tone="surface" arrange="column"><span>Your session moved to 4 pm.</span><CloseButton label="Dismiss update" /></FigureBox>}
+    dontExample={<FigureBox tone="surface" arrange="column"><span>Your session moved to 4 PM.</span><CloseButton label="Dismiss update" /></FigureBox>}
     dontCaption="Bottom-left, under the content."
 />
 
@@ -185,9 +185,9 @@ Use "Close" for a surface that blocks, like a Modal, and "Dismiss" plus what goe
 The inverse appearance is for the declared colored and dark grounds. Neutral surfaces use default.
 
 <DoDontPair
-    doExample={<FigureBox tone="surface" arrange="between"><span>Your session moved to 4 pm.</span><CloseButton label="Dismiss update" /></FigureBox>}
+    doExample={<FigureBox tone="surface" arrange="between"><span>Your session moved to 4 PM.</span><CloseButton label="Dismiss update" /></FigureBox>}
     doCaption="Default appearance on a neutral surface."
-    dontExample={<FigureBox tone="surface" arrange="between"><span>Your session moved to 4 pm.</span><CloseButton appearance="inverse" label="Dismiss update" /></FigureBox>}
+    dontExample={<FigureBox tone="surface" arrange="between"><span>Your session moved to 4 PM.</span><CloseButton appearance="inverse" label="Dismiss update" /></FigureBox>}
     dontCaption="Inverse appearance on a neutral surface: the glyph disappears."
 />
 
@@ -217,7 +217,7 @@ A close control stays available even while the surface it closes is loading or i
 <tr><th>Do</th><th>Don't</th></tr>
 </thead>
 <tbody>
-<tr><td>Say what closes: "Close filters", "Dismiss message".</td><td>A bare "Close", or a label that repeats the glyph: "X icon".</td></tr>
+<tr><td>Say what goes away: "Dismiss message", "Close filters". A Modal, the only thing on screen to close, takes "Close" alone.</td><td>A bare "Dismiss", or a label that repeats the glyph: "X icon".</td></tr>
 <tr><td>Use "Close" for a surface people can reopen and "Dismiss" for a message they are done with.</td><td>The same word for both, or "Cancel", which names a different action.</td></tr>
 <tr><td>Use sentence case.</td><td>Title case or all capitals.</td></tr>
 </tbody>

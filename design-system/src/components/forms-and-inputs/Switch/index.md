@@ -131,7 +131,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Name the setting as a noun phrase: "Session reminders". | An instruction or a status: "Turn on reminders", "Reminders are on". |
 | Use sentence case and no end punctuation. | Title case, or a period after the label. |
-| Keep the label to a few words. | A sentence that explains the setting. Put the explanation in a caption or a Tooltip. |
+| Keep the label to a few words. | A sentence that explains the setting. Put the explanation in a `SettingRow` description. |
 | Write the label so it reads right in both positions. | "Enable" or "Disable" in the label, which the position already says. |
 
 ## Props

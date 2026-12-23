@@ -6,7 +6,7 @@ import * as EmptyStories from './Empty.stories.jsx';
 import { STAGE, SMALL_STAGE, TYPE_STAGE } from './emptyDemo.jsx';
 import { CODE, BareStringCase, HeaderOverNothingCase, ReplacedTableCase, WhatBelongsHereCase } from './EmptyCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -53,12 +53,12 @@ Choose among four situations to set the wording and available action. See <a tar
 
 ## Where it sits
 
-The place sets the spacing and the alignment. The words stay the same.
+The place sets the spacing. The alignment and the words stay the same.
 
 <TypeGrid>
-<TypeCard of={EmptyStories.PlaceFullPage} to="#a-full-page" title="A full page" stage={STAGE}>The block lines up with the page title, left-aligned with no wide margin, the picture above the text. <PlannedTag /> The block is centered today.</TypeCard>
-<TypeCard of={EmptyStories.PlaceTable} to="#no-matches-in-a-table" title="In a table" stage={STAGE}>The empty state replaces the whole table: no column headers, no footer. The block is centered and its text stays left-aligned. <PlannedTag /> `EmptyState` centers the text today.</TypeCard>
-<TypeCard of={EmptyStories.PlaceCard} to="#in-a-card" title="In a card" stage={SMALL_STAGE}>Compact: a smaller picture and heading, the block centered in the card, the text left-aligned. Several cards at once drop their pictures and use Subtle actions. <PlannedTag /> The text is centered today.</TypeCard>
+<TypeCard of={EmptyStories.PlaceFullPage} to="#a-full-page" title="A full page" stage={STAGE}>The block and its text are centered on the page, the picture above the text.</TypeCard>
+<TypeCard of={EmptyStories.PlaceTable} to="#no-matches-in-a-table" title="In a table" stage={STAGE}>The empty state replaces the whole table: no column headers, no footer. The block and its text are centered.</TypeCard>
+<TypeCard of={EmptyStories.PlaceCard} to="#in-a-card" title="In a card" stage={SMALL_STAGE}>Compact: a smaller picture and heading, the block and its text centered in the card. Several cards at once drop their pictures and use Subtle actions.</TypeCard>
 <TypeCard of={EmptyStories.PlacePanel} to="#in-a-panel" title="In a Panel" stage={SMALL_STAGE}>The Details Panel when its record was removed: the block at the top of the body, with a way back.</TypeCard>
 </TypeGrid>
 
@@ -157,11 +157,11 @@ Never a blank area or a bare "No results": a blank reads as broken or still load
     dontCaption="A bare string in an empty box: broken, loading or empty, nobody can tell."
 />
 
-### Lay the text out as a left-aligned block.
+### Keep the block centered, with the picture above the text.
 
 <RuleTag kind="review" />
 
-The picture above, then the heading, one line and the action, all on one left edge. On a full page the block lines up with the page title; inside a table or a card the block is centered and its text stays left-aligned. The text column never runs wide. <PlannedTag /> `EmptyState` centers its text today.
+The picture above, then the heading, one line and the action, all centered. `EmptyState` lays them out the same way on a full page, in a table, in a card and in a Panel, and the text column never runs wide.
 
 ### Replace the whole table with the empty state.
 
@@ -175,7 +175,7 @@ No column headers and no footer while the table is empty; the Section's header r
     doCaption="The whole table replaced; the header rows stay."
     dontExample={<HeaderOverNothingCase />}
     dontCode={CODE.HeaderOverNothing}
-    dontCaption="Column headers and a footer over nothing, with a centered paragraph."
+    dontCaption="Column headers and a footer over nothing but one loose line."
 />
 
 ### Give at most one Primary action.

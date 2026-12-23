@@ -20,7 +20,7 @@ Also asked as: calendar input, date field, date input, date selector.
 
 ## Usage
 
-Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows what was typed.
+Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows it as MM/DD/YYYY.
 
 ## Motion
 
@@ -42,7 +42,7 @@ DatePicker reads these motion tokens and no literal duration or curve.
 
 ### Let the field check what people type. {#let-the-field-check-what-people-type}
 
-People can type the date in six ways: 10/21/2026, 10-21-2026, 10212026, 2026-10-21, Oct 21, 2026 or October 21, 2026, with the year in four digits. A date with dots is refused, because people who write dots put the day first. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
+People can type the date in six ways: `10/21/2026`, `10-21-2026`, `10212026`, `2026-10-21`, `Oct 21, 2026` or `October 21, 2026`, with the year in four digits. A date with dots is refused, because people who write dots put the day first. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
 
 ```jsx
 <DatePicker
@@ -86,7 +86,7 @@ Don't: Two separate fields.
 
 `readOnly` keeps the date focusable, selectable and at full contrast (`aria-readonly`); `disabled` removes the field from the tab order when it does not apply yet. Never swap one for the other, and never clip a read-only value; content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
-Do: Read-only keeps the value readable, and the caption says why.
+Do: Read-only keeps the date readable.
 Don't: Disabled dims a value people need to read.
 
 ### Let a `DatePicker` value wider than its field end in an ellipsis. {#let-a-datepicker-value-wider-than-its-field-end-in-an-ellipsis}
@@ -95,7 +95,6 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **An agent can use it.** It reads and sets the value under the field's name, or the filter trigger's, as `YYYY-MM-DD` (two of them for a range), and can clear it or open the calendar; ui-sdk provides these. While the person is part way through typing a date, the agent is refused and their text stays. While the field shows one end of a range, or text that is no date, the agent gets the field's Clear button instead. The presets popup, with its Apply, is left to the person. Put `data-agent-confirm` on the DatePicker to stop an agent changing the date.
 - **The input is the named control.** `aria-label`, `aria-labelledby` and `aria-describedby` are forwarded to the text input (`role="combobox"`), which tracks the popup with `aria-expanded` and `aria-haspopup`.
 - **Name a plain field with `aria-label` or a tied label.** `label` is the filter trigger's text, not the plain field's name: it turns `DatePicker` into the filter popup. Give a plain field `aria-label`, or a visible label tied to its `id` with `htmlFor`.
 - **The calendar moves like a date grid.** One day is in the tab order; the arrow keys move by day and week, Home and End go to the start and end of the week, and Page Up and Page Down change month (with Shift, year). `Enter` picks the focused day.
@@ -128,6 +127,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Hovered | The border takes `--ds-border-focused`. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the box. |
 | Invalid | The border takes `--ds-border-danger`, a danger icon sits first in the trailing icons (before the clear button and the calendar icon), and the input sets `aria-invalid`. A read-only field keeps the danger border but draws no icon. |
+| Valid | With `isValid`, the border takes `--ds-border-success`. |
 | Read-only | The box takes `--ds-background-neutral`, at full contrast with no hover. The clear button and calendar icon are not drawn and a press opens no calendar (nor does a read-only filter trigger). The date can be read, selected and copied. |
 | Disabled | The box takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, hides the clear button, and leaves the tab order. |
 

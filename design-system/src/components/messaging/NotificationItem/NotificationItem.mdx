@@ -46,9 +46,9 @@ A single-link row for an update that arrived over time, shared by the Inbox, a H
 
 ## Actors and list
 
-<ComponentExample of={NotificationItemStories.Overview} title="Notification list" description="Each row is one link with who and what in `title`, context and relative time in `meta`, and a `Mark as read` button that swaps in for the unread dot on hover." />
+<ComponentExample of={NotificationItemStories.Overview} title="Notification list" description={<>Each row is one link with who and what in <code>title</code>, context and relative time in <code>meta</code>, and a <code>Mark as read</code> button that swaps in for the unread dot on hover.</>} />
 
-<ComponentExample of={NotificationItemStories.Actors} title="Person and system actors" description="Pass an `Avatar` (`size={32}`) when a person triggered the update, or a `Tile` (`size={32}`) when the system sent it." />
+<ComponentExample of={NotificationItemStories.Actors} title="Person and system actors" description={<>Pass an <code>Avatar</code> (<code>{'size={32}'}</code>) when a person triggered the update, or a <code>Tile</code> (<code>{'size={32}'}</code>) when the system sent it.</>} />
 
 </div>
 
@@ -56,15 +56,15 @@ A single-link row for an update that arrived over time, shared by the Inbox, a H
 
 ## States
 
-<ComponentExample of={NotificationItemStories.Unread} title="Unread" description="Selected fill (`--ds-background-selected`), medium title weight, an 8px brand dot, and the visually hidden word `Unread` announced with the link." />
+<ComponentExample of={NotificationItemStories.Unread} title="Unread" description={<>Selected fill (<code>--ds-background-selected</code>), medium title weight, an 8px brand dot, and the visually hidden word <code>Unread</code> announced with the link.</>} />
 
-<ComponentExample of={NotificationItemStories.Read} title="Read" description="Clear ground (`--ds-background-neutral-subtle`) and regular title weight, with no unread dot or `Mark as read` button." />
+<ComponentExample of={NotificationItemStories.Read} title="Read" description={<>Clear ground (<code>--ds-background-neutral-subtle</code>) and regular title weight, with no unread dot or <code>Mark as read</code> button.</>} />
 
-<ComponentExample of={NotificationItemStories.Hovered} title="Hovered" description="Steps to `--ds-background-selected-hovered` (or `--ds-background-neutral-subtle-hovered` when read) and reveals the compact `Mark as read` button over the trailing slot." />
+<ComponentExample of={NotificationItemStories.Hovered} title="Hovered" description={<>Steps to <code>--ds-background-selected-hovered</code> (or <code>--ds-background-neutral-subtle-hovered</code> when read) and reveals the compact <code>Mark as read</code> button over the trailing slot.</>} />
 
-<ComponentExample of={NotificationItemStories.Focused} title="Focused" description="Draws the 2px `--ds-border-focused` ring around the row link and reveals `Mark as read` as the next Tab stop." />
+<ComponentExample of={NotificationItemStories.Focused} title="Focused" description={<>Draws the 2px <code>--ds-border-focused</code> ring around the row link and reveals <code>Mark as read</code> as the next Tab stop.</>} />
 
-<ComponentExample of={NotificationItemStories.Pressed} title="Pressed" description="Steps to `--ds-background-selected-pressed` on unread rows and `--ds-background-neutral-subtle-pressed` on read rows." />
+<ComponentExample of={NotificationItemStories.Pressed} title="Pressed" description={<>Steps to <code>--ds-background-selected-pressed</code> on unread rows and <code>--ds-background-neutral-subtle-pressed</code> on read rows.</>} />
 
 </div>
 
@@ -245,7 +245,6 @@ Circles represent people; rounded squares represent tools, reminders and system 
 - **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
 - **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
 - **Keyboard-reachable Mark as read.** Focusing the row link triggers `:focus-within`, revealing `"Mark as read"` as the next Tab stop.
-- **Agents.** The row tells an agent its text, `unread` and `href`. An agent can `open` it, and `markRead` while it is unread.
 
 </div>
 

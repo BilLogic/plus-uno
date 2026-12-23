@@ -28,7 +28,7 @@ Use AI chat to ask about the current page. Choose a mode for the task.
 | Panel | Ongoing work beside the page. Only the AI panel docks (`panelKind="ai"`): the Frame docks it, or floats it over the Page when there is no room. |
 | Full screen | Long answers that need room. It covers the window. |
 
-Follow the six AI interaction guidelines for identity, answer marking, fallibility, sources, confirmation and feedback.
+Follow the AI interaction guidelines for identity, answer marking, fallibility, sources, confirmation and feedback.
 Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
 based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
@@ -102,11 +102,11 @@ Don't: An answer from records with nothing to check it against.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
 - The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
 - Full screen is a dialog named by `title`, and focus moves into it.
-- **Agents.** An agent can read the conversation and draft a message. Sending, rating and clearing stay with the person. While a page notice shows, so do moving and closing chat.
+- **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, a question asks the person first. While a page notice shows, an agent can't move or close chat.
 
 ## Related
 
-- Frame: use with `panelKind="ai"` when the chat docks in a Panel beside the Page (only the AI panel docks); the Panel never draws a Blanket and the Page stays in view.
+- Frame: use when the chat docks in a Panel beside the Page, with `panelKind="ai"` (only the AI panel docks); the Panel never draws a Blanket and the Page stays in view.
 - `AiMessage`: use when one reply stands on its own.
 - `PromptInput`: use when only the field is needed.
 - `PromptStarters`: use when people need suggested prompts before they type.

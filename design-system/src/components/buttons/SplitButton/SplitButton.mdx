@@ -208,14 +208,18 @@ the control reads as one piece.
 ```jsx
 <SplitButton>
     <Button text="Send" onClick={send} appearance="primary" />
-    <IconButton icon={<Icon name="angle-down" size={12} />} label="More send options" appearance="primary" onClick={openMenu} />
+    <DropdownMenu
+        placement="bottom-end"
+        trigger={<IconButton icon={<Icon name="angle-down" size={12} />} label="More send options" appearance="primary" />}
+    >
+        <ButtonItem onClick={schedule}>Send later</ButtonItem>
+    </DropdownMenu>
 </SplitButton>
 ```
 
-### Open the menu from the angle's own click handler.
+### Give the angle its own menu.
 
-`SplitButton` has no menu logic itself — wire the angle's `onClick` to open
-a `Popup` or `DropdownMenu` positioned under it.
+`SplitButton` has no menu of its own. Pass the angle as the `trigger` of a `DropdownMenu`, which opens under it and tells a screen reader whether it is open.
 
 ### Let a `SplitButton` action label longer than its room end in an ellipsis.
 

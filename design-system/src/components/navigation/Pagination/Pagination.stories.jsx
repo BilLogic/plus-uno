@@ -389,6 +389,8 @@ export const StepsInPlace = {
 
 /** Below 768 the row reads Previous, "Page 1 of 120" and Next. It fits a phone, and Next holds its place when the number gains a digit. */
 export const PhoneWidth = {
+    // The docs show this story in a phone-wide frame, where the docs' floating button would cover the row.
+    parameters: { fullPage: true, browserFrame: 'none' },
     render: () => <StepThrough />,
     play: async ({ canvasElement }) => {
         if (!inTestRunner()) return;

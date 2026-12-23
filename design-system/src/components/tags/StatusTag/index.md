@@ -45,9 +45,8 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 
 ## Alternatives
 
-- For a status that nobody changes in that place, leave `menu` off: the tag stays a label.
 - For a status inside a form that a Save button submits, use `Select`.
-- For a menu that only reads, with nothing to pick, use `Popup`.
+- For a list that only reads and has nothing to pick, use `Popup`.
 - For a number on its own, use `CountTag`.
 - For a due or event date, use `DateTag`.
 - For a change over time such as "+3 vs last week", use `ChangeTag`.
@@ -140,9 +139,9 @@ tag, and `default` in table rows and lists.
 ## Related
 
 - `CountTag`: use when nesting a metric inside `StatusTag` through `trailingMetric`.
-- `DropdownMenu`: the menu the tag opens. Its rows are `ButtonItem`s.
+- `DropdownMenu`: use when writing the rows of `menu`, which are `ButtonItem`s.
 - `Select`: use when letting a person change a status in a form that a Save button submits.
-- `Spinner`: the loading ring, `size={'{12}'}` on a default tag and `size={'{16}'}` on a spacious one.
+- `Spinner`: use when something other than a status tag is saving; the tag draws its own while a change saves.
 
 Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` · `TagGroup`
 
@@ -173,8 +172,8 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 | Padding and gap | `--pad-x-xs` on the leading edge, `--tag-pad-x-end-compact` on the trailing edge, `--tag-gap-compact` between icon and label, `--stack-sm` inside the text; spacious `--pad-x-md` leading, `--tag-pad-x-end` trailing, `--tag-gap` between icon and label. |
 | Corner | `--radius-md`; spacious `--radius-control-md`. |
 | With a menu: padding and gap | `--pad-x-xs` on both sides with `--stack-sm` between the label and the angle; spacious `--pad-x-md` on both sides with `--tag-gap`. |
-| With a menu: angle and spinner | The angle is `--icon-sm` (12), or `--icon-md` (16) when spacious. The spinner is `size={12}` (`--icon-sm`), or `size={16}` when spacious. |
-| With a menu: hovered, pressed, open | The tone's `--ds-background-&lt;tone&gt;-hovered` and `-pressed`; open uses the pressed one. |
+| With a menu: angle and spinner | The angle is `--icon-sm` (12), or `--icon-md` (16) when spacious. The spinner is 12 (`--icon-sm`), or 16 (`--icon-md`) when spacious. |
+| With a menu: hovered, pressed, open | The tone's `--ds-background-&lt;tone&gt;-hovered` and `-pressed`; open uses the pressed one. The label takes `--ds-text-&lt;tone&gt;-bolder` when pressed or open. |
 | With a menu: disabled | `--ds-background-disabled` and `--ds-text-disabled`, with no opacity. |
 | Neutral | `--ds-background-neutral`, `--ds-text`, edge `--ds-background-neutral-pressed`. |
 | Success, warning, danger | The same three for each: `--ds-background-success`, `--ds-text-success`, edge `--ds-background-success-pressed`. |
