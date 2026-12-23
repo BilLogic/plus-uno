@@ -146,7 +146,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 ## Behavior
 
-ui-sdk: `core`, `core/tree`, `react/tree`.
+ui-sdk: `core/tree`, `react/tree`.
 Agent layer `tree-items`: state `items`, `checkable`, `disabled`, `loading`, `failed`.
 States: `disabled`.
 Events: `onValueChange`, `onExpandedChange`, `onCheckedChange`.

@@ -221,7 +221,7 @@ Implemented as `AccordionItem`.
 
 ## Behavior
 
-ui-sdk: `core`, `react/accordion`. Composes: `Icon`.
+ui-sdk: `react/accordion`. Composes: `Icon`.
 Events: `onValueChange`.
 
 ## Tokens touched

@@ -215,7 +215,6 @@
       ],
       "behavior": {
         "parts": [
-          "core",
           "react/accordion"
         ],
         "uses": [
@@ -23833,7 +23832,6 @@
       ],
       "behavior": {
         "parts": [
-          "core",
           "core/tree",
           "react/tree"
         ],
@@ -24504,7 +24502,6 @@
       ],
       "behavior": {
         "parts": [
-          "core",
           "react/waterfall"
         ],
         "uses": [

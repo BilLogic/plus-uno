@@ -1,7 +1,7 @@
 import { useMotionReduced } from './motionPreference';
 import React, { createContext, useContext, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
-import { ClosedAreaContext } from './overlay';
+import { ClosedAreaContext } from './closedArea';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 
 export { AnimatePresence };

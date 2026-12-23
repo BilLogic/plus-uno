@@ -1,6 +1,7 @@
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { isComposing } from '@ui-sdk/core';
+import { ClosedAreaContext } from './closedArea';
 
 /**
  * The shared overlay module: owns the portal container, the document-wide
@@ -302,9 +303,6 @@ export function getOverlayPortalRoot() {
 export function overlayMountOf(fromNode) {
     return fromNode?.closest?.('.plus-modal-blanket, .plus-flag-container') ?? getOverlayPortalRoot();
 }
-
-/** Whether a component sits in a section that has closed around it (`HeightPanel`). What it had open closes too. */
-export const ClosedAreaContext = createContext(false);
 
 const OverlayContainerContext = createContext(undefined);
 
