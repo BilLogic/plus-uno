@@ -29,7 +29,7 @@ const center = (el) => {
     const { left, top, width, height } = el.getBoundingClientRect();
     return [left + width / 2, top + height / 2];
 };
-const PAD = { padding: 'var(--space-400)' };
+const PAD = { padding: 'var(--card-pad)' };
 const TOPICS = ['Slope', 'Area', 'Angles', 'Ratios'];
 const useTopics = () => {
     const [topics, setTopics] = useState(TOPICS);
