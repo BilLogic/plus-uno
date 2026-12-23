@@ -83,7 +83,7 @@ The array's content never renders visually. Its length becomes the number of ste
   and linked to the content it controls with `ariaControls`.
 - **The bar is hidden from assistive technology.** Its fill is a picture of
   time; `aria-current` still names the current step.
-- **Reduced motion shows the bar full**, so nothing grows on screen.
+- **Reduced motion shows the bar full**, so nothing slides on screen.
 
 ## Related
 
