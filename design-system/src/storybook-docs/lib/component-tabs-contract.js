@@ -196,6 +196,20 @@ export function importLineFor(name, from = '@/components') {
 }
 
 /**
+ * The part a page is about, when its generated file is its parent's: Sidebar tab's
+ * page shows Sidebar's file. `null` for a page whose file is its own.
+ *
+ * @param {{importPath?: string}} entry
+ * @param {{name: string} | null} agentEntry
+ * @returns {string | null} The part's export name.
+ */
+export function partOf(entry, agentEntry) {
+  if (!agentEntry || !componentIdentity(entry)) return null;
+  const name = componentNameOf(repoPath(entry.importPath).split('/').at(-1));
+  return name === agentEntry.name ? null : name;
+}
+
+/**
  * The generated file a Harness tab shows, as a repo path, or `null` when the
  * entry has none.
  *

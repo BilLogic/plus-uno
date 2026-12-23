@@ -42,6 +42,7 @@ import {
   importLineFor,
   importSourceFor,
   reportProblemUrl,
+  partOf,
 } from './lib/component-tabs-contract.js';
 
 /**
@@ -140,8 +141,9 @@ function GeneratedTabBody({ children }) {
  * documents no export, so it has no import line.
  *
  * The props table is the one in the component's generated file, so designers and
- * agents read the same names, types and defaults. A page with no generated file
- * shows Storybook's table, from the story meta. The full source is
+ * agents read the same names, types and defaults. A page with no generated file,
+ * or a part's page whose file is its parent's, shows Storybook's table, from the
+ * story meta. The full source is
  * deliberately NOT inlined: it would put every component file into the docs
  * bundle to duplicate something GitHub already renders better, with history.
  */
@@ -272,6 +274,7 @@ export function DocsTabs({ of, examplesTitle, children }) {
    */
   const importPath = resolved?.csfFile?.meta?.parameters?.fileName ?? resolved?.preparedMeta?.parameters?.fileName;
   const agentEntry = useAgentEntry(resolved);
+  const part = partOf({ importPath }, agentEntry);
 
   /**
    * Whether there is a props table to show at all: a component's generated file has
@@ -376,9 +379,9 @@ export function DocsTabs({ of, examplesTitle, children }) {
         {activeTab.key === 'code' ? (
           <CodeTabPanel
             of={of}
-            entry={agentEntry}
+            entry={part ? null : agentEntry}
             hasProps={hasProps}
-            importName={agentEntry?.name}
+            importName={part ?? agentEntry?.name}
             importFrom={importSourceFor({ importPath }, Boolean(agentEntry))}
           >
             {authored.code?.props.children ?? null}

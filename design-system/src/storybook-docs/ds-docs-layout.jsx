@@ -91,7 +91,7 @@ export function DocsAllProps({ of: ofStory }) {
     if (!component || (!entry && !component.propTypes)) return null;
     return (
         <DocsFold className="sb-ds-docs-all-props not-prose" label="Show all props" openLabel="Hide all props">
-            <GeneratedProps entry={entry} component={component} fallback={<ArgTypes of={component} />} />
+            <GeneratedProps entry={entry} component={component} fallback={<ArgTypes of={ofStory} />} />
         </DocsFold>
     );
 }

@@ -88,6 +88,16 @@ describe('DocsTabs', () => {
         expect(screen.queryByText('props table')).toBeNull();
     });
 
+    it("names the part on a part's page, not the parent whose generated file it shows", async () => {
+        const user = userEvent.setup();
+        meta.current = metaOf('navigation/Sidebar/SidebarTab.stories.jsx', { text: {} });
+        render(page());
+        await user.click(tab('Code'));
+        expect(screen.getByText("import { SidebarTab } from '@/components';")).toBeInTheDocument();
+        expect(screen.getByText('props table')).toBeInTheDocument();
+        expect(tab('Harness')).toBeInTheDocument();
+    });
+
     it('gives a page with an authored Slots table a Code tab, with no Props heading over nothing', async () => {
         const user = userEvent.setup();
         meta.current = {};
