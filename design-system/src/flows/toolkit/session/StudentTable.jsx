@@ -19,7 +19,7 @@ import { useWindowNarrow } from '@/lib/pageWidth';
 
 import { ReviewChange, ReviewDecision, ReviewHeader, ReviewName, ReviewReason } from '../../shared/agentReview/AgentReview.jsx';
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
-import { TipTag } from '../sessions/describedControls.jsx';
+import { TipTag } from '@/flows/shared/describedControls.jsx';
 import { ATTENDANCE_TONE, withAttendance } from './attendanceReview.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */

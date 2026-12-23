@@ -1172,6 +1172,7 @@
           "Tag",
           "TextArea",
           "TextField",
+          "Tooltip",
           "VisuallyHidden"
         ],
         "containers": [
@@ -1273,6 +1274,7 @@
           "SectionMessage",
           "Skeleton",
           "StatusTag",
+          "Tooltip",
           "VisuallyHidden"
         ],
         "containers": [
@@ -1428,8 +1430,7 @@
           "Skeleton",
           "StatusTag",
           "Tile",
-          "Tooltip",
-          "VisuallyHidden"
+          "Tooltip"
         ],
         "containers": [
           "Card",
@@ -1531,8 +1532,7 @@
           "Image",
           "Skeleton",
           "StatusTag",
-          "Tooltip",
-          "VisuallyHidden"
+          "Tooltip"
         ],
         "containers": [
           "Table"
