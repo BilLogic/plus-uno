@@ -265,3 +265,13 @@ test('a prop that carries enum values reads as an enum, even when its list is na
   const mislabeled = components.flatMap((c) => (c.props ?? []).filter((p) => p.values && p.type !== 'enum').map((p) => `${c.name}.${p.name}: ${p.type}`));
   assert.deepEqual(mislabeled, []);
 });
+
+test('a prop is described by the component or its stories\' default export, never by one story\'s own controls', async () => {
+  const fs = await import('node:fs');
+  // Panel's `ResponsiveWidth` story has a `width` control of its own: the width of the Frame around it.
+  const { components } = JSON.parse(fs.readFileSync('design-system/agent-views/components.json', 'utf8'));
+  const width = components.find((c) => c.name === 'Panel').props.find((p) => p.name === 'width');
+  assert.match(width.description, /PanelProvider/);
+  const escaped = components.flatMap((c) => (c.props ?? []).filter((p) => /\\['"]/.test(p.description ?? '')).map((p) => `${c.name}.${p.name}`));
+  assert.deepEqual(escaped, [], 'no quote keeps the backslash of the string it was written in');
+});

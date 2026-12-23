@@ -303,7 +303,7 @@ From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a 
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `width` | string | — | The Frame\'s own width, in px. |
+| `width` | string | — | Falls back to the nearest PanelProvider's width, then `--panel-width-default` (400). Inside the Frame's Panel area it fills the area instead. |
 | `className` | string | — | Extra class names added to the panel element beside the component's own. |
 | `children` | node | — | Panel parts: header, body and footer. |
 

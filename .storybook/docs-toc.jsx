@@ -3,6 +3,7 @@ import { DocsContainer } from '@storybook/addon-docs/blocks';
 import { create } from 'storybook/theming';
 import { CacheProvider, createCache } from 'storybook/theming/emotion';
 import { COLOR_SCHEME_QUERY, resolveColorScheme } from '../design-system/src/storybook-docs/lib/color-modes.js';
+import { landOnSection, sectionInAddress } from '../design-system/src/storybook-docs/lib/section-links.js';
 
 const docsEmotionCache = createCache({ key: 'css', prepend: true });
 const docsThemes = {
@@ -116,6 +117,12 @@ function updateEndSpace() {
 }
 
 function TocEnhancer() {
+  // The page opens on the section its address names, whichever tab holds it.
+  useEffect(() => {
+    const id = sectionInAddress();
+    return id ? landOnSection(id, { settle: settleOnLine }) : undefined;
+  }, []);
+
   useEffect(() => {
     const refresh = () => {
       stampHeadingIds();

@@ -58,6 +58,8 @@
  *  15. A component page's name is not the name of a chart (Data visualizations), a pattern or an
  *      AI UI component; "Waterfall" and "Waterfall chart" are two names. A name two pages share on
  *      purpose is listed under `sharedNames` in scripts/exceptions.json, with its reason.
+ *  16. Every name in the sidebar sort is a page or folder a reader sees. A hidden test story
+ *      (`!dev`) needs no entry, and an entry left behind by a moved page is red.
  *  13. A Part is one sidebar entry: a Screens title that no Screen page shares has no visible child
  *      story. Each state is tagged `!dev` and renders on the Part page.
  *
@@ -131,6 +133,27 @@ export const SITE_SECTIONS = [
  */
 export const retiredPaths = () =>
   rowsOfRule('path:components-folder').map((row) => ({ folder: row.not, re: new RegExp(row.pattern) }));
+
+/**
+ * The names in the sidebar sort that no visible page has, as title paths. An entry is a page's
+ * title, or a folder with a page in it; `*` stands for the rest and is no name. The roots are
+ * fixed by rule 6, so only the names under them are read.
+ *
+ * @param {unknown[]} order
+ * @param {Set<string>} titles Titles a reader sees in the sidebar.
+ * @returns {string[]}
+ */
+export function sortEntriesWithNoPage(order, titles, parent = '') {
+  const missing = [];
+  (order ?? []).forEach((entry, i) => {
+    if (typeof entry !== 'string' || entry === '*') return;
+    const at = parent ? `${parent}/${entry}` : entry;
+    const hasPage = [...titles].some((title) => title === at || title.startsWith(`${at}/`));
+    if (hasPage && Array.isArray(order[i + 1])) missing.push(...sortEntriesWithNoPage(order[i + 1], titles, at));
+    else if (!hasPage && parent) missing.push(at);
+  });
+  return missing;
+}
 
 /** Where the component folders live, as a tracked path prefix. */
 const COMPONENTS_DIR = 'design-system/src/components/';
@@ -727,6 +750,21 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   // (13) A Part is one sidebar entry: its state stories are hidden.
   for (const message of partStateFindings(pages, (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8'))) found.push(message);
 
+  // A hidden story (`!dev`) is a test: it has no place in the sidebar, so the sort does not list it.
+  const visibleTitles = new Set(
+    pages
+      .filter(({ rel, title, tags }) => title && (rel.endsWith('.mdx') || !tags.includes('!dev') || !tags.includes('!autodocs')))
+      .map(({ title }) => title),
+  );
+
+  // (16) Every name the sort lists has a page a reader can open.
+  for (const entry of sortEntriesWithNoPage(taxonomy.storySortOrder, visibleTitles)) {
+    found.push(
+      `storybook.taxonomy.json  storySortOrder lists "${entry}", but the sidebar has no such page or folder.\n` +
+        '      -> Drop the entry, or title its page to match.',
+    );
+  }
+
   // (10) Foundations › Expression › Motion and Foundations › Expression › Sound: the listed pages, and no others.
   const listed = (name, rootPath) => {
     const entries = sortFoundation(taxonomy, name);
@@ -735,7 +773,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
       pages.filter(({ title }) => title?.startsWith(`${rootPath}/`)).map(({ title }) => title.split('/')[3]),
     );
     for (const { rel, title } of pages) {
-      if (!title?.startsWith(`${rootPath}/`)) continue;
+      if (!title?.startsWith(`${rootPath}/`) || !visibleTitles.has(title)) continue;
       if (!entries.includes(title.split('/')[3])) {
         found.push(
           `${rel}  is titled "${title}", a Foundations › Expression › ${name} page the sidebar sort does not list.\n` +
@@ -771,11 +809,6 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   }
 
   // (12) No same-name single-child wrapper folder in the visible sidebar.
-  const visibleTitles = new Set(
-    pages
-      .filter(({ rel, title, tags }) => title && (rel.endsWith('.mdx') || !tags.includes('!dev') || !tags.includes('!autodocs')))
-      .map(({ title }) => title),
-  );
   const reportedWrappers = new Set();
   for (const { rel, title, storiesFile } of pages) {
     if (!title || !visibleTitles.has(title)) continue;
