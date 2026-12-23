@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { askPerson, Button, ButtonItem, Frame, Modal, DropdownMenu, PromptInput, TextField } from '@/components';
 import { startAgentBridge } from '@/lib/agentBridge';
@@ -1096,6 +1096,90 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await act(async () => { answers[0](); });
         await waitFor(() => expect(screen.queryByText(/may not have saved/)).toBeNull());
         timer.mockRestore();
+    });
+
+    /** A server whose saves land only when told, with the 30 seconds cut to a moment. */
+    const hangingServer = () => {
+        const wait = window.setTimeout;
+        const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => wait(run, ms === 30000 ? 300 : ms, ...args));
+        const calls = [];
+        const server = (id, record, put) => new Promise((done, reject) => {
+            calls.push({ id, land: () => { put(id, record); done(); }, fail: () => reject(new Error('offline')) });
+        });
+        onTestFinished(() => timer.mockRestore());
+        return { server, calls, restore: () => timer.mockRestore() };
+    };
+    const unsureOf = (names) => screen.findByText(`Changes for ${names} may not have saved`, {}, { timeout: 3000 });
+    const HELD = 'Keep this page open. Your Undo is waiting.';
+
+    it('an Undo that starts to wait brings its Flag back after Got it', async () => {
+        const { server, restore } = hangingServer();
+        const { user } = await keepSome({ server });
+        await unsureOf('Ana Reyes, Dev Patel');
+        await user.click(button('Got it'));
+        await waitFor(() => expect(screen.queryByText(/may not have saved/)).toBeNull());
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        await unsureOf('Ana Reyes, Dev Patel');
+        expect(screen.getByText(HELD)).toBeInTheDocument();
+        restore();
+    });
+
+    it.each([
+        ['edited', () => { page.put('ana', { attendance: 'Late' }); page.put('dev', { attendance: 'Late' }); }],
+        ['gone from the page', () => page.setStudents((all) => all.filter(({ id }) => id !== 'ana' && id !== 'dev'))],
+    ])('no Undo is said to wait once its student is %s, open or closed', async (_, change) => {
+        for (const isClosed of [false, true]) {
+            const { server, restore } = hangingServer();
+            const { user, unmount } = await keepSome({ server });
+            await unsureOf('Ana Reyes, Dev Patel');
+            await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+            expect(screen.getByText(HELD)).toBeInTheDocument();
+            if (isClosed) await closeIt(user);
+            await act(async () => change());
+            await waitFor(() => expect(screen.queryByText(HELD)).toBeNull());
+            if (!isClosed) expect(finished()).not.toHaveTextContent('Undoing');
+            restore();
+            unmount();
+            delete window.agent;
+        }
+    });
+
+    it('an Undo that lands after another failed is announced', async () => {
+        const { server, calls, restore } = hangingServer();
+        const { user } = await keepSome({ server });
+        await act(async () => { calls.splice(0).forEach(({ land }) => land()); });
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        await act(async () => { calls[0].fail(); });
+        await hears('Could not undo Ana Reyes.');
+        await act(async () => { calls[1].land(); });
+        await waitFor(() => expect(finished()).toHaveTextContent('1 undone.'));
+        await waitFor(() => expect(heard()).toBe(finished().textContent.replace('Undo', '').replace(/\u200b/g, '').trim()));
+        restore();
+    });
+
+    it('a waiting plan says which students it left out, to the person and to the agent', async () => {
+        const { server, restore } = hangingServer();
+        const { agent, user } = await keepSome({ server });
+        await closeIt(user);
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        const again = (record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' });
+        await act(async () => { await propose(agent, [again('ana'), again('ben'), again('eli')]); });
+        await waitFor(() => expect(button('Keep Late for Ben Okafor')).toBeInTheDocument(), { timeout: 3000 });
+        await hears('2 changes from the AI assistant to check. Nothing is saved yet. New changes for Ana Reyes were left out.');
+        expect(screen.getByText('New changes for Ana Reyes were left out. Finish this review, then reload the page.')).toBeInTheDocument();
+        expect(agent.snapshot().find((each) => each.component === 'agent-review').leftOut).toEqual(['Ana Reyes']);
+        restore();
+    });
+
+    it('a waiting plan whose every student has a save that hangs says so, not that it no longer applies', async () => {
+        const { server, restore } = hangingServer();
+        const { agent, user } = await keepSome({ server });
+        await closeIt(user);
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        await act(async () => { await propose(agent, ['ana', 'dev'].map((record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' }))); });
+        await waitFor(() => expect(heard()).toBe('New changes for Ana Reyes, Dev Patel were left out.'), { timeout: 3000 });
+        expect(screen.getByText('New changes for Ana Reyes, Dev Patel were left out. Reload the page to see what’s saved.')).toBeInTheDocument();
+        restore();
     });
 
     it('a save that hangs once the review is closed says to reload, and one that failed keeps its own Flag', async () => {

@@ -67,6 +67,9 @@ export const undoAllLabelOf = (changes, left) => {
     return isDecided ? `Undo the other ${left.length}` : 'Undo all';
 };
 
+/** The one answer to whether an Undo still waits for its save: the result and the Flag both read it. */
+export const isUndoDue = (change) => change.state === 'undoing' && !change.isSent;
+
 const NOT_HERE = 'no longer on this page';
 
 /** Saved, but the page holds another value now: a person's edit since, or what the server made of it. */
@@ -110,6 +113,9 @@ export const FAILURES = {
 };
 /** Those that turned so since the plan was last drawn. */
 export const unseen = (test, was, changes) => changes.filter((change, index) => test(change) && !test(was[index]));
+
+/** Changes a plan opened without, because an earlier save of the same records has had no answer. */
+export const leftOutText = (names) => (names.length ? `New changes for ${names.join(', ')} were left out.` : '');
 
 /** What the page did to the plan since it was last drawn. */
 export const newsOf = (was, changes) => {
