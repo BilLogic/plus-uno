@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { Card } from '@/components';
-import { DoDontPair, FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DocsTable, DoDontPair, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { C } from '@/storybook-docs/foundation-blocks.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
@@ -24,14 +24,19 @@ The AI shows in its mark, not its surface: the <DocsLink id="ai-ui-components-ic
 
 <FoundationSection title="Which surface">
 
-| AI surface | Surface |
-| --- | --- |
-| A proposal, a question or a Feedback item in a list | Card, <C>sunken</C> by default |
-| The one proposal a view is about | Card, <C>raised</C>: one per view |
-| A chat docked in the Panel | The Panel's own surface |
-| A chat in a popup | <C>--ds-surface-overlay</C> with <C>--ds-shadow-overlay</C> |
-| A Suggestion chip | No surface of its own; it sits in the row it fills |
-| While generating | The surface is unchanged; a Generative border or a pulsing AI icon shows the work |
+<DocsTable>
+<thead>
+<tr><th>AI surface</th><th>Surface</th></tr>
+</thead>
+<tbody>
+<tr><td>A proposal, a question or a Feedback item in a list</td><td>Card, <C>sunken</C> by default</td></tr>
+<tr><td>The one proposal a view is about</td><td>Card, <C>raised</C>: one per view</td></tr>
+<tr><td>A chat docked in the Panel</td><td>The Panel's own surface</td></tr>
+<tr><td>A chat in a popup</td><td><C>--ds-surface-overlay</C> with <C>--ds-shadow-overlay</C></td></tr>
+<tr><td>A Suggestion</td><td>No surface of its own; it sits in the row it fills</td></tr>
+<tr><td>While generating</td><td>The surface is unchanged; a Generative border or a pulsing AI icon shows the work</td></tr>
+</tbody>
+</DocsTable>
 
 </FoundationSection>
 
@@ -39,17 +44,17 @@ The AI shows in its mark, not its surface: the <DocsLink id="ai-ui-components-ic
 
 <DoDontPair
     doExample={
-        <FigureRow>
+        <FigureStack gap="sm">
             <Card surface="sunken" title="Check in with Maya about fractions" description="She marked fractions as hard in her last three reflections." />
             <Card surface="sunken" title="Offer Leo extra practice on two-step equations" description="He needed a hint on four of six problems." />
-        </FigureRow>
+        </FigureStack>
     }
     doCaption="Proposals in a queue are ordinary sunken cards, with no shadow."
     dontExample={
-        <FigureRow>
+        <FigureStack gap="sm">
             <Card surface="raised" title="Check in with Maya about fractions" description="She marked fractions as hard in her last three reflections." />
             <Card surface="raised" title="Offer Leo extra practice on two-step equations" description="He needed a hint on four of six problems." />
-        </FigureRow>
+        </FigureStack>
     }
     dontCaption="Every proposal raised, when only the one thing a view is about gets lift."
 />
