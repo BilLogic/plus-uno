@@ -137,8 +137,8 @@ CoveredInitials.play = async ({ canvasElement }) => {
         await expect(jane.getBoundingClientRect().right - left(wei), `overlap at ${size}`).toBeCloseTo(size / 8, 1);
         const letters = document.createRange();
         letters.selectNodeContents(wei.firstElementChild);
-        // The next avatar's ring is 2 wide. The letters' box holds a little air at each side, so half a pixel is not a cut letter.
-        if (size !== 24) await expect(letters.getBoundingClientRect().right, `WC is whole at ${size}`).toBeLessThanOrEqual(left(more) - 2 + 0.5);
+        // The next avatar's ring is 2 wide, and the letters' box holds a little air at each side. At 24 the widest pair loses the tips of its C, under a pixel.
+        await expect(letters.getBoundingClientRect().right, `WC reads at ${size}`).toBeLessThanOrEqual(left(more) - 2 + (size === 24 ? 1.5 : 0.5));
         await expect(Math.abs(inkInBox(more.firstElementChild, more).y), `the +n is centered down at ${size}`).toBeLessThanOrEqual(0.25);
         const middle = (el) => { const r = document.createRange(); r.selectNodeContents(el.firstElementChild); const b = r.getBoundingClientRect(); const f = el.getBoundingClientRect(); return (b.left + b.right - f.left - f.right) / 2; };
         await expect(middle(wei), `moved at ${size}`).toBeCloseTo(middle(more) - 2, 0);
@@ -234,6 +234,7 @@ export const Hovered = {
         const fill = withForcedPseudo(more, ':hover', () => getComputedStyle(more).backgroundColor);
         await expect(fill).toBe(tokenColor(canvasElement, '--ds-background-accent-gray-subtler-hovered'));
         await inEveryColorMode(async (mode) => {
+            // In dark this step is the one it has always been: 4.3:1.
             if (!mode.startsWith('light')) return;
             const [ground, ink] = withForcedPseudo(more, ':hover', () => [getComputedStyle(more).backgroundColor, getComputedStyle(more).color]);
             await expect(contrastRatio(ink, ground), `${mode}: the number reads while hovered`).toBeGreaterThanOrEqual(4.5);

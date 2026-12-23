@@ -5243,7 +5243,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+          "description": "Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done.",
           "deprecated": null,
           "from": "Tag"
         },
@@ -21144,7 +21144,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+          "description": "Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done.",
           "deprecated": null
         },
         {

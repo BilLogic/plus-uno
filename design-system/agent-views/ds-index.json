@@ -3173,7 +3173,7 @@
 					"\n",
 					"## Parts\n",
 					"\n",
-					"1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and keeps its type's shape, overlapping by an eighth. The letters of a covered avatar move 2 toward the part that shows, so both can be read.\n",
+					"1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and keeps its type's shape, overlapping by an eighth. The letters of a covered avatar move 2 toward the part that shows. At 24 the widest pairs, such as WC, still touch the next avatar.\n",
 					"2. **Ring.** A surface-colored ring around each avatar that separates neighbors.\n",
 					"3. **Overflow.** A gray `+n` button that opens a menu of the people left out, by name.\n",
 					"\n",
@@ -10360,7 +10360,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+					"description": "Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done.",
 					"deprecated": null,
 					"from": "Tag"
 				},
@@ -42729,7 +42729,7 @@
 					"required": false,
 					"default": "false",
 					"values": null,
-					"description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+					"description": "Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done.",
 					"deprecated": null
 				},
 				{
@@ -43072,7 +43072,7 @@
 					"| `isSelected` | bool | — | Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable. |\n",
 					"| `isRemovable` | bool | `false` | Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled. |\n",
 					"| `disabled` | bool | — | Disables this tag. A field disables all of its tags through `TagContext`. |\n",
-					"| `isLoading` | bool | `false` | Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. |\n",
+					"| `isLoading` | bool | `false` | Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done. |\n",
 					"| `isElevated` | bool | `false` | For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. |\n",
 					"| `material` | enum | — | Colored material for a read-only tag over media or a material surface: a bold or subtle fill with the material edge. |\n",
 					"| `materialColor` | enum | `'brand'` | The color of the material: a status, brand or category identity. |\n",
@@ -85575,7 +85575,7 @@
 				"| Grid | Columns, breakpoints, content widths |\n",
 				"| Radius | Corners: control height ÷ 4 |\n",
 				"| Border | Stroke widths |\n",
-				"| Iconography | 12 · 16 plain; 24 inside Tile 40–48 and Avatar 40 |\n",
+				"| Iconography | 12 · 16 plain; 24 inside Tile 40–48 and Avatar 40; half the width in Avatar 96 and 128 |\n",
 				"| Tokens: Spacing and size | Every token |"
 			]
 		},
@@ -86267,7 +86267,7 @@
 				"\n",
 				"## Sizes: 12 and 16\n",
 				"\n",
-				"A plain icon is 12 or 16, bound to `Size/Icon` tokens. An unsized glyph is 16, and it never scales with the text around it, headings included. `--fa-width: 1em` is set globally so every glyph sits centered in its square box without adding line height. On a colored ground, such as an Avatar, a glyph wider than the square shrinks to fit it. Angles and chevrons are always 12. Add breathing room with spacing tokens, never a larger icon size.\n",
+				"A plain icon is 12 or 16, bound to `Size/Icon` tokens. An unsized glyph is 16, and it never scales with the text around it, headings included. `--fa-width: 1em` is set globally so every glyph sits centered in its square box without adding line height. On a colored ground, such as an Avatar, or in a tag, a glyph wider than the square shrinks to fit it. Angles and chevrons are always 12. Add breathing room with spacing tokens, never a larger icon size.\n",
 				"\n",
 				"The swatches sit in a 48 preview frame for display; the icon's own box is its size, and the hit area comes from the control around it.\n",
 				"\n",

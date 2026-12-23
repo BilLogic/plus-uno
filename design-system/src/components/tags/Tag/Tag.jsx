@@ -311,9 +311,10 @@ export const Tag = ({
         ? { '--plus-tag-max': typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth, ...styleProp }
         : styleProp;
 
-    // Saving swaps the swatch, icon or avatar for a spinner in the same box, so
-    // a tag that leads with something keeps its width. The overflow `+n` is a
-    // count of hidden tags, not a category, so it carries no swatch.
+    // Saving swaps the avatar, the icon, or a swatch with no icon beside it, for a
+    // spinner in the same box, so a tag that leads with something keeps its width.
+    // The overflow `+n` is a count of hidden tags, not a category, so it carries
+    // no swatch.
     const spinner = <span className="plus-tag__spinner" aria-hidden="true" />;
     let lead = null;
     if (hasAvatar) {
@@ -560,7 +561,7 @@ Tag.propTypes = {
     isRemovable: PropTypes.bool,
     /** Disables this tag. A field disables all of its tags through `TagContext`. */
     disabled: PropTypes.bool,
-    /** Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. */
+    /** Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done. */
     isLoading: PropTypes.bool,
     /** For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. */
     isElevated: PropTypes.bool,

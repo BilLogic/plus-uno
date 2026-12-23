@@ -125,5 +125,5 @@ Don't: 40, 32 and 24 in one toolbar.
 | Grid | Columns, breakpoints, content widths |
 | Radius | Corners: control height ÷ 4 |
 | Border | Stroke widths |
-| Iconography | 12 · 16 plain; 24 inside Tile 40–48 and Avatar 40 |
+| Iconography | 12 · 16 plain; 24 inside Tile 40–48 and Avatar 40; half the width in Avatar 96 and 128 |
 | Tokens: Spacing and size | Every token |
