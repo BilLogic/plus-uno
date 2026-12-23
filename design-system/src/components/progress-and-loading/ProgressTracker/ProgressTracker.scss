@@ -2,7 +2,7 @@
  * ProgressTracker styles. Horizontal lays items in a row connected by a rule;
  * vertical stacks them as a side-nav-style list (no connecting rule — the
  * list order alone carries the sequence). `spacing` sets the gap between
- * items in either orientation.
+ * items in either orientation, and the rule keeps that gap on both sides.
  */
 @use '../../../styles/state' as *;
 
@@ -17,6 +17,7 @@
 
 .plus-progress-tracker__list {
     display: flex;
+    gap: var(--progress-tracker-gap);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -32,16 +33,16 @@
     align-items: stretch;
 }
 
-.plus-progress-tracker--spacious .plus-progress-tracker__list {
-    gap: var(--stack-lg);
+.plus-progress-tracker--spacious {
+    --progress-tracker-gap: var(--stack-lg);
 }
 
-.plus-progress-tracker--default .plus-progress-tracker__list {
-    gap: var(--stack-md);
+.plus-progress-tracker--default {
+    --progress-tracker-gap: var(--stack-md);
 }
 
-.plus-progress-tracker--compact .plus-progress-tracker__list {
-    gap: var(--stack-sm);
+.plus-progress-tracker--compact {
+    --progress-tracker-gap: var(--stack-sm);
 }
 
 .plus-progress-tracker__item-wrap {
@@ -55,7 +56,8 @@
     width: var(--progress-tracker-connector-width);
     height: var(--border-width-default);
     background-color: var(--ds-border);
-    margin-inline: var(--inline-sm);
+    // The list's gap adds the same space on the far side.
+    margin-inline-start: var(--progress-tracker-gap);
 }
 
 .plus-progress-tracker__item {
@@ -97,6 +99,8 @@ button.plus-progress-tracker__item:focus-visible {
     flex-shrink: 0;
     width: var(--progress-tracker-dot-size);
     height: var(--progress-tracker-dot-size);
+    // The dot sits centered in the check's width, so labels line up under each other.
+    margin-inline: calc((var(--icon-sm) - var(--progress-tracker-dot-size)) / 2);
     border-radius: var(--radius-full);
     border: var(--border-width-default) solid var(--ds-icon-subtle);
 }

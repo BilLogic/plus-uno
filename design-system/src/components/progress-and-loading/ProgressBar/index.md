@@ -12,7 +12,7 @@ Also asked as: percent complete, determinate loading.
 
 **Source:** `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.jsx`
 
-**Stories:** `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.stories.jsx` — Overview, Appearances, Default, Success, Inverse, WithACaption, Indeterminate, Measurement, Interactive, Rest, Hovered, Pressed, Focused
+**Stories:** `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.stories.jsx` — Overview, Appearances, Default, Success, Inverse, WithACaption, Indeterminate, JustStarted, Measurement, Interactive, Rest, Hovered, Pressed, Focused
 
 **Storybook page:** `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.mdx`
 
@@ -120,13 +120,13 @@ Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skele
 ## Parts
 
 1. **Track.** The full-width bar the fill runs along, a pill (`--progress-bar-height` tall).
-2. **Fill.** The done or measured part, scaled between `min` and `max`. Indeterminate, it is a moving segment.
+2. **Fill.** The done or measured part, scaled between `min` and `max`. Above `min` it is at least `--progress-bar-height` long, so the smallest values look the same; at `min` it is empty. Indeterminate, it is a moving segment.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Determinate: the fill width is scaled between `min` and `max`, clamped together with `aria-valuenow`. |
+| Rest | Determinate: the fill width is scaled between `min` and `max`, clamped together with `aria-valuenow`. A small value keeps a full round end; the announced value stays exact. |
 | Indeterminate | On `type="progress"`, a segment slides along the track. `aria-valuemin` and `aria-valuemax` stay set, and `aria-valuenow` is omitted. Under reduced motion the segment holds still. |
 | Hovered | None. It is not a control. |
 | Pressed | None. |
@@ -137,9 +137,9 @@ Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skele
 
 | Part | Token |
 | --- | --- |
-| Track | `--ds-background-neutral`, `--progress-bar-height` tall, `--radius-full`. |
+| Track | `--ds-background-neutral-hovered`, `--progress-bar-height` tall, `--radius-full`. |
 | Fill | `--ds-background-brand-bold` through `--plus-progressbar-fill-color`; `--ds-background-success-bold` for `success`. |
-| Inverse | Track `--ds-background-inverse-subtle`, fill `--ds-background-inverse-subtle-pressed`. |
+| Inverse | Track `--ds-background-inverse-subtle`, fill `--ds-icon-inverse`. |
 
 ## Content guidelines
 
@@ -178,7 +178,7 @@ States: `isIndeterminate`.
 
 ## Tokens touched
 
-`--ds-background-brand-bold` · `--ds-background-inverse-subtle` · `--ds-background-inverse-subtle-pressed` · `--ds-background-neutral` · `--ds-background-success-bold` · `--ds-motion-linear` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast-duration` · `--plus-progressbar-fill-color` · `--progress-bar-height` · `--radius-full`
+`--ds-background-brand-bold` · `--ds-background-inverse-subtle` · `--ds-background-neutral-hovered` · `--ds-background-success-bold` · `--ds-icon-inverse` · `--ds-motion-linear` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast-duration` · `--plus-progressbar-fill-color` · `--progress-bar-height` · `--radius-full`
 
 From `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.scss`. Override these through the token layer, never with a literal.
 
