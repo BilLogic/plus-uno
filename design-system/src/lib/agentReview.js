@@ -178,6 +178,8 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     // What waits for the person: a plan that arrived, and a drawing that is behind.
     const waiting = useRef(null);
     const [isWaiting, setIsWaiting] = useState(false);
+    // The last plan went before the person could decide on any of it.
+    const [noLongerApplies, setNoLongerApplies] = useState(false);
     const catching = useRef(null);
     const going = useRef(null);
     // When the person pressed to see the review, until they press or type anything else, or are in a field.
@@ -253,6 +255,15 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         return view === 'table' && panelRef.current && isCutOff(nodes.current.get('page')) ? 'list' : view;
     }, []);
 
+    /** Lets go of a plan with nothing left to decide, so the agent can hand over the next one. */
+    const drop = useCallback(() => {
+        waiting.current?.stop();
+        waiting.current = null;
+        setIsWaiting(false);
+        setNoLongerApplies(true);
+        announce(`The changes from ${assistant} no longer apply. Nothing was saved.`);
+    }, [assistant]);
+
     /** Opens a plan, checked against the page as it is now. */
     const show = useCallback((next) => {
         // A second save of a record whose first one hangs could overtake it.
@@ -265,12 +276,12 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         waiting.current = null;
         setIsWaiting(false);
         if (!changes.some(isOpen)) {
-            if (!names.length) announce(`The changes from ${assistant} no longer apply. Nothing was saved.`);
+            if (!names.length) drop();
             return;
         }
         truth.current = { id: {}, changes, view: viewNow(changes), takesFocus: isFocusNowhere() };
         draw({ press: isAsked() ? {} : null });
-    }, [assistant, draw, viewNow, remind]);
+    }, [draw, drop, viewNow, remind]);
 
     const actions = useMemo(() => {
         const now = () => latest.current;
@@ -428,7 +439,12 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             dismissUnsure: () => setLost((all) => all.filter(({ verb }) => verb !== 'late')),
             propose: (given) => {
                 if (truth.current?.changes.some(isOpen)) throw new Error('A person is already reviewing a plan. Wait until they finish.');
-                if (waiting.current) throw new Error('A plan is already waiting for the person. Wait until they have answered it.');
+                if (waiting.current) {
+                    // It may still come back to decide: that save can fail, or leave the value as the plan found it.
+                    const open = waiting.current.changes.filter(isOpen);
+                    if (open.every(isHanging)) throw new Error(`A plan is already waiting, and an earlier save for ${open.map(({ name }) => name).join(', ')} has not finished. The person can decide only once it has. Try again later.`);
+                    throw new Error('A plan is already waiting for the person. Wait until they have answered it.');
+                }
                 if (canUndo(truth.current)) {
                     throw new Error(`The person can still undo what the last review saved. Hand this plan over again once they close that, or after ${Math.ceil(timeout / 60000)} minutes, when it closes by itself.`);
                 }
@@ -436,12 +452,13 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 const hanging = next.changes.filter(isHanging);
                 if (hanging.length) throw new Error(`An earlier save has not finished for ${hanging.map(({ name }) => name).join(', ')}. Leave them out.`);
                 setLeftOut([]);
+                setNoLongerApplies(false);
                 // An Undo that fails in the meantime is theirs to try again first.
                 const isBusy = () => canUndo(truth.current) || canUndo(drawn.current) || [...sending.current.values()].some(({ late }) => !late) || isBusyFor(viewNow((waiting.current ?? next).changes));
                 if (isBusy()) {
                     waiting.current = { changes: next.changes, stop: oncePersonIsFree(() => show(waiting.current), isBusy) };
                     setIsWaiting(true);
-                    return `The person is busy, or the page is still saving, so the plan is waiting. ${plural(next.changes.length)} will show when they finish. Nothing is saved until they keep it.`;
+                    return `The person is busy, or the page is still saving, so the plan is waiting. ${plural(next.changes.length)} will show when they finish. Nothing is saved until they keep it. If the page changes so that none of it applies, the plan is dropped and noLongerApplies turns true.`;
                 }
                 show(next);
                 return `The person is reviewing ${plural(next.changes.length)}. Nothing is saved until they keep it.`;
@@ -467,7 +484,9 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         if (waiting.current) {
             const { changes } = waiting.current;
             waiting.current.changes = compare(changes, now);
-            if (waiting.current.changes !== changes) redraw();
+            // One behind a save that hangs is still open, since that save may fail.
+            if (!waiting.current.changes.some(isOpen)) drop();
+            else if (waiting.current.changes !== changes) redraw();
         }
         sending.current.forEach((each) => {
             const [change] = compare([each.change], now);
@@ -485,7 +504,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         if (changes === open.changes && view === open.view) return;
         truth.current = { ...open, changes, view };
         catchUp();
-    }, [records, subjects, tableIds, plan, size, viewNow, catchUp]);
+    }, [records, subjects, tableIds, plan, size, viewNow, catchUp, drop]);
 
     // Each decision starts the wait again, and so does coming back to a page that was out of sight. A finished
     // review runs out there too: nothing is left to decide, and it holds back the agent's next plan.
@@ -529,6 +548,8 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         takesFocus: plan?.takesFocus ?? true,
         /** A plan has arrived and shows once the person is free. */
         isWaiting,
+        /** The last plan was dropped, since every value in it had changed before the person could decide. */
+        noLongerApplies,
         /** For `AiChat`'s `pageNotice`: that changes wait on the page the chat is over. Null with none left to decide. */
         notice: toDecide > 0 ? { text: `Review ${plural(toDecide)}`, announcement: `${plural(toDecide)} to check on the page.`, onClick: actions.goToReview } : null,
         isReviewing,

@@ -50,6 +50,7 @@ export const AgentReviewStatus = ({ review }) => {
             state: {
                 isOpen: review.isReviewing,
                 isWaiting: review.isWaiting,
+                noLongerApplies: review.noLongerApplies,
                 canUndo: review.canUndo,
                 leftOut: review.leftOut,
                 left: review.left.length,
