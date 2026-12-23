@@ -46,7 +46,9 @@ const isEmpty = (value) => value === undefined || value === null || value === ''
  * - **`multiple`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap
  *   by default, so the field is as tall as its tag rows; `lineWrap={false}`
  *   keeps one row that scrolls sideways, and `truncate` collapses them into
- *   "+n" without focus.
+ *   "+n" without focus. `displayMode="text"` shows them as one line of text;
+ *   in a field you type in, typing hides it until a pick, Escape, leaving the
+ *   field or clearing the typed word.
  * - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does
  *   the same) and the caret; the list's footer also carries a subtle "Clear"
  *   action for the pointer while a value is set (Tab closes the list, so the
@@ -171,6 +173,9 @@ const Select = ({
     });
     // A read-only value is text to read, not an input to type in: it wraps and is never clipped.
     const typeable = !readOnly && (isSearchable || isCreatable || searchFirst || Boolean(loadOptions));
+    // Several picks as text sit in the typed input as a single value does, and typing takes their place.
+    const picksAsText = multi && displayMode === 'text' && !isEmpty(current);
+    const showsPicks = typeable && picksAsText && typed === null;
 
     // We filter, not ui-sdk, so search-first, loaders and Select all stay in charge.
     const visible = listFilter
@@ -216,8 +221,8 @@ const Select = ({
     };
 
     /** Runs `fn` with `reason` for `onValueChange`. */
-    const because = (reason, fn) => {
-        reasonRef.current = { reason };
+    const because = (reason, fn, event) => {
+        reasonRef.current = { reason, event };
         try { fn(); } finally { reasonRef.current = null; }
     };
 
@@ -241,7 +246,8 @@ const Select = ({
 
     const handleQueryChange = (text, details) => {
         // Only typing is the user's text; every other reason is ui-sdk putting the value's text back.
-        setTyped(details.reason === 'input-change' ? text : null);
+        // Picks shown as text come back once the typed word is gone.
+        setTyped(details.reason === 'input-change' && (text || !picksAsText) ? text : null);
         setComposing(Boolean(details.composing));
     };
 
@@ -257,8 +263,8 @@ const Select = ({
 
     // A Tag's × leaves the page with its Tag, so focus goes to the field, and the removal is
     // announced in the words ui-sdk uses for a Tag removed by key.
-    const removeValue = (optionValue) => {
-        because('remove-press', () => picked.change(current.filter((v) => v !== optionValue)));
+    const removeValue = (optionValue, event) => {
+        because('remove-press', () => picked.change(current.filter((v) => v !== optionValue)), event);
         announce(`${textFor(optionValue)} removed`);
         controlRef.current?.focus();
     };
@@ -291,12 +297,22 @@ const Select = ({
 
     const handleKeyDown = (event) => {
         if (props.onKeyDown) props.onKeyDown(event);
-        if (event.defaultPrevented || disabled || isComposing(event)) return;
+        if (event.defaultPrevented || disabled) return;
+        // Wherever the caret is in the picks, what is typed next replaces them: an input method's first key too.
+        const types = isComposing(event) || event.key === 'Dead' || (event.key.length === 1 && !event.ctrlKey && !event.metaKey);
+        if (showsPicks && types) event.currentTarget.select();
+        if (isComposing(event)) return;
         const typing = typeable && filter;
         if (!live) return;
         if (event.key === 'Delete' && canClear && hasValue && !typing) {
             event.preventDefault();
             clear();
+            return;
+        }
+        // The picks' text is not the person's to edit: with no word typed, Backspace takes off the last pick.
+        if (event.key === 'Backspace' && showsPicks) {
+            event.preventDefault();
+            removeValue(current[current.length - 1], event);
             return;
         }
         // In an empty input Home and End walk the list; with text they move the caret.
@@ -356,6 +372,9 @@ const Select = ({
 
     /* ---------- the field's content ---------- */
     const singleText = !multi && hasValue ? textFor(current) : '';
+    const valueText = picksAsText ? current.map(textFor).join(', ') : singleText;
+    // While typing covers the picks, they describe the field, so a screen reader still has them.
+    const picksId = typeable && picksAsText && !showsPicks ? `${fieldId}-picks` : undefined;
     const comboName = label || props['aria-label'] || props['aria-labelledby'] ? undefined : placeholder;
 
     // ui-sdk sets the combobox role, `aria-expanded`, `aria-controls`, `aria-activedescendant` and
@@ -369,7 +388,7 @@ const Select = ({
         'aria-required': required || undefined,
         ...tones.control,
         'aria-readonly': readOnly || undefined,
-        'aria-describedby': describedBy,
+        'aria-describedby': [picksId, describedBy].filter(Boolean).join(' ') || undefined,
         onKeyDown: handleKeyDown,
     };
 
@@ -381,7 +400,7 @@ const Select = ({
     const triggerText = (measureRef) => (
         !multi || displayMode === 'text' ? (
             <span ref={measureRef} className={`plus-select-text${hasValue ? '' : ' plus-select-placeholder'}`}>
-                {hasValue ? (multi ? current.map(textFor).join(', ') : singleText) : placeholder}
+                {hasValue ? valueText : placeholder}
             </span>
         ) : (
             !hasValue && <span className="plus-select-text plus-select-placeholder">{placeholder}</span>
@@ -401,8 +420,12 @@ const Select = ({
                     className="plus-field__control plus-select-input"
                     autoComplete="off"
                     aria-disabled={disabled || undefined}
-                    placeholder={multi ? (hasValue ? '' : placeholder) : (singleText || placeholder)}
-                    onClick={(event) => { if (typed === null && !multi) event.currentTarget.select(); }}
+                    placeholder={multi && !picksAsText && hasValue ? '' : (valueText || placeholder)}
+                    onClick={(event) => { if (typed === null && (!multi || picksAsText)) event.currentTarget.select(); }}
+                    onPaste={(event) => {
+                        props.onPaste?.(event);
+                        if (showsPicks) event.currentTarget.select();
+                    }}
                 />
             );
         }
@@ -554,7 +577,7 @@ const Select = ({
                 filter: false,
                 autoHighlight: 'always',
                 controller,
-                query: multi ? (typed ?? '') : (typed ?? singleText),
+                query: typed ?? valueText,
                 onQueryChange: handleQueryChange,
             }
             : { virtualFocus: true }),
@@ -573,7 +596,7 @@ const Select = ({
                 marker={marker}
                 spacing={spacing}
                 selectAll={multi && offerSelectAll}
-                onCreate={isCreatable ? create : undefined}
+                onCreate={isCreatable && !showsPicks ? create : undefined}
                 header={header}
                 footer={footer}
                 loading={listLoading}
@@ -611,6 +634,7 @@ const Select = ({
                 </FieldBox>
                 {surface}
             </Root>
+            {picksId && <span id={picksId} hidden>{valueText}</span>}
         </div>
     );
 
@@ -679,7 +703,7 @@ Select.propTypes = {
     onOpenChange: PropTypes.func,
     /** The text the search input starts with, so the list opens already filtered. Used by a searchable field. */
     defaultQuery: PropTypes.string,
-    /** With `multiple`: `tags` (Tag tags) or `text` (comma-separated). */
+    /** With `multiple`: `tags` (Tag tags) or `text` (comma-separated; typing hides it until the search ends). */
     displayMode: PropTypes.oneOf(['tags', 'text']),
     /** With `multiple`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways. */
     lineWrap: PropTypes.bool,
