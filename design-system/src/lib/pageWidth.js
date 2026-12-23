@@ -38,3 +38,28 @@ export const useWindowNarrow = () => {
     }, []);
     return narrow;
 };
+
+/**
+ * Whether an element is too wide for the space it is in, so its end is out of
+ * sight without a sideways scroll. Measured from the scroll areas around it and
+ * the window, wherever they are scrolled to, not from the size of the device:
+ * a Frame keeps its Page at 720, and a narrow one scrolls.
+ * @param {Element | null | undefined} node
+ * @returns {boolean}
+ */
+export const isCutOff = (node) => {
+    if (!node) return false;
+    const box = node.getBoundingClientRect();
+    const isRtl = getComputedStyle(node).direction === 'rtl';
+    const page = document.documentElement;
+    for (let area = node.parentElement; area; area = area.parentElement) {
+        const isScrolled = area === page || getComputedStyle(area).overflowX !== 'visible';
+        if (isScrolled && area.clientWidth > 0) {
+            const { left, right } = area === page ? { left: 0, right: area.clientWidth } : area.getBoundingClientRect();
+            const end = (isRtl ? right - box.left : box.right - left) + Math.abs(area === page ? window.scrollX : area.scrollLeft);
+            // Half a pixel is rounding.
+            if (end > area.clientWidth + 1) return true;
+        }
+    }
+    return false;
+};

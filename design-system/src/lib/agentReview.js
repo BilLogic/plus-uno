@@ -4,6 +4,7 @@ import {
     count, FAILURES, isOpen, isUndoDue, leftOutText, newsOf, plural, readPlan, resultOf, routineValue, routineWords, titleOf, undoAllLabelOf, undoneText, unseen, valueIn, viewOf,
 } from './agentReviewPlan';
 import { assistantName } from './assistantName';
+import { isCutOff } from './pageWidth';
 import { hasDraft, isFocusNowhere, isPageOutOfSight, isPersonBusy, oncePersonIsFree, watchTyping } from './personBusy';
 
 /**
@@ -111,7 +112,7 @@ const undoNewsOf = (plan) => {
  * @param {{ id: string, name: string, where?: string }[]} options.subjects each record's name, in the page's order; `where` says which page or table, when there are several
  * @param {Record<string, object>} options.records the values now, by record id
  * @param {(id: string, record: object) => void | Promise<unknown>} options.onSave a promise that rejects, or a throw, puts the change back to decide; the page puts its own value back. An Undo of the same record waits for the promise. The next plan does too, for 30 seconds; then the person hears it may not have saved
- * @param {string[]} [options.tableIds] the records in the one table on screen
+ * @param {string[]} [options.tableIds] the records in the one table on screen. While that table is cut off, as on a phone, the review is in the list instead, where the page has a Frame with `ReviewList` in its `panel`
  * @param {{ record: string, field: string, to: string, why: string }[]} [options.initialChanges] a plan to open on, for a story
  * @param {string} [options.assistant]
  * @param {number} [options.timeout] milliseconds without a decision before the review ends, and before its result closes
@@ -210,7 +211,9 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             }
             const at = next.changes.findIndex((change) => change.id === press?.from);
             const to = left.find((change) => next.changes.indexOf(change) > at) ?? left[0];
-            goTo.current = { id: to?.id ?? 'result', onlyIfLost: !press };
+            // A Panel that opens takes focus itself. Focus sent into one still sliding in would scroll the page sideways.
+            const isPanelOpening = next.view === 'list' && was?.view !== 'list';
+            goTo.current = { id: to?.id ?? 'result', onlyIfLost: !press || isPanelOpening };
         }
     }, [assistant]);
 
@@ -233,8 +236,14 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         redraw();
     }, [draw, isBusyFor]);
 
-    /** Where a plan that is not open yet would show: its table may have come or gone while it waited. */
-    const viewNow = useCallback((changes) => viewOf(changes.filter((change) => change.state !== 'gone'), latest.current.tableIds), []);
+    /**
+     * Where changes would show now: their table may have come or gone while they waited. In the list
+     * too when the table is cut off, since Keep and Undo are at its end, if there is a Panel for it.
+     */
+    const viewNow = useCallback((changes) => {
+        const view = viewOf(changes.filter((change) => change.state !== 'gone'), latest.current.tableIds);
+        return view === 'table' && panelRef.current && isCutOff(nodes.current.get('page')) ? 'list' : view;
+    }, []);
 
     /** Opens a plan, checked against the page as it is now. */
     const show = useCallback((next) => {
@@ -419,6 +428,18 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         };
     }, [draw, catchUp, show, viewNow, isBusyFor, remind, timeout]);
 
+    // The table's place may change size at any time, such as when a tablet is turned.
+    const isTableOpen = plan?.view === 'table' && plan.changes.some(isOpen);
+    const [size, resized] = useReducer((times) => times + 1, 0);
+    useEffect(() => {
+        const table = isTableOpen && nodes.current.get('page');
+        if (!table || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(resized);
+        // What is around it may shrink while the table keeps its width.
+        for (let area = table; area; area = area.parentElement) observer.observe(area);
+        return () => observer.disconnect();
+    }, [isTableOpen]);
+
     // An edit on the page wins over the plan, open or waiting.
     useEffect(() => {
         const now = latest.current;
@@ -436,12 +457,14 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         const open = truth.current;
         if (!open) return;
         const changes = compare(open.changes, now);
-        // Its table left the screen, so the rest is reviewed in the list.
-        const view = open.view === 'table' && changes.some(isOpen) ? viewOf(changes.filter(isOpen), now.tableIds) : open.view;
+        // Its table left the screen, or no longer fits it, so the rest is reviewed in the list. It stays there: a review
+        // moves only when it has to. Until it is drawn there, a table that fits again keeps it.
+        const { view: shown } = drawn.current?.id === open.id ? drawn.current : open;
+        const view = shown === 'table' && changes.some(isOpen) ? viewNow(changes.filter(isOpen)) : open.view;
         if (changes === open.changes && view === open.view) return;
         truth.current = { ...open, changes, view };
         catchUp();
-    }, [records, subjects, tableIds, plan, catchUp]);
+    }, [records, subjects, tableIds, plan, size, viewNow, catchUp]);
 
     // Each decision starts the wait again, and so does coming back to a page that was out of sight.
     const { timeOut } = actions;

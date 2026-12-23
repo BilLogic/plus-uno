@@ -5,6 +5,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { heard } from '@/lib/heard';
 import { FitStage, ScreenStage } from '@/storybook-docs/lib/fit-stage.jsx';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { TextField } from '@/components';
 import { BesideThePage, CHANGES, FromTheChat, InTheTable } from './agentReviewDemo.jsx';
 
@@ -38,7 +39,7 @@ export const BesidePage = {
 // docs-literal: a phone's screen, below every PLUS breakpoint, so no token holds it.
 const SMALL = { options: { small: { name: 'Small', styles: { width: '390px', height: '844px' } } } };
 
-/** On a small screen Keep and Undo stay in view beside each change, with no sideways scroll. */
+/** A table outside a Frame takes the narrow window's width, so Keep and Undo stay in view beside each change. In a Frame the list opens instead (`InAFramePhone`). */
 export const InTableSmallScreen = {
     name: 'In the table, small screen',
     tags: ['test'],
@@ -196,7 +197,7 @@ const ask = async (page) => {
     return { chat, box };
 };
 /** The review waits behind a full-screen chat, which says so; the person goes to it, and their half-written message is there when they come back. */
-const goToTheReview = (name) => async ({ canvasElement }) => {
+const goToTheReview = (name, check) => async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const { chat, box } = await ask(page);
     await userEvent.type(box, 'Also');
@@ -209,6 +210,7 @@ const goToTheReview = (name) => async ({ canvasElement }) => {
     await userEvent.click(go);
     await waitFor(() => expect(page.getByRole('button', { name })).toBeVisible());
     await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
+    await check?.();
     await userEvent.click(page.getByRole('button', { name: 'Undo all' }));
     await userEvent.click(await page.findByRole('button', { name: /^(Close|Dismiss message)$/ }));
     await userEvent.click(await page.findByRole('button', { name: 'AI chat' }));
@@ -239,4 +241,124 @@ export const FromFullScreenChatSmallScreen = {
     name: 'Beside the page, asked from the chat, small screen',
     parameters: { layout: 'fullscreen', viewport: SMALL },
     globals: { viewport: { value: 'small' } },
+};
+
+/** Every Keep and Undo, and the button for the routine ones, with no sideways scroll to reach it. */
+const expectButtonsInView = async (count) => {
+    const buttons = [...document.querySelectorAll('.plus-agent-review-actions button, .plus-agent-review-group-head button')].filter((each) => /^(Keep|Undo) /.test(each.getAttribute('aria-label') ?? each.textContent));
+    await expect(buttons.length).toBe(count);
+    for (const each of buttons) {
+        each.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const { left, right } = each.getBoundingClientRect();
+        const name = each.getAttribute('aria-label') ?? each.textContent;
+        await expect(left, `${name} starts in view`).toBeGreaterThanOrEqual(0);
+        await expect(right, `${name} ends in view`).toBeLessThanOrEqual(window.innerWidth);
+        await expect([...document.querySelectorAll('*')].filter((el) => el.scrollLeft !== 0), `${name} needs no sideways scroll`).toEqual([]);
+    }
+};
+const inTable = () => document.querySelector('[role="group"][aria-label="Students"] .plus-agent-review-name') !== null;
+const inList = () => document.querySelector('.plus-agent-review-panel .plus-agent-review-name') !== null;
+// Two for each of the 8 changes, "Keep 6 Present" and "Undo all".
+const ALL_BUTTONS = 18;
+
+/** Every change is a row of the one table, but on a phone a Frame's page is wider than the screen, so the review opens in the list. */
+export const InAFramePhone = {
+    name: 'One table in a Frame, on a phone',
+    tags: ['test'],
+    parameters: { layout: 'fullscreen' },
+    render: () => <BesideThePage isAcross={false} initialChanges={null} proposeRef={handOver} />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        for (const width of [390, 375]) {
+            await withTestViewport(width, 844, async () => {
+                handOver.current(CHANGES);
+                await waitFor(() => expect(inTable() || inList()).toBe(true));
+                await waitFor(() => expectButtonsInView(ALL_BUTTONS));
+                await expect([inTable(), inList()]).toEqual([false, true]);
+                await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
+                await userEvent.click(page.getByRole('button', { name: 'Undo all' }));
+                await userEvent.click(await page.findByRole('button', { name: 'Close' }));
+                await waitFor(() => expect(inList()).toBe(false));
+            });
+        }
+    },
+};
+
+/** Wherever a Frame's page fits, the review is in the table, and its buttons are in view. */
+export const InAFrameWide = {
+    ...InAFramePhone,
+    name: 'One table in a Frame, with room',
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        for (const width of [768, 1024, 1280]) {
+            await withTestViewport(width, 900, async () => {
+                handOver.current(CHANGES);
+                await waitFor(() => expect(inTable()).toBe(true));
+                await expect(inList()).toBe(false);
+                await expectButtonsInView(ALL_BUTTONS);
+                await userEvent.click(page.getByRole('button', { name: 'Undo all' }));
+                await userEvent.click(await page.findByRole('button', { name: 'Dismiss message' }));
+            });
+        }
+    },
+};
+
+/** Turned from wide to narrow, the review goes to the list with every decision in place, and stays there when it is turned back. */
+export const TurnedDuringReview = {
+    ...InAFramePhone,
+    name: 'One table in a Frame, turned during the review',
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        await withTestViewport(1024, 768, async () => {
+            handOver.current(CHANGES);
+            await userEvent.click(await page.findByRole('button', { name: 'Keep Absent for Ben Okafor' }));
+            await userEvent.click(page.getByRole('button', { name: 'Undo Late for Cleo Tran' }));
+            await expect(inTable()).toBe(true);
+            await withTestViewport(700, 1024, async () => {
+                await waitFor(() => expect([inTable(), inList()]).toEqual([false, true]));
+                // The 6 left, "Keep 6 Present" and "Undo the other 6".
+                await waitFor(() => expectButtonsInView(14));
+                await waitFor(() => expect(page.getByText('Ana Reyes', { selector: '.plus-agent-review-name' })).toHaveFocus());
+            });
+            await wait(800);
+            await expect([inTable(), inList()]).toEqual([false, true]);
+            await userEvent.click(page.getByRole('button', { name: 'Keep 6 Present' }));
+            await waitFor(() => expect(page.getByRole('group', { name: 'Review finished' })).toHaveTextContent('7 changes saved. 1 left as it was.'));
+        });
+    },
+};
+
+/** A result from the table stays there when the screen turns: its Undo is in view, and nothing opens over the page. */
+export const TurnedAfterReview = {
+    ...InAFramePhone,
+    name: 'One table in a Frame, turned after the review',
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        await withTestViewport(1024, 768, async () => {
+            handOver.current(CHANGES);
+            await userEvent.click(await page.findByRole('button', { name: 'Keep 6 Present' }));
+            await userEvent.click(page.getByRole('button', { name: 'Undo the other 2' }));
+            await withTestViewport(390, 844, async () => {
+                await wait(800);
+                const undo = within(page.getByRole('group', { name: 'Review finished' })).getByRole('button', { name: 'Undo' });
+                await expect(undo.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+                await expect(page.queryByRole('button', { name: 'Close' })).toBeNull();
+                await userEvent.click(undo);
+                await waitFor(() => expect(page.getByRole('group', { name: 'Review finished' })).toHaveTextContent('6 changes undone.'));
+            });
+        });
+    },
+};
+
+/** On a phone the chat's own way to the review leads to the list too. */
+export const FromFullScreenChatPhone = {
+    ...FromFullScreenChatSmallScreen,
+    name: 'One table, asked from the chat, on a phone',
+    render: () => <FromTheChat />,
+    play: async (context) => {
+        await goToTheReview('Keep Absent for Ben Okafor', async () => {
+            await expect([inTable(), inList()]).toEqual([false, true]);
+            await expectButtonsInView(ALL_BUTTONS);
+        })(context);
+    },
 };

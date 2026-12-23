@@ -62,9 +62,10 @@ export const InTheTable = () => {
 const PERIOD_3 = STUDENTS.slice(0, 4);
 const ACROSS = STUDENTS.map((each) => ({ ...each, where: PERIOD_3.includes(each) ? 'Period 3' : 'Period 5' }));
 
-/** The changes reach a second session, so they sit in a list beside the page. A test hands the plan over itself, through `proposeRef`, and may keep a `chat` in the Panel until then. */
-export const BesideThePage = ({ initialChanges = CHANGES, proposeRef, chat }) => {
-    const { records, save, review } = useDemo({ subjects: ACROSS, tableIds: PERIOD_3.map(({ id }) => id), initialChanges });
+/** The changes reach a second session, so they sit in a list beside the page. A test hands the plan over itself, through `proposeRef`, and may keep a `chat` in the Panel until then. With `isAcross` off, every change is a row of the one table here, as in an app: that table while it fits, and the list on a phone. */
+export const BesideThePage = ({ initialChanges = CHANGES, proposeRef, chat, isAcross = true }) => {
+    const students = isAcross ? PERIOD_3 : STUDENTS;
+    const { records, save, review } = useDemo({ subjects: isAcross ? ACROSS : STUDENTS, tableIds: students.map(({ id }) => id), initialChanges });
     if (proposeRef) proposeRef.current = review.propose;
     return (
         <InAppFrame
@@ -81,7 +82,7 @@ export const BesideThePage = ({ initialChanges = CHANGES, proposeRef, chat }) =>
             <Page title="Work with students">
                 <Section title="Period 3">
                     <AgentReviewStatus review={review} />
-                    <StudentTable students={PERIOD_3} recorded={records} onRecord={save} review={review} />
+                    <StudentTable students={students} recorded={records} onRecord={save} review={review} />
                 </Section>
             </Page>
         </InAppFrame>
