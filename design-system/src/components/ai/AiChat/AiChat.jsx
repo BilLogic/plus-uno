@@ -131,7 +131,7 @@ const ChatSurface = ({ presentation }) => {
     const inPanel = presentation === 'panel';
     const actions = (
         <>
-            <IconButton icon="eraser" label="Clear chat" spacing="compact" appearance="subtle" disabled={messages.length === 0} onClick={clear} data-agent-confirm="Clears the conversation" />
+            <IconButton icon="eraser" label="Clear chat" spacing="compact" appearance="subtle" disabled={messages.length === 0} onClick={clear} data-agent-confirm={`Clears ${messages.length === 1 ? 'the only message' : `all ${messages.length} messages`}\nYou can’t undo this`} />
             <IconButton
                 icon={inPanel ? 'window-restore' : 'table-columns'}
                 label={inPanel ? 'Move to popup' : 'Move to Panel'}

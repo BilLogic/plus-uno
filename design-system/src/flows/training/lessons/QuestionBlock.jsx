@@ -162,6 +162,7 @@ const QuestionBlock = ({
     const isLocked = readOnly || ['reading', 'shown', 'rated'].includes(feedbackStatus);
     const isFailed = feedbackStatus === 'failed';
     const feedbackLeft = Math.max(0, feedbackMax - feedbackUsed);
+    const feedbackConfirm = `Uses one of the feedback turns on this answer\nLeaves ${Math.max(0, feedbackLeft - 1)} of ${feedbackMax} turns`;
 
     if (isLocked) {
         return (
@@ -314,7 +315,7 @@ const QuestionBlock = ({
                         iconBefore="wand-magic-sparkles"
                         text="Try again"
                         onClick={() => onGetFeedback?.(answer)}
-                        data-agent-confirm="Uses one of the feedback turns on this answer"
+                        data-agent-confirm={feedbackConfirm}
                     />
                 ) : (
                     <Button
@@ -323,7 +324,7 @@ const QuestionBlock = ({
                         text="Get feedback"
                         disabled={feedbackLeft === 0}
                         onClick={() => onGetFeedback?.(answer)}
-                        data-agent-confirm="Uses one of the feedback turns on this answer"
+                        data-agent-confirm={feedbackConfirm}
                     />
                 )}
             </div>

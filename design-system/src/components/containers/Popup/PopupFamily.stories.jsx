@@ -268,7 +268,7 @@ export const QuestionOverAPopup = () => {
 QuestionOverAPopup.play = async ({ canvasElement }) => {
     const page = within(documentOf(canvasElement).body);
     const popup = await page.findByRole('dialog', { name: 'Draft' });
-    const answer = askPerson({ label: 'Send note', action: 'press', confirm: 'Sends the note' }, new AbortController().signal);
+    const answer = askPerson({ label: 'Send note', action: 'press', confirm: 'Sends the note to Ana' }, new AbortController().signal);
     const question = await page.findByRole('alertdialog');
     await waitFor(() => expect(isOnTop(question)).toBe(true));
     await expect(documentOf(canvasElement).querySelectorAll('.plus-modal-blanket')).toHaveLength(1);

@@ -368,7 +368,7 @@ export const TutorsPageBody = ({
         {
             label: 'Remind',
             onClick: handleBulkRemind,
-            'data-agent-confirm': 'Sends a reminder to each selected tutor',
+            'data-agent-confirm': `Sends a reminder to ${selectedRowKeys.length} ${selectedRowKeys.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
         },
         {
             label: 'Export',
@@ -607,7 +607,7 @@ export const TutorsPageBody = ({
                                 appearance="subtle"
                                 spacing="compact"
                                 onClick={() => onRemind?.(tutor.id)}
-                                data-agent-confirm={`Sends ${tutor.name} a reminder`}
+                                data-agent-confirm={`Sends ${tutor.name} a reminder\nAsks in Slack for what’s missing: ${tutor.missing}`}
                             >
                                 Remind{' '}
                                 <VisuallyHidden>{tutor.name}</VisuallyHidden>

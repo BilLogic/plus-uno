@@ -77,7 +77,7 @@ const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onView
         title: `You're on ${where}`,
         children: 'Added to your schedule.',
         actions: [
-            { text: 'Undo', onClick: () => onUndo?.(id), 'data-agent-confirm': `Gives back the fill-in at ${where}` },
+            { text: 'Undo', onClick: () => onUndo?.(id), 'data-agent-confirm': `Gives back the fill-in at ${where}\nTakes it off your schedule` },
             { text: 'Add to calendar', onClick: () => onAddToCalendar?.(id) },
         ],
         // Undo with a timer: the countdown shows how long Undo stays, and the take holds when it ends.

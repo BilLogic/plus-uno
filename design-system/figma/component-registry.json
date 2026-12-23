@@ -1414,7 +1414,7 @@
             "variantValueMap": {}
           }
         ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=23209-915"
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25245-9405"
       }
     },
     "Fieldset": {
@@ -1505,7 +1505,12 @@
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20007-4455",
             "source": "manual",
             "status": "verified",
-            "isComponentSet": true
+            "isComponentSet": true,
+            "variantProps": {
+              "validation": "validation",
+              "allowFolders": "allowFolders"
+            },
+            "notes": "Figma state=disabled and read-only are the props disabled and readOnly. focused is the browser's own. drag-over (files it takes are held over it) and drag-rejected (files it doesn't take) are drawn by code from the drag, never a prop."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=13337-2288"
@@ -2579,7 +2584,8 @@
               "isLoading": "isLoading",
               "disabled": "disabled"
             },
-            "variantValueMap": {}
+            "variantValueMap": {},
+            "notes": "The state prop takes default and focus only. drag-over (files it takes are held over it) and drag-rejected (files it doesn't take) are drawn by code from the drag, never a prop, and only when onAddFiles is set."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21740-1280"
@@ -3422,14 +3428,19 @@
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
         "sets": [
           {
-            "id": "toggle",
-            "name": "Toggle",
+            "id": "switch",
+            "name": "Switch",
             "componentSetNodeId": "20328:89241",
             "key": "3aa3f7bd627b118f5b655f61cc3f1730f9729aa8",
             "keyType": "COMPONENT_SET",
             "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20328-89241",
             "source": "node-chart",
-            "status": "verified"
+            "status": "verified",
+            "variantProps": {
+              "checked": "checked",
+              "size": "size"
+            },
+            "notes": "Figma state=disabled, loading and read-only are the props disabled, isLoading and readOnly. hovered, pressed and focused are the browser's own, never a prop; in code the hovered fill holds while pressed."
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=14876-12006"
@@ -3814,6 +3825,68 @@
           }
         ],
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20593-28"
+      }
+    },
+    "Toggle": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/buttons/Toggle/Toggle.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/Toggle",
+        "source": "design-system/src/components/buttons/Toggle/Toggle.jsx",
+        "storybookId": "components-buttons-toggle--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "toggle",
+            "name": "Toggle",
+            "componentSetNodeId": "25240:2546",
+            "key": "bdff3ead5ed4d95baf53892d9959e1da8aa283a7",
+            "keyType": "COMPONENT_SET",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25240-2546",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": true,
+            "variantProps": {
+              "appearance": "appearance",
+              "spacing": "spacing",
+              "pressed": "pressed"
+            },
+            "notes": "Figma state=disabled is the disabled prop. hovered, pressed (held down) and focused are the browser's own, never a prop. iconOnly=true is a toggle with no text and an aria-label. The label and icon are set on the nested Button or Icon button; code takes them as text, iconBefore and iconAfter. Figma draws a disabled toggle the same pressed or not; code keeps an edge on a pressed one."
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25240-1977"
+      }
+    },
+    "ToggleGroup": {
+      "code": {
+        "import": "@/components",
+        "export": "default",
+        "mdxPath": "design-system/src/components/buttons/ToggleGroup/ToggleGroup.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/ToggleGroup",
+        "source": "design-system/src/components/buttons/ToggleGroup/ToggleGroup.jsx",
+        "storybookId": "components-buttons-toggle-group--docs"
+      },
+      "figma": {
+        "fileKey": "PHmUnivNcuL93FFbW41iQO",
+        "sets": [
+          {
+            "id": "toggle-group",
+            "name": "Toggle group",
+            "componentSetNodeId": "25241:160",
+            "key": "1ddf634b91ef5e5846aab5e68171de93930880ee",
+            "keyType": "COMPONENT",
+            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25241-160",
+            "source": "manual",
+            "status": "verified",
+            "isComponentSet": false,
+            "variantProps": {},
+            "notes": "A single component. The Toggles slot is children, and label is the group's accessible name, not drawn. multiple, value and disabled are set in code only."
+          }
+        ],
+        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25241-159"
       }
     },
     "Tooltip": {

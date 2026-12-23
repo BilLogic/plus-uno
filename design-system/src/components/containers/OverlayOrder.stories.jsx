@@ -148,7 +148,7 @@ const OPENERS = {
         await userEvent.hover(control);
     },
     question: () => {
-        askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS' }, new AbortController().signal)
+        askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, new AbortController().signal)
             .then((isAllowed) => answers.push(isAllowed));
     },
 };

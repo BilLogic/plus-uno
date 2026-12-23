@@ -29,7 +29,7 @@ export const startAgentBridge = ({ ask, isPersonThere = someoneIsThere, assistan
         allow: (step, { signal }) => {
             if (!step.confirm) return true;
             if (!ask || !isPersonThere()) {
-                throw new Error(`Needs a person: "${step.confirm}". Nobody is there to answer, so it did not run. Ask them to do it themselves.`);
+                throw new Error(`Needs a person: "${step.confirm.replace('\n', '. ')}". Nobody is there to answer, so it did not run. Ask them to do it themselves.`);
             }
             if (step.component === PLAN_ENTRY) return true;
             return ask({ ...step, assistant: assistantName() }, signal);

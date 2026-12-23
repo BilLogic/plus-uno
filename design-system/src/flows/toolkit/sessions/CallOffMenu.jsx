@@ -23,7 +23,7 @@ const CallOffMenu = ({ row, isSent = false, onCallOff, onWithdraw, defaultOpen =
             <ButtonItem
                 elemBefore={<Icon name="rotate-left" size={12} />}
                 onClick={() => onWithdraw?.(row)}
-                data-agent-confirm={`Withdraws the call-off for ${row.school}, ${row.date}`}
+                data-agent-confirm={`Withdraws the call-off for ${row.school}, ${row.date}\nPuts you back on the session`}
             >
                 Withdraw call-off
             </ButtonItem>

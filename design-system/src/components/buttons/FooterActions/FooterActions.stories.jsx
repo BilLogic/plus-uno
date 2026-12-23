@@ -347,7 +347,7 @@ export const Interactive = {
     ),
 };
 
-/** Truncate: footer buttons with long labels shrink and end in an ellipsis; the footer stays inside its well. */
+/** Truncate: two buttons stack when a label needs more than its half, and one longer than the footer ends in an ellipsis; the footer stays inside its well. */
 export const Overflow = {
     render: () => (
         <div style={{ width: '300px' /* demo frame */ }}>

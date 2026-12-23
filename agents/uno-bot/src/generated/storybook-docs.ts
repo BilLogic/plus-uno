@@ -133,6 +133,16 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-buttons-split-button--docs"
   ],
   [
+    "design-system/src/components/buttons/Toggle/",
+    "Toggle",
+    "components-buttons-toggle--docs"
+  ],
+  [
+    "design-system/src/components/buttons/ToggleGroup/",
+    "ToggleGroup",
+    "components-buttons-toggle-group--docs"
+  ],
+  [
     "design-system/src/components/containers/Page/PageHeader/",
     "PageHeader",
     "components-containers-page--docs"

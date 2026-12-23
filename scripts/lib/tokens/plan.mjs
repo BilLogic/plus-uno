@@ -46,7 +46,7 @@ export const SPRING_PRIMITIVES = [
  * every spatial semantic into `appearance.fast` (`REDUCED_FADE`).
  */
 export const MOTION_SEMANTICS = [
-  { name: 'spatial.fast', productive: '880', expressive: '800-r60', use: 'Small things over short distances: a toggle thumb, a Popup, a row, a tab indicator.' },
+  { name: 'spatial.fast', productive: '880', expressive: '800-r60', use: 'Small things over short distances: a switch thumb, a Popup, a row, a tab indicator.' },
   { name: 'spatial.default', productive: '440', expressive: '380-r80', use: 'Mid-size layers over short travel: a Modal, a Flag, the Sidebar opening, content changing in place.' },
   { name: 'spatial.slow', productive: '190', expressive: '200-r80', use: 'Large layers and long travel: a floating Panel, a docking Panel, a whole page that slides.' },
   { name: 'appearance.fast', productive: '3800', use: 'The quickest fade and color change; also what every spatial token becomes in Reduced motion.' },
@@ -329,7 +329,7 @@ export const TOKEN_LADDER = [
   // ─── Components / Forms and inputs / File item ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'File item', new: '--file-item-height', old: null, ref: 'calc(var(--space-300) + var(--space-050))', use: 'Fixed height of a FileItem row across queued, uploading, done and error states.' },
 
-  // The `size` prop's px values (Radio group, Choice grid, Range, Toggle) are rows too, so the
+  // The `size` prop's px values (Radio group, Choice grid, Range, Switch) are rows too, so the
   // components read a named token and never a literal. Each name ends in the `size` step it serves.
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size', old: '--layout-control-radio', ref: 'var(--choice-control-size)', use: 'Size of the Radio circle.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size-10', old: null, ref: '10px', note: 'RadioGroup size 10', use: 'Size of the circle in a RadioGroup with size 10.' },
@@ -349,11 +349,11 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Range', new: '--range-track-height-8', old: null, ref: '8px', note: 'Range size 16', use: 'Track height of a Range with size 16.' },
 
   // ─── Components / Forms and inputs / Toggle ───
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-height-16', old: null, ref: '16px', note: 'Toggle size 16', use: 'Track height of a Toggle with size 16.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-height-20', old: null, ref: '20px', note: 'Toggle size 20', use: 'Track height of a Toggle with size 20.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-width-16', old: null, ref: '32px', note: 'Toggle size 16', use: 'Track width of a Toggle with size 16.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-width-20', old: null, ref: '40px', note: 'Toggle size 20', use: 'Track width of a Toggle with size 20.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-pad', old: null, ref: 'var(--space-0125)', note: 'both sizes', use: 'Gap between a Toggle\'s track and its knob, at both sizes.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-height-16', old: null, ref: '16px', note: 'Switch size 16', use: 'Track height of a Switch with size 16.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-height-20', old: null, ref: '20px', note: 'Switch size 20', use: 'Track height of a Switch with size 20.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-width-16', old: null, ref: '32px', note: 'Switch size 16', use: 'Track width of a Switch with size 16.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-width-20', old: null, ref: '40px', note: 'Switch size 20', use: 'Track width of a Switch with size 20.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-pad', old: null, ref: 'var(--space-0125)', note: 'both sizes', use: 'Gap between a Switch\'s track and its thumb, at both sizes.' },
 
   // ─── Components / Forms and inputs / Setting row ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Setting row', new: '--setting-row-pad-y', old: null, ref: 'var(--space-075)', use: 'Vertical padding of a SettingRow.' },
