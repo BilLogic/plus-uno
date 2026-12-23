@@ -2,7 +2,7 @@ import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 import * as AvatarStories from './Avatar.stories.jsx';
-import { Avatar, Tag } from '@/components';
+import { Avatar } from '@/components';
 import {
     ComponentExample,
     DocsInteractivePlayground,
@@ -48,7 +48,7 @@ export const figmaMeta = {
 
 <Title />
 The profile picture of a person, an agent or a team, or their initials or an
-icon. A person is round, in a color of their own; an agent is square and purple; a team is square and teal. `AvatarGroup` overlaps a row of them and
+icon. A person is round and blue, an agent square and purple, a team square and teal. `AvatarGroup` overlaps a row of them and
 folds the rest into a `+n`.
 
 <DocsTabs of={AvatarStories}>
@@ -84,9 +84,7 @@ folds the rest into a `+n`.
 
 ## Type, shape and color
 
-<ComponentExample of={AvatarStories.Types} title="Types" description={<><code>type</code> sets the shape and color together: a person is round, in a color of their own; an agent is square and purple with a robot; a team is square and teal. A person, agent or team <code>Tag</code> has the same look.</>} />
-
-<ComponentExample of={AvatarStories.People} title="People" description={<>A person is blue, green, yellow or magenta, worked out from their <code>name</code>, or from <code>colorFrom</code> when it is set. The same person has the same color everywhere. With nobody named, the avatar is blue.</>} />
+<ComponentExample of={AvatarStories.Types} title="Types" description={<><code>type</code> sets the shape and color together: a person is round and blue, an agent square and purple with a robot, a team square and teal. A person, agent or team <code>Tag</code> has the same look.</>} />
 
 <ComponentExample of={AvatarStories.TypeSetByHand} title="Set by hand" description={<>A <code>shape</code>, <code>color</code>, <code>initials</code> or <code>icon</code> of its own wins over the type's.</>} />
 
@@ -164,7 +162,7 @@ wherever they are named in a row, a thread or a list of attendees. Set `type` to
 ## Parts
 
 1. **Face.** The picture once it loads; until then, and if it fails, the initials, or an agent's robot, then the icon.
-2. **Frame.** A circle in the person's own color, a purple square for an agent, a teal square for a team, the square with a radius of a quarter of its size, up to `--radius-xxl`.
+2. **Frame.** A blue circle for a person, a purple square for an agent, a teal square for a team, the square with a radius of a quarter of its size, up to `--radius-xxl`.
 3. **Presence dot.** Optional, a quarter of the avatar's size and never under 6 px, at the bottom right, ringed in the surface color.
 
 ### States
@@ -174,7 +172,7 @@ wherever they are named in a row, a thread or a list of attendees. Set `type` to
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>The only state. The ground and ink come from the type, or from who the person is; a picture covers them.</td></tr>
+<tr><td>Rest</td><td>The only state. The ground and ink come from the type; a picture covers them.</td></tr>
 <tr><td>Hovered, pressed</td><td>None. An avatar is a picture, not a control; wrap it in a button or link for a click.</td></tr>
 <tr><td>Focused</td><td>None. It is not in the tab order.</td></tr>
 <tr><td>Disabled</td><td>None. A person is never dimmed; a state for the account belongs in the name or the page.</td></tr>
@@ -190,7 +188,7 @@ wherever they are named in a row, a thread or a list of attendees. Set `type` to
 </thead>
 <tbody>
 <tr><td>Size</td><td><code>--image-xxs</code> to <code>--image-lg</code> for 16 to 40; 96 and 128 are <code>--avatar-size-96</code> and <code>--avatar-size-128</code>.</td></tr>
-<tr><td>Ground and ink</td><td><code>--ds-background-accent-blue-subtler</code> and <code>--ds-text-accent-blue</code>, or the same pair in green, yellow or magenta, for a person; in purple for an agent and in teal for a team. <code>color</code> also takes gray.</td></tr>
+<tr><td>Ground and ink</td><td><code>--ds-background-accent-blue-subtler</code> and <code>--ds-text-accent-blue</code> for a person, and the same pair in purple for an agent and in teal for a team. <code>color</code> also takes gray, green, magenta and yellow.</td></tr>
 <tr><td>Radius</td><td><code>--radius-full</code> for a circle; a quarter of the size for a square, capped at <code>--radius-xxl</code>.</td></tr>
 <tr><td>Presence dot</td><td><code>--ds-background-success-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, <code>-neutral-bold</code>; ring <code>--ds-surface</code>.</td></tr>
 </tbody>
@@ -230,17 +228,15 @@ keeps its type's shape and color.
 </AvatarGroup>
 ```
 
-### Leave a person's color to who they are.
+### Leave the color to the type.
 
-The color helps a reader find the same person again, so it has to be the same on every screen. It says nothing else about them. Don't pick it by hand or by place in a list.
-
-When a screen shows only initials, or a name is written two ways, give `colorFrom` the person's id or full name. Use the same one everywhere they appear.
+Every person is blue, so a color never seems to say something about one of them. Green, yellow and red belong to the presence dot, so a green avatar reads as "online".
 
 <DoDontPair
-    doExample={<FigureRow><Avatar name="Jane Park" /><Avatar initials="JP" colorFrom="Jane Park" size={24} /><Tag type="person">Jane Park</Tag></FigureRow>}
-    doCaption="One person, one color, in a list and in a tag."
-    dontExample={<FigureRow><Avatar name="Jane Park" color="green" /><Avatar name="Jane Park" color="magenta" size={24} /></FigureRow>}
-    dontCaption="Colors picked by hand: the same person looks like two."
+    doExample={<FigureRow><Avatar name="Jane Park" /><Avatar name="Sam Lee" /></FigureRow>}
+    doCaption="One color for all people."
+    dontExample={<FigureRow><Avatar name="Jane Park" color="green" /><Avatar name="Sam Lee" color="yellow" /></FigureRow>}
+    dontCaption="Green and yellow read as online and away."
 />
 
 ### Show presence only where it helps.

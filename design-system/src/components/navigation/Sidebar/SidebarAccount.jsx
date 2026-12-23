@@ -60,7 +60,7 @@ const SidebarAccount = ({
             className="plus-sidebar-account__trigger"
             aria-label={accountName}
         >
-            <Avatar initials={initials ? `${initials}\u200B` : initials} colorFrom={name} size={24} data-redline="sidebar.account-avatar" />
+            <Avatar initials={initials ? `${initials}\u200B` : initials} size={24} data-redline="sidebar.account-avatar" />
             <span className="plus-sidebar-account__name" data-redline="sidebar.account-name">{shown}</span>
         </button>
     );

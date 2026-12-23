@@ -18,7 +18,7 @@ const [IRIS, MATEO, WREN, LENA] = ['iris-calloway', 'mateo-brandt', 'wren-haddad
 
 export const ANATOMY = [
     { label: 'Column heads', selector: `${LIST} thead tr`, component: 'DynamicTable head', description: 'Student, Attendance, Engagement and Goals; the row action has no header', side: 'top', at: 'middle' },
-    { label: 'Avatar', selector: `${ROWS} [data-cell="student"] .plus-avatar`, component: 'Avatar, 32', description: "Initials, in the student's own color", side: 'start', at: 'middle' },
+    { label: 'Avatar', selector: `${ROWS} [data-cell="student"] .plus-avatar`, component: 'Avatar, 32', description: 'Initials, in the color every person has', side: 'start', at: 'middle' },
     { label: 'Student name', selector: `${ROWS} [data-cell="student"] .body-default`, component: 'DynamicTable title cell', description: 'The full name, in the row’s title cell', side: 'top', at: 'start' },
     { label: 'Attendance', selector: `${ROWS} [data-cell="attendance"]`, component: 'StatusTag (menu)', description: 'Present (success), Late (warning) or Absent (danger); "Not set" (neutral) until marked; a trailing angle-down glyph shows it opens a list', side: 'top', at: 'middle' },
     { label: 'Engagement', selector: `${ROWS} [data-cell="engagement"]`, component: 'StatusTag (menu)', description: 'Fully engaged (success), Partially engaged (warning) or Not engaged (danger)', side: 'top', at: 'end' },

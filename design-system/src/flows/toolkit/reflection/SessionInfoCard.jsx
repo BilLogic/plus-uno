@@ -105,7 +105,7 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
                     return (
                         <div key={student.id} style={{ ...gridColumns, paddingBlock: 'var(--stack-sm)' }}>
                             <span data-testid="session-info-student" style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
-                                <Avatar initials={student.initials} colorFrom={student.name} size={32} />
+                                <Avatar initials={student.initials} size={32} />
                                 <span className="body-default" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{student.name}</span>
                             </span>
                             <Select

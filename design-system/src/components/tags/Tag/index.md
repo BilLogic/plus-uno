@@ -12,7 +12,7 @@ Also asked as: label, keyword.
 
 **Source:** `design-system/src/components/tags/Tag/Tag.jsx`
 
-**Stories:** `design-system/src/components/tags/Tag/Tag.stories.jsx` — Colors, LeadingSwatchAndIcon, SwatchRefusesRawColor, NewColorsContrast, Behaviors, Types, TypesMatchAvatar, PeopleColors, AvatarFallback, TypeBehaviors, PersonFocusRing, RemoveFocusRingOnTypes, AvatarEdgeCases, AvatarFills, Selecting, StateLayers, Removing, RemoveNeedsANameForNodeLabels, FocusRing, LinkWithRemove, DisabledInField, CountOnSelectable, Saving, Overflow, OnImages, ColoredMaterial, ElevatedAvatarTypes, ElevatedDisabled, ElevatedRemoveFocus, ElevatedOnlyReadOnlyAndLink, AnswerTags, IsDisabled, Interactive, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/tags/Tag/Tag.stories.jsx` — Colors, LeadingSwatchAndIcon, SwatchRefusesRawColor, NewColorsContrast, Behaviors, Types, TypesMatchAvatar, AvatarFallback, TypeBehaviors, PersonFocusRing, RemoveFocusRingOnTypes, AvatarEdgeCases, AvatarFills, Selecting, StateLayers, Removing, RemoveNeedsANameForNodeLabels, FocusRing, LinkWithRemove, DisabledInField, CountOnSelectable, Saving, Overflow, OnImages, ColoredMaterial, ElevatedAvatarTypes, ElevatedDisabled, ElevatedRemoveFocus, ElevatedOnlyReadOnlyAndLink, AnswerTags, IsDisabled, Interactive, Rest, Hovered, Pressed, Focused, Disabled
 
 **Storybook page:** `design-system/src/components/tags/Tag/Tag.mdx`
 
@@ -100,7 +100,7 @@ Do: Types name the owner.
 Don't: Plain tags hide the owner.
 
 `avatar` takes an image source or a node. Leave it out and
-one letter stands in, or a robot for an agent, as they do while an image loads or if it fails, without moving the tag. Leave `color` out too: a person, an agent and a team each have their own, and a color set by hand wins over it. On a plain tag it is ignored with a
+one letter stands in, or a robot for an agent, as they do while an image loads or if it fails, without moving the tag. Leave `color` out too: the type has its own, and a color set by hand wins over it. On a plain tag it is ignored with a
 warning.
 
 ### Lift a tag onto an image with `isElevated`. {#lift-a-tag-onto-an-image-with-iselevated}
@@ -208,7 +208,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | Words | `--ds-text` on every hue. |
 | Disabled | `--ds-background-disabled`, `--ds-text-disabled`, `--ds-icon-disabled`. |
 | Padding, gap, corner | `--pad-x-xs`, `--stack-sm`, `--radius-md`; a person tag is `--radius-full`. |
-| Avatar | Blue, green, yellow or magenta for a person, purple for an agent, teal for a team: `--ds-background-accent-blue-subtler` with `--ds-text-accent-blue`, and the same pair for the others. Its corner is the tag's less the border and the 1 around it. |
+| Avatar | Blue, purple or teal: `--ds-background-accent-blue-subtler` with `--ds-text-accent-blue`, and the same pair for the other two. Its corner is the tag's less the border and the 1 around it. |
 | Padding with an avatar | 1 before it; `--tag-pad-x-end` after the words, or `--pad-x-sm` on a round tag. |
 
 ## Content guidelines
@@ -226,9 +226,8 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 |------|------|---------|-------------|
 | `text` | string | — | The label (alternative to children). |
 | `children` | node | — | The label (takes precedence over `text`). |
-| `color` | enum | — | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, a person's comes from who they are, an agent's is purple and a team's is teal. |
-| `colorFrom` | string | — | Person tags only: who the color is worked out from, when the label is not enough: a stable id, else their full name. Give the same one to their `Avatar`. Defaults to the label. |
-| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round, in a color of their own), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. |
+| `color` | enum | — | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team. |
+| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. |
 | `avatar` | string or node | — | The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to one letter, or to an agent's robot. Decorative. |
 | `trailingMetric` | number or string | — | Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere. |
 | `elemBefore` | node | — | The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. |

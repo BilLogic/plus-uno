@@ -21,7 +21,7 @@ import { TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../reflections/ReflectionsPage.jsx';
 import FeedbackItem from './FeedbackItem.jsx';
 import FeedbackStreak from './FeedbackStreak.jsx';
-import { FEEDBACK_BY_PERIOD, FEEDBACK_PAGE, FEEDBACK_PERIODS, SUPERVISOR, SUPERVISOR_ID } from './fixtures.js';
+import { FEEDBACK_BY_PERIOD, FEEDBACK_PAGE, FEEDBACK_PERIODS, SUPERVISOR } from './fixtures.js';
 
 export { FeedbackItem, FeedbackStreak };
 
@@ -202,7 +202,7 @@ export const FeedbackPageBody = ({
     const drawn = FEEDBACK_PAGE[state];
     const [period, setPeriod] = useState(drawn.period);
     const data = period === drawn.period ? drawn : FEEDBACK_BY_PERIOD[period];
-    const itemProps = { supervisor: SUPERVISOR, supervisorId: SUPERVISOR_ID, tutorName: TUTOR.name, onRate, onReply, onLearnMore };
+    const itemProps = { supervisor: SUPERVISOR, tutorName: TUTOR.name, onRate, onReply, onLearnMore };
 
     const pickPeriod = (next) => {
         setPeriod(next);

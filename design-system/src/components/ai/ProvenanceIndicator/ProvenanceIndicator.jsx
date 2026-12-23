@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { AVATAR_TYPE_LOOKS } from '../../../lib/avatarTypes';
 import AiIcon from '../AiIcon';
 import StatusTag from '../../tags/StatusTag';
 import Tag from '../../tags/Tag';
@@ -52,11 +51,8 @@ const ProvenanceIndicator = ({ source = 'ai', decision = 'none', name, className
     let tag;
     if (kind === 'ai') {
         tag = <Tag elemBefore={<AiIcon name="generate" size={12} />}>{label}</Tag>;
-    } else if (kind === 'supervisor') {
-        // "Supervisor" is a role, so with nobody named the tag has the color of nobody in particular.
-        tag = <Tag type="person" color={named ? undefined : AVATAR_TYPE_LOOKS.person.color}>{label}</Tag>;
     } else {
-        tag = <Tag type="team">{label}</Tag>;
+        tag = <Tag type={kind === 'supervisor' ? 'person' : 'team'}>{label}</Tag>;
     }
 
     return (

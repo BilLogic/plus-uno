@@ -89,7 +89,7 @@ const studentRow = (student, { onOpenStudent, onStudentActions }) => {
                 key: student.name,
                 content: (
                     <span style={inline}>
-                        <Avatar initials={student.initials} colorFrom={student.name} size={24} />
+                        <Avatar initials={student.initials} size={24} />
                         <Button appearance="link" text={student.name} onClick={(event) => { event.stopPropagation(); open(); }} />
                     </span>
                 ),
