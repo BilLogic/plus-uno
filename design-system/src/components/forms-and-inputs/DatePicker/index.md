@@ -201,7 +201,7 @@ Events: `onValueChange`, `onFocus`, `onBlur`.
 
 ## Tokens touched
 
-`--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--field-width-sm` · `--inline-md` · `--pad-x-sm`
+`--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--field-width-sm` · `--inline-md` · `--pad-x-sm`
 
 From `design-system/src/components/forms-and-inputs/DatePicker/DatePicker.scss`. Override these through the token layer, never with a literal.
 

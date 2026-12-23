@@ -1,14 +1,25 @@
+@use '../../../styles/end-fade' as *;
+
 /**
  * ChoiceGrid Component Styles
  * The table around the real Checkbox and Radio. Figma: Choice Grid (13541:9229).
  */
 
 .plus-choice-grid-wrapper {
+    // While more columns lie past the end, the end fades out over this width,
+    // and a choice reached with the keyboard stops clear of it.
+    --_choice-grid-edge-fade: var(--inline-3xl);
+
     display: block;
     width: 100%;
     // Columns that cannot fit scroll inside the grid's own well, as a table
     // does, so the page never scrolls sideways.
     overflow-x: auto;
+    scroll-padding-inline-end: var(--_choice-grid-edge-fade);
+
+    &[data-overflow-end] {
+        @include end-fade(var(--_choice-grid-edge-fade));
+    }
 
     // `size`: option-label font and the control width that goes with it.
     // Unset keeps the default rendering (the control's own size, body-default text).
@@ -80,6 +91,18 @@
     background-color: var(--ds-surface-sunken);
     // A long label takes more lines; the grid keeps to its well.
     overflow-wrap: anywhere;
+}
+
+// A long label keeps the minimum a Table's first column has, padding included;
+// a shorter one keeps its own width, so columns that fit do not scroll. It sits
+// inside the cell because `calc-size` has no effect on a table cell. A browser
+// without `calc-size` gives every label the minimum.
+.plus-choice-grid-row-text {
+    --_choice-grid-row-text-min: calc(var(--table-fill-cell-min-width) - 2 * var(--pad-x-md));
+
+    display: block;
+    min-width: var(--_choice-grid-row-text-min);
+    min-width: #{'calc-size(max-content, min(size, var(--_choice-grid-row-text-min)))'};
 }
 
 // Grid cells

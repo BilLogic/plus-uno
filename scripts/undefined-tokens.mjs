@@ -37,8 +37,11 @@
  */
 import { documents } from './lib/corpus.mjs';
 import { LIBRARY_ROOT } from './lib/ds-facts.mjs';
+import { blankComments as stripComments } from './lib/jsx-scan.mjs';
 
 import { TOKEN_NAME, varReferencePattern } from '../design-system/src/lib/tokens.mjs';
+
+export { stripComments };
 
 /** The extensions a token name can be written in. */
 const SEARCHED = ['.scss', '.css', '.jsx', '.tsx', '.mdx', '.html'];
@@ -83,25 +86,6 @@ export function definitions(files) {
     for (const m of stripComments(text).matchAll(DEFINITION())) defined.add(m[1]);
   }
   return defined;
-}
-
-/**
- * Comments removed, positions preserved.
- *
- * `SessionManagementSnackbar.scss` carries `// 6px based on Figma
- * var(--modal/radius-md)`, and read literally that is a `var(--modal)` on a
- * token named `--modal` — a finding about a sentence. Replacing each comment
- * with the same number of spaces keeps every line number and offset intact, so
- * the report still points at the right line.
- *
- * `//` is only treated as a comment at a line start or after whitespace, which
- * is what keeps `https://` inside a string from swallowing the rest of its line.
- */
-export function stripComments(text) {
-  const blank = (m) => m.replace(/[^\n]/g, ' ');
-  return text
-    .replace(/\/\*[\s\S]*?\*\//g, blank)
-    .replace(/(^|\s)\/\/[^\n]*/g, (m, lead) => lead + blank(m.slice(lead.length)));
 }
 
 const STRING_TOKEN = () => new RegExp(`(['"])(${TOKEN_NAME})\\1`, 'g');

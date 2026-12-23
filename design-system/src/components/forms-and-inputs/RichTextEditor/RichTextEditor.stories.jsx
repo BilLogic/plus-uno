@@ -229,6 +229,15 @@ export const ReadOnly = {
         await expect(getComputedStyle(area).color).toBe(tokenColor(canvasElement, '--ds-text'));
         // The box takes the read-only fill; the writing area is clear on it.
         await expect(getComputedStyle(area.closest('.plus-rich-text-editor-box')).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-neutral'));
+        // The toolbar's buttons are disabled controls: they take the disabled colors, and nothing fades.
+        const toolbar = canvasElement.querySelector('.plus-rich-text-editor-toolbar');
+        await expect(getComputedStyle(toolbar).opacity, 'the toolbar does not fade').toBe('1');
+        await inEveryColorModeOf(canvasElement, async (mode, token) => {
+            for (const button of within(toolbar).getAllByRole('button')) {
+                await expect(button).toBeDisabled();
+                for (const icon of button.querySelectorAll('i')) await expect(getComputedStyle(icon).color, `${mode}: ${button.getAttribute('aria-label')}`).toBe(token('--ds-icon-disabled'));
+            }
+        });
     },
 };
 

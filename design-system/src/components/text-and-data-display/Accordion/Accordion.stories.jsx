@@ -1,11 +1,12 @@
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React from 'react';
-import { Avatar, Button } from '@/components';
+import { Avatar, Button, Icon } from '@/components';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Accordion from './Accordion';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { probe, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 
 export default {
@@ -397,16 +398,54 @@ export const ExpandedGrouped = {
     },
 };
 
-/** Disabled: dimmed to the disabled opacity, marked aria-disabled, never opens. */
+/** Disabled: the header takes the disabled colors, is marked aria-disabled and never opens. */
 export const Disabled = {
     render: () => <Sections disabled />,
     play: async ({ canvasElement }) => {
         const el = trigger(canvasElement);
         await expect(el).toHaveAttribute('aria-disabled', 'true');
         const item = el.closest('.plus-accordion-item');
-        await expect(getComputedStyle(item).opacity).toBe(probe(canvasElement, 'opacity', 'var(--ds-opacity-disabled)'));
+        await expect(getComputedStyle(item).opacity, 'a change of color, not a fade').toBe('1');
+        await inEveryColorModeOf(canvasElement, async (mode, token) => {
+            await expect(getComputedStyle(el.querySelector('.plus-accordion-title')).color, `${mode}: title`).toBe(token('--ds-text-disabled'));
+            await expect(getComputedStyle(el.querySelector('.plus-accordion-chevron')).color, `${mode}: chevron`).toBe(token('--ds-icon-disabled'));
+        });
         await userEvent.click(el, { pointerEventsCheck: 0 });
         await expect(el).toHaveAttribute('aria-expanded', 'false');
+    },
+};
+
+/** Disabled while open: the header steps down, and the body stays readable, because it is content and not a control. */
+export const DisabledOpen = {
+    render: () => (
+        <div style={{ maxWidth: '520px' /* demo frame */ }}>
+            {[['separated', 'Session notes'], ['grouped', 'Parent summary']].map(([appearance, header]) => (
+                <Accordion key={appearance} appearance={appearance} defaultValue="0" style={{ marginBottom: 'var(--stack-lg)' }}>
+                    <Accordion.Item value="0" header={header} summary="Submitted" elemBefore={<Icon name="lock" size={16} />} disabled>
+                        <p>Notes from the last session.</p>
+                    </Accordion.Item>
+                    <Accordion.Item value="1" header="Goals">
+                        <p>Goals for the next session.</p>
+                    </Accordion.Item>
+                </Accordion>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const items = canvasElement.querySelectorAll('.plus-accordion-item--disabled');
+        await expect(items).toHaveLength(2);
+        await inEveryColorModeOf(canvasElement, async (mode, token) => {
+            for (const item of items) {
+                const color = (selector) => getComputedStyle(item.querySelector(selector)).color;
+                await expect(getComputedStyle(item).opacity, `${mode}: no fade`).toBe('1');
+                await expect(color('.plus-accordion-title'), `${mode}: title`).toBe(token('--ds-text-disabled'));
+                await expect(color('.plus-accordion-summary'), `${mode}: summary`).toBe(token('--ds-text-disabled'));
+                await expect(color('.plus-accordion-elem i'), `${mode}: leading icon`).toBe(token('--ds-icon-disabled'));
+                await expect(color('.plus-accordion-chevron'), `${mode}: chevron`).toBe(token('--ds-icon-disabled'));
+                await expect(color('.plus-accordion-body'), `${mode}: the body stays readable`).toBe(token('--ds-text-subtle'));
+            }
+            await expect(getComputedStyle(items[1].querySelector('.plus-accordion-trigger')).backgroundColor, `${mode}: the grouped header's fill`).toBe(token('--ds-background-disabled'));
+        });
     },
 };
 

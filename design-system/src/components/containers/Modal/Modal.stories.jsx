@@ -8,7 +8,7 @@ import Modal, { MODAL_HEIGHTS, MODAL_WIDTHS, MODAL_WIDTH_PX } from './Modal';
 import { askPerson, Button, ButtonItem, ColorPicker, DatePicker, DropdownMenu, FlagGroup, FooterActions, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Popup, Select, TextField, Tooltip, useFlagQueue } from '@/components';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
-import { probe, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { probe, px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { fitsCanvas, leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
@@ -286,7 +286,10 @@ export const BodyMinHeight = {
     play: async ({ canvasElement }) => {
         await settleAnimations(canvasElement);
         const body = canvasElement.querySelector('.plus-dialog-body');
-        await expect(getComputedStyle(body).minHeight, 'Modal/body-min-height').toBe('80px');
+        const { paddingTop, paddingBottom } = getComputedStyle(body);
+        await expect(body.clientHeight - px(paddingTop) - px(paddingBottom), 'the room for the focus ring adds to Modal/body-min-height').toBe(tokenLength(body, '--modal-body-min-height'));
+        await expect(tokenLength(body, '--modal-body-min-height')).toBe(80);
+        await expect(body.scrollHeight, 'a short body does not scroll').toBe(body.clientHeight);
     },
 };
 

@@ -15,10 +15,24 @@
  * `blankComments` first: it keeps every offset, so positions stay true.
  */
 
-import { stripComments } from '../undefined-tokens.mjs';
-
-/** Comments replaced by spaces, every offset and line kept. */
-export const blankComments = stripComments;
+/**
+ * Comments removed, positions preserved.
+ *
+ * `SessionManagementSnackbar.scss` carries `// 6px based on Figma
+ * var(--modal/radius-md)`, and read literally that is a `var(--modal)` on a
+ * token named `--modal` — a finding about a sentence. Replacing each comment
+ * with the same number of spaces keeps every line number and offset intact, so
+ * the report still points at the right line.
+ *
+ * `//` is only treated as a comment at a line start or after whitespace, which
+ * is what keeps `https://` inside a string from swallowing the rest of its line.
+ */
+export function blankComments(text) {
+  const blank = (m) => m.replace(/[^\n]/g, ' ');
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, blank)
+    .replace(/(^|\s)\/\/[^\n]*/g, (m, lead) => lead + blank(m.slice(lead.length)));
+}
 
 /** 1-based line and column of an offset. */
 export function positionAt(text, index) {
@@ -142,7 +156,7 @@ export function literalOf(inner) {
 
 /**
  * Every JSX opening tag, lowercase and capitalized.
- * @returns {{name: string, index: number, spread: boolean,
+ * @returns {{name: string, index: number, spread: boolean, spreads: {index: number, value: string}[],
  *   attributes: {name: string, index: number, value: {kind: 'string'|'number'|'expression'|'bare', text?: string}}[]}[]}
  */
 export function jsxElementsOf(text) {
@@ -157,7 +171,7 @@ export function jsxElementsOf(text) {
 }
 
 function tagAt(text, index, name) {
-  const el = { name, index, end: index, selfClosing: false, spread: false, attributes: [] };
+  const el = { name, index, end: index, selfClosing: false, spread: false, spreads: [], attributes: [] };
   let i = index + 1 + name.length;
   for (;;) {
     while (/\s/.test(text[i] ?? '')) i += 1;
@@ -171,6 +185,7 @@ function tagAt(text, index, name) {
       const end = closeOf(text, i);
       if (end === -1) return null;
       el.spread = true;
+      el.spreads.push({ index: i, value: text.slice(i + 1, end - 1).trim().slice(3).trim() });
       i = end;
       continue;
     }

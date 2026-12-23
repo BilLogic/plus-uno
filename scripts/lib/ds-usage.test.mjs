@@ -150,6 +150,38 @@ test('ds/no-unknown-prop: a spread or an unparsed component is not judged; an ex
   assert.deepEqual(rulesOf('p/App.jsx', DS + '<Logo anything="x" /><Button appearance={tone} />'), []);
 });
 
+test('ds/no-unknown-prop: a prop a component passes on, and says it takes, is known; one it leaves out or no component has is not', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const real = contextFrom({ components: facts.manifests.components, tokens: facts.manifests.tokens, exported: facts.importable });
+  const messages = (jsx) => {
+    const name = jsx.match(/^<(\w+)/)[1];
+    return escapesIn({ path: 'p/App.jsx', text: `import { ${name} } from '@/components';\n${jsx}` }, real)
+      .filter((f) => f.rule === 'ds/no-unknown-prop').map((f) => f.message);
+  };
+  assert.deepEqual(messages('<AiChat sidebar={nav} header={top} width="reading" respond={ask} />'), []);
+  assert.deepEqual(messages('<Table title="Tutors" detail={panel} detailOpen={open} />'), []);
+  assert.deepEqual(messages('<CompetencyTag subject="advocacy" isSelected maxWidth={200} />'), []);
+
+  assert.deepEqual(messages('<AiChat sidebr={nav} />'), ['`AiChat` has no prop `sidebr`']);
+  assert.deepEqual(messages('<AiChat width="huge" />'), ['`AiChat.width` does not accept "huge"'], "a passed prop keeps its owner's values");
+  // CompetencyTag sets the color itself, after the spread, so a caller's never arrives.
+  assert.deepEqual(messages('<CompetencyTag subject="advocacy" color="blue" />'), ['`CompetencyTag` has no prop `color`']);
+  // These spread what is left onto another component too, and their docs say the prop is not theirs.
+  assert.deepEqual(messages('<CloseButton disabled />'), ['`CloseButton` has no prop `disabled`']);
+  assert.deepEqual(messages('<LinkButton href="/" isLoading />'), ['`LinkButton` has no prop `isLoading`']);
+  assert.deepEqual(messages('<TimePicker label="Start" />'), ['`TimePicker` has no prop `label`']);
+});
+
+test('ds/no-unknown-prop: every prop in every record passes, with each value it lists', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const real = contextFrom({ components: facts.manifests.components, tokens: facts.manifests.tokens, exported: facts.importable });
+  for (const { name, props } of facts.manifests.components.components) {
+    const uses = (props ?? []).flatMap((p) => [`${p.name}={x}`, ...(p.values ?? []).map((v) => `${p.name}="${v}"`)]);
+    const text = `import { ${name} } from '@/components';\n${uses.map((use) => `<${name} ${use} />`).join('\n')}`;
+    assert.deepEqual(escapesIn({ path: 'p/App.jsx', text }, real).filter((f) => f.rule === 'ds/no-unknown-prop').map((f) => f.message), []);
+  }
+});
+
 test('ds/no-raw-literal: JSX style values, SCSS and CSS declarations', () => {
   assert.deepEqual(rulesOf('p/App.jsx', "<div style={{ padding: 'var(--space-200)', margin: 0, lineHeight: 1.4, color: tone }} />"), []);
   assert.deepEqual(
@@ -429,6 +461,10 @@ test('forwardedProps: reads the container source, so a prop it destructures, or 
     assert.deepEqual(forwardedProps(noSpread, owner, dir), []);
     const elsewhere = container("const T = ({ kind, children, ...rest }) => <Section><div {...rest}>{children}</div></Section>;\n");
     assert.deepEqual(forwardedProps(elsewhere, owner, dir), []);
+    const arrowFirst = container("const T = ({ kind, children, ...rest }) => (\n  <Section onOpen={(next) => go(next)} {...rest}>{children}</Section>\n);\n");
+    assert.deepEqual(forwardedProps(arrowFirst, owner, dir), ['title', 'search', 'filters'], 'an arrow function before the spread does not end the tag');
+    const setsAfter = container("const T = ({ kind, children, ...rest }) => <Section filters={mine} {...rest} title=\"Fixed\">{children}</Section>;\n");
+    assert.deepEqual(forwardedProps(setsAfter, owner, dir), ['search', 'filters'], 'a prop written after the spread wins over the caller');
     assert.deepEqual(forwardedProps({ name: 'T', source: 'missing.jsx' }, owner, dir), []);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
