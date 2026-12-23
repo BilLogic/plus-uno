@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Popover, PopoverContent } from '@ui-sdk/react/popover';
+import { Popover, PopoverContent, PopoverTitle } from '@ui-sdk/react/popover';
 import { useLayer } from '@/lib/overlay';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen, useOverlayPresence } from '@/lib/overlayMotion';
@@ -80,6 +80,11 @@ const revealInside = (surface, node) => {
  *   selected by it or focus on another control stays as it is.
  *
  * Without `controlRef` the popup never moves focus.
+ *
+ * `agentName` is what an agent lists the popup by. Do not pass the field's own
+ * name: the field and the popup both take `setOpen`, so an agent asking for the
+ * field by name would match both. It is the `aria-label` of a hidden title, so
+ * a caller that passes no `role` adds nothing for a screen reader to hear.
  */
 export default function AnchoredListboxSurface({
     open,
@@ -91,6 +96,7 @@ export default function AnchoredListboxSurface({
     surfaceRef,
     preserveFieldFocus = false,
     hugContent = false,
+    agentName,
     className = '',
     style,
     children,
@@ -164,6 +170,7 @@ export default function AnchoredListboxSurface({
             {...{ open: layer.open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style }}
             {...props}
         >
+            {agentName && <PopoverTitle hidden aria-label={agentName} />}
             {children}
         </AnchoredPopover>
     );

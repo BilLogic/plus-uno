@@ -135,7 +135,7 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 | State | What changes |
 | --- | --- |
 | Rest | `sunken` (default): `--ds-surface-sunken`, flat. `default`: `--ds-surface` with a 1px `--ds-border`, flat. `raised`: `--ds-surface-raised` with `--ds-shadow-raised`. Every surface keeps a 1px border (transparent on sunken and raised) for forced colors. |
-| Hovered | A clickable card only: `sunken` and `default` lift in place to `--ds-surface-raised` with `--ds-shadow-raised`; `raised` lifts to `--ds-surface-raised-hovered` with `--ds-shadow-overlay`. A card with no `onClick` does not change. |
+| Hovered | A clickable card only: `sunken` and `default` lift in place to `--ds-surface-raised` with `--ds-shadow-raised`; `raised` lifts to `--ds-surface-raised-hovered` with `--ds-shadow-overlay`. A card with no `onClick` does not change, except the Card around a Section's detail, which lifts from its row. |
 | Pressed | A clickable card only: settles to `--ds-surface-raised-pressed` with `--ds-shadow-raised`. |
 | Focused | A card made clickable as a whole draws the focus ring when the keyboard reaches it; a pointer click does not. `role="button"` with `onClick` makes it one. |
 | Disabled | A card is never disabled. Disable the controls inside it. |

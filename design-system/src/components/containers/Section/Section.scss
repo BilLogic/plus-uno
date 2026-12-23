@@ -1,3 +1,4 @@
+@use '../../../styles/card-lift' as *;
 @use '../../../styles/state' as *;
 @use '../../../styles/reduced-motion' as *;
 
@@ -276,13 +277,17 @@
     letter-spacing: var(--body-default-tracking);
     text-align: left;
     cursor: pointer;
-    transition: color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
 
-    @include plus-state((
-        hovered: (color: var(--ds-text-subtle)),
-        pressed: (color: var(--ds-text-subtle)),
-    ));
+    @include plus-state();
 }
+
+// Pointing at the row lifts its Card, as a clickable Card lifts. Only its own
+// row: a detail nested inside it, or anything else in the open detail, does not.
+$-detail-row: '> .plus-container-card-inner > .plus-container-card-content > .plus-container-card-body > .plus-container-section-detail-trigger';
+@include card-lift(
+    $hovered-selector: '.plus-container-section-detail:has(#{$-detail-row}:hover)',
+    $pressed-selector: '.plus-container-section-detail:has(#{$-detail-row}:active)'
+);
 
 .plus-container-section-detail-heading {
     display: flex;
