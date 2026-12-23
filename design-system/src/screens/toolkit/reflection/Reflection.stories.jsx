@@ -1,6 +1,7 @@
 import React from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
+import { expectRingDrawn } from "@/storybook-docs/lib/button-states.js";
 import { isCut } from "@/storybook-docs/lib/cut-text.js";
 import { withTestViewport } from "@/storybook-docs/lib/test-viewport.js";
 import { pickOption } from "@/flows/toolkit/choices.play.js";
@@ -959,6 +960,12 @@ export const WrapUpFormFeedbackUnansweredOnSubmit = {
         await expect(await group(canvas, 'On a scale from 1–5, how intuitive did you find the reflection form?')).toHaveTextContent('Choose one');
         await expect(canvas.queryByText(/^Fix \d+ things? to continue$/), 'no summary for a gap marked in place only').toBeNull();
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
+        // Submit moves focus to the card, and the ring turns with its corner.
+        const section = canvas.getByTestId('form-feedback-section');
+        await waitFor(() => expect(section).toHaveFocus());
+        section.focus({ focusVisible: true });
+        await expectRingDrawn(canvasElement, section, 'the form feedback card');
+        await expect(getComputedStyle(section).borderTopLeftRadius).toBe(getComputedStyle(section.querySelector('.plus-container-card')).borderTopLeftRadius);
     },
 };
 

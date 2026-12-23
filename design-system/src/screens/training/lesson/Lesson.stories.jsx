@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expectRingDrawn } from '@/storybook-docs/lib/button-states.js';
 
 import LessonView from '@/flows/training/lessons/LessonView.jsx';
 import {
@@ -722,6 +723,11 @@ export const TestFeedbackTransition = {
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
         const body = within(canvasElement.ownerDocument.body);
         await expect(body.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
+
+        // The heading focus moves to when feedback arrives shows the ring, as any heading does.
+        const heading = within(canvas.getByRole('article', { name: 'AI feedback' })).getByText('AI feedback').closest('[tabindex]');
+        heading.focus({ focusVisible: true });
+        await expectRingDrawn(canvasElement, heading, 'the feedback heading');
     },
 };
 
