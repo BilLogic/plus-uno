@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import React, { useState } from 'react';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, getConfig, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -1431,7 +1431,8 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
         for (const { ref, component, label, actions = [] } of agent.snapshot().filter((each) => !isTable(each))) {
             for (const action of actions) {
                 for (const args of [[false], [true], ['popup'], ['panel'], ['Review 4 changes']]) {
-                    await act(async () => { await agent.act({ steps: [{ ref, action, args }] }); });
+                    // Outside `act`, which holds every render until the step ends, so nothing the agent opens would open in time.
+                    await getConfig().asyncWrapper(() => agent.act({ steps: [{ ref, action, args }] }));
                     tried.push(`${component}.${action}`);
                     expect(chat(), `${component} "${label}" ${action}(${JSON.stringify(args)}) moved the chat`).not.toBeNull();
                     expect(isDrawn()).toBe(false);
