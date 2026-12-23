@@ -719,6 +719,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       required: prop?.required ?? null,
       description: prop?.description ?? null,
       deprecated: prop?.deprecated ?? null,
+      ...(prop?.from ? { from: prop.from } : {}),
       replacement: [],
       why: null,
     };
