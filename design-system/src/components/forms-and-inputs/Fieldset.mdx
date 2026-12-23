@@ -134,7 +134,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 <tbody>
 <tr><td>Required</td><td><code>required</code> adds a visually hidden <code>"(required)"</code> to the legend's accessible name when no visible <code>labelMarker="required"</code> is shown; pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
 <tr><td>Invalid</td><td>The error shows in <code>--ds-text-danger</code>, announced with <code>role="alert"</code> and linked with <code>aria-describedby</code>.</td></tr>
-<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables every field inside, and the legend takes <code>--ds-text-disabled</code>. It does the same when every field inside is disabled one by one, whatever the field; one that is still on keeps it <code>--ds-text</code>.</td></tr>
+<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables every field inside, and the legend takes <code>--ds-text-disabled</code>. It does the same when every field inside is disabled one by one; one that is still on keeps it <code>--ds-text</code>. A button is not a field, so a disabled button, or a filter button such as a Date picker with a <code>label</code>, never turns the legend pale by itself.</td></tr>
 </tbody>
 </DocsTable>
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { expect } from 'storybook/test';
 
-import { Button, Checkbox, CheckboxGroup, DateTimePicker, Fieldset, FileUpload, RadioGroup, Range, Rating, RichTextEditor, SettingRow, Switch, TextField } from '@/components';
+import { Button, Checkbox, CheckboxGroup, DateTimePicker, Fieldset, FileItem, FileUpload, RadioGroup, Range, Rating, RichTextEditor, SettingRow, Switch, TextField } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 
 /**
@@ -111,6 +111,7 @@ const ALL_OFF = [
     ['Fieldset, a switch off', <Fieldset legend="Question"><Switch label="Remind me" disabled /></Fieldset>],
     ['Fieldset, a rating off', <Fieldset legend="Question"><Rating label="Score" disabled /></Fieldset>],
     ['Fieldset, a file upload off', <Fieldset legend="Question"><FileUpload label="Recording" disabled /></Fieldset>],
+    ['Fieldset, a field with an info button off', <Fieldset legend="Question"><TextField label="Site" info="Where the session happens." disabled /></Fieldset>],
     ['Fieldset, a text editor off', <Fieldset legend="Question"><RichTextEditor label="Notes" disabled /></Fieldset>],
 ];
 const SOME_ON = [
@@ -121,6 +122,7 @@ const SOME_ON = [
     ['Fieldset, a switch on', <Fieldset legend="Question"><Checkbox label="Yes" disabled /><Switch label="Remind me" /></Fieldset>],
     ['Fieldset, a rating on', <Fieldset legend="Question"><Checkbox label="Yes" disabled /><Rating label="Score" /></Fieldset>],
     ['Fieldset, a file upload on', <Fieldset legend="Question"><Switch label="Remind me" disabled /><FileUpload label="Recording" /></Fieldset>],
+    ['Fieldset, a field with an info button on', <Fieldset legend="Question"><Switch label="Remind me" disabled /><TextField label="Site" info="Where the session happens." /></Fieldset>],
     ['Fieldset, a text editor on', <Fieldset legend="Question"><Rating label="Score" disabled /><RichTextEditor label="Notes" /></Fieldset>],
     ['Fieldset, a text editor to read', <Fieldset legend="Question"><FileUpload label="Recording" disabled /><RichTextEditor label="Notes" readOnly defaultValue="<p>Fractions.</p>" /></Fieldset>],
     ['Fieldset, only a text editor to read', <Fieldset legend="Question"><RichTextEditor label="Notes" readOnly defaultValue="<p>Fractions.</p>" /></Fieldset>],
@@ -146,6 +148,37 @@ export const DisabledGroups = {
             ['Radio group, disabled: marker', canvasElement.querySelector('.plus-field-marker')],
             ...['Never', 'Always'].map((end) => [`Radio scale, disabled: ${end}`, inCell(canvasElement, 'Radio scale, disabled', end)]),
         ], '--ds-text-disabled');
+    },
+};
+
+const upload = (state) => (
+    <FileUpload label="Recording" description="A .mp4 file." {...state}>
+        <FileItem name="zoom_0.mp4" status="done" fileType="video" meta="48.2 MB" onRemove={() => {}} />
+    </FileUpload>
+);
+
+/** What each element of `root` looks like, as `[what it is, its colors and pointer]`. */
+const lookOf = (root) => [...root.querySelectorAll('*')].map((el) => {
+    const { color, backgroundColor, borderTopColor, boxShadow, cursor } = getComputedStyle(el);
+    return [`${el.tagName} ${el.textContent.trim()}`, { color, backgroundColor, borderTopColor, boxShadow, cursor }];
+});
+
+/** A File upload in a disabled Fieldset looks as one that is disabled itself: its label, box, buttons and rows. */
+export const DisabledUploadInAGroup = {
+    render: () => (
+        <Cells cells={[
+            ['Its own', upload({ disabled: true })],
+            ['The group around it', <Fieldset aria-label="Session" disabled>{upload()}</Fieldset>],
+        ]}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        const [own, inGroup] = ['Its own', 'The group around it']
+            .map((name) => canvasElement.querySelector(`[data-cell="${name}"] .plus-file-upload-wrapper`));
+        await inEveryColorModeOf(canvasElement, async (mode, token) => {
+            await expect(getComputedStyle(inGroup.querySelector('.plus-file-upload-container')).backgroundColor, `${mode}: the box`).toBe(token('--ds-background-disabled'));
+            await expect(lookOf(inGroup), `${mode}: every part`).toEqual(lookOf(own));
+        });
     },
 };
 

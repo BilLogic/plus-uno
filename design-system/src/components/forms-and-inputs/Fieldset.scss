@@ -16,10 +16,11 @@
 
     // Pale only when nothing in the group can be answered: the group is off, or
     // it holds a field that is off and no control that is on. A button that is
-    // off is no field, so it never turns the question pale by itself. A star and
+    // off is no field, so it never turns the question pale by itself, and an info
+    // button answers nothing, so it never keeps it dark. A star and
     // the writing area of a text editor say they are off with `aria-disabled`.
     &:disabled,
-    &:has(:is(input, select, textarea):disabled, [role='textbox'][aria-disabled='true']):not(:has(:enabled:not(fieldset, [aria-disabled='true']), [role='textbox']:not([aria-disabled='true']))) {
+    &:has(:is(input, select, textarea):disabled, [role='textbox'][aria-disabled='true']):not(:has(:enabled:not(fieldset, .plus-field-info, [aria-disabled='true']), [role='textbox']:not([aria-disabled='true']))) {
         --_fieldset-text: var(--ds-text-disabled);
 
         > .plus-fieldset-legend .plus-field-marker {

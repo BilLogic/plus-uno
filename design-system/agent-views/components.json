@@ -16070,7 +16070,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction, disables the toolbar and dims the editor.",
           "deprecated": null

@@ -13832,10 +13832,10 @@
     border: 0;
     --_fieldset-text: var(--ds-text);
   }
-  .plus-fieldset:disabled, .plus-fieldset:has(:is(input, select, textarea):disabled, [role=textbox][aria-disabled=true]):not(:has(:enabled:not(fieldset, [aria-disabled=true]), [role=textbox]:not([aria-disabled=true]))) {
+  .plus-fieldset:disabled, .plus-fieldset:has(:is(input, select, textarea):disabled, [role=textbox][aria-disabled=true]):not(:has(:enabled:not(fieldset, .plus-field-info, [aria-disabled=true]), [role=textbox]:not([aria-disabled=true]))) {
     --_fieldset-text: var(--ds-text-disabled);
   }
-  .plus-fieldset:disabled > .plus-fieldset-legend .plus-field-marker, .plus-fieldset:has(:is(input, select, textarea):disabled, [role=textbox][aria-disabled=true]):not(:has(:enabled:not(fieldset, [aria-disabled=true]), [role=textbox]:not([aria-disabled=true]))) > .plus-fieldset-legend .plus-field-marker {
+  .plus-fieldset:disabled > .plus-fieldset-legend .plus-field-marker, .plus-fieldset:has(:is(input, select, textarea):disabled, [role=textbox][aria-disabled=true]):not(:has(:enabled:not(fieldset, .plus-field-info, [aria-disabled=true]), [role=textbox]:not([aria-disabled=true]))) > .plus-fieldset-legend .plus-field-marker {
     color: inherit;
   }
   .plus-fieldset-legend {

@@ -113,7 +113,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Invalid | `--ds-border-danger` edge and a `--ds-background-danger-subtler` ring; the message and its circle take `--ds-text-danger`, and the button sets `aria-invalid`. |
 | Valid | `--ds-border-success` edge and a `--ds-background-success-subtler` ring; the message and its check take `--ds-text-success`. |
 | Read-only | `--ds-background-neutral` fill, picker controls omitted, and child `FileItem` rows hide their end actions. |
-| Disabled | `--ds-background-disabled` and `--ds-border-disabled` on the drop zone and `--ds-text-disabled` on the label; picker controls and child `FileItem` rows are disabled. |
+| Disabled | `--ds-background-disabled` and `--ds-border-disabled` on the drop zone and `--ds-text-disabled` on the label; picker controls and child `FileItem` rows are disabled. A disabled `Fieldset` around it does the same. |
 
 ### Tokens
 
