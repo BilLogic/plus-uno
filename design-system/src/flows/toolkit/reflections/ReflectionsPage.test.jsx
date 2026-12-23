@@ -132,4 +132,9 @@ describe('ReflectionDueCard', () => {
         expect(screen.getByRole('heading', { name: "You're caught up" })).toBeInTheDocument();
         expect(container.querySelector('p')).toBeNull();
     });
+
+    it('names no reflection when none is owed, whatever it is passed', () => {
+        const { container } = render(<ReflectionDueCard owedCount={0} nextOwed={next} oldestOwed={{ date: 'Tue, Nov 3' }} onTime={{ written: 5, of: 9 }} />);
+        expect(container.querySelector('p')).toBeNull();
+    });
 });

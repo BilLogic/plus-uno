@@ -99,10 +99,16 @@ export const CaughtUp = {
     name: 'Caught up',
     args: {
         owedCount: 0,
+        nextOwed: null,
         oldestOwed: null,
         onTime: { written: 5, of: 9 },
     },
     render: (args) => <ReflectionDueCard {...args} />,
+    play: async ({ canvas, canvasElement }) => {
+        await expect(canvas.getByRole('heading', { name: "You're caught up" })).toBeInTheDocument();
+        await expect(canvasElement.querySelector('.plus-container-card-description'), 'no second line').toBeNull();
+        await expect(canvas.queryByRole('button')).toBeNull();
+    },
 };
 
 /** One owed: the oldest is the one the button opens, so it is named once. */

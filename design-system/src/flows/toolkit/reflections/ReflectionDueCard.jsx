@@ -61,7 +61,7 @@ OnTimeMeter.propTypes = {
 
 /**
  * What the card says under its title: the reflection its button opens and when
- * that is due, then the oldest one owed when it is another. Nothing once none is owed.
+ * that is due, then the oldest one owed when it is another.
  */
 const owedLine = (nextOwed, oldestOwed) => {
     if (!nextOwed) return undefined;
@@ -79,7 +79,7 @@ const ReflectionDueCard = ({ owedCount, nextOwed, oldestOwed, onTime, onWriteRef
         data-drill-row={BANNER}
         surface="raised"
         title={owedCount ? `${owedCount} reflection${owedCount === 1 ? '' : 's'} to write` : "You're caught up"}
-        description={owedLine(nextOwed, oldestOwed)}
+        description={owedCount ? owedLine(nextOwed, oldestOwed) : undefined}
         actions={(
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
                 <OnTimeMeter written={onTime.written} of={onTime.of} />
