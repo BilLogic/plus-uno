@@ -120,6 +120,32 @@ export const GroupSizeAndShape = () => (
     </AvatarGroup>
 );
 
+/** Avatars of one type, or of several, keep their type's shape and color. */
+export const GroupTypes = () => (
+    <div style={row}>
+        <AvatarGroup label="People and an agent" max={5}>
+            <Avatar name="Jane Park" />
+            <Avatar name="Jamal Reed" />
+            <Avatar type="agent" name="Study coach" />
+        </AvatarGroup>
+        <AvatarGroup label="Agents" max={3}>
+            {['Study coach', 'Grading bot', 'Notes bot', 'Quiz bot'].map((name) => <Avatar key={name} type="agent" name={name} />)}
+        </AvatarGroup>
+    </div>
+);
+
+GroupTypes.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const corner = (el) => px(getComputedStyle(el).borderTopLeftRadius);
+    const [jane, , coach] = within(canvas.getByRole('group', { name: 'People and an agent' })).getAllByRole('img');
+    await expect(corner(jane), 'a person stays round').toBeGreaterThanOrEqual(16);
+    await expect(corner(coach), 'an agent stays square').toBe(8);
+    await expect(getComputedStyle(coach).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-accent-purple-subtler'));
+
+    const agents = canvas.getByRole('group', { name: 'Agents' });
+    await expect(corner(within(agents).getByRole('button', { name: '+2, 2 more' })), 'the +2 of a row of agents is square too').toBe(8);
+};
+
 /** The group's size and shape win over each avatar's own. */
 GroupSizeAndShape.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
