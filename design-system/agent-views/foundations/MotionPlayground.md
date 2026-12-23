@@ -22,7 +22,7 @@ Pick a token and a mode to load its generated spring, then move stiffness and da
 
 ### The shake
 
-A blocked Save shakes once, at real speed.
+A loose spring kicked sideways, at real speed. It is here to feel only: no component shakes. A blocked submit marks the field and moves focus to it ([Errors](?path=/docs/patterns-states-errors--docs)).
 
 ### Dragged past a limit
 

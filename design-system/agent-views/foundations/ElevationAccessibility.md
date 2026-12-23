@@ -20,3 +20,5 @@ Forced colors drop background fills and shadows but keep borders. Every card car
 | Reduced transparency | Under `prefers-reduced-transparency`, every material falls back to solid `--ds-surface-overlay`. Shape, edge and shadow stay. |
 | Increased contrast | Under `prefers-contrast: more`, solid as above, and the edge becomes the 3:1 border. |
 | Forced colors | The fill is replaced by the system color; the 1px border stays and draws the edge. |
+
+## Related
