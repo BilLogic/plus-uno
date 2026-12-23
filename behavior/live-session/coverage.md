@@ -10,17 +10,17 @@ The numbers across the top are the ticket's ten ways to test: **1** keyboard and
 
 | Flow | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Get ready for a session | held | held | 17 | 3 | – | held | not tried | – | held | 17 |
-| Join my session on time (from Home, before the join window) | held | held | – | held | – | held | – | – | not tried | – |
-| Read what works for a student | held | held | held | 4 | – | held | held | held | names only | – |
-| Switch to another of today's sessions | held | 18 | 17 | not tried | 1 | held | – | – | held | – |
+| Get ready for a session | held | held | 17 | 3 | – | held | not tried: the bench can't check a step from outside | – | held | 17 |
+| Join my session on time (from Home, before the join window) | held | held | – | held | – | held | – | – | held | – |
+| Read what works for a student | held | held | held | 4 | – | held | held | held | held | – |
+| Switch to another of today's sessions | held | 18 | 17 | 3 | 1 | held | – | – | held | – |
 | Catch up goals for a student who missed last session | held | 11 | held | 3 | 1, 2 | 7 | held | – | held | – |
-| Run a goal check-in | held | 11 | held | 3 | 1, 2 | 7 | not tried | – | held | 3 |
-| Ask the lead tutor for help | held | 15 | held | held | – | not tried | – | – | held | – |
-| Add a student who joined unexpectedly | held | 19 | – | held | – | not tried | 19 | held (two at once) | held | – |
+| Run a goal check-in | held | 11 | held | 3 | 1, 2 | 7 | held | – | held | 3 |
+| Ask the lead tutor for help | held | 15 | held | held | – | held | – | – | held | – |
+| Add a student who joined unexpectedly | held | 19 | – | held | – | held | 19 | held (two at once) | held | – |
 | Fix a student's preferred name | 21 | 18, 20 | held | held | 1, 5, 10 | held | held | 20 | 22 | 21 |
 | Report a student in the wrong class | held | held | 7 | 3 | 1, 2, 10 | 7 | held | – | held | – |
-| Mark attendance and engagement | held | held | held | not tried | – | held | held | held | held | – |
+| Mark attendance and engagement | held | held | held | held | – | held | held | held | held | – |
 | Try again when my students did not load | held | 12 | – | held | 12 | – | held | – | held | – |
 | Wrap up the session and go to Reflect | held | held | – | 3 | – | held | – | – | held | – |
 | Take notes on a student | 13 | 16 | held | 4 | 2, 6, 9 | 2 | held | 14 | 8 | 2, 9 |
@@ -46,7 +46,7 @@ Behind these, **Text area and Text field** (6), **Modal** (4), **Flag** (22) and
 ## What held up
 
 - **Layers:** a menu, a list or a press outside closes one layer. A check-in's Escape leaves the check-in and keeps the pop-up. Nothing behind the pop-up took a press, Tab or a scroll.
-- **Sending twice:** a double press on Send, Finish, Request lead tutor and a walk-in's answer sent once.
+- **Sending twice:** a double press on Send, Finish, Request lead tutor and a walk-in's answer sent once, and one on an attendance choice marked once. A double press on an attendance tag opens its menu and shuts it, as menus do.
 - **Roster changes mid-action:** a student who leaves while their menu or pop-up is open doesn't break it, and a typed note is still sent.
 - **Failing in place:** with the pop-up left open, a failed note, name, report or check-in keeps what was typed, says so, and works on Try again.
 - **Agents:** attendance, requests, reports, names, check-ins and walk-in answers ask first. Two requests at once were asked one after the other. With nobody there, attendance was refused.

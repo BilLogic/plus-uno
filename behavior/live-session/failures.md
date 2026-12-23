@@ -77,6 +77,7 @@ None of the causes is in ui-sdk itself.
   - (c) Dismiss also dismisses the supervisor's other decision, unread.
   - (d) Back leaves the check-in and drops its answers.
   - (e) Start goal check-in skips the first question.
+  - Seen once, no script: a session picked twice in Switch session also presses the stage under the menu, so it can open on the wrong stage.
 - **How often:** 10 of 10, each, with 150 ms between presses. A separate pass at 80, 200 and 350 ms failed every time too.
 - **Cause:** each press swaps in a new button under the pointer at once, and nothing ignores the rest of the same double press. `session/GoalCheckInSection.jsx:237`, `session/SessionFlow.jsx:579`, `session/RosterChangesSection.jsx:372`, and the pop-up's footer in `session/StudentModal.jsx`. One guard for a step change could cover all five; ui-sdk has none for this.
 - **Scripts:** `F03`, `F03b`, `F03c`, `F03d`, `F03e`
