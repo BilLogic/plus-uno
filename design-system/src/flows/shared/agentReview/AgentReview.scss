@@ -58,7 +58,24 @@
 /* Solid where the Panel floats over the page on a small screen, so no value behind it reads as one in the list. */
 .plus-agent-review-panel { background: var(--ds-surface); }
 
-/* Three columns fit a small screen, so the table under review needs no sideways scroll to reach Keep and Undo. */
+/* The same ground as the bar over a table, while changes wait for a decision. */
+.plus-agent-review-panel--open .plus-panel-header { background: var(--ds-background-discovery-subtler); }
+
+/* As tall with one line as with two, so the list holds its place as the words beside it change. */
+.plus-agent-review-panel .plus-panel-header-title {
+    display: flex;
+    align-items: center;
+    min-height: 2lh;
+}
+
+/* The subtle color is too faint once the purple ground darkens under the pointer. */
+.plus-agent-review-bar .plus-btn--subtle,
+.plus-agent-review-panel--open .plus-panel-header .plus-btn--subtle {
+    &:hover,
+    &:active { color: var(--ds-text); }
+}
+
+/* Three columns fit a small screen. In a Frame the page is wider than that, so the review is in the list there. */
 .plus-agent-review-table--narrow { --content-min-width: 0px; }
 
 .plus-agent-review-list {

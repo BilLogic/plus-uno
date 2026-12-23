@@ -151,7 +151,7 @@ const ReviewResult = ({ review }) => (
             role="presentation"
             appearance={review.saved > 0 ? 'success' : 'secondary'}
             dismissible={review.view === 'table'}
-            onDismiss={review.close}
+            onDismiss={review.closeResult}
             actions={review.canUndo ? [{ text: 'Undo', onClick: review.undoSaved }] : undefined}
         >
             {review.result}
@@ -210,7 +210,8 @@ const ReviewGroup = ({ title, changes, first, review, hasValues = true, action }
  * The same review as a list beside the page, for changes that are not all rows
  * of one table on screen. Goes in the Frame's `panel` with `panelKind="ai"`,
  * open while `review.view` is `list`, with `panelTakesFocus={review.takesFocus}`
- * so it takes focus from nobody. Draws nothing when the table has the review.
+ * so it takes focus from nobody. The review goes there too when the table does
+ * not fit the screen. Draws nothing when the table has the review.
  */
 export const ReviewList = ({ review }) => {
     if (review.view !== 'list') return null;
@@ -221,7 +222,7 @@ export const ReviewList = ({ review }) => {
     const shown = changes.filter((change) => toCheck.includes(change) || settled.includes(change));
     const first = review.left[0];
     return (
-        <PanelContainer aria-label="Changes to review" className="plus-agent-review-panel" data-agent-keeps-open={review.heldBecause}>
+        <PanelContainer aria-label="Changes to review" className={clsx('plus-agent-review-panel', review.isReviewing && 'plus-agent-review-panel--open')} data-agent-keeps-open={review.heldBecause}>
             <PanelHeader
                 title={review.title}
                 actions={(

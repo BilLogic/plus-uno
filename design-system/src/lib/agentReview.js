@@ -160,7 +160,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     const settling = useRef(null);
     useEffect(() => {
         if (!goTo.current) return;
-        const { id, onlyIfLost } = goTo.current;
+        const { id, onlyIfLost, isPanelOpening } = goTo.current;
         goTo.current = null;
         clearTimeout(settling.current);
         const panel = panelRef.current;
@@ -169,7 +169,8 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         const isLost = () => isFocusNowhere() || document.activeElement === box();
         // The list has closed: to the chat it took the Panel from, or to the page.
         const find = () => (id === 'panel' && box() ? box() : nodes.current.get(id === 'panel' ? 'page' : id));
-        if (!onlyIfLost || isLost()) find()?.focus();
+        // One still sliding in would scroll the page sideways after it.
+        if (!onlyIfLost || isLost()) find()?.focus({ preventScroll: isPanelOpening });
         else settling.current = setTimeout(() => { if (isLost()) find()?.focus(); }, FOCUS_SETTLES);
     });
     const refFor = useCallback((id) => (node) => { if (node) nodes.current.set(id, node); else nodes.current.delete(id); }, []);
@@ -218,9 +219,9 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             }
             const at = next.changes.findIndex((change) => change.id === press?.from);
             const to = left.find((change) => next.changes.indexOf(change) > at) ?? left[0];
-            // A Panel that opens takes focus itself. Focus sent into one still sliding in would scroll the page sideways.
+            // A Panel that opens takes focus itself.
             const isPanelOpening = next.view === 'list' && was?.view !== 'list';
-            goTo.current = { id: to?.id ?? 'result', onlyIfLost: !press || isPanelOpening };
+            goTo.current = { id: to?.id ?? 'result', onlyIfLost: !press || isPanelOpening, isPanelOpening };
         }
     }, [assistant]);
 
@@ -366,6 +367,11 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             else finish();
         };
         const clear = () => { truth.current = null; draw(); };
+        const close = () => end({}, () => {
+            const changes = truth.current?.changes ?? [];
+            if (changes.some(isOpen) && count(changes, 'kept')) leave(() => true, { press: {} });
+            else clear();
+        });
 
         return {
             keep: (change) => keep(({ id }) => id === change.id, () => `Kept ${change.to} for ${change.name}.`, change.id),
@@ -373,11 +379,9 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             keepRoutine: () => keep((change) => !change.needsLook, (kept) => `Kept ${routineWords(kept)}.`),
             undoAll: () => leave(() => true, { press: {} }),
             /** Leaves the rest as it was. The result stays while there is something to undo, until it is closed too. */
-            close: () => end({}, () => {
-                const changes = truth.current?.changes ?? [];
-                if (changes.some(isOpen) && count(changes, 'kept')) leave(() => true, { press: {} });
-                else clear();
-            }),
+            close,
+            /** Closes a result whose message has gone. A plan that came as it went stays open. */
+            closeResult: () => { if (!truth.current?.changes.some(isOpen)) close(); },
             /** Nobody pressed anything for a while: an open review ends, and a finished one closes. */
             timeOut: () => {
                 const changes = truth.current?.changes ?? [];

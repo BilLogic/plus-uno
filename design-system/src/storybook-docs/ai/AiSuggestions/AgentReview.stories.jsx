@@ -253,7 +253,7 @@ const expectButtonsInView = async (count) => {
         const name = each.getAttribute('aria-label') ?? each.textContent;
         await expect(left, `${name} starts in view`).toBeGreaterThanOrEqual(0);
         await expect(right, `${name} ends in view`).toBeLessThanOrEqual(window.innerWidth);
-        await expect([...document.querySelectorAll('*')].filter((el) => el.scrollLeft !== 0), `${name} needs no sideways scroll`).toEqual([]);
+        await expect([...document.querySelectorAll('*')].filter((el) => el.scrollLeft !== 0).map((el) => el.className || el.tagName), `${name} needs no sideways scroll`).toEqual([]);
     }
 };
 const inTable = () => document.querySelector('[role="group"][aria-label="Students"] .plus-agent-review-name') !== null;
@@ -276,7 +276,16 @@ export const InAFramePhone = {
                 await waitFor(() => expectButtonsInView(ALL_BUTTONS));
                 await expect([inTable(), inList()]).toEqual([false, true]);
                 await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
-                await userEvent.click(page.getByRole('button', { name: 'Undo all' }));
+                // The header is as tall through the review and after it, and purple only during it.
+                const header = document.querySelector('.plus-agent-review-panel .plus-panel-header');
+                const look = () => [header.getBoundingClientRect().height, getComputedStyle(header).backgroundColor === 'rgba(0, 0, 0, 0)'];
+                const [height, isPlain] = look();
+                await expect(isPlain).toBe(false);
+                await userEvent.click(page.getByRole('button', { name: 'Undo Absent for Ben Okafor' }));
+                await waitFor(() => expect(page.getByRole('button', { name: 'Undo the other 7' })).toBeVisible());
+                await expect(look()).toEqual([height, false]);
+                await userEvent.click(page.getByRole('button', { name: 'Undo the other 7' }));
+                await waitFor(() => expect(look()).toEqual([height, true]));
                 await userEvent.click(await page.findByRole('button', { name: 'Close' }));
                 await waitFor(() => expect(inList()).toBe(false));
             });
@@ -292,6 +301,8 @@ export const InAFrameWide = {
         const page = within(canvasElement.ownerDocument.body);
         for (const width of [768, 1024, 1280]) {
             await withTestViewport(width, 900, async () => {
+                // The Frame lays itself out for the new width first.
+                await wait(300);
                 handOver.current(CHANGES);
                 await waitFor(() => expect(inTable()).toBe(true));
                 await expect(inList()).toBe(false);
@@ -356,8 +367,15 @@ export const FromFullScreenChatPhone = {
     name: 'One table, asked from the chat, on a phone',
     render: () => <FromTheChat />,
     play: async (context) => {
+        // Focus goes to the first name while the Panel slides in, and the page stays where it is.
+        let hasMoved = false;
+        const watch = () => { hasMoved ||= document.documentElement.scrollLeft !== 0; };
+        document.addEventListener('scroll', watch, true);
         await goToTheReview('Keep Absent for Ben Okafor', async () => {
             await expect([inTable(), inList()]).toEqual([false, true]);
+            await wait(800);
+            document.removeEventListener('scroll', watch, true);
+            await expect(hasMoved).toBe(false);
             await expectButtonsInView(ALL_BUTTONS);
         })(context);
     },

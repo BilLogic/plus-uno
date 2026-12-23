@@ -68,7 +68,7 @@ const REVIEW_HEAD = {
     ],
 };
 
-/** On a small screen the reason sits under the change and the avatar drops out, so Keep and Undo stay in view beside them. */
+/** Where a page is as narrow as its screen, the reason sits under the change and the avatar drops out, so Keep and Undo stay in view beside them. */
 const REVIEW_HEAD_NARROW = {
     cells: [
         { ...REVIEW_HEAD.cells[0], width: 'calc(var(--width-1000) * 0.6)' },

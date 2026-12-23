@@ -806,6 +806,7 @@ const Framed = ({ chat, ...options }) => {
         >
             <AgentReviewStatus review={review} />
             <Button text="Elsewhere" />
+            {options.tableIds && <StudentTable students={STUDENTS} recorded={records} onRecord={save} review={review} />}
             <output data-testid="records">{JSON.stringify(records)}</output>
         </Frame>
     );
@@ -1228,6 +1229,103 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         expect(JSON.stringify(agent.snapshot())).not.toContain('Could not save');
         await user.click(button('Got it'));
         await waitFor(() => expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull());
+    });
+});
+
+/** Sets how wide the screen is around a table that needs 720, and tells whoever watches its size. */
+const screenOf = () => {
+    let width = 1024;
+    const watchers = new Set();
+    vi.stubGlobal('ResizeObserver', class {
+        constructor(tell) { this.tell = tell; }
+        observe(node) { if (node === document.documentElement) watchers.add(this.tell); }
+        unobserve() {}
+        disconnect() { watchers.delete(this.tell); }
+    });
+    onTestFinished(() => vi.unstubAllGlobals());
+    const rect = Element.prototype.getBoundingClientRect;
+    const measured = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function measure() {
+        return this.getAttribute('aria-label') === 'Students' ? { ...rect.call(this), left: 0, right: 720, width: 720 } : rect.call(this);
+    });
+    const page = vi.spyOn(document.documentElement, 'clientWidth', 'get').mockImplementation(() => width);
+    onTestFinished(() => { measured.mockRestore(); page.mockRestore(); });
+    return { turn: (to) => act(async () => { width = to; watchers.forEach((tell) => tell([])); }), openAt: (to) => { width = to; } };
+};
+
+describe('a review in a table that may not fit the screen', () => {
+    const isInTable = () => within(screen.getByRole('table', { name: 'Students' })).queryAllByRole('button', { name: /^Keep / }).length > 0;
+    const views = () => [isInTable(), button('Close').closest('.plus-agent-review-panel') !== null];
+    const begin = async () => {
+        const user = userEvent.setup();
+        const agent = start();
+        render(<Framed tableIds={Object.keys(NAMES)} />);
+        await act(() => propose(agent));
+        await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
+        return { user, agent };
+    };
+
+    it('opens in the list when the table is cut off, and in the table when it fits', async () => {
+        const { openAt } = screenOf();
+        openAt(390);
+        await begin();
+        expect(views()).toEqual([false, true]);
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
+        cleanup();
+        openAt(1024);
+        await begin();
+        expect(isInTable()).toBe(true);
+        expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    });
+
+    it('turned in the middle, it goes to the list with every decision, and stays there when turned back', async () => {
+        const { turn } = screenOf();
+        const { user } = await begin();
+        await user.click(button('Keep Absent for Ben Okafor'));
+        await user.click(button('Undo Late for Cleo Tran'));
+        await turn(390);
+        await waitFor(() => expect(views()).toEqual([false, true]));
+        expect(screen.queryByRole('button', { name: /^(Keep|Undo) .* for (Ben Okafor|Cleo Tran)$/ })).toBeNull();
+        await turn(1024);
+        await pause(700);
+        expect(views()).toEqual([false, true]);
+        await user.click(button('Keep 2 Present'));
+        await waitFor(() => expect(finished()).toHaveTextContent('3 changes saved. 1 left as it was.'));
+    });
+
+    it('turned while the person is in a field the list would cover, it moves once they leave it', async () => {
+        const { turn } = screenOf();
+        const { user } = await begin();
+        const note = document.body.appendChild(document.createElement('input'));
+        await user.type(note, 'Late bus');
+        await turn(390);
+        expect(isInTable()).toBe(true);
+        await pause(2500);
+        expect(isInTable()).toBe(true);
+        expect(document.activeElement).toBe(note);
+        await act(async () => note.blur());
+        await waitFor(() => expect(views()).toEqual([false, true]));
+    }, 10000);
+
+    it('a finished review stays where it is, with its Undo', async () => {
+        const { turn } = screenOf();
+        const { user } = await begin();
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        await turn(390);
+        await pause(500);
+        expect(finished()).toHaveTextContent('2 changes saved. 2 left as they were.');
+        expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        await waitFor(() => expect(finished()).toHaveTextContent('2 changes undone.'));
+    });
+
+    it('is purple only while changes wait for a decision', async () => {
+        screenOf().openAt(390);
+        const { user } = await begin();
+        expect(document.querySelector('.plus-agent-review-panel--open')).not.toBeNull();
+        await user.click(button('Undo all'));
+        await waitFor(() => expect(finished()).toBeInTheDocument());
+        expect(document.querySelector('.plus-agent-review-panel')).not.toHaveClass('plus-agent-review-panel--open');
     });
 });
 

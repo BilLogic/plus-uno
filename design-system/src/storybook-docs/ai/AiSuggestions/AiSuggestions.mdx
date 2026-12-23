@@ -161,8 +161,9 @@ An agent sometimes wants to change many records, such as attendance for a whole 
 <tr><th>Where the changes are</th><th>Review them</th><th>Example</th></tr>
 </thead>
 <tbody>
-<tr><td>Every change is a row in the one table on screen</td><td>In the table</td><td>Attendance for the eight students in Period 3, with Period 3 open</td></tr>
+<tr><td>Every change is a row in the one table on screen, and the table fits the screen</td><td>In the table</td><td>Attendance for the eight students in Period 3, with Period 3 open</td></tr>
 <tr><td>In several tables or pages, not in a table, or a mix</td><td>In a list beside the page</td><td>Attendance for Period 3 and Period 5, with Period 3 open</td></tr>
+<tr><td>In a table too wide for the screen</td><td>In the list, which covers the page on a phone</td><td>Attendance for Period 3 on a phone</td></tr>
 </tbody>
 </DocsTable>
 
@@ -172,6 +173,8 @@ An agent sometimes wants to change many records, such as attendance for a whole 
 
 - **It never interrupts.** While a person types, or has a menu, popup or Modal open, the review waits, then is checked again before it shows. A 2-second pause ends typing, and an empty message box doesn't count, so a person who has just asked sees the review at once, unless something else is still open. The list may take the place of the chat they asked in, and the chat comes back when the list closes. Focus stays in their field, and moves only from a control the review replaces or covers. A review that would cover half-written text waits until they leave the field, and one that would replace it waits until the text is sent or cleared. The same rule holds for a change that fails to save, or a value that changes on the page, during a review.
 - **The AI chat says when changes wait behind it.** While its popup or full screen is over the page, the review waits, and the conversation ends with a button, “Review 8 changes”. It closes the chat and goes to the first change. The number is how many are left to decide, a save that failed included, and the button goes when there are none. The conversation and an unsent message are there when the chat opens again. Give `AiChat` the review's `notice` as `pageNotice`.
+- **Keep and Undo are always in view.** If the screen turns or narrows until the table no longer fits, the rest of the review moves to the list, with every decision in place, once the person is free. It stays there, even when the table would fit again. A finished review doesn't move. A page with no Panel for the list keeps the table.
+- **Purple marks what waits for a decision**: the bar over the table, or the list's header. It goes when the last change is decided.
 - **Every change shows its reason**, with its own Keep and Undo, in both views.
 - **Changes to check come first.** The table goes back to its usual order after the review.
 - **One button keeps the routine changes**, and says how many and what: “Keep 6 Present”. There is no “Keep all”.
