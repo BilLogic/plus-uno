@@ -5737,7 +5737,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(iso)`, or `([start, end])` with `range`; `\\'\\'` or nulls when cleared.",
+          "description": "`(iso)`, or `([start, end])` with `range`; `''` or nulls when cleared.",
           "deprecated": null
         },
         {
@@ -12248,8 +12248,6 @@
         "BlanketMotionOpenClose",
         "BlanketMotionReduced",
         "Overflow",
-        "FullSizeConfirmNarrow",
-        "FullSizeConfirmWide",
         "FullSizeConfirmsInside",
         "FullSizeModalOnModal",
         "FullSizeFooterPinnedModal",
@@ -13466,7 +13464,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The Frame\\'s own width, in px.",
+          "description": "Falls back to the nearest PanelProvider's width, then `--panel-width-default` (400). Inside the Frame's Panel area it fills the area instead.",
           "deprecated": null
         },
         {

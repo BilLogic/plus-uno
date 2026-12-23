@@ -14,6 +14,7 @@ import {
   isSentenceCase,
   partStateFindings,
   run,
+  sortEntriesWithNoPage,
   visibleStoryExports,
   screenShelfOrderFindings,
   flatAreasOf,
@@ -80,7 +81,9 @@ function fixture(files, extraSources = {}) {
 
 const SCREEN_SORT = ['Overview', 'Home', ['*'], 'Login', ['*'], 'Training', ['Lessons', ['*']], 'Toolkit', ['Reflections', ['*']], 'Admin', ['Tutors', ['*']]];
 const story = (title) => `export default {\n    title: '${title}',\n};\n`;
-const messages = (root) => run({ repoRoot: root }).map((f) => f.message);
+const NO_PAGE = 'but the sidebar has no such page or folder';
+/** The findings of a fixture. Its sort names every category and phase and its pages fill only a few, so rule 16 is read by its own test. */
+const messages = (root) => run({ repoRoot: root }).map((f) => f.message).filter((m) => !m.includes(NO_PAGE));
 
 test('a fixture with only good titles is green', () => {
   assert.deepEqual(messages(fixture({})), []);
@@ -739,4 +742,18 @@ test('a component page titled as a chart, a pattern or an AI part goes red; Wate
   assert.ok(clash.some((m) => m.includes('Wizard.stories.jsx') && m.includes('a pattern')));
   assert.ok(clash.some((m) => m.includes('Suggest.stories.jsx') && m.includes('an AI UI component')));
   assert.ok(!clash.some((m) => m.includes('Waterfall.stories.jsx')));
+});
+
+test('a name in the sidebar sort that no visible page has is red, and a hidden story does not count as one', () => {
+  const order = ['Components', ['Tags', ['Tag', 'Moved tag', '*'], 'Forms and inputs'], 'Flows', '*'];
+  const titles = new Set(['Components/Tags/Tag', 'Components/Forms and inputs/Field']);
+  assert.deepEqual(sortEntriesWithNoPage(order, titles), ['Components/Tags/Moved tag']);
+
+  const hidden = fixture({
+    'design-system/src/components/tags/Chip.stories.jsx': "export default {\n    title: 'Components/Tags/Chip',\n    tags: ['!dev', '!autodocs'],\n};\n",
+  });
+  const found = (root) => run({ repoRoot: root }).map((f) => f.message).filter((m) => m.includes(NO_PAGE));
+  assert.ok(found(hidden).some((m) => m.includes('"Components/Tags"')), found(hidden).join('\n'));
+  const shown = fixture({ 'design-system/src/components/tags/Chip.stories.jsx': story('Components/Tags/Chip') });
+  assert.deepEqual(found(shown), []);
 });
