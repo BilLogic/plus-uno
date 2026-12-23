@@ -119,7 +119,7 @@ Don't: Page tabs and pill views on the same page: two tab systems.
 
 **Checked:** Review
 
-Two to five views of the same rows, named by short parallel nouns. Nobody adds or edits views. Views need two or more: with one view the Section has no views row, and no lone pill. Every view and format shows the same status for the same row: a called-off session is called off in the Calendar too. Each offers the same main actions.
+Two to five views of the same rows, named by short parallel nouns. Nobody adds or edits views. Views need two or more: with one view the Section has no views row, and no lone pill. Every view and format shows the same status for the same row: a missed session is Missed in the Calendar too. Each offers the same main actions.
 
 ### Swap content in place between views and tabs. {#swap-content-in-place-between-views-and-tabs}
 

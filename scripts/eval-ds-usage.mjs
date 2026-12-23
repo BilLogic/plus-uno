@@ -322,6 +322,7 @@ export const LAYER_POINTERS = {
     'design-system/guidelines/overview.md': [
       / · `ds guide <pattern>` · \[`PatternsOverview\.md`\]\([^)]*\)/,
       /^\| A disabled state \|[^\n]*\n/m,
+      /^\| Saving, editing or acting on a record \|[^\n]*\n/m,
       /, and which pattern governs each situation \(Filtering[^)]*\)/,
       [/A screen starts from a container \(`@\/components`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen starts from a container (`@/components`), built in four stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all four$1.'],
     ],

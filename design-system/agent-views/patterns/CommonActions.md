@@ -224,7 +224,7 @@ The bar and its words: Section › Turn the head row into the bulk bar when rows
 
 **Checked:** Review
 
-A value nobody can change here is text. When a record changes, the actions that no longer apply go with its old state: a called-off session has no "Open session". A More menu holds two actions or more; a single one is a button in words.
+A value nobody can change here is text. When a record changes, the actions that no longer apply go with its old state: a finished session has no "Start session". A More menu holds two actions or more; a single one is a button in words.
 
 ## In code
 
