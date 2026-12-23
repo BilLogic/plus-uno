@@ -102,7 +102,7 @@ const PageNotice = () => {
     return (
         <div ref={box} data-agent-hidden="">
             {/* It is announced, so the message is not an alert as well. */}
-            <SectionMessage role="presentation" actions={[{ text: action, onClick: () => { dispatch({ type: 'close' }); onAction(); } }]}>
+            <SectionMessage role="presentation" dismissible={false} actions={[{ text: action, onClick: () => { dispatch({ type: 'close' }); onAction(); } }]}>
                 {text}
             </SectionMessage>
         </div>

@@ -74,6 +74,7 @@ An agent sometimes wants to change many records, such as attendance for a whole 
 | In several tables or pages, not in a table, or a mix | In a list beside the page | Attendance for Period 3 and Period 5, with Period 3 open |
 
 - **It never interrupts.** While a person types, or has a menu, popup or Modal open, the review waits, then is checked again before it shows. A 2-second pause ends typing, and an empty message box doesn't count, so a person who has just asked sees the review at once, unless something else is still open. The list may take the place of the chat they asked in, and the chat comes back when the list closes. Focus stays in their field, and moves only from a control the review replaces or covers. A review that would cover half-written text waits until they leave the field, and one that would replace it waits until the text is sent or cleared. The same rule holds for a change that fails to save, or a value that changes on the page, during a review.
+- **The AI chat says when changes wait behind it.** While its popup or full screen is over the page, the review waits, and the chat shows “8 changes to check on the page.” above the message box. “Review changes” closes the chat and goes to the first change. The conversation and an unsent message are there when the chat opens again. Give `AiChat` the review's `notice` as `pageNotice`.
 - **Every change shows its reason**, with its own Keep and Undo, in both views.
 - **Changes to check come first.** The table goes back to its usual order after the review.
 - **One button keeps the routine changes**, and says how many and what: “Keep 6 Present”. There is no “Keep all”.
@@ -81,9 +82,9 @@ An agent sometimes wants to change many records, such as attendance for a whole 
 - **“Undo all” shows only before the first decision.** After that it says how many it reaches: “Undo the other 3”. The last change has only its own Undo.
 - **A change that could not be saved comes back to decide**, and says so. If the review has closed by then, a Flag says it. A save with no answer after 30 seconds gets a warning Flag instead: it may not have saved, and the next plan leaves that student out until it has. The Flag says who was left out.
 - **An edit on the page wins.** When a value changes during the review, the agent's change is marked out of date.
-- **Closing the review, or 5 minutes without a decision, saves nothing more.** What was already kept stays.
+- **Closing the review, or 5 minutes without a decision, saves nothing more.** What was already kept stays. The 5 minutes run only while the page is in sight, and start again when the person comes back to it from full-screen chat, a Modal or another tab.
 - **One Undo afterward** puts back every value the review saved, except any changed since. A value still being saved is put back once that save is done, and the result says “Undoing 1 change…” until the page shows it. The result stays until the person closes it, or for 5 minutes.
-- **An agent can't close or replace the review.** It can't close the list, and its next plan is refused while there is something to undo.
+- **An agent can't close or replace the review.** It can't close the list, or move or close the chat while changes wait behind it, and its next plan is refused while there is something to undo.
 
 One change on its own opens a question with Allow and Cancel instead. So does an action that can't be undone or that affects someone else, such as sending a message: it is always asked alone, never inside a review.
 

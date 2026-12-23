@@ -1272,6 +1272,7 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
         await ask();
         await says('4 changes to check on the page.');
         await pause(2800);
+        expect(screen.queryByRole('button', { name: 'Dismiss message' }), 'it stays until there is nothing to check').toBeNull();
         watch.disconnect();
         expect(isDrawn()).toBe(false);
         expect(prompt()).toHaveFocus();

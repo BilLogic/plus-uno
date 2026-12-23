@@ -8,6 +8,8 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Import:** `import { AiChat } from '@/components';`
 
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
+
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
 **Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
@@ -30,6 +32,10 @@ Follow the six AI interaction guidelines for identity, answer marking, fallibili
 Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
 based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
+
+When something on the page waits for the person, such as a review of an agent's
+changes, pass it as `pageNotice`. The popup and full screen show it above the
+prompt input, with one action that closes chat and goes there.
 
 ### In the Storybook docs
 
@@ -96,7 +102,7 @@ Don't: An answer from records with nothing to check it against.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
 - The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
 - Full screen is a dialog named by `title`, and focus moves into it.
-- **Agents.** An agent can read the conversation and draft a message. Sending, rating and clearing stay with the person.
+- **Agents.** An agent can read the conversation and draft a message. Sending, rating and clearing stay with the person. While a page notice shows, so do moving and closing chat.
 
 ## Related
 
@@ -113,8 +119,9 @@ Same group: `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
 3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs.
 4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
-5. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
-6. **Fallibility line.** One line under the prompt input.
+5. **Page notice** (optional). A Section message above the prompt input, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
+6. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
+7. **Fallibility line.** One line under the prompt input.
 
 The same surface fills every mode; the mode only changes which header controls show and where the surface sits.
 
@@ -173,6 +180,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `placeholder` | string | `'Ask anything'` | The prompt input's placeholder: what this chat can be asked about. Keep it to one line. |
 | `emptyText` | string | `'Ask about what you are working on.'` | The line an empty conversation opens with, above the starters. |
 | `panelLabel` | string | — | Overrides the Panel landmark's name; defaults to `title`. |
+| `pageNotice` | shape | `null` | What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action, onAction }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls `onAction`. Until it is null an agent can't move or close chat. |
 | `children` | node | — | The Page content. |
 
 ## Variants
@@ -183,7 +191,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/dialog`, `react/scroll-area`. Composes: `AiIcon`, `AiMessage`, `DropdownMenu`, `Frame`, `IconButton`, `Popup`, `PromptInput`, `PromptStarters`, `Tag`, `VisuallyHidden`.
+ui-sdk: `core`, `react/dialog`, `react/scroll-area`. Composes: `AiIcon`, `AiMessage`, `DropdownMenu`, `Frame`, `IconButton`, `Popup`, `PromptInput`, `PromptStarters`, `SectionMessage`, `Tag`, `VisuallyHidden`.
 Agent layer `ai-chat`: state `label`, `mode`, `loading`, `messages`; actions `setMode`.
 States: `defaultOpen`.
 Events: `onModeChange`, `onFeedback`.

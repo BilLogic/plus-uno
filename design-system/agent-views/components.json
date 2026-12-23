@@ -380,6 +380,15 @@
           "deprecated": null
         },
         {
+          "name": "pageNotice",
+          "type": "shape",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action, onAction }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls `onAction`. Until it is null an agent can't move or close chat.",
+          "deprecated": null
+        },
+        {
           "name": "children",
           "type": "node",
           "required": false,
@@ -452,6 +461,7 @@
           "Popup",
           "PromptInput",
           "PromptStarters",
+          "SectionMessage",
           "Tag",
           "VisuallyHidden"
         ],
