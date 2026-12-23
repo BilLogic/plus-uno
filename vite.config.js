@@ -271,6 +271,13 @@ export default defineConfig({
                 await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
                 await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
                 await session.detach();
+              },
+              // A real wheel, which scrolls what the browser finds under the mouse.
+              wheelAt: async (context, x, y, deltaX, deltaY) => {
+                const at = await pointInFrame(context, x, y);
+                await context.page.mouse.move(at.x, at.y);
+                await context.page.mouse.wheel(deltaX, deltaY);
+                await context.page.mouse.move(-1, -1);
               }
             }
           },
