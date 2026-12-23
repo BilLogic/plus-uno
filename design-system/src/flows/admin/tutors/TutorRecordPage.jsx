@@ -485,7 +485,6 @@ export const TutorRecordPageBody = ({
                                             </Heading>
                                             <AttendanceStrip
                                                 weeks={tutor.attendance.weeks}
-                                                tooltipText={tutor.attendance.tooltipText}
                                             />
                                         </div>
 
@@ -781,7 +780,6 @@ TutorRecordPageBody.propTypes = {
             attendedCount: PropTypes.number.isRequired,
             totalCount: PropTypes.number.isRequired,
             weeks: PropTypes.arrayOf(PropTypes.string).isRequired,
-            tooltipText: PropTypes.string,
         }).isRequired,
         reflectionsOwed: PropTypes.shape({
             count: PropTypes.number.isRequired,

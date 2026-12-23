@@ -16,6 +16,13 @@ import {
     toIdSlug,
 } from './fixtures.js';
 
+/** The same strip with `count` of its missed weeks unexcused, the latest ones, and the rest excused. */
+const withUnexcused = (strip, count) => {
+    const isMissed = (week) => week === 'excused' || week === 'unexcused';
+    let excused = strip.weeks.filter(isMissed).length - count;
+    return { ...strip, weeks: strip.weeks.map((week) => (isMissed(week) ? (excused-- > 0 ? 'excused' : 'unexcused') : week)) };
+};
+
 export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
     if (!tutorItem) return null;
 
@@ -28,15 +35,16 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         || getAssignedSupervisor(university, lastName)
         || (account?.name ? `${account.name} · last names A to K` : '');
 
+    const unexcusedCount = tutorItem.unexcused ?? 0;
     let attendance = ATTENDANCE_STRIP_ALL_ATTENDED;
     if (tutorItem.attendance && typeof tutorItem.attendance === 'object') {
         attendance = tutorItem.attendance;
     } else if (tutorItem.attendance === null || tutorItem.attendance === undefined) {
         attendance = ATTENDANCE_STRIP_NO_SESSIONS;
     } else if (tutorItem.attendance <= 70) {
-        attendance = ATTENDANCE_STRIP_BEN_CARTER;
+        attendance = withUnexcused(ATTENDANCE_STRIP_BEN_CARTER, unexcusedCount);
     } else if (tutorItem.attendance < 100) {
-        attendance = tutorItem.unexcused ? ATTENDANCE_STRIP_MISSED : ATTENDANCE_STRIP_EXCUSED;
+        attendance = withUnexcused(unexcusedCount ? ATTENDANCE_STRIP_MISSED : ATTENDANCE_STRIP_EXCUSED, unexcusedCount);
     }
 
     let schedule = tutorItem.schedule || [];
@@ -68,7 +76,6 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         removeImpact = `${name} leaves ${sessionsText}; ${seatsText}. ${recordsSentence}`;
     }
 
-    const unexcusedCount = tutorItem.unexcused ?? 0;
     const owesReflection = Boolean(tutorItem.missing && tutorItem.missing.includes('reflection'));
 
     return {
@@ -100,7 +107,6 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         unexcusedThisTerm: tutorItem.unexcusedThisTerm || {
             count: unexcusedCount,
             text: unexcusedCount === 0 ? 'None' : `${unexcusedCount} unexcused`,
-            tooltip: `Attendance, last 10 weeks: ${unexcusedCount} unexcused`,
         },
         nextSession: tutorItem.nextSession && tutorItem.nextSession !== 'None booked'
             ? {
