@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
 import { openOverlayCount, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { AreaStage } from '@/lib/navigationMotion';
@@ -776,6 +776,8 @@ const Frame = ({
         actions: { setSidebarOpen: agentSetSidebarOpen, setPanelOpen: agentSetPanelOpen },
     }, (
         <div id={id} ref={frameRef} className={classes} style={style} data-redline={sidebarClosed ? 'sidebar.closed' : undefined} {...props}>
+            {/* What an agent calls the Frame, whose actions open and close the Sidebar and Panel. A screen reader hears nothing new. */}
+            <AgentLabel render={<span hidden>Page layout</span>} />
             <PageWidthContext.Provider value={pageWidth}>
             <PanelControlContext.Provider value={panelControl}>
                 <SidebarControlContext.Provider value={control}>
